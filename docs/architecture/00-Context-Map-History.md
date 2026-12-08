@@ -17,7 +17,7 @@ updated: 2026-12-08
 
 # Version History
 
-> **Version:** 1.267.0 (2026-12-08 — Dependabot PRs skip the DB rehearsal D0576: `db-rehearsal.yml`'s `gate` skips Dependabot-triggered runs (no `NEON_API_KEY`) and treats `app/package-lock.json` like `app/package.json`; `05-Database/11-Neon-Integration.md` updated)
+> **Version:** 1.269.0 (2026-12-08 — Dependabot PRs skip the DB rehearsal D0576: `db-rehearsal.yml`'s `gate` skips Dependabot-triggered runs (no `NEON_API_KEY`) and treats `app/package-lock.json` like `app/package.json`; `05-Database/11-Neon-Integration.md` updated)
 > **Version:** 1.268.0 (2026-12-08 — Dependabot npm minor/patch group (fallow 3.42 → 3.53): 3 unused exports and 41 unused type exports the newer fallow reports lose their `export`; the replay row type in `statistics.repository.ts` is declared once (`ReplayDbRow`) instead of twice, clearing the new clone group; `scripts/quality-benchmarks.json` records fallow 3.53.0 and its `health_score` row moves 92.8 → 92.7, the same code scored by the newer formula)
 > **Version:** 1.266.0 (2026-12-08 — Decision numbering without the label (D0575): `decision-ids.yml` is a `workflow_run` on `checks`, `pr-gates`, `integration`, `db-rehearsal`, `graph` and `dependency-review`; it numbers once every other PR check is green and only `quality / decision-ledger` is red, and commits with the decision bot GitHub App token so CI on the commit needs no approval (falls back to `GITHUB_TOKEN`). `ready-to-merge` stays only as a manual fallback that numbers at once; removed as a required step from `DECISIONS.md` steps 7–9, root and docs `CLAUDE.md`, the PR template, `finishing-a-dart-branch`, `context-maintenance`, `run-all-gates` and the File Inventory rows.)
 
