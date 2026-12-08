@@ -17,6 +17,8 @@ updated: 2026-12-08
 
 # Version History
 
+> **Version:** 1.267.0 (2026-12-08 — Dependabot npm minor/patch group (fallow 3.42 → 3.53): 3 unused exports and 41 unused type exports the newer fallow reports lose their `export`; the replay row type in `statistics.repository.ts` is declared once (`ReplayDbRow`) instead of twice, clearing the new clone group)
+
 > **Version:** 1.265.0 (2026-12-08 — Weekly Dependabot updates D0574: `.github/dependabot.yml` (npm `/app` + github-actions, Monday 06:00 Europe/Amsterdam, 2-day cooldown, limit 5, minor+patch grouped); `.github/workflows/dependency-review.yml` posts a Claude impact comment on breaking updates via `scripts/dependency-review-select.sh`; new gate `check-dependabot-config.sh` + fixture test; `03-Engineering-Workflow.md` § Dependency Updates with owner setup)
 > **Version:** 1.264.0 (2026-11-26 — Baseball statistics page (D0572): `BASEBALL_V1` gains `intent-derived` and `target-sequence`; a `BASEBALL` walker in `derived-aims.module.ts` aims each owner dart at its inning's number through the engine's new `activeTargetOf`; `heatmap-targets.ts` gives Baseball a 1 to 9 picker and rows; `BASEBALL_V1` moves from `HEATMAP_ONLY_LAYOUTS` to `TRACK_LAYOUTS` (File Inventory rows; Section Catalog 1.18.0, Statistics Overview tag table).)
 

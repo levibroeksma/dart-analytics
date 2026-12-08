@@ -1745,7 +1745,8 @@ export async function findReplayParticipants(
   }));
 }
 
-function mapReplayRow(row: {
+/** One `v_game_replay` row as the replay query selects it. */
+type ReplayDbRow = {
   stage_id: string | null;
   turn_sequence: number | null;
   participant_id: string | null;
@@ -1761,7 +1762,9 @@ function mapReplayRow(row: {
   location_x: string | number | null;
   location_y: string | number | null;
   kept: boolean | null;
-}): ReplayRow {
+};
+
+function mapReplayRow(row: ReplayDbRow): ReplayRow {
   return {
     stageId: nonNull(row.stage_id, "stage_id"),
     turnSequence: nonNull(row.turn_sequence, "turn_sequence"),
@@ -1829,23 +1832,7 @@ export async function findReplayTurnPage(
   `;
 
   const result = await db.execute(statement);
-  const rows = executedRows<{
-    stage_id: string | null;
-    turn_sequence: number | null;
-    participant_id: string | null;
-    participant_name: string | null;
-    participant_type_key: string | null;
-    turn_total_score: number | null;
-    dart_number: number | null;
-    intended_target_number: number | null;
-    intended_zone_key: string | null;
-    hit_target_number: number | null;
-    hit_zone_key: string | null;
-    score: number | null;
-    location_x: string | number | null;
-    location_y: string | number | null;
-    kept: boolean | null;
-  }>(result);
+  const rows = executedRows<ReplayDbRow>(result);
 
   return rows.map(mapReplayRow);
 }
