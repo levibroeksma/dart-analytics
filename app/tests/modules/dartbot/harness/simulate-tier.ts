@@ -14,7 +14,7 @@ const CHECKOUT_TARGET: ThrowIntent = { targetNumber: 20, zoneKey: "DOUBLE" };
  */
 const CHECKOUT_SEED_OFFSET = 500000;
 
-export type TierStats = {
+type TierStats = {
   threeDartAverage: number;
   checkoutRate: number;
   t20RatePerVisit: number;

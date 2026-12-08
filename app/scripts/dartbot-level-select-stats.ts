@@ -5,7 +5,7 @@ const SEED_BASE = 800000;
 const VISITS = 5000;
 const CHECKOUT_BATCH_COUNT = 20;
 
-export type LevelSelectBand = { low: number; high: number };
+type LevelSelectBand = { low: number; high: number };
 
 /** Linear-interpolation percentile (numpy-default style) over a sorted-ascending array. */
 export function percentile(sortedAscending: number[], p: number): number {

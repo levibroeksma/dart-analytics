@@ -9,12 +9,12 @@ import { uuid, type Db } from "./itest-db";
 const ROUTINE_ACTIVITY_ID = uuid(0xa2000);
 const ROUTINE_CONFIG_ID = uuid(0xa2001);
 /** Doubles as `routine_key` in `v_stats_routine_run_facts` (spec F7). */
-export const ROUTINE_TEMPLATE_ID = uuid(0xa20f1);
+const ROUTINE_TEMPLATE_ID = uuid(0xa20f1);
 const ROUTINE_NAME = "Stats World Routine";
 const STEP_DURATION_SECONDS = 300;
 
 /** One element of `activity_configurations.configuration.steps` — exactly the keys the app writes (spec F8). */
-export type RoutineStep = {
+type RoutineStep = {
   sequenceNumber: number;
   exerciseTypeKey: string;
   exerciseRulesetVersionKey: string | null;
@@ -49,7 +49,7 @@ function exerciseStep(
  * rulesets are two kinds under one exercise type.
  * Configs are the camelCase V1 shapes, literals included (spec F13).
  */
-export const ROUTINE_STEPS: readonly RoutineStep[] = [
+const ROUTINE_STEPS: readonly RoutineStep[] = [
   exerciseStep(1, "WARM_UP", {
     phases: [{ name: "Upper", targets: [20], weight: 1 }],
     stepDurationSeconds: 60,

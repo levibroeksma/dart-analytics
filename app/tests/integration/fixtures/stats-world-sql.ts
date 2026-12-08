@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
 import { uuid, type Db } from "./itest-db";
 
-export type ZoneKey =
+type ZoneKey =
   "SINGLE" | "DOUBLE" | "TREBLE" | "OUTER_BULL" | "INNER_BULL" | "MISS";
 
 /** One scripted dart: a `MISS` has `target: null` (spec F14). */
-export type ScriptDart = {
+type ScriptDart = {
   target: number | null;
   zone: ZoneKey;
   score: number;
@@ -65,7 +65,7 @@ export const CHECKOUT_170_SCRIPT: DartScript = [
  * `ANALYTICS`/`VISUAL_BOARD` pair; `false` leaves both NULL (a Warm-Up).
  * `play: null` writes no stage, seat, turn or dart.
  */
-export type SessionSpec = {
+type SessionSpec = {
   base: number;
   activityId: string;
   playerId: string;

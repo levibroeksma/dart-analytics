@@ -4,7 +4,7 @@ import type { SkillProfile } from "../src/modules/dartbot/types";
 import { interiorPoints } from "./dartbot-bias-flatspot-fix";
 import { simulateTierStats } from "../tests/modules/dartbot/harness/simulate-tier";
 
-export type CurveFields = {
+type CurveFields = {
   sigmaAlongMm: number;
   sigmaAcrossMm: number;
   biasXMm: number;

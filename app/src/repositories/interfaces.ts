@@ -43,7 +43,7 @@ export interface IdempotencyRecord {
 }
 
 /** One seat's `participants` row. */
-export interface SessionParticipantRecord {
+interface SessionParticipantRecord {
   id: string;
   participantTypeId: number;
   playerId: string | null;
@@ -99,14 +99,14 @@ export interface RoutineStepViewRow {
   stepConfiguration: unknown;
 }
 
-export interface BatchInsertStage {
+interface BatchInsertStage {
   id: string;
   parentStageId: string | null;
   stageTypeId: number;
   sequenceNumber: number;
 }
 
-export interface BatchInsertDart {
+interface BatchInsertDart {
   id: string;
   dartNumber: number;
   intendedTargetNumber: number | null;
@@ -118,7 +118,7 @@ export interface BatchInsertDart {
   locationY: number | null;
 }
 
-export interface BatchInsertTurn {
+interface BatchInsertTurn {
   id: string;
   stageId: string;
   participantId: string;

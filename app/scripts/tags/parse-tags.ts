@@ -6,12 +6,12 @@
  * the bash and TS parsers cannot disagree silently: a breach throws.
  */
 
-export type Rule = "primary" | "one" | "many";
+type Rule = "primary" | "one" | "many";
 export type ContextKey = "STANDALONE" | "ROUTINE_STEP";
 
-export type Scope = "all" | "game-standalone";
+type Scope = "all" | "game-standalone";
 /** Which rules-file shape a block belongs to (bash derives it from the folder). */
-export type Kind = "game" | "exercise";
+type Kind = "game" | "exercise";
 
 export type Axis = {
   key: string;
