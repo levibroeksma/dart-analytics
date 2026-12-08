@@ -30,7 +30,7 @@ export type TintName =
   | "fuchsia"
   | "blue";
 
-export type ChartKind = "line" | "bar" | "doughnut";
+type ChartKind = "line" | "bar" | "doughnut";
 
 export type ChartFormatter = (value: number) => string;
 
@@ -75,7 +75,7 @@ export type ChartCtor = new (
 
 export type ChartDeps = { loadChartJs: () => Promise<ChartCtor> };
 
-export type ChartTooltipModel = {
+type ChartTooltipModel = {
   opacity: number;
   caretX: number;
   caretY: number;

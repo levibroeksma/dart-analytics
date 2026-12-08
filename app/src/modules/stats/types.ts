@@ -201,7 +201,7 @@ export type SessionBestAverage = {
 };
 
 /** One ruleset version's slice of a `session-result` bucket (D367 decision 3). */
-export type SessionResultRulesetMetrics = {
+type SessionResultRulesetMetrics = {
   sessions: number;
   countedScoreSum: number;
   dartSum: number;
@@ -576,7 +576,7 @@ export type LooseDartsMetrics = Record<
 >;
 
 /** Additive position moments for one intended target; sums re-aggregate exactly across buckets (phase-2 decision 3). */
-export type GroupingMoment = {
+type GroupingMoment = {
   n: number;
   sumX: number;
   sumY: number;
@@ -799,7 +799,7 @@ export type OwnerSession<G extends string> = {
 export type MarksSession = OwnerSession<MarksGameKey>;
 
 /** One objective's owner marks and landed darts; `key` is `"20"`, `"BULL"`, `"DOUBLES"` or `"TRIPLES"`. */
-export type MarksObjectiveCount = { key: string; marks: number; darts: number };
+type MarksObjectiveCount = { key: string; marks: number; darts: number };
 
 /**
  * `marks` section metrics for the owner's seat. `objectives` lists the
@@ -1018,7 +1018,7 @@ export type ReplayCursor = {
  * rather than assumed, so the fold rebuilds each session's real stage tree
  * through `stageOrder` instead of inventing one.
  */
-export type StepFoldRow = StagedReplayRow & {
+type StepFoldRow = StagedReplayRow & {
   completedAt: string;
   exerciseRulesetVersionKey: string | null;
   configuration: Record<string, unknown> | null;
@@ -1101,7 +1101,7 @@ export type StepResultMetric = {
 export type AimBasis = "LARGE_TARGET" | "ROUTE" | "SETUP" | "FINISH" | "SPLIT";
 
 /** How a dart's aim was chosen among its candidates (x01 inferred-aim design §4.5). */
-export type AimResolution = "SOLE" | "NEAREST" | "AMBIGUOUS";
+type AimResolution = "SOLE" | "NEAREST" | "AMBIGUOUS";
 
 /** An aim inferred for a 501 dart, one variant per aim kind (x01 inferred-aim design §4.2). */
 export type InferredAim =
@@ -1173,7 +1173,7 @@ export type EliminationGameKey = "KILLER" | "FOLLOW_THE_LEADER" | "PRISONER";
 export type BedKey = "SINGLE" | "DOUBLE" | "TREBLE" | "BULL";
 
 /** Owner match visits at one bed, and those matched. */
-export type BedCount = {
+type BedCount = {
   /** Match visits, in visits. */
   visits: number;
   /** Matched visits, in visits. */

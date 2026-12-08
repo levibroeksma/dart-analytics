@@ -11,7 +11,7 @@ import type { Classified } from "./lock";
 
 export const READY_FILE = "sync-ready.json";
 
-export interface Mark {
+interface Mark {
   id: string;
   note?: string;
 }

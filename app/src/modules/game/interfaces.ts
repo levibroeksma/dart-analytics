@@ -66,11 +66,7 @@ export interface GameEngineFactory<TConfig, TInput, TState> {
 }
 
 /** Whole-visit input a spec accepts besides darts (a keypad total). */
-export interface DartGameVisitInput<
-  TConfig,
-  TState extends ShellState,
-  TVisit,
-> {
+interface DartGameVisitInput<TConfig, TState extends ShellState, TVisit> {
   isVisit(input: DartObservation | TVisit): input is TVisit;
   /** Why the visit is refused now, or `null` — replaces the spec's `refusal` for visit input; `open` is the turn still taking darts. */
   refusal(

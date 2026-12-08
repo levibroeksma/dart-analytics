@@ -27,14 +27,14 @@ import type {
   VolumeSeriesResponseData,
 } from "@routes/types";
 
-export type ApiErrorBody = {
+type ApiErrorBody = {
   code: string;
   message: string;
   retryable: boolean;
   details?: Record<string, unknown>;
 };
 
-export type ApiSuccess<T> = {
+type ApiSuccess<T> = {
   ok: true;
   data: T;
   requestId: string;
@@ -143,9 +143,6 @@ export {
   type GameVariationsResponseData,
   type ReplayPageSchemaData,
   ReplaySessionIdParam,
-  type CompletionSeriesResponseData,
-  type VolumeSeriesResponseData,
-  type SessionResultSeriesResponseData,
   type TrainedRoutineListResponseData,
   type RoutineHeaderSchemaData,
   type RoutineStepSessionListResponseData,

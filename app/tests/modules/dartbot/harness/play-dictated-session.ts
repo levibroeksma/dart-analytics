@@ -15,7 +15,7 @@ import type { GameEngine } from "@modules/interfaces";
  */
 const MAX_DARTS = 500;
 
-export type DictatedSessionResult<TState> = {
+type DictatedSessionResult<TState> = {
   dartsThrown: number;
   state: TState;
 };

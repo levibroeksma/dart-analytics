@@ -32,7 +32,7 @@ export interface X01View {
  * (the bull is 25) and each seat's marks on it, capped at three. The app
  * adapter flattens engine state into this.
  */
-export interface MarksObjectiveView {
+interface MarksObjectiveView {
   targetNumber: number;
   own: number;
   opponent: number;

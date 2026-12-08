@@ -6,7 +6,7 @@
  * Decision: D499
  */
 
-export type TokenKind = "var" | "rule" | "keyframes";
+type TokenKind = "var" | "rule" | "keyframes";
 
 export interface ParsedToken {
   id: string;

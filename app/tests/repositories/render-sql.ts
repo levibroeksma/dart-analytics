@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/pg-proxy";
 
-export type RenderedStatement = { sql: string; params: unknown[] };
+type RenderedStatement = { sql: string; params: unknown[] };
 
 /**
  * A drizzle client that renders statements instead of executing them.
