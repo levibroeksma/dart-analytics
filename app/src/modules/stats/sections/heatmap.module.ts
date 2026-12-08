@@ -38,7 +38,7 @@ export function heatmapBuckets(
 }
 
 /** Bins board points into `HEATMAP_CELL_MM` cells with the same `floor(x / cellMm)` as the SQL `FLOOR`, one row per occupied cell. */
-function binPoints(
+export function binPoints(
   points: Iterable<{ x: number; y: number }>,
 ): HeatmapCellRow[] {
   const cells = new Map<string, HeatmapCellRow>();

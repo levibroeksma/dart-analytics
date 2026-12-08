@@ -7,6 +7,7 @@ import {
   PLAYER_TWO,
   playBobs27,
   playFiveOhOne,
+  playScoreTraining,
   type ScriptedGame,
 } from "../lib/stats/replay-games";
 import { shapeOf, sharedStateKeys } from "../support/factory-shape";
@@ -93,7 +94,7 @@ describe("replayStore", () => {
     expect(store.header).toEqual(second.header);
     expect(store.turns).toEqual(second.turns);
     expect(store.nextCursor).toBeNull();
-    expect(store.selectedIndex).toBeNull();
+    expect(store.selectedIndex).toBe(0);
   });
 
   it("drops a page that lands after another session opened", async () => {
@@ -330,8 +331,7 @@ describe("replayStore", () => {
     try {
       expect(bad).toBeDefined();
       expect(store.cellsOf(1)).toEqual([]);
-      const rows = store.stageGroups.flatMap((group) => group.rows);
-      expect(rows).toHaveLength(game.turns.length);
+      const rows = game.turns.map((_, index) => store.turnView(index));
       expect(rows[1]!.cells).toEqual([]);
       expect(rows[1]!.total).toBe(game.turns[1]!.turnTotalScore);
       expect(rows[0]!.cells).toEqual([
@@ -354,27 +354,34 @@ describe("replayStore", () => {
     expect(store.sessionLine).toBeNull();
   });
 
-  it("groups the loaded turns under their stage headings in play order", async () => {
+  it("selects the first turn once the first page loads", async () => {
     const store = await opened(playFiveOhOne(), [3]);
 
-    expect(
-      store.stageGroups.map((group) => ({
-        heading: group.heading,
-        turns: group.rows.map((row) => row.index),
-      })),
-    ).toEqual([{ heading: "Leg 1", turns: [0, 1, 2] }]);
+    expect(store.selectedIndex).toBe(0);
+  });
+
+  it("shows the selected turn with its stage heading and place among the loaded turns", async () => {
+    const store = await opened(playFiveOhOne(), [3]);
+
+    expect(store.selectedTurn).toMatchObject({
+      index: 0,
+      heading: "Leg 1",
+      position: 1,
+      count: 3,
+      seat: PLAYER_ONE.displayName,
+      total: 81,
+      label: `Leg 1 · Turn 1 / 3 · ${PLAYER_ONE.displayName}`,
+    });
 
     await store.loadNext();
+    store.select(5);
 
-    expect(
-      store.stageGroups.map((group) => ({
-        heading: group.heading,
-        turns: group.rows.map((row) => row.index),
-      })),
-    ).toEqual([
-      { heading: "Leg 1", turns: [0, 1, 2, 3, 4] },
-      { heading: "Leg 2", turns: [5, 6] },
-    ]);
+    expect(store.selectedTurn).toMatchObject({
+      index: 5,
+      heading: "Leg 2",
+      position: 6,
+      count: 7,
+    });
   });
 
   it("hides the heading of a session's lone exercise block", async () => {
@@ -384,12 +391,76 @@ describe("replayStore", () => {
     expect(game.header.stages.map((stage) => stage.stageTypeKey)).toEqual([
       "EXERCISE_BLOCK",
     ]);
-    expect(
-      store.stageGroups.map((group) => ({
-        heading: group.heading,
-        turns: group.rows.map((row) => row.index),
-      })),
-    ).toEqual([{ heading: null, turns: [0, 1, 2] }]);
+    expect(store.selectedTurn?.heading).toBeNull();
+    expect(store.selectedTurn?.label).toBe("Turn 1 / 3");
+  });
+
+  it("steps the selection with selectPrevious and selectNext, clamped to the loaded turns", async () => {
+    const store = await opened(playFiveOhOne(), [3]);
+
+    store.selectPrevious();
+    expect(store.selectedIndex).toBe(0);
+    store.selectNext();
+    store.selectNext();
+    store.selectNext();
+    expect(store.selectedIndex).toBe(2);
+  });
+
+  it("draws one bar per loaded turn as a percent of a 180 visit, toned by selection and 100+", async () => {
+    const store = await opened(playScoreTraining());
+    store.select(1);
+
+    expect(store.turnBars).toEqual([
+      { index: 0, heightPercent: (60 / 180) * 100, tone: "plain" },
+      { index: 1, heightPercent: (45 / 180) * 100, tone: "selected" },
+      { index: 2, heightPercent: (100 / 180) * 100, tone: "ton" },
+      { index: 3, heightPercent: (26 / 180) * 100, tone: "plain" },
+      { index: 4, heightPercent: (81 / 180) * 100, tone: "plain" },
+      { index: 5, heightPercent: (140 / 180) * 100, tone: "ton" },
+    ]);
+    expect(store.averageBarPercent).toBeCloseTo((452 / 6 / 180) * 100);
+  });
+
+  it("summarises each seat from stored facts, a total-only visit counting as three darts", async () => {
+    const store = await opened(playScoreTraining());
+
+    expect(store.seatSummaries).toEqual([
+      {
+        participantId: PLAYER_ONE.participantId,
+        seat: PLAYER_ONE.displayName,
+        average: "80.3",
+        total: 241,
+        tons: 1,
+        best: 100,
+      },
+      {
+        participantId: PLAYER_TWO.participantId,
+        seat: PLAYER_TWO.displayName,
+        average: "70.3",
+        total: 211,
+        tons: 1,
+        best: 140,
+      },
+    ]);
+  });
+
+  it("captions the session with its start date and minutes", async () => {
+    const store = await opened(playFiveOhOne());
+
+    expect(store.caption("UTC")).toBe("20 sept. '26 · 20 min");
+  });
+
+  it("stamps every located loaded dart for the heatmap view", async () => {
+    const store = await opened(playFiveOhOne(), [3]);
+    const located = store.turns
+      .flatMap((turn) => turn.darts)
+      .filter((dart) => dart.locationX !== null).length;
+
+    expect(store.boardView).toBe("TURNS");
+    expect(store.heatStamps.length).toBeGreaterThan(0);
+    expect(store.heatStamps.length).toBeLessThanOrEqual(located);
+    store.showBoard("HEATMAP");
+    expect(store.boardView).toBe("HEATMAP");
   });
 
   it("shows the session line only once every page is loaded", async () => {
@@ -405,26 +476,6 @@ describe("replayStore", () => {
     ]);
   });
 
-  it("draws Bob's 27's score curve per seat once complete", async () => {
-    const store = await opened(playBobs27(), [2]);
-
-    expect(store.curveRows).toEqual([]);
-
-    await store.loadNext();
-
-    expect(store.curveRows).toEqual([
-      {
-        participantId: PLAYER_ONE.participantId,
-        seat: PLAYER_ONE.displayName,
-        points: [
-          { visit: 1, score: 29, widthPercent: (29 / 37) * 100 },
-          { visit: 2, score: 25, widthPercent: (25 / 37) * 100 },
-          { visit: 3, score: 37, widthPercent: 100 },
-        ],
-      },
-    ]);
-  });
-
   it("marks the selected turn's located darts on the board, none for a turn-total-only turn", async () => {
     const game = playFiveOhOne();
     const quick = {
@@ -435,8 +486,6 @@ describe("replayStore", () => {
       ...game,
       turns: [game.turns[0]!, quick, ...game.turns.slice(2)],
     });
-
-    expect(store.selectedMarkers).toEqual([]);
 
     store.select(0);
     expect(store.selectedMarkers.map((marker) => marker.sequence)).toEqual([

@@ -113,6 +113,12 @@ describe("cn", () => {
     );
   });
 
+  it("keeps glass-overlay beside the rounding and padding it sits with", () => {
+    expect(cn("glass-overlay", "rounded-2xl", "p-4")).toBe(
+      "glass-overlay rounded-2xl p-4",
+    );
+  });
+
   it("lets max-w-sheet replace a stock max width", () => {
     expect(cn("max-w-lg", "max-w-sheet")).toBe("max-w-sheet");
   });
