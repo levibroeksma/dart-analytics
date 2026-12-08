@@ -7,8 +7,9 @@ import { heatmapWindow } from "@lib/stats/sections/score-trend-window";
 import { variationParam } from "@lib/stats/variation";
 import { reloadOnPageFilters } from "@lib/stats/sections/period-section";
 import { sessionRow } from "@lib/stats/sections/score-summaries";
+import { pageItems } from "@lib/ui/pagination";
 import type { GameSessionListResponseData } from "@client/api/types";
-import type { RulesetVersionKey, TrendRangeKey } from "@lib/types";
+import type { PageItem, RulesetVersionKey, TrendRangeKey } from "@lib/types";
 
 type SessionListItem = GameSessionListResponseData["items"][number];
 type SessionRow = ReturnType<typeof sessionRow>;
@@ -22,7 +23,7 @@ type WatchesRange = {
   load(): Promise<void>;
 };
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 function localTz(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -30,9 +31,10 @@ function localTz(): string {
 
 /**
  * The replay section of a game's `/statistics` layout: the completed sessions
- * of the page-level game and period, newest first, 10 per page through the
+ * of the page-level game and period, newest first, 5 per page through the
  * IndexedDB cache, each a card that grows into its replay. The list endpoint leaves out
- * sessions with no darts. Pages are walked with `next()` and `previous()`; a
+ * sessions with no darts. Pages are walked with `next()`, `previous()` and
+ * `goToPage()`; a
  * change of `rangeKey`, `game` or `variation` reloads from the first page.
  */
 export function gameSessionList() {
@@ -132,6 +134,23 @@ export function gameSessionList() {
       if (this.hasNext && !this.loading) await this.goTo(this.pageIndex + 1);
     },
 
+    /**
+     * Shows 1-based page `pageNumber`, first walking forward through any page
+     * whose cursor is not known yet; out-of-range numbers are ignored.
+     */
+    async goToPage(pageNumber: number) {
+      const target = pageNumber - 1;
+      const total = this.totalPages;
+      if (this.loading || target < 0 || target === this.pageIndex) return;
+      if (total !== null && target >= total) return;
+      while (this.cursors.length - 1 < target) {
+        const known = this.cursors.length - 1;
+        await this.goTo(known);
+        if (this.error !== null || this.cursors.length - 1 === known) return;
+      }
+      await this.goTo(target);
+    },
+
     async previous() {
       if (this.hasPrevious && !this.loading)
         await this.goTo(this.pageIndex - 1);
@@ -144,7 +163,7 @@ export function gameSessionList() {
 
     /** Score Training rows carry a 3-dart average; other games' counted score is not comparable across sessions. */
     caption(row: SessionRow): string {
-      const volume = `${row.darts} darts · ${row.minutes} min`;
+      const volume = `${row.darts} darts`;
       if (this.gameTypeKey !== "SCORE_TRAINING") return volume;
       return `${row.average === null ? "—" : row.average.toFixed(1)} avg · ${volume}`;
     },
@@ -165,6 +184,18 @@ export function gameSessionList() {
       return this.totalCount === null
         ? null
         : Math.max(1, Math.ceil(this.totalCount / PAGE_SIZE));
+    },
+
+    /** The pager's page numbers around the current page. */
+    get pageItems(): PageItem[] {
+      return pageItems(this.pageNumber, this.totalPages);
+    },
+
+    /** The shown rows' place in the whole list, e.g. `1–5 of 20`; empty without a server total or rows. */
+    get rangeLabel(): string {
+      if (this.totalCount === null || this.items.length === 0) return "";
+      const first = this.pageIndex * PAGE_SIZE + 1;
+      return `${first}–${first + this.items.length - 1} of ${this.totalCount}`;
     },
 
     get isEmpty(): boolean {

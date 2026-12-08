@@ -7,7 +7,7 @@ updated: 2026-10-05
 
 # Statistics — Game Replay
 
-> **Version:** 1.3.0 (2026-10-05, D414: no route, the replay opens in a growing card; prior 1.2.2 2026-10-03, D398; prior 1.2.1 2026-10-03, D397; prior 1.2.0 2026-09-29, D372; prior 1.1.0 2026-09-28, D371; prior 1.0.0 2026-09-26, D365)
+> **Version:** 1.4.0 (2026-12-08, [pending:replay-board-first-player]: list and player follow the Stats design; prior 1.3.0 2026-10-05, D414: no route, the replay opens in a growing card; prior 1.2.2 2026-10-03, D398; prior 1.2.1 2026-10-03, D397; prior 1.2.0 2026-09-29, D372; prior 1.1.0 2026-09-28, D371; prior 1.0.0 2026-09-26, D365)
 >
 > Full, paginated replay of one session. Shared query rules and caching:
 > `00-Overview.md` §5/§7. Status: **built** (phase 5, D371; training step
@@ -25,6 +25,22 @@ into an overlay covering the viewport inset by 1rem and renders
 Escape or the card's close button collapses it. Open state lives in the page
 only — no URL, no history entry. A non-UUID id shows the not-found state and
 sends no request.
+
+The section and the card follow the Stats design (`Stats.dc.html` turn 5,
+design sync 2026-12-08, [pending:replay-board-first-player]): the section
+lists 5 sessions per page under a mono range counter (`1–5 OF 20`) with a
+numbered pager; each closed row is an inset well with the date, a mono
+caption (`61.8 AVG · 99 DARTS`, the average for Score Training only) and a
+raised play button. The open card is a board-first player, the same for
+every game: a header (game, `6 OCT '26 · 14 MIN`) with the close button;
+each seat's 3-dart average; the board with a Turns / Heatmap toggle (the
+selected turn's darts, or every loaded dart as a density heatmap); a turn
+scrubber (stage heading, `TURN n / N`, seat when several play, the darts,
+the visit total and the presenter's cells for that turn); a bar per loaded
+turn (full height = 180, 100+ visits accented, a dashed line at the mean)
+that selects a turn on tap; then each seat's total, 100+ visits and best
+visit; then the session line. The design's "vs your 30-day average" line is
+not built: the replay carries no cross-session data.
 
 That card is the only entry point. Step session rows on the Routines tab,
 the `session-result` PB line, the 501 `leg-stats` Best leg card and the
@@ -174,9 +190,9 @@ rebuilding the ruleset's engine over the loaded facts (decision 8).
   | ---- | -------- | ------------ |
   | 501 | remaining after the visit, bust flag | leg winner per leg |
   | 121, TUOD | target and remaining | final target |
-  | Score Training | running total | total |
+  | Score Training | running total | none (the summary tiles show the total) |
   | Singles, Doubles, Shanghai, Around the Clock | active target, hit marks | final progress |
-  | Bob's 27 | running score | final score, score curve per visit (phase 4 deferral) |
+  | Bob's 27 | running score | final score (its per-visit score curve is computed but no longer drawn) |
   | Cricket, Tactics | marks, closed objectives | darts thrown |
   | Baseball Darts | inning, runs, total | runs |
 
@@ -216,8 +232,10 @@ rebuilding the ruleset's engine over the loaded facts (decision 8).
 - **View:** `replay.store.ts` (`$store.replay`) holds one session at a
   time: `open(id)` clears the previous one and starts a new generation, so a
   page that lands after a later `open()` is dropped. It loads pages sequentially
-  through `readReplayPage`, groups rows under stage headings (`Set 1 · Leg
-  2`; none for a session's lone exercise block), and marks the selected
-  turn's located darts on the board. Until the last page loads, "Load all
-  turns to see the result" stands where the session line will show; a
-  failed first page offers "Try again".
+  through `readReplayPage`, selects the first turn once one loads, labels the
+  selected turn with its stage heading (`Set 1 · Leg 2`; none for a
+  session's lone exercise block), and marks its located darts on the board.
+  Seat summaries (3-dart average, total, 100+, best visit) come from stored
+  turn totals only, a turn-total-only turn counting as three darts. "Load
+  more turns" reads the next page; the session line shows once the last one
+  has loaded; a failed first page offers "Try again".
