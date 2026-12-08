@@ -90,7 +90,7 @@ jobs:
 
             core.setOutput("ready", "true");
             core.setOutput("pr", String(pr.number));
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.ready == 'true'
         with:
           ref: ${{ env.HEAD_SHA }}
