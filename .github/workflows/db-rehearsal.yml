@@ -40,7 +40,7 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Decide whether the rehearsal is needed
@@ -89,7 +89,7 @@ jobs:
       # previous attempt may have failed to delete.
       REHEARSAL_BRANCH: ci-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
