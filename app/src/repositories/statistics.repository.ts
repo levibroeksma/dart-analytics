@@ -260,7 +260,7 @@ const ISO_UTC_FORMAT = sql.raw(`'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`);
 
 /**
  * A `timestamptz` expression as UTC ISO text (`2026-01-01T00:00:00.000Z`),
- * the form the request contract's `z.string().datetime()` accepts back as a
+ * the form the request contract's `z.iso.datetime()` accepts back as a
  * `from`; the driver's own `timestamptz` text (`2026-01-01 00:00:00+00`) does
  * not parse there.
  */

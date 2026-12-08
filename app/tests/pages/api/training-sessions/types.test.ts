@@ -285,6 +285,27 @@ describe("StartTrainingResponse", () => {
     ).toBe(true);
   });
 
+  it("rejects a step whose configuration is not a string-keyed object", () => {
+    expect(
+      StartTrainingResponse.safeParse({
+        activityId: "act-1",
+        routineTemplateId: "rt-1",
+        routineName: "Balanced Training",
+        steps: [
+          {
+            sequenceNumber: 1,
+            exerciseTypeKey: "WARM_UP",
+            exerciseRulesetVersionKey: "WARM_UP_V1",
+            gameTypeKey: null,
+            gameRulesetVersionKey: null,
+            durationSeconds: 600,
+            configuration: [600],
+          },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects an unknown exerciseTypeKey", () => {
     expect(
       StartTrainingResponse.safeParse({

@@ -4,9 +4,12 @@ export const ConfigInput = z.discriminatedUnion("source", [
   z.object({
     source: z.literal("template"),
     templateRef: z.string(),
-    overrides: z.record(z.unknown()).optional(),
+    overrides: z.record(z.string(), z.unknown()).optional(),
   }),
-  z.object({ source: z.literal("inline"), config: z.record(z.unknown()) }),
+  z.object({
+    source: z.literal("inline"),
+    config: z.record(z.string(), z.unknown()),
+  }),
 ]);
 
 /**
@@ -124,7 +127,7 @@ export const TurnFact = z.object({
   sequence: z.number().int().positive(),
   totalScore: z.number().int(),
   kept: z.boolean().default(false),
-  completedAt: z.string().datetime().nullable(),
+  completedAt: z.iso.datetime().nullable(),
   darts: z.array(DartFact),
 });
 
@@ -165,7 +168,7 @@ export type BatchWriteResponseData = z.infer<typeof BatchWriteResponse>;
 
 export const UpdateSessionRequest = z.object({
   status: z.string(),
-  completedAt: z.string().datetime().optional(),
+  completedAt: z.iso.datetime().optional(),
 });
 export type UpdateSessionRequestInput = z.infer<typeof UpdateSessionRequest>;
 
@@ -189,6 +192,6 @@ export const SessionActive = z.object({
       big: z.object({ value: z.string(), label: z.string() }).nullable(),
     })
     .nullable(),
-  startedAt: z.string().datetime(),
+  startedAt: z.iso.datetime(),
 });
 export type SessionActiveData = z.infer<typeof SessionActive>;

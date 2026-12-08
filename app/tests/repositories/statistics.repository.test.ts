@@ -72,7 +72,7 @@ function expectLiteralTzGroupBy(sql: string, unit: string) {
 /**
  * Bucket bounds and the widened floor reach the client as range and bucket
  * `start`/`end`, which it sends back as `from`; they must be the same
- * `z.string().datetime()` UTC ISO form the request contract accepts, not
+ * `z.iso.datetime()` UTC ISO form the request contract accepts, not
  * Postgres' own `timestamptz` text.
  */
 const ISO_UTC_TEXT =

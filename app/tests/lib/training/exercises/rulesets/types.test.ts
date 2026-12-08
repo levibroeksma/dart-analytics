@@ -438,3 +438,11 @@ describe("SnakesLaddersV1Config", () => {
     );
   });
 });
+
+describe("EXERCISE_RULESET_CONFIGS", () => {
+  it("rejects a config that is not an object under every registered key", () => {
+    for (const schema of Object.values(EXERCISE_RULESET_CONFIGS)) {
+      expect(schema.safeParse([]).success).toBe(false);
+    }
+  });
+});
