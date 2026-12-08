@@ -19,8 +19,8 @@ The checkbox list is inlined here so every PR prefills it.
 ## Architectural decisions
 
 <!-- New or changed decisions this PR introduces. Write a
-     decisions/<domain>/pending-<slug>.md record for each (see DECISIONS.md)
-     and add the ready-to-merge label so the bot numbers it. Delete this section if there are none. -->
+     decisions/<domain>/pending-<slug>.md record for each (see DECISIONS.md);
+     the bot numbers it once the other checks are green. Delete this section if there are none. -->
 
 -
 
@@ -45,7 +45,7 @@ The checkbox list is inlined here so every PR prefills it.
 - [ ] Completed gameplay remains immutable (corrections create new records)
 - [ ] Statistics remain derived — no persisted stats
 - [ ] Documentation updated (context map, affected docs)
-- [ ] A `decisions/<domain>/pending-<slug>.md` record was written (numbered by the `ready-to-merge` label) if an architectural decision was made
+- [ ] A `decisions/<domain>/pending-<slug>.md` record was written (numbered by the bot once the other checks are green) if an architectural decision was made
 
 ## Notes
 

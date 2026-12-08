@@ -1,95 +1,161 @@
 name: decision-ids
 
+# Numbers pending decision records without anyone touching the PR. Each PR
+# workflow below wakes this one when it completes; the gate step proceeds only
+# once every pull_request run on the PR head has finished, every other Actions
+# check is green and `quality / decision-ledger` alone is red. The last workflow
+# to finish is the one that gets through.
+#
+# workflow_run always runs this file as it is on main, so a change here takes
+# effect only after it merges.
+#
+# The commit is made with the decision bot's GitHub App token when
+# vars.DECISIONS_APP_CLIENT_ID and secrets.DECISIONS_APP_PRIVATE_KEY are set:
+# CI then runs on the new commit by itself. Without them it falls back to
+# GITHUB_TOKEN, and GitHub holds that CI for **Approve workflows to run**.
+
 on:
-  pull_request:
-    types: [labeled]
+  workflow_run:
+    workflows: [checks, pr-gates, integration, db-rehearsal, graph]
+    types: [completed]
 
 concurrency:
-  group: decision-ids-${{ github.event.pull_request.number }}
+  group: decision-ids-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   number:
     if: >-
-      github.event.label.name == 'ready-to-merge' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
+      actions: read
+      checks: read
       contents: write
+      pull-requests: read
       statuses: write
-      pull-requests: write
     env:
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-      HEAD_REF: ${{ github.event.pull_request.head.ref }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Wait for the rest of CI
+        id: gate
+        uses: actions/github-script@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          script: |
+            const { owner, repo } = context.repo;
+            const headRef = process.env.HEAD_REF;
+            const headSha = process.env.HEAD_SHA;
+            const skip = (why) => { core.notice(`Not numbering: ${why}`); core.setOutput("ready", "false"); };
+
+            // The PR must still point at the commit CI ran on. A later push,
+            // or a numbering run that already committed, makes this run stale.
+            const { data: prs } = await github.rest.pulls.list({
+              owner, repo, state: "open", head: `${owner}:${headRef}`, per_page: 10,
+            });
+            const pr = prs.find((p) => p.head.sha === headSha);
+            if (!pr) return skip(`no open PR from ${headRef} at ${headSha}`);
+
+            const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+              owner, repo, head_sha: headSha, event: "pull_request", per_page: 100,
+            });
+            const running = runs.filter((r) => r.status !== "completed");
+            if (running.length) return skip(`still running: ${running.map((r) => r.name).join(", ")}`);
+
+            const checks = (await github.paginate(github.rest.checks.listForRef, {
+              owner, repo, ref: headSha, filter: "latest", per_page: 100,
+            })).filter((c) => c.app && c.app.slug === "github-actions");
+            const ledger = checks.find((c) => c.name === "quality / decision-ledger");
+            if (!ledger) return skip("no quality / decision-ledger check on this commit");
+            if (ledger.conclusion !== "failure") return skip(`decision-ledger is ${ledger.conclusion}; nothing to number`);
+            const green = new Set(["success", "skipped", "neutral"]);
+            const red = checks.filter((c) => c !== ledger && !green.has(c.conclusion));
+            if (red.length) return skip(`other checks not green: ${red.map((c) => `${c.name}=${c.conclusion || c.status}`).join(", ")}`);
+
+            core.setOutput("ready", "true");
+            core.setOutput("pr", String(pr.number));
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          ref: ${{ env.HEAD_SHA }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.ready == 'true'
         with:
           node-version: 22
       - name: Fetch main
+        if: steps.gate.outputs.ready == 'true'
         run: git fetch origin main
       - name: Number pending decisions
         id: number
+        if: steps.gate.outputs.ready == 'true'
         run: bash scripts/number-decisions.sh
+      - name: Run ledger gates
+        id: gates
+        if: steps.number.outcome == 'success'
+        run: |
+          git add -A
+          bash scripts/check-decision-ids.sh
+          bash scripts/check-decision-pending.sh
+      - name: Mint the decision bot token
+        id: app
+        if: steps.gates.outcome == 'success' && vars.DECISIONS_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DECISIONS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DECISIONS_APP_PRIVATE_KEY }}
+          permission-contents: write
       # createCommitOnBranch makes GitHub sign the commit; a CLI commit by the
       # bot is unsigned and main requires verified signatures (D289).
       - name: Commit through the API
         id: commit
+        if: steps.gates.outcome == 'success'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
+          APP_TOKEN: ${{ steps.app.outputs.token != '' }}
         run: |
           set -o pipefail
-          : > adds.ndjson
-          : > dels.ndjson
+          : > "$RUNNER_TEMP/adds.ndjson"
+          : > "$RUNNER_TEMP/dels.ndjson"
           while IFS= read -r -d '' entry; do
             path="${entry:3}"
             if [ -e "$path" ]; then
-              base64 -w0 "$path" | jq -Rs --arg path "$path" '{path: $path, contents: .}' >> adds.ndjson
+              base64 -w0 "$path" | jq -Rs --arg path "$path" '{path: $path, contents: .}' >> "$RUNNER_TEMP/adds.ndjson"
             else
-              jq -n --arg path "$path" '{path: $path}' >> dels.ndjson
+              jq -n --arg path "$path" '{path: $path}' >> "$RUNNER_TEMP/dels.ndjson"
             fi
-          done < <(git status --porcelain=v1 -z --no-renames -uall -- . ':!adds.ndjson' ':!dels.ndjson')
-          if [ ! -s adds.ndjson ] && [ ! -s dels.ndjson ]; then
+          done < <(git status --porcelain=v1 -z --no-renames -uall)
+          if [ ! -s "$RUNNER_TEMP/adds.ndjson" ] && [ ! -s "$RUNNER_TEMP/dels.ndjson" ]; then
             echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           query='mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }'
           jq -n --arg q "$query" --arg repo "$GITHUB_REPOSITORY" --arg branch "$HEAD_REF" \
-            --arg oid "$HEAD_SHA" --slurpfile adds adds.ndjson --slurpfile dels dels.ndjson \
+            --arg oid "$HEAD_SHA" --slurpfile adds "$RUNNER_TEMP/adds.ndjson" --slurpfile dels "$RUNNER_TEMP/dels.ndjson" \
             '{query: $q, variables: {input: {
                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
                message: {headline: "chore(decisions): number pending decisions"},
                expectedHeadOid: $oid,
-               fileChanges: {additions: $adds, deletions: $dels}}}}' > request.json
-          sha=$(gh api graphql --input request.json --jq '.data.createCommitOnBranch.commit.oid')
+               fileChanges: {additions: $adds, deletions: $dels}}}}' > "$RUNNER_TEMP/request.json"
+          sha=$(gh api graphql --input "$RUNNER_TEMP/request.json" --jq '.data.createCommitOnBranch.commit.oid')
           [ -n "$sha" ]
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-      - name: Run ledger gates
-        id: gates
-        if: steps.number.outcome == 'success' && steps.commit.outcome == 'success'
-        run: |
-          rm -f adds.ndjson dels.ndjson request.json
-          git add -A
-          bash scripts/check-decision-ids.sh
-          bash scripts/check-decision-pending.sh
+          if [ "$APP_TOKEN" != true ]; then
+            echo "::warning::Committed with GITHUB_TOKEN: GitHub holds CI on $sha until someone clicks Approve workflows to run. Set vars.DECISIONS_APP_CLIENT_ID and secrets.DECISIONS_APP_PRIVATE_KEY (DECISIONS.md) to remove the hold."
+          fi
       - name: Post decision-numbering status
-        if: always()
+        if: always() && steps.gate.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ steps.number.outcome }}
-          COMMIT: ${{ steps.commit.outcome }}
           GATES: ${{ steps.gates.outcome }}
+          COMMIT: ${{ steps.commit.outcome }}
           NEW_SHA: ${{ steps.commit.outputs.sha }}
         run: |
           state=failure
-          if [ "$NUMBER" = success ] && [ "$COMMIT" = success ] && [ "$GATES" = success ]; then
+          if [ "$NUMBER" = success ] && [ "$GATES" = success ] && [ "$COMMIT" = success ]; then
             state=success
           fi
           sha="${NEW_SHA:-$HEAD_SHA}"
@@ -98,8 +164,3 @@ jobs:
             -f context="decision-numbering" \
             -f description="Decision ledger checks" \
             -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-      - name: Remove label
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr edit "$PR_NUMBER" --remove-label ready-to-merge
