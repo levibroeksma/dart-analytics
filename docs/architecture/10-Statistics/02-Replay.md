@@ -41,8 +41,10 @@ scrubber (stage heading, `TURN n / N`, seat when several play, the darts,
 the visit total and the presenter's cells for that turn); a bar per loaded
 turn (full height = 180, 100+ visits accented, a dashed line at the mean)
 that selects a turn on tap; then each seat's total, 100+ visits and best
-visit; then the session line. The design's "vs your 30-day average" line is
-not built: the replay carries no cross-session data.
+visit. With an opponent the averages and these tiles sit in two columns,
+the second seat mirrored (right-aligned) so both names sit on the outside
+(`Stats.dc.html` 5c); then the session line. The design's "vs your
+30-day average" line is not built: the replay carries no cross-session data.
 
 That card is the only entry point. Step session rows on the Routines tab,
 the `session-result` PB line, the 501 `leg-stats` Best leg card and the

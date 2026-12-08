@@ -49,6 +49,8 @@ const stepButtonClass = cn(roundButtonClass, "size-11 disabled:opacity-35");
 const scrubberClass = "inset-well flex items-center gap-2 rounded-xl p-3";
 const resultClass = "inset-well flex flex-col gap-2 rounded-xl p-3";
 const turnEyebrowClass = cn(eyebrowClass, "truncate");
+const seatEyebrowClass = cn(eyebrowClass, "truncate px-1");
+const mirrorEffect = "index % 2 === 1 ? 'items-end text-right' : ''";
 const barEffect =
   "{ 'bg-foreground': bar.tone === 'selected', 'bg-accent': bar.tone === 'ton', 'bg-accent/40': bar.tone === 'plain' }";
 ---
@@ -108,14 +110,17 @@ const barEffect =
   <template x-if="$store.replay.header">
     <div class="flex flex-col gap-2">
       <div
-        class="grid gap-2 px-1 pt-3 pb-1"
+        class="grid gap-3 px-1 pt-3 pb-1"
         :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-2' : ''"
       >
         <template
-          x-for="summary in $store.replay.seatSummaries"
+          x-for="(summary, index) in $store.replay.seatSummaries"
           :key="summary.participantId"
         >
-          <div class="flex min-w-0 flex-col gap-2">
+          <div
+            class="flex min-w-0 flex-col gap-2"
+            :class={mirrorEffect}
+          >
             <span
               class="truncate font-mono text-overline font-semibold text-muted-foreground uppercase"
               x-text="$store.replay.seatSummaries.length > 1 ? summary.seat : '3-dart average'"
@@ -328,39 +333,53 @@ const barEffect =
         Load more turns
       </button>
 
-      <template
-        x-for="summary in $store.replay.seatSummaries"
-        :key="summary.participantId"
+      <div
+        class="grid gap-3"
+        :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-2' : ''"
       >
-        <div class="flex flex-col gap-1">
-          <span
-            class={eyebrowClass}
-            x-show="$store.replay.seatSummaries.length > 1"
-            x-cloak
-            x-text="summary.seat"
+        <template
+          x-for="(summary, index) in $store.replay.seatSummaries"
+          :key="summary.participantId"
+        >
+          <div
+            class="flex min-w-0 flex-col gap-2"
+            :class={mirrorEffect}
           >
-          </span>
-          <div class="grid grid-cols-3 gap-2">
-            <template
-              x-for="tile in [{ label: 'Total', value: summary.total.toLocaleString('en-US') }, { label: '100+', value: summary.tons }, { label: 'Best turn', value: summary.best }]"
-              :key="tile.label"
+            <span
+              class={seatEyebrowClass}
+              x-show="$store.replay.seatSummaries.length > 1"
+              x-cloak
+              x-text="summary.seat"
             >
-              <div class="inset-well flex flex-col gap-1 rounded-row p-3">
-                <span
-                  class="font-display text-lg"
-                  x-text="tile.value"
+            </span>
+            <div
+              class="grid w-full gap-2"
+              :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-1' : 'grid-cols-3'"
+            >
+              <template
+                x-for="tile in [{ label: 'Total', value: summary.total.toLocaleString('en-US') }, { label: '100+', value: summary.tons }, { label: 'Best turn', value: summary.best }]"
+                :key="tile.label"
+              >
+                <div
+                  class="inset-well flex flex-col gap-1 rounded-row p-3"
+                  :class={mirrorEffect}
                 >
-                </span>
-                <span
-                  class="font-mono text-eyebrow-sm font-semibold text-muted uppercase"
-                  x-text="tile.label"
-                >
-                </span>
-              </div>
-            </template>
+                  <span
+                    class="font-display text-lg"
+                    x-text="tile.value"
+                  >
+                  </span>
+                  <span
+                    class="font-mono text-eyebrow-sm font-semibold text-muted uppercase"
+                    x-text="tile.label"
+                  >
+                  </span>
+                </div>
+              </template>
+            </div>
           </div>
-        </div>
-      </template>
+        </template>
+      </div>
 
       <p
         class="text-sm text-muted-foreground"
