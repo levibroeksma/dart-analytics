@@ -90,7 +90,7 @@
     "prettier": "3.9.6",
     "prettier-plugin-astro": "0.14.1",
     "tsx": "^4.23.0",
-    "vitest": "^4.1.10",
+    "vitest": "^4.1.12",
     "wrangler": "^4.114.0"
   }
 }
