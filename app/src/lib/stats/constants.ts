@@ -1,11 +1,6 @@
 /** The minimum attempt count before a target's accuracy rate is shown, rather than "not enough darts yet". */
 export const MIN_TARGET_SAMPLE = 30;
 
-/** Ruleset versions whose `/statistics` view is a dedicated layout of self-fetching sections, not the `gameStats` store's generic cards. */
-export const DEDICATED_STATS_LAYOUTS: ReadonlySet<string> = new Set([
-  "SCORE_TRAINING_V1",
-]);
-
 /** The minimum attempt count before one row of a card's breakdown shows a rate; smaller rows show their count only. */
 export const MIN_ROW_SAMPLE = 10;
 
@@ -29,6 +24,7 @@ export const TRACK_LAYOUTS: ReadonlySet<string> = new Set([
   "SHANGHAI_V1",
   "AROUND_THE_CLOCK_V1",
   "BOBS27_V1",
+  "BASEBALL_V1",
 ]);
 
 /** Ruleset versions whose `/statistics` view is the Ace layout (`AceStatsOverview.astro`): period comparison tiles, the Track targets card, then the heatmap and session list (D563). */
@@ -50,12 +46,17 @@ export const MARKS_LAYOUTS: ReadonlySet<string> = new Set([
   "MICKEY_MOUSE_V1",
 ]);
 
-/** Ruleset versions whose `/statistics` view is the plain heatmap alone (`HeatmapStatsOverview.astro`): board games, with a target picker where the heatmap takes a `target` (`heatmap-targets.ts`). */
-export const HEATMAP_ONLY_LAYOUTS: ReadonlySet<string> = new Set([
-  "BASEBALL_V1",
+/** Ruleset versions whose `/statistics` view is the Elimination layout (`EliminationStatsOverview.astro`): Killer, Follow the Leader and Prisoner. */
+export const ELIMINATION_LAYOUTS: ReadonlySet<string> = new Set([
   "KILLER_V1",
-  "FIVES_V1",
-  "BULL_500_V1",
   "FOLLOW_THE_LEADER_V1",
   "PRISONER_V1",
+]);
+
+/** Ruleset versions whose `/statistics` view is the Fives layout (`FivesStatsOverview.astro`). */
+export const FIVES_LAYOUTS: ReadonlySet<string> = new Set(["FIVES_V1"]);
+
+/** Ruleset versions whose `/statistics` view is the plain heatmap alone (`HeatmapStatsOverview.astro`): board games, with a target picker where the heatmap takes a `target` (`heatmap-targets.ts`). */
+export const HEATMAP_ONLY_LAYOUTS: ReadonlySet<string> = new Set([
+  "BULL_500_V1",
 ]);

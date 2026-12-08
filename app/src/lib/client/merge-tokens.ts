@@ -97,6 +97,7 @@ export const UTILITY_GROUPS: Readonly<Record<string, string | null>> = {
   "inset-well": null,
   "inset-well-muted": null,
   "glass-sheet": null,
+  "glass-overlay": null,
   "setting-badge": null,
   "slider-fill": null,
   "slider-thumb": null,

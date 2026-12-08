@@ -7,6 +7,9 @@ import {
   encodeCursor,
   decodeCursor,
   encodeDataVersion,
+  foldedBuckets,
+  addMetricCounts,
+  sumBuckets,
 } from "@modules/stats/sections/series.module";
 
 describe("isClosed", () => {
@@ -272,5 +275,78 @@ describe("rowBuckets", () => {
 
     expect(buckets.map((bucket) => bucket.sampleSize)).toEqual([2, 7]);
     expect(rows.map((row) => row.n)).toEqual([2, 5]);
+  });
+});
+
+describe("foldedBuckets", () => {
+  const CTX = {
+    to: "2026-10-01T00:00:00.000Z",
+    now: new Date("2026-11-01T00:00:00.000Z"),
+  };
+  const session = (bucketStart: string, metrics: number) => ({
+    sessionId: bucketStart + metrics,
+    bucketStart,
+    bucketEnd: "2026-10-01T00:00:00.000Z",
+    metrics,
+  });
+
+  it("sums sessions per bucket start, one sample per session", () => {
+    const buckets = foldedBuckets(
+      [
+        session("2026-09-01", 2),
+        session("2026-08-01", 1),
+        session("2026-09-01", 3),
+      ],
+      CTX,
+      () => 0,
+      (a, b) => a + b,
+    );
+    expect(buckets.map((b) => [b.start, b.sampleSize, b.metrics])).toEqual([
+      ["2026-08-01", 1, 1],
+      ["2026-09-01", 2, 5],
+    ]);
+  });
+
+  it("emits nothing for no sessions", () => {
+    expect(
+      foldedBuckets(
+        [],
+        CTX,
+        () => 0,
+        (a: number, b: number) => a + b,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("addMetricCounts", () => {
+  it("sums every numeric leaf and leaves its inputs unchanged", () => {
+    const a = { a: 1, n: { b: 2 } };
+    expect(addMetricCounts(a, { a: 3, n: { b: 4 } })).toEqual({
+      a: 4,
+      n: { b: 6 },
+    });
+    expect(a).toEqual({ a: 1, n: { b: 2 } });
+  });
+});
+
+describe("sumBuckets", () => {
+  const bucket = (n: number) => ({
+    start: "a",
+    end: "b",
+    closed: true,
+    sampleSize: 1,
+    metrics: { n },
+  });
+  const add = (a: { n: number }, b: { n: number }) => ({ n: a.n + b.n });
+
+  it("sums every bucket's metrics from empty", () => {
+    expect(sumBuckets([bucket(2), bucket(3)], () => ({ n: 0 }), add)).toEqual({
+      n: 5,
+    });
+  });
+
+  it("is empty with no buckets", () => {
+    expect(sumBuckets([], () => ({ n: 0 }), add)).toEqual({ n: 0 });
   });
 });

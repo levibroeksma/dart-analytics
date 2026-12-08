@@ -3,8 +3,9 @@ import { GAME_TYPE_BY_RULESET } from "@lib/game/rulesets/capabilities";
 import {
   ACE_LAYOUTS,
   CHECKOUT_LAYOUTS,
-  DEDICATED_STATS_LAYOUTS,
   DOUBLES_TRAINING_LAYOUTS,
+  ELIMINATION_LAYOUTS,
+  FIVES_LAYOUTS,
   HEATMAP_ONLY_LAYOUTS,
   MARKS_LAYOUTS,
   MAX_LANDING_DARTS,
@@ -22,26 +23,39 @@ describe("MIN_TARGET_SAMPLE", () => {
   });
 });
 
-describe("DEDICATED_STATS_LAYOUTS", () => {
-  it("holds SCORE_TRAINING_V1 only", () => {
-    expect([...DEDICATED_STATS_LAYOUTS]).toEqual(["SCORE_TRAINING_V1"]);
-  });
-});
+/** Score Training's dedicated layout, selected by name on `/statistics` (`index.astro`); no other layout set may claim it. */
+const SCORE_TRAINING_LAYOUT: ReadonlySet<string> = new Set([
+  "SCORE_TRAINING_V1",
+]);
 
 describe("HEATMAP_ONLY_LAYOUTS", () => {
   it("holds the plain-heatmap games, never a dedicated layout", () => {
-    expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual(
-      [
-        "BASEBALL_V1",
-        "BULL_500_V1",
-        "FIVES_V1",
-        "FOLLOW_THE_LEADER_V1",
-        "KILLER_V1",
-        "PRISONER_V1",
-      ].sort(),
-    );
+    expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual(["BULL_500_V1"]);
     for (const key of HEATMAP_ONLY_LAYOUTS)
-      expect(DEDICATED_STATS_LAYOUTS.has(key)).toBe(false);
+      expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);
+  });
+});
+
+describe("ELIMINATION_LAYOUTS", () => {
+  it("holds Killer, Follow the Leader and Prisoner, outside every other layout set", () => {
+    expect([...ELIMINATION_LAYOUTS].sort()).toEqual([
+      "FOLLOW_THE_LEADER_V1",
+      "KILLER_V1",
+      "PRISONER_V1",
+    ]);
+    for (const key of ELIMINATION_LAYOUTS)
+      for (const other of [
+        ACE_LAYOUTS,
+        CHECKOUT_LAYOUTS,
+        DOUBLES_TRAINING_LAYOUTS,
+        FIVES_LAYOUTS,
+        HEATMAP_ONLY_LAYOUTS,
+        MARKS_LAYOUTS,
+        SCORE_TRAINING_LAYOUT,
+        TRACK_LAYOUTS,
+        X01_LAYOUTS,
+      ])
+        expect(other.has(key)).toBe(false);
   });
 });
 
@@ -50,7 +64,7 @@ describe("ACE_LAYOUTS", () => {
     expect([...ACE_LAYOUTS]).toEqual(["ACE_V1"]);
     for (const other of [
       HEATMAP_ONLY_LAYOUTS,
-      DEDICATED_STATS_LAYOUTS,
+      SCORE_TRAINING_LAYOUT,
       DOUBLES_TRAINING_LAYOUTS,
       TRACK_LAYOUTS,
       X01_LAYOUTS,
@@ -60,20 +74,20 @@ describe("ACE_LAYOUTS", () => {
 });
 
 describe("TRACK_LAYOUTS", () => {
-  it("holds the four per-target Track games, outside every other layout set", () => {
+  it("holds the five per-target Track games, outside every other layout set", () => {
     expect([...TRACK_LAYOUTS].sort()).toEqual([
       "AROUND_THE_CLOCK_V1",
+      "BASEBALL_V1",
       "BOBS27_V1",
       "SHANGHAI_V1",
       "SINGLES_V1",
     ]);
     for (const key of TRACK_LAYOUTS) {
       expect(HEATMAP_ONLY_LAYOUTS.has(key)).toBe(false);
-      expect(DEDICATED_STATS_LAYOUTS.has(key)).toBe(false);
+      expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);
       expect(DOUBLES_TRAINING_LAYOUTS.has(key)).toBe(false);
       expect(X01_LAYOUTS.has(key)).toBe(false);
     }
-    expect(HEATMAP_ONLY_LAYOUTS.has("BASEBALL_V1")).toBe(true);
   });
 });
 
@@ -82,7 +96,7 @@ describe("DOUBLES_TRAINING_LAYOUTS", () => {
     expect([...DOUBLES_TRAINING_LAYOUTS]).toEqual(["DOUBLES_TRAINING_V1"]);
     for (const key of DOUBLES_TRAINING_LAYOUTS) {
       expect(HEATMAP_ONLY_LAYOUTS.has(key)).toBe(false);
-      expect(DEDICATED_STATS_LAYOUTS.has(key)).toBe(false);
+      expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);
       expect(X01_LAYOUTS.has(key)).toBe(false);
     }
   });
@@ -93,7 +107,7 @@ describe("X01_LAYOUTS", () => {
     expect([...X01_LAYOUTS].sort()).toEqual(["501_V1", "501_V2"]);
     for (const key of X01_LAYOUTS) {
       expect(HEATMAP_ONLY_LAYOUTS.has(key)).toBe(false);
-      expect(DEDICATED_STATS_LAYOUTS.has(key)).toBe(false);
+      expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);
     }
   });
 });
@@ -135,7 +149,7 @@ describe("CHECKOUT_LAYOUTS", () => {
     ]);
     for (const other of [
       HEATMAP_ONLY_LAYOUTS,
-      DEDICATED_STATS_LAYOUTS,
+      SCORE_TRAINING_LAYOUT,
       DOUBLES_TRAINING_LAYOUTS,
       TRACK_LAYOUTS,
       ACE_LAYOUTS,
@@ -156,7 +170,7 @@ describe("MARKS_LAYOUTS", () => {
     ]);
     for (const other of [
       HEATMAP_ONLY_LAYOUTS,
-      DEDICATED_STATS_LAYOUTS,
+      SCORE_TRAINING_LAYOUT,
       DOUBLES_TRAINING_LAYOUTS,
       TRACK_LAYOUTS,
       ACE_LAYOUTS,
@@ -164,5 +178,23 @@ describe("MARKS_LAYOUTS", () => {
       X01_LAYOUTS,
     ])
       for (const key of MARKS_LAYOUTS) expect(other.has(key)).toBe(false);
+  });
+});
+
+describe("FIVES_LAYOUTS", () => {
+  it("holds Fives alone, outside every other layout set", () => {
+    expect([...FIVES_LAYOUTS]).toEqual(["FIVES_V1"]);
+    for (const other of [
+      ACE_LAYOUTS,
+      CHECKOUT_LAYOUTS,
+      DOUBLES_TRAINING_LAYOUTS,
+      ELIMINATION_LAYOUTS,
+      HEATMAP_ONLY_LAYOUTS,
+      MARKS_LAYOUTS,
+      SCORE_TRAINING_LAYOUT,
+      TRACK_LAYOUTS,
+      X01_LAYOUTS,
+    ])
+      expect(other.has("FIVES_V1")).toBe(false);
   });
 });

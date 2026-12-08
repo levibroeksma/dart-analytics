@@ -11,6 +11,8 @@ import type {
   LadderProgressMetrics,
   LegStatsMetrics,
   LooseDartsMetrics,
+  EliminationMetrics,
+  FivesMetrics,
   MarksMetrics,
   MissDirectionMetrics,
   ScoringTrendMetrics,
@@ -44,6 +46,8 @@ export type SectionId =
   | "bobs27-survival"
   | "shanghai-count"
   | "marks"
+  | "elimination"
+  | "fives"
   | "training-result"
   | "large-target-accuracy"
   | "aim-drift"
@@ -190,6 +194,8 @@ export type ServerSectionId =
   | "bobs27-survival"
   | "shanghai-count"
   | "marks"
+  | "elimination"
+  | "fives"
   | "training-result"
   | "heatmap"
   | "large-target-accuracy"
@@ -214,6 +220,8 @@ export type ServerSectionMetrics = {
   "bobs27-survival": Bobs27SurvivalMetrics;
   "shanghai-count": ShanghaiCountMetrics;
   marks: MarksMetrics;
+  elimination: EliminationMetrics;
+  fives: FivesMetrics;
   "training-result": TrainingResultMetrics;
   "large-target-accuracy": AimCountMetrics;
   "aim-drift": AimCountMetrics;
@@ -354,26 +362,33 @@ export type ReplayTurnView = {
   cells: readonly ReplayCell[];
 };
 
-/** The loaded turns of one stage, under its heading (`Leg 2`, `Set 1 · Leg 3`); `null` hides it (a session's lone `EXERCISE_BLOCK`). */
-export type ReplayStageGroup = {
-  stageId: string;
+/** The selected turn as the replay's turn scrubber shows it: its row, its stage heading (`Set 1 · Leg 3`; `null` for a session's lone `EXERCISE_BLOCK`), its place among the loaded turns, and the scrubber's label joining them (`Leg 1 · Turn 3 / 7`, plus the seat when several play). */
+export type ReplaySelectedTurn = ReplayTurnView & {
   heading: string | null;
-  rows: readonly ReplayTurnView[];
+  position: number;
+  count: number;
+  label: string;
 };
 
-/** One point of a replay score curve, its bar width a percent of the highest score drawn. */
-export type ReplayCurvePoint = {
-  visit: number;
-  score: number;
-  widthPercent: number;
+/** One bar of the replay's turn chart: the turn's total as a percent of a 180 visit, and whether it is the selected turn or a 100+ visit. */
+export type ReplayTurnBar = {
+  index: number;
+  heightPercent: number;
+  tone: "selected" | "ton" | "plain";
 };
 
-/** One seat's replay score curve, as the replay page draws it. */
-export type ReplayCurveRow = {
+/** One seat's summary over the loaded turns, from stored facts only: 3-dart average, total scored, 100+ visits and best visit. */
+export type ReplaySeatSummary = {
   participantId: string;
   seat: string;
-  points: readonly ReplayCurvePoint[];
+  average: string;
+  total: number;
+  tons: number;
+  best: number;
 };
+
+/** Which layer the replay board shows: the selected turn's darts, or every loaded dart as a density heatmap. */
+export type ReplayBoardView = "TURNS" | "HEATMAP";
 
 /** The range part of a game section request; `target` only for `heatmap`. */
 export type GameSectionRange = {
@@ -425,3 +440,5 @@ export * from "./track/types";
 export * from "./ace/types";
 export * from "./checkout/types";
 export * from "./marks/types";
+export * from "./elimination/types";
+export * from "./fives/types";

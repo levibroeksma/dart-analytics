@@ -390,9 +390,9 @@
       "id": "component:GrowingCard",
       "area": "components",
       "designHash": null,
-      "codeHash": "003349960e9a38177d18971c596679129bf57a055a392d5253ba26878b5e17d0",
+      "codeHash": "f064932c2c2c2df7084143fe536a92f582a8688e405cbc12f09d23ea516f5544",
       "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "date": "2026-12-08"
     },
     {
       "id": "component:IconButton",
@@ -478,9 +478,9 @@
       "id": "component:Pagination",
       "area": "components",
       "designHash": "17a129f57fe2809b1e096e5c01fad4b1848c32d324adb5dcdad67ee5f8ddd645",
-      "codeHash": "49e9afec418e4b634182ea0393c7db714d0aa4839123ee3851c72c94310e6877",
+      "codeHash": "94659515d026fa2fe14ae6126223073f98576f8a40d3242d24f952a328d5b2ff",
       "decision": "design-wins",
-      "date": "2026-11-05"
+      "date": "2026-12-08"
     },
     {
       "id": "component:PlayerSettingsCard",
@@ -607,14 +607,6 @@
       "area": "components",
       "designHash": null,
       "codeHash": "7b545170d3b956a6c7c305ec5c1954bdde766c3357b9985e48dc05d39485158f",
-      "decision": "accepted-divergence",
-      "date": "2026-11-05"
-    },
-    {
-      "id": "component:StatsHeatmap",
-      "area": "components",
-      "designHash": null,
-      "codeHash": "b91fb5bfbe5a3754ccfba3a17c5f2edc7761e9e70224cb0c4354d30a16d47461",
       "decision": "accepted-divergence",
       "date": "2026-11-05"
     },

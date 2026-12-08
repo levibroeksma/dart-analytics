@@ -1,3 +1,5 @@
+import { emptyFivesMetrics } from "@modules/stats/sections/fives.module";
+import { emptyEliminationMetrics } from "@modules/stats/sections/elimination.module";
 import { describe, expect, it } from "vitest";
 import {
   chunkWindows,
@@ -427,6 +429,17 @@ describe("mergeMetrics", () => {
     ]);
   });
 
+  it("keeps a miss-direction aim that only the first chunk has", () => {
+    const merged = mergeMetrics(
+      "miss-direction",
+      { "DOUBLE:16": [{ sector: 2, radial: "OUTSIDE", darts: 4 }] },
+      {},
+    );
+    expect(merged).toEqual({
+      "DOUBLE:16": [{ sector: 2, radial: "OUTSIDE", darts: 4 }],
+    });
+  });
+
   it("sums shanghai-count", () => {
     const merged = mergeMetrics(
       "shanghai-count",
@@ -469,6 +482,24 @@ describe("mergeMetrics", () => {
       closeOuts: { games: 2, darts: 18 },
       duel: { games: 2, wins: 2, darts: 18, points: 120 },
     });
+  });
+
+  it("sums elimination metrics field-wise, nested beds included", () => {
+    const base = emptyEliminationMetrics();
+    base.wins = 1;
+    base.followTheLeader.byBed.BULL = { visits: 3, matched: 1 };
+    const merged = mergeMetrics("elimination", base, base);
+    expect(merged.wins).toBe(2);
+    expect(merged.followTheLeader.byBed.BULL).toEqual({
+      visits: 6,
+      matched: 2,
+    });
+  });
+
+  it("sums fives metrics field-wise", () => {
+    const base = { ...emptyFivesMetrics(), visits: 4, winVisits: 2 };
+    const merged = mergeMetrics("fives", base, base);
+    expect(merged).toEqual({ ...emptyFivesMetrics(), visits: 8, winVisits: 4 });
   });
 
   it("sums training-result sessions and totals but takes the max best", () => {

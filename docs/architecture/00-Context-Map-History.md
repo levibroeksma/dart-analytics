@@ -4,6 +4,7 @@ scope: context-map version history and point-in-time task records
 read-when: never during a task — provenance only
 updated: 2026-11-20
 updated: 2026-11-22
+updated: 2026-11-26
 -->
 
 # Context Map History
@@ -19,6 +20,17 @@ updated: 2026-11-22
 # Version History
 
 > **Version:** 1.259.0 (2026-11-23 — Weekly Dependabot updates D0568: `.github/dependabot.yml` (npm `/app` + github-actions, Monday 06:00 Europe/Amsterdam, 2-day cooldown, limit 5, minor+patch grouped); `.github/workflows/dependency-review.yml` posts a Claude impact comment on breaking updates via `scripts/dependency-review-select.sh`; new gate `check-dependabot-config.sh` + fixture test; `03-Engineering-Workflow.md` § Dependency Updates with owner setup)
+> **Version:** 1.264.0 (2026-11-26 — Baseball statistics page (D0572): `BASEBALL_V1` gains `intent-derived` and `target-sequence`; a `BASEBALL` walker in `derived-aims.module.ts` aims each owner dart at its inning's number through the engine's new `activeTargetOf`; `heatmap-targets.ts` gives Baseball a 1 to 9 picker and rows; `BASEBALL_V1` moves from `HEATMAP_ONLY_LAYOUTS` to `TRACK_LAYOUTS` (File Inventory rows; Section Catalog 1.18.0, Statistics Overview tag table).)
+
+> **Version:** 1.263.0 (2026-11-26 — Fives statistics page (D0571): new server section `fives` replayed from `v_game_replay` through `foldFivesState` (no migration; `fives.module.ts`); `addMetricCounts` in `series.module.ts`, `ownerIn` in `replay.module.ts`, `compareMeasures` in `comparison-tile.ts`, `sumBuckets`, the `ComparisonStatsLayout.astro`/`AimTableCard.astro` components and a generic `replayLoad` in `statistics.service.ts` now shared with `marks`/`elimination`; `FIVES_LAYOUTS` and `FivesStatsOverview.astro` (File Inventory, Component Inventory rows; Section Catalog 1.17.0, Statistics Overview replay readers). Bull 500 stays heatmap-only.)
+
+> **Version:** 1.262.0 (2026-11-26 — Retro gate hardening: `.husky/pre-push` runs `check-types.sh` when the push touches `app/`, and `fallow-gate.sh` before the quality ratchet when it touches `app/src/`; `fallow-gate.sh` lists each dead-code finding (symbol, file:line, both sides of a duplicate export); `capturing-discovered-work` calls a failure pre-existing only when it is red on `origin/main`; `finishing-a-dart-branch` and `DECISIONS.md` add `ready-to-merge` when a PR with a pending decision opens; `screenshot-page.mjs` gains `--fixture`; `check-test-coverage.sh` exempts pure renames and whole-block moves (D0570).)
+
+> **Version:** 1.261.0 (2026-11-25 — Elimination statistics page (D0569): new server section `elimination` for Killer, Follow the Leader and Prisoner, replayed from `v_game_replay` through the engines' own folds (no migration; `elimination.module.ts`); `findMarksFoldRows` → `findReplayFoldRows`, `ownerSessions`/`foldOwnerSessions` in `replay.module.ts`, `foldedBuckets` in `series.module.ts`, Marks re-pointed; layout `EliminationStatsOverview.astro`, `ELIMINATION_LAYOUTS`, `lib/stats/elimination/`, `eliminationSection()`; `comparisonSection`'s `toTiles` receives the page game; Section Catalog 1.16.0.)
+
+> **Version:** 1.260.0 (2026-11-23 — Issue fixes #1385, #1216, #1219: stats helpers orphaned by the `gameStats` removal and `StatsHeatmap.astro` are deleted (File Inventory, Component Inventory and Statistics Overview/Section Catalog references updated; `RESULT_DIRECTION` stays as the D367 contract); `merge-metrics.ts` gains an internal `mergeByKey` and Doubles Lock's summary reuses `passRows` (File Inventory row); Mickey Mouse results gain marks per round, bulls and the 1v1 comparison through the new shared `MarksBullResults.astro` (File Inventory and Component Inventory rows).)
+
+> **Version:** 1.259.0 (2026-11-23 — Issue fixes #1382/#1325, #1381, #1161, #1367, #1323: the unread `gameStats` store is deleted (its File Inventory row removed, `defaultRange` moved to `routine-stats.store.ts`); 501 holds its match-winning board dart on the board during the confirm; the tap pad's BULL reads 50 while D is armed (Component Inventory rows updated); pre-commit runs test-coverage, type-barrels and dupes first and adds context-budget; `scripts/check-types.sh` and its fixture test are added (File Inventory rows) and replace `npm run check` in `validate:app` and CI D0568.)
 
 > **Version:** 1.258.0 (2026-11-22 — Statistics Overview §2 (#1326): registry field table gains `siteByTagWhenFiltered`. The issue's File Inventory decision count for `decisions/api.md` no longer exists after the MADR split.)
 

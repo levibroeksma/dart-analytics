@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  binPoints,
   HEATMAP_CELL_MM,
   heatmapBuckets,
   heatmapCellRowsFromAims,
@@ -142,5 +143,20 @@ describe("inferredHeatmapCellRows", () => {
       ),
     ).toBe(1);
     expect(inferredHeatmapCellRows(sessions, "TREBLE:19")).toEqual([]);
+  });
+});
+
+describe("binPoints", () => {
+  it("bins points into 5 mm cells with floor, one row per occupied cell", () => {
+    expect(
+      binPoints([
+        { x: 0.5, y: 0.5 },
+        { x: 4.9, y: 1 },
+        { x: -0.1, y: 12 },
+      ]),
+    ).toEqual([
+      { ix: 0, iy: 0, darts: 2 },
+      { ix: -1, iy: 2, darts: 1 },
+    ]);
   });
 });

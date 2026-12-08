@@ -441,9 +441,42 @@ describe("statistics section registry", () => {
     }
   });
 
-  it("gives Baseball the higher result direction and only the board tag", () => {
+  it("offers elimination on Killer, Follow the Leader and Prisoner only", () => {
+    expect(SECTIONS.elimination).toMatchObject({
+      requires: ["board"],
+      games: ["KILLER", "FOLLOW_THE_LEADER", "PRISONER"],
+      computeSite: "server",
+      bucketable: true,
+      includesAbandoned: false,
+    });
+    const games = new Set(["KILLER", "FOLLOW_THE_LEADER", "PRISONER"]);
+    for (const gameType of new Set(Object.values(GAME_TYPE_BY_RULESET))) {
+      expect(sectionsForGame(gameType).includes("elimination")).toBe(
+        games.has(gameType),
+      );
+    }
+  });
+
+  it("offers fives on Fives only", () => {
+    expect(SECTIONS.fives).toMatchObject({
+      requires: ["board"],
+      games: ["FIVES"],
+      computeSite: "server",
+      bucketable: true,
+      includesAbandoned: false,
+    });
+    for (const gameType of new Set(Object.values(GAME_TYPE_BY_RULESET))) {
+      expect(sectionsForGame(gameType).includes("fives")).toBe(
+        gameType === "FIVES",
+      );
+    }
+  });
+
+  it("gives Baseball the higher result direction and the board, derived-intent and target-sequence tags", () => {
     expect(RESULT_DIRECTION.BASEBALL).toBe("higher");
-    expect(tagsForGameType("BASEBALL")).toEqual(new Set(["board"]));
+    expect(tagsForGameType("BASEBALL")).toEqual(
+      new Set(["board", "intent-derived", "target-sequence"]),
+    );
   });
 
   it("gives Ace no result direction and the board and derived-intent tags", () => {
@@ -453,17 +486,20 @@ describe("statistics section registry", () => {
     );
   });
 
-  it("offers Ace the per-target sections its derived aim serves, computed on the server", () => {
-    const sections = sectionsForGame("ACE");
-    for (const id of [
-      "target-accuracy",
-      "miss-direction",
-      "loose-darts",
-    ] as const) {
-      expect(sections).toContain(id);
-      expect(sectionSite(SECTIONS[id], "ACE")).toBe("server");
-    }
-  });
+  it.each(["ACE", "BASEBALL"] as const)(
+    "offers %s the per-target sections its derived aim serves, computed on the server",
+    (game) => {
+      const sections = sectionsForGame(game);
+      for (const id of [
+        "target-accuracy",
+        "miss-direction",
+        "loose-darts",
+      ] as const) {
+        expect(sections).toContain(id);
+        expect(sectionSite(SECTIONS[id], game)).toBe("server");
+      }
+    },
+  );
 
   it("gives Bull 500 no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.BULL_500).toBeNull();

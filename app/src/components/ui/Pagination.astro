@@ -1,26 +1,28 @@
 ---
 /**
- * Pager: previous chevron, current page, next chevron, in one inset-well
- * pill. Every prop but `ariaLabel` is an Alpine expression read from the
- * enclosing scope. Without `totalExpr` only the current page shows, for a
- * cursor-paged list whose page count is unknown.
+ * Pager: bare previous and next chevrons (35% at the ends) around round page
+ * numbers in one full-width inset-well pill; the current page is raised glass
+ * and an ellipsis stands for hidden pages. Every prop but `ariaLabel` is an
+ * Alpine expression read from the enclosing scope.
  * @param {string} pageExpr Alpine expression yielding the 1-based current page
- * @param {string} [totalExpr] Alpine expression yielding the page count
+ * @param {string} itemsExpr Alpine expression yielding the page slots (`pageItems`)
  * @param {string} hasPreviousExpr Alpine expression: a previous page exists
  * @param {string} hasNextExpr Alpine expression: a next page exists
  * @param {string} onPrevious Alpine expression run on Previous
  * @param {string} onNext Alpine expression run on Next
- * @param {string} [disabledExpr] Alpine expression: disable both buttons, e.g. while loading
+ * @param {string} onPage Alpine expression run on a page number, with that number as `item`
+ * @param {string} [disabledExpr] Alpine expression: disable every button, e.g. while loading
  * @param {string} [ariaLabel] Accessible name of the pager
  * @param {string} [class] Extra classes
  */
 interface Props {
   pageExpr: string;
-  totalExpr?: string;
+  itemsExpr: string;
   hasPreviousExpr: string;
   hasNextExpr: string;
   onPrevious: string;
   onNext: string;
+  onPage: string;
   disabledExpr?: string;
   ariaLabel?: string;
   class?: string;
@@ -30,11 +32,12 @@ interface Props {
 // Props
 const {
   pageExpr,
-  totalExpr,
+  itemsExpr,
   hasPreviousExpr,
   hasNextExpr,
   onPrevious,
   onNext,
+  onPage,
   disabledExpr = "false",
   ariaLabel = "Pagination",
   class: classNameProp,
@@ -52,11 +55,17 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
 
 // Styles
 const wrapperClass = cn(
-  "inset-well mx-auto flex w-fit items-center gap-1 rounded-full p-1",
+  "inset-well flex w-full items-center gap-1 rounded-full p-1",
   classNameProp,
 );
 const stepClass =
-  "size-9 gap-0 rounded-full px-0 py-0 text-foreground disabled:opacity-35";
+  "size-9 shrink-0 gap-0 rounded-full px-0 py-0 text-foreground disabled:opacity-35";
+const pageClass =
+  "size-9 shrink-0 cursor-pointer rounded-full font-mono text-xs font-semibold text-foreground disabled:cursor-default";
+const currentClass = "glass-button";
+const ellipsisClass =
+  "flex size-9 shrink-0 items-center justify-center font-mono text-xs font-semibold text-muted-foreground";
+const pageEffect = `${pageExpr} === item ? '${currentClass}' : ''`;
 ---
 
 <nav
@@ -78,23 +87,36 @@ const stepClass =
       aria-hidden="true"
     />
   </Button>
-  <p
-    class="flex min-w-24 items-center justify-center gap-1 px-3 text-sm tabular-nums"
-    aria-live="polite"
-  >
-    <span
-      class="font-semibold text-foreground"
-      x-text={pageExpr}
+  <div class="flex flex-1 justify-between gap-0.5">
+    <template
+      x-for={`(item, slot) in ${itemsExpr}`}
+      :key="slot"
     >
-    </span>
-    {
-      totalExpr && (
-        <span class="text-muted-foreground">
-          / <span x-text={totalExpr} />
+      <span class="contents">
+        <span
+          class={ellipsisClass}
+          aria-hidden="true"
+          x-show="item === '…'"
+          x-cloak
+        >
+          …
         </span>
-      )
-    }
-  </p>
+        <button
+          type="button"
+          class={pageClass}
+          x-show="item !== '…'"
+          x-cloak
+          x-text="item"
+          :class={pageEffect}
+          :aria-current={`${pageExpr} === item ? 'page' : null`}
+          :aria-label="`Page ${item}`"
+          :disabled={disabledExpr}
+          @click={onPage}
+        >
+        </button>
+      </span>
+    </template>
+  </div>
   <Button
     variant="ghost"
     class={stepClass}

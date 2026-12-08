@@ -74,7 +74,7 @@ describe("gameSessionList", () => {
       from: new Date(NOW.getTime() - 30 * DAY).toISOString(),
       to: new Date(NOW.getTime() + 60_000).toISOString(),
       status: "completed",
-      limit: 10,
+      limit: 5,
     });
     expect(s.rows.map((r) => r.id)).toEqual(["a", "b"]);
     expect(s.hasNext).toBe(true);
@@ -90,7 +90,7 @@ describe("gameSessionList", () => {
     await s.next();
     expect(fetchGameSessions).toHaveBeenLastCalledWith(
       "SCORE_TRAINING",
-      expect.objectContaining({ cursor: "c1", limit: 10 }),
+      expect.objectContaining({ cursor: "c1", limit: 5 }),
     );
     expect(s.rows.map((r) => r.id)).toEqual(["b"]);
     expect(s.hasNext).toBe(false);
@@ -104,13 +104,60 @@ describe("gameSessionList", () => {
   });
 
   it("derives the page count from the server total", async () => {
-    fetchGameSessions.mockResolvedValue(page(["a"], "c1", 56));
+    fetchGameSessions.mockResolvedValue(page(["a"], "c1", 26));
     const { s } = section();
     await s.load(NOW);
     expect(s.totalPages).toBe(6);
-    fetchGameSessions.mockResolvedValue(page(["a"], null, 10));
+    fetchGameSessions.mockResolvedValue(page(["a"], null, 5));
     await s.load(NOW);
     expect(s.totalPages).toBe(1);
+  });
+
+  it("labels the shown range against the server total", async () => {
+    fetchGameSessions.mockResolvedValueOnce(
+      page(["a", "b", "c", "d", "e"], "c1", 7),
+    );
+    fetchGameSessions.mockResolvedValueOnce(page(["f", "g"], null, 7));
+    const { s } = section();
+    await s.load(NOW);
+    expect(s.rangeLabel).toBe("1–5 of 7");
+    await s.next();
+    expect(s.rangeLabel).toBe("6–7 of 7");
+  });
+
+  it("lists the pager's page numbers around the current page", async () => {
+    fetchGameSessions.mockResolvedValue(page(["a"], "c1", 60));
+    const { s } = section();
+    await s.load(NOW);
+    expect(s.pageItems).toEqual([1, 2, 3, 4, 5, "…", 12]);
+  });
+
+  it("has no range label without a server total", async () => {
+    fetchGameSessions.mockResolvedValue(page(["a"], null));
+    const { s } = section();
+    await s.load(NOW);
+    expect(s.rangeLabel).toBe("");
+  });
+
+  it("jumps to a numbered page by walking the cursors it does not know yet", async () => {
+    fetchGameSessions.mockImplementation(
+      (_game: string, params: { cursor?: string }) => {
+        const at = params.cursor === undefined ? 0 : Number(params.cursor);
+        return Promise.resolve(
+          page([`p${at}`], at < 3 ? String(at + 1) : null, 16),
+        );
+      },
+    );
+    const { s } = section();
+    await s.load(NOW);
+    await s.goToPage(3);
+    expect(s.pageNumber).toBe(3);
+    expect(s.rows.map((r) => r.id)).toEqual(["p2"]);
+    await s.goToPage(1);
+    expect(s.pageNumber).toBe(1);
+    expect(s.rows.map((r) => r.id)).toEqual(["p0"]);
+    await s.goToPage(9);
+    expect(s.pageNumber).toBe(1);
   });
 
   it("has no page count when the page carries no total", async () => {
@@ -149,7 +196,7 @@ describe("gameSessionList", () => {
     await s.load(NOW);
     expect(fetchGameSessions).toHaveBeenCalledWith(
       "501",
-      expect.objectContaining({ status: "completed", limit: 10 }),
+      expect.objectContaining({ status: "completed", limit: 5 }),
     );
   });
 
@@ -173,12 +220,10 @@ describe("gameSessionList", () => {
     fetchGameSessions.mockResolvedValue(page(["a"], null));
     const score = section();
     await score.s.load(NOW);
-    expect(score.s.caption(score.s.rows[0])).toBe(
-      "9.0 avg · 30 darts · 10 min",
-    );
+    expect(score.s.caption(score.s.rows[0])).toBe("9.0 avg · 30 darts");
     const other = section("501_V1");
     await other.s.load(NOW);
-    expect(other.s.caption(other.s.rows[0])).toBe("30 darts · 10 min");
+    expect(other.s.caption(other.s.rows[0])).toBe("30 darts");
   });
 
   it("is empty when no sessions returned", async () => {

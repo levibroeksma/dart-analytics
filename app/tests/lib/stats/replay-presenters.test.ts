@@ -531,7 +531,7 @@ describe("REPLAY_PRESENTERS", () => {
     expect(sessionLine(game).entries[0]!.value).toBe("60");
   });
 
-  it("shows each Score Training seat's running total", () => {
+  it("shows each Score Training seat's running total, and leaves the session total to the replay's summary tiles", () => {
     const game = playScoreTraining();
 
     expect(valuesOf(turnCells(game), "Total")).toEqual([
@@ -542,10 +542,7 @@ describe("REPLAY_PRESENTERS", () => {
       "241",
       "211",
     ]);
-    expect(sessionLine(game).entries).toEqual([
-      { participantId: PLAYER_ONE.participantId, label: "Total", value: "241" },
-      { participantId: PLAYER_TWO.participantId, label: "Total", value: "211" },
-    ]);
+    expect(sessionLine(game)).toEqual({ entries: [], curves: [] });
   });
 
   it("marks Singles hits against the target each visit was thrown at", () => {
