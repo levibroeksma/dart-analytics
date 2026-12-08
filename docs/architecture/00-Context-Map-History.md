@@ -17,6 +17,8 @@ updated: 2026-12-08
 
 # Version History
 
+> **Version:** 1.266.0 (2026-12-08 — Decision numbering without the label (D0575): `decision-ids.yml` is a `workflow_run` on `checks`, `pr-gates`, `integration`, `db-rehearsal`, `graph` and `dependency-review`; it numbers once every other PR check is green and only `quality / decision-ledger` is red, and commits with the decision bot GitHub App token so CI on the commit needs no approval (falls back to `GITHUB_TOKEN`). `ready-to-merge` stays only as a manual fallback that numbers at once; removed as a required step from `DECISIONS.md` steps 7–9, root and docs `CLAUDE.md`, the PR template, `finishing-a-dart-branch`, `context-maintenance`, `run-all-gates` and the File Inventory rows.)
+
 > **Version:** 1.265.0 (2026-12-08 — Weekly Dependabot updates D0574: `.github/dependabot.yml` (npm `/app` + github-actions, Monday 06:00 Europe/Amsterdam, 2-day cooldown, limit 5, minor+patch grouped); `.github/workflows/dependency-review.yml` posts a Claude impact comment on breaking updates via `scripts/dependency-review-select.sh`; new gate `check-dependabot-config.sh` + fixture test; `03-Engineering-Workflow.md` § Dependency Updates with owner setup)
 > **Version:** 1.264.0 (2026-11-26 — Baseball statistics page (D0572): `BASEBALL_V1` gains `intent-derived` and `target-sequence`; a `BASEBALL` walker in `derived-aims.module.ts` aims each owner dart at its inning's number through the engine's new `activeTargetOf`; `heatmap-targets.ts` gives Baseball a 1 to 9 picker and rows; `BASEBALL_V1` moves from `HEATMAP_ONLY_LAYOUTS` to `TRACK_LAYOUTS` (File Inventory rows; Section Catalog 1.18.0, Statistics Overview tag table).)
 
