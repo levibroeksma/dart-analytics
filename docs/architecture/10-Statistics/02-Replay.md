@@ -33,8 +33,10 @@ numbered pager; each closed row is an inset well with the date, a mono
 caption (`61.8 AVG · 99 DARTS`, the average for Score Training only) and a
 raised play button. The open card is a board-first player, the same for
 every game: a header (game, `6 OCT '26 · 14 MIN`) with the close button;
-each seat's 3-dart average; the board with a Turns / Heatmap toggle (the
-selected turn's darts, or every loaded dart as a density heatmap); a turn
+each seat's 3-dart average; the board, in the blue accent palette
+(`dartboard-accent`) in both views, with a sliding Turns / Heatmap toggle
+[pending:replay-accent-board-sliding-toggle]
+(the selected turn's darts, or every loaded dart as a density heatmap); a turn
 scrubber (stage heading, `TURN n / N`, seat when several play, the darts,
 the visit total and the presenter's cells for that turn); a bar per loaded
 turn (full height = 180, 100+ visits accented, a dashed line at the mean)

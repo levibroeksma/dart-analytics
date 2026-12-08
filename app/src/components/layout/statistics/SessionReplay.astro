@@ -14,6 +14,7 @@ import Badge from "@components/ui/Badge.astro";
 import DartBoard from "@components/ui/DartBoard.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
+import Toggle from "@components/layout/games/setup/Toggle.astro";
 
 // Lib
 import { cn } from "@client/cn";
@@ -25,6 +26,10 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
 import CrossIcon from "@icons/cross.svg";
 
 // Data
+const boardViews = [
+  { value: "TURNS", label: "Turns" },
+  { value: "HEATMAP", label: "Heatmap" },
+];
 const scope = JSON.stringify({
   titles: Object.fromEntries(
     primaryCards().map((game) => [
@@ -32,10 +37,6 @@ const scope = JSON.stringify({
       game.title,
     ]),
   ),
-  views: [
-    { key: "TURNS", label: "Turns" },
-    { key: "HEATMAP", label: "Heatmap" },
-  ],
 });
 
 // Styles
@@ -48,8 +49,6 @@ const stepButtonClass = cn(roundButtonClass, "size-11 disabled:opacity-35");
 const scrubberClass = "inset-well flex items-center gap-2 rounded-xl p-3";
 const resultClass = "inset-well flex flex-col gap-2 rounded-xl p-3";
 const turnEyebrowClass = cn(eyebrowClass, "truncate");
-const viewEffect =
-  "$store.replay.boardView === view.key ? 'glass-blue text-foreground' : 'text-muted-foreground'";
 const barEffect =
   "{ 'bg-foreground': bar.tone === 'selected', 'bg-accent': bar.tone === 'ton', 'bg-accent/40': bar.tone === 'plain' }";
 ---
@@ -137,7 +136,7 @@ const barEffect =
           x-show="$store.replay.boardView === 'TURNS'"
           x-cloak
         >
-          <DartBoard class="w-full touch-auto">
+          <DartBoard class="dartboard-accent w-full touch-auto">
             <div
               class="pointer-events-none absolute inset-0"
               aria-hidden="true"
@@ -161,31 +160,19 @@ const barEffect =
         >
           <StatsDensityHeatmap
             stampsExpr="$store.replay.boardView === 'HEATMAP' ? $store.replay.heatStamps : []"
-            class="w-full"
+            class="dartboard-accent w-full"
           />
         </div>
       </div>
 
-      <div
-        class="inset-well grid shrink-0 grid-cols-2 gap-1 rounded-full p-1"
+      <Toggle
+        orientation="horizontal"
+        options={boardViews}
+        x-model="$store.replay.boardView"
+        class="w-full shrink-0"
         role="group"
         aria-label="Board view"
-      >
-        <template
-          x-for="view in views"
-          :key="view.key"
-        >
-          <button
-            type="button"
-            class="h-10 cursor-pointer rounded-full text-body-sm font-semibold"
-            :class={viewEffect}
-            :aria-pressed="$store.replay.boardView === view.key"
-            x-text="view.label"
-            @click="$store.replay.showBoard(view.key)"
-          >
-          </button>
-        </template>
-      </div>
+      />
 
       <div
         class={scrubberClass}
