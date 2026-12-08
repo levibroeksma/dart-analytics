@@ -110,6 +110,21 @@ describe("ParticipantInput", () => {
   });
 });
 
+describe("CreateSessionRequest inline config", () => {
+  it("accepts a string-keyed config object", () => {
+    expect(CreateSessionRequest.safeParse(request).success).toBe(true);
+  });
+
+  it("rejects an inline config that is not an object", () => {
+    expect(
+      CreateSessionRequest.safeParse({
+        ...request,
+        config: { source: "inline", config: [501] },
+      }).success,
+    ).toBe(false);
+  });
+});
+
 describe("CreateSessionRequest participants", () => {
   it("accepts a request with no participants field, preserving the solo shape", () => {
     const parsed = CreateSessionRequest.safeParse(request);

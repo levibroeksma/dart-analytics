@@ -30,7 +30,7 @@ export function parseJsonBody(
  * // use parsed.data
  * ```
  */
-export async function parseAndValidateBody<T extends z.ZodTypeAny>(
+export async function parseAndValidateBody<T extends z.ZodType>(
   schema: T,
   request: Request,
   requestId: string,

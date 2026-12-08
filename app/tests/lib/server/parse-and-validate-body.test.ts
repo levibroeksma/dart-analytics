@@ -16,6 +16,21 @@ describe("parseAndValidateBody", () => {
     expect(result).toEqual({ ok: true, data: { name: "Levi" } });
   });
 
+  it("returns the schema's output, defaults applied, as data", async () => {
+    const WithDefault = z.object({
+      name: z.string(),
+      rounds: z.number().default(3),
+    });
+    const request = new Request("https://example.test/x", {
+      method: "POST",
+      body: JSON.stringify({ name: "Levi" }),
+    });
+
+    const result = await parseAndValidateBody(WithDefault, request, "req-1");
+
+    expect(result).toEqual({ ok: true, data: { name: "Levi", rounds: 3 } });
+  });
+
   it("returns ok:false with a 422 response for malformed JSON", async () => {
     const request = new Request("https://example.test/x", {
       method: "POST",

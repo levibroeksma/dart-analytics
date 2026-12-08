@@ -32,7 +32,7 @@ const MAX_VISIT_SCORE = 180;
  * `validateConfig` parses against.
  */
 function createOneTwentyOneValidator(
-  configSchema: z.ZodTypeAny,
+  configSchema: z.ZodType<Record<string, unknown>>,
 ): RulesetValidator {
   return {
     validateConfig({
