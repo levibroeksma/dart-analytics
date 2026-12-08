@@ -28,7 +28,7 @@ export const StatisticsOverviewResponse = z.object({
     .object({
       value: z.number().int(),
       timesHit: z.number().int(),
-      sessionId: z.string().uuid().nullable(),
+      sessionId: z.uuid().nullable(),
     })
     .nullable(),
 });
@@ -103,8 +103,8 @@ function isValidTimeZone(tz: string): boolean {
  * cannot drift on what a valid range or bucket looks like.
  */
 const RANGE_FIELDS = {
-  from: z.string().datetime({ offset: true }),
-  to: z.string().datetime({ offset: true }),
+  from: z.iso.datetime({ offset: true }),
+  to: z.iso.datetime({ offset: true }),
   tz: z.string().optional(),
   bucket: z.enum(["none", "day", "week", "month", "year"]).default("none"),
   status: z.enum(["completed", "abandoned", "all"]).optional(),
@@ -129,7 +129,7 @@ function refineRangeAndBucket(
   const toMs = Date.parse(val.to);
   if (!(fromMs < toMs)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["to"],
       message: "to must be after from",
     });
@@ -137,7 +137,7 @@ function refineRangeAndBucket(
   }
   if (val.tz !== undefined && !isValidTimeZone(val.tz)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["tz"],
       message: "tz must be a valid IANA time zone",
     });
@@ -146,7 +146,7 @@ function refineRangeAndBucket(
   if (val.bucket === "none") return;
   if (val.tz === undefined) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["tz"],
       message: "tz is required when bucket is not none",
     });
@@ -156,7 +156,7 @@ function refineRangeAndBucket(
   const estimate = Math.ceil(spanSeconds / BUCKET_UNIT_SECONDS[val.bucket]) + 1;
   if (estimate > MAX_BUCKETS) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["bucket"],
       message: `range spans too many ${val.bucket} buckets (max ${MAX_BUCKETS})`,
     });
@@ -204,8 +204,8 @@ export const SessionListQuery = z.intersection(
 export type SessionListQueryData = z.infer<typeof SessionListQuery>;
 
 const BucketBase = z.object({
-  start: z.string().datetime({ offset: true }),
-  end: z.string().datetime({ offset: true }),
+  start: z.iso.datetime({ offset: true }),
+  end: z.iso.datetime({ offset: true }),
   closed: z.boolean(),
   sampleSize: z.number().int(),
 });
@@ -237,14 +237,14 @@ const SessionResultMetrics = z.record(
     turnSum: z.number().int(),
     countedScoreMin: z.number().int(),
     countedScoreMax: z.number().int(),
-    bestLowSessionId: z.string().uuid(),
-    bestHighSessionId: z.string().uuid(),
+    bestLowSessionId: z.uuid(),
+    bestHighSessionId: z.uuid(),
     bestAverage: z
       .object({
-        sessionId: z.string().uuid(),
+        sessionId: z.uuid(),
         points: z.number().int(),
         darts: z.number().int(),
-        completedAt: z.string().datetime({ offset: true }),
+        completedAt: z.iso.datetime({ offset: true }),
       })
       .nullable(),
   }),
@@ -256,8 +256,8 @@ const SeriesBase = z.object({
   bucket: z.enum(["none", "day", "week", "month", "year"]),
   tz: z.string().nullable(),
   range: z.object({
-    from: z.string().datetime({ offset: true }),
-    to: z.string().datetime({ offset: true }),
+    from: z.iso.datetime({ offset: true }),
+    to: z.iso.datetime({ offset: true }),
   }),
 });
 
@@ -284,7 +284,7 @@ export type SessionResultSeriesResponseData = z.infer<
 >;
 
 /** Keyed by `TargetKey` (`lib/stats/target-key.ts`) — the intended `<ZONE_KEY>:<number>` (phase-2 decision 5). */
-function TargetRecord<T extends z.ZodTypeAny>(value: T) {
+function TargetRecord<T extends z.ZodType>(value: T) {
   return z.record(z.string(), value);
 }
 
@@ -389,7 +389,7 @@ export const HeatmapSeriesResponse = SeriesBase.extend({
 export type HeatmapSeriesResponseData = z.infer<typeof HeatmapSeriesResponse>;
 
 /** Keyed by the exact remaining score or dart total (`00-Overview.md` §5, phase-3 decision 3). */
-function ValueRecord<T extends z.ZodTypeAny>(value: T) {
+function ValueRecord<T extends z.ZodType>(value: T) {
   return z.record(z.string().regex(/^\d+$/), value);
 }
 
@@ -421,7 +421,7 @@ const BustRateMetrics = ValueRecord(
 const LegStatsMetrics = z.object({
   legs: ValueRecord(z.number().int()),
   bestLeg: z
-    .object({ darts: z.number().int(), sessionId: z.string().uuid() })
+    .object({ darts: z.number().int(), sessionId: z.uuid() })
     .nullable(),
 });
 
@@ -561,7 +561,7 @@ export type TrebleRateSeriesResponseData = z.infer<
 >;
 
 /** Wraps `inner` per config group (`configGroupKey`, phase-4 decision 13). */
-function GroupRecord<T extends z.ZodTypeAny>(inner: T) {
+function GroupRecord<T extends z.ZodType>(inner: T) {
   return z.record(z.string(), inner);
 }
 
@@ -750,24 +750,24 @@ export const ReplayQuery = z
 export type ReplayQueryData = z.infer<typeof ReplayQuery>;
 
 /** A replay route's `sessionId` path param: a UUID, else `VALIDATION_FAILED`. */
-export const ReplaySessionIdParam = z.string().uuid();
+export const ReplaySessionIdParam = z.uuid();
 
 const ReplayParticipant = z.object({
-  participantId: z.string().uuid(),
+  participantId: z.uuid(),
   displayName: z.string(),
   participantTypeKey: z.string(),
 });
 
 const ReplayStage = z.object({
-  stageId: z.string().uuid(),
-  parentStageId: z.string().uuid().nullable(),
+  stageId: z.uuid(),
+  parentStageId: z.uuid().nullable(),
   stageTypeKey: z.string(),
   sequence: z.number().int(),
 });
 
 const SESSION_TIMING_FIELDS = {
-  startedAt: z.string().datetime({ offset: true }),
-  completedAt: z.string().datetime({ offset: true }),
+  startedAt: z.iso.datetime({ offset: true }),
+  completedAt: z.iso.datetime({ offset: true }),
   durationSeconds: z.number().int(),
   turnCount: z.number().int(),
   dartCount: z.number().int(),
@@ -780,15 +780,15 @@ const SESSION_TIMING_FIELDS = {
  * `routineKey`/`stepKey` name the routine step a session ran as.
  */
 export const ReplayHeaderSchema = z.object({
-  sessionId: z.string().uuid(),
+  sessionId: z.uuid(),
   gameTypeKey: z.string().nullable(),
   rulesetVersionKey: z.string().nullable(),
   inputModeKey: z.string(),
   statusKey: z.string(),
   contextKey: z.string(),
-  activityId: z.string().uuid(),
+  activityId: z.uuid(),
   routineStepSequenceNumber: z.number().int().nullable(),
-  configuration: z.record(z.unknown()).nullable(),
+  configuration: z.record(z.string(), z.unknown()).nullable(),
   ...SESSION_TIMING_FIELDS,
   exerciseTypeKey: z.string(),
   exerciseRulesetVersionKey: z.string().nullable(),
@@ -812,9 +812,9 @@ const ReplayDart = z.object({
 
 /** Mirrors `ReplayTurn` (`@modules/types`, D371 decision 3). */
 export const ReplayTurnSchema = z.object({
-  stageId: z.string().uuid(),
+  stageId: z.uuid(),
   turnSequence: z.number().int(),
-  participantId: z.string().uuid(),
+  participantId: z.uuid(),
   turnTotalScore: z.number().int(),
   kept: z.boolean().default(false),
   darts: z.array(ReplayDart),
@@ -830,7 +830,7 @@ export const ReplayPageSchema = z.object({
 export type ReplayPageSchemaData = z.infer<typeof ReplayPageSchema>;
 
 const GameSessionListItem = z.object({
-  sessionId: z.string().uuid(),
+  sessionId: z.uuid(),
   rulesetVersionKey: z.string(),
   statusKey: z.string(),
   contextKey: z.string(),
@@ -887,7 +887,7 @@ export const RoutineSessionsQuery = z
   .superRefine((val, ctx) => {
     if (!(Date.parse(val.from) < Date.parse(val.to))) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["to"],
         message: "to must be after from",
       });
@@ -901,11 +901,11 @@ export const RoutineNoQuery = z.object({}).strict();
 /** Mirrors `TrainedRoutine` (`@services/types`, D372 decision 9). */
 export const TrainedRoutineSchema = z.object({
   routineKey: z.string(),
-  routineTemplateId: z.string().uuid().nullable(),
+  routineTemplateId: z.uuid().nullable(),
   routineName: z.string(),
   runCount: z.number().int(),
   completedRunCount: z.number().int(),
-  lastRunAt: z.string().datetime({ offset: true }),
+  lastRunAt: z.iso.datetime({ offset: true }),
 });
 export type TrainedRoutineSchemaData = z.infer<typeof TrainedRoutineSchema>;
 
@@ -934,8 +934,8 @@ export const RoutineStepDescriptorSchema = z.object({
   rulesetVersionKey: z.string().nullable(),
   durationSeconds: z.number().int().nullable(),
   sessionCount: z.number().int(),
-  firstSeenAt: z.string().datetime({ offset: true }),
-  lastSeenAt: z.string().datetime({ offset: true }),
+  firstSeenAt: z.iso.datetime({ offset: true }),
+  lastSeenAt: z.iso.datetime({ offset: true }),
   current: z.boolean(),
 });
 export type RoutineStepDescriptorSchemaData = z.infer<
@@ -947,8 +947,8 @@ export const RoutineHeaderSchema = z.object({
   routineKey: z.string(),
   routineName: z.string(),
   runCount: z.number().int(),
-  firstRunAt: z.string().datetime({ offset: true }),
-  lastRunAt: z.string().datetime({ offset: true }),
+  firstRunAt: z.iso.datetime({ offset: true }),
+  lastRunAt: z.iso.datetime({ offset: true }),
   dataVersion: z.string(),
   steps: z.array(RoutineStepDescriptorSchema),
 });
@@ -1024,7 +1024,7 @@ export type StepResultSeriesResponseData = z.infer<
 >;
 
 const StepSessionListItem = z.object({
-  sessionId: z.string().uuid(),
+  sessionId: z.uuid(),
   rulesetVersionKey: z.string().nullable(),
   exerciseRulesetVersionKey: z.string().nullable(),
   statusKey: z.string(),

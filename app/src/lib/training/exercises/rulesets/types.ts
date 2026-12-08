@@ -336,7 +336,7 @@ export type SnakesLaddersConfigData = z.infer<typeof SnakesLaddersV1Config>;
 
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
-  z.ZodTypeAny
+  z.ZodType
 > = {
   WARM_UP_V1: WarmUpV1Config,
   SWITCHING_V1: SwitchingV1Config,

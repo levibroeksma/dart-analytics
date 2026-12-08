@@ -1,4 +1,4 @@
-import type { ZodTypeAny } from "zod";
+import type { ZodType } from "zod";
 import type { ConfigValidationResult } from "@services/types";
 
 /**
@@ -9,7 +9,7 @@ import type { ConfigValidationResult } from "@services/types";
  * is the caller's, because it crosses the API boundary verbatim.
  */
 export function validateModeGatedConfig(
-  schema: ZodTypeAny,
+  schema: ZodType<Record<string, unknown>>,
   config: unknown,
   modeSupported: boolean,
   unsupportedIssue: string,

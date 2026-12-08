@@ -30,7 +30,7 @@ const TrainingStepResolved = z.object({
   gameTypeKey: z.string().nullable(),
   gameRulesetVersionKey: z.string().nullable(),
   durationSeconds: z.number().int(),
-  configuration: z.record(z.unknown()),
+  configuration: z.record(z.string(), z.unknown()),
 });
 
 export const StartTrainingResponse = z.object({
@@ -54,7 +54,7 @@ export type StartTrainingStepRequestInput = z.infer<
 export const StartTrainingStepResponse = z.object({
   sessionId: z.string(),
   exerciseTypeKey: ExerciseTypeKey,
-  configuration: z.record(z.unknown()),
+  configuration: z.record(z.string(), z.unknown()),
   participant: z.object({ ref: z.string(), displayName: z.string() }),
   gameTypeKey: z.string().optional(),
   rulesetVersionKey: z.string().optional(),
@@ -83,7 +83,7 @@ export type AbandonTrainingResponseData = z.infer<
 
 /** `GET /api/training-sessions/completed` query: completions at or after `since`. */
 export const TrainingCompletionsQuery = z.object({
-  since: z.string().datetime({ offset: true }),
+  since: z.iso.datetime({ offset: true }),
 });
 export type TrainingCompletionsQueryInput = z.infer<
   typeof TrainingCompletionsQuery
