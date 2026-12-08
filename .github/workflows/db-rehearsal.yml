@@ -30,9 +30,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # A PR whose only change is `app/package.json` rehearses only when the
-  # dbmate pin or a `db:*` script moved: any other dependency bump cannot
-  # change what the rehearsal proves, and each rehearsal cuts a Neon branch.
+  # A PR whose only change is `app/package.json` (with its lockfile) rehearses
+  # only when the dbmate pin or a `db:*` script moved: any other dependency
+  # bump cannot change what the rehearsal proves, and each rehearsal cuts a
+  # Neon branch. A run Dependabot triggers gets no Actions secrets, so it has
+  # no NEON_API_KEY and is skipped; deploy.yml still rehearses before applying.
   gate:
     runs-on: ubuntu-latest
     outputs:
@@ -45,6 +47,7 @@ jobs:
         id: decide
         env:
           EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -53,7 +56,12 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          others=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -vxF app/package.json || true)
+          if [ "$ACTOR" = "dependabot[bot]" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Dependabot-triggered run: no NEON_API_KEY, so the rehearsal is skipped. deploy.yml rehearses before it applies." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          others=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -vxF -e app/package.json -e app/package-lock.json || true)
           if [ -n "$others" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
