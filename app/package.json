@@ -61,7 +61,7 @@
     "@tailwindcss/vite": "^4.3.2",
     "@types/alpinejs": "^3.13.11",
     "alpinejs": "^3.15.12",
-    "astro": "^7.0.6",
+    "astro": "^7.4.14",
     "chart.js": "^4.5.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
