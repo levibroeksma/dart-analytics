@@ -16,6 +16,7 @@ exports[`gameSessionList shape > keeps its keys, in order 1`] = `
   "load()",
   "goTo()",
   "next()",
+  "goToPage()",
   "previous()",
   "rows get",
   "caption()",
@@ -23,6 +24,8 @@ exports[`gameSessionList shape > keeps its keys, in order 1`] = `
   "hasPrevious get",
   "pageNumber get",
   "totalPages get",
+  "pageItems get",
+  "rangeLabel get",
   "isEmpty get",
 ]
 `;

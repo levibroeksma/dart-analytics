@@ -41,3 +41,6 @@ export type BoardSegment = {
   labelY: string;
   label: string;
 };
+
+/** A pager slot: a 1-based page number, or an ellipsis standing for the pages it hides. */
+export type PageItem = number | "…";

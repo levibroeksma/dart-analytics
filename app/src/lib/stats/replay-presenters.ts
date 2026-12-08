@@ -199,18 +199,13 @@ const LADDER: ReplayPresenter = {
     ),
 };
 
-/** Score Training, read as `score-training-play.data.ts` does (`totalScoreFor`). */
+/** Score Training, read as `score-training-play.data.ts` does (`totalScoreFor`). Its session line is empty: the replay's summary tiles already show each seat's total. */
 const SCORE_TRAINING: ReplayPresenter = {
   turn({ turn, after }) {
     const seat = seatIn<ScoreTrainingSeatState>(after, turn.participantRef);
     return [valueCell("Total", seat.totalScore)];
   },
-  session: (steps) =>
-    finalLine<ScoreTrainingSeatState>(
-      steps,
-      "Total",
-      (seat) => seat.totalScore,
-    ),
+  session: () => ({ entries: [], curves: [] }),
 };
 
 /**

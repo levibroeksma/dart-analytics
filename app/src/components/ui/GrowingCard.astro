@@ -7,24 +7,38 @@
  * close it. State and geometry live in the `growingCard` Alpine factory
  * (`@lib/ui/growing-card.data`); `open` is in scope for the slot.
  * @param {string} [class] Extra card classes
+ * @param {string} [surfaceClass] The card's surface, replacing the default glass card (`glass`, `rounded-2xl`, `p-4`, `gap-4`)
+ * @param {string} [closedClass] Classes only while closed
+ * @param {string} [openClass] Classes only while open
  * Leftover attributes (e.g. an Alpine `@expand`) are forwarded to the root element.
  */
 interface Props {
   class?: string;
+  surfaceClass?: string;
+  closedClass?: string;
+  openClass?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { class: classNameProp, ...props }: Props = Astro.props;
+const {
+  class: classNameProp,
+  surfaceClass = "glass gap-4 rounded-2xl p-4",
+  closedClass = "",
+  openClass = "",
+  ...props
+}: Props = Astro.props;
 
 // Lib
 import { cn } from "@client/cn";
 
 // Styles
 const cardClass = cn(
-  "glass flex flex-col gap-4 rounded-2xl p-4 transition-[top,left,width,height] duration-300 ease-in-out",
+  "flex flex-col transition-[top,left,width,height] duration-300 ease-in-out",
+  surfaceClass,
   classNameProp,
 );
+const stateClass = `open ? 'overflow-y-auto ${openClass}' : 'cursor-pointer overflow-hidden ${closedClass}'`;
 ---
 
 <div
@@ -36,7 +50,7 @@ const cardClass = cn(
     <div
       x-ref="card"
       class={cardClass}
-      :class="open ? 'overflow-y-auto' : 'cursor-pointer overflow-hidden'"
+      :class={stateClass}
       :role="open ? null : 'button'"
       :tabindex="open ? null : 0"
       :aria-expanded="open"
