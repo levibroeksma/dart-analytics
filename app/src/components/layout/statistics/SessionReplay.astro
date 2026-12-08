@@ -14,6 +14,7 @@ import Badge from "@components/ui/Badge.astro";
 import DartBoard from "@components/ui/DartBoard.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
+import Toggle from "@components/layout/games/setup/Toggle.astro";
 
 // Lib
 import { cn } from "@client/cn";
@@ -25,6 +26,10 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
 import CrossIcon from "@icons/cross.svg";
 
 // Data
+const boardViews = [
+  { value: "TURNS", label: "Turns" },
+  { value: "HEATMAP", label: "Heatmap" },
+];
 const scope = JSON.stringify({
   titles: Object.fromEntries(
     primaryCards().map((game) => [
@@ -32,10 +37,6 @@ const scope = JSON.stringify({
       game.title,
     ]),
   ),
-  views: [
-    { key: "TURNS", label: "Turns" },
-    { key: "HEATMAP", label: "Heatmap" },
-  ],
 });
 
 // Styles
@@ -48,8 +49,8 @@ const stepButtonClass = cn(roundButtonClass, "size-11 disabled:opacity-35");
 const scrubberClass = "inset-well flex items-center gap-2 rounded-xl p-3";
 const resultClass = "inset-well flex flex-col gap-2 rounded-xl p-3";
 const turnEyebrowClass = cn(eyebrowClass, "truncate");
-const viewEffect =
-  "$store.replay.boardView === view.key ? 'glass-blue text-foreground' : 'text-muted-foreground'";
+const seatEyebrowClass = cn(eyebrowClass, "truncate px-1");
+const mirrorEffect = "index % 2 === 1 ? 'items-end text-right' : ''";
 const barEffect =
   "{ 'bg-foreground': bar.tone === 'selected', 'bg-accent': bar.tone === 'ton', 'bg-accent/40': bar.tone === 'plain' }";
 ---
@@ -109,14 +110,17 @@ const barEffect =
   <template x-if="$store.replay.header">
     <div class="flex flex-col gap-2">
       <div
-        class="grid gap-2 px-1 pt-3 pb-1"
+        class="grid gap-3 px-1 pt-3 pb-1"
         :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-2' : ''"
       >
         <template
-          x-for="summary in $store.replay.seatSummaries"
+          x-for="(summary, index) in $store.replay.seatSummaries"
           :key="summary.participantId"
         >
-          <div class="flex min-w-0 flex-col gap-2">
+          <div
+            class="flex min-w-0 flex-col gap-2"
+            :class={mirrorEffect}
+          >
             <span
               class="truncate font-mono text-overline font-semibold text-muted-foreground uppercase"
               x-text="$store.replay.seatSummaries.length > 1 ? summary.seat : '3-dart average'"
@@ -137,7 +141,7 @@ const barEffect =
           x-show="$store.replay.boardView === 'TURNS'"
           x-cloak
         >
-          <DartBoard class="w-full touch-auto">
+          <DartBoard class="dartboard-accent w-full touch-auto">
             <div
               class="pointer-events-none absolute inset-0"
               aria-hidden="true"
@@ -161,31 +165,19 @@ const barEffect =
         >
           <StatsDensityHeatmap
             stampsExpr="$store.replay.boardView === 'HEATMAP' ? $store.replay.heatStamps : []"
-            class="w-full"
+            class="dartboard-accent w-full"
           />
         </div>
       </div>
 
-      <div
-        class="inset-well grid shrink-0 grid-cols-2 gap-1 rounded-full p-1"
+      <Toggle
+        orientation="horizontal"
+        options={boardViews}
+        x-model="$store.replay.boardView"
+        class="w-full shrink-0"
         role="group"
         aria-label="Board view"
-      >
-        <template
-          x-for="view in views"
-          :key="view.key"
-        >
-          <button
-            type="button"
-            class="h-10 cursor-pointer rounded-full text-body-sm font-semibold"
-            :class={viewEffect}
-            :aria-pressed="$store.replay.boardView === view.key"
-            x-text="view.label"
-            @click="$store.replay.showBoard(view.key)"
-          >
-          </button>
-        </template>
-      </div>
+      />
 
       <div
         class={scrubberClass}
@@ -341,39 +333,53 @@ const barEffect =
         Load more turns
       </button>
 
-      <template
-        x-for="summary in $store.replay.seatSummaries"
-        :key="summary.participantId"
+      <div
+        class="grid gap-3"
+        :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-2' : ''"
       >
-        <div class="flex flex-col gap-1">
-          <span
-            class={eyebrowClass}
-            x-show="$store.replay.seatSummaries.length > 1"
-            x-cloak
-            x-text="summary.seat"
+        <template
+          x-for="(summary, index) in $store.replay.seatSummaries"
+          :key="summary.participantId"
+        >
+          <div
+            class="flex min-w-0 flex-col gap-2"
+            :class={mirrorEffect}
           >
-          </span>
-          <div class="grid grid-cols-3 gap-2">
-            <template
-              x-for="tile in [{ label: 'Total', value: summary.total.toLocaleString('en-US') }, { label: '100+', value: summary.tons }, { label: 'Best turn', value: summary.best }]"
-              :key="tile.label"
+            <span
+              class={seatEyebrowClass}
+              x-show="$store.replay.seatSummaries.length > 1"
+              x-cloak
+              x-text="summary.seat"
             >
-              <div class="inset-well flex flex-col gap-1 rounded-row p-3">
-                <span
-                  class="font-display text-lg"
-                  x-text="tile.value"
+            </span>
+            <div
+              class="grid w-full gap-2"
+              :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-1' : 'grid-cols-3'"
+            >
+              <template
+                x-for="tile in [{ label: 'Total', value: summary.total.toLocaleString('en-US') }, { label: '100+', value: summary.tons }, { label: 'Best turn', value: summary.best }]"
+                :key="tile.label"
+              >
+                <div
+                  class="inset-well flex flex-col gap-1 rounded-row p-3"
+                  :class={mirrorEffect}
                 >
-                </span>
-                <span
-                  class="font-mono text-eyebrow-sm font-semibold text-muted uppercase"
-                  x-text="tile.label"
-                >
-                </span>
-              </div>
-            </template>
+                  <span
+                    class="font-display text-lg"
+                    x-text="tile.value"
+                  >
+                  </span>
+                  <span
+                    class="font-mono text-eyebrow-sm font-semibold text-muted uppercase"
+                    x-text="tile.label"
+                  >
+                  </span>
+                </div>
+              </template>
+            </div>
           </div>
-        </div>
-      </template>
+        </template>
+      </div>
 
       <p
         class="text-sm text-muted-foreground"

@@ -33,14 +33,18 @@ numbered pager; each closed row is an inset well with the date, a mono
 caption (`61.8 AVG · 99 DARTS`, the average for Score Training only) and a
 raised play button. The open card is a board-first player, the same for
 every game: a header (game, `6 OCT '26 · 14 MIN`) with the close button;
-each seat's 3-dart average; the board with a Turns / Heatmap toggle (the
-selected turn's darts, or every loaded dart as a density heatmap); a turn
+each seat's 3-dart average; the board, in the blue accent palette
+(`dartboard-accent`) in both views, with a sliding Turns / Heatmap toggle
+D0577
+(the selected turn's darts, or every loaded dart as a density heatmap); a turn
 scrubber (stage heading, `TURN n / N`, seat when several play, the darts,
 the visit total and the presenter's cells for that turn); a bar per loaded
 turn (full height = 180, 100+ visits accented, a dashed line at the mean)
 that selects a turn on tap; then each seat's total, 100+ visits and best
-visit; then the session line. The design's "vs your 30-day average" line is
-not built: the replay carries no cross-session data.
+visit. With an opponent the averages and these tiles sit in two columns,
+the second seat mirrored (right-aligned) so both names sit on the outside
+(`Stats.dc.html` 5c); then the session line. The design's "vs your
+30-day average" line is not built: the replay carries no cross-session data.
 
 That card is the only entry point. Step session rows on the Routines tab,
 the `session-result` PB line, the 501 `leg-stats` Best leg card and the
