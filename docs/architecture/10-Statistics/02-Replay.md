@@ -7,7 +7,7 @@ updated: 2026-10-05
 
 # Statistics — Game Replay
 
-> **Version:** 1.4.0 (2026-12-08, [pending:replay-board-first-player]: list and player follow the Stats design; prior 1.3.0 2026-10-05, D414: no route, the replay opens in a growing card; prior 1.2.2 2026-10-03, D398; prior 1.2.1 2026-10-03, D397; prior 1.2.0 2026-09-29, D372; prior 1.1.0 2026-09-28, D371; prior 1.0.0 2026-09-26, D365)
+> **Version:** 1.4.0 (2026-12-08, D0573: list and player follow the Stats design; prior 1.3.0 2026-10-05, D414: no route, the replay opens in a growing card; prior 1.2.2 2026-10-03, D398; prior 1.2.1 2026-10-03, D397; prior 1.2.0 2026-09-29, D372; prior 1.1.0 2026-09-28, D371; prior 1.0.0 2026-09-26, D365)
 >
 > Full, paginated replay of one session. Shared query rules and caching:
 > `00-Overview.md` §5/§7. Status: **built** (phase 5, D371; training step
@@ -27,7 +27,7 @@ only — no URL, no history entry. A non-UUID id shows the not-found state and
 sends no request.
 
 The section and the card follow the Stats design (`Stats.dc.html` turn 5,
-design sync 2026-12-08, [pending:replay-board-first-player]): the section
+design sync 2026-12-08, D0573): the section
 lists 5 sessions per page under a mono range counter (`1–5 OF 20`) with a
 numbered pager; each closed row is an inset well with the date, a mono
 caption (`61.8 AVG · 99 DARTS`, the average for Score Training only) and a
