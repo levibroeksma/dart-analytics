@@ -83,6 +83,23 @@ describe("ScoreTrainingConfig duration_value bounds", () => {
     expect(result.success).toBe(false);
   });
 
+  it("reports an out-of-range duration_value as a custom issue on that field", () => {
+    const result = ScoreTrainingConfig.safeParse({
+      duration_type: "ROUNDS",
+      duration_value: 0,
+      max_darts_per_turn: 3,
+    });
+    expect(result.error?.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "custom",
+          path: ["duration_value"],
+          message: "duration_value must be between 1 and 100 for ROUNDS",
+        }),
+      ]),
+    );
+  });
+
   it("accepts duration_value: 1 for ROUNDS, the floor", () => {
     const result = ScoreTrainingConfig.safeParse({
       duration_type: "ROUNDS",

@@ -10,8 +10,6 @@ import type {
   DartZoneKey,
 } from "./types";
 
-export type { CheckoutVisitDarts };
-
 /** The rings a finishing dart can land in; a hit here is an attempt whatever it scored. */
 const RING_ZONES: ReadonlySet<DartZoneKey> = new Set([
   "DOUBLE",

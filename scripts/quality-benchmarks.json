@@ -1,9 +1,9 @@
 {
-  "fallow": "3.42.0",
+  "fallow": "3.53.0",
   "rows": {
     "health_score": {
       "dir": "min",
-      "now": 92.8,
+      "now": 92.7,
       "target": 95.0
     },
     "mi_average": {

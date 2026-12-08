@@ -72,7 +72,7 @@ function expectLiteralTzGroupBy(sql: string, unit: string) {
 /**
  * Bucket bounds and the widened floor reach the client as range and bucket
  * `start`/`end`, which it sends back as `from`; they must be the same
- * `z.string().datetime()` UTC ISO form the request contract accepts, not
+ * `z.iso.datetime()` UTC ISO form the request contract accepts, not
  * Postgres' own `timestamptz` text.
  */
 const ISO_UTC_TEXT =
@@ -2280,6 +2280,34 @@ describe("findReplayTurnPage", () => {
         kept: false,
       },
     ]);
+  });
+
+  it("throws when a replay row's kept column is null", async () => {
+    const db = {
+      execute: vi.fn().mockResolvedValue({
+        rows: [
+          {
+            stage_id: "stage-1",
+            turn_sequence: 1,
+            participant_id: "participant-1",
+            participant_name: "Alex",
+            participant_type_key: "PLAYER",
+            turn_total_score: 60,
+            dart_number: 1,
+            intended_target_number: 20,
+            intended_zone_key: "TREBLE",
+            hit_target_number: 20,
+            hit_zone_key: "TREBLE",
+            score: 60,
+            location_x: null,
+            location_y: null,
+            kept: null,
+          },
+        ],
+      }),
+    } as any;
+
+    await expect(findReplayTurnPage(db, baseQuery)).rejects.toThrow(/kept/);
   });
 
   it("returns a turn-total-only row with every dart column null", async () => {

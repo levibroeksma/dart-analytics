@@ -66,7 +66,7 @@ const TurnFact = z.object({
   sequence: z.number().int(),
   totalScore: z.number().int(),
   kept: z.boolean().default(false),          // Follow the Leader: the leader's dartless keep (no darts, total 0); omitted by older clients -> false
-  completedAt: z.string().datetime().nullable(),
+  completedAt: z.iso.datetime().nullable(),
   darts: z.array(DartFact),                  // [] in recreational mode
 });
 const StageFact = z.object({
@@ -140,8 +140,8 @@ Sessions are created with a ruleset and a configuration source. The configuratio
 ```typescript
 // discriminated config input — template-based OR ad-hoc inline; server snapshots + validates in every case
 const ConfigInput = z.discriminatedUnion("source", [
-  z.object({ source: z.literal("template"), templateRef: z.string() /* configuration template UUID from GET /api/configuration-templates */, overrides: z.record(z.unknown()).optional() }),
-  z.object({ source: z.literal("inline"),   config: z.record(z.unknown()) }),
+  z.object({ source: z.literal("template"), templateRef: z.string() /* configuration template UUID from GET /api/configuration-templates */, overrides: z.record(z.string(), z.unknown()).optional() }),
+  z.object({ source: z.literal("inline"),   config: z.record(z.string(), z.unknown()) }),
 ]);
 const CreateSessionRequest = z.object({
   gameTypeKey: z.string(),                   // game_types.implementation_key
@@ -189,7 +189,7 @@ Terminal transitions: both `COMPLETED` and `ABANDONED` set `completed_at` — th
 // design sketch — status transition is validated server-side against the game_statuses lifecycle
 const UpdateSessionRequest = z.object({
   status: z.string(),                        // game_statuses.implementation_key (e.g. "completed")
-  completedAt: z.string().datetime().optional(),
+  completedAt: z.iso.datetime().optional(),
 });
 type UpdateSessionRequest = z.infer<typeof UpdateSessionRequest>;
 ```
@@ -325,7 +325,7 @@ const ConfigurationPreset = z.object({
   gameTypeKey: z.string(),
   name: z.string(),
   description: z.string().nullable(),
-  configuration: z.record(z.unknown()),  // JSONB preset, ruleset-defined shape
+  configuration: z.record(z.string(), z.unknown()),  // JSONB preset, ruleset-defined shape
   isSystemTemplate: z.boolean(),
 });
 ```
@@ -367,7 +367,7 @@ const StatisticsOverviewResponse = z.object({
     .object({
       value: z.number().int(),
       timesHit: z.number().int(),
-      sessionId: z.string().uuid().nullable(), // first session to hit `value`, links to replay (D398)
+      sessionId: z.uuid().nullable(), // first session to hit `value`, links to replay (D398)
     })
     .nullable(),
 });
@@ -425,8 +425,8 @@ Phase 1 + 2 of the detailed per-game statistics pages (`10-Statistics/00-Overvie
 
 ```typescript
 const StatisticsRangeQuery = z.object({
-  from: z.string().datetime({ offset: true }),
-  to: z.string().datetime({ offset: true }), // from < to
+  from: z.iso.datetime({ offset: true }),
+  to: z.iso.datetime({ offset: true }), // from < to
   tz: z.string().optional(),                 // required when bucket != "none"
   bucket: z.enum(["none", "day", "week", "month", "year"]).default("none"),
   status: z.enum(["completed", "abandoned", "all"]).optional(),
@@ -482,7 +482,7 @@ session_id DESC)` order (D367 decision 4):
 const GameSessionListResponse = z.object({
   items: z.array(
     z.object({
-      sessionId: z.string().uuid(),
+      sessionId: z.uuid(),
       rulesetVersionKey: z.string(),
       statusKey: z.string(),
       contextKey: z.string(),
@@ -589,14 +589,14 @@ const SessionResultMetrics = z.record(
     turnSum: z.number().int(),
     countedScoreMin: z.number().int(),
     countedScoreMax: z.number().int(),
-    bestLowSessionId: z.string().uuid(),
-    bestHighSessionId: z.string().uuid(),
+    bestLowSessionId: z.uuid(),
+    bestHighSessionId: z.uuid(),
     bestAverage: z
       .object({
-        sessionId: z.string().uuid(),
+        sessionId: z.uuid(),
         points: z.number().int(),
         darts: z.number().int(),
-        completedAt: z.string().datetime({ offset: true }),
+        completedAt: z.iso.datetime({ offset: true }),
       })
       .nullable(),
   }),
@@ -622,7 +622,7 @@ is exact, unlike the summed components.
 `TargetKey` (`<ZONE_KEY>:<number>`, e.g. `DOUBLE:16`):
 
 ```typescript
-const TargetRecord = <T extends z.ZodTypeAny>(value: T) => z.record(z.string(), value);
+const TargetRecord = <T extends z.ZodType>(value: T) => z.record(z.string(), value);
 
 const TargetAccuracyMetrics = TargetRecord(
   z.object({ attempts: z.number().int(), hits: z.number().int() }),
@@ -682,7 +682,7 @@ keyed by the double the remaining requires:
 ```typescript
 const HitCount = z.object({ attempts: z.number().int(), hits: z.number().int() });
 
-const ValueRecord = <T extends z.ZodTypeAny>(value: T) =>
+const ValueRecord = <T extends z.ZodType>(value: T) =>
   z.record(z.string().regex(/^\d+$/), value);
 
 const CheckoutRateMetrics = ValueRecord(
@@ -705,7 +705,7 @@ const BustRateMetrics = ValueRecord(
 const LegStatsMetrics = z.object({
   legs: ValueRecord(z.number().int()),
   bestLeg: z
-    .object({ darts: z.number().int(), sessionId: z.string().uuid() })
+    .object({ darts: z.number().int(), sessionId: z.uuid() })
     .nullable(),
 });
 
@@ -863,7 +863,7 @@ and an unknown id are all `NOT_FOUND`.
 `status`, `context`, `inputMode`, …) is `VALIDATION_FAILED`.
 
 ```typescript
-const ReplaySessionIdParam = z.string().uuid();
+const ReplaySessionIdParam = z.uuid();
 const ReplayQuery = z
   .object({
     cursor: z.string().optional(), // opaque: base64url of "v1:<stageId>:<turnSequence>"
@@ -879,30 +879,30 @@ children, any depth), turns by `turnSequence`, darts by `dartNumber`.
 
 ```typescript
 const ReplayHeader = z.object({            // first page only
-  sessionId: z.string().uuid(),
+  sessionId: z.uuid(),
   gameTypeKey: z.string().nullable(), rulesetVersionKey: z.string().nullable(), // null for a non-game step (D372)
   inputModeKey: z.string(), statusKey: z.string(), contextKey: z.string(),
-  activityId: z.string().uuid(),
+  activityId: z.uuid(),
   routineStepSequenceNumber: z.number().int().nullable(),
-  configuration: z.record(z.unknown()).nullable(), // the stored snapshot
-  startedAt: z.string().datetime({ offset: true }),
-  completedAt: z.string().datetime({ offset: true }),
+  configuration: z.record(z.string(), z.unknown()).nullable(), // the stored snapshot
+  startedAt: z.iso.datetime({ offset: true }),
+  completedAt: z.iso.datetime({ offset: true }),
   durationSeconds: z.number().int(), turnCount: z.number().int(), dartCount: z.number().int(),
   exerciseTypeKey: z.string(),                     // "GAME" for a standalone game (D372)
   exerciseRulesetVersionKey: z.string().nullable(),
   routineKey: z.string().nullable(), stepKey: z.string().nullable(), // null for a standalone game
   participants: z.array(z.object({                 // each with a stored turn, by first turn
-    participantId: z.string().uuid(), displayName: z.string(), participantTypeKey: z.string(),
+    participantId: z.uuid(), displayName: z.string(), participantTypeKey: z.string(),
   })),
   stages: z.array(z.object({                       // play order; stages holding a turn
-    stageId: z.string().uuid(), parentStageId: z.string().uuid().nullable(),
+    stageId: z.uuid(), parentStageId: z.uuid().nullable(),
     stageTypeKey: z.string(), sequence: z.number().int(),
   })),
 });
 
 const ReplayTurn = z.object({
-  stageId: z.string().uuid(), turnSequence: z.number().int(),
-  participantId: z.string().uuid(), turnTotalScore: z.number().int(),
+  stageId: z.uuid(), turnSequence: z.number().int(),
+  participantId: z.uuid(), turnTotalScore: z.number().int(),
   darts: z.array(z.object({                        // [] for a turn-total-only turn
     dartNumber: z.number().int(),
     intendedTargetNumber: z.number().int().nullable(), intendedZoneKey: z.string().nullable(),
@@ -982,10 +982,10 @@ const RoutineSessionsQuery = z
 
 const TrainedRoutine = z.object({
   routineKey: z.string(),
-  routineTemplateId: z.string().uuid().nullable(), // null for a name- key
+  routineTemplateId: z.uuid().nullable(), // null for a name- key
   routineName: z.string(),                         // the latest run's, else "Unnamed routine"
   runCount: z.number().int(), completedRunCount: z.number().int(),
-  lastRunAt: z.string().datetime({ offset: true }),
+  lastRunAt: z.iso.datetime({ offset: true }),
 });
 const TrainedRoutineListResponse = z.object({ items: z.array(TrainedRoutine) });
 
@@ -995,12 +995,12 @@ const RoutineStepDescriptor = z.object({
   gameTypeKey: z.string().nullable(), rulesetVersionKey: z.string().nullable(), // null for a non-game step
   durationSeconds: z.number().int().nullable(), // the step's configured length, read from the snapshot
   sessionCount: z.number().int(),
-  firstSeenAt: z.string().datetime({ offset: true }), lastSeenAt: z.string().datetime({ offset: true }),
+  firstSeenAt: z.iso.datetime({ offset: true }), lastSeenAt: z.iso.datetime({ offset: true }),
   current: z.boolean(), // latest key at its sequenceNumber, index within the latest run's step count
 });
 const RoutineHeader = z.object({
   routineKey: z.string(), routineName: z.string(), runCount: z.number().int(),
-  firstRunAt: z.string().datetime({ offset: true }), lastRunAt: z.string().datetime({ offset: true }),
+  firstRunAt: z.iso.datetime({ offset: true }), lastRunAt: z.iso.datetime({ offset: true }),
   dataVersion: z.string(),               // the routine's; shared by every step scope
   steps: z.array(RoutineStepDescriptor), // sequenceNumber, then lastSeenAt DESC
 });
@@ -1030,10 +1030,10 @@ const StepResultMetrics = z.object({
 
 const RoutineStepSessionListResponse = z.object({
   items: z.array(z.object({
-    sessionId: z.string().uuid(),
+    sessionId: z.uuid(),
     rulesetVersionKey: z.string().nullable(), exerciseRulesetVersionKey: z.string().nullable(),
     statusKey: z.string(), neverStarted: z.boolean().nullable(), // null for Warm-Up (records no turns)
-    startedAt: z.string().datetime({ offset: true }), completedAt: z.string().datetime({ offset: true }),
+    startedAt: z.iso.datetime({ offset: true }), completedAt: z.iso.datetime({ offset: true }),
     durationSeconds: z.number().int(), turnCount: z.number().int(),
     dartCount: z.number().int(), countedScore: z.number().int(),
   })),
@@ -1368,15 +1368,15 @@ const SessionActive = z.object({            // v_active_sessions — GET /sessio
     detail: z.string(),
     big: z.object({ value: z.string(), label: z.string() }).nullable(),
   }).nullable(),
-  startedAt: z.string().datetime(),
+  startedAt: z.iso.datetime(),
 });
 
 const SessionOverview = z.object({          // v_session_overview — list, GET /sessions/:id, PATCH result
   sessionId: z.string(),
   gameTypeKey: z.string().nullable(), gameTypeName: z.string().nullable(),
   statusKey: z.string(), captureModeKey: z.string().nullable(),
-  startedAt: z.string().datetime(),
-  completedAt: z.string().datetime().nullable(),
+  startedAt: z.iso.datetime(),
+  completedAt: z.iso.datetime().nullable(),
   durationSeconds: z.number().int(),
 });
 

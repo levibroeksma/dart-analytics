@@ -24,7 +24,7 @@ function durationValueRefinement(
   const [min, max] = val.duration_type === "ROUNDS" ? [1, 100] : [3, 30];
   if (val.duration_value < min || val.duration_value > max) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["duration_value"],
       message: `duration_value must be between ${min} and ${max} for ${val.duration_type}`,
     });
@@ -97,7 +97,7 @@ function targetOrderRefinement(
 ): void {
   if (!isValidTargetOrder(val.target_order)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["target_order"],
       message:
         "target_order must contain each of 1..20 and 25 (BULL) exactly once",
@@ -254,7 +254,7 @@ export const FiveOhOneV2Config = z
       const race = config[key];
       if (race && race.mode === "BEST_OF" && race.count % 2 === 0) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: [key, "count"],
           message: "best of takes an odd count",
         });
@@ -264,14 +264,14 @@ export const FiveOhOneV2Config = z
     if (!winByTwo) return;
     if (winByTwo.cap < raceTargetOf(config.legs)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["win_by_two", "cap"],
         message: "cap must be at least the leg target",
       });
     }
     if (winByTwo.scope === "DECIDING_SET" && config.sets === null) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["win_by_two", "scope"],
         message: "deciding-set scope needs sets",
       });
@@ -383,7 +383,7 @@ export const OneTwentyOneV2Config = z
     if (val.duration_type === "TARGET") {
       if (val.duration_value !== undefined) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["duration_value"],
           message: "duration_value must be omitted for TARGET",
         });
@@ -397,7 +397,7 @@ export const OneTwentyOneV2Config = z
       val.duration_value > max
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["duration_value"],
         message: `duration_value must be between ${min} and ${max} for ${val.duration_type}`,
       });
@@ -471,7 +471,7 @@ export const AroundTheClockV2Config =
     if (val.duration_type === "UNTIMED") {
       if (val.duration_value !== null) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["duration_value"],
           message: "duration_value must be null for UNTIMED",
         });
@@ -485,7 +485,7 @@ export const AroundTheClockV2Config =
       val.duration_value > max
     ) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["duration_value"],
         message: `duration_value must be between ${min} and ${max} for MINUTES`,
       });
@@ -595,7 +595,10 @@ export type StatsTag =
   | "intent-inferred"
   | "target-sequence";
 
-export const RULESET_CONFIGS: Record<RulesetVersionKey, z.ZodTypeAny> = {
+export const RULESET_CONFIGS: Record<
+  RulesetVersionKey,
+  z.ZodType<Record<string, unknown>>
+> = {
   SCORE_TRAINING_V1: ScoreTrainingConfig,
   BOBS27_V1: Bobs27Config,
   BOBS27_V2: Bobs27V2Config,
@@ -922,7 +925,7 @@ export type RefinementParseResult =
 
 /**
  * The only capability the contract test needs from a schema. Structural rather
- * than `z.ZodTypeAny` so a contract entry cannot smuggle in a loosely typed
+ * than `z.ZodType` so a contract entry cannot smuggle in a loosely typed
  * stand-in that silently accepts everything.
  */
 export type ParsableSchema = {

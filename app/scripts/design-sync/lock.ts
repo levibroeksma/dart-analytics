@@ -56,7 +56,7 @@ export interface Lock {
   items: LockEntry[];
 }
 
-export type Proposal = "design-to-code" | "code-to-design" | "owner";
+type Proposal = "design-to-code" | "code-to-design" | "owner";
 
 export interface Classified extends SyncItem {
   status: "in-sync" | "accepted" | "mismatch" | "code-only";

@@ -12,7 +12,7 @@ import { uuid, type Db } from "./itest-db";
 export const FIXTURE_PLAYER = uuid(0xa0001);
 const STANDALONE_ACTIVITY_ID = uuid(0xa0010);
 
-export type StatsWorld = {
+type StatsWorld = {
   playerId: string;
   gameSessions: Record<GameTypeKey, string>;
   routine: { routineKey: string; stepKinds: readonly string[] };
@@ -37,7 +37,7 @@ const TARGET_ORDER_1_TO_20_THEN_BULL = [
  * (spec F21). Typed `Record<GameTypeKey, …>` so a new game fails `tsc` until
  * it has a row here.
  */
-export const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
+const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
   "501": {
     rulesetVersionKey: "501_V1",
     stageTypeKey: "LEG",

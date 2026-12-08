@@ -427,7 +427,7 @@ export type AroundTheClockSeatState = SeatState & {
 };
 
 /** Around the Clock's Track extras: timed-run laps completed. */
-export type AroundTheClockTrackExt = { laps: number };
+type AroundTheClockTrackExt = { laps: number };
 
 /** Lives bookkeeping for a Track seat: lives left (null = no lives rule) and whether the open visit has hit. */
 export type LivesTrackExt = { lives: number | null; visitHit: boolean };
@@ -525,7 +525,7 @@ export type ZoneTarget = { kind: "ANY_DOUBLE" } | { kind: "ANY_TREBLE" };
 export type TrackTarget = BoardTarget | ZoneTarget;
 
 /** A Track seat's lifecycle: still throwing, finished the path, or knocked out. */
-export type TrackStatus = "IN_PROGRESS" | "DONE" | "OUT";
+type TrackStatus = "IN_PROGRESS" | "DONE" | "OUT";
 
 /**
  * One seat under the Track kernel: progress along its path, running score,

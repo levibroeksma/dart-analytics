@@ -47,6 +47,11 @@ describe("validateModeGatedConfig", () => {
     expect((result.issues as unknown[]).length).toBeGreaterThan(0);
   });
 
+  it("returns the Zod issues when the config is not an object", () => {
+    const result = validateModeGatedConfig(Schema, [3], true, "unused");
+    expect(result.valid).toBe(false);
+  });
+
   it("returns the parsed config with defaults applied when valid", () => {
     const result = validateModeGatedConfig(
       Schema,

@@ -5,7 +5,7 @@ import { ERROR_HTTP } from "./errors";
 export type ErrorCode = keyof typeof ERROR_HTTP;
 
 /** A request body schema: any input, parsed to `T`. */
-export type BodySchema<T> = z.ZodType<T, z.ZodTypeDef, unknown>;
+type BodySchema<T> = z.ZodType<T, unknown>;
 
 /** The services behind a player-owned collection route (`GET` list, `POST` create). */
 export type CollectionRouteSpec<C> = {

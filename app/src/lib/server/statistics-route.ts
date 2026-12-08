@@ -15,7 +15,7 @@ type StatisticsRouteContext = {
 type GuardFailure = { code: ErrorCode; details?: Record<string, unknown> };
 
 type StatisticsRouteOptions<Q> = {
-  schema: z.ZodType<Q, z.ZodTypeDef, unknown>;
+  schema: z.ZodType<Q, unknown>;
   guard?: (params: RouteParams) => GuardFailure | null;
   pick?: (url: URL) => unknown;
   run: (

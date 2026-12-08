@@ -5,7 +5,7 @@ export const ConfigurationPreset = z.object({
   gameTypeKey: z.string(),
   name: z.string(),
   description: z.string().nullable(),
-  configuration: z.record(z.unknown()),
+  configuration: z.record(z.string(), z.unknown()),
   isSystemTemplate: z.boolean(),
 });
 export type ConfigurationPresetData = z.infer<typeof ConfigurationPreset>;

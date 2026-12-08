@@ -3,7 +3,7 @@ import { LEVEL_SKILL_TABLE } from "../src/modules/dartbot/skill-profile.module";
 import type { SkillProfile } from "../src/modules/dartbot/types";
 import { simulateTierStats } from "../tests/modules/dartbot/harness/simulate-tier";
 
-export type CurveFields = {
+type CurveFields = {
   sigmaAlongMm: number;
   sigmaAcrossMm: number;
   biasXMm: number;

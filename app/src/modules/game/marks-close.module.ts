@@ -6,8 +6,6 @@ import type {
 } from "./types";
 import { refuseWhenEnded } from "./turn-log.module";
 
-export type { MarksHit } from "./types";
-
 export const MARKS_TO_CLOSE = 3;
 export const DARTS_PER_VISIT = 3;
 

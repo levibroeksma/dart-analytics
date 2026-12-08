@@ -1,4 +1,4 @@
-import type { ZodTypeAny } from "zod";
+import type { ZodType } from "zod";
 import type { ExistingTurnCounts } from "@repositories/interfaces";
 import type { EventsBatchRequestInput } from "@routes/types";
 
@@ -53,7 +53,7 @@ export type ModedBatchValidationInput = BatchValidationInput & {
  */
 export type ThreeDartValidatorOptions = {
   label: string;
-  configSchema: ZodTypeAny;
+  configSchema: ZodType<Record<string, unknown>>;
   dartlessIssue: (clientKey: string) => string;
 };
 

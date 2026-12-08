@@ -1355,6 +1355,13 @@ describe("ReplaySessionIdParam", () => {
   it("rejects a non-UUID", () => {
     expect(ReplaySessionIdParam.safeParse("not-a-uuid").success).toBe(false);
   });
+
+  it("rejects a UUID-shaped string whose variant is not RFC 9562", () => {
+    expect(
+      ReplaySessionIdParam.safeParse("018f1e2a-0000-7000-0000-000000000000")
+        .success,
+    ).toBe(false);
+  });
 });
 
 describe("replay page schemas", () => {
