@@ -7,7 +7,9 @@ name: decision-ids
 # to finish is the one that gets through.
 #
 # workflow_run always runs this file as it is on main, so a change here takes
-# effect only after it merges.
+# effect only after it merges. The `ready-to-merge` label is a manual fallback:
+# it numbers at once, without waiting on the rest of CI, and uses this file as
+# it is on the PR branch.
 #
 # The commit is made with the decision bot's GitHub App token when
 # vars.DECISIONS_APP_CLIENT_ID and secrets.DECISIONS_APP_PRIVATE_KEY are set:
@@ -18,26 +20,32 @@ on:
   workflow_run:
     workflows: [checks, pr-gates, integration, db-rehearsal, graph]
     types: [completed]
+  pull_request:
+    types: [labeled]
 
 concurrency:
-  group: decision-ids-${{ github.event.workflow_run.head_branch }}
+  group: decision-ids-${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
   cancel-in-progress: false
 
 jobs:
   number:
     if: >-
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'pull_request' &&
+       github.event.label.name == 'ready-to-merge' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       actions: read
       checks: read
       contents: write
-      pull-requests: read
+      pull-requests: write
       statuses: write
     env:
-      HEAD_REF: ${{ github.event.workflow_run.head_branch }}
-      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_REF: ${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
     steps:
       - name: Wait for the rest of CI
         id: gate
@@ -48,6 +56,13 @@ jobs:
             const headRef = process.env.HEAD_REF;
             const headSha = process.env.HEAD_SHA;
             const skip = (why) => { core.notice(`Not numbering: ${why}`); core.setOutput("ready", "false"); };
+
+            // Manual fallback: the label numbers at once.
+            if (context.eventName === "pull_request") {
+              core.setOutput("ready", "true");
+              core.setOutput("pr", String(context.payload.pull_request.number));
+              return;
+            }
 
             // The PR must still point at the commit CI ran on. A later push,
             // or a numbering run that already committed, makes this run stale.
@@ -164,3 +179,9 @@ jobs:
             -f context="decision-numbering" \
             -f description="Decision ledger checks" \
             -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+      - name: Remove label
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels/ready-to-merge" || true

@@ -29,7 +29,7 @@ D0564 numbers pending records in `.github/workflows/decision-ids.yml` when someo
 * C. Status quo: the owner labels and approves by hand.
 
 ## Decision Outcome
-Chosen option: "A", because it removes the label altogether and the App token both starts CI on the new commit and keeps `createCommitOnBranch` signing it.
+Chosen option: "A", because no one has to add the label (it stays as a manual fallback that numbers at once) and the App token both starts CI on the new commit and keeps `createCommitOnBranch` signing it.
 
 ### Consequences
 * Good, because a decision PR needs nothing from the owner but the merge.
