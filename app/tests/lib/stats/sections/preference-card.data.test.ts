@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { pictureBars } from "@lib/stats/x01/aim-pictures";
 import { loadedAimCard, oneBucket } from "../../../support/aim-card-scope";
 
 vi.mock("@lib/stats/load-game-section", () => ({
@@ -23,5 +24,15 @@ describe("preferenceCardSection", () => {
       count: 40,
       cells: ["12", "30.0%", "3/10"],
     });
+  });
+
+  it("draws the visits left per double as bars", async () => {
+    const s = await loadedAimCard(preferenceCardSection);
+    expect(s.picture).toEqual(
+      pictureBars(
+        s.card.rows.map((row) => ({ label: row.label, value: row.left })),
+        64,
+      ),
+    );
   });
 });

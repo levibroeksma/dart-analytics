@@ -131,3 +131,12 @@ export type SetupCard = {
 
 /** One overlay table line: a label, its sample count and the formatted cells. */
 export type AimTableRow = { label: string; count: number; cells: string[] };
+
+/** One segment of the T20 split, as a percent of the row's darts. */
+export type TrebleShare = { key: string; label: string; percent: number };
+
+/** One bar of a card picture: short label, height in picture units, and whether it is the tallest. */
+export type PictureBar = { label: string; height: number; on: boolean };
+
+/** The mean dart and its spread circle in a square picture. */
+export type DriftMarks = { x: number; y: number; r: number };

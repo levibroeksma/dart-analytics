@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { ringDash } from "@lib/stats/x01/aim-pictures";
 import { loadedAimCard, oneBucket } from "../../../support/aim-card-scope";
 
 vi.mock("@lib/stats/load-game-section", () => ({
@@ -23,5 +24,10 @@ describe("setupCardSection", () => {
       count: 30,
       cells: ["50.0%", "15/30"],
     });
+  });
+
+  it("draws the setup rate as a ring dash", async () => {
+    const s = await loadedAimCard(setupCardSection);
+    expect(s.picture).toBe(ringDash(s.card.headline));
   });
 });

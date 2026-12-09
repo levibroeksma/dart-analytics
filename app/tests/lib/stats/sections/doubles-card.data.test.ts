@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { pictureBars } from "@lib/stats/x01/aim-pictures";
 import { loadedAimCard, oneBucket } from "../../../support/aim-card-scope";
 
 vi.mock("@lib/stats/load-game-section", () => ({
@@ -23,5 +24,16 @@ describe("doublesCardSection", () => {
       count: 40,
       cells: ["50.0%", "20/0/0", "20 0 0 0 0 0 0 0"],
     });
+  });
+
+  it("draws the hit rate per double as bars, the best one marked", async () => {
+    const s = await loadedAimCard(doublesCardSection);
+    expect(s.picture).toEqual(
+      pictureBars(
+        s.card.rows.map((row) => ({ label: row.label, value: row.rate })),
+        64,
+      ),
+    );
+    expect(s.picture.find((bar) => bar.on)?.label).toBe("16");
   });
 });
