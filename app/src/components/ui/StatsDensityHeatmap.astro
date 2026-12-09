@@ -1,19 +1,28 @@
 ---
 /**
- * A board with a density overlay: `DartBoard.astro`'s SVG under a canvas
- * that `heatmapCanvas()` repaints whenever the stamps expression changes.
- * Smooth blobs rather than per-cell squares.
+ * The heatmap: the blue accent board (`DartBoard.astro` under
+ * `.dartboard-accent`) with a density canvas that `heatmapCanvas()` repaints
+ * whenever the stamps expression changes. Smooth blobs rather than per-cell
+ * squares. While `loadingExpr` is true the canvas hides and a disc pulses
+ * over the board at the same size (Stats.dc.html, Score Training heatmap).
  * @param {string} stampsExpr Alpine expression yielding `HeatStamp[]` (`heatStamps`)
+ * @param {string} [loadingExpr] Alpine expression, true while the stamps load
  * @param {string} [class] Extra wrapper classes
  */
 interface Props {
   stampsExpr: string;
+  loadingExpr?: string;
   class?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { stampsExpr, class: classNameProp, ...props }: Props = Astro.props;
+const {
+  stampsExpr,
+  loadingExpr,
+  class: classNameProp,
+  ...props
+}: Props = Astro.props;
 
 // Lib
 import DartBoard from "./DartBoard.astro";
@@ -21,18 +30,31 @@ import { cn } from "@client/cn";
 
 // Data
 const effect = `draw(${stampsExpr})`;
+const hideWhile = loadingExpr ? `!(${loadingExpr})` : undefined;
 ---
 
 <DartBoard
-  class={cn("relative touch-auto", classNameProp)}
+  class={cn("dartboard-accent relative touch-auto", classNameProp)}
   x-data="heatmapCanvas()"
   {...props}
 >
   <canvas
     x-ref="canvas"
     x-effect={effect}
+    x-show={hideWhile}
+    x-cloak
     class="pointer-events-none absolute inset-0 size-full"
     aria-hidden="true"
   >
   </canvas>
+  {
+    loadingExpr && (
+      <div
+        class="absolute inset-0 animate-pulse rounded-full bg-foreground/10"
+        aria-hidden="true"
+        x-show={loadingExpr}
+        x-cloak
+      />
+    )
+  }
 </DartBoard>
