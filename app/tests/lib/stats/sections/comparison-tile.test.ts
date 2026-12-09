@@ -3,6 +3,7 @@ import {
   compareMeasures,
   meanTile,
   ratioTile,
+  withTone,
 } from "@lib/stats/sections/comparison-tile";
 
 const r = (part: number, whole: number) => ({ part, whole });
@@ -104,5 +105,42 @@ describe("compareMeasures", () => {
     expect(
       compareMeasures(measures, { a: 1, b: 2 }, null).hits.previous,
     ).toBeNull();
+  });
+});
+
+describe("withTone", () => {
+  const tile = (detail: string) => ({ title: "T", value: "1", detail });
+
+  it("colours a rise good when higher is better, with an up arrow", () => {
+    expect(withTone(tile("+0.12 vs previous period"), "higher")).toEqual({
+      title: "T",
+      value: "1",
+      detail: "+0.12 vs previous period",
+      tone: "good",
+      change: "▲ 0.12",
+    });
+  });
+
+  it("colours a fall good when lower is better, with a down arrow", () => {
+    const toned = withTone(tile("-2.3 pp vs previous period"), "lower");
+    expect(toned.tone).toBe("good");
+    expect(toned.change).toBe("▼ 2.3 pp");
+  });
+
+  it("colours a fall bad when higher is better", () => {
+    expect(withTone(tile("-0.01 vs previous period"), "higher").tone).toBe(
+      "bad",
+    );
+  });
+
+  it("is neutral without a change and keeps no arrow", () => {
+    expect(withTone(tile("±0.0 vs previous period"), "higher")).toMatchObject({
+      tone: "neutral",
+      change: "±0.0",
+    });
+    expect(withTone(tile("No comparison yet"), "lower")).toMatchObject({
+      tone: "neutral",
+      change: null,
+    });
   });
 });

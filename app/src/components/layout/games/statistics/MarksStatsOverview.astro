@@ -1,31 +1,41 @@
 ---
 /**
  * The Marks statistics layout for Cricket, Tactics and Mickey Mouse: the
- * completion tile, the marks per round, darts to close out, wasted darts and
- * win rate tiles against the preceding period, the objective and ring mix
- * cards, the 1v1 points tile, then the heatmap and the session list.
+ * marks per round hero with darts to close out and wasted darts inside it,
+ * win rate and the 1v1 points tile, the objective and ring mix cards, then
+ * the heatmap and the session list. Changes are coloured by direction.
  */
-import AimTableCard from "./AimTableCard.astro";
-import ComparisonStatsLayout from "./ComparisonStatsLayout.astro";
-import StatTileRow from "./StatTileRow.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import ComparisonHeroCard from "./ComparisonHeroCard.astro";
+import ComparisonTileGrid from "./ComparisonTileGrid.astro";
+import GameHeatmapSection from "./GameHeatmapSection.astro";
+import GameSessionList from "./GameSessionList.astro";
+import InlayTableCard from "./InlayTableCard.astro";
 ---
 
-<ComparisonStatsLayout scope="marksSection()">
-  <AimTableCard
-    title="OBJECTIVES"
-    headers={["Objective", "Marks"]}
-    rows="card.objectives"
-  />
-  <AimTableCard
-    title="RING MIX"
-    headers={["Ring", "Share"]}
-    rows="card.rings"
-  />
+<div class="flex flex-col gap-2">
   <div
-    x-data="{ get tiles() { return card.points } }"
-    x-show="card.points.length"
-    x-cloak
+    class="flex flex-col gap-2"
+    x-data="marksSection()"
   >
-    <StatTileRow />
+    <ErrorAlert
+      showExpr="error !== null"
+      textExpr="error"
+    />
+    <ComparisonHeroCard />
+    <ComparisonTileGrid tilesExpr="[...tiles.slice(3), ...card.points]" />
+    <InlayTableCard
+      title="Objectives"
+      headers={["Objective", "Marks"]}
+      rows="card.objectives"
+    />
+    <InlayTableCard
+      title="Ring mix"
+      headers={["Ring", "Share"]}
+      rows="card.rings"
+      bar
+    />
   </div>
-</ComparisonStatsLayout>
+  <GameHeatmapSection />
+  <GameSessionList />
+</div>

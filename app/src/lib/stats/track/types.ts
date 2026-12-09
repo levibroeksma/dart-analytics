@@ -14,3 +14,9 @@ export type TrackGamesCard = {
 
 /** One summary tile above the Track games table. */
 export type TrackTile = { title: string; value: string; detail: string };
+
+/** Whether a tile's change is an improvement: `neutral` with no change to show. */
+export type TileTone = "good" | "bad" | "neutral";
+
+/** A comparison tile with its change coloured: `change` is the detail's signed change with an arrow, or `null` when there is none. */
+export type TonedTile = TrackTile & { tone: TileTone; change: string | null };

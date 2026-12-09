@@ -1,0 +1,66 @@
+---
+/**
+ * A glass card with a title and the rows of `rows` (`AimTableRow[]`) as inset
+ * rows: label with its count, the first cell on the right. With `bar`, each
+ * row also draws its first cell (a percent) as an accent bar.
+ * @param {string} title Card title
+ * @param {string[]} headers Column captions: the label's and the value's
+ * @param {string} rows Alpine expression for the rows
+ * @param {boolean} [bar] Draw the value as a bar under each row
+ */
+interface Props {
+  title: string;
+  headers: [string, string];
+  rows: string;
+  bar?: boolean;
+}
+
+// Props
+const { title, headers, rows, bar = false }: Props = Astro.props;
+
+// Data
+const barWidth = "`width: ${parseFloat(row.cells[0]) || 0}%`";
+---
+
+<div class="glass flex flex-col gap-2 rounded-2xl p-4">
+  <h3 class="font-display text-sm tracking-wide">{title}</h3>
+  <div
+    class="flex justify-between px-1 font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+  >
+    <span>{headers[0]}</span>
+    <span>{headers[1]}</span>
+  </div>
+  <template
+    x-for={`row in ${rows}`}
+    :key="row.label"
+  >
+    <div class="inset-well flex flex-col gap-2 rounded-xl px-3.5 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <span class="flex min-w-0 items-baseline gap-2">
+          <span
+            class="truncate text-sm font-semibold"
+            x-text="row.label"
+          ></span>
+          <span
+            class="font-mono text-eyebrow text-muted-foreground"
+            x-text="row.count"
+          ></span>
+        </span>
+        <span
+          class="font-display text-base tabular-nums"
+          x-text="row.cells[0]"
+        ></span>
+      </div>
+      {
+        bar && (
+          <div class="h-1 overflow-hidden rounded-full bg-foreground/10">
+            <div
+              class="h-full rounded-full bg-accent"
+              {...{ ":style": barWidth }}
+            />
+          </div>
+        )
+      }
+    </div>
+  </template>
+</div>

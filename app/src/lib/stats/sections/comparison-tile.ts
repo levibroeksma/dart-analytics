@@ -1,6 +1,12 @@
 import { MIN_TARGET_SAMPLE } from "@lib/stats/constants";
 import { formatPointDelta, formatRate } from "@lib/stats/x01/format";
-import type { AceMeasure, Ratio, TrackTile } from "@lib/types";
+import type {
+  AceMeasure,
+  Ratio,
+  TileTone,
+  TonedTile,
+  TrackTile,
+} from "@lib/types";
 
 /** Every measure in `measures` read off `current` and `previous`; every `previous` is `null` with no preceding period. */
 export function compareMeasures<K extends string, M>(
@@ -76,4 +82,20 @@ export function meanTile(
     value: rateOf(measure.current).toFixed(decimals),
     detail: blocked ?? `${signedMean(change, decimals)} vs previous period`,
   };
+}
+
+const CHANGE = /^([+\-±])(.*) vs previous period$/;
+
+/** `tile` with its change coloured by direction: a rise is `good` when `better` is `higher`, a fall when it is `lower`; `neutral` for no change or no comparison. */
+export function withTone(
+  tile: TrackTile,
+  better: "higher" | "lower",
+): TonedTile {
+  const match = CHANGE.exec(tile.detail);
+  if (match === null) return { ...tile, tone: "neutral", change: null };
+  const [, sign, amount] = match;
+  if (sign === "±") return { ...tile, tone: "neutral", change: `±${amount}` };
+  const rose = sign === "+";
+  const tone: TileTone = rose === (better === "higher") ? "good" : "bad";
+  return { ...tile, tone, change: `${rose ? "▲" : "▼"} ${amount}` };
 }

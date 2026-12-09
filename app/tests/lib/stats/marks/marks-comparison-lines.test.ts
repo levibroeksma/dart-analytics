@@ -50,6 +50,8 @@ describe("marksComparisonTiles", () => {
       title: "Darts to close out",
       value: "—",
       detail: "No close-outs yet",
+      tone: "neutral",
+      change: null,
     });
     const tiles = marksComparisonTiles(
       comparison({ close: { current: r(45, 2), previous: null } }),
@@ -62,6 +64,8 @@ describe("marksComparisonTiles", () => {
       title: "Win rate",
       value: "—",
       detail: "Solo games only",
+      tone: "neutral",
+      change: null,
     });
   });
 
@@ -95,7 +99,37 @@ describe("pointsTiles", () => {
         title: "Points per round",
         value: "20.0",
         detail: "No earlier period",
+        tone: "neutral",
+        change: null,
       },
     ]);
+  });
+});
+
+describe("marks tile tones", () => {
+  it("colours fewer wasted darts and darts to close out as good", () => {
+    const tiles = marksComparisonTiles(
+      comparison({
+        close: { current: r(1800, 30), previous: r(2100, 30) },
+        wasted: { current: r(20, 100), previous: r(30, 100) },
+      }),
+    );
+    expect(tiles[1]!.tone).toBe("good");
+    expect(tiles[2]!.tone).toBe("good");
+  });
+
+  it("colours a lower marks per round as bad", () => {
+    const tiles = marksComparisonTiles(
+      comparison({ mpr: { current: r(240, 100), previous: r(252, 100) } }),
+    );
+    expect(tiles[0]!.tone).toBe("bad");
+    expect(tiles[0]!.change).toBe("▼ 0.12");
+  });
+
+  it("colours more points per round as good", () => {
+    const [tile] = pointsTiles(
+      comparison({ ppr: { current: r(300, 100), previous: r(240, 100) } }),
+    );
+    expect(tile!.tone).toBe("good");
   });
 });
