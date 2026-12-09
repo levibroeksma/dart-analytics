@@ -48,5 +48,17 @@ The design gives the aim stats another layout, or a sixth aim stat is added.
 ### Confirmation
 Visual check of `/statistics` (501) with fixtures: every tab closed, and the open card.
 
+## Pros and Cons of the Options
+### A/C: half-width tiles
+* Good, because every stat stays visible.
+* Bad, because long headlines (aim drift, double preference) wrap in a half-width tile.
+
+### B: one grouped card with rows
+* Good, because compact.
+* Bad, because it drops the pictures and reads as a list.
+
+### E: swipeable row
+* Bad, because the stats past the first two are hidden off-screen with no switch.
+
 ## Evidence / More Information
 Decided: 2026-12-09. Design System artifact "Stats redesign (main data).html", section "Card alternatives", option D. Builds on D558.
