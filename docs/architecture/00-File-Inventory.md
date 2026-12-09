@@ -643,7 +643,8 @@ Registered for discoverability — the design lives in `10-Statistics/00-Overvie
 | `app/src/components/layout/games/statistics/ComparisonHeroCard.astro` | Blue hero card over a scope's first three `TonedTile`s: large value with change pill, two inset tiles ([pending:marks-stats-page-redesign]) | canonical | ~0.5k |
 | `app/src/components/layout/games/statistics/ComparisonTileGrid.astro` | Two-column glass tiles over a `TonedTile[]` expression ([pending:marks-stats-page-redesign]) | canonical | ~0.3k |
 | `app/src/components/layout/games/statistics/TileChange.astro` | A `TonedTile`'s change line, green when better and red when worse, else its muted detail ([pending:marks-stats-page-redesign]) | canonical | ~0.15k |
-| `app/src/components/layout/games/statistics/InlayTableCard.astro` | Glass card of `AimTableRow`s as inset rows, optional accent bar per row ([pending:marks-stats-page-redesign]) | canonical | ~0.4k |
+| `app/src/components/layout/games/statistics/InlayTableCard.astro` | Glass card of `AimTableRow`s as inset rows, optional accent bar per row ([pending:marks-stats-page-redesign]) | canonical | ~0.3k |
+| `app/src/components/layout/games/statistics/InlayTableRow.astro` | One inset row of `InlayTableCard`: label, count, value, optional bar ([pending:marks-stats-page-redesign]) | canonical | ~0.3k |
 | `app/src/lib/stats/marks/types.ts` | Types of the Marks page: `MeanMeasure`, `MarksComparison`, `MarksCard` (D0566) | canonical | ~0.26k |
 | `app/src/lib/stats/marks/marks-comparison.ts` | `sumMarks()` and `marksComparison()`: a period's `marks` metrics and its five measures against the preceding period (D0566) | canonical | ~0.37k |
 | `app/src/lib/stats/marks/marks-comparison-lines.ts` | `marksComparisonTiles()` and `pointsTiles()`: the four tiles and the 1v1 points tile, toned (D0566, [pending:marks-stats-page-redesign]) | canonical | ~0.3k |

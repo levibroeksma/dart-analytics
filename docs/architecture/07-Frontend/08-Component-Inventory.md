@@ -249,6 +249,7 @@ that split (2026-09-19, closes issue #423).
 | `ComparisonTileGrid.astro` | Two-column glass tiles with coloured changes ([pending:marks-stats-page-redesign]) | `tilesExpr` |
 | `TileChange.astro` | Change line of the scope's `tile`: arrowed and coloured by `tone`, else the muted detail ([pending:marks-stats-page-redesign]) | none |
 | `InlayTableCard.astro` | Glass card of `AimTableRow`s as inset rows; `bar` draws the first cell as an accent bar ([pending:marks-stats-page-redesign]) | `title`, `headers`, `rows`, `bar` |
+| `InlayTableRow.astro` | One inset row of `InlayTableCard` over the scope's `row` ([pending:marks-stats-page-redesign]) | `bar` |
 | `EliminationStatsOverview.astro` | Elimination `/statistics` layout (Killer, Follow the Leader, Prisoner): completion tile, win rate plus three per-game tiles against the preceding period, MATCH RATE BY BED (Follow the Leader) or DART RESULTS (Prisoner) `AimTable` card, the heatmap and the replay list (D0569) | none |
 | `FivesStatsOverview.astro` | Fives `/statistics` layout: completion tile, win rate, scoring visit rate, points per visit and visits per win against the preceding period, VISIT OUTCOMES `AimTable` card (Scored, No five, Void, Bust), the heatmap and the replay list (D0571) | none |
 | `ComparisonStatsLayout.astro` | Shell of the comparison statistics layouts (Marks, Elimination, Fives): completion tile, the `scope` section with `ErrorAlert` and `StatTileRow`, slotted cards, the heatmap and the replay list (D0571) | `scope` |

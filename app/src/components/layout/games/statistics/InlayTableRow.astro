@@ -1,0 +1,46 @@
+---
+/**
+ * One inset row of an `InlayTableCard` over the enclosing scope's `row`
+ * (`AimTableRow`): label with its count, the first cell on the right; with
+ * `bar`, the first cell (a percent) as an accent bar underneath.
+ * @param {boolean} [bar] Draw the value as a bar
+ */
+interface Props {
+  bar?: boolean;
+}
+
+// Props
+const { bar = false }: Props = Astro.props;
+
+// Data
+const barWidth = "`width: ${parseFloat(row.cells[0]) || 0}%`";
+---
+
+<div class="inset-well flex flex-col gap-2 rounded-xl px-3.5 py-3">
+  <div class="flex items-center justify-between gap-3">
+    <span class="flex min-w-0 items-baseline gap-2">
+      <span
+        class="truncate text-sm font-semibold"
+        x-text="row.label"
+      ></span>
+      <span
+        class="font-mono text-eyebrow text-muted-foreground"
+        x-text="row.count"
+      ></span>
+    </span>
+    <span
+      class="font-display text-base tabular-nums"
+      x-text="row.cells[0]"
+    ></span>
+  </div>
+  {
+    bar && (
+      <div class="h-1 overflow-hidden rounded-full bg-foreground/10">
+        <div
+          class="h-full rounded-full bg-accent"
+          {...{ ":style": barWidth }}
+        />
+      </div>
+    )
+  }
+</div>
