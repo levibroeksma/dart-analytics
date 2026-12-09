@@ -105,6 +105,8 @@ ARBITRARY_ALLOW=(
   "app/src/components/forms/Select.astro|transition-[grid-template-rows]"
   # viewport-fraction cap; no stock dvh fraction
   "app/src/components/forms/Select.astro|max-h-[60dvh]"
+  # z-index is in no stock transition group; delays the drop to z-40 until the panel has closed
+  "app/src/components/forms/Select.astro|transition-[z-index]"
   # left is in no stock transition group
   "app/src/components/forms/SlideToStart.astro|transition-[left,scale]"
   # sheet height = viewport minus margin
