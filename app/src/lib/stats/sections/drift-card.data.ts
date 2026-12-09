@@ -1,12 +1,16 @@
+import { driftMarks } from "@lib/stats/x01/aim-pictures";
 import { aimSection } from "@lib/stats/sections/aim-section";
 import { driftLine } from "@lib/stats/x01/drift-line";
 import { driftCard } from "@lib/stats/x01/drift-card";
-import type { AimRows, DriftCard } from "@lib/types";
+import type { AimRows, DriftCard, DriftMarks } from "@lib/types";
 
 /** Alpine scope of the aim drift card: `aim-drift` reduced to its card. */
 export function driftCardSection() {
   const section = aimSection("aim-drift");
   const getters = {
+    get picture(): DriftMarks | null {
+      return driftMarks(this.card.byDart[0], 120);
+    },
     get card(): DriftCard {
       return driftCard((this as unknown as { rows: AimRows }).rows);
     },

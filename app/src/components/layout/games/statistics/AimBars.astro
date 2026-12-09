@@ -1,0 +1,35 @@
+---
+/**
+ * Bar picture of an aim card: one bar per double from the enclosing scope's
+ * `picture` (`PictureBar[]`), the tallest in the accent colour, with its
+ * number underneath.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Styles
+const barClass = "bar.on ? 'bg-accent' : 'bg-accent/35'";
+---
+
+<div
+  class="flex h-20 w-full items-end gap-0.5"
+  {...props}
+>
+  <template x-for="bar in picture">
+    <div class="flex min-w-0 flex-1 flex-col items-center gap-1">
+      <span
+        class="w-full rounded-xs"
+        :class={barClass}
+        :style="`height: ${bar.height}px`"
+      ></span>
+      <span
+        class="font-mono text-eyebrow-sm text-muted-foreground"
+        x-text="bar.label"
+      ></span>
+    </div>
+  </template>
+</div>

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { driftMarks } from "@lib/stats/x01/aim-pictures";
 
 vi.mock("@lib/stats/load-game-section", () => ({
   loadGameSection: vi.fn().mockResolvedValue({
@@ -59,5 +60,17 @@ describe("driftCardSection", () => {
       "Dart 3",
       "FINISH · dart 1",
     ]);
+  });
+
+  it("places the 1st-dart mean for the picture", async () => {
+    const s = Object.assign(driftCardSection(), {
+      $data: { rangeKey: "30d", game: "501_V1", variation: 501 },
+      $watch: () => {},
+      $store: { x01Quality: x01QualityStore() },
+    });
+    await s.load();
+    expect(s.picture).toEqual(driftMarks(s.card.byDart[0], 120));
+    expect(s.picture?.x).toBeLessThan(60);
+    expect(s.picture?.y).toBeGreaterThan(60);
   });
 });

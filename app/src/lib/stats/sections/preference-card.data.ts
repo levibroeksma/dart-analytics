@@ -1,12 +1,24 @@
+import { pictureBars } from "@lib/stats/x01/aim-pictures";
 import { aimSection } from "@lib/stats/sections/aim-section";
 import { formatRate } from "@lib/stats/x01/format";
 import { preferenceCard } from "@lib/stats/x01/preference-card";
-import type { AimRows, AimTableRow, PreferenceCard } from "@lib/types";
+import type {
+  AimRows,
+  AimTableRow,
+  PictureBar,
+  PreferenceCard,
+} from "@lib/types";
 
 /** Alpine scope of the double preference card: `double-preference` reduced to its card. */
 export function preferenceCardSection() {
   const section = aimSection("double-preference");
   const getters = {
+    get picture(): PictureBar[] {
+      return pictureBars(
+        this.card.rows.map((row) => ({ label: row.label, value: row.left })),
+        64,
+      );
+    },
     get card(): PreferenceCard {
       return preferenceCard((this as unknown as { rows: AimRows }).rows);
     },

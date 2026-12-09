@@ -45,4 +45,16 @@ describe("trebleCardSection", () => {
     });
     expect(s.table[1].cells).toEqual(["—", "—", "—", "—", "—"]);
   });
+
+  it("draws the T20 split for the picture", async () => {
+    const s = Object.assign(trebleCardSection(), {
+      $data: { rangeKey: "30d", game: "501_V1", variation: 501 },
+      $watch: () => {},
+      $store: { x01Quality: x01QualityStore() },
+    });
+    await s.load();
+    expect(s.picture.map((share) => share.percent)).toEqual([
+      20, 40, 12.5, 10, 17.5,
+    ]);
+  });
 });
