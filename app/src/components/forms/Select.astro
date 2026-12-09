@@ -2,7 +2,9 @@
 /**
  * Inset dropdown: a full-width 48px inset-well pill showing the picked label that
  * grows downward into a panel listing every option, and collapses back on
- * pick, outside click or Escape. The open panel overlays the content below.
+ * pick, outside click or Escape. The open panel overlays the content below,
+ * and keeps its raised z-index until the close transition ends, so a later
+ * Select on the page cannot cover it while it collapses.
  *
  * Options stay laid out while closed: a `grid-template-rows` transition
  * (`0fr` ↔ `1fr`) animates the panel's own height, so nothing is measured or
@@ -71,7 +73,7 @@ const wrapperClass = cn("relative h-12", classNameProp);
   @keydown.escape.window="open = false"
 >
   <div
-    class="inset-well group absolute inset-x-0 top-0 z-40 overflow-hidden rounded-full backdrop-blur-sm data-open:z-50 data-open:rounded-3xl"
+    class="inset-well group absolute inset-x-0 top-0 z-40 overflow-hidden rounded-full backdrop-blur-sm transition-[z-index] delay-250 duration-0 data-open:z-50 data-open:rounded-3xl data-open:delay-0"
     :data-open="open"
   >
     <Button
