@@ -677,19 +677,19 @@ Registered for discoverability — the design lives in `10-Statistics/00-Overvie
 | `app/src/lib/stats/sections/aim-section.ts` | `aimSection()`: `periodSection` plus summed `rows` and the `skippedSessions` report to `x01Quality` (D558) | canonical | ~0.34k |
 | `app/src/lib/stats/sections/treble-card.data.ts` | `trebleCardSection()` Alpine factory for the treble accuracy card (D558) | canonical | ~0.4k |
 | `app/src/lib/stats/sections/drift-card.data.ts` | `driftCardSection()` Alpine factory for the aim drift card (D558) | canonical | ~0.32k |
-| `app/src/components/layout/games/statistics/AimAnalysisCard.astro` | 501 aim analysis card: one `GrowingCard`, a `Toggle` picking one of the five aim stats, each panel with a picture of its own table; a subtle chevron marks that it opens (D0579, [pending:aim-analysis-open-rows]) | canonical | ~1.8k |
-| `app/src/components/layout/games/statistics/AimAnalysisPanel.astro` | One aim stat inside the aim analysis card: factory scope, headline with `picture` slot (moved per `openPicture` when open), open rows and footer (D0579, [pending:aim-analysis-open-rows]) | canonical | ~0.7k |
-| `app/src/components/layout/games/statistics/AimOpenRows.astro` | Open aim card rows over `openRows`: share legend, group headings, one `AimOpenRow` each ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
-| `app/src/components/layout/games/statistics/AimOpenRow.astro` | One inset row of an open aim card: label, count, value with bar or share split, labelled cells, miss-sector strip ([pending:aim-analysis-open-rows]) | canonical | ~0.5k |
-| `app/src/components/layout/games/statistics/AimShares.astro` | Treble split as one stacked bar ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
-| `app/src/components/layout/games/statistics/AimShareLegend.astro` | Legend of the treble split: dot and text per share ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
-| `app/src/lib/stats/x01/aim-share-class.ts` | `SHARE_CLASS`: Alpine class expression per treble-split segment, shared by the bar and legend ([pending:aim-analysis-open-rows]) | canonical | ~0.07k |
-| `app/tests/lib/stats/x01/aim-share-class.test.ts` | Tests that `SHARE_CLASS` colours every treble-split segment ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
+| `app/src/components/layout/games/statistics/AimAnalysisCard.astro` | 501 aim analysis card: one `GrowingCard`, a `Toggle` picking one of the five aim stats, each panel with a picture of its own table; a subtle chevron marks that it opens (D0579, D0581) | canonical | ~1.8k |
+| `app/src/components/layout/games/statistics/AimAnalysisPanel.astro` | One aim stat inside the aim analysis card: factory scope, headline with `picture` slot (moved per `openPicture` when open), open rows and footer (D0579, D0581) | canonical | ~0.7k |
+| `app/src/components/layout/games/statistics/AimOpenRows.astro` | Open aim card rows over `openRows`: share legend, group headings, one `AimOpenRow` each (D0581) | canonical | ~0.2k |
+| `app/src/components/layout/games/statistics/AimOpenRow.astro` | One inset row of an open aim card: label, count, value with bar or share split, labelled cells, miss-sector strip (D0581) | canonical | ~0.5k |
+| `app/src/components/layout/games/statistics/AimShares.astro` | Treble split as one stacked bar (D0581) | canonical | ~0.2k |
+| `app/src/components/layout/games/statistics/AimShareLegend.astro` | Legend of the treble split: dot and text per share (D0581) | canonical | ~0.2k |
+| `app/src/lib/stats/x01/aim-share-class.ts` | `SHARE_CLASS`: Alpine class expression per treble-split segment, shared by the bar and legend (D0581) | canonical | ~0.07k |
+| `app/tests/lib/stats/x01/aim-share-class.test.ts` | Tests that `SHARE_CLASS` colours every treble-split segment (D0581) | canonical | ~0.2k |
 | `app/src/components/layout/games/statistics/AimBars.astro` | Bar picture over a factory's `picture` (`PictureBar[]`), tallest bar in accent (D0579) | canonical | ~0.2k |
 | `app/src/lib/stats/x01/aim-pictures.ts` | `trebleShares()`, `driftMarks()`, `pictureBars()`, `ringDash()`: picture geometry for the aim analysis card; the drift picture is an auto-scaled 10 mm ring target with the spread as a bracket reticle, kept inside the disc (D0579) | canonical | ~0.9k |
 | `app/tests/lib/stats/x01/aim-pictures.test.ts` | Tests of the aim card picture geometry (D0579) | canonical | ~0.9k |
-| `app/src/lib/stats/x01/aim-open-rows.ts` | `aimOpenRows()`: an aim card's overlay table as open rows (value and bar, labelled cells, sector strip, basis groups) ([pending:aim-analysis-open-rows]) | canonical | ~0.6k |
-| `app/tests/lib/stats/x01/aim-open-rows.test.ts` | Tests of `aimOpenRows()` ([pending:aim-analysis-open-rows]) | canonical | ~0.8k |
+| `app/src/lib/stats/x01/aim-open-rows.ts` | `aimOpenRows()`: an aim card's overlay table as open rows (value and bar, labelled cells, sector strip, basis groups) (D0581) | canonical | ~0.6k |
+| `app/tests/lib/stats/x01/aim-open-rows.test.ts` | Tests of `aimOpenRows()` (D0581) | canonical | ~0.8k |
 | `app/src/components/layout/games/statistics/AimCard.astro` | `GrowingCard` aim card: headline and caption on the face, slot as the overlay (D558) | canonical | ~0.59k |
 | `app/src/components/layout/games/statistics/X01DataQualityLine.astro` | Muted line: sessions the aim sections could not analyse (D558) | canonical | ~0.08k |
 | `app/tests/lib/stats/x01/aim-rows.test.ts`, `app/tests/lib/stats/x01/aim-label.test.ts`, `app/tests/lib/stats/x01/treble-card.test.ts`, `app/tests/lib/stats/x01/drift-card.test.ts`, `app/tests/lib/stats/x01/drift-describe.test.ts`, `app/tests/lib/stats/sections/aim-section.test.ts`, `app/tests/lib/stats/sections/treble-card.data.test.ts`, `app/tests/lib/stats/sections/drift-card.data.test.ts`, `app/tests/stores/x01-quality.store.test.ts` | Tests for the aim helpers, the two cards, `aimSection()` and the quality store (D558) | canonical | ~3k |
