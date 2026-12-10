@@ -2,33 +2,45 @@
 /**
  * One stat of the aim analysis card with its data scope: shown while the
  * enclosing `aim` equals `value`. Closed, it shows the eyebrow, headline,
- * caption and the `picture` slot; open (the enclosing GrowingCard's `open`),
- * the overlay table and footer. The factory exposes `headline`, `caption`,
- * `table`, `picture`, `loading`, `error` and `card`.
+ * caption and the `picture` slot beside them; open (the enclosing
+ * GrowingCard's `open`), the picture per `openPicture`, then the open rows and
+ * footer. The factory exposes `headline`, `caption`, `openRows`, `picture`,
+ * `loading`, `error` and `card`.
  * @param {string} factory Alpine data factory name
  * @param {string} value The `aim` value that shows this panel
  * @param {string} title Eyebrow text
- * @param {string[]} headers Overlay column headers, the first for the row label
+ * @param {"below" | "beside" | "hidden"} [openPicture] Where the picture sits when open
  * @param {string} footerExpr Alpine expression yielding the overlay footer text
  * @slot picture Drawing of the card's own table, read from `picture`
  */
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
-import AimTable from "./AimTable.astro";
+import AimOpenRows from "./AimOpenRows.astro";
 
 interface Props {
   factory: string;
   value: string;
   title: string;
-  headers: string[];
+  openPicture?: "below" | "beside" | "hidden";
   footerExpr: string;
 }
 
 // Props
-const { factory, value, title, headers, footerExpr }: Props = Astro.props;
+const {
+  factory,
+  value,
+  title,
+  openPicture = "below",
+  footerExpr,
+}: Props = Astro.props;
 
 // Data
 const shown = `aim === '${value}'`;
-const drawn = "!loading && error === null";
+const drawn = `!loading && error === null${openPicture === "hidden" ? " && !open" : ""}`;
+const stacked = openPicture === "below";
+
+// Styles
+const headClass = `open ? '${stacked ? "flex-col items-stretch" : "items-center"}' : 'min-h-32 items-center'`;
+const pictureClass = "open ? '' : 'w-32'";
 ---
 
 <div
@@ -42,9 +54,8 @@ const drawn = "!loading && error === null";
     textExpr="error"
   />
   <div
-    class="flex min-h-32 items-center gap-4"
-    x-show="!open"
-    x-cloak
+    class="flex gap-4"
+    :class={headClass}
   >
     <div class="flex min-w-0 flex-1 flex-col gap-1.5">
       <span class="font-mono text-eyebrow font-semibold text-muted-foreground">
@@ -76,7 +87,8 @@ const drawn = "!loading && error === null";
       </span>
     </div>
     <div
-      class="flex w-32 shrink-0 justify-center"
+      class="flex shrink-0 justify-center"
+      :class={pictureClass}
       x-show={drawn}
       x-cloak
     >
@@ -88,10 +100,7 @@ const drawn = "!loading && error === null";
     x-show="open"
     x-cloak
   >
-    <span class="font-mono text-eyebrow font-semibold text-muted-foreground">
-      {title}
-    </span>
-    <AimTable headers={headers} />
+    <AimOpenRows />
     <p
       class="text-caption text-muted"
       x-text={footerExpr}

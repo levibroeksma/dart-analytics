@@ -1,8 +1,10 @@
+import { aimOpenRows } from "@lib/stats/x01/aim-open-rows";
 import { pictureBars } from "@lib/stats/x01/aim-pictures";
 import { aimSection } from "@lib/stats/sections/aim-section";
 import { formatRate } from "@lib/stats/x01/format";
 import { preferenceCard } from "@lib/stats/x01/preference-card";
 import type {
+  AimOpenRow,
   AimRows,
   AimTableRow,
   PictureBar,
@@ -38,6 +40,13 @@ export function preferenceCardSection() {
           `${row.hits}/${row.attempts}`,
         ],
       }));
+    },
+    get openRows(): AimOpenRow[] {
+      return aimOpenRows(
+        this.table,
+        ["Split away", "Split rate", "Hits/attempts"],
+        { value: 1 },
+      );
     },
   };
   return Object.defineProperties(

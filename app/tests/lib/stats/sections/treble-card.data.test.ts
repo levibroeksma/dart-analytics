@@ -57,4 +57,26 @@ describe("trebleCardSection", () => {
       20, 40, 12.5, 10, 17.5,
     ]);
   });
+
+  it("opens to treble-rate rows carrying each aim's split", async () => {
+    const s = Object.assign(trebleCardSection(), {
+      $data: { rangeKey: "30d", game: "501_V1", variation: 501 },
+      $watch: () => {},
+      $store: { x01Quality: x01QualityStore() },
+    });
+    await s.load();
+    expect(s.openRows[0]).toMatchObject({
+      label: "T20",
+      value: "20.0%",
+      bar: 20,
+    });
+    expect(s.openRows[0]?.shares).toEqual(s.picture);
+    expect(s.openRows[0]?.cells.map((cell) => cell.label)).toEqual([
+      "Single",
+      "Left",
+      "Right",
+      "Other",
+    ]);
+    expect(s.openRows[1]?.shares).toEqual([]);
+  });
 });

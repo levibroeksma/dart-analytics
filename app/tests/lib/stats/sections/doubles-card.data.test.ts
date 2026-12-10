@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { aimOpenRows } from "@lib/stats/x01/aim-open-rows";
 import { pictureBars } from "@lib/stats/x01/aim-pictures";
 import { loadedAimCard, oneBucket } from "../../../support/aim-card-scope";
 
@@ -35,5 +36,20 @@ describe("doublesCardSection", () => {
       ),
     );
     expect(s.picture.find((bar) => bar.on)?.label).toBe("16");
+  });
+
+  it("opens to rate rows with misses and a miss-sector strip", async () => {
+    const s = await loadedAimCard(doublesCardSection);
+    expect(s.openRows).toEqual(
+      aimOpenRows(
+        s.table,
+        ["Hit", "Misses in/within/out", "Miss sectors 0-7"],
+        {
+          value: 0,
+          sectors: 2,
+        },
+      ),
+    );
+    expect(s.openRows[0]?.bar).toBe(50);
   });
 });

@@ -35,4 +35,17 @@ describe("preferenceCardSection", () => {
       ),
     );
   });
+
+  it("opens to split-rate rows", async () => {
+    const s = await loadedAimCard(preferenceCardSection);
+    expect(s.openRows[0]).toMatchObject({
+      label: "D16",
+      value: "30.0%",
+      bar: 30,
+      cells: [
+        { label: "Split away", value: "12" },
+        { label: "Hits/attempts", value: "3/10" },
+      ],
+    });
+  });
 });

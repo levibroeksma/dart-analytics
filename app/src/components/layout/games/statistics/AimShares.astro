@@ -1,0 +1,66 @@
+---
+/**
+ * The T20 split of an aim row as one stacked bar, optionally with a legend.
+ * @param {string} shares Alpine expression for the bar's `TrebleShare[]`
+ * @param {string} [legend] Alpine expression for the legend's `TrebleShare[]`
+ * @param {string} [legendText] Alpine expression for one legend entry's text, over `share`
+ * @param {string} [class] Bar height and extra classes
+ * @param {string} [legendClass] Legend layout classes
+ */
+import { cn } from "@client/cn";
+
+interface Props {
+  shares: string;
+  legend?: string;
+  legendText?: string;
+  class?: string;
+  legendClass?: string;
+}
+
+// Props
+const {
+  shares,
+  legend,
+  legendText = "share.label",
+  class: classNameProp,
+  legendClass = "flex flex-col gap-0.5",
+}: Props = Astro.props;
+
+// Styles
+const shareClass =
+  "{ treble: 'bg-accent', single: 'bg-accent/45', left: 'bg-muted-foreground', right: 'bg-muted-foreground/60', other: 'bg-muted-foreground/30' }[share.key]";
+---
+
+<div
+  class={cn("flex gap-0.5 overflow-hidden rounded-full", classNameProp)}
+  x-show={`${shares}.length`}
+  x-cloak
+>
+  <template
+    x-for={`share in ${shares}`}
+    :key="share.key"
+  >
+    <span
+      :class={shareClass}
+      :style="`width: ${share.percent}%`"
+    ></span>
+  </template>
+</div>
+{
+  legend && (
+    <div class={legendClass}>
+      <template
+        x-for={`share in ${legend}`}
+        {...{ ":key": "share.key" }}
+      >
+        <span class="flex items-center gap-1.5 font-mono text-eyebrow-sm text-muted-foreground uppercase">
+          <span
+            class="size-1.5 rounded-xs"
+            {...{ ":class": shareClass }}
+          />
+          <span x-text={legendText} />
+        </span>
+      </template>
+    </div>
+  )
+}

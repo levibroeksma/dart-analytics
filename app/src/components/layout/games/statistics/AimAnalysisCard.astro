@@ -2,14 +2,17 @@
 /**
  * The 501 aim analysis card (Stats redesign option D): one growing card whose
  * segmented switch picks one of the five aim stats. Closed, it shows that
- * stat's headline, caption and a small drawing of its own table; tapping the
- * card opens that stat's table. Each stat keeps its own section scope.
+ * stat's headline, caption and a small drawing of its own table, with a
+ * small chevron hinting that it opens; tapping the card opens that stat's
+ * rows. Each stat keeps its own section scope.
  */
 import Button from "@components/forms/Button.astro";
 import Toggle from "@components/layout/games/setup/Toggle.astro";
 import GrowingCard from "@components/ui/GrowingCard.astro";
 import AimAnalysisPanel from "./AimAnalysisPanel.astro";
 import AimBars from "./AimBars.astro";
+import AimShares from "./AimShares.astro";
+import ChevronDownIcon from "@icons/chevron-down.svg";
 
 // Data
 const aimOptions = [
@@ -19,8 +22,6 @@ const aimOptions = [
   { value: "preference", label: "Pref." },
   { value: "setup", label: "Setup" },
 ];
-const shareClass =
-  "{ treble: 'bg-accent', single: 'bg-accent/45', left: 'bg-muted-foreground', right: 'bg-muted-foreground/60', other: 'bg-muted-foreground/30' }[share.key]";
 ---
 
 <div x-data="{ aim: 'treble' }">
@@ -32,6 +33,14 @@ const shareClass =
       >
         Aim analysis
       </h2>
+      <span
+        class="inset-well ml-auto flex size-6 shrink-0 items-center justify-center rounded-full"
+        x-show="!open"
+        x-cloak
+        aria-hidden="true"
+      >
+        <ChevronDownIcon class="size-2.5 -rotate-90 opacity-70" />
+      </span>
       <Button
         variant="ghost"
         class="ml-auto size-10 shrink-0 cursor-pointer gap-0 rounded-full p-0 text-3xl font-normal text-foreground"
@@ -61,45 +70,25 @@ const shareClass =
       factory="trebleCardSection"
       value="treble"
       title="TREBLE ACCURACY"
-      headers={["Aim", "Treble", "Single", "Left", "Right", "Other"]}
+      openPicture="hidden"
       footerExpr="`${card.ambiguous} ambiguous darts · ${card.darts} T20 darts`"
     >
       <div
         slot="picture"
         class="flex w-full flex-col gap-2"
       >
-        <div class="flex h-2 gap-0.5 overflow-hidden rounded-full">
-          <template
-            x-for="share in picture"
-            :key="share.key"
-          >
-            <span
-              :class={shareClass}
-              :style="`width: ${share.percent}%`"
-            ></span>
-          </template>
-        </div>
-        <template
-          x-for="share in picture.slice(0, 4)"
-          :key="share.key"
-        >
-          <span
-            class="flex items-center gap-1.5 font-mono text-eyebrow-sm text-muted-foreground"
-          >
-            <span
-              class="size-1.5 rounded-xs"
-              :class={shareClass}
-            ></span>
-            <span x-text="`${share.label} ${share.percent}%`"></span>
-          </span>
-        </template>
+        <AimShares
+          shares="picture"
+          legend="picture.slice(0, 4)"
+          legendText="`${share.label} ${share.percent}%`"
+          class="h-2"
+        />
       </div>
     </AimAnalysisPanel>
     <AimAnalysisPanel
       factory="driftCardSection"
       value="drift"
       title="AIM DRIFT"
-      headers={["Dart", "Across", "Down", "Spread"]}
       footerExpr="`${card.ambiguous} ambiguous darts · ${card.n} 1st-dart samples. Across: negative is left. Down: positive is low.`"
     >
       <div
@@ -107,7 +96,8 @@ const shareClass =
         class="flex flex-col items-center gap-1"
       >
         <svg
-          class="size-28"
+          class="transition-all duration-300"
+          :class="open ? 'size-48' : 'size-28'"
           viewBox="0 0 120 120"
           aria-hidden="true"
         >
@@ -210,7 +200,6 @@ const shareClass =
       factory="doublesCardSection"
       value="doubles"
       title="DOUBLES"
-      headers={["Double", "Hit", "Misses in/within/out", "Miss sectors 0-7"]}
       footerExpr="`${card.ambiguous} ambiguous darts · ${card.darts} double darts`"
     >
       <AimBars slot="picture" />
@@ -219,7 +208,6 @@ const shareClass =
       factory="preferenceCardSection"
       value="preference"
       title="DOUBLE PREFERENCE"
-      headers={["Double", "Split away", "Split rate", "Hits/attempts"]}
       footerExpr="`${card.ambiguous} ambiguous darts · ${card.left} visits left on a double`"
     >
       <AimBars slot="picture" />
@@ -228,7 +216,7 @@ const shareClass =
       factory="setupCardSection"
       value="setup"
       title="SETUP"
-      headers={["Basis · aim", "Hit", "Hits/attempts"]}
+      openPicture="beside"
       footerExpr="`${card.ambiguous} ambiguous darts · ${card.attempts} setup darts`"
     >
       <svg

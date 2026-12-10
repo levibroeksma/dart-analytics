@@ -132,6 +132,35 @@ export type SetupCard = {
 /** One overlay table line: a label, its sample count and the formatted cells. */
 export type AimTableRow = { label: string; count: number; cells: string[] };
 
+/**
+ * One row of an open aim card: an optional group heading (set on the first
+ * row of each group), the label and count, the value on the right with its
+ * 0–100 bar, the row's share split, the remaining labelled cells and a
+ * miss-sector strip.
+ */
+export type AimOpenRow = {
+  group: string | null;
+  label: string;
+  count: number;
+  value: string | null;
+  bar: number | null;
+  shares: TrebleShare[];
+  cells: { label: string; value: string }[];
+  sectors: PictureBar[];
+};
+
+/**
+ * How `aimOpenRows` reads a table: which cell is the value, which holds
+ * space-separated miss-sector counts, the heading for ungrouped rows when
+ * `basis · rest` labels are grouped, and each row's share split.
+ */
+export type AimOpenLayout = {
+  value: number | null;
+  sectors?: number;
+  group?: string;
+  shares?: TrebleShare[][];
+};
+
 /** One segment of the T20 split, as a percent of the row's darts. */
 export type TrebleShare = { key: string; label: string; percent: number };
 

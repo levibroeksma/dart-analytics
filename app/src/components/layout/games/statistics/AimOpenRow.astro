@@ -1,0 +1,77 @@
+---
+/**
+ * One inset row of an open aim card over the enclosing scope's `row`
+ * (`AimOpenRow`): label and count with the value on the right, then the share
+ * split or the value's bar, then the labelled cells and the miss-sector strip.
+ */
+import AimShares from "./AimShares.astro";
+
+// Styles
+const sectorClass = "bar.on ? 'bg-accent' : 'bg-accent/35'";
+---
+
+<div class="inset-well flex flex-col gap-2 rounded-xl px-3 py-2.5">
+  <div class="flex items-baseline gap-2">
+    <span
+      class="min-w-0 truncate text-sm font-semibold"
+      x-text="row.label"
+    ></span>
+    <span
+      class="font-mono text-eyebrow text-muted-foreground"
+      x-text="row.count"
+    ></span>
+    <span
+      class="ml-auto font-display text-base tabular-nums"
+      x-show="row.value !== null"
+      x-cloak
+      x-text="row.value"
+    ></span>
+  </div>
+  <AimShares
+    shares="row.shares"
+    class="h-1.5"
+  />
+  <div
+    class="h-1 overflow-hidden rounded-full bg-foreground/10"
+    x-show="row.bar !== null && !row.shares.length"
+    x-cloak
+  >
+    <div
+      class="h-full rounded-full bg-accent"
+      :style="`width: ${row.bar}%`"
+    >
+    </div>
+  </div>
+  <div class="flex items-end gap-2.5">
+    <template x-for="cell in row.cells">
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span
+          class="truncate font-mono text-eyebrow-sm text-muted-foreground uppercase"
+          x-text="cell.label"
+        ></span>
+        <span
+          class="font-mono text-caption tabular-nums"
+          x-text="cell.value"
+        ></span>
+      </span>
+    </template>
+    <span
+      class="flex min-w-0 flex-1 flex-col gap-0.5"
+      x-show="row.sectors.length"
+      x-cloak
+    >
+      <span class="font-mono text-eyebrow-sm text-muted-foreground uppercase">
+        Miss sectors 0-7
+      </span>
+      <span class="flex h-4 items-end gap-0.5">
+        <template x-for="bar in row.sectors">
+          <span
+            class="min-h-0.5 flex-1 rounded-xs"
+            :class={sectorClass}
+            :style="`height: ${bar.height}px`"
+          ></span>
+        </template>
+      </span>
+    </span>
+  </div>
+</div>

@@ -30,4 +30,14 @@ describe("setupCardSection", () => {
     const s = await loadedAimCard(setupCardSection);
     expect(s.picture).toBe(ringDash(s.card.headline));
   });
+
+  it("opens to hit-rate rows in sentence case", async () => {
+    const s = await loadedAimCard(setupCardSection);
+    expect(s.openRows[0]).toMatchObject({
+      label: "Route · treble",
+      value: "50.0%",
+      bar: 50,
+      cells: [{ label: "Hits/attempts", value: "15/30" }],
+    });
+  });
 });
