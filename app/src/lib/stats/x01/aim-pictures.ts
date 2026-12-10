@@ -30,6 +30,11 @@ export function trebleShares(row: TrebleRow | undefined): TrebleShare[] {
   });
 }
 
+/** Every segment of the treble split at zero: the split of a row without darts, so its bar and legend keep their place. */
+export function emptyShares(): TrebleShare[] {
+  return SHARES.map(({ key, label }) => ({ key, label, percent: 0 }));
+}
+
 const round = (value: number) => Math.round(value * 100) / 100;
 
 function circlePath(x: number, y: number, r: number): string {

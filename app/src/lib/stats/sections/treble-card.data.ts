@@ -1,5 +1,5 @@
 import { aimOpenRows } from "@lib/stats/x01/aim-open-rows";
-import { trebleShares } from "@lib/stats/x01/aim-pictures";
+import { emptyShares, trebleShares } from "@lib/stats/x01/aim-pictures";
 import { aimSection } from "@lib/stats/sections/aim-section";
 import { aimLabel } from "@lib/stats/x01/aim-label";
 import { formatRate } from "@lib/stats/x01/format";
@@ -43,7 +43,10 @@ export function trebleCardSection() {
         ["Treble", "Single", "Left", "Right", "Other"],
         {
           value: 0,
-          shares: this.card.rows.map((row) => trebleShares(row)),
+          shares: this.card.rows.map((row) => {
+            const shares = trebleShares(row);
+            return shares.length ? shares : emptyShares();
+          }),
         },
       );
     },

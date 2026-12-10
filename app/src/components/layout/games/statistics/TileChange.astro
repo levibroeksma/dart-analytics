@@ -2,12 +2,23 @@
 /**
  * The change line of a `TonedTile` named `tile` in the enclosing scope: the
  * arrowed change coloured by `tone` (green better, red worse), or the plain
- * detail in muted text when there is no change. Hidden while `loading`.
+ * detail in muted text when there is no change. While `loading`, a skeleton
+ * line of the same height.
  */
 const toneClass =
   "{ good: 'text-success', bad: 'text-error', neutral: 'text-muted-foreground' }[tile.tone]";
 ---
 
+<span
+  class="min-h-lh font-mono text-eyebrow"
+  x-show="loading"
+  x-cloak
+  aria-hidden="true"
+>
+  <span
+    class="inline-block h-lh w-14 animate-pulse rounded-md bg-muted-foreground/80 align-top"
+  ></span>
+</span>
 <span
   class="min-h-lh font-mono text-eyebrow font-semibold uppercase"
   :class={toneClass}

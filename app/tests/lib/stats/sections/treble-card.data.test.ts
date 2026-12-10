@@ -77,6 +77,8 @@ describe("trebleCardSection", () => {
       "Right",
       "Other",
     ]);
-    expect(s.openRows[1]?.shares).toEqual([]);
+    expect(s.openRows[1]?.shares.map((share) => share.percent)).toEqual([
+      0, 0, 0, 0, 0,
+    ]);
   });
 });

@@ -117,4 +117,11 @@ describe("marksSection", () => {
     expect(s.error).toBe("range too wide");
     expect(s.card.objectives).toEqual([]);
   });
+
+  it("sizes the objective skeleton to the game's objectives while loading", () => {
+    expect(scope("30d", "CRICKET_V2").objectiveSlots).toBe(7);
+    expect(scope("30d", "TACTICS_V1").objectiveSlots).toBeGreaterThan(7);
+    expect(scope("30d", "UNKNOWN").objectiveSlots).toBe(0);
+    expect(scope("30d", "501_V2").objectiveSlots).toBe(0);
+  });
 });

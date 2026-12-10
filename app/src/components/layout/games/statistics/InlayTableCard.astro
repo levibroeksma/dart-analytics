@@ -2,11 +2,13 @@
 /**
  * A glass card with a title and the rows of `rows` (`AimTableRow[]`) as inset
  * rows: label with its count, the first cell on the right. With `bar`, each
- * row also draws its first cell (a percent) as an accent bar.
+ * row also draws its first cell (a percent) as an accent bar. While the scope
+ * is `loading`, `slots` placeholder rows pulse at the loaded row size.
  * @param {string} title Card title
  * @param {string[]} headers Column captions: the label's and the value's
  * @param {string} rows Alpine expression for the rows
  * @param {boolean} [bar] Draw the value as a bar under each row
+ * @param {string} [slots] Alpine expression for the row count while loading
  */
 import InlayTableRow from "./InlayTableRow.astro";
 
@@ -15,10 +17,14 @@ interface Props {
   headers: [string, string];
   rows: string;
   bar?: boolean;
+  slots?: string;
 }
 
 // Props
-const { title, headers, rows, bar = false }: Props = Astro.props;
+const { title, headers, rows, bar = false, slots = "3" }: Props = Astro.props;
+
+// Data
+const shown = `loading ? Array.from({ length: ${slots} }, (_, i) => ({ label: 'Row ' + i, count: 100, cells: ['00.0%'] })) : ${rows}`;
 ---
 
 <div class="glass flex flex-col gap-2 rounded-2xl p-4">
@@ -30,7 +36,7 @@ const { title, headers, rows, bar = false }: Props = Astro.props;
     <span>{headers[1]}</span>
   </div>
   <template
-    x-for={`row in ${rows}`}
+    x-for={`row in ${shown}`}
     :key="row.label"
   >
     <InlayTableRow bar={bar} />

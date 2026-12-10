@@ -293,6 +293,23 @@ function answer(keys: string[]) {
 }
 
 describe("gameHeatmapSection 501 aim picker", () => {
+  it("marks the aim options as loading on 501 until they arrive", async () => {
+    answer(["SETUP|TREBLE:20|1|SOLE"]);
+    const { s, page } = section();
+    page.game = "501_V1";
+    expect(s.optionsLoading).toBe(true);
+    s.init();
+    await vi.waitFor(() => expect(s.targetOptions).toHaveLength(2));
+    expect(s.optionsLoading).toBe(false);
+  });
+
+  it("never marks the aim options as loading on a game without them", async () => {
+    const { s } = section();
+    s.init();
+    await vi.waitFor(() => expect(s.loading).toBe(false));
+    expect(s.optionsLoading).toBe(false);
+  });
+
   it("offers the aims found in aim-drift after All aims", async () => {
     answer(["FINISH|DOUBLE:16|1|SOLE", "SETUP|TREBLE:20|1|SOLE"]);
     const { s, page } = section();
