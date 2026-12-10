@@ -2,7 +2,8 @@
 /**
  * One inset row of an `InlayTableCard` over the enclosing scope's `row`
  * (`AimTableRow`): label with its count, the first cell on the right; with
- * `bar`, the first cell (a percent) as an accent bar underneath.
+ * `bar`, the first cell (a percent) as an accent bar underneath. While the
+ * scope is `loading`, each text and the bar pulse as skeletons of their size.
  * @param {boolean} [bar] Draw the value as a bar
  */
 interface Props {
@@ -14,6 +15,8 @@ const { bar = false }: Props = Astro.props;
 
 // Data
 const barWidth = "`width: ${parseFloat(row.cells[0]) || 0}%`";
+const skeleton =
+  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
 ---
 
 <div class="inset-well flex flex-col gap-2 rounded-xl px-3.5 py-3">
@@ -21,21 +24,27 @@ const barWidth = "`width: ${parseFloat(row.cells[0]) || 0}%`";
     <span class="flex min-w-0 items-baseline gap-2">
       <span
         class="truncate text-sm font-semibold"
+        :class={skeleton}
         x-text="row.label"
       ></span>
       <span
         class="font-mono text-eyebrow text-muted-foreground"
+        :class={skeleton}
         x-text="row.count"
       ></span>
     </span>
     <span
       class="font-display text-base tabular-nums"
+      :class={skeleton}
       x-text="row.cells[0]"
     ></span>
   </div>
   {
     bar && (
-      <div class="h-1 overflow-hidden rounded-full bg-foreground/10">
+      <div
+        class="h-1 overflow-hidden rounded-full bg-foreground/10"
+        {...{ ":class": "loading && 'animate-pulse'" }}
+      >
         <div
           class="h-full rounded-full bg-accent"
           {...{ ":style": barWidth }}

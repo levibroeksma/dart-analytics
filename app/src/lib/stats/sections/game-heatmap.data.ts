@@ -50,6 +50,7 @@ export function gameHeatmapSection() {
     bucket: null as SeriesBucket<HeatmapMetrics> | null,
     target: null as AimKey | null,
     aimOptions: [] as HeatmapTargetOption[],
+    optionsPending: true,
 
     get period(): TrendRangeKey {
       return (this as unknown as PageScope).$data.rangeKey;
@@ -62,6 +63,11 @@ export function gameHeatmapSection() {
 
     get isX01(): boolean {
       return X01_LAYOUTS.has((this as unknown as PageScope).$data.game);
+    },
+
+    /** True on 501 while the aim options are still loading: the picker shows a placeholder of its size. */
+    get optionsLoading(): boolean {
+      return this.isX01 && this.optionsPending;
     },
 
     get targetOptions(): HeatmapTargetOption[] {
@@ -94,8 +100,10 @@ export function gameHeatmapSection() {
       const mine = ++optionsTicket;
       if (!this.isX01) {
         this.aimOptions = [];
+        this.optionsPending = false;
         return;
       }
+      this.optionsPending = true;
       const scope = (this as unknown as PageScope).$data;
       const options = await fetchAimOptions(
         this.period,
@@ -104,6 +112,7 @@ export function gameHeatmapSection() {
       ).catch(() => [] as HeatmapTargetOption[]);
       if (mine !== optionsTicket) return;
       this.aimOptions = options;
+      this.optionsPending = false;
       if (!options.some((option) => option.value === this.target))
         this.target = null;
     },

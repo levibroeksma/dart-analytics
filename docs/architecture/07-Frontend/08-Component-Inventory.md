@@ -248,7 +248,7 @@ that split (2026-09-19, closes issue #423).
 | `ComparisonHeroCard.astro` | Blue hero card over the scope's first three `tiles` (`TonedTile`): large value, coloured change pill, two inset tiles (D0580) | none |
 | `ComparisonTileGrid.astro` | Two-column glass tiles with coloured changes (D0580) | `tilesExpr` |
 | `TileChange.astro` | Change line of the scope's `tile`: arrowed and coloured by `tone`, else the muted detail (D0580) | none |
-| `InlayTableCard.astro` | Glass card of `AimTableRow`s as inset rows; `bar` draws the first cell as an accent bar (D0580) | `title`, `headers`, `rows`, `bar` |
+| `InlayTableCard.astro` | Glass card of `AimTableRow`s as inset rows; `bar` draws the first cell as an accent bar; `slots` placeholder rows while loading (D0580, [pending:skeleton-per-dynamic-part]) | `title`, `headers`, `rows`, `bar`, `slots` |
 | `InlayTableRow.astro` | One inset row of `InlayTableCard` over the scope's `row` (D0580) | `bar` |
 | `EliminationStatsOverview.astro` | Elimination `/statistics` layout (Killer, Follow the Leader, Prisoner): completion tile, win rate plus three per-game tiles against the preceding period, MATCH RATE BY BED (Follow the Leader) or DART RESULTS (Prisoner) `AimTable` card, the heatmap and the replay list (D0569) | none |
 | `FivesStatsOverview.astro` | Fives `/statistics` layout: completion tile, win rate, scoring visit rate, points per visit and visits per win against the preceding period, VISIT OUTCOMES `AimTable` card (Scored, No five, Void, Bust), the heatmap and the replay list (D0571) | none |

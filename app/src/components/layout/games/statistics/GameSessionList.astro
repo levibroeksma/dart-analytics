@@ -7,8 +7,9 @@
  * the Michroma title with a mono range counter (`1–5 OF 20`) and a numbered
  * pager closes the section. While loading, placeholder rows built like
  * `ReplayCard.astro`'s closed card stand in, as many as the page last showed
- * (three on first load), and the pager stays put, so a page turn or range
- * change does not resize the section.
+ * (a full page of five on first load), and the pager stays put; on first
+ * load a pulsing bar of the pager's height holds its place. A page turn,
+ * range change or first load does not resize the section.
  */
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import Pagination from "@components/ui/Pagination.astro";
@@ -68,7 +69,7 @@ const eyebrowClass =
       x-show="loading"
       x-cloak
     >
-      <template x-for="slot in items.length || 3">
+      <template x-for="slot in items.length || 5">
         <div
           class="inset-well flex h-16 items-center gap-2 rounded-xl pr-3 pl-4"
           aria-hidden="true"
@@ -111,6 +112,13 @@ const eyebrowClass =
           captionExpr="caption(row)"
         />
       </template>
+    </div>
+    <div
+      class="h-11 animate-pulse rounded-full bg-skeleton"
+      x-show="loading && !items.length"
+      x-cloak
+      aria-hidden="true"
+    >
     </div>
     <Pagination
       x-show="hasPrevious || hasNext"

@@ -3,28 +3,34 @@
  * One inset row of an open aim card over the enclosing scope's `row`
  * (`AimOpenRow`): label and count with the value on the right, then the share
  * split or the value's bar, then the labelled cells and the miss-sector strip.
+ * While the scope is `loading`, texts and the bar pulse at their loaded size.
  */
 import AimShares from "./AimShares.astro";
 
 // Styles
 const sectorClass = "bar.on ? 'bg-accent' : 'bg-accent/35'";
+const skeleton =
+  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
 ---
 
 <div class="inset-well flex flex-col gap-2 rounded-xl px-3 py-2.5">
   <div class="flex items-baseline gap-2">
     <span
       class="min-w-0 truncate text-sm font-semibold"
+      :class={skeleton}
       x-text="row.label"
     ></span>
     <span
       class="font-mono text-eyebrow text-muted-foreground"
-      x-text="row.count"
+      :class={skeleton}
+      x-text="loading ? '000' : row.count"
     ></span>
     <span
       class="ml-auto font-display text-base tabular-nums"
+      :class={skeleton}
       x-show="row.value !== null"
       x-cloak
-      x-text="row.value"
+      x-text="loading ? '00.0%' : row.value"
     ></span>
   </div>
   <AimShares
@@ -33,7 +39,8 @@ const sectorClass = "bar.on ? 'bg-accent' : 'bg-accent/35'";
   />
   <div
     class="h-1 overflow-hidden rounded-full bg-foreground/10"
-    x-show="row.bar !== null && !row.shares.length"
+    :class="loading && 'animate-pulse'"
+    x-show="(loading || row.bar !== null) && !row.shares.length"
     x-cloak
   >
     <div
@@ -50,8 +57,9 @@ const sectorClass = "bar.on ? 'bg-accent' : 'bg-accent/35'";
           x-text="cell.label"
         ></span>
         <span
-          class="font-mono text-caption tabular-nums"
-          x-text="cell.value"
+          class="self-start font-mono text-caption tabular-nums"
+          :class={skeleton}
+          x-text="loading ? '00.0%' : cell.value"
         ></span>
       </span>
     </template>

@@ -284,6 +284,8 @@ For data-heavy pages:
 3. Hydrate Alpine/DOM when response resolves
 4. Show error state on failure
 
+Every dynamic part of a component has a skeleton at its loaded size, and lists render their known (or last) row count while loading, so nothing jumps on hydration ([pending:skeleton-per-dynamic-part]).
+
 Details: `00-Overview.md`.
 
 ---

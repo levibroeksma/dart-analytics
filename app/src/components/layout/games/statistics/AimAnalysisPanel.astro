@@ -41,6 +41,8 @@ const stacked = openPicture === "below";
 // Styles
 const headClass = `open ? '${stacked ? "flex-col items-stretch" : "items-center"}' : 'min-h-32 items-center'`;
 const pictureClass = "open ? '' : 'w-32'";
+const skeleton =
+  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
 ---
 
 <div
@@ -79,9 +81,8 @@ const pictureClass = "open ? '' : 'w-32'";
         </span>
       </span>
       <span
-        class="min-h-lh text-caption text-muted"
-        x-show="!loading"
-        x-cloak
+        class="min-h-lh self-start text-caption text-muted"
+        :class={skeleton}
         x-text="caption"
       >
       </span>
@@ -94,6 +95,13 @@ const pictureClass = "open ? '' : 'w-32'";
     >
       <slot name="picture" />
     </div>
+    <div
+      class="h-28 w-32 shrink-0 animate-pulse rounded-xl bg-muted-foreground/80"
+      x-show="loading && !open"
+      x-cloak
+      aria-hidden="true"
+    >
+    </div>
   </div>
   <div
     class="flex flex-col gap-2"
@@ -102,7 +110,8 @@ const pictureClass = "open ? '' : 'w-32'";
   >
     <AimOpenRows />
     <p
-      class="text-caption text-muted"
+      class="self-start text-caption text-muted"
+      :class={skeleton}
       x-text={footerExpr}
     >
     </p>

@@ -3,7 +3,8 @@
  * The blue hero card of a comparison layout: the enclosing scope's first
  * `tiles` entry large with its change as a pill, the next two as inset tiles.
  * Tiles are `TonedTile`s; a change is green when better, red when worse.
- * Reads `tiles` and `loading` from the enclosing scope.
+ * Reads `tiles` and `loading` from the enclosing scope; while loading, every
+ * value, the pill and the change lines are skeletons of their loaded size.
  */
 import TileChange from "./TileChange.astro";
 
@@ -40,6 +41,13 @@ const skeleton =
       ></span>
     </span>
     <span
+      class="w-16 animate-pulse rounded-full bg-muted-foreground/80 px-2.5 py-1 font-mono text-eyebrow"
+      x-show="loading"
+      x-cloak
+      aria-hidden="true"
+      >&nbsp;</span
+    >
+    <span
       class="rounded-full px-2.5 py-1 font-mono text-eyebrow font-semibold uppercase"
       :class={pillClass}
       x-show="!loading && hero?.change"
@@ -57,10 +65,18 @@ const skeleton =
           class="truncate font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
           x-text="tile.title"
         ></span>
-        <span
-          class="font-display text-lg"
-          x-text="loading ? '' : tile.value"
-        ></span>
+        <span class="font-display text-lg">
+          <span
+            class={`${skeleton} w-16`}
+            x-show="loading"
+            x-cloak
+          ></span>
+          <span
+            x-show="!loading"
+            x-cloak
+            x-text="tile.value"
+          ></span>
+        </span>
         <TileChange />
       </div>
     </template>

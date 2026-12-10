@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
+  emptyShares,
   driftMarks,
   pictureBars,
   ringDash,
   trebleShares,
 } from "@lib/stats/x01/aim-pictures";
+
+describe("emptyShares", () => {
+  it("lists every segment of the split at zero, treble first", () => {
+    expect(emptyShares().map((share) => [share.label, share.percent])).toEqual([
+      ["Treble", 0],
+      ["Single", 0],
+      ["Left", 0],
+      ["Right", 0],
+      ["Other", 0],
+    ]);
+  });
+});
 
 describe("trebleShares", () => {
   it("lists the T20 split in percent, treble first", () => {

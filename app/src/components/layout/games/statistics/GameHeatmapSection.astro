@@ -4,7 +4,8 @@
  * drawn as a density layer on the board. Owns its fetch through
  * `gameHeatmapSection()`. The glass surface is a sibling layer, not an
  * ancestor, for the same reason as `ScoreTrendSection.astro`. While loading,
- * the heatmap shows its own pulsing board at the same size.
+ * the heatmap shows its own pulsing board at the same size, and on 501 the
+ * aim picker is a pulsing bar of its height until its options arrive.
  */
 import Select from "@components/forms/Select.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
@@ -23,7 +24,14 @@ import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
   <div class="relative space-y-3 p-4">
     <h2 class="font-display text-card-title">Heatmap</h2>
     <div
-      x-show="targetOptions.length"
+      class="h-12 animate-pulse rounded-full bg-muted-foreground/80"
+      x-show="optionsLoading"
+      x-cloak
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      x-show="!optionsLoading && targetOptions.length"
       x-cloak
     >
       <Select
