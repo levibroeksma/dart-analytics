@@ -70,6 +70,14 @@ export function trackGamesCardSection() {
       return this.loading ? [] : trackTable(this.card, this.sort);
     },
 
+    /** Skeleton rows while loading: the last load's row count, else the page game's target count. */
+    get targetSlots(): number {
+      if (this.card.rows.length > 0) return this.card.rows.length;
+      const page = (this as { $data?: { game: string } }).$data;
+      return trackRowKeys(GAME_TYPE_BY_RULESET[page?.game as RulesetVersionKey])
+        .size;
+    },
+
     get footer(): string {
       return this.loading
         ? ""

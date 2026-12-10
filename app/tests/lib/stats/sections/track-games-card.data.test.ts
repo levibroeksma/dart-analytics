@@ -171,4 +171,11 @@ describe("trackGamesCardSection", () => {
     await pending;
     expect(s.footer).toBe("0 darts · near miss within 20 mm");
   });
+  it("sizes the loading rows to the page game's targets, then to the last load", async () => {
+    const s = scope();
+    expect(s.targetSlots).toBe(20);
+    respond(SAMPLE);
+    await s.load(NOW);
+    expect(s.targetSlots).toBe(4);
+  });
 });

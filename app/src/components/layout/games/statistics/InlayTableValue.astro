@@ -5,18 +5,22 @@
  * cell. Each text pulses as a skeleton of its size while `loading`.
  * @param {number} value Index of the cell shown last, as the value
  * @param {string[]} headers Cell headers, captioning the inline cells
+ * @param {boolean} [inline] Show the other cells; off, only the value cell
  */
 interface Props {
   value: number;
   headers: string[];
+  inline?: boolean;
 }
 
 // Props
-const { value, headers }: Props = Astro.props;
+const { value, headers, inline = true }: Props = Astro.props;
 
 // Data
 const captions = JSON.stringify(headers).replace(/"/g, "'");
-const others = `row.cells.map((cell, index) => ({ cell, index, header: ${captions}[index] })).filter((item) => item.index !== ${value})`;
+const others = !inline
+  ? "[]"
+  : `row.cells.map((cell, index) => ({ cell, index, header: ${captions}[index] })).filter((item) => item.index !== ${value})`;
 const skeleton =
   "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
 ---

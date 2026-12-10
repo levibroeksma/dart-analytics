@@ -1,20 +1,75 @@
 ---
 /**
- * The Track games statistics layout: the completion tile, the Track targets
- * card (tiles and the sortable per-target table), then the heatmap and the
- * session list.
+ * The Track games statistics layout: the `trackGamesCardSection()` scope with
+ * the best target hero (most failed and weakest three inside it) and the
+ * targets card (sort toggle, rows with hit rate bars and miss cells, footer),
+ * then the heatmap and the session list. Every dynamic part has a skeleton of
+ * its loaded size; the rows while loading follow `targetSlots`.
  */
-import GameCompletionSection from "./GameCompletionSection.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import Toggle from "@components/layout/games/setup/Toggle.astro";
+import ComparisonHeroCard from "./ComparisonHeroCard.astro";
 import GameHeatmapSection from "./GameHeatmapSection.astro";
 import GameSessionList from "./GameSessionList.astro";
-import TrackTargetsCard from "./TrackTargetsCard.astro";
+import InlayTableCard from "./InlayTableCard.astro";
+
+// Data
+const sortOptions = [
+  { value: "target", label: "Target" },
+  { value: "rate", label: "Hit rate" },
+];
+const headers = [
+  "Target",
+  "Hit",
+  "Left/Right",
+  "High/Low",
+  "In/Within/Out",
+  "Near/Loose",
+];
 ---
 
 <div class="flex flex-col gap-2">
-  <div class="grid grid-cols-2 gap-2">
-    <GameCompletionSection />
+  <div
+    class="flex flex-col gap-2"
+    x-data="trackGamesCardSection()"
+  >
+    <ErrorAlert
+      showExpr="error !== null"
+      textExpr="error"
+    />
+    <ComparisonHeroCard compare={false} />
+    <InlayTableCard
+      title="Targets"
+      headers={headers}
+      rows="table"
+      slots="targetSlots"
+      bar
+      grid
+    >
+      <Toggle
+        orientation="horizontal"
+        options={sortOptions}
+        x-model="sort"
+        class="w-full"
+        aria-label="Sort targets"
+      />
+      <p
+        slot="footer"
+        class="min-h-lh text-caption text-muted"
+      >
+        <span
+          class="inline-block h-lh w-48 animate-pulse rounded-md bg-muted-foreground/80 align-top"
+          x-show="loading"
+          x-cloak
+        ></span>
+        <span
+          x-show="!loading"
+          x-cloak
+          x-text="footer"
+        ></span>
+      </p>
+    </InlayTableCard>
   </div>
-  <TrackTargetsCard />
   <GameHeatmapSection />
   <GameSessionList />
 </div>

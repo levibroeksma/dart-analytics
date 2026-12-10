@@ -5,10 +5,25 @@
  * Tiles are `TonedTile`s; a change is green when better, red when worse.
  * Reads `tiles` and `loading` from the enclosing scope; while loading, every
  * value, the pill and the change lines are skeletons of their loaded size.
+ * Without `compare`, the tiles are plain `TrackTile`s: no period caption, and
+ * the first tile's detail sits under its value.
+ * @param {boolean} [compare] Tiles compare against the previous period
  */
 import TileChange from "./TileChange.astro";
 
+interface Props {
+  compare?: boolean;
+}
+
+// Props
+const { compare = true }: Props = Astro.props;
+
 // Styles
+const captionClass = compare ? "text-foreground/80" : "hidden";
+const detailClass = compare
+  ? "hidden"
+  : "min-h-lh self-start text-sm text-foreground/90";
+const pillSkeleton = compare ? "loading" : "false";
 const pillClass =
   "{ good: 'bg-success/20 text-success', bad: 'bg-error/20 text-error', neutral: 'bg-foreground/10 text-foreground' }[hero.tone]";
 const skeleton =
@@ -25,7 +40,7 @@ const skeleton =
     class="flex items-center justify-between gap-2 font-mono text-eyebrow font-semibold uppercase"
   >
     <span x-text="hero?.title"></span>
-    <span class="text-foreground/80">vs previous period</span>
+    <span class={captionClass}> vs previous period </span>
   </div>
   <div class="flex items-end justify-between gap-2">
     <span class="font-display text-5xl leading-none">
@@ -42,7 +57,7 @@ const skeleton =
     </span>
     <span
       class="w-16 animate-pulse rounded-full bg-muted-foreground/80 px-2.5 py-1 font-mono text-eyebrow"
-      x-show="loading"
+      x-show={pillSkeleton}
       x-cloak
       aria-hidden="true"
       >&nbsp;</span
@@ -55,6 +70,11 @@ const skeleton =
       x-text="hero?.change"
     ></span>
   </div>
+  <span
+    class={detailClass}
+    :class="loading && 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent'"
+    x-text="hero?.detail"
+  ></span>
   <div class="grid grid-cols-2 gap-2">
     <template
       x-for="tile in subs"
@@ -65,13 +85,14 @@ const skeleton =
           class="truncate font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
           x-text="tile.title"
         ></span>
-        <span class="font-display text-lg">
+        <span class="font-display text-lg leading-7">
           <span
             class={`${skeleton} w-16`}
             x-show="loading"
             x-cloak
           ></span>
           <span
+            :class="tile.value.length > 8 && 'text-sm'"
             x-show="!loading"
             x-cloak
             x-text="tile.value"
