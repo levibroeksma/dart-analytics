@@ -138,5 +138,17 @@ export type TrebleShare = { key: string; label: string; percent: number };
 /** One bar of a card picture: short label, height in picture units, and whether it is the tallest. */
 export type PictureBar = { label: string; height: number; on: boolean };
 
-/** The mean dart and its spread circle in a square picture. */
-export type DriftMarks = { x: number; y: number; r: number };
+/**
+ * The drift picture in a square of the requested size: the mean dart (`x`, `y`)
+ * with its spread radius `r`, the target's `reach` in mm, and three SVG paths:
+ * the 10 mm rings, the spread as four arcs, and the open cross at the mean.
+ */
+export type DriftMarks = {
+  x: number;
+  y: number;
+  r: number;
+  reach: number;
+  rings: string;
+  arcs: string;
+  cross: string;
+};

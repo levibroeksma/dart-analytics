@@ -102,57 +102,109 @@ const shareClass =
       headers={["Dart", "Across", "Down", "Spread"]}
       footerExpr="`${card.ambiguous} ambiguous darts · ${card.n} 1st-dart samples. Across: negative is left. Down: positive is low.`"
     >
-      <svg
+      <div
         slot="picture"
-        class="size-28"
-        viewBox="0 0 120 120"
-        aria-hidden="true"
+        class="flex flex-col items-center gap-1"
       >
-        <circle
-          cx="60"
-          cy="60"
-          r="58"
-          class="fill-black/35"
-        ></circle>
-        <line
-          x1="6"
-          x2="114"
-          y1="60"
-          y2="60"
-          class="stroke-foreground/15"
-        ></line>
-        <line
-          x1="60"
-          x2="60"
-          y1="6"
-          y2="114"
-          class="stroke-foreground/15"
-        ></line>
-        <g
-          x-show="picture"
-          x-cloak
+        <svg
+          class="size-28"
+          viewBox="0 0 120 120"
+          aria-hidden="true"
         >
-          <circle
-            class="fill-accent/15 stroke-accent/50"
-            stroke-dasharray="3 3"
-            :cx="picture?.x ?? 60"
-            :cy="picture?.y ?? 60"
-            :r="picture?.r ?? 0"
-          ></circle>
+          <defs>
+            <clipPath id="aim-drift-target">
+              <circle
+                cx="60"
+                cy="60"
+                r="59"
+              ></circle>
+            </clipPath>
+          </defs>
           <circle
             cx="60"
             cy="60"
-            r="2.5"
-            class="fill-muted-foreground"
+            r="59"
+            class="fill-black/35"
           ></circle>
+          <g clip-path="url(#aim-drift-target)">
+            <path
+              fill="none"
+              stroke-dasharray="2 3"
+              class="stroke-foreground/15"
+              :d="picture?.rings ?? ''"
+            ></path>
+            <line
+              x1="0"
+              x2="120"
+              y1="60"
+              y2="60"
+              class="stroke-foreground/15"
+            ></line>
+            <line
+              x1="60"
+              x2="60"
+              y1="0"
+              y2="120"
+              class="stroke-foreground/15"
+            ></line>
+            <circle
+              cx="60"
+              cy="60"
+              r="2.5"
+              class="fill-muted-foreground"
+            ></circle>
+            <g
+              x-show="picture"
+              x-cloak
+            >
+              <circle
+                class="fill-accent/10"
+                :cx="picture?.x ?? 60"
+                :cy="picture?.y ?? 60"
+                :r="picture?.r ?? 0"
+              ></circle>
+              <circle
+                fill="none"
+                stroke-width="0.75"
+                class="stroke-accent/40"
+                :cx="picture?.x ?? 60"
+                :cy="picture?.y ?? 60"
+                :r="(picture?.r ?? 0) / 2"
+              ></circle>
+              <path
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                class="stroke-accent"
+                :d="picture?.arcs ?? ''"
+              ></path>
+              <path
+                fill="none"
+                stroke-width="1.25"
+                stroke-linecap="round"
+                class="stroke-accent"
+                :d="picture?.cross ?? ''"
+              ></path>
+              <circle
+                r="1.5"
+                class="fill-accent"
+                :cx="picture?.x ?? 60"
+                :cy="picture?.y ?? 60"
+              ></circle>
+            </g>
+          </g>
           <circle
-            r="4.5"
-            class="fill-accent"
-            :cx="picture?.x ?? 60"
-            :cy="picture?.y ?? 60"
+            cx="60"
+            cy="60"
+            r="59"
+            fill="none"
+            class="stroke-foreground/10"
           ></circle>
-        </g>
-      </svg>
+        </svg>
+        <span class="font-mono text-eyebrow-sm text-muted-foreground uppercase">
+          Rings every 10 mm
+        </span>
+      </div>
     </AimAnalysisPanel>
     <AimAnalysisPanel
       factory="doublesCardSection"
