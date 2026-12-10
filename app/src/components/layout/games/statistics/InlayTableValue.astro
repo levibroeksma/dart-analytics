@@ -1,0 +1,37 @@
+---
+/**
+ * The right-hand side of an `InlayTableRow` over the scope's `row`: the cells
+ * other than `value` inline, each captioned by its header, then the `value`
+ * cell. Each text pulses as a skeleton of its size while `loading`.
+ * @param {number} value Index of the cell shown last, as the value
+ * @param {string[]} headers Cell headers, captioning the inline cells
+ */
+interface Props {
+  value: number;
+  headers: string[];
+}
+
+// Props
+const { value, headers }: Props = Astro.props;
+
+// Data
+const captions = JSON.stringify(headers).replace(/"/g, "'");
+const others = `row.cells.map((cell, index) => ({ cell, index, header: ${captions}[index] })).filter((item) => item.index !== ${value})`;
+const skeleton =
+  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
+---
+
+<span class="ml-auto flex shrink-0 items-baseline gap-3">
+  <template x-for={`item in ${others}`}>
+    <span
+      class="font-mono text-eyebrow text-muted-foreground uppercase"
+      :class={skeleton}
+      x-text="`${item.header} ${item.cell}`"
+    ></span>
+  </template>
+  <span
+    class="font-display text-base tabular-nums"
+    :class={skeleton}
+    x-text={`row.cells[${value}]`}
+  ></span>
+</span>

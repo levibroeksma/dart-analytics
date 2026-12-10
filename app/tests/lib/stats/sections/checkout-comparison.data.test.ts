@@ -78,7 +78,7 @@ describe("checkoutComparisonSection", () => {
     });
   });
 
-  it("turns both periods into the comparison tiles", async () => {
+  it("turns both periods into the comparison tiles, coloured by direction", async () => {
     ladderBy(
       heatmapWindow("30d", NOW).from,
       ladder(40, 20, 61),
@@ -91,11 +91,15 @@ describe("checkoutComparisonSection", () => {
       title: "Finish rate",
       value: "50.0%",
       detail: "+10.0 pp vs previous period",
+      tone: "good",
+      change: "▲ 10.0 pp",
     });
     expect(s.tiles[1]).toEqual({
       title: "Highest target",
       value: "61",
       detail: "+10 vs previous period",
+      tone: "good",
+      change: "▲ 10",
     });
   });
 

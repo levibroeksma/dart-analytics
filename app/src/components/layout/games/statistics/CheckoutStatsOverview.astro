@@ -1,22 +1,19 @@
 ---
 /**
- * The Checkout statistics layout: the completion tile, the finish rate,
- * highest target, recovery rate and bust rate tiles against the preceding
- * period, the target range, double and route cards, then the heatmap and the
- * session list.
+ * The Checkout statistics layout (121, Ten Up One Down): the finish rate hero
+ * with highest target and recovery rate inside it, the bust rate tile, the
+ * target range, double and route cards, then the heatmap and the session
+ * list. Changes against the preceding period are coloured by direction.
  */
 import CheckoutCards from "./CheckoutCards.astro";
-import GameCompletionSection from "./GameCompletionSection.astro";
+import ComparisonHeroCard from "./ComparisonHeroCard.astro";
+import ComparisonTileGrid from "./ComparisonTileGrid.astro";
 import GameHeatmapSection from "./GameHeatmapSection.astro";
 import GameSessionList from "./GameSessionList.astro";
-import StatTileRow from "./StatTileRow.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 ---
 
 <div class="flex flex-col gap-2">
-  <div class="grid grid-cols-2 gap-2">
-    <GameCompletionSection />
-  </div>
   <div
     class="flex flex-col gap-2"
     x-data="checkoutComparisonSection()"
@@ -25,7 +22,8 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
       showExpr="error !== null"
       textExpr="error"
     />
-    <StatTileRow />
+    <ComparisonHeroCard />
+    <ComparisonTileGrid tilesExpr="tiles.slice(3)" />
   </div>
   <CheckoutCards />
   <GameHeatmapSection />

@@ -78,4 +78,21 @@ describe("checkoutComparisonTiles", () => {
     );
     expect(tiles[2]).toMatchObject({ value: "—", detail: "No misses yet" });
   });
+
+  it("colours each change by direction: a lower bust rate is better", () => {
+    const tiles = checkoutComparisonTiles(
+      comparison({
+        finish: { current: r(15, 30), previous: r(12, 30) },
+        peak: { current: 51, previous: 51, currentGoes: 30, previousGoes: 31 },
+        recovery: { current: r(9, 30), previous: r(12, 30) },
+        bust: { current: r(3, 30), previous: r(6, 30) },
+      }),
+    );
+    expect(tiles.map((t) => [t.tone, t.change])).toEqual([
+      ["good", "▲ 10.0 pp"],
+      ["neutral", "±0"],
+      ["bad", "▼ 10.0 pp"],
+      ["good", "▼ 10.0 pp"],
+    ]);
+  });
 });
