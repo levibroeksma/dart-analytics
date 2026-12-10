@@ -1,0 +1,39 @@
+---
+/**
+ * Legend of the T20 split: a colour dot and text per share.
+ * @param {string} shares Alpine expression for the `TrebleShare[]` to list
+ * @param {string} [text] Alpine expression for one entry's text, over `share`
+ * @param {string} [class] Layout classes
+ */
+import { SHARE_CLASS } from "@lib/stats/x01/aim-share-class";
+
+interface Props {
+  shares: string;
+  text?: string;
+  class?: string;
+}
+
+// Props
+const {
+  shares,
+  text = "share.label",
+  class: className = "flex flex-col gap-0.5",
+}: Props = Astro.props;
+---
+
+<div class={className}>
+  <template
+    x-for={`share in ${shares}`}
+    :key="share.key"
+  >
+    <span
+      class="flex items-center gap-1.5 font-mono text-eyebrow-sm text-muted-foreground uppercase"
+    >
+      <span
+        class="size-1.5 rounded-xs"
+        :class={SHARE_CLASS}
+      ></span>
+      <span x-text={text}></span>
+    </span>
+  </template>
+</div>

@@ -73,4 +73,27 @@ describe("driftCardSection", () => {
     expect(s.picture?.x).toBeLessThan(60);
     expect(s.picture?.y).toBeGreaterThan(60);
   });
+
+  it("opens to per-dart rows grouped by basis", async () => {
+    const s = Object.assign(driftCardSection(), {
+      $data: { rangeKey: "30d", game: "501_V1", variation: 501 },
+      $watch: () => {},
+      $store: { x01Quality: x01QualityStore() },
+    });
+    await s.load();
+    expect(s.openRows[0]).toMatchObject({
+      group: "All targets",
+      label: "Dart 1",
+      value: null,
+      cells: [
+        { label: "Across", value: "-4.0 mm" },
+        { label: "Down", value: "2.0 mm" },
+        { label: "Spread", value: "3.9 mm" },
+      ],
+    });
+    expect(s.openRows.at(-1)).toMatchObject({ label: "Dart 1" });
+    expect(s.openRows.find((row) => row.group === "Finish")?.label).toBe(
+      "Dart 1",
+    );
+  });
 });

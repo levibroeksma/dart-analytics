@@ -1,8 +1,9 @@
+import { aimOpenRows } from "@lib/stats/x01/aim-open-rows";
 import { driftMarks } from "@lib/stats/x01/aim-pictures";
 import { aimSection } from "@lib/stats/sections/aim-section";
 import { driftLine } from "@lib/stats/x01/drift-line";
 import { driftCard } from "@lib/stats/x01/drift-card";
-import type { AimRows, DriftCard, DriftMarks } from "@lib/types";
+import type { AimOpenRow, AimRows, DriftCard, DriftMarks } from "@lib/types";
 
 /** Alpine scope of the aim drift card: `aim-drift` reduced to its card. */
 export function driftCardSection() {
@@ -28,6 +29,12 @@ export function driftCardSection() {
           driftLine(row, `${row.basis} · dart ${row.dart}`),
         ),
       ];
+    },
+    get openRows(): AimOpenRow[] {
+      return aimOpenRows(this.table, ["Across", "Down", "Spread"], {
+        value: null,
+        group: "All targets",
+      });
     },
   };
   return Object.defineProperties(

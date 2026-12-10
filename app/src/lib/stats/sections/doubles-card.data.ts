@@ -1,8 +1,15 @@
+import { aimOpenRows } from "@lib/stats/x01/aim-open-rows";
 import { pictureBars } from "@lib/stats/x01/aim-pictures";
 import { aimSection } from "@lib/stats/sections/aim-section";
 import { formatRate } from "@lib/stats/x01/format";
 import { doublesCard } from "@lib/stats/x01/doubles-card";
-import type { AimRows, AimTableRow, DoublesCard, PictureBar } from "@lib/types";
+import type {
+  AimOpenRow,
+  AimRows,
+  AimTableRow,
+  DoublesCard,
+  PictureBar,
+} from "@lib/types";
 
 /** Alpine scope of the doubles card: `double-accuracy` reduced to its card. */
 export function doublesCardSection() {
@@ -33,6 +40,13 @@ export function doublesCardSection() {
           row.sectors.join(" "),
         ],
       }));
+    },
+    get openRows(): AimOpenRow[] {
+      return aimOpenRows(
+        this.table,
+        ["Hit", "Misses in/within/out", "Miss sectors 0-7"],
+        { value: 0, sectors: 2 },
+      );
     },
   };
   return Object.defineProperties(

@@ -1,0 +1,33 @@
+---
+/**
+ * The T20 split of an aim row as one stacked bar; hidden when empty.
+ * @param {string} shares Alpine expression for the bar's `TrebleShare[]`
+ * @param {string} [class] Bar height and extra classes
+ */
+import { cn } from "@client/cn";
+import { SHARE_CLASS } from "@lib/stats/x01/aim-share-class";
+
+interface Props {
+  shares: string;
+  class?: string;
+}
+
+// Props
+const { shares, class: classNameProp }: Props = Astro.props;
+---
+
+<div
+  class={cn("flex gap-0.5 overflow-hidden rounded-full", classNameProp)}
+  x-show={`${shares}.length`}
+  x-cloak
+>
+  <template
+    x-for={`share in ${shares}`}
+    :key="share.key"
+  >
+    <span
+      :class={SHARE_CLASS}
+      :style="`width: ${share.percent}%`"
+    ></span>
+  </template>
+</div>
