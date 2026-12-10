@@ -1,6 +1,11 @@
 import { MIN_TARGET_SAMPLE } from "@lib/stats/constants";
-import { ratioTile } from "@lib/stats/sections/comparison-tile";
-import type { CheckoutComparison, PeakMeasure, TrackTile } from "@lib/types";
+import { ratioTile, withTone } from "@lib/stats/sections/comparison-tile";
+import type {
+  CheckoutComparison,
+  PeakMeasure,
+  TonedTile,
+  TrackTile,
+} from "@lib/types";
 
 const NO_GOES = "No goes yet";
 
@@ -27,13 +32,13 @@ function peakTile(peak: PeakMeasure): TrackTile {
   return { title, value: String(peak.current), detail: peakDetail(peak) };
 }
 
-/** The four Checkout comparison tiles: finish rate, highest target, recovery rate and bust rate, each with its change once both periods reach `MIN_TARGET_SAMPLE`. */
-export function checkoutComparisonTiles(c: CheckoutComparison): TrackTile[] {
+/** The four Checkout comparison tiles: finish rate, highest target, recovery rate and bust rate, each with its change once both periods reach `MIN_TARGET_SAMPLE`, coloured by direction (a lower bust rate is better). */
+export function checkoutComparisonTiles(c: CheckoutComparison): TonedTile[] {
   const noMisses = c.peak.currentGoes === 0 ? NO_GOES : "No misses yet";
   return [
-    ratioTile("Finish rate", c.finish, NO_GOES),
-    peakTile(c.peak),
-    ratioTile("Recovery rate", c.recovery, noMisses),
-    ratioTile("Bust rate", c.bust, NO_GOES),
+    withTone(ratioTile("Finish rate", c.finish, NO_GOES), "higher"),
+    withTone(peakTile(c.peak), "higher"),
+    withTone(ratioTile("Recovery rate", c.recovery, noMisses), "higher"),
+    withTone(ratioTile("Bust rate", c.bust, NO_GOES), "lower"),
   ];
 }

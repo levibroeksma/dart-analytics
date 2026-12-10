@@ -1,20 +1,27 @@
 ---
 /**
  * One inset row of an `InlayTableCard` over the enclosing scope's `row`
- * (`AimTableRow`): label with its count, the first cell on the right; with
- * `bar`, the first cell (a percent) as an accent bar underneath. While the
- * scope is `loading`, each text and the bar pulse as skeletons of their size.
+ * (`AimTableRow`): label with its count, the `value` cell on the right and the
+ * other cells inline before it, each captioned by its header; with `bar`, the
+ * value (a percent) as an accent bar underneath. While the scope is
+ * `loading`, each text and the bar pulse as skeletons of their size.
  * @param {boolean} [bar] Draw the value as a bar
+ * @param {number} [value] Index of the cell shown on the right
+ * @param {string[]} [headers] Cell headers, captioning the inline cells
  */
+import InlayTableValue from "./InlayTableValue.astro";
+
 interface Props {
   bar?: boolean;
+  value?: number;
+  headers?: string[];
 }
 
 // Props
-const { bar = false }: Props = Astro.props;
+const { bar = false, value = 0, headers = [] }: Props = Astro.props;
 
 // Data
-const barWidth = "`width: ${parseFloat(row.cells[0]) || 0}%`";
+const barWidth = `\`width: \${parseFloat(row.cells[${value}]) || 0}%\``;
 const skeleton =
   "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
 ---
@@ -33,23 +40,19 @@ const skeleton =
         x-text="row.count"
       ></span>
     </span>
-    <span
-      class="font-display text-base tabular-nums"
-      :class={skeleton}
-      x-text="row.cells[0]"
-    ></span>
+    <InlayTableValue
+      value={value}
+      headers={headers}
+    />
   </div>
-  {
-    bar && (
-      <div
-        class="h-1 overflow-hidden rounded-full bg-foreground/10"
-        {...{ ":class": "loading && 'animate-pulse'" }}
-      >
-        <div
-          class="h-full rounded-full bg-accent"
-          {...{ ":style": barWidth }}
-        />
-      </div>
-    )
-  }
+  <div
+    class={bar ? "h-1 overflow-hidden rounded-full bg-foreground/10" : "hidden"}
+    :class="loading && 'animate-pulse'"
+  >
+    <div
+      class="h-full rounded-full bg-accent"
+      :style={barWidth}
+    >
+    </div>
+  </div>
 </div>

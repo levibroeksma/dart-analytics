@@ -1,10 +1,12 @@
 ---
 /**
  * The Checkout cards: finish rate by target range, double hit rate and the
- * routes thrown at a chosen target, from the enclosing page period (its own
- * `checkoutCardsSection()` scope).
+ * routes thrown at a chosen starting score, from the enclosing page period
+ * (its own `checkoutCardsSection()` scope), as inset rows with rate bars.
+ * While loading, each card keeps its last row count (or a default) as
+ * skeleton rows and the picker is a skeleton of its height.
  */
-import AimTable from "./AimTable.astro";
+import InlayTableCard from "./InlayTableCard.astro";
 import Select from "@components/forms/Select.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 ---
@@ -17,42 +19,50 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
     showExpr="error !== null"
     textExpr="error"
   />
-  <div
-    class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5"
-    x-data="{ get table() { return card.ranges } }"
+  <InlayTableCard
+    title="Target ranges"
+    headers={["Range", "Finished", "Rate"]}
+    value={1}
+    rows="card.ranges"
+    slots="card.ranges.length || 1"
+    bar
+  />
+  <InlayTableCard
+    title="Doubles"
+    headers={["Double", "Hit rate"]}
+    rows="card.doubles"
+    slots="card.doubles.length || 5"
+    bar
+  />
+  <InlayTableCard
+    title="Routes"
+    headers={["Route", "Finished", "Rate"]}
+    value={1}
+    rows="routes"
+    slots="routes.length || 3"
+    bar
   >
-    <span class="font-mono text-eyebrow font-semibold text-muted-foreground">
-      TARGET RANGES
+    <span
+      class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+    >
+      Starting score
     </span>
-    <div class="overflow-x-auto">
-      <AimTable headers={["Range", "Finished", "Rate"]} />
+    <div
+      class="h-12 animate-pulse rounded-full bg-muted-foreground/80"
+      x-show="loading && !targets.length"
+      x-cloak
+      aria-hidden="true"
+    >
     </div>
-  </div>
-  <div
-    class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5"
-    x-data="{ get table() { return card.doubles } }"
-  >
-    <span class="font-mono text-eyebrow font-semibold text-muted-foreground">
-      DOUBLES
-    </span>
-    <div class="overflow-x-auto">
-      <AimTable headers={["Double", "Hit rate"]} />
+    <div
+      x-show="targets.length"
+      x-cloak
+    >
+      <Select
+        optionsExpr="targets"
+        model="remaining"
+        ariaLabel="Starting score"
+      />
     </div>
-  </div>
-  <div
-    class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5"
-    x-data="{ get table() { return routes } }"
-  >
-    <span class="font-mono text-eyebrow font-semibold text-muted-foreground">
-      ROUTES
-    </span>
-    <Select
-      optionsExpr="targets"
-      model="remaining"
-      ariaLabel="Target"
-    />
-    <div class="overflow-x-auto">
-      <AimTable headers={["Route", "Finished", "Rate"]} />
-    </div>
-  </div>
+  </InlayTableCard>
 </div>
