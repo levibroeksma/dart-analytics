@@ -137,6 +137,44 @@ describe("x01Overview load", () => {
     expect(s.isEmpty).toBe(false);
   });
 
+  it("gives the hero tiles: averages with changes coloured, fewer darts per leg good", async () => {
+    respond({
+      "scoring-trend": [
+        bucket(PREVIOUS, scoring(150, 9)),
+        bucket(CURRENT, scoring(180, 9)),
+      ],
+      "leg-stats": [
+        bucket(PREVIOUS, { legs: { "20": 2 }, bestLeg: null }),
+        bucket(CURRENT, { legs: { "15": 2, "18": 1 }, bestLeg: null }),
+      ],
+    });
+    const { s } = overview();
+    await s.load(NOW);
+    expect(s.averageTiles).toEqual([
+      {
+        title: "3-dart avg",
+        value: "60.0",
+        detail: "+20.0% vs previous period",
+        tone: "good",
+        change: "▲ 20.0%",
+      },
+      {
+        title: "First nine",
+        value: "60.0",
+        detail: "+20.0% vs previous period",
+        tone: "good",
+        change: "▲ 20.0%",
+      },
+      {
+        title: "Darts / leg",
+        value: "16.0",
+        detail: "-20.0% vs previous period",
+        tone: "good",
+        change: "▼ 20.0%",
+      },
+    ]);
+  });
+
   it("states checkout and bust in percent with point-change hints", async () => {
     respond({
       "checkout-rate": [
@@ -174,6 +212,11 @@ describe("x01Overview load", () => {
     expect(s.checkoutDelta).toBeNull();
     expect(s.checkoutHint).toBe("");
     expect(s.bustHint).toBe("");
+    expect(s.averageTiles[0]).toMatchObject({
+      detail: "No earlier period",
+      tone: "neutral",
+      change: null,
+    });
   });
 
   it("shows dashes and isEmpty for a variation with no sessions", async () => {

@@ -1,12 +1,12 @@
 ---
 /**
- * The 501 statistics layout: averages row, tiles row, the aim analysis card,
+ * The 501 statistics layout: the averages hero card, tiles row, the aim analysis card,
  * then the heatmap and the session list. One `x01Overview()` scope feeds the first two rows; the
  * heatmap and the session list own their fetches. Completion is not shown on
  * 501 (spec `2026-11-14-x01-statistics-page-design.md`).
  */
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
-import X01AveragesRow from "./X01AveragesRow.astro";
+import ComparisonHeroCard from "./ComparisonHeroCard.astro";
 import X01TilesRow from "./X01TilesRow.astro";
 import AimAnalysisCard from "./AimAnalysisCard.astro";
 import X01DataQualityLine from "./X01DataQualityLine.astro";
@@ -23,7 +23,9 @@ import GameSessionList from "./GameSessionList.astro";
       showExpr="error"
       textExpr="error"
     />
-    <X01AveragesRow />
+    <div x-data="{ get tiles() { return averageTiles } }">
+      <ComparisonHeroCard />
+    </div>
     <X01TilesRow />
   </div>
   <X01DataQualityLine />

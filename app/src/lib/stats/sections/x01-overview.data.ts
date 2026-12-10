@@ -2,7 +2,12 @@ import {
   averageDeltaPercent,
   foldAverages,
 } from "@lib/stats/sections/score-trend-window";
-import { formatPointDelta, formatRate } from "@lib/stats/x01/format";
+import {
+  formatDelta,
+  formatPointDelta,
+  formatRate,
+} from "@lib/stats/x01/format";
+import { withTone } from "@lib/stats/sections/comparison-tile";
 import {
   fetchBestLeg,
   fetchOverviewSections,
@@ -13,7 +18,7 @@ import {
   dartsPerLeg,
   pointDelta,
 } from "@lib/stats/x01/summaries";
-import type { SplitPeriods, TrendRangeKey } from "@lib/types";
+import type { SplitPeriods, TonedTile, TrendRangeKey } from "@lib/types";
 import type {
   BestLeg,
   BustRateMetrics,
@@ -102,6 +107,25 @@ const overviewMethods = {
 
 const view = (host: unknown) => host as Overview;
 
+/** One average as a hero tile: value to 1 decimal, its percent change coloured by `better`. */
+function averageTile(
+  title: string,
+  value: number | null,
+  delta: number | null,
+  hasPrevious: boolean,
+  better: "higher" | "lower",
+): TonedTile {
+  const detail = !hasPrevious
+    ? "No earlier period"
+    : delta === null
+      ? "No comparison yet"
+      : `${formatDelta(delta)} vs previous period`;
+  return withTone(
+    { title, value: value === null ? "—" : value.toFixed(1), detail },
+    better,
+  );
+}
+
 const overviewGetters = {
   get page(): PageHost["page"] {
     return (this as unknown as { $data: PageHost["page"] }).$data;
@@ -140,6 +164,32 @@ const overviewGetters = {
       this.legAverage,
       o.hasPrevious ? dartsPerLeg(o.legs.previous) : null,
     );
+  },
+  get averageTiles(): TonedTile[] {
+    const o = view(this);
+    return [
+      averageTile(
+        "3-dart avg",
+        this.threeDart,
+        this.threeDartDelta,
+        o.hasPrevious,
+        "higher",
+      ),
+      averageTile(
+        "First nine",
+        this.firstNine,
+        this.firstNineDelta,
+        o.hasPrevious,
+        "higher",
+      ),
+      averageTile(
+        "Darts / leg",
+        this.legAverage,
+        this.legAverageDelta,
+        o.hasPrevious,
+        "lower",
+      ),
+    ];
   },
   get checkoutValue(): string {
     return formatRate(checkoutRate(view(this).checkout.current).rate);
