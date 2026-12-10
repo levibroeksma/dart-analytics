@@ -1,5 +1,5 @@
 import type { AceMeasure } from "../ace/types";
-import type { TrackTile } from "../track/types";
+import type { TonedTile } from "../track/types";
 import type { AimTableRow } from "../x01/types";
 
 /** A measure shown as a mean (`part / whole`), not a percent: this period's and the preceding period's, `null` with no preceding period. */
@@ -24,5 +24,5 @@ export type MarksCard = {
   comparison: MarksComparison;
   objectives: AimTableRow[];
   rings: AimTableRow[];
-  points: TrackTile[];
+  points: TonedTile[];
 };

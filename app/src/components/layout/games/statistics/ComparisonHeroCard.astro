@@ -1,0 +1,68 @@
+---
+/**
+ * The blue hero card of a comparison layout: the enclosing scope's first
+ * `tiles` entry large with its change as a pill, the next two as inset tiles.
+ * Tiles are `TonedTile`s; a change is green when better, red when worse.
+ * Reads `tiles` and `loading` from the enclosing scope.
+ */
+import TileChange from "./TileChange.astro";
+
+// Styles
+const pillClass =
+  "{ good: 'bg-success/20 text-success', bad: 'bg-error/20 text-error', neutral: 'bg-foreground/10 text-foreground' }[hero.tone]";
+const skeleton =
+  "inline-block h-lh animate-pulse rounded-md bg-muted-foreground/80 align-top";
+---
+
+<div
+  class="glass-blue flex flex-col gap-3 rounded-2xl p-4"
+  x-data="{ get hero() { return tiles[0] }, get subs() { return tiles.slice(1, 3) } }"
+  x-show="tiles.length"
+  x-cloak
+>
+  <div
+    class="flex items-center justify-between gap-2 font-mono text-eyebrow font-semibold uppercase"
+  >
+    <span x-text="hero?.title"></span>
+    <span class="text-foreground/80">vs previous period</span>
+  </div>
+  <div class="flex items-end justify-between gap-2">
+    <span class="font-display text-5xl leading-none">
+      <span
+        class={`${skeleton} w-28`}
+        x-show="loading"
+        x-cloak
+      ></span>
+      <span
+        x-show="!loading"
+        x-cloak
+        x-text="hero?.value"
+      ></span>
+    </span>
+    <span
+      class="rounded-full px-2.5 py-1 font-mono text-eyebrow font-semibold uppercase"
+      :class={pillClass}
+      x-show="!loading && hero?.change"
+      x-cloak
+      x-text="hero?.change"
+    ></span>
+  </div>
+  <div class="grid grid-cols-2 gap-2">
+    <template
+      x-for="tile in subs"
+      :key="tile.title"
+    >
+      <div class="inset-well flex min-w-0 flex-col gap-2 rounded-xl p-3">
+        <span
+          class="truncate font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+          x-text="tile.title"
+        ></span>
+        <span
+          class="font-display text-lg"
+          x-text="loading ? '' : tile.value"
+        ></span>
+        <TileChange />
+      </div>
+    </template>
+  </div>
+</div>

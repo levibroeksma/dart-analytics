@@ -1,0 +1,47 @@
+---
+/**
+ * Half-width glass tiles in two columns over the `TonedTile`s of `tilesExpr`:
+ * mono key, display value and the coloured change. Reads `loading` from the
+ * enclosing scope.
+ * @param {string} tilesExpr Alpine expression yielding `TonedTile[]`
+ */
+import TileChange from "./TileChange.astro";
+
+interface Props {
+  tilesExpr: string;
+}
+
+// Props
+const { tilesExpr }: Props = Astro.props;
+---
+
+<div
+  class="grid grid-cols-2 gap-2"
+  x-show={`${tilesExpr}.length`}
+  x-cloak
+>
+  <template
+    x-for={`tile in ${tilesExpr}`}
+    :key="tile.title"
+  >
+    <div class="glass flex min-w-0 flex-col gap-1.5 rounded-xl px-3 py-3.5">
+      <span
+        class="truncate font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+        x-text="tile.title"
+      ></span>
+      <span class="font-display text-lg">
+        <span
+          class="inline-block h-lh w-12 animate-pulse rounded-md bg-muted-foreground/80 align-top"
+          x-show="loading"
+          x-cloak
+        ></span>
+        <span
+          x-show="!loading"
+          x-cloak
+          x-text="tile.value"
+        ></span>
+      </span>
+      <TileChange />
+    </div>
+  </template>
+</div>
