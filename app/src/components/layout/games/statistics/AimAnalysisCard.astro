@@ -11,6 +11,7 @@ import Toggle from "@components/layout/games/setup/Toggle.astro";
 import GrowingCard from "@components/ui/GrowingCard.astro";
 import AimAnalysisPanel from "./AimAnalysisPanel.astro";
 import AimBars from "./AimBars.astro";
+import AimShareLegend from "./AimShareLegend.astro";
 import AimShares from "./AimShares.astro";
 import ChevronDownIcon from "@icons/chevron-down.svg";
 
@@ -79,9 +80,11 @@ const aimOptions = [
       >
         <AimShares
           shares="picture"
-          legend="picture.slice(0, 4)"
-          legendText="`${share.label} ${share.percent}%`"
           class="h-2"
+        />
+        <AimShareLegend
+          shares="picture.slice(0, 4)"
+          text="`${share.label} ${share.percent}%`"
         />
       </div>
     </AimAnalysisPanel>

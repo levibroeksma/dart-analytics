@@ -681,7 +681,10 @@ Registered for discoverability — the design lives in `10-Statistics/00-Overvie
 | `app/src/components/layout/games/statistics/AimAnalysisPanel.astro` | One aim stat inside the aim analysis card: factory scope, headline with `picture` slot (moved per `openPicture` when open), open rows and footer (D0579, [pending:aim-analysis-open-rows]) | canonical | ~0.7k |
 | `app/src/components/layout/games/statistics/AimOpenRows.astro` | Open aim card rows over `openRows`: share legend, group headings, one `AimOpenRow` each ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
 | `app/src/components/layout/games/statistics/AimOpenRow.astro` | One inset row of an open aim card: label, count, value with bar or share split, labelled cells, miss-sector strip ([pending:aim-analysis-open-rows]) | canonical | ~0.5k |
-| `app/src/components/layout/games/statistics/AimShares.astro` | Treble split as one stacked bar with an optional legend ([pending:aim-analysis-open-rows]) | canonical | ~0.4k |
+| `app/src/components/layout/games/statistics/AimShares.astro` | Treble split as one stacked bar ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
+| `app/src/components/layout/games/statistics/AimShareLegend.astro` | Legend of the treble split: dot and text per share ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
+| `app/src/lib/stats/x01/aim-share-class.ts` | `SHARE_CLASS`: Alpine class expression per treble-split segment, shared by the bar and legend ([pending:aim-analysis-open-rows]) | canonical | ~0.07k |
+| `app/tests/lib/stats/x01/aim-share-class.test.ts` | Tests that `SHARE_CLASS` colours every treble-split segment ([pending:aim-analysis-open-rows]) | canonical | ~0.2k |
 | `app/src/components/layout/games/statistics/AimBars.astro` | Bar picture over a factory's `picture` (`PictureBar[]`), tallest bar in accent (D0579) | canonical | ~0.2k |
 | `app/src/lib/stats/x01/aim-pictures.ts` | `trebleShares()`, `driftMarks()`, `pictureBars()`, `ringDash()`: picture geometry for the aim analysis card; the drift picture is an auto-scaled 10 mm ring target with the spread as a bracket reticle, kept inside the disc (D0579) | canonical | ~0.9k |
 | `app/tests/lib/stats/x01/aim-pictures.test.ts` | Tests of the aim card picture geometry (D0579) | canonical | ~0.9k |

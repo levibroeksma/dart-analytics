@@ -258,7 +258,8 @@ that split (2026-09-19, closes issue #423).
 | `AimAnalysisPanel.astro` | One stat of the aim analysis card in its own factory scope, shown while `aim` matches; `picture` slot, open rows (D0579, [pending:aim-analysis-open-rows]) | `factory`, `value`, `title`, `openPicture`, `footerExpr` |
 | `AimOpenRows.astro` | Open aim card rows over the scope's `openRows` ([pending:aim-analysis-open-rows]) | none |
 | `AimOpenRow.astro` | One inset row over the scope's `row` (`AimOpenRow`) ([pending:aim-analysis-open-rows]) | none |
-| `AimShares.astro` | Treble split stacked bar with optional legend ([pending:aim-analysis-open-rows]) | `shares`, `legend`, `legendText`, `class`, `legendClass` |
+| `AimShares.astro` | Treble split stacked bar ([pending:aim-analysis-open-rows]) | `shares`, `class` |
+| `AimShareLegend.astro` | Treble split legend ([pending:aim-analysis-open-rows]) | `shares`, `text`, `class` |
 | `AimBars.astro` | Bar picture of the enclosing scope's `picture` bars, tallest in accent (D0579) | none |
 | `DoublesTrainingStatsOverview.astro` | Doubles Training `/statistics` layout: completion tile, a DOUBLES `AimCardSection` over the page Period, the heatmap and the replay list (D561) | none |
 | `ReplayCard.astro` | Session replay card for any statistics page: an inset-well `GrowingCard` row (date, mono caption, raised play button; 2026-12-08) that grows into the session's replay (`SessionReplay.astro`), opening it on `$store.replay`; for use inside an Alpine `x-for` (2026-10-03, D401; grows in place 2026-10-05, D414) | `sessionIdExpr`, `titleExpr`, `captionExpr` |
