@@ -5,7 +5,7 @@ description: Use when the owner asks to sync the design system, at session start
 
 # Syncing the Design System
 
-Two-way sync between the Design System artifact **Darts Analytics Design System** and this codebase. Spec: `docs/superpowers/specs/2026-11-04-design-system-artifact-sync-design.md`. Decisions: D499, D523, [pending:design-sync-archive-artifact].
+Two-way sync between the Design System artifact **Darts Analytics Design System** and this codebase. Spec: `docs/superpowers/specs/2026-11-04-design-system-artifact-sync-design.md`. Decisions: D499, D523, D0585.
 
 - Artifact: slug `de919ca6-8239-45ef-9a6f-c9102ae7e12b`, `https://claude.ai/artifact/UV4KESxRUBTSfEhxNEZQQA` (a multi-file page artifact; design files sit at its root, no `project/` prefix). The old Claude Design artifact `A7QFuSqRwpqyoXUEm7XHsW` is retired.
 - Tools (the `claude-artifacts` MCP server): `list_files` (paths with `sha256`), `read_file` (`path`, or `paths` for up to 32 files saved as files), `get_artifact` (live `version`), `publish_files` (publish from disk). Below, "artifact path" means a path as `list_files` prints it.
