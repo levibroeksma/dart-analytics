@@ -5,8 +5,8 @@
  * into that session's replay (as `ReplayCard.astro`); with none it is a plain
  * tile showing a pulse bar while the read is in flight and a dash after. Reads the enclosing `x01Overview()` scope.
  */
-import Button from "@components/forms/Button.astro";
 import GrowingCard from "@components/ui/GrowingCard.astro";
+import GrowingCardClose from "./GrowingCardClose.astro";
 import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
 ---
 
@@ -32,22 +32,7 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
       </span>
       <span class="text-caption text-muted">Tap to replay</span>
     </div>
-    <Button
-      variant="ghost"
-      class="ml-auto size-10 shrink-0 cursor-pointer gap-0 rounded-full p-0 text-3xl font-normal text-foreground"
-      loadingExpr="false"
-      ariaLabel="Close replay"
-      x-show="open"
-      x-cloak
-      @click.stop="collapse()"
-    >
-      <span
-        slot="iconBefore"
-        class="rotate-45"
-      >
-        +
-      </span>
-    </Button>
+    <GrowingCardClose ariaLabel="Close replay" />
     <template x-if="open">
       <SessionReplay />
     </template>
