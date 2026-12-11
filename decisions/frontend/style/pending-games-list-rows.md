@@ -44,5 +44,18 @@ The design draws tags or difficulty on the rows, or a pager on the compact card.
 ### Confirmation
 `tests/components/ui/catalog-primitives.test.ts` checks the rows, dividers and the row dart under reduced motion.
 
+## Pros and Cons of the Options
+### Design rows, keep tags and difficulty on each row
+* Good, because the layout matches the design and the catalog data stays.
+* Bad, because rows are taller than the design's two-line rows.
+
+### Design rows exactly as drawn
+* Good, because it matches the design pixel for pixel.
+* Bad, because the player loses tags and difficulty when choosing a game.
+
+### Keep the catalog cards
+* Good, because nothing changes.
+* Bad, because Games keeps differing from the design.
+
 ## Evidence / More Information
 `Games.dc.html` (Design System artifact), frames Games and Games loading. Supersedes the `/games` half of D0456 in layout only; the deck itself is unchanged.
