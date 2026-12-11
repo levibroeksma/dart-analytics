@@ -86,7 +86,7 @@ export function meanTile(
 
 const CHANGE = /^([+\-±])(.*) vs previous period$/;
 
-/** `tile` with its change coloured by direction: a rise is `good` when `better` is `higher`, a fall when it is `lower`; `neutral` for no change or no comparison. */
+/** `tile` with its change coloured by direction: a rise is `good` when `better` is `higher`, a fall when it is `lower`; `neutral` for no change, a change that rounds to zero, or no comparison. */
 export function withTone(
   tile: TrackTile,
   better: "higher" | "lower",
@@ -94,7 +94,8 @@ export function withTone(
   const match = CHANGE.exec(tile.detail);
   if (match === null) return { ...tile, tone: "neutral", change: null };
   const [, sign, amount] = match;
-  if (sign === "±") return { ...tile, tone: "neutral", change: `±${amount}` };
+  if (sign === "±" || parseFloat(amount!) === 0)
+    return { ...tile, tone: "neutral", change: `±${amount}` };
   const rose = sign === "+";
   const tone: TileTone = rose === (better === "higher") ? "good" : "bad";
   return { ...tile, tone, change: `${rose ? "▲" : "▼"} ${amount}` };

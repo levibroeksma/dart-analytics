@@ -133,6 +133,11 @@ describe("withTone", () => {
     );
   });
 
+  it("is neutral for a change that rounds to zero, shown as ±", () => {
+    const toned = withTone(tile("-0.0 pp vs previous period"), "higher");
+    expect([toned.tone, toned.change]).toEqual(["neutral", "±0.0 pp"]);
+  });
+
   it("is neutral without a change and keeps no arrow", () => {
     expect(withTone(tile("±0.0 vs previous period"), "higher")).toMatchObject({
       tone: "neutral",

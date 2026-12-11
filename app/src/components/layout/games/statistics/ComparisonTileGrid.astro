@@ -1,8 +1,8 @@
 ---
 /**
  * Half-width glass tiles in two columns over the `TonedTile`s of `tilesExpr`:
- * mono key, display value and the coloured change. Reads `loading` from the
- * enclosing scope.
+ * mono key, display value and the coloured change; an odd last tile spans
+ * both columns. Reads `loading` from the enclosing scope.
  * @param {string} tilesExpr Alpine expression yielding `TonedTile[]`
  */
 import TileChange from "./TileChange.astro";
@@ -13,6 +13,9 @@ interface Props {
 
 // Props
 const { tilesExpr }: Props = Astro.props;
+
+// Styles
+const spanClass = `index === ${tilesExpr}.length - 1 && ${tilesExpr}.length % 2 ? 'col-span-2' : ''`;
 ---
 
 <div
@@ -21,10 +24,13 @@ const { tilesExpr }: Props = Astro.props;
   x-cloak
 >
   <template
-    x-for={`tile in ${tilesExpr}`}
+    x-for={`(tile, index) in ${tilesExpr}`}
     :key="tile.title"
   >
-    <div class="glass flex min-w-0 flex-col gap-1.5 rounded-xl px-3 py-3.5">
+    <div
+      class="glass flex min-w-0 flex-col gap-1.5 rounded-xl px-3 py-3.5"
+      :class={spanClass}
+    >
       <span
         class="truncate font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
         x-text="tile.title"

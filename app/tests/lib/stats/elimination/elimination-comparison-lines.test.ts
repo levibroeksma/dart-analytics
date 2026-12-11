@@ -78,4 +78,39 @@ describe("eliminationTiles", () => {
     expect(rate(40, 29)).toBe("No comparison yet");
     expect(rate(40, 40)).toContain("vs previous period");
   });
+
+  it("colours each change by direction: a lower prison rate and fewer lives lost are better", () => {
+    const at = (
+      wins: number,
+      advance: number,
+      prison: number,
+      lives: number,
+    ) => {
+      const m = emptyEliminationMetrics();
+      Object.assign(m, {
+        games: 40,
+        finished: 40,
+        wins,
+        darts: 400,
+        livesLost: lives,
+      });
+      Object.assign(m.prisoner, { advance, prison, reached: 40 });
+      return m;
+    };
+    const prisoner = eliminationTiles(
+      "PRISONER",
+      eliminationComparison(at(20, 80, 20, 40), at(10, 120, 40, 40)),
+    );
+    expect(prisoner.map((t) => [t.tone, t.change])).toEqual([
+      ["good", "▲ 25.0 pp"],
+      ["bad", "▼ 10.0 pp"],
+      ["good", "▼ 5.0 pp"],
+      ["neutral", "±0.0"],
+    ]);
+    const killer = eliminationTiles(
+      "KILLER",
+      eliminationComparison(at(20, 0, 0, 40), at(20, 0, 0, 80)),
+    );
+    expect([killer[3]!.tone, killer[3]!.change]).toEqual(["good", "▼ 1.0"]);
+  });
 });
