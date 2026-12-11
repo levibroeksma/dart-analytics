@@ -1,7 +1,8 @@
 ---
 /**
- * Accent rules card: collapsed it shows only the heading with a right-pointing
- * chevron; tap folds the explanation open (`x-collapse`) and turns the chevron down. `title` is rendered verbatim — callers own any suffix
+ * Accent rules card: collapsed it shows the heading over a two-line preview
+ * of the explanation with a down chevron; tap shows it in full and turns the
+ * chevron up. `title` is rendered verbatim — callers own any suffix
  * (e.g. a setup form passes "Scoring Training rules").
  * @param {string} title
  * @param {string} description
@@ -28,7 +29,7 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
     <div class="glass-info flex flex-col gap-2 rounded-2xl px-4 py-3.5">
       <h4
         id={id}
-        class="text-body-sm/5 font-semibold tracking-wide text-accent-bright"
+        class="font-sans text-body-sm/5 font-semibold text-accent-bright"
       >
         {title}
       </h4>
@@ -49,20 +50,18 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
       >
         <h4
           id={id}
-          class="text-body-sm/5 font-semibold tracking-wide text-accent-bright"
+          class="font-sans text-body-sm/5 font-semibold text-accent-bright"
         >
           {title}
         </h4>
         <ChevronDownIcon
           class="size-4.5 text-muted-foreground transition-transform duration-300"
-          {...{ ":class": "expanded ? '' : '-rotate-90'" }}
+          {...{ ":class": "expanded ? 'rotate-180' : ''" }}
         />
       </button>
       <p
-        x-show="expanded"
-        x-collapse
-        x-cloak
         class="text-xs leading-relaxed text-muted text-pretty"
+        {...{ ":class": "expanded ? '' : 'line-clamp-2'" }}
       >
         {description}
       </p>

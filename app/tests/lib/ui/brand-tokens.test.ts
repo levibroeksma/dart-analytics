@@ -144,7 +144,7 @@ describe("base rules leave token bundles in charge", () => {
     );
   });
 
-  it("InfoSection titles keep the pre-D451 20px line and h4 tracking", () => {
+  it("InfoSection titles are 13px semibold sans on a 20px line (Game Setup design)", () => {
     const titles = [
       ...src("components/ui/InfoSection.astro").matchAll(
         /<h4[^>]*class="([^"]*)"/g,
@@ -153,9 +153,27 @@ describe("base rules leave token bundles in charge", () => {
     expect(titles).toHaveLength(2);
     for (const cls of titles) {
       expect(cls).toEqual(
-        expect.arrayContaining(["text-body-sm/5", "tracking-wide"]),
+        expect.arrayContaining([
+          "font-sans",
+          "text-body-sm/5",
+          "font-semibold",
+        ]),
       );
+      expect(cls).not.toContain("tracking-wide");
     }
+  });
+
+  it("collapsed InfoSection previews two lines under a down chevron", () => {
+    const info = src("components/ui/InfoSection.astro");
+    expect(info).toMatch(/":class": "expanded \? '' : 'line-clamp-2'"/);
+    expect(info).toMatch(/":class": "expanded \? 'rotate-180' : ''"/);
+    expect(info).not.toMatch(/x-collapse/);
+  });
+
+  it("the dashed IconBtn is a 35% white dashed ring", () => {
+    expect(src("components/forms/IconBtn.astro")).toMatch(
+      /dashed:\s*"border-3 border-white\/35 border-dashed bg-transparent text-foreground"/,
+    );
   });
 });
 
@@ -333,8 +351,10 @@ describe("brand surfaces", () => {
     expect(b).toMatch(/backdrop-blur-lg/);
   });
 
-  it("field-inset rests on inset-well and keeps its focus ring", () => {
-    expect(css).toMatch(/\.field-inset \{\s*@apply inset-well;\s*\}/);
+  it("field-inset rests on inset-well, blurs what is behind it and keeps its focus ring", () => {
+    expect(css).toMatch(
+      /\.field-inset \{\s*@apply inset-well backdrop-blur-sm;\s*\}/,
+    );
     expect(css).toMatch(/\.field-inset:focus \{/);
   });
 

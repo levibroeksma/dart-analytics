@@ -54,9 +54,26 @@ describe("catalog primitives (static source)", () => {
     expect(src).not.toMatch(/\bfirst:border-t-0/);
   });
 
-  it("games page renders its card pills over the art", () => {
+  it("games page lists each group's games as rows in one glass card", () => {
     const src = read("src/pages/games/index.astro");
-    expect(src).toMatch(/<Tag\b[^>]*\boverArt\b/);
+    expect(src).toMatch(/<div class="catalog-rows">\s*\{group\.games\.map/);
+    expect(src).toMatch(/<CatalogRow\b[^>]*\bx-show=\{`isVisible\(/);
+    expect(src).not.toMatch(/<CatalogCard\b/);
+  });
+
+  it("CatalogRow is a link whose dart throws via cardThrow()", () => {
+    const src = read("src/components/ui/CatalogRow.astro");
+    expect(src).toMatch(/<a\b/);
+    expect(src).toContain("cardThrow()");
+    expect(src).toMatch(/class="card-dart"/);
+    expect(src).toMatch(/"dartClass\(\)"/);
+  });
+
+  it("global.css draws a divider above every visible row but the first", () => {
+    const css = read("src/styles/global.css");
+    expect(css).toMatch(
+      /\.catalog-rows > \.catalog-row:not\(\[style\*="display: none"\]\) ~ \.catalog-row \{\s*border-top:/,
+    );
   });
 
   it("global.css disables card-dart transitions under reduced motion", () => {
@@ -67,7 +84,7 @@ describe("catalog primitives (static source)", () => {
     expect(block).not.toBeNull();
     expect(block?.[0]).toMatch(/transition:\s*none/);
     expect(block?.[0]).toMatch(/transform:\s*rotate\(-45deg\)/);
-    expect(block?.[0]).toMatch(/opacity:\s*0\.45/);
+    expect(block?.[0]).toMatch(/opacity:\s*1/);
   });
 
   it("global.css applies card-dart-hover only inside hover: hover", () => {
@@ -83,16 +100,11 @@ describe("catalog primitives (static source)", () => {
     expect(opens).toBeGreaterThan(closes);
   });
 
-  it("CatalogCard game variant is a link and the exercise variant a div", () => {
+  it("CatalogCard is a static exercise card with no dart", () => {
     const src = read("src/components/ui/CatalogCard.astro");
-    expect(src).toMatch(/<a\b/);
-    expect(src).toMatch(/<div\b/);
-    expect(src).toContain("cardThrow()");
-  });
-
-  it("CatalogCard requires href for the game variant", () => {
-    const src = read("src/components/ui/CatalogCard.astro");
-    expect(src).toMatch(/variant:\s*"game";\s*href:\s*string/);
+    expect(src).not.toMatch(/<a\b/);
+    expect(src).not.toContain("cardThrow()");
+    expect(src).toMatch(/<div class="catalog-card">/);
   });
 
   it("CatalogCardPlaceholder pulses and shows only while its expression holds (#1052)", () => {

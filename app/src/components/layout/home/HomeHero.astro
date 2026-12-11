@@ -3,21 +3,44 @@
  * Homepage hero stat inside the `homeSnapshot()` scope: mono eyebrow,
  * display-size value, and its change over the window with the delta in
  * accent; a delta with nothing to show keeps its line, hidden until the stats say otherwise.
+ * While `loading`, the value and the change line pulse at their loaded size.
  */
+
+// Styles
+const skeleton = "inline-block animate-pulse rounded-md bg-skeleton align-top";
 ---
 
-<div class="flex flex-col gap-2.5 px-1 pt-9 pb-7">
+<div class="flex flex-col gap-2 px-1 pt-9 pb-7">
   <span
     class="font-mono text-eyebrow-lg font-semibold text-soft-foreground"
     x-text="hero.label"
   ></span>
+  <span class="font-display text-hero text-shadow-hero">
+    <span
+      class={`${skeleton} h-lh w-44`}
+      x-show="loading"
+      x-cloak
+      aria-hidden="true"
+    ></span>
+    <span
+      x-show="!loading"
+      x-cloak
+      x-text="hero.value"
+    ></span>
+  </span>
   <span
-    class="font-display text-hero text-shadow-hero"
-    x-text="hero.value"
-  ></span>
+    class="text-sm"
+    x-show="loading"
+    x-cloak
+    aria-hidden="true"
+  >
+    <span class={`${skeleton} h-lh w-52`}></span>
+  </span>
   <span
     class="invisible text-sm text-muted data-shown:visible"
     :data-shown="hero.showDelta"
+    x-show="!loading"
+    x-cloak
   >
     <span x-text="hero.direction"></span>{" "}<span
       class="font-semibold text-accent-bright"
