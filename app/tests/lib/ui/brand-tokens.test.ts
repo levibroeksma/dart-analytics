@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(
@@ -728,4 +728,20 @@ describe("glass play symbol tokens", () => {
       "drop-shadow(0 0.375rem 0.625rem oklch(0% 0 0 / 0.6))",
     ],
   ])("--%s is %s", (name, value) => expect(decl(name)).toBe(value));
+});
+
+describe("statistics skeletons", () => {
+  const dir = new URL(
+    "../../../src/components/layout/games/statistics/",
+    import.meta.url,
+  );
+  const files = readdirSync(dir).filter((f) => f.endsWith(".astro"));
+
+  it.each(files)(
+    "%s pulses in the design's bg-skeleton fill, not muted-foreground",
+    (f) => {
+      const source = readFileSync(new URL(f, dir), "utf8");
+      expect(source).not.toMatch(/bg-muted-foreground\/80/);
+    },
+  );
 });

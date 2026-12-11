@@ -25,7 +25,7 @@ import Chart from "@components/ui/Chart.astro";
       <span class="flex items-baseline gap-2">
         <span
           class="font-display text-lg text-accent"
-          :class="loading && 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent'"
+          :class="loading && 'animate-pulse rounded-md bg-skeleton text-transparent'"
           x-text="loading ? '00.0' : (averages.threeDart?.toFixed(1) ?? '—')"
         ></span>
         <span
@@ -44,12 +44,9 @@ import Chart from "@components/ui/Chart.astro";
         x-show="loading"
         x-cloak
       >
-        <div class="mb-2 h-48 animate-pulse rounded bg-muted-foreground/80">
-        </div>
+        <div class="mb-2 h-48 animate-pulse rounded bg-skeleton"></div>
         <div class="mb-2 flex justify-center text-xs">
-          <span
-            class="h-lh w-48 animate-pulse rounded-md bg-muted-foreground/80"
-          ></span>
+          <span class="h-lh w-48 animate-pulse rounded-md bg-skeleton"></span>
         </div>
       </div>
       <div

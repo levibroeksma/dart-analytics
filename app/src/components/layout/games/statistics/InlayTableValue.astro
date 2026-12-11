@@ -22,7 +22,7 @@ const others = !inline
   ? "[]"
   : `row.cells.map((cell, index) => ({ cell, index, header: ${captions}[index] })).filter((item) => item.index !== ${value})`;
 const skeleton =
-  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
+  "loading ? 'animate-pulse rounded-md bg-skeleton text-transparent' : ''";
 ---
 
 <span class="ml-auto flex shrink-0 items-baseline gap-3">

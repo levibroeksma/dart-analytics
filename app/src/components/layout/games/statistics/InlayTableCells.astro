@@ -24,7 +24,7 @@ const gridClass =
     columns.length - 1
   ] ?? "grid-cols-4";
 const skeleton =
-  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
+  "loading ? 'animate-pulse rounded-md bg-skeleton text-transparent' : ''";
 ---
 
 <div class={columns.length ? `grid gap-1 ${gridClass}` : "hidden"}>
