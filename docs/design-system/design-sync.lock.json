@@ -1,5 +1,5 @@
 {
-  "artifactUrl": "https://claude.ai/artifact/A7QFuSqRwpqyoXUEm7XHsW",
+  "artifactUrl": "https://claude.ai/artifact/UV4KESxRUBTSfEhxNEZQQA",
   "lastChangeAt": "2026-11-05T13:20:55Z",
   "pairs": [
     {
@@ -175,6 +175,12 @@
       "code": [
         "app/src/components/layout/games/LegBars.astro"
       ]
+    },
+    {
+      "design": "components/Heatmap/Heatmap",
+      "code": [
+        "app/src/components/ui/StatsDensityHeatmap.astro"
+      ]
     }
   ],
   "items": [
@@ -189,10 +195,10 @@
     {
       "id": "brand:bg-dartboard.svg",
       "area": "assets",
-      "designHash": "9b79bfa7e54e53154bd632ada3f0d4177367b04474dbd9b7dd70c167b6f050e0",
+      "designHash": "b46c80bca208636a8a06e407eea61dbde6f4c0127a1443cf89960882cd6a1244",
       "codeHash": "9b79bfa7e54e53154bd632ada3f0d4177367b04474dbd9b7dd70c167b6f050e0",
-      "decision": "code-wins",
-      "date": "2026-11-05"
+      "decision": "accepted-divergence",
+      "date": "2026-12-11"
     },
     {
       "id": "brand:dartboard-board.svg",
@@ -270,9 +276,25 @@
       "id": "component:CatalogCard",
       "area": "components",
       "designHash": null,
-      "codeHash": "ca271a641a1ded5dc8c0535058b1acb67bbd461bb0db7ce70525d184a222a395",
+      "codeHash": "cbfc6302728691ae6ae7b25c7fe024808c705414e1f56538ec95026431d20617",
       "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "date": "2026-12-11"
+    },
+    {
+      "id": "component:CatalogCardPlaceholder",
+      "area": "components",
+      "designHash": null,
+      "codeHash": "71b76c5ab8b59eedef78e2c40325ccb66138fe42bcb3457d5d84405b8e0504e7",
+      "decision": "accepted-divergence",
+      "date": "2026-12-11"
+    },
+    {
+      "id": "component:CatalogRow",
+      "area": "components",
+      "designHash": null,
+      "codeHash": "a765485268ef246f4110bf9e23656733537ff0d0b4959276ce83a4554e85d224",
+      "decision": "accepted-divergence",
+      "date": "2026-12-11"
     },
     {
       "id": "component:Chart",
@@ -310,9 +332,9 @@
       "id": "component:DartBoard",
       "area": "components",
       "designHash": null,
-      "codeHash": "02bb3437d5138836c689148dca4b514eca799433755125494e4eabd4d5e1c260",
+      "codeHash": "b6d41b25ff3f0b1760c3bfb5a7af5c05550351372afbcf149e68f3eb4b4e9f66",
       "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "date": "2026-12-11"
     },
     {
       "id": "component:DayState",
@@ -406,9 +428,9 @@
       "id": "component:InfoSection",
       "area": "components",
       "designHash": null,
-      "codeHash": "2bf7b2fbf9103e7973b4801dc92035f7fd0bbe616f762c22e9e617021a4ab559",
+      "codeHash": "fa5d84471ad89baca2869afe2efc1f99954108c15a79e8304d98b2aae0cc50f4",
       "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "date": "2026-12-11"
     },
     {
       "id": "component:InlayRow",
@@ -486,9 +508,9 @@
       "id": "component:PlayerSettingsCard",
       "area": "components",
       "designHash": null,
-      "codeHash": "c01fb61ef582a7a10d0031c824eb154f09f17c3583d5a5c4428ae37b98658b12",
+      "codeHash": "4559a6630f3df94cefd912ed841d743bee15bc6b7e174fab6a788877e7ebe41a",
       "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "date": "2026-12-11"
     },
     {
       "id": "component:ProgressRing",
