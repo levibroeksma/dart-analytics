@@ -3,11 +3,11 @@
  * One seat card inside `SplitScoreboard`; seats keep their order. The card
  * lays out two layers at once and cross-fades them: while `activeExpr`
  * holds it grows to fill the band under the `glass-active-seat` glow and
- * shows the panel (name, `LegBars`, the score at `seatValueSize`, the route
- * chips, compact stat rows right of a hairline); otherwise it is a 64px
- * `glass` bar (name over `LegBars`, the muted score, one stat tile). Name
- * and score are `data-seat-twin`s that `seatMorph()` glides between layers;
- * a falling score counts down (`scoreTween`).
+ * shows the panel (name, `LegBars`, the score at `seatValueSize` and the route
+ * chips, centred, with compact stat rows right of a hairline); otherwise it is
+ * a 64px `glass` bar (name centred over `LegBars`, the muted score, one stat
+ * tile). Name and score are `data-seat-twin`s that `seatMorph()` glides
+ * between layers; a falling score counts down (`scoreTween`).
  * @param {string} nameExpr Alpine expr for the seat's display name
  * @param {string} activeExpr Alpine expr, true while this seat throws
  * @param {string} scoreExpr Alpine expr for the score
@@ -63,9 +63,11 @@ import RouteChips from "./RouteChips.astro";
     :data-seat-visible={`String(!!(${activeExpr}))`}
     :inert={`!(${activeExpr})`}
   >
-    <div class="@container flex min-w-0 flex-col justify-center gap-2">
+    <div
+      class="@container flex min-w-0 flex-col items-center justify-center gap-2"
+    >
       <div
-        class="flex min-w-0 flex-col gap-2"
+        class="flex min-w-0 flex-col items-center gap-2"
         data-seat-twin="name"
       >
         <span
@@ -82,20 +84,14 @@ import RouteChips from "./RouteChips.astro";
         }
       </div>
       <p
-        class="self-start whitespace-nowrap font-display leading-none tabular-nums text-foreground text-shadow-glow"
+        class="whitespace-nowrap font-display leading-none tabular-nums text-foreground text-shadow-glow"
         :class={`$seatValueSize(${scoreExpr})`}
         data-seat-twin="score"
         x-data={`scoreTween(() => ${scoreExpr})`}
         x-text="display"
       >
       </p>
-      {
-        checkoutExpr && (
-          <div class="self-start">
-            <RouteChips routeExpr={checkoutExpr} />
-          </div>
-        )
-      }
+      {checkoutExpr && <RouteChips routeExpr={checkoutExpr} />}
     </div>
     <div
       class="flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-3"
@@ -110,7 +106,7 @@ import RouteChips from "./RouteChips.astro";
     :inert={`!!(${activeExpr})`}
   >
     <div
-      class="flex min-w-0 flex-col gap-1.5"
+      class="flex min-w-0 flex-col items-center gap-1.5"
       data-seat-twin="name"
     >
       <span
