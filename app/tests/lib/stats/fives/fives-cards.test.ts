@@ -42,6 +42,29 @@ describe("fivesTiles", () => {
   });
 });
 
+describe("fivesTiles direction", () => {
+  it("colours each change by direction: fewer visits per win is better", () => {
+    const at = (wins: number, scoringVisits: number, points: number) => ({
+      ...emptyFivesMetrics(),
+      finished: 80,
+      wins,
+      visits: 400,
+      scoringVisits,
+      points,
+      winVisits: 400,
+    });
+    const tiles = fivesTiles(
+      fivesComparison(at(40, 200, 400), at(30, 240, 400)),
+    );
+    expect(tiles.map((tile) => [tile.tone, tile.change])).toEqual([
+      ["good", "▲ 12.5 pp"],
+      ["bad", "▼ 10.0 pp"],
+      ["neutral", "±0.0"],
+      ["good", "▼ 3.3"],
+    ]);
+  });
+});
+
 describe("visitOutcomeRows", () => {
   it("splits visits into four outcomes whose counts and shares sum to the whole", () => {
     const rows = visitOutcomeRows({
