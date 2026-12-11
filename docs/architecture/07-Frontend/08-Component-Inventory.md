@@ -260,7 +260,9 @@ that split (2026-09-19, closes issue #423).
 | `AimShares.astro` | Treble split stacked bar (D0581) | `shares`, `class` |
 | `AimShareLegend.astro` | Treble split legend (D0581) | `shares`, `text`, `class` |
 | `AimBars.astro` | Bar picture of the enclosing scope's `picture` bars, tallest in accent (D0579) | none |
-| `DoublesTrainingStatsOverview.astro` | Doubles Training `/statistics` layout: completion tile, a DOUBLES `AimCardSection` over the page Period, the heatmap and the replay list (D561) | none |
+| `DoublesTrainingStatsOverview.astro` | Doubles Training `/statistics` layout: `DoublesTrainingCard` over the page Period, the heatmap and the replay list (D561) | none |
+| `DoublesTrainingCard.astro` | Blue hero card with the favourite double's hit rate; grows into `AimOpenRows` per double; mounts `doublesTrainingCardSection()` | none |
+| `GrowingCardClose.astro` | Close button of an open `GrowingCard`: ghost round, rotated plus, shown while `open`, calls `collapse()` | `ariaLabel` |
 | `ReplayCard.astro` | Session replay card for any statistics page: an inset-well `GrowingCard` row (date, mono caption, raised play button; 2026-12-08) that grows into the session's replay (`SessionReplay.astro`), opening it on `$store.replay`; for use inside an Alpine `x-for` (2026-10-03, D401; grows in place 2026-10-05, D414) | `sessionIdExpr`, `titleExpr`, `captionExpr` |
 | `SessionReplay.astro` | One session's replay read from `$store.replay` as a board-first player: header with close button, 3-dart average per seat, board with Turns / Heatmap toggle, turn scrubber, turn bars, total / 100+ / best-turn tiles per seat, session line, Load more turns; rendered inside an open `ReplayCard` (2026-10-05, D414; player 2026-12-08) | — |
 | `RoutineStepButton.astro` | One row of the Routines tab's step list: the step's label and its detail (session count, configured minutes, last run date), marked while it is the selected step; a click selects it. Renders inside an `x-for` whose item is `step`, for both the current steps and "Earlier versions" (2026-09-29, D372) | none — reads `step` from the enclosing `x-for` and `$store.routineStats` |
