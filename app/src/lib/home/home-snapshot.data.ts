@@ -128,15 +128,23 @@ export function dailyBars(days: DailyAverage[]): DailyBar[] {
 /**
  * Homepage stat sections. `init()` reads `GET /api/statistics/overview` for
  * the career tiles and `GET /api/statistics/home` for the hero, daily bars
- * and landing heatmap; each stays empty if its own read fails.
+ * and landing heatmap; each stays empty if its own read fails. `loading`
+ * holds until both reads settle; `placeholderBars` are the loading card's
+ * labelled bars.
  */
 export function homeSnapshot(): HomeSnapshotContext {
   return {
+    loading: true,
     hero: heroFromStats(null),
     careerTiles: careerTiles(null),
     dailyAverage: dailyFromStats(null),
     peak: dailyPeak([]),
     bars: dailyBars([]),
+    placeholderBars: WEEKDAY_LETTERS.map((day) => ({
+      day,
+      height: "0%",
+      peak: false,
+    })),
     landing: landingFromStats(null),
 
     async init(this: HomeSnapshotContext) {
@@ -156,6 +164,7 @@ export function homeSnapshot(): HomeSnapshotContext {
       this.peak = dailyPeak(this.dailyAverage);
       this.bars = dailyBars(this.dailyAverage);
       this.landing = landingFromStats(stats);
+      this.loading = false;
     },
   };
 }

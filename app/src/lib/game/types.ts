@@ -2119,8 +2119,10 @@ export type ResumeDeckContext = {
   from: number | null;
   direction: DeckDirection | null;
   animTimers: ReturnType<typeof setTimeout>[];
+  storage: Storage | undefined;
   $store: { game: LocalGame; activeSessions: ActiveSessionsStore };
   init(this: ResumeDeckContext): Promise<void>;
+  skeleton(this: ResumeDeckContext): boolean;
   top(this: ResumeDeckContext): ResumeCard | null;
   position(this: ResumeDeckContext): string;
   deckSlots(this: ResumeDeckContext): DeckSlot[];

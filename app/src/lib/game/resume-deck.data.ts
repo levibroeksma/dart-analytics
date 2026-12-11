@@ -19,6 +19,8 @@ import type {
 
 const SWIPE_THRESHOLD_PX = 40;
 const MAX_VISIBLE_CARDS = 3;
+/** Storage key: whether this device's last deck load found open games. */
+const HAD_OPEN_GAMES_KEY = "resume-deck:had-open-games";
 
 /** When each step phase begins, in ms after `next()`/`prev()` (study §01). */
 const DECK_TIMINGS = { snapMs: 480, backMs: 520, idleMs: 1040 };
@@ -202,7 +204,13 @@ const resumeDeckMethods = {
       this.$store.game,
       new Date(),
     );
+    if (!this.failed)
+      this.storage?.setItem(HAD_OPEN_GAMES_KEY, String(this.cards.length > 0));
     this.loading = false;
+  },
+
+  skeleton(this: ResumeDeckContext) {
+    return this.loading && this.storage?.getItem(HAD_OPEN_GAMES_KEY) === "true";
   },
 
   top(this: ResumeDeckContext) {
@@ -302,8 +310,10 @@ const resumeDeckMethods = {
  * with the top one resumable.
  *
  * Cards come from the shared `activeSessions` store and are overlaid with the local `game`
- * store's progress for the session it holds. The deck stays hidden until the
- * load settles, and a failed fetch or an empty result keeps it hidden.
+ * store's progress for the session it holds. While loading, `skeleton()` shows
+ * a placeholder card only when this device's last load found open games (kept
+ * in `storage`), so players without games see no flash (D455); a failed fetch
+ * or an empty result keeps the deck hidden.
  * Up to three cards render as real stacked cards (`deckSlots()`). `next()`
  * flies the top card off, the rest step forward and the old top (or, past
  * three cards, the next hidden one) slides into the back slot; `prev()` is
@@ -322,6 +332,7 @@ export function resumeDeck() {
     from: null as number | null,
     direction: null as DeckDirection | null,
     animTimers: [] as ReturnType<typeof setTimeout>[],
+    storage: globalThis.localStorage as Storage | undefined,
     ...resumeDeckMethods,
   };
 }

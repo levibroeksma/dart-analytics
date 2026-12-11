@@ -1,28 +1,39 @@
 ---
 /**
  * Homepage row of three career tiles inside the `homeSnapshot()` scope:
- * mono key, display value, muted hint per tile.
+ * mono key, display value, muted hint per tile. While `loading`, the value
+ * and hint pulse at their loaded size.
  */
+
+// Styles
+const skeleton =
+  "loading && 'inline-block animate-pulse rounded-md bg-skeleton align-top text-transparent'";
 ---
 
-<div class="grid grid-cols-3 gap-2.5">
+<div class="grid grid-cols-3 gap-2">
   <template
     x-for="tile in careerTiles"
     :key="tile.key"
   >
-    <div class="glass flex flex-col gap-1.5 rounded-xl px-3 py-3.5">
+    <div class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5">
       <span
         class="truncate font-mono text-eyebrow font-semibold text-muted-foreground"
         x-text="tile.key"
       ></span>
-      <span
-        class="font-display text-lg"
-        x-text="tile.value"
-      ></span>
-      <span
-        class="text-caption text-muted"
-        x-text="tile.hint"
-      ></span>
+      <span class="font-display text-lg">
+        <span
+          class="w-14"
+          :class={skeleton}
+          x-text="loading ? '00.0' : tile.value"
+        ></span>
+      </span>
+      <span class="text-caption text-muted">
+        <span
+          class="w-16"
+          :class={skeleton}
+          x-text="loading ? 'Career' : tile.hint"
+        ></span>
+      </span>
     </div>
   </template>
 </div>

@@ -2,39 +2,46 @@
 /**
  * Homepage daily-average card inside the `homeSnapshot()` scope: seven
  * CSS bars sized by `bars[].height`, every peak day in full accent, the
- * rest in muted accent, with the peak value in the header; hidden until
- * the stats load and have data.
+ * rest in muted accent, with the peak value in the header. While `loading`
+ * the bars and the peak pulse; hidden once loaded without data.
  */
+
+// Styles
+const barClass =
+  "loading ? 'h-16 animate-pulse bg-skeleton' : bar.peak ? 'bg-accent' : 'bg-accent/35'";
+const peakClass =
+  "loading && 'animate-pulse rounded-md bg-skeleton text-transparent'";
 ---
 
 <section
-  class="glass flex flex-col gap-3.5 rounded-2xl p-4"
-  x-show="peak !== '—'"
+  class="glass flex flex-col gap-2 rounded-2xl p-4"
+  x-show="loading || peak !== '—'"
   x-cloak
 >
   <div class="flex items-baseline justify-between">
     <h2 class="font-display text-card-title">Daily average</h2>
     <span
-      class="font-mono text-caption text-muted-foreground"
-      x-text="`PEAK ${peak}`"
+      class="font-mono text-caption font-medium text-muted-foreground"
+      :class={peakClass}
+      x-text="loading ? 'PEAK 00.00' : `PEAK ${peak}`"
     ></span>
   </div>
-  <div class="grid h-28 grid-cols-7 items-end gap-2">
+  <div class="grid h-27.5 grid-cols-7 items-end gap-2">
     <template
-      x-for="(bar, index) in bars"
+      x-for="(bar, index) in loading ? placeholderBars : bars"
       :key="index"
     >
-      <div class="flex h-full flex-col items-center justify-end gap-1.5">
+      <div class="flex h-full flex-col items-center justify-end gap-2">
         <div class="flex min-h-0 w-full flex-1 items-end">
           <div
             class="w-full rounded-lg"
-            :class="bar.peak ? 'bg-accent' : 'bg-accent/35'"
-            :style="{ height: bar.height }"
+            :class={barClass}
+            :style="loading ? {} : { height: bar.height }"
           >
           </div>
         </div>
         <span
-          class="font-mono text-caption text-muted-foreground"
+          class="font-mono text-caption font-medium text-muted-foreground"
           x-text="bar.day"
         ></span>
       </div>
