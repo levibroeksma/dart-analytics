@@ -24,11 +24,13 @@ export type HomeLanding = { window: string; stamps: HeatStamp[] };
 
 /** The `homeSnapshot()` Alpine scope. */
 export type HomeSnapshotContext = {
+  loading: boolean;
   hero: HomeHero;
   careerTiles: CareerTile[];
   dailyAverage: DailyAverage[];
   peak: string;
   bars: DailyBar[];
+  placeholderBars: DailyBar[];
   landing: HomeLanding;
   init(this: HomeSnapshotContext): Promise<void>;
 };

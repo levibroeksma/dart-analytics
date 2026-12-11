@@ -222,6 +222,34 @@ describe("homeSnapshot init", () => {
     expect(t.hero.value).toBe("—");
     expect(t.bars).toEqual([]);
   });
+
+  it("has seven Monday-first placeholder bars for the loading card", () => {
+    expect(homeSnapshot().placeholderBars.map((bar) => bar.day)).toEqual([
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+      "S",
+    ]);
+  });
+
+  it("is loading until both reads settle, failed or not", async () => {
+    let finish: (value: unknown) => void = () => {};
+    fetchStatisticsOverview.mockReturnValue(
+      new Promise((resolve) => (finish = resolve)),
+    );
+    fetchStatisticsHome.mockRejectedValue(new Error("down"));
+    const s = homeSnapshot();
+    expect(s.loading).toBe(true);
+    const done = s.init();
+    await Promise.resolve();
+    expect(s.loading).toBe(true);
+    finish(OVERVIEW);
+    await done;
+    expect(s.loading).toBe(false);
+  });
 });
 
 describe("careerTiles", () => {

@@ -3,7 +3,8 @@
  * Homepage deck of the player's open games, run by `resumeDeck()`: once the
  * load settles, the newest game on top of a card stack with a pager and swipe
  * to step through the rest. Not rendered while loading, when there is nothing
- * to resume, or when the load failed. Only the session this device holds can be
+ * to resume, or when the load failed (D0455). The stack keeps its bottom room
+ * only for more than one card. Only the session this device holds can be
  * resumed: its button reads "Resume game", any other reads "Start over"
  * beside a note that its progress is elsewhere (setup asks before abandoning it, D460).
  * Up to three real cards stack, the front one interactive; `deckView()`
@@ -29,7 +30,7 @@ import { cn } from "@client/cn";
 
 // Styles
 const cardClass =
-  "deck-top-card deck-card relative col-start-1 row-start-1 flex flex-col gap-3.5 rounded-2xl p-4";
+  "deck-top-card deck-card relative col-start-1 row-start-1 flex flex-col gap-2 rounded-2xl p-4";
 const slotClassExpr =
   "`deck-depth-${slot.depth} deck-${slot.state} ${slot.state === 'leaving' ? 'z-40' : slot.state === 'parked' || slot.state === 'exiting' ? 'z-0' : ['z-30', 'z-20', 'z-10'][slot.depth]} ${slot.depth === 0 && slot.state === 'rest' ? 'touch-pan-y touch-pinch-zoom' : 'pointer-events-none'}`";
 ---
@@ -42,7 +43,10 @@ const slotClassExpr =
   {...props}
 >
   <template x-if="visible()">
-    <div class="grid pb-4">
+    <div
+      class="grid"
+      :class="cards.length > 1 && 'pb-4'"
+    >
       <template
         x-for="slot in deckView()"
         :key="slot.card.sessionId"
@@ -82,7 +86,7 @@ const slotClassExpr =
             ></span>
           </div>
           <div class="flex items-end justify-between gap-3">
-            <div class="flex min-w-0 flex-col gap-1.5">
+            <div class="flex min-w-0 flex-col gap-2">
               <span
                 class="font-display text-xl"
                 x-text="slot.card.title"
