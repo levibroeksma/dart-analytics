@@ -1,0 +1,47 @@
+---
+/**
+ * The resume deck's glass action button, inside a `resumeDeck()` scope with
+ * the card in `cardExpr`: a play icon and the resume label for the session
+ * this device holds, otherwise "Start over" (setup abandons any other
+ * session, D460). `compact` is the one-row `/games` card's 40px button.
+ * @param {string} cardExpr Alpine expression for the resume card
+ * @param {boolean} [compact] 40px button labelled "Resume" instead of "Resume game"
+ */
+interface Props {
+  cardExpr: string;
+  compact?: boolean;
+}
+
+// Props
+const { cardExpr, compact = false }: Props = Astro.props;
+
+// Components
+import Button from "@components/forms/Button.astro";
+
+// Icons
+import PlayIcon from "@icons/play-rounded.svg";
+
+// Styles
+const buttonClass = compact
+  ? "glass-button h-10 flex-none rounded-lg px-4 text-sm font-semibold"
+  : "glass-button h-12 w-full rounded-lg text-control";
+const iconClass = compact ? "size-4" : "size-4.5";
+const label = compact ? "Resume" : "Resume game";
+const labelExpr = `${cardExpr}.local ? '${label}' : 'Start over'`;
+---
+
+<Button
+  variant="secondary"
+  loadingExpr="false"
+  class={buttonClass}
+  @click="resume()"
+>
+  <PlayIcon
+    slot="iconBefore"
+    class={iconClass}
+    aria-hidden="true"
+    x-show={`${cardExpr}.local`}
+    x-cloak
+  />
+  <span x-text={labelExpr}></span>
+</Button>

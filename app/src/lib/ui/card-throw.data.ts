@@ -35,7 +35,7 @@ function later(fn: () => void, ms: number): void {
 }
 
 /**
- * Alpine factory for a game `CatalogCard`'s dart. Hover raises the dart
+ * Alpine factory for a games-list `CatalogRow`'s dart. Hover nudges the dart
  * from rest; a tap winds it back, throws it at `THROW_AT_MS` and navigates
  * at `NAVIGATE_AT_MS`. A modified click (new tab) is left to the browser. A
  * tap during wind or throw is ignored, and under reduced motion the tap

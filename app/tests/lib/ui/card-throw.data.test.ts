@@ -11,7 +11,7 @@ function setup(reduced = false) {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-describe("cardThrow", () => {
+describe("cardThrow (CatalogRow dart)", () => {
   it("starts at rest", () => {
     expect(setup().card.phase).toBe("rest");
   });
