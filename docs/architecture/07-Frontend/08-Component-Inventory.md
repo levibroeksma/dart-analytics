@@ -238,10 +238,9 @@ that split (2026-09-19, closes issue #423).
 
 | Component | Purpose | Key props |
 | --------- | ------- | --------- |
-| `TrackGamesStatsOverview.astro` | Track games (Singles, Shanghai, Around the Clock, Bob's 27, Baseball) `/statistics` layout: best target hero with most failed and weakest three inside, targets `InlayTableCard` (hit rate bars, miss cells in a grid, sort `Toggle`, footer), the heatmap and the replay list; skeleton rows follow `targetSlots` (D562, D0580, D0582) | none |
-| `TrackTargetsCard.astro` | The Track targets card: best/most-failed/weakest-three tiles and the sortable targets table over the page Period, with its own `trackGamesCardSection()` scope; used by the Ace layout (D562, D563) | none |
-| `StatTileRow.astro` | A row of glass summary tiles (`title`, `value`, `detail`) from the enclosing scope's `tiles`, with a pulse placeholder while `loading` (D563) | none |
-| `AceStatsOverview.astro` | Ace `/statistics` layout: completion tile, target hit rate / drift / near miss tiles against the preceding period, `TrackTargetsCard`, the heatmap and the replay list (D563) | none |
+| `TrackGamesStatsOverview.astro` | Track games (Singles, Shanghai, Around the Clock, Bob's 27, Baseball) `/statistics` layout: best target hero with most failed and weakest three inside, `TrackTargetsCard`, the heatmap and the replay list (D562, D0580, D0582) | none |
+| `TrackTargetsCard.astro` | The Track targets card over the enclosing `trackGamesCardSection()` scope: sort `Toggle`, `InlayTableCard` rows with hit rate bars and miss cells in a grid, dart total footer; `targetSlots` skeleton rows; used by the Track and Ace layouts (D562, D563, D0582) | none |
+| `AceStatsOverview.astro` | Ace `/statistics` layout: target hit rate hero with drift and near miss share inside (coloured by direction), best target / most failed / weakest three tiles, `TrackTargetsCard`, the heatmap and the replay list (D563, D0580, D0582) | none |
 | `CheckoutStatsOverview.astro` | Checkout `/statistics` layout: finish rate hero (`ComparisonHeroCard`) with highest target and recovery inside, bust rate tile, `CheckoutCards`, the heatmap and the replay list; changes coloured by direction (D0565, D0580) | none |
 | `CheckoutCards.astro` | Checkout cards as `InlayTableCard`s with rate bars: target ranges, doubles and routes with a starting-score `Select`; skeleton rows and picker while loading (D0565, D0580, D0582) | none |
 | `MarksStatsOverview.astro` | Marks `/statistics` layout (Cricket, Tactics, Mickey Mouse): marks per round hero (darts to close out, wasted darts inside), win rate and 1v1 points tiles, Objectives and Ring mix inlay cards, the heatmap and the replay list; no completion tile (D0566, D0580) | none |
