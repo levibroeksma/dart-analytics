@@ -21,6 +21,7 @@ exports[`scoreTrendSection shape > keeps its keys, in order 1`] = `
   "previousAverages get",
   "threeDartDeltaPercent get",
   "firstNineDeltaPercent get",
+  "heroTiles get",
   "isEmpty get",
   "chart get",
 ]

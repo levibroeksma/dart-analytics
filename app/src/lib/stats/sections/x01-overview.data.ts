@@ -2,12 +2,8 @@ import {
   averageDeltaPercent,
   foldAverages,
 } from "@lib/stats/sections/score-trend-window";
-import {
-  formatDelta,
-  formatPointDelta,
-  formatRate,
-} from "@lib/stats/x01/format";
-import { withTone } from "@lib/stats/sections/comparison-tile";
+import { formatPointDelta, formatRate } from "@lib/stats/x01/format";
+import { averageTile } from "@lib/stats/sections/comparison-tile";
 import {
   fetchBestLeg,
   fetchOverviewSections,
@@ -108,23 +104,6 @@ const overviewMethods = {
 const view = (host: unknown) => host as Overview;
 
 /** One average as a hero tile: value to 1 decimal, its percent change coloured by `better`. */
-function averageTile(
-  title: string,
-  value: number | null,
-  delta: number | null,
-  hasPrevious: boolean,
-  better: "higher" | "lower",
-): TonedTile {
-  const detail = !hasPrevious
-    ? "No earlier period"
-    : delta === null
-      ? "No comparison yet"
-      : `${formatDelta(delta)} vs previous period`;
-  return withTone(
-    { title, value: value === null ? "—" : value.toFixed(1), detail },
-    better,
-  );
-}
 
 const overviewGetters = {
   get page(): PageHost["page"] {

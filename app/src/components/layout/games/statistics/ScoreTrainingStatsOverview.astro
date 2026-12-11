@@ -1,33 +1,22 @@
 ---
-import ScoreAverageCard from "./ScoreAverageCard.astro";
-import ScoreTrendSection from "./ScoreTrendSection.astro";
+/**
+ * The Score Training statistics layout over `scoreTrendSection()`: the blue
+ * hero card (3-dart average with first nine and the personal best inside),
+ * the score trend, then the heatmap and the session list. Every dynamic part
+ * has a skeleton of its loaded size.
+ */
+import ComparisonHeroCard from "./ComparisonHeroCard.astro";
 import GameHeatmapSection from "./GameHeatmapSection.astro";
-import GameCompletionSection from "./GameCompletionSection.astro";
 import GameSessionList from "./GameSessionList.astro";
+import ScoreTrendSection from "./ScoreTrendSection.astro";
 ---
 
 <div
   class="flex flex-col gap-2"
   x-data="scoreTrendSection()"
 >
-  <div class="grid grid-cols-2 gap-2">
-    <ScoreAverageCard
-      label="3-dart average"
-      averageExpr="averages.threeDart"
-      deltaExpr="threeDartDeltaPercent"
-    />
-    <ScoreAverageCard
-      label="First nine"
-      averageExpr="averages.firstNine"
-      deltaExpr="firstNineDeltaPercent"
-    />
-    <ScoreAverageCard
-      label="Personal best"
-      averageExpr="personalBestAverage"
-      subtextExpr="personalBestDate"
-      loadingExpr="personalBestLoading"
-    />
-    <GameCompletionSection />
+  <div x-data="{ get tiles() { return heroTiles } }">
+    <ComparisonHeroCard />
   </div>
   <ScoreTrendSection />
   <GameHeatmapSection />

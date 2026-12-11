@@ -34,12 +34,15 @@ type ChartKind = "line" | "bar" | "doughnut";
 
 export type ChartFormatter = (value: number) => string;
 
+/** One chart series; `as` draws it as the other kind inside a line or bar chart (a line over bars), `highlightLast` dims every bar but the last. */
 export type ChartSeries = {
   key: string;
   label: string;
   data: (number | null)[];
   color?: TintName;
   sliceColors?: TintName[];
+  as?: "line" | "bar";
+  highlightLast?: boolean;
 };
 
 export type ChartSpec = {

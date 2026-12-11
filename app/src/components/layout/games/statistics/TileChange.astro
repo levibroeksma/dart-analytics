@@ -3,7 +3,8 @@
  * The change line of a `TonedTile` named `tile` in the enclosing scope: the
  * arrowed change coloured by `tone` (green better, red worse), or the plain
  * detail in muted text when there is no change. While `loading`, a skeleton
- * line of the same height.
+ * line of the same height. The detail keeps the change line's `leading-3`
+ * (12px), so a tile is as tall whichever line it shows.
  */
 const toneClass =
   "{ good: 'text-success', bad: 'text-error', neutral: 'text-muted-foreground' }[tile.tone]";
@@ -27,7 +28,7 @@ const toneClass =
   x-text="tile.change"
 ></span>
 <span
-  class="min-h-lh text-caption text-muted"
+  class="min-h-lh text-caption leading-3 text-muted"
   x-show="!loading && !tile.change"
   x-cloak
   x-text="tile.detail"

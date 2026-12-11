@@ -1,5 +1,9 @@
 import { MIN_TARGET_SAMPLE } from "@lib/stats/constants";
-import { formatPointDelta, formatRate } from "@lib/stats/x01/format";
+import {
+  formatDelta,
+  formatPointDelta,
+  formatRate,
+} from "@lib/stats/x01/format";
 import type {
   AceMeasure,
   Ratio,
@@ -99,4 +103,23 @@ export function withTone(
   const rose = sign === "+";
   const tone: TileTone = rose === (better === "higher") ? "good" : "bad";
   return { ...tile, tone, change: `${rose ? "▲" : "▼"} ${amount}` };
+}
+
+/** An average as a one-decimal tile with its percent change against the previous period, coloured by direction: "No earlier period" without one, "No comparison yet" without a delta. */
+export function averageTile(
+  title: string,
+  value: number | null,
+  delta: number | null,
+  hasPrevious: boolean,
+  better: "higher" | "lower",
+): TonedTile {
+  const detail = !hasPrevious
+    ? "No earlier period"
+    : delta === null
+      ? "No comparison yet"
+      : `${formatDelta(delta)} vs previous period`;
+  return withTone(
+    { title, value: value === null ? "—" : value.toFixed(1), detail },
+    better,
+  );
 }

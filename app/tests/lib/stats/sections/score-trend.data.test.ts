@@ -266,6 +266,29 @@ describe("scoreTrendSection personal best", () => {
     expect(s.personalBestLoading).toBe(false);
   });
 
+  it("turns the period into the hero tiles: averages coloured by direction, then the personal best with its date", async () => {
+    bySection(
+      [
+        bucket("2026-08-10T00:00:00.000Z", "2026-08-11T00:00:00.000Z", 150, 9),
+        bucket("2026-09-20T00:00:00.000Z", "2026-09-21T00:00:00.000Z", 180, 9),
+      ],
+      [pbBucket("s1", 1350, 45, "2026-09-29T23:30:00.000Z")],
+    );
+    const { s } = section();
+    s.tz = "Europe/Amsterdam";
+    await s.load(NOW);
+    s.tz = "Europe/Amsterdam";
+    await s.loadPersonalBest(NOW);
+    expect(
+      s.heroTiles.map((t) => [t.title, t.value, t.tone, t.change]),
+    ).toEqual([
+      ["3-dart average", "60.0", "good", "▲ 20.0%"],
+      ["First nine", "60.0", "good", "▲ 20.0%"],
+      ["Personal best", "90.0", "neutral", null],
+    ]);
+    expect(s.heroTiles[2]!.detail).toBe("30 sept. '26");
+  });
+
   it("is empty before any session has darts", async () => {
     bySection([], []);
     const { s } = section();
