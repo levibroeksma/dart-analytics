@@ -11,12 +11,12 @@ import ScheduleStrip from "@components/layout/training/schedules/ScheduleStrip.a
 ---
 
 <section
-  class="glass flex flex-col gap-3.5 rounded-2xl p-4 shadow-none"
+  class="glass flex flex-col gap-2 rounded-2xl p-4 shadow-none"
   x-data="trainingWeek()"
   @schedule-saved.window="applySaved($event.detail)"
 >
   <div class="flex items-center justify-between gap-3">
-    <div class="flex flex-col gap-1.5">
+    <div class="flex flex-col gap-2">
       <h2 class="font-display text-card-title">My schedule</h2>
       <div
         class="h-4.5 w-40 animate-pulse rounded-md bg-white/12"

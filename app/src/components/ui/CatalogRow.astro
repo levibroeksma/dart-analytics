@@ -1,0 +1,59 @@
+---
+/**
+ * One game in a grouped catalog list (`.catalog-rows`): title and caption on
+ * the left with the difficulty meter beside the title and the tags below, the
+ * accent dart on the right. A tap winds the dart, throws it off the row and
+ * navigates (`cardThrow()`). Leftover attributes (e.g. `x-show`) go on the row.
+ * @param {string} href Destination
+ * Slots: `title`, `meter`, `caption`, `tags`.
+ */
+interface Props {
+  href: string;
+  [key: string]: unknown;
+}
+
+// Props
+const { href, ...props }: Props = Astro.props;
+
+// Icons
+import dartAccentUrl from "@icons/dart-accent.svg?url";
+
+// Styles
+const activate = `activate($event, ${JSON.stringify(href)})`;
+---
+
+<a
+  href={href}
+  class="catalog-row"
+  x-data="cardThrow()"
+  @mouseenter="enter()"
+  @mouseleave="leave()"
+  @focus="enter()"
+  @blur="leave()"
+  {...{ "@click": activate }}
+  {...props}
+>
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <div class="flex items-center gap-2">
+      <span class="font-display text-sm tracking-wide">
+        <slot name="title" />
+      </span>
+      <slot name="meter" />
+    </div>
+    <span class="text-xs text-muted">
+      <slot name="caption" />
+    </span>
+    <div class="flex flex-wrap gap-1.5 empty:hidden">
+      <slot name="tags" />
+    </div>
+  </div>
+  <img
+    src={dartAccentUrl}
+    alt=""
+    aria-hidden="true"
+    width="26"
+    height="26"
+    class="card-dart"
+    {...{ ":class": "dartClass()" }}
+  />
+</a>
