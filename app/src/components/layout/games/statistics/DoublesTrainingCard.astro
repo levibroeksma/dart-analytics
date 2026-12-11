@@ -1,0 +1,92 @@
+---
+/**
+ * The Doubles Training card (Stats redesign): closed, a blue hero card with
+ * the favourite double's hit rate large and its caption; tapping it grows the
+ * card into one inset row per double (hit rate and bar, left/right,
+ * high/low, wire bands, near/loose) and the footer. Mounts the
+ * `doublesTrainingCardSection()` scope; while loading, the value and caption
+ * are skeletons of their loaded size.
+ */
+import Button from "@components/forms/Button.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import GrowingCard from "@components/ui/GrowingCard.astro";
+import { NEAR_MISS_MM } from "@lib/stats/constants";
+import AimOpenRows from "./AimOpenRows.astro";
+
+// Data
+const footer = `\`\${card.darts} double darts · near miss within ${NEAR_MISS_MM} mm\``;
+const value = "(error !== null ? '—' : headline)";
+
+// Styles
+const skeleton =
+  "loading && 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent'";
+const titleClass =
+  "open ? 'font-display text-lg tracking-wide normal-case' : 'font-mono text-eyebrow font-semibold uppercase'";
+const captionClass =
+  "open ? 'order-first font-mono text-eyebrow text-muted-foreground uppercase' : 'text-sm text-foreground/90'";
+---
+
+<div
+  class="flex flex-col gap-2"
+  x-data="doublesTrainingCardSection()"
+>
+  <ErrorAlert
+    showExpr="error !== null"
+    textExpr="error"
+  />
+  <GrowingCard
+    surfaceClass="gap-3 rounded-2xl p-4"
+    closedClass="glass-blue"
+    openClass="glass"
+  >
+    <div class="flex items-start gap-2">
+      <h2
+        id="doubles-training-card-title"
+        :class={titleClass}
+      >
+        Doubles
+      </h2>
+      <Button
+        variant="ghost"
+        class="ml-auto size-10 shrink-0 cursor-pointer gap-0 rounded-full p-0 text-3xl font-normal text-foreground"
+        loadingExpr="false"
+        ariaLabel="Close doubles"
+        x-show="open"
+        x-cloak
+        @click.stop="collapse()"
+      >
+        <span
+          slot="iconBefore"
+          class="rotate-45"
+        >
+          +
+        </span>
+      </Button>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span class="self-start font-display text-5xl leading-none">
+        <span
+          :class={skeleton}
+          x-text={`loading ? '00.0%' : ${value}`}
+        ></span>
+      </span>
+      <span
+        class="min-h-lh self-start"
+        :class={`[${captionClass}, ${skeleton}]`}
+        x-text="loading ? 'Favourite D00, 00 darts' : caption"
+      ></span>
+    </div>
+    <div
+      class="flex flex-col gap-2"
+      x-show="open"
+      x-cloak
+    >
+      <AimOpenRows />
+      <p
+        class="text-caption text-muted"
+        x-text={footer}
+      >
+      </p>
+    </div>
+  </GrowingCard>
+</div>
