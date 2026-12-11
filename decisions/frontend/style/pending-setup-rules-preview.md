@@ -43,5 +43,14 @@ The owner reports the preview reads as open again, or the design changes the car
 ### Confirmation
 `tests/lib/ui/brand-tokens.test.ts` checks the title classes, the clamp and chevron bindings, and the dashed ring.
 
+## Pros and Cons of the Options
+### Follow the design
+* Good, because setup matches the design system, which is leading.
+* Bad, because a clamped preview can read as an open card (D0435's report).
+
+### Keep D0435's title-only card
+* Good, because the collapsed state is unmistakable.
+* Bad, because production keeps differing from the design.
+
 ## Evidence / More Information
 `Game Setup.dc.html` frames s-501 … s-tactics (Design System artifact).
