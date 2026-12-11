@@ -54,9 +54,36 @@ describe("catalog primitives (static source)", () => {
     expect(src).not.toMatch(/\bfirst:border-t-0/);
   });
 
-  it("games page renders its card pills over the art", () => {
+  it("games page lists each group's games as rows in one glass card", () => {
     const src = read("src/pages/games/index.astro");
-    expect(src).toMatch(/<Tag\b[^>]*\boverArt\b/);
+    expect(src).toMatch(/<div class="catalog-rows">\s*\{group\.games\.map/);
+    expect(src).toMatch(/<CatalogRow\b[^>]*\bx-show=\{`isVisible\(/);
+    expect(src).not.toMatch(/<CatalogCard\b/);
+  });
+
+  it("CatalogRow is a link whose dart throws via cardThrow()", () => {
+    const src = read("src/components/ui/CatalogRow.astro");
+    expect(src).toMatch(/<a\b/);
+    expect(src).toContain("cardThrow()");
+    expect(src).toMatch(/class="row-dart"/);
+    expect(src).toMatch(/"dartClass\(\)"/);
+  });
+
+  it("global.css draws a divider above every visible row but the first", () => {
+    const css = read("src/styles/global.css");
+    expect(css).toMatch(
+      /\.catalog-rows > \.catalog-row:not\(\[style\*="display: none"\]\) ~ \.catalog-row \{\s*border-top:/,
+    );
+  });
+
+  it("global.css keeps the row dart still under reduced motion", () => {
+    const css = read("src/styles/global.css");
+    const block = css.match(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*?\.row-dart\b[^@]*?\}/,
+    );
+    expect(block).not.toBeNull();
+    expect(block?.[0]).toMatch(/transition:\s*none/);
+    expect(block?.[0]).toMatch(/opacity:\s*1/);
   });
 
   it("global.css disables card-dart transitions under reduced motion", () => {

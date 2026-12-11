@@ -1707,12 +1707,6 @@
     color: var(--muted-foreground);
   }
 
-  .tag-over-art {
-    background: oklch(0% 0 0 / 0.5);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-
   .meter {
     display: inline-flex;
     align-items: flex-end;
@@ -1765,6 +1759,54 @@
   .catalog-card:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  .catalog-rows {
+    @apply glass flex flex-col rounded-2xl px-4;
+  }
+
+  .catalog-row {
+    @apply flex items-center gap-2 py-3.5 text-foreground;
+  }
+
+  .catalog-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .catalog-rows > .catalog-row:not([style*="display: none"]) ~ .catalog-row {
+    border-top: 1px solid oklch(100% 0 0 / 0.08);
+  }
+
+  .row-dart {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease-out;
+  }
+
+  .row-dart.card-dart-wind {
+    transform: translateX(-8px) rotate(-45deg);
+    transition: transform 0.16s ease-out;
+  }
+
+  .row-dart.card-dart-throw {
+    opacity: 0;
+    transform: translateX(80px) rotate(-45deg);
+    transition:
+      transform 0.38s cubic-bezier(0.55, 0, 0.85, 0.4),
+      opacity 0.38s ease-in;
+  }
+
+  .row-dart.card-dart-reset {
+    transition: none;
+  }
+
+  @media (hover: hover) {
+    .row-dart.card-dart-hover {
+      transform: translateX(-4px) rotate(-45deg);
+    }
   }
 
   .catalog-well {
@@ -1825,6 +1867,15 @@
     .card-dart-reset {
       z-index: 0;
       opacity: 0.45;
+      transform: rotate(-45deg);
+      transition: none;
+    }
+
+    .row-dart,
+    .row-dart.card-dart-hover,
+    .row-dart.card-dart-wind,
+    .row-dart.card-dart-throw {
+      opacity: 1;
       transform: rotate(-45deg);
       transition: none;
     }

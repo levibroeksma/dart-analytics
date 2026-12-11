@@ -1,0 +1,67 @@
+---
+/**
+ * Compact one-row resume card for the Games page, run by `resumeDeck()`: the
+ * newest open game's title and detail beside a Resume button. Not rendered
+ * while loading, when there is nothing to resume, or when the load failed
+ * (D0455). The full deck with a pager for the rest stays on Home. A game this
+ * device does not hold reads "Start over" and notes its progress is elsewhere.
+ * @param {string} [class] Extra classes for the section
+ */
+interface Props {
+  class?: string;
+  [key: string]: unknown;
+}
+
+// Props
+const { class: classNameProp, ...props }: Props = Astro.props;
+
+// Components
+import Button from "@components/forms/Button.astro";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Icons
+import PlayIcon from "@icons/play-rounded.svg";
+---
+
+<section
+  class={cn(classNameProp)}
+  x-data="resumeDeck()"
+  x-show="visible()"
+  x-cloak
+  {...props}
+>
+  <template x-if="visible()">
+    <div
+      class="deck-top-card flex items-center gap-2 rounded-2xl py-3.5 pr-3.5 pl-4"
+    >
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <span class="font-mono text-eyebrow font-semibold"> IN PROGRESS </span>
+        <span
+          class="font-display text-base"
+          x-text="top().title"
+        ></span>
+        <span
+          class="text-xs font-medium text-accent-foreground-muted"
+          x-text="top().local ? top().detail : 'Progress is on another device'"
+        ></span>
+      </div>
+      <Button
+        variant="secondary"
+        loadingExpr="false"
+        class="glass-button h-10 flex-none rounded-lg px-4 text-sm font-semibold"
+        @click="resume()"
+      >
+        <PlayIcon
+          slot="iconBefore"
+          class="size-4"
+          aria-hidden="true"
+          x-show="top().local"
+          x-cloak
+        />
+        <span x-text="top().local ? 'Resume' : 'Start over'"></span>
+      </Button>
+    </div>
+  </template>
+</section>

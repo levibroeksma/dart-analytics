@@ -817,7 +817,7 @@ Registered for discoverability, not as reading material — the view contract li
 | File | Answers | Status |
 | ---- | ------- | ------ |
 | `app/src/components/ui/GrowingCard.astro` | In-flow glass card that grows into an overlay covering the viewport inset by 1rem and shrinks back; see `07-Frontend/08-Component-Inventory.md` for props (2026-10-05) | canonical |
-| `app/src/components/ui/CatalogCard.astro`, `CatalogCardPlaceholder.astro` (2026-11-08), `Tag.astro`, `DifficultyMeter.astro`, `DifficultyLegend.astro`, `app/src/icons/dart-accent.svg` | catalog card primitives for the Games screen (and the exercise picker): card shell with the dart throw, axis-coloured tag pill, four-bar meter and its legend; see `07-Frontend/08-Component-Inventory.md` (2026-10-19) | canonical |
+| `app/src/components/ui/CatalogCard.astro`, `CatalogRow.astro` (2026-12-11), `CatalogCardPlaceholder.astro` (2026-11-08), `Tag.astro`, `DifficultyMeter.astro`, `DifficultyLegend.astro`, `app/src/icons/dart-accent.svg` | catalog card primitives for the Games screen (and the exercise picker): card shell with the dart throw, axis-coloured tag pill, four-bar meter and its legend; see `07-Frontend/08-Component-Inventory.md` (2026-10-19) | canonical |
 | `app/src/lib/ui/card-throw.data.ts`, `app/src/lib/ui/motion.ts` | `cardThrow()` Alpine factory (hover slide, throw, then navigate; modifier-click and reduced motion navigate at once) and the shared `prefersReducedMotion()` helper (2026-10-19) | canonical |
 | `app/src/lib/ui/growing-card.data.ts` | The `growingCard()` Alpine factory: `expand` (dispatches `expand`, no-op while open)/`collapse` pin the card `fixed` between its in-flow box and the inset viewport box, the slot holds its height while open, `settle(event)` clears inline styles after the closing `height` transition (2026-10-05) | canonical |
 
@@ -825,7 +825,7 @@ Registered for discoverability, not as reading material — the view contract li
 
 | File | Answers | Status |
 | ---- | ------- | ------ |
-| `app/src/components/layout/sessions/ResumeSessionDeck.astro`, `app/src/components/ui/DeckPager.astro` | the homepage and `/games` deck of open games and its pager primitive; see `07-Frontend/08-Component-Inventory.md` for props (D442, 2026-10-10; on `/games`, D456 2026-10-13); three real cards via `deckSlots()`, `CardStack` removed (D463, 2026-10-16) | canonical |
+| `app/src/components/layout/sessions/ResumeSessionDeck.astro`, `ResumeSessionCompact.astro` (2026-12-11), `app/src/components/ui/DeckPager.astro` | the homepage deck of open games, the compact `/games` resume card ([pending:games-list-rows]) and the deck's pager primitive; see `07-Frontend/08-Component-Inventory.md` for props (D442, 2026-10-10; on `/games`, D456 2026-10-13); three real cards via `deckSlots()`, `CardStack` removed (D463, 2026-10-16) | canonical |
 | `app/src/lib/game/resume-deck.data.ts` | The `resumeDeck()` Alpine factory: fetches `GET /api/sessions/active`, drops routine steps and unknown cards, sorts newest first, overlays live progress for the session in `$store.game`, wraps `prev()`/`next()`, swipe, and the `out`/`rise`/`in` phase with a 600ms settle fallback (D442, 2026-10-10) | canonical |
 | `app/src/modules/game/session-progress.module.ts` | `summarizeProgress()` / `EMPTY_FACTS`: pure config-derived (plus live turns when given) detail line and big number per game; shared by the API and the client (D442, 2026-10-10) | canonical |
 | `app/src/lib/utils/started-ago.ts` | `startedAgo()`: the `STARTED 18 MIN AGO` label (D442, 2026-10-10) | canonical |
