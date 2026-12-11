@@ -1,8 +1,8 @@
 ---
 /**
  * Homepage "Where you land" card inside the `homeSnapshot()` scope: the
- * density heatmap board fed `landing.stamps`, with the window label;
- * hidden until the stats load and have data.
+ * density heatmap board fed `landing.stamps`, with the window label; a
+ * pulsing disc while `loading`, hidden once loaded without data.
  */
 
 // Components
@@ -10,8 +10,8 @@ import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
 ---
 
 <section
-  class="glass flex flex-col gap-1.5 rounded-2xl px-3.5 pt-3.5 pb-1.5"
-  x-show="landing.stamps.length > 0"
+  class="glass flex flex-col gap-2 rounded-2xl px-3.5 pt-3.5 pb-1.5"
+  x-show="loading || landing.stamps.length > 0"
   x-cloak
 >
   <div class="flex items-baseline justify-between">
@@ -23,6 +23,7 @@ import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
   </div>
   <StatsDensityHeatmap
     stampsExpr="landing.stamps"
+    loadingExpr="loading"
     class="mx-auto aspect-square w-full max-w-72"
   />
 </section>
