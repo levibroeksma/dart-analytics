@@ -65,7 +65,7 @@ describe("aceComparisonSection", () => {
     });
   });
 
-  it("turns both periods into the comparison tiles", async () => {
+  it("turns both periods into the comparison tiles, coloured by direction", async () => {
     accuracyBy(
       heatmapWindow("30d", NOW).from,
       { "NUMBER:7": { attempts: 40, hits: 16 } },
@@ -78,6 +78,8 @@ describe("aceComparisonSection", () => {
       title: "Target hit rate",
       value: "40.0%",
       detail: "+10.0 pp vs previous period",
+      tone: "good",
+      change: "▲ 10.0 pp",
     });
   });
 

@@ -1,21 +1,19 @@
 ---
 /**
- * The Ace statistics layout: the completion tile, the target hit rate, drift
- * and near miss tiles against the preceding period, the Track targets card,
- * then the heatmap and the session list (D563).
+ * The Ace statistics layout: the target hit rate hero with drift and near
+ * miss share inside it (changes coloured by direction), the best target, most
+ * failed and weakest three tiles, the `TrackTargetsCard`, then the heatmap and
+ * the session list (D563). Every dynamic part has a skeleton.
  */
-import GameCompletionSection from "./GameCompletionSection.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import ComparisonHeroCard from "./ComparisonHeroCard.astro";
+import ComparisonTileGrid from "./ComparisonTileGrid.astro";
 import GameHeatmapSection from "./GameHeatmapSection.astro";
 import GameSessionList from "./GameSessionList.astro";
-import StatTileRow from "./StatTileRow.astro";
 import TrackTargetsCard from "./TrackTargetsCard.astro";
-import ErrorAlert from "@components/ui/ErrorAlert.astro";
 ---
 
 <div class="flex flex-col gap-2">
-  <div class="grid grid-cols-2 gap-2">
-    <GameCompletionSection />
-  </div>
   <div
     class="flex flex-col gap-2"
     x-data="aceComparisonSection()"
@@ -24,9 +22,19 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
       showExpr="error !== null"
       textExpr="error"
     />
-    <StatTileRow />
+    <ComparisonHeroCard />
   </div>
-  <TrackTargetsCard />
+  <div
+    class="flex flex-col gap-2"
+    x-data="trackGamesCardSection()"
+  >
+    <ErrorAlert
+      showExpr="error !== null"
+      textExpr="error"
+    />
+    <ComparisonTileGrid tilesExpr="tiles" />
+    <TrackTargetsCard />
+  </div>
   <GameHeatmapSection />
   <GameSessionList />
 </div>

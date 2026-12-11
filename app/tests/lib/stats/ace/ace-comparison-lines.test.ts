@@ -39,6 +39,16 @@ describe("aceComparisonTiles", () => {
     });
   });
 
+  it("colours each change by direction: less drift is better", () => {
+    expect(
+      aceComparisonTiles(comparison()).map((t) => [t.tone, t.change]),
+    ).toEqual([
+      ["good", "▲ 10.0 pp"],
+      ["good", "▼ 15.0 pp"],
+      ["good", "▲ 30.0 pp"],
+    ]);
+  });
+
   it("withholds the change while either period has fewer than 30 in the share's whole", () => {
     const [hit] = aceComparisonTiles(
       comparison({ hit: { current: r(16, 40), previous: r(5, 29) } }),
