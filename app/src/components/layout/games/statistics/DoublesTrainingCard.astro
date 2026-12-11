@@ -7,9 +7,9 @@
  * `doublesTrainingCardSection()` scope; while loading, the value and caption
  * are skeletons of their loaded size.
  */
-import Button from "@components/forms/Button.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import GrowingCard from "@components/ui/GrowingCard.astro";
+import GrowingCardClose from "./GrowingCardClose.astro";
 import { NEAR_MISS_MM } from "@lib/stats/constants";
 import AimOpenRows from "./AimOpenRows.astro";
 
@@ -46,22 +46,7 @@ const captionClass =
       >
         Doubles
       </h2>
-      <Button
-        variant="ghost"
-        class="ml-auto size-10 shrink-0 cursor-pointer gap-0 rounded-full p-0 text-3xl font-normal text-foreground"
-        loadingExpr="false"
-        ariaLabel="Close doubles"
-        x-show="open"
-        x-cloak
-        @click.stop="collapse()"
-      >
-        <span
-          slot="iconBefore"
-          class="rotate-45"
-        >
-          +
-        </span>
-      </Button>
+      <GrowingCardClose ariaLabel="Close doubles" />
     </div>
     <div class="flex flex-col gap-1">
       <span class="self-start font-display text-5xl leading-none">

@@ -6,9 +6,9 @@
  * small chevron hinting that it opens; tapping the card opens that stat's
  * rows. Each stat keeps its own section scope.
  */
-import Button from "@components/forms/Button.astro";
 import Toggle from "@components/layout/games/setup/Toggle.astro";
 import GrowingCard from "@components/ui/GrowingCard.astro";
+import GrowingCardClose from "./GrowingCardClose.astro";
 import AimAnalysisPanel from "./AimAnalysisPanel.astro";
 import AimBars from "./AimBars.astro";
 import AimShareLegend from "./AimShareLegend.astro";
@@ -42,22 +42,7 @@ const aimOptions = [
       >
         <ChevronDownIcon class="size-2.5 -rotate-90 opacity-70" />
       </span>
-      <Button
-        variant="ghost"
-        class="ml-auto size-10 shrink-0 cursor-pointer gap-0 rounded-full p-0 text-3xl font-normal text-foreground"
-        loadingExpr="false"
-        ariaLabel="Close aim analysis"
-        x-show="open"
-        x-cloak
-        @click.stop="collapse()"
-      >
-        <span
-          slot="iconBefore"
-          class="rotate-45"
-        >
-          +
-        </span>
-      </Button>
+      <GrowingCardClose ariaLabel="Close aim analysis" />
     </div>
     <div @click.stop>
       <Toggle
