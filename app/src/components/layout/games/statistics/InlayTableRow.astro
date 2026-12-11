@@ -4,23 +4,36 @@
  * (`AimTableRow`): label with its count, the `value` cell on the right and the
  * other cells inline before it, each captioned by its header; with `bar`, the
  * value (a percent) as an accent bar underneath. While the scope is
- * `loading`, each text and the bar pulse as skeletons of their size.
+ * `loading`, each text and the bar pulse as skeletons of their size. With
+ * `grid`, the other cells sit in `InlayTableCells` under the bar instead.
  * @param {boolean} [bar] Draw the value as a bar
  * @param {number} [value] Index of the cell shown on the right
  * @param {string[]} [headers] Cell headers, captioning the inline cells
+ * @param {boolean} [grid] Put the other cells in a grid under the bar
  */
+import InlayTableCells from "./InlayTableCells.astro";
 import InlayTableValue from "./InlayTableValue.astro";
 
 interface Props {
   bar?: boolean;
   value?: number;
   headers?: string[];
+  grid?: boolean;
 }
 
 // Props
-const { bar = false, value = 0, headers = [] }: Props = Astro.props;
+const {
+  bar = false,
+  value = 0,
+  headers = [],
+  grid = false,
+}: Props = Astro.props;
 
 // Data
+const barClass = bar
+  ? "h-1 overflow-hidden rounded-full bg-foreground/10"
+  : "hidden";
+const cellHeaders = grid ? headers : [];
 const barWidth = `\`width: \${parseFloat(row.cells[${value}]) || 0}%\``;
 const skeleton =
   "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
@@ -43,10 +56,11 @@ const skeleton =
     <InlayTableValue
       value={value}
       headers={headers}
+      inline={!grid}
     />
   </div>
   <div
-    class={bar ? "h-1 overflow-hidden rounded-full bg-foreground/10" : "hidden"}
+    class={barClass}
     :class="loading && 'animate-pulse'"
   >
     <div
@@ -55,4 +69,8 @@ const skeleton =
     >
     </div>
   </div>
+  <InlayTableCells
+    value={value}
+    headers={cellHeaders}
+  />
 </div>

@@ -5,13 +5,16 @@
  * cells inline before it, captioned by their header. With `bar`, each row also
  * draws its value (a percent) as an accent bar. While the scope is `loading`,
  * `slots` placeholder rows pulse at the loaded row size. The default slot sits
- * between the title and the rows (a picker).
+ * between the title and the rows (a picker), the `footer` slot under them.
+ * With `grid`, the other cells sit in a captioned grid under each row instead
+ * of inline, and the header line is left out.
  * @param {string} title Card title
  * @param {string[]} headers Column captions: the label's, then one per cell
  * @param {number} [value] Index of the cell shown on the right
  * @param {string} rows Alpine expression for the rows
  * @param {boolean} [bar] Draw the value as a bar under each row
  * @param {string} [slots] Alpine expression for the row count while loading
+ * @param {boolean} [grid] Put the other cells in a captioned grid per row
  */
 import InlayTableRow from "./InlayTableRow.astro";
 
@@ -22,6 +25,7 @@ interface Props {
   rows: string;
   bar?: boolean;
   slots?: string;
+  grid?: boolean;
 }
 
 // Props
@@ -32,9 +36,13 @@ const {
   rows,
   bar = false,
   slots = "3",
+  grid = false,
 }: Props = Astro.props;
 
 // Data
+const legendClass = grid
+  ? "hidden"
+  : "flex justify-between px-1 font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
 const cellHeaders = headers.slice(1);
 const valueHeader = cellHeaders[value];
 const otherHeaders = cellHeaders.filter((_, index) => index !== value);
@@ -45,9 +53,7 @@ const shown = `loading ? Array.from({ length: ${slots} }, (_, i) => ({ label: 'R
 <div class="glass flex flex-col gap-2 rounded-2xl p-4">
   <h3 class="font-display text-sm tracking-wide">{title}</h3>
   <slot />
-  <div
-    class="flex justify-between px-1 font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
-  >
+  <div class={legendClass}>
     <span>{headers[0]}</span>
     <span>{[...otherHeaders, valueHeader].join(" · ")}</span>
   </div>
@@ -59,6 +65,8 @@ const shown = `loading ? Array.from({ length: ${slots} }, (_, i) => ({ label: 'R
       bar={bar}
       value={value}
       headers={cellHeaders}
+      grid={grid}
     />
   </template>
+  <slot name="footer" />
 </div>

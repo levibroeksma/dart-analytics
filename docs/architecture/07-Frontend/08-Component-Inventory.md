@@ -238,19 +238,20 @@ that split (2026-09-19, closes issue #423).
 
 | Component | Purpose | Key props |
 | --------- | ------- | --------- |
-| `TrackGamesStatsOverview.astro` | Track games (Singles, Shanghai, Around the Clock, Bob's 27) `/statistics` layout: completion tile, `TrackTargetsCard`, the heatmap and the replay list (D562) | none |
-| `TrackTargetsCard.astro` | The Track targets card: best/most-failed/weakest-three tiles and the sortable targets table over the page Period, with its own `trackGamesCardSection()` scope; used by the Track and Ace layouts (D562, D563) | none |
+| `TrackGamesStatsOverview.astro` | Track games (Singles, Shanghai, Around the Clock, Bob's 27, Baseball) `/statistics` layout: best target hero with most failed and weakest three inside, targets `InlayTableCard` (hit rate bars, miss cells in a grid, sort `Toggle`, footer), the heatmap and the replay list; skeleton rows follow `targetSlots` (D562, D0580, D0582) | none |
+| `TrackTargetsCard.astro` | The Track targets card: best/most-failed/weakest-three tiles and the sortable targets table over the page Period, with its own `trackGamesCardSection()` scope; used by the Ace layout (D562, D563) | none |
 | `StatTileRow.astro` | A row of glass summary tiles (`title`, `value`, `detail`) from the enclosing scope's `tiles`, with a pulse placeholder while `loading` (D563) | none |
 | `AceStatsOverview.astro` | Ace `/statistics` layout: completion tile, target hit rate / drift / near miss tiles against the preceding period, `TrackTargetsCard`, the heatmap and the replay list (D563) | none |
 | `CheckoutStatsOverview.astro` | Checkout `/statistics` layout: finish rate hero (`ComparisonHeroCard`) with highest target and recovery inside, bust rate tile, `CheckoutCards`, the heatmap and the replay list; changes coloured by direction (D0565, D0580) | none |
 | `CheckoutCards.astro` | Checkout cards as `InlayTableCard`s with rate bars: target ranges, doubles and routes with a starting-score `Select`; skeleton rows and picker while loading (D0565, D0580, D0582) | none |
 | `MarksStatsOverview.astro` | Marks `/statistics` layout (Cricket, Tactics, Mickey Mouse): marks per round hero (darts to close out, wasted darts inside), win rate and 1v1 points tiles, Objectives and Ring mix inlay cards, the heatmap and the replay list; no completion tile (D0566, D0580) | none |
-| `ComparisonHeroCard.astro` | Blue hero card over the scope's first three `tiles` (`TonedTile`): large value, coloured change pill, two inset tiles (D0580) | none |
+| `ComparisonHeroCard.astro` | Blue hero card over the scope's first three `tiles` (`TonedTile`): large value, coloured change pill, two inset tiles; `compare={false}` drops the period caption and pill and shows the first tile's detail (D0580) | `compare` |
 | `ComparisonTileGrid.astro` | Two-column glass tiles with coloured changes (D0580) | `tilesExpr` |
 | `TileChange.astro` | Change line of the scope's `tile`: arrowed and coloured by `tone`, else the muted detail (D0580) | none |
-| `InlayTableCard.astro` | Glass card of `AimTableRow`s as inset rows; `bar` draws the first cell as an accent bar; `slots` placeholder rows while loading; `value` picks the right-hand cell, other cells show inline with their header; default slot for a picker (D0580, D0582) | `title`, `headers`, `value`, `rows`, `bar`, `slots` |
-| `InlayTableRow.astro` | One inset row of `InlayTableCard` over the scope's `row` (D0580) | `bar`, `value`, `headers` |
-| `InlayTableValue.astro` | Right side of an inset row: other cells inline with their headers, then the value cell (D0580, D0582) | `value`, `headers` |
+| `InlayTableCard.astro` | Glass card of `AimTableRow`s as inset rows; `bar` draws the first cell as an accent bar; `slots` placeholder rows while loading; `value` picks the right-hand cell, other cells show inline with their header; default slot for a picker, `footer` slot; `grid` puts the other cells in an `InlayTableCells` grid and drops the header line (D0580, D0582) | `title`, `headers`, `value`, `rows`, `bar`, `slots`, `grid` |
+| `InlayTableRow.astro` | One inset row of `InlayTableCard` over the scope's `row` (D0580) | `bar`, `value`, `headers`, `grid` |
+| `InlayTableValue.astro` | Right side of an inset row: other cells inline with their headers, then the value cell (D0580, D0582) | `value`, `headers`, `inline` |
+| `InlayTableCells.astro` | Captioned grid of an inset row's other cells under its bar (D0582) | `value`, `headers` |
 | `EliminationStatsOverview.astro` | Elimination `/statistics` layout (Killer, Follow the Leader, Prisoner): completion tile, win rate plus three per-game tiles against the preceding period, MATCH RATE BY BED (Follow the Leader) or DART RESULTS (Prisoner) `AimTable` card, the heatmap and the replay list (D0569) | none |
 | `FivesStatsOverview.astro` | Fives `/statistics` layout: completion tile, win rate, scoring visit rate, points per visit and visits per win against the preceding period, VISIT OUTCOMES `AimTable` card (Scored, No five, Void, Bust), the heatmap and the replay list (D0571) | none |
 | `ComparisonStatsLayout.astro` | Shell of the comparison statistics layouts (Marks, Elimination, Fives): completion tile, the `scope` section with `ErrorAlert` and `StatTileRow`, slotted cards, the heatmap and the replay list (D0571) | `scope` |

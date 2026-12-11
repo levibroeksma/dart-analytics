@@ -1,0 +1,45 @@
+---
+/**
+ * The other cells of an `InlayTableRow` as a grid under its bar: one column
+ * per cell but `value`, each a small header over its cell; hidden with no
+ * headers. Cells pulse as
+ * skeletons of their size while the scope is `loading`.
+ * @param {number} value Index of the cell shown on the right, left out here
+ * @param {string[]} headers Cell headers, one per cell
+ */
+interface Props {
+  value: number;
+  headers: string[];
+}
+
+// Props
+const { value, headers }: Props = Astro.props;
+
+// Data
+const columns = headers
+  .map((header, index) => ({ header, index }))
+  .filter((column) => column.index !== value);
+const gridClass =
+  ["grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"][
+    columns.length - 1
+  ] ?? "grid-cols-4";
+const skeleton =
+  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
+---
+
+<div class={columns.length ? `grid gap-1 ${gridClass}` : "hidden"}>
+  {
+    columns.map((column) => (
+      <span class="flex min-w-0 flex-col gap-0.5">
+        <span class="truncate font-mono text-eyebrow-sm tracking-normal text-muted-foreground uppercase">
+          {column.header}
+        </span>
+        <span
+          class="self-start font-mono text-caption"
+          {...{ ":class": skeleton }}
+          x-text={`row.cells[${column.index}]`}
+        />
+      </span>
+    ))
+  }
+</div>
