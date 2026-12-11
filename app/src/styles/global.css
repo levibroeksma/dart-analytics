@@ -1426,7 +1426,7 @@
   }
 
   .field-inset {
-    @apply inset-well;
+    @apply inset-well backdrop-blur-sm;
   }
 
   .field-inset:focus {
