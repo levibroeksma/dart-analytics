@@ -1155,18 +1155,11 @@
 }
 
 @utility glass-active-seat {
-  @apply border-y border-white/25 backdrop-blur-sm;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent) 18%, transparent),
-      color-mix(in oklch, var(--accent) 4%, transparent)
-    ),
-    radial-gradient(
-      at 50% 0%,
-      oklch(100% 0 0 / 0.05),
-      oklch(100% 0 0 / 0.1) 85%
-    );
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--accent) 18%, transparent),
+    color-mix(in oklch, var(--accent) 4%, transparent)
+  );
   box-shadow: 0 0 18px 2px color-mix(in oklch, var(--accent) 30%, transparent);
 }
 

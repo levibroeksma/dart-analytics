@@ -121,6 +121,23 @@ describe("base rules leave token bundles in charge", () => {
     );
   });
 
+  it("SplitScoreboardHalf centres the active seat's name, score and route", () => {
+    const half = src("components/layout/games/SplitScoreboardHalf.astro");
+    expect(half).toMatch(
+      /class="@container flex min-w-0 flex-col items-center justify-center gap-2"/,
+    );
+    expect(half).toMatch(
+      /class="flex min-w-0 flex-col items-center gap-2"\s+data-seat-twin="name"/,
+    );
+    expect(half).not.toMatch(/self-start/);
+  });
+
+  it("SplitScoreboardHalf centres the waiting seat's name over its leg bars", () => {
+    expect(src("components/layout/games/SplitScoreboardHalf.astro")).toMatch(
+      /class="flex min-w-0 flex-col items-center gap-1\.5"\s+data-seat-twin="name"/,
+    );
+  });
+
   it("profile name leaves room for Michroma descenders under truncate", () => {
     expect(src("components/layout/profile/ProfileIdentity.astro")).toMatch(
       /truncate font-display text-lg\/snug/,
@@ -508,13 +525,17 @@ describe("game play surfaces", () => {
     expect(() => block(selector)).not.toThrow();
   });
 
-  it("tints the active seat card accent 18% to 4% over the glass wash, with a glow", () => {
+  it("tints the active seat card accent 18% to 4% with a glow, on top of the card's own glass", () => {
     const b = block("@utility glass-active-seat");
     expect(b).toMatch(
       /color-mix\(in oklch, var\(--accent\) 18%, transparent\)/,
     );
     expect(b).toMatch(/color-mix\(in oklch, var\(--accent\) 4%, transparent\)/);
-    expect(b).toMatch(/border-white\/25/);
+    // The seat card is already `glass`: the overlay adds no second wash,
+    // border or nested backdrop blur (D228).
+    expect(b).not.toMatch(/radial-gradient/);
+    expect(b).not.toMatch(/border-white\/25/);
+    expect(b).not.toMatch(/backdrop-blur/);
     expect(b).toMatch(
       /box-shadow:\s*0 0 18px 2px color-mix\(in oklch, var\(--accent\) 30%, transparent\)/,
     );
