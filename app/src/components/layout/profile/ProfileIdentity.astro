@@ -13,6 +13,8 @@ import { cn } from "@client/cn";
 // Styles
 const avatarClass =
   "flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lg/tight";
+/** Joined by hand: `cn()` (tailwind-merge) drops `accent-orb` beside `accent-orb-halo`. */
+const orbClass = `${avatarClass} accent-orb accent-orb-halo`;
 const skeletonBarClass =
   "inline-block h-lh animate-pulse rounded-md bg-foreground/12 align-top";
 const nameSkeletonClass = cn(skeletonBarClass, "w-16");
@@ -20,11 +22,11 @@ const statsSkeletonClass = cn(skeletonBarClass, "w-52");
 ---
 
 <div
-  class="flex items-center gap-3.5 px-1 pt-1 pb-2"
+  class="flex items-center gap-2 px-1 pt-1 pb-2"
   x-data="profileSnapshot()"
 >
   <div
-    class={cn(avatarClass, "accent-orb accent-orb-halo")}
+    class={orbClass}
     x-show="$store.profile.loaded"
     x-cloak
     aria-hidden="true"

@@ -316,8 +316,10 @@ describe("brand surfaces", () => {
     expect(b).toMatch(/backdrop-blur-lg/);
   });
 
-  it("field-inset rests on inset-well and keeps its focus ring", () => {
-    expect(css).toMatch(/\.field-inset \{\s*@apply inset-well;\s*\}/);
+  it("field-inset rests on inset-well, blurs what is behind it and keeps its focus ring", () => {
+    expect(css).toMatch(
+      /\.field-inset \{\s*@apply inset-well backdrop-blur-sm;\s*\}/,
+    );
     expect(css).toMatch(/\.field-inset:focus \{/);
   });
 
