@@ -121,13 +121,30 @@ describe("base rules leave token bundles in charge", () => {
     );
   });
 
+  it("SplitScoreboardHalf centres the active seat's name, score and route", () => {
+    const half = src("components/layout/games/SplitScoreboardHalf.astro");
+    expect(half).toMatch(
+      /class="@container flex min-w-0 flex-col items-center justify-center gap-2"/,
+    );
+    expect(half).toMatch(
+      /class="flex min-w-0 flex-col items-center gap-2"\s+data-seat-twin="name"/,
+    );
+    expect(half).not.toMatch(/self-start/);
+  });
+
+  it("SplitScoreboardHalf centres the waiting seat's name over its leg bars", () => {
+    expect(src("components/layout/games/SplitScoreboardHalf.astro")).toMatch(
+      /class="flex min-w-0 flex-col items-center gap-1\.5"\s+data-seat-twin="name"/,
+    );
+  });
+
   it("profile name leaves room for Michroma descenders under truncate", () => {
     expect(src("components/layout/profile/ProfileIdentity.astro")).toMatch(
       /truncate font-display text-lg\/snug/,
     );
   });
 
-  it("InfoSection titles keep the pre-D451 20px line and h4 tracking", () => {
+  it("InfoSection titles are 13px semibold sans on a 20px line (Game Setup design)", () => {
     const titles = [
       ...src("components/ui/InfoSection.astro").matchAll(
         /<h4[^>]*class="([^"]*)"/g,
@@ -136,9 +153,27 @@ describe("base rules leave token bundles in charge", () => {
     expect(titles).toHaveLength(2);
     for (const cls of titles) {
       expect(cls).toEqual(
-        expect.arrayContaining(["text-body-sm/5", "tracking-wide"]),
+        expect.arrayContaining([
+          "font-sans",
+          "text-body-sm/5",
+          "font-semibold",
+        ]),
       );
+      expect(cls).not.toContain("tracking-wide");
     }
+  });
+
+  it("collapsed InfoSection previews two lines under a down chevron", () => {
+    const info = src("components/ui/InfoSection.astro");
+    expect(info).toMatch(/":class": "expanded \? '' : 'line-clamp-2'"/);
+    expect(info).toMatch(/":class": "expanded \? 'rotate-180' : ''"/);
+    expect(info).not.toMatch(/x-collapse/);
+  });
+
+  it("the dashed IconBtn is a 35% white dashed ring", () => {
+    expect(src("components/forms/IconBtn.astro")).toMatch(
+      /dashed:\s*"border-3 border-white\/35 border-dashed bg-transparent text-foreground"/,
+    );
   });
 });
 
@@ -510,13 +545,17 @@ describe("game play surfaces", () => {
     expect(() => block(selector)).not.toThrow();
   });
 
-  it("tints the active seat card accent 18% to 4% over the glass wash, with a glow", () => {
+  it("tints the active seat card accent 18% to 4% with a glow, on top of the card's own glass", () => {
     const b = block("@utility glass-active-seat");
     expect(b).toMatch(
       /color-mix\(in oklch, var\(--accent\) 18%, transparent\)/,
     );
     expect(b).toMatch(/color-mix\(in oklch, var\(--accent\) 4%, transparent\)/);
-    expect(b).toMatch(/border-white\/25/);
+    // The seat card is already `glass`: the overlay adds no second wash,
+    // border or nested backdrop blur (D228).
+    expect(b).not.toMatch(/radial-gradient/);
+    expect(b).not.toMatch(/border-white\/25/);
+    expect(b).not.toMatch(/backdrop-blur/);
     expect(b).toMatch(
       /box-shadow:\s*0 0 18px 2px color-mix\(in oklch, var\(--accent\) 30%, transparent\)/,
     );
