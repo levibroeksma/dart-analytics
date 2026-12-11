@@ -4,6 +4,7 @@ import {
   precedingWindow,
 } from "@lib/stats/sections/score-trend-window";
 import { emptyEliminationMetrics } from "@modules/stats/sections/elimination.module";
+import type { TonedTile } from "@lib/types";
 import type { EliminationMetrics } from "@modules/types";
 
 const loadGameSection = vi.fn();
@@ -121,5 +122,25 @@ describe("eliminationSection", () => {
       "No darts yet",
       "No finished games yet",
     ]);
+  });
+
+  it("sizes the loading rows to the page game's card: bed rows for Follow the Leader, result rows for Prisoner", () => {
+    expect([
+      scope("30d", "KILLER_V1").bedSlots,
+      scope("30d", "KILLER_V1").resultSlots,
+    ]).toEqual([0, 0]);
+    expect(scope("30d", "FOLLOW_THE_LEADER_V1").bedSlots).toBe(4);
+    expect(scope("30d", "PRISONER_V1").resultSlots).toBe(5);
+  });
+
+  it("colours the tiles by direction", async () => {
+    served(
+      metrics(),
+      metrics((m) => (m.wins = 10)),
+    );
+    const s = scope("30d", "KILLER_V1");
+    await s.load(NOW);
+    const hero = s.tiles[0] as TonedTile;
+    expect([hero.tone, hero.change]).toEqual(["good", "▲ 25.0 pp"]);
   });
 });

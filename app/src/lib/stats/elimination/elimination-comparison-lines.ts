@@ -1,5 +1,9 @@
-import { meanTile, ratioTile } from "@lib/stats/sections/comparison-tile";
-import type { EliminationComparison, TrackTile } from "@lib/types";
+import {
+  meanTile,
+  ratioTile,
+  withTone,
+} from "@lib/stats/sections/comparison-tile";
+import type { EliminationComparison, TonedTile } from "@lib/types";
 import type { EliminationGameKey } from "@modules/types";
 
 const NO_GAMES = "No finished games yet";
@@ -7,29 +11,53 @@ const NO_DARTS = "No darts yet";
 
 const GAME_TILES: Record<
   EliminationGameKey,
-  (c: EliminationComparison) => TrackTile[]
+  (c: EliminationComparison) => TonedTile[]
 > = {
   KILLER: (c) => [
-    meanTile("Darts to Killer", c.dartsToKiller, "Not a Killer yet", 1),
-    meanTile("Darts per life taken", c.dartsPerLife, "No lives taken", 1),
-    meanTile("Lives lost per game", c.livesLost, NO_GAMES, 1),
+    withTone(
+      meanTile("Darts to Killer", c.dartsToKiller, "Not a Killer yet", 1),
+      "lower",
+    ),
+    withTone(
+      meanTile("Darts per life taken", c.dartsPerLife, "No lives taken", 1),
+      "lower",
+    ),
+    withTone(
+      meanTile("Lives lost per game", c.livesLost, NO_GAMES, 1),
+      "lower",
+    ),
   ],
   FOLLOW_THE_LEADER: (c) => [
-    ratioTile("Match rate", c.matchRate, "No match visits yet"),
-    meanTile("Darts per match", c.matchDarts, "No matches yet", 1),
-    meanTile("Lives lost per game", c.livesLost, NO_GAMES, 1),
+    withTone(
+      ratioTile("Match rate", c.matchRate, "No match visits yet"),
+      "higher",
+    ),
+    withTone(
+      meanTile("Darts per match", c.matchDarts, "No matches yet", 1),
+      "lower",
+    ),
+    withTone(
+      meanTile("Lives lost per game", c.livesLost, NO_GAMES, 1),
+      "lower",
+    ),
   ],
   PRISONER: (c) => [
-    ratioTile("Advance rate", c.advance, NO_DARTS),
-    ratioTile("Prison rate", c.prison, NO_DARTS),
-    meanTile("Numbers completed per game", c.reached, NO_GAMES, 1),
+    withTone(ratioTile("Advance rate", c.advance, NO_DARTS), "higher"),
+    withTone(ratioTile("Prison rate", c.prison, NO_DARTS), "lower"),
+    withTone(
+      meanTile("Numbers completed per game", c.reached, NO_GAMES, 1),
+      "higher",
+    ),
   ],
 };
 
-/** `game`'s four comparison tiles, win rate first, each with its change once both periods reach `MIN_TARGET_SAMPLE`. */
+/** `game`'s four comparison tiles, win rate first, each with its change once both periods reach `MIN_TARGET_SAMPLE`, coloured by direction: fewer darts, lives lost and prison darts are better. */
 export function eliminationTiles(
   game: EliminationGameKey,
   c: EliminationComparison,
-): TrackTile[] {
-  return [ratioTile("Win rate", c.wins, NO_GAMES), ...GAME_TILES[game](c)];
+): TonedTile[] {
+  return [
+    withTone(ratioTile("Win rate", c.wins, NO_GAMES), "higher"),
+    ...GAME_TILES[game](c),
+  ];
 }

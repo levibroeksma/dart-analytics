@@ -1,25 +1,55 @@
 ---
 /**
  * The Elimination statistics layout for Killer, Follow the Leader and
- * Prisoner: the completion tile, the game's win rate and three game tiles
- * against the preceding period, the Follow the Leader match rate by bed or
- * the Prisoner dart results card, then the heatmap and the session list.
+ * Prisoner: the win rate hero with the first two game tiles inside it, the
+ * third game tile, the Follow the Leader match rate by bed or the Prisoner
+ * dart results as inset rows with bars, then the heatmap and the session
+ * list. Changes are coloured by direction; every dynamic part has a skeleton.
  */
-import AimTableCard from "./AimTableCard.astro";
-import ComparisonStatsLayout from "./ComparisonStatsLayout.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import ComparisonHeroCard from "./ComparisonHeroCard.astro";
+import ComparisonTileGrid from "./ComparisonTileGrid.astro";
+import GameHeatmapSection from "./GameHeatmapSection.astro";
+import GameSessionList from "./GameSessionList.astro";
+import InlayTableCard from "./InlayTableCard.astro";
 ---
 
-<ComparisonStatsLayout scope="eliminationSection()">
-  <AimTableCard
-    title="MATCH RATE BY BED"
-    headers={["Bed", "Match rate"]}
-    rows="card.beds"
-    hideEmpty
-  />
-  <AimTableCard
-    title="DART RESULTS"
-    headers={["Result", "Share"]}
-    rows="card.results"
-    hideEmpty
-  />
-</ComparisonStatsLayout>
+<div class="flex flex-col gap-2">
+  <div
+    class="flex flex-col gap-2"
+    x-data="eliminationSection()"
+  >
+    <ErrorAlert
+      showExpr="error !== null"
+      textExpr="error"
+    />
+    <ComparisonHeroCard />
+    <ComparisonTileGrid tilesExpr="tiles.slice(3)" />
+    <div
+      x-show="bedSlots"
+      x-cloak
+    >
+      <InlayTableCard
+        title="Match rate by bed"
+        headers={["Bed", "Match rate"]}
+        rows="card.beds"
+        slots="bedSlots"
+        bar
+      />
+    </div>
+    <div
+      x-show="resultSlots"
+      x-cloak
+    >
+      <InlayTableCard
+        title="Dart results"
+        headers={["Result", "Share"]}
+        rows="card.results"
+        slots="resultSlots"
+        bar
+      />
+    </div>
+  </div>
+  <GameHeatmapSection />
+  <GameSessionList />
+</div>
