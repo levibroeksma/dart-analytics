@@ -27,7 +27,7 @@ const pillSkeleton = compare ? "loading" : "false";
 const pillClass =
   "{ good: 'bg-success/20 text-success', bad: 'bg-error/20 text-error', neutral: 'bg-foreground/10 text-foreground' }[hero.tone]";
 const skeleton =
-  "inline-block h-lh animate-pulse rounded-md bg-muted-foreground/80 align-top";
+  "inline-block h-lh animate-pulse rounded-md bg-skeleton align-top";
 ---
 
 <div
@@ -56,7 +56,7 @@ const skeleton =
       ></span>
     </span>
     <span
-      class="w-16 animate-pulse rounded-full bg-muted-foreground/80 px-2.5 py-1 font-mono text-eyebrow"
+      class="w-16 animate-pulse rounded-full bg-skeleton px-2.5 py-1 font-mono text-eyebrow"
       x-show={pillSkeleton}
       x-cloak
       aria-hidden="true"
@@ -72,7 +72,7 @@ const skeleton =
   </div>
   <span
     class={detailClass}
-    :class="loading && 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent'"
+    :class="loading && 'animate-pulse rounded-md bg-skeleton text-transparent'"
     x-text="hero?.detail"
   ></span>
   <div class="grid grid-cols-2 gap-2">

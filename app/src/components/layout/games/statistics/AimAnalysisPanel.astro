@@ -42,7 +42,7 @@ const stacked = openPicture === "below";
 const headClass = `open ? '${stacked ? "flex-col items-stretch" : "items-center"}' : 'min-h-32 items-center'`;
 const pictureClass = "open ? '' : 'w-32'";
 const skeleton =
-  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
+  "loading ? 'animate-pulse rounded-md bg-skeleton text-transparent' : ''";
 ---
 
 <div
@@ -68,7 +68,7 @@ const skeleton =
         :class="headline.length > 12 ? 'text-lg' : 'text-2xl'"
       >
         <span
-          class="inline-block h-lh w-20 animate-pulse rounded-md bg-muted-foreground/80 align-top"
+          class="inline-block h-lh w-20 animate-pulse rounded-md bg-skeleton align-top"
           x-show="loading"
           x-cloak
         >
@@ -96,7 +96,7 @@ const skeleton =
       <slot name="picture" />
     </div>
     <div
-      class="h-28 w-32 shrink-0 animate-pulse rounded-xl bg-muted-foreground/80"
+      class="h-28 w-32 shrink-0 animate-pulse rounded-xl bg-skeleton"
       x-show="loading && !open"
       x-cloak
       aria-hidden="true"

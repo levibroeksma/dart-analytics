@@ -36,7 +36,7 @@ const barClass = bar
 const cellHeaders = grid ? headers : [];
 const barWidth = `\`width: \${parseFloat(row.cells[${value}]) || 0}%\``;
 const skeleton =
-  "loading ? 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent' : ''";
+  "loading ? 'animate-pulse rounded-md bg-skeleton text-transparent' : ''";
 ---
 
 <div class="inset-well flex flex-col gap-2 rounded-xl px-3.5 py-3">
