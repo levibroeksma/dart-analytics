@@ -80,6 +80,29 @@ describe("doublesTrainingCardSection", () => {
     ]);
   });
 
+  it("gives the open rows: hit rate on the right with its bar, the four splits as labelled cells", async () => {
+    respond(D16);
+    const s = scope();
+    await s.load(NOW);
+    expect(s.openRows).toEqual([
+      {
+        group: null,
+        label: "D16",
+        count: 40,
+        value: "50.0%",
+        bar: 50,
+        shares: [],
+        cells: [
+          { label: "Left/Right", value: "6/4" },
+          { label: "High/Low", value: "5/5" },
+          { label: "In/Within/Out", value: "6/10/4" },
+          { label: "Near/Loose", value: "12/6" },
+        ],
+        sectors: [],
+      },
+    ]);
+  });
+
   it("shows a dash and a waiting caption with no darts", async () => {
     respond({
       "target-accuracy": series({}),

@@ -11,7 +11,16 @@ import {
   latestCardLoad,
   reloadOnPageFilters,
 } from "@lib/stats/sections/period-section";
-import type { AimTableRow } from "@lib/types";
+import { aimOpenRows } from "@lib/stats/x01/aim-open-rows";
+import type { AimOpenRow, AimTableRow } from "@lib/types";
+
+const OPEN_HEADERS = [
+  "Hit",
+  "Left/Right",
+  "High/Low",
+  "In/Within/Out",
+  "Near/Loose",
+];
 
 /** Alpine scope of the Doubles Training card: `target-accuracy`, `miss-direction` and `loose-darts` over the page period, joined into one card. */
 export function doublesTrainingCardSection() {
@@ -39,6 +48,11 @@ export function doublesTrainingCardSection() {
 
     get table(): AimTableRow[] {
       return doublesTrainingTable(this.card);
+    },
+
+    /** The open card's rows: hit rate on the right with its bar, the four splits as labelled cells. */
+    get openRows(): AimOpenRow[] {
+      return aimOpenRows(this.table, OPEN_HEADERS, { value: 0 });
     },
   };
 }

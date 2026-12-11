@@ -1,0 +1,32 @@
+---
+/**
+ * The close control of an open `GrowingCard`: a ghost round button with a
+ * rotated plus, shown only while `open`, that calls the card's `collapse()`.
+ * @param {string} ariaLabel Accessible name, e.g. "Close doubles"
+ */
+import Button from "@components/forms/Button.astro";
+
+interface Props {
+  ariaLabel: string;
+}
+
+// Props
+const { ariaLabel }: Props = Astro.props;
+---
+
+<Button
+  variant="ghost"
+  class="ml-auto size-10 shrink-0 cursor-pointer gap-0 rounded-full p-0 text-3xl font-normal text-foreground"
+  loadingExpr="false"
+  ariaLabel={ariaLabel}
+  x-show="open"
+  x-cloak
+  @click.stop="collapse()"
+>
+  <span
+    slot="iconBefore"
+    class="rotate-45"
+  >
+    +
+  </span>
+</Button>
