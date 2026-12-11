@@ -2,11 +2,9 @@
 /**
  * Homepage deck of the player's open games, run by `resumeDeck()`: once the
  * load settles, the newest game on top of a card stack with a pager and swipe
- * to step through the rest. While loading, one skeleton card of the loaded
- * card's size when this device last found open games (`skeleton()`). Not
- * rendered when there is nothing to resume, or when the load failed. The
- * stack keeps its bottom room only for more than one card. Only the session
- * this device holds can be
+ * to step through the rest. Not rendered while loading, when there is nothing
+ * to resume, or when the load failed (D0455). The stack keeps its bottom room
+ * only for more than one card. Only the session this device holds can be
  * resumed: its button reads "Resume game", any other reads "Start over"
  * beside a note that its progress is elsewhere (setup asks before abandoning it, D460).
  * Up to three real cards stack, the front one interactive; `deckView()`
@@ -36,8 +34,6 @@ import PlayIcon from "@icons/play-rounded.svg";
 // Styles
 const cardClass =
   "deck-top-card deck-card relative col-start-1 row-start-1 flex flex-col gap-2 rounded-2xl p-4";
-const skeleton =
-  "inline-block h-lh animate-pulse rounded-md bg-skeleton align-top";
 const slotClassExpr =
   "`deck-depth-${slot.depth} deck-${slot.state} ${slot.state === 'leaving' ? 'z-40' : slot.state === 'parked' || slot.state === 'exiting' ? 'z-0' : ['z-30', 'z-20', 'z-10'][slot.depth]} ${slot.depth === 0 && slot.state === 'rest' ? 'touch-pan-y touch-pinch-zoom' : 'pointer-events-none'}`";
 ---
@@ -45,51 +41,10 @@ const slotClassExpr =
 <section
   class={cn(classNameProp)}
   x-data="resumeDeck()"
-  x-show="skeleton() || visible()"
+  x-show="visible()"
   x-cloak
   {...props}
 >
-  <div
-    class="deck-top-card flex flex-col gap-2 rounded-2xl p-4"
-    x-show="skeleton()"
-    x-cloak
-    aria-hidden="true"
-  >
-    <div
-      class="flex min-h-7 items-center justify-between font-mono text-caption font-semibold"
-    >
-      <span class="text-eyebrow-lg text-foreground">IN PROGRESS</span>
-      <span class={`${skeleton} w-30`}></span>
-    </div>
-    <div class="flex items-end justify-between gap-3">
-      <div class="flex min-w-0 flex-col gap-2">
-        <span class="font-display text-xl">
-          <span class={`${skeleton} w-14`}></span>
-        </span>
-        <span class="text-body-sm">
-          <span class={`${skeleton} w-45`}></span>
-        </span>
-      </div>
-      <div class="flex flex-none flex-col items-end gap-0.5">
-        <span class="font-display text-3xl leading-none">
-          <span class={`${skeleton} w-16`}></span>
-        </span>
-        <span
-          class="font-mono text-eyebrow font-semibold text-accent-foreground-muted"
-          >TO GO</span
-        >
-      </div>
-    </div>
-    <div
-      class="glass-button flex h-12 w-full items-center justify-center gap-2 rounded-lg text-control font-semibold"
-    >
-      <PlayIcon
-        class="size-4.5"
-        aria-hidden="true"
-      />
-      Resume game
-    </div>
-  </div>
   <template x-if="visible()">
     <div
       class="grid"

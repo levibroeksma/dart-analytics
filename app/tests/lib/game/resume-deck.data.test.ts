@@ -262,26 +262,6 @@ describe("resumeDeck", () => {
       expect(deck.loading).toBe(false);
       expect(deck.visible()).toBe(false);
     });
-    it("shows the loading skeleton only when the last load found open games", async () => {
-      const saved = new Map<string, string>();
-      const storage = {
-        getItem: (key: string) => saved.get(key) ?? null,
-        setItem: (key: string, value: string) => void saved.set(key, value),
-      } as unknown as Storage;
-      vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
-      const first = createDeck({ storage });
-      expect(first.skeleton()).toBe(false);
-      await first.init();
-      expect(createDeck({ storage }).skeleton()).toBe(false);
-
-      vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([session()]);
-      await createDeck({ storage }).init();
-      const next = createDeck({ storage });
-      expect(next.skeleton()).toBe(true);
-      await next.init();
-      expect(next.skeleton()).toBe(false);
-    });
-
     it("shares the page's one active-sessions fetch with /games", async () => {
       vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([session()]);
       const deck = createDeck();
