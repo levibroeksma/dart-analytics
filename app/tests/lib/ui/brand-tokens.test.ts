@@ -121,6 +121,17 @@ describe("base rules leave token bundles in charge", () => {
     );
   });
 
+  it("StatTile is a 64px centred inset tile, value over label (Modals / Result Modals design)", () => {
+    const tile = src("components/layout/games/StatTile.astro");
+    expect(tile).toMatch(
+      /class="inset-well flex h-16 min-w-0 flex-col-reverse items-center justify-center gap-2 rounded-xl px-3"/,
+    );
+    expect(tile).toMatch(
+      /font-mono text-eyebrow font-semibold uppercase text-muted"/,
+    );
+    expect(tile.match(/font-display text-lg\/none/g)).toHaveLength(2);
+  });
+
   it("SplitScoreboardHalf centres the active seat's name, score and route", () => {
     const half = src("components/layout/games/SplitScoreboardHalf.astro");
     expect(half).toMatch(
