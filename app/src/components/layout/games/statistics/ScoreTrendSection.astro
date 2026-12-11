@@ -1,11 +1,13 @@
 ---
 /**
- * Score Training score-trend section: the trend chart. Reads the enclosing
+ * Score Training score-trend section: the title with the period's 3-dart
+ * average, then the trend chart. Reads the enclosing
  * `scoreTrendSection()` scope, which fetches for the page-level `rangeKey`.
  * The glass surface is a sibling layer, not an ancestor: a `backdrop-filter`
  * nested inside another one blurs nothing. The loading bar is the chart box's
  * height plus the `mb-2` the flat `Chart.astro` box carries from its own
- * `space-y-2`, so the section keeps its height when the chart replaces it.
+ * `space-y-2`, and a legend line below it, so the section keeps its height
+ * when the chart replaces it.
  */
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import Chart from "@components/ui/Chart.astro";
@@ -18,39 +20,61 @@ import Chart from "@components/ui/Chart.astro";
   >
   </div>
   <div class="relative space-y-3 p-4">
-    <h2 class="text-sm text-foreground">Score trend</h2>
+    <div class="flex items-baseline justify-between gap-2">
+      <h2 class="font-display text-sm tracking-wide">Score trend</h2>
+      <span class="flex items-baseline gap-2">
+        <span
+          class="font-display text-lg text-accent"
+          :class="loading && 'animate-pulse rounded-md bg-muted-foreground/80 text-transparent'"
+          x-text="loading ? '00.0' : (averages.threeDart?.toFixed(1) ?? '—')"
+        ></span>
+        <span
+          class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+        >
+          Period avg
+        </span>
+      </span>
+    </div>
     <ErrorAlert
       showExpr="error"
       textExpr="error"
     />
-    <div
-      x-show="loading"
-      x-cloak
-    >
-      <div class="mb-2 h-48 animate-pulse rounded bg-muted-foreground/80"></div>
-    </div>
-    <div
-      class="space-y-3"
-      x-show="!loading && !error"
-      x-cloak
-    >
-      <p
-        class="text-sm text-muted-foreground"
-        x-show="isEmpty"
-        x-cloak
-      >
-        No sessions in range.
-      </p>
+    <div>
       <div
-        x-show="!isEmpty"
+        x-show="loading"
         x-cloak
       >
-        <Chart
-          flat
-          table={false}
-          specExpr="chart"
-          formatter="one-decimal"
-        />
+        <div class="mb-2 h-48 animate-pulse rounded bg-muted-foreground/80">
+        </div>
+        <div class="mb-2 flex justify-center text-xs">
+          <span
+            class="h-lh w-48 animate-pulse rounded-md bg-muted-foreground/80"
+          ></span>
+        </div>
+      </div>
+      <div
+        class="space-y-3"
+        x-show="!loading && !error"
+        x-cloak
+      >
+        <p
+          class="text-sm text-muted-foreground"
+          x-show="isEmpty"
+          x-cloak
+        >
+          No sessions in range.
+        </p>
+        <div
+          x-show="!isEmpty"
+          x-cloak
+        >
+          <Chart
+            flat
+            table={false}
+            specExpr="chart"
+            formatter="one-decimal"
+          />
+        </div>
       </div>
     </div>
   </div>

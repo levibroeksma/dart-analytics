@@ -298,7 +298,7 @@ export function bucketLabel(
   return new Date(start).toLocaleDateString(locale, options);
 }
 
-/** Line chart of the 3-dart and first-nine averages per bucket, skipping buckets with no darts. */
+/** Bar chart of the 3-dart average per bucket, the latest bar highlighted, with the first-nine average as a line over it; skips buckets with no darts. */
 export function trendChart(
   buckets: readonly TrendSeriesBucket[],
   bucket: TrendBucket,
@@ -317,6 +317,7 @@ export function trendChart(
         threeDartAverage(b.metrics.points, b.metrics.darts),
       ),
       color: "sky",
+      highlightLast: true,
     },
   ];
   if (firstNine.some((value) => value !== null)) {
@@ -325,10 +326,11 @@ export function trendChart(
       label: "First nine",
       data: firstNine,
       color: "orange",
+      as: "line",
     });
   }
   return {
-    kind: "line",
+    kind: "bar",
     labels: thrown.map((b) => bucketLabel(b.start, bucket, tz, locale)),
     series,
     ariaLabel: "3-dart average trend",

@@ -269,7 +269,7 @@ describe("bucketLabel", () => {
 });
 
 describe("trendChart", () => {
-  it("drops buckets with no darts and plots both averages", () => {
+  it("drops buckets with no darts and plots the 3-dart average as bars, the latest highlighted, with first nine as a line over them", () => {
     const spec = trendChart(
       [
         bucket(
@@ -294,7 +294,7 @@ describe("trendChart", () => {
       TZ,
       "en-GB",
     );
-    expect(spec.kind).toBe("line");
+    expect(spec.kind).toBe("bar");
     expect(spec.labels).toEqual(["2 Sept", "4 Sept"]);
     expect(spec.series).toEqual([
       {
@@ -302,12 +302,14 @@ describe("trendChart", () => {
         label: "3-dart average",
         data: [50, 60],
         color: "sky",
+        highlightLast: true,
       },
       {
         key: "first-nine-average",
         label: "First nine",
         data: [50, 60],
         color: "orange",
+        as: "line",
       },
     ]);
     expect(spec.ariaLabel).toBe("3-dart average trend");

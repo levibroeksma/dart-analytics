@@ -13,6 +13,8 @@ import type {
 
 const ANIMATION_MS = 240;
 const AREA_ALPHA = 0.18;
+/** Opacity of the bars before the last in a `highlightLast` series. */
+const DIMMED_BAR_ALPHA = 0.35;
 const FONT_SIZE = 11;
 const DOUGHNUT_CUTOUT = "34%";
 
@@ -67,6 +69,8 @@ function lineDataset(
   theme: ChartTheme,
 ) {
   return {
+    type: "line" as const,
+    order: 1,
     label: series.label,
     data: series.data,
     borderColor: color,
@@ -87,10 +91,17 @@ function lineDataset(
  * Bar chart dataset configuration.
  */
 function barDataset(series: ChartSeries, color: string, theme: ChartTheme) {
+  const last = series.data.length - 1;
   return {
+    type: "bar" as const,
+    order: 2,
     label: series.label,
     data: series.data,
-    backgroundColor: color,
+    backgroundColor: series.highlightLast
+      ? series.data.map((_, index) =>
+          index === last ? color : withAlpha(color, DIMMED_BAR_ALPHA),
+        )
+      : color,
     borderColor: theme.surface,
     borderWidth: 2,
     borderRadius: { topLeft: 4, topRight: 4 },
@@ -187,8 +198,8 @@ export function buildConfig(
   const area = spec.kind === "line";
   const datasets = spec.series.map((series, index) => {
     const color = theme.palette[names[index]];
-    return spec.kind === "line"
-      ? lineDataset(series, color, lone, area, theme)
+    return (series.as ?? spec.kind) === "line"
+      ? lineDataset(series, color, lone, area && !series.as, theme)
       : barDataset(series, color, theme);
   });
   const tick = {
@@ -218,7 +229,9 @@ export function buildConfig(
           ticks: { ...tick, maxRotation: 0, autoSkip: true },
         },
         y: {
-          beginAtZero: spec.kind === "bar",
+          beginAtZero: spec.series.every(
+            (series) => (series.as ?? spec.kind) === "bar",
+          ),
           grid: { color: theme.grid },
           border: { display: false },
           ticks: { ...tick, callback: (value: number) => format(value) },

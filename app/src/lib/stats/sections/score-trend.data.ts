@@ -1,4 +1,6 @@
 import { loadGameSection } from "@lib/stats/load-game-section";
+import { averageTile } from "@lib/stats/sections/comparison-tile";
+import type { TonedTile } from "@lib/types";
 import {
   averageDeltaPercent,
   bestSessionAverage,
@@ -164,6 +166,33 @@ export function scoreTrendSection() {
         this.averages.firstNine,
         this.previousAverages?.firstNine ?? null,
       );
+    },
+
+    /** The hero tiles: 3-dart average and first nine with their percent change coloured by direction, then the all-time personal best with its date. */
+    get heroTiles(): TonedTile[] {
+      return [
+        averageTile(
+          "3-dart average",
+          this.averages.threeDart,
+          this.threeDartDeltaPercent,
+          this.hasPrevious,
+          "higher",
+        ),
+        averageTile(
+          "First nine",
+          this.averages.firstNine,
+          this.firstNineDeltaPercent,
+          this.hasPrevious,
+          "higher",
+        ),
+        {
+          title: "Personal best",
+          value: this.personalBestAverage?.toFixed(1) ?? "—",
+          detail: this.personalBestDate ?? "No sessions yet",
+          tone: "neutral",
+          change: null,
+        },
+      ];
     },
 
     get isEmpty(): boolean {

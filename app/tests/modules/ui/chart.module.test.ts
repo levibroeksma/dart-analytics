@@ -184,6 +184,39 @@ describe("buildConfig bar", () => {
   });
 });
 
+describe("buildConfig mixed", () => {
+  const mixed = () =>
+    buildConfig(
+      spec({
+        kind: "bar",
+        series: [
+          { key: "a", label: "A", data: [1, 2, 3], highlightLast: true },
+          { key: "b", label: "B", data: [2, 3, 4], as: "line" },
+        ],
+      }),
+      theme,
+    );
+
+  it("draws a series as a line over the bars of a bar chart, with no area", () => {
+    const line = dataset(mixed(), 1);
+    expect(line.type).toBe("line");
+    expect(line.fill).toBe(false);
+    expect(line.order).toBeLessThan(dataset(mixed(), 0).order as number);
+  });
+
+  it("fits the axis to the data instead of starting at zero", () => {
+    expect(options(mixed()).scales.y.beginAtZero).toBe(false);
+  });
+
+  it("dims every bar but the last of a highlighted series", () => {
+    expect(dataset(mixed(), 0).backgroundColor).toEqual([
+      "rgba(58, 155, 216, 0.35)",
+      "rgba(58, 155, 216, 0.35)",
+      theme.palette.sky,
+    ]);
+  });
+});
+
 describe("buildConfig doughnut", () => {
   const doughnut = (over: Partial<ChartSpec["series"][number]> = {}) =>
     spec({

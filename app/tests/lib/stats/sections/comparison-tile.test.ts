@@ -4,6 +4,7 @@ import {
   meanTile,
   ratioTile,
   withTone,
+  averageTile,
 } from "@lib/stats/sections/comparison-tile";
 
 const r = (part: number, whole: number) => ({ part, whole });
@@ -146,6 +147,29 @@ describe("withTone", () => {
     expect(withTone(tile("No comparison yet"), "lower")).toMatchObject({
       tone: "neutral",
       change: null,
+    });
+  });
+});
+
+describe("averageTile", () => {
+  it("shows the average to one decimal with its percent change coloured by direction", () => {
+    expect(averageTile("Avg", 52.34, -6.8, true, "lower")).toEqual({
+      title: "Avg",
+      value: "52.3",
+      detail: "-6.8% vs previous period",
+      tone: "good",
+      change: "▼ 6.8%",
+    });
+  });
+
+  it("says why there is no change: no earlier period, or no comparison yet", () => {
+    expect(averageTile("Avg", null, null, false, "higher").detail).toBe(
+      "No earlier period",
+    );
+    expect(averageTile("Avg", 50, null, true, "higher")).toMatchObject({
+      value: "50.0",
+      detail: "No comparison yet",
+      tone: "neutral",
     });
   });
 });

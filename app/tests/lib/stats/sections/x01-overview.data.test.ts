@@ -8,6 +8,7 @@ vi.mock("@lib/stats/load-game-section", () => ({
 }));
 
 const { x01Overview } = await import("@lib/stats/sections/x01-overview.data");
+const { averageTile } = await import("@lib/stats/sections/comparison-tile");
 
 const NOW = new Date("2026-10-01T10:00:00.000Z");
 const PREVIOUS = ["2026-08-10T00:00:00.000Z", "2026-08-11T00:00:00.000Z"];
@@ -137,7 +138,7 @@ describe("x01Overview load", () => {
     expect(s.isEmpty).toBe(false);
   });
 
-  it("gives the hero tiles: averages with changes coloured, fewer darts per leg good", async () => {
+  it("gives the hero tiles from the shared averageTile: changes coloured, fewer darts per leg good", async () => {
     respond({
       "scoring-trend": [
         bucket(PREVIOUS, scoring(150, 9)),
@@ -172,7 +173,10 @@ describe("x01Overview load", () => {
         tone: "good",
         change: "▼ 20.0%",
       },
-    ]);
+    ]); // The tiles are the shared `averageTile`, as on Score Training.
+    expect(s.averageTiles[2]).toEqual(
+      averageTile("Darts / leg", 16, -20, true, "lower"),
+    );
   });
 
   it("states checkout and bust in percent with point-change hints", async () => {
