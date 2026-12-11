@@ -16,13 +16,10 @@ interface Props {
 const { class: classNameProp, ...props }: Props = Astro.props;
 
 // Components
-import Button from "@components/forms/Button.astro";
+import ResumeButton from "@components/layout/sessions/ResumeButton.astro";
 
 // Lib
 import { cn } from "@client/cn";
-
-// Icons
-import PlayIcon from "@icons/play-rounded.svg";
 ---
 
 <section
@@ -47,21 +44,10 @@ import PlayIcon from "@icons/play-rounded.svg";
           x-text="top().local ? top().detail : 'Progress is on another device'"
         ></span>
       </div>
-      <Button
-        variant="secondary"
-        loadingExpr="false"
-        class="glass-button h-10 flex-none rounded-lg px-4 text-sm font-semibold"
-        @click="resume()"
-      >
-        <PlayIcon
-          slot="iconBefore"
-          class="size-4"
-          aria-hidden="true"
-          x-show="top().local"
-          x-cloak
-        />
-        <span x-text="top().local ? 'Resume' : 'Start over'"></span>
-      </Button>
+      <ResumeButton
+        cardExpr="top()"
+        compact
+      />
     </div>
   </template>
 </section>

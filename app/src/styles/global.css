@@ -1778,7 +1778,7 @@
     border-top: 1px solid oklch(100% 0 0 / 0.08);
   }
 
-  .row-dart {
+  .card-dart {
     flex: none;
     width: 26px;
     height: 26px;
@@ -1786,12 +1786,12 @@
     transition: transform 0.2s ease-out;
   }
 
-  .row-dart.card-dart-wind {
+  .card-dart-wind {
     transform: translateX(-8px) rotate(-45deg);
     transition: transform 0.16s ease-out;
   }
 
-  .row-dart.card-dart-throw {
+  .card-dart-throw {
     opacity: 0;
     transform: translateX(80px) rotate(-45deg);
     transition:
@@ -1799,12 +1799,12 @@
       opacity 0.38s ease-in;
   }
 
-  .row-dart.card-dart-reset {
+  .card-dart-reset {
     transition: none;
   }
 
   @media (hover: hover) {
-    .row-dart.card-dart-hover {
+    .card-dart-hover {
       transform: translateX(-4px) rotate(-45deg);
     }
   }
@@ -1816,65 +1816,12 @@
     box-shadow: inset 0 1px 2px oklch(0% 0 0 / 0.4);
   }
 
-  .card-dart {
-    position: absolute;
-    right: -22px;
-    bottom: -26px;
-    z-index: 0;
-    width: 96px;
-    height: 96px;
-    opacity: 0.45;
-    pointer-events: none;
-    transform: rotate(-45deg);
-    transition:
-      transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2),
-      opacity 0.25s;
-  }
-
-  .card-dart-wind {
-    z-index: 2;
-    opacity: 0.95;
-    transform: translate(-52px, -36px) rotate(-45deg);
-    transition:
-      transform 0.16s ease-out,
-      opacity 0.16s ease-out;
-  }
-
-  .card-dart-throw {
-    z-index: 2;
-    opacity: 0.95;
-    transform: translate(420px, -36px) rotate(-45deg);
-    transition: transform 0.38s cubic-bezier(0.55, 0, 0.85, 0.4);
-  }
-
-  .card-dart-reset {
-    transition: none;
-  }
-
-  @media (hover: hover) {
-    .card-dart-hover {
-      z-index: 2;
-      opacity: 0.95;
-      transform: translate(-38px, -36px) rotate(-45deg);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .card-dart,
     .card-dart-hover,
     .card-dart-wind,
     .card-dart-throw,
     .card-dart-reset {
-      z-index: 0;
-      opacity: 0.45;
-      transform: rotate(-45deg);
-      transition: none;
-    }
-
-    .row-dart,
-    .row-dart.card-dart-hover,
-    .row-dart.card-dart-wind,
-    .row-dart.card-dart-throw {
       opacity: 1;
       transform: rotate(-45deg);
       transition: none;

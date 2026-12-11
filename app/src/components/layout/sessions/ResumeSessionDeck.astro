@@ -21,14 +21,11 @@ interface Props {
 const { class: classNameProp, ...props }: Props = Astro.props;
 
 // Components
-import Button from "@components/forms/Button.astro";
 import DeckPager from "@components/ui/DeckPager.astro";
+import ResumeButton from "@components/layout/sessions/ResumeButton.astro";
 
 // Lib
 import { cn } from "@client/cn";
-
-// Icons
-import PlayIcon from "@icons/play-rounded.svg";
 
 // Styles
 const cardClass =
@@ -116,22 +113,7 @@ const slotClassExpr =
               ></span>
             </div>
           </div>
-          <Button
-            variant="secondary"
-            loadingExpr="false"
-            class="glass-button h-12 w-full rounded-lg text-control"
-            @click="resume()"
-          >
-            <PlayIcon
-              slot="iconBefore"
-              class="size-4.5"
-              aria-hidden="true"
-              x-show="slot.card.local"
-              x-cloak
-            />
-            <span x-text="slot.card.local ? 'Resume game' : 'Start over'"
-            ></span>
-          </Button>
+          <ResumeButton cardExpr="slot.card" />
         </div>
       </template>
     </div>

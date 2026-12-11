@@ -28,12 +28,12 @@ The Design System's Games screen (`Games.dc.html`) draws each group as one glass
 * Keep the catalog cards
 
 ## Decision Outcome
-Chosen option: "Design rows, keep tags and difficulty on each row", chosen by the owner on 2026-12-11. `CatalogRow` holds the title with the meter beside it, the caption, the tags and the throwing dart; each group's rows sit in one `.catalog-rows` glass card with dividers between visible rows. `/games` shows `ResumeSessionCompact` (newest open game, Resume or Start over) instead of the full deck, which stays on Home. Like the deck, it renders nothing while loading (D0455).
+Chosen option: "Design rows, keep tags and difficulty on each row", chosen by the owner on 2026-12-11. `CatalogRow` holds the title with the meter beside it, the caption, the tags and the throwing dart; each group's rows sit in one `.catalog-rows` glass card with dividers between visible rows. `/games` shows `ResumeSessionCompact` (newest open game, Resume or Start over, sharing `ResumeButton` with the deck) instead of the full deck, which stays on Home. Like the deck, it renders nothing while loading (D0455).
 
 ### Consequences
 * Good, because Games matches the design's layout and density while keeping the catalog data.
 * Bad, because with several open games `/games` shows only the newest; the others are reached from Home's deck.
-* Neutral, because `CatalogCard` stays for the exercise picker.
+* Neutral, because `CatalogCard` keeps only its static exercise variant for the exercise picker; its game variant and the 96px card dart are gone.
 
 ### Confidence
 High — the owner picked the option.
