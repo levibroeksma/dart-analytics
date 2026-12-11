@@ -1,23 +1,33 @@
-import { meanTile, ratioTile } from "@lib/stats/sections/comparison-tile";
+import {
+  meanTile,
+  ratioTile,
+  withTone,
+} from "@lib/stats/sections/comparison-tile";
 import { formatRate } from "@lib/stats/x01/format";
 import { fivesComparison } from "./fives-comparison";
 import type {
   AimTableRow,
   FivesCard,
   FivesComparison,
-  TrackTile,
+  TonedTile,
 } from "@lib/types";
 import type { FivesMetrics } from "@modules/types";
 
 const NO_VISITS = "No visits yet";
 
-/** The four comparison tiles, each with its change once both periods reach `MIN_TARGET_SAMPLE`. */
-export function fivesTiles(c: FivesComparison): TrackTile[] {
+/** The four comparison tiles, each with its change once both periods reach `MIN_TARGET_SAMPLE`, coloured by direction: fewer visits per win is better. */
+export function fivesTiles(c: FivesComparison): TonedTile[] {
   return [
-    ratioTile("Win rate", c.wins, "No finished games yet"),
-    ratioTile("Scoring visit rate", c.scoringRate, NO_VISITS),
-    meanTile("Points per visit", c.pointsPerVisit, NO_VISITS, 1),
-    meanTile("Visits per win", c.visitsPerWin, "No wins", 1),
+    withTone(ratioTile("Win rate", c.wins, "No finished games yet"), "higher"),
+    withTone(
+      ratioTile("Scoring visit rate", c.scoringRate, NO_VISITS),
+      "higher",
+    ),
+    withTone(
+      meanTile("Points per visit", c.pointsPerVisit, NO_VISITS, 1),
+      "higher",
+    ),
+    withTone(meanTile("Visits per win", c.visitsPerWin, "No wins", 1), "lower"),
   ];
 }
 
