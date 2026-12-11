@@ -34,7 +34,7 @@ import PageHeader from "@components/layout/PageHeader.astro";
   />
 
   <form
-    class="mt-2 flex flex-col gap-3 pb-28"
+    class="mt-2 flex flex-col gap-2 pb-28"
     @submit.prevent={`loading || loadingReconciliation || (${startBlockedExpr}) || beginStart()`}
   >
     <slot />
