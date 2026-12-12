@@ -22,6 +22,7 @@ import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
 import { hareAndHoundsEngineFactory } from "@modules/game/hare-and-hounds.engine.module";
+import { footballDartsEngineFactory } from "@modules/game/football-darts.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1297,6 +1298,37 @@ describe("summarizeProgress — HARE_AND_HOUNDS_V1", () => {
     expect(summarizeProgress("HARE_AND_HOUNDS_V1", config, facts)).toEqual({
       detail: "1v1 · Hound",
       big: { value: "5", label: "ON" },
+    });
+  });
+});
+
+describe("summarizeProgress — FOOTBALL_DARTS_V1", () => {
+  const config = {
+    goalsToWin: 10 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const t20 = {
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("reads the goal target and the thrower's goals", () => {
+    expect(summarizeProgress("FOOTBALL_DARTS_V1", config, EMPTY_FACTS)).toEqual(
+      {
+        detail: "1v1 · First to 10",
+        big: { value: "0", label: "GOALS" },
+      },
+    );
+    const facts = factsAfter(footballDartsEngineFactory, config, [
+      t20,
+      t20,
+      t20,
+    ]);
+    expect(summarizeProgress("FOOTBALL_DARTS_V1", config, facts)?.big).toEqual({
+      value: "0",
+      label: "GOALS",
     });
   });
 });

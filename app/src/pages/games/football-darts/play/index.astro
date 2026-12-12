@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import FootballDarts from "@components/layout/games/interfaces/FootballDarts.astro";
+import FootballDartsResults from "@components/layout/games/result-modals/FootballDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Football Darts — Play"
+  gameTitle="Football Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="footballDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/football-darts/setup">
+    {/* Gameplay view */}
+    <FootballDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <FootballDartsResults />
+  </PlayPageShell>
+</GameLayout>

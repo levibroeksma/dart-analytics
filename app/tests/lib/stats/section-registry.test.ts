@@ -516,6 +516,11 @@ describe("statistics section registry", () => {
     expect(tagsForGameType("HARE_AND_HOUNDS")).toEqual(new Set(["board"]));
   });
 
+  it("gives Football Darts no result direction and only the board tag", () => {
+    expect(RESULT_DIRECTION.FOOTBALL_DARTS).toBeNull();
+    expect(tagsForGameType("FOOTBALL_DARTS")).toEqual(new Set(["board"]));
+  });
+
   it("gives Castle no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.CASTLE).toBeNull();
     expect(tagsForGameType("CASTLE")).toEqual(new Set(["board"]));

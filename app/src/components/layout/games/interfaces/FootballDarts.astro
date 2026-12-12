@@ -1,0 +1,21 @@
+---
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
+---
+
+<NumberBullMissPlayScreen
+  bigKey="goalsLabel"
+  tiles={[
+    { label: "To win", key: "toWinLabel" },
+    { label: "Ball", key: "ballLabel" },
+    { label: "Won ball", key: "wonLabel" },
+  ]}
+  {...props}
+/>

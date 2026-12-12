@@ -16,6 +16,7 @@ import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
 import { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module";
+import { FootballDartsEngine } from "@modules/game/football-darts.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1555,5 +1556,47 @@ describe("REPLAY_PRESENTERS.HARE_AND_HOUNDS", () => {
       "18",
       "2",
     ]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.FOOTBALL_DARTS", () => {
+  const config = {
+    goalsToWin: 10 as const,
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const dart = (
+    n: number | null,
+    zone: "TREBLE" | "INNER_BULL" | "DOUBLE" | "MISS",
+  ) => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+  const t20 = dart(20, "TREBLE");
+
+  function lastCells(visits: (typeof t20)[][]) {
+    const engine = new FootballDartsEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const d of visit) engine.record(d);
+    const before = engine.state();
+    for (const d of visits.at(-1)!) engine.record(d);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.FOOTBALL_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the goals a visit scored, whether it won the ball and the goal total", () => {
+    const bull = dart(25, "INNER_BULL");
+    const d20 = dart(20, "DOUBLE");
+    expect(lastCells([[bull, d20, d20]])).toEqual(["2", "Won", "2"]);
+    expect(lastCells([[t20, t20, t20]])).toEqual(["0", "—", "0"]);
   });
 });

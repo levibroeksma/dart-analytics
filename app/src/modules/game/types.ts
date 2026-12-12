@@ -1161,6 +1161,20 @@ export type HareAndHoundsSeatState = SeatState &
 /** Hare and Hounds' folded state: the Hare wins on its 20th step, the Hound on reaching the Hare's number or beyond. */
 export type HareAndHoundsState = SeatRaceState<HareAndHoundsSeatState>;
 
+/** A Football Darts seat's game-owned part on the Elimination kernel: goals, whether it holds the ball this visit, visits it won the ball in, and closed visits. */
+export type FootballDartsExt = {
+  goals: number;
+  possession: boolean;
+  possessions: number;
+  visits: number;
+};
+
+/** One Football Darts seat: its goals, possession in the open visit, visits with possession won, and closed visits. */
+export type FootballDartsSeatState = SeatState & FootballDartsExt;
+
+/** Football Darts' folded state: the first seat to 10 goals wins on that dart. */
+export type FootballDartsState = SeatRaceState<FootballDartsSeatState>;
+
 /**
  * One English Cricket seat: the runs it batted over its closed batting
  * visits, its best visit's runs, the wickets it took bowling, its visits in

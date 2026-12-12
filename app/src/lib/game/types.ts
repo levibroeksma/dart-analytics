@@ -24,6 +24,7 @@ import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
 import type { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module";
+import type { FootballDartsEngine } from "@modules/game/football-darts.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -52,6 +53,7 @@ import type {
   CastleState,
   EnglishCricketState,
   HareAndHoundsState,
+  FootballDartsState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -95,6 +97,7 @@ import type {
   CastleSnapshot,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
+  FootballDartsSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1296,6 +1299,9 @@ export type EnglishCricketSetupContext = GotchaSetupContext;
 /** Hare and Hounds setup: every rule locked; Start needs a guest seated. */
 export type HareAndHoundsSetupContext = GotchaSetupContext;
 
+/** Football Darts setup: every rule locked; Start needs a guest seated. */
+export type FootballDartsSetupContext = GotchaSetupContext;
+
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext;
 
@@ -1444,6 +1450,19 @@ export type HareAndHoundsSeatResult = {
 /** Stored final snapshot of a Hare and Hounds session. */
 export type HareAndHoundsResultsSnapshot =
   SeatRaceResults<HareAndHoundsSeatResult>;
+
+/** One seat's Football Darts result: its goals, visits it won the ball in, and closed visits. */
+export type FootballDartsSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  goals: number;
+  possessions: number;
+  visits: number;
+};
+
+/** Stored final snapshot of a Football Darts session. */
+export type FootballDartsResultsSnapshot =
+  SeatRaceResults<FootballDartsSeatResult>;
 
 /** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
 export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
@@ -1826,6 +1845,23 @@ export interface HareAndHoundsPlayContext
     > {
   playAgainStarter: 0 | 1 | null;
   state(this: HareAndHoundsPlayContext): HareAndHoundsState | null;
+}
+
+/** Alpine context of the Football Darts play page: play lifecycle, ring and tap handlers, starter-step state. */
+export interface FootballDartsPlayContext
+  extends
+    PlayLifecycleContext<
+      FootballDartsSnapshot,
+      FootballDartsEngine,
+      FootballDartsResultsSnapshot
+    >,
+    NumberBullMissPlayMethods<FootballDartsPlayContext>,
+    SeatLabelReadouts<
+      FootballDartsPlayContext,
+      "goals" | "toWin" | "ball" | "won"
+    > {
+  playAgainStarter: 0 | 1 | null;
+  state(this: FootballDartsPlayContext): FootballDartsState | null;
 }
 
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */

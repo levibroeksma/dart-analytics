@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "GOALS TO WIN", value: "10" },
+  { label: "POSSESSION", value: "Outer or inner bull" },
+  { label: "GOAL", value: "Any double with the ball" },
+];
+const infoSection = {
+  title: "Football Darts rules",
+  description:
+    "Every visit starts without the ball. Win it with a bull, outer or inner; the darts left in that visit can then score, and every double is one goal. The ball is lost when the visit ends. The first seat to 10 goals wins at once. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Football Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

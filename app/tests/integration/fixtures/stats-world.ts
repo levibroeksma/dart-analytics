@@ -200,6 +200,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { hare_start: 20, hound_start: 5 },
     script: UNIVERSAL_SCRIPT,
   },
+  FOOTBALL_DARTS: {
+    rulesetVersionKey: "FOOTBALL_DARTS_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { goals_to_win: 10 },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",
