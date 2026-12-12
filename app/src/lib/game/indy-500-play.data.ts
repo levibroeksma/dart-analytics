@@ -7,7 +7,7 @@ import {
   indy500LastVisitLabel,
   indy500SeatResult,
 } from "@lib/game/indy-500-seats";
-import { playPreviewSegments, runPlayAgain } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import { isEitherBull } from "@modules/game/board-progression.module";
 import type { RulesetVersionKey } from "@lib/types";
@@ -80,12 +80,5 @@ export function indy500Play() {
     }),
     ...indy500PlayReadouts,
     ...seatRaceResults(indy500SeatResult),
-
-    /** Replays the same preset with the chosen starter seated first. */
-    playAgain(this: Indy500PlayContext) {
-      return runPlayAgain(this, GAME_TYPE_KEY, RULESET_VERSION_KEY, (engine) =>
-        engine instanceof Indy500Engine ? engine : null,
-      );
-    },
   };
 }

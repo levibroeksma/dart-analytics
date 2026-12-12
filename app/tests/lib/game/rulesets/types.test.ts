@@ -9,6 +9,7 @@ import {
   GotchaConfig,
   Indy500Config,
   CastleConfig,
+  EnglishCricketConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -975,5 +976,17 @@ describe("CastleConfig", () => {
     expect(CastleConfig.safeParse({ bricks: 10 }).success).toBe(false);
     expect(CastleConfig.safeParse({ seat_numbers: [21] }).success).toBe(false);
     expect(CastleConfig.safeParse({ extra: 1 }).success).toBe(false);
+  });
+});
+
+describe("EnglishCricketConfig", () => {
+  it("is ENGLISH_CRICKET_V1's strict locked schema", () => {
+    expect(RULESET_CONFIGS.ENGLISH_CRICKET_V1).toBe(EnglishCricketConfig);
+    const locked = { wickets: 10, run_threshold: 40 };
+    expect(EnglishCricketConfig.safeParse(locked).success).toBe(true);
+    expect(EnglishCricketConfig.safeParse({}).success).toBe(false);
+    expect(
+      EnglishCricketConfig.safeParse({ ...locked, run_threshold: 30 }).success,
+    ).toBe(false);
   });
 });

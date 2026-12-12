@@ -628,3 +628,24 @@ describe("rejectSeatRequest — CASTLE_V1", () => {
     ).toBeNull();
   });
 });
+
+describe("rejectSeatRequest — ENGLISH_CRICKET_V1", () => {
+  const seat = (sideKey: string) => ({
+    participantTypeKey: "GUEST" as const,
+    sideKey,
+    displayName: `Seat ${sideKey}`,
+  });
+  const owner = { ...seat("A"), participantTypeKey: "PLAYER" as const };
+
+  it("takes exactly two seats", () => {
+    expect(rejectSeatRequest([owner], "ENGLISH_CRICKET_V1")).toBe(
+      "ENGLISH_CRICKET_V1 needs at least 2 seats.",
+    );
+    expect(
+      rejectSeatRequest([owner, seat("B")], "ENGLISH_CRICKET_V1"),
+    ).toBeNull();
+    expect(
+      rejectSeatRequest([owner, seat("B"), seat("C")], "ENGLISH_CRICKET_V1"),
+    ).not.toBeNull();
+  });
+});

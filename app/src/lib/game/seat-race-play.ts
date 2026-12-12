@@ -9,6 +9,7 @@ import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
   playUploadAndCompleteSession,
   resumeGameEngine,
+  runPlayAgain,
 } from "@lib/game/play-lifecycle";
 import type { RulesetVersionKey } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
@@ -33,7 +34,8 @@ type SeatRaceContext<TSeat extends SeatState, TRow> = PlayLifecycleContext<
 /**
  * The play-page base of a seated board game on the number/bull/miss tap
  * input (Indy 500, Castle): screen state, the starter step, board darts and
- * resume for `rulesetVersionKey`, the shared actions and the tap handlers.
+ * resume for `rulesetVersionKey`, the shared actions, the tap handlers and
+ * a plain Play Again (a game that resends per-seat config overrides it).
  */
 export function numberBullMissBoardPlay<
   TEngine extends GameEngine<DartObservation, MultiSeatState>,
@@ -54,22 +56,38 @@ export function numberBullMissBoardPlay<
     ...playScreenActions(),
     ring: "SINGLE" as MarksRing,
     ...numberBullMissTapActions(),
+
+    /** Replays the same preset with the chosen starter seated first. */
+    playAgain(this: PlayLifecycleContext<object, TEngine, TResults>) {
+      return runPlayAgain(
+        this,
+        spec.gameTypeKey,
+        spec.rulesetVersionKey,
+        (engine) => (spec.isEngine(engine) ? engine : null),
+      );
+    },
   };
 }
 
 /**
  * The results methods of a seated game with one winner: the stored snapshot
- * is each folded seat's `seatResult` row, and the title `<name> wins!`.
+ * is each folded seat's `seatResult` row, and the title `<name> wins!`, or
+ * `noWinner` when the finished game has none (a draw).
  */
 export function seatRaceResults<TSeat extends SeatState, TRow>(
   seatResult: (seat: TSeat) => TRow,
+  noWinner = "Session complete",
 ) {
   return {
-    /** `<name> wins!`; `Session complete` before the results exist. */
+    /** `<name> wins!`, `noWinner` without one; `Session complete` before the results exist. */
     resultsTitle(this: SeatRaceContext<TSeat, TRow>): string {
-      const side = this.resultsSnapshot?.winningSideKey ?? null;
-      const winner = matchWinnerName(this.$store.game.seats, side);
-      return winner ? `${winner} wins!` : "Session complete";
+      const snapshot = this.resultsSnapshot;
+      if (!snapshot) return "Session complete";
+      const winner = matchWinnerName(
+        this.$store.game.seats,
+        snapshot.winningSideKey,
+      );
+      return winner ? `${winner} wins!` : noWinner;
     },
 
     /** Stores each seat's result row once the game is won. */

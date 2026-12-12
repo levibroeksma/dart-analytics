@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import EnglishCricket from "@components/layout/games/interfaces/EnglishCricket.astro";
+import EnglishCricketResults from "@components/layout/games/result-modals/EnglishCricketResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="English Cricket — Play"
+  gameTitle="English Cricket"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="englishCricketPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/english-cricket/setup">
+    {/* Gameplay view */}
+    <EnglishCricket
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <EnglishCricketResults />
+  </PlayPageShell>
+</GameLayout>

@@ -468,6 +468,11 @@ export const CastleConfig = z
   .object({ bricks: z.literal(15).default(15), seat_numbers: SeatNumbers })
   .strict();
 
+/** English Cricket V1 locks ten wickets an innings and the 40-run threshold; the config only carries them. */
+export const EnglishCricketConfig = z
+  .object({ wickets: z.literal(10), run_threshold: z.literal(40) })
+  .strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -575,7 +580,8 @@ export type RulesetVersionKey =
   | "BULL_500_V1"
   | "GOTCHA_V1"
   | "INDY_500_V1"
-  | "CASTLE_V1";
+  | "CASTLE_V1"
+  | "ENGLISH_CRICKET_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -600,7 +606,8 @@ export type GameTypeKey =
   | "BULL_500"
   | "GOTCHA"
   | "INDY_500"
-  | "CASTLE";
+  | "CASTLE"
+  | "ENGLISH_CRICKET";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -651,6 +658,7 @@ export const RULESET_CONFIGS: Record<
   GOTCHA_V1: GotchaConfig,
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
+  ENGLISH_CRICKET_V1: EnglishCricketConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -844,6 +852,9 @@ export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 /** Castle V1: 15 bricks to win and each seat's number, in seat order. */
 export type CastleSnapshot = { bricks: 15; seatNumbers: number[] };
 
+/** English Cricket V1: ten wickets an innings, runs over a 40 visit total. */
+export type EnglishCricketSnapshot = { wickets: 10; runThreshold: 40 };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -922,7 +933,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                           ? Indy500Snapshot
                                                           : K extends "CASTLE_V1"
                                                             ? CastleSnapshot
-                                                            : BaseballSnapshot;
+                                                            : K extends "ENGLISH_CRICKET_V1"
+                                                              ? EnglishCricketSnapshot
+                                                              : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

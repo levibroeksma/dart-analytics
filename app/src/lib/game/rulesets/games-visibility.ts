@@ -190,6 +190,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Build your castle to 15 bricks. Knock theirs down.",
   },
   {
+    rulesetVersionKey: "ENGLISH_CRICKET_V1",
+    gameTypeKey: "ENGLISH_CRICKET",
+    group: "CLASSICS",
+    href: "/games/english-cricket/setup",
+    title: "English Cricket",
+    caption: "Bat for runs over 40, bowl at the bull for wickets.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

@@ -1146,6 +1146,32 @@ export type CastleSeatState = SeatState & CastleExt;
 /** Castle's folded state: the first seat to 15 bricks wins on that dart. */
 export type CastleState = SeatRaceState<CastleSeatState>;
 
+/**
+ * One English Cricket seat: the runs it batted over its closed batting
+ * visits, its best visit's runs, the wickets it took bowling, its visits in
+ * each role, and the open visit's dart total and count.
+ */
+export type EnglishCricketSeatState = SeatState & {
+  runs: number;
+  battingVisits: number;
+  bestVisit: number;
+  wickets: number;
+  bowlingVisits: number;
+  openTotal: number;
+  dartsInVisit: number;
+};
+
+/**
+ * English Cricket's folded state: the innings in play (1 or 2), its batter,
+ * and whether the last turn took the innings' tenth wicket (which closes
+ * that turn); the higher run total wins, equal totals draw.
+ */
+export type EnglishCricketState = SeatRaceState<EnglishCricketSeatState> & {
+  innings: 1 | 2;
+  batterRef: string;
+  inningsClosedLastTurn: boolean;
+};
+
 /** A board bed: number and ring; both bulls carry a null number and the single beds are one ring. */
 export type BedFact = {
   number: number | null;

@@ -1,7 +1,8 @@
 # English Cricket
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
 Entry points: standalone
+Game type: `ENGLISH_CRICKET`
 Kernel: VISIT_POINTS
 
 ## Features
@@ -64,9 +65,9 @@ theirs.
 | Run threshold | 40 | Shown, locked |
 | First batter | Seat 1 | Shown, locked |
 
-Seat order is fixed at setup, as 501 (`501.md` §Features). A new ruleset has no
-entry in `SEAT_CAPS` and defaults to one seat
-(`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`), so V1 needs an entry of 2.
+Seat order is fixed at setup, as 501 (`501.md` §Features). `SEAT_CAPS` and
+`SEAT_FLOORS` both hold two seats for this ruleset
+(`app/src/services/session-seats.service.ts`).
 
 ## How to play
 
@@ -127,21 +128,26 @@ and each seat's wickets taken per bowling visit.
 
 ## Capture
 
-English Cricket is unbuilt; this is the capture shape its V1 is designed for.
+English Cricket V1 folds batting visits through the Visit points kernel
+(`app/src/modules/game/english-cricket.engine.module.ts`, runs = total − 40)
+and counts the bowler's wickets in its own fold.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart);
   also ANALYTICS + VISUAL_BOARD, the same darts with landing coordinates.
   QUICK_SCORE is not offered: the bowler's wickets come from which darts hit
   a bull, which a visit total cannot show.
-- **One dart's fact:** batter's dart: intended = **nothing stored** (free aim);
-  bowler's dart: intended = the bull (target 25, no ring stored — both rings
-  are valid aims). Hit = the number and zone where it landed. `score` = the
+- **One dart's fact:** intended = **nothing stored** for either role. The
+  batter aims freely; the bowler aims at either bull, and a stored intention
+  needs a ring (`chk_dart_target_consistency` in
+  `database/migrations/0007_constraints.sql`), as Indy 500's pit stop. Hit =
+  the number and zone where it landed. `score` = the
   dart's **board** score for both roles — never runs or wickets.
-- **Stage type:** one shared `LEG` per innings, two in all — a visit's result
-  (runs, wickets) belongs to the innings of both seats, as 501's `SHARED` leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:428`). A new stage opens
-  when the first innings ends. One `turns` row per visit, one `darts` row per
-  dart.
+- **Stage type:** one shared `EXERCISE_BLOCK` for the whole game, stage
+  ownership `SHARED`, as Killer and Castle: the dart engine shell opens one
+  stage. The innings is derived from the wickets, never stored: the tenth
+  wicket closes the bowler's turn early, and the new innings' batter (the
+  seat that just bowled) throws next. One `turns` row per visit, one `darts`
+  row per dart.
 - **Derived, never stored:** runs per visit (total − 40, floored at 0), wickets
   per visit, each innings' run total, whether an innings is over, the winner.
   The role of a seat follows from the innings.
@@ -162,5 +168,6 @@ English Cricket is unbuilt; this is the capture shape its V1 is designed for.
 ## Open questions
 
 - The chase innings: does it run to ten wickets, or stop when the chaser
-  passes the target? The source allows both. V1 reads: ten wickets, so a
-  winning chaser keeps batting until the innings is over.
+  passes the target? The source allows both. V1 shipped the reading of ten
+  wickets, so a winning chaser keeps batting until the innings is over; Early
+  finish stays a V2+ variant.

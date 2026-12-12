@@ -1,0 +1,45 @@
+---
+/**
+ * Play screen for the seated number/bull/miss games (Indy 500, Castle,
+ * English Cricket): the seat shell with the big value, its stat tiles (the
+ * first is also the waiting seat's stat), `VisitPreview` and the shared
+ * `NumberBullMissRecreationalInput`.
+ * @param {string} bigKey State key the big value reads
+ * @param {object[]} tiles `{ label, key }` per stat tile; non-empty
+ */
+interface Props {
+  bigKey: string;
+  tiles: [{ label: string; key: string }, ...{ label: string; key: string }[]];
+  [key: string]: unknown;
+}
+
+import type { Tile } from "@lib/interfaces";
+
+// Props
+const { bigKey, tiles, ...props }: Props = Astro.props;
+
+// Components
+import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
+import VisitPreview from "@components/layout/games/VisitPreview.astro";
+import NumberBullMissRecreationalInput from "@components/layout/games/NumberBullMissRecreationalInput.astro";
+
+// Tiles
+const toTile = ({ label, key }: { label: string; key: string }): Tile => ({
+  label,
+  value: (c) => c(key),
+});
+const [first, ...rest] = tiles;
+---
+
+<SeatedPlayScreen
+  big={{ isTarget: false, value: (c) => c(bigKey) }}
+  tiles={[toTile(first), ...rest.map(toTile)]}
+  {...props}
+>
+  <VisitPreview />
+
+  <NumberBullMissRecreationalInput
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-cloak
+  />
+</SeatedPlayScreen>

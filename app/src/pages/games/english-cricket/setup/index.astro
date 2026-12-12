@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import EnglishCricketSetupForm from "@components/layout/games/setup/EnglishCricketSetupForm.astro";
+---
+
+<GameSetupPage
+  title="English Cricket"
+  x-data="englishCricketSetup()"
+>
+  <EnglishCricketSetupForm />
+</GameSetupPage>

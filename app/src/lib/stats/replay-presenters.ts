@@ -54,6 +54,7 @@ import type {
   FivesSeatState,
   Bull500SeatState,
   CastleSeatState,
+  EnglishCricketSeatState,
   GotchaSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -477,6 +478,33 @@ const CASTLE: ReplayPresenter = {
 };
 
 /**
+ * English Cricket, read off the play page: the visit's dart total, what it
+ * did (`+12` runs batting, `2 wkts` bowling, else `0`) and the thrower's
+ * runs; the session line is each seat's runs.
+ */
+const ENGLISH_CRICKET: ReplayPresenter = {
+  turn({ turn, before, after }) {
+    const prior = seatIn<EnglishCricketSeatState>(before, turn.participantRef);
+    const seat = seatIn<EnglishCricketSeatState>(after, turn.participantRef);
+    const runs = seat.runs - prior.runs;
+    const wickets = seat.wickets - prior.wickets;
+    const result =
+      wickets > 0
+        ? `${wickets} wkt${wickets > 1 ? "s" : ""}`
+        : runs > 0
+          ? `+${runs}`
+          : "0";
+    return [
+      valueCell("Visit", turn.totalScore),
+      valueCell("Result", result),
+      valueCell("Runs", seat.runs),
+    ];
+  },
+  session: (steps) =>
+    finalLine<EnglishCricketSeatState>(steps, "Runs", (seat) => seat.runs),
+};
+
+/**
  * A running-total race read off the play page: the visit's figure (its dart
  * sum unless `visit` says otherwise), what `result` says it did, and the
  * running total; the session line is each seat's total.
@@ -657,6 +685,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   GOTCHA,
   INDY_500,
   CASTLE,
+  ENGLISH_CRICKET,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */
