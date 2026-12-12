@@ -176,6 +176,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { target: 301 },
     script: UNIVERSAL_SCRIPT,
   },
+  INDY_500: {
+    rulesetVersionKey: "INDY_500_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { target: 500, pit_interval: 100 },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

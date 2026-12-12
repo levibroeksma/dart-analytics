@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "TARGET", value: "Exactly 500" },
+  { label: "PIT STOPS", value: "100 · 200 · 300 · 400" },
+  { label: "PIT TARGET", value: "Either bull" },
+];
+const infoSection = {
+  title: "Indy 500 rules",
+  description:
+    "Count up from 0 to exactly 500, scoring every dart as it lands. Reach or pass 100, 200, 300 or 400 and you owe a pit stop: from your next visit only a bull counts, and that bull scores nothing. A dart that would pass 500 busts the visit and undoes it, pit stop included. The dart on exactly 500 wins. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Indy 500"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

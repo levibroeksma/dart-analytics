@@ -20,6 +20,7 @@ import type { KillerEngine } from "@modules/game/killer.engine.module";
 import type { FivesEngine } from "@modules/game/fives.engine.module";
 import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
+import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -44,6 +45,7 @@ import type {
   FivesState,
   Bull500State,
   GotchaState,
+  Indy500State,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -83,6 +85,7 @@ import type {
   FivesSnapshot,
   Bull500Snapshot,
   GotchaSnapshot,
+  Indy500Snapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -719,6 +722,9 @@ export type Bull500SetupContext = PresetSetupContext;
 export type GotchaSetupContext = PresetSetupContext & {
   canStart(): boolean;
 };
+
+/** Indy 500 setup: Start needs a guest seated (two to four seats). */
+export type Indy500SetupContext = GotchaSetupContext;
 
 export type SinglesTrainingSetupContext = PresetSetupContext & {
   orderMode: TargetOrderMode;
@@ -1359,6 +1365,23 @@ export type GotchaSeatResult = {
   killsSuffered: number;
 };
 
+/** One seat's Indy 500 result: final total, visits, pit stops made and busts. */
+export type Indy500SeatResult = {
+  participantRef: string;
+  sideKey: string;
+  total: number;
+  visits: number;
+  pitStops: number;
+  busts: number;
+};
+
+/** Stored final snapshot of an Indy 500 session; `winningSideKey` is the seat on exactly 500. */
+export type Indy500ResultsSnapshot = {
+  status: "COMPLETE";
+  winningSideKey: string | null;
+  seats: Indy500SeatResult[];
+};
+
 /** Stored final snapshot of a Gotcha session; `winningSideKey` is the seat on exactly 301. */
 export type GotchaResultsSnapshot = {
   status: "COMPLETE";
@@ -1680,6 +1703,27 @@ export interface GotchaPlayContext
   state(this: GotchaPlayContext): GotchaState | null;
   submitVisit(this: GotchaPlayContext): Promise<void>;
   subtitle(this: GotchaPlayContext): string;
+}
+
+/** Alpine context of the Indy 500 play page: play lifecycle, ring and tap handlers, starter-step state. */
+export interface Indy500PlayContext
+  extends
+    PlayLifecycleContext<
+      Indy500Snapshot,
+      Indy500Engine,
+      Indy500ResultsSnapshot
+    >,
+    SeatedBoardPlayMethods<Indy500PlayContext>,
+    SeatLabelReadouts<Indy500PlayContext, "total" | "visit" | "pit" | "last"> {
+  ring: MarksRing;
+  playAgainStarter: 0 | 1 | null;
+  setRing(this: Indy500PlayContext, ring: MarksRing): void;
+  recordNumber(this: Indy500PlayContext, n: number): Promise<void>;
+  recordBull(this: Indy500PlayContext): Promise<void>;
+  recordMiss(this: Indy500PlayContext): Promise<void>;
+  state(this: Indy500PlayContext): Indy500State | null;
+  subtitle(this: Indy500PlayContext): string;
+  previewSegments(this: Indy500PlayContext): GamePreviewSegment[];
 }
 
 /** Alpine context of the Ace play page: play lifecycle plus starter-step state. */

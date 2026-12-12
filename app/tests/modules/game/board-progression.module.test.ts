@@ -3,6 +3,7 @@ import {
   boardScore,
   clockPath,
   doublesPath,
+  isEitherBull,
   isHitOn,
   numbersPath,
   targetAt,
@@ -236,5 +237,23 @@ describe("zone targets", () => {
     expect(
       targetAt([{ kind: "NUMBER", number: 20 }, { kind: "ANY_TREBLE" }], 1),
     ).toEqual({ kind: "ANY_TREBLE" });
+  });
+});
+
+describe("isEitherBull", () => {
+  const hit = (n: number | null, zone: DartZoneKey) => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+  });
+
+  it("is true for the outer and the inner bull", () => {
+    expect(isEitherBull(hit(25, "OUTER_BULL"))).toBe(true);
+    expect(isEitherBull(hit(25, "INNER_BULL"))).toBe(true);
+  });
+
+  it("is false for a number, a miss, or a bull number stored with a MISS zone", () => {
+    expect(isEitherBull(hit(20, "TREBLE"))).toBe(false);
+    expect(isEitherBull(hit(null, "MISS"))).toBe(false);
+    expect(isEitherBull(hit(25, "MISS"))).toBe(false);
   });
 });

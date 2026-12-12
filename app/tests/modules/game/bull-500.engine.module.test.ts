@@ -9,7 +9,10 @@ import {
   bull500VisitPoints,
   foldBull500State,
 } from "@modules/game/bull-500.engine.module";
-import { boardScore } from "@modules/game/board-progression.module";
+import {
+  boardScore,
+  isEitherBull,
+} from "@modules/game/board-progression.module";
 import { dartGameEngineFactory } from "@modules/game/dart-engine-shell.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import { DartFact as DartFactSchema } from "@routes/sessions/types";
@@ -93,6 +96,11 @@ describe("bull500Unlocked", () => {
   it("is true when an outer or inner bull is among the darts", () => {
     expect(bull500Unlocked([s(20), outerBull])).toBe(true);
     expect(bull500Unlocked([innerBull])).toBe(true);
+  });
+
+  it("unlocks on exactly the darts the shared either-bull check accepts", () => {
+    for (const d of [outerBull, innerBull, s(20), dart(25, "MISS")])
+      expect(bull500Unlocked([d])).toBe(isEitherBull(d));
   });
 
   it("is false without a bull", () => {

@@ -104,7 +104,11 @@ describe("bull500Validator.validateBatch", () => {
 
   it("rejects a four-dart visit", () => {
     const four = [1, 2, 3, 4].map((sequence) => ({ ...t20, sequence }));
-    expect(validate([four])).toMatchObject({ valid: false });
+    expect(validate([four])).toEqual({
+      valid: false,
+      code: "VALIDATION_FAILED",
+      issues: ["turn t1 holds 4 darts — a Bull 500 visit is at most 3"],
+    });
   });
 
   it("accepts an off-board dart as a MISS dart with score 0", () => {

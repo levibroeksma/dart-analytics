@@ -124,3 +124,32 @@ describe("createThreeDartValidator — validateBatch", () => {
     expect(JSON.stringify(result)).toContain("turn t1 needs darts");
   });
 });
+
+describe("createThreeDartValidator — maxDartsPerTurn", () => {
+  const capped = createThreeDartValidator({
+    label: "Capped",
+    configSchema: TestConfig,
+    dartlessIssue: (clientKey) => `turn ${clientKey} needs darts`,
+    maxDartsPerTurn: 3,
+  });
+  const darts = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({ ...hitDart, sequence: i + 1 }));
+  const run = (count: number) =>
+    capped.validateBatch({
+      config: { rounds: 1 },
+      batch: batchWithTurns([darts(count)]),
+      existingTurnCounts: {},
+    });
+
+  it("accepts a turn at the cap", () => {
+    expect(run(3).valid).toBe(true);
+  });
+
+  it("rejects a turn past the cap, naming the ruleset", () => {
+    expect(run(4)).toEqual({
+      valid: false,
+      code: "VALIDATION_FAILED",
+      issues: ["turn t1 holds 4 darts — a Capped visit is at most 3"],
+    });
+  });
+});

@@ -1113,6 +1113,24 @@ type SeatRaceState<TSeat extends SeatState> = MultiSeatState<TSeat> & {
 /** Gotcha's folded state: the first seat on exactly 301 wins at once. */
 export type GotchaState = SeatRaceState<GotchaSeatState>;
 
+/**
+ * One Indy 500 seat: its running total toward 500 over closed visits, pit
+ * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open
+ * visit's darts) and was at the open visit's start (`owedAtVisitStart`), and
+ * the open visit's game points and darts.
+ */
+export type Indy500SeatState = SeatState &
+  Pick<VisitPointsSeat, "visits" | "dartsThrown" | "busts" | "dartsInVisit"> & {
+    total: number;
+    pitStops: number;
+    owed: boolean;
+    owedAtVisitStart: boolean;
+    openPoints: number;
+  };
+
+/** Indy 500's folded state: the first seat on exactly 500 wins at that dart. */
+export type Indy500State = SeatRaceState<Indy500SeatState>;
+
 /** A board bed: number and ring; both bulls carry a null number and the single beds are one ring. */
 export type BedFact = {
   number: number | null;

@@ -55,6 +55,8 @@ export type ThreeDartValidatorOptions = {
   label: string;
   configSchema: ZodType<Record<string, unknown>>;
   dartlessIssue: (clientKey: string) => string;
+  /** When set, a turn holding more darts than this is rejected (none of the shared rules caps it). */
+  maxDartsPerTurn?: number;
 };
 
 /**
