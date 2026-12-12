@@ -7,21 +7,16 @@ import {
 } from "@lib/game/play-screen.data";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { matchWinnerName } from "@lib/game/match-result-text";
-import {
-  killerSeatResult,
-  outOrderNames,
-  starterFirstNumbers,
-} from "@lib/game/killer-seats";
+import { killerSeatResult, outOrderNames } from "@lib/game/killer-seats";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
-  runPlayAgain,
-  variantsPlayAgain,
+  seatNumbersPlayAgain,
   resumeGameEngine,
 } from "@lib/game/play-lifecycle";
-import { joinSubtitle } from "@lib/game/play-subtitle";
-import type { KillerSnapshot, RulesetVersionKey } from "@lib/types";
+import { seatNumbersSubtitle } from "@lib/game/play-subtitle";
+import type { RulesetVersionKey } from "@lib/types";
 import type { KillerState } from "@modules/types";
 import type {
   GamePreviewSegment,
@@ -61,14 +56,7 @@ const killerPlayMethods = {
 
   /** Play-header subtitle: `YOU: 20 · GUEST: 19`; blank before config loads. */
   subtitle(this: KillerPlayContext): string {
-    const config = this.$store.game.configSnapshot;
-    if (!config) return "";
-    return joinSubtitle(
-      config.seats.map(
-        (seat, i) =>
-          `${seat.displayName.toUpperCase()}: ${config.seatNumbers[i]}`,
-      ),
-    );
+    return seatNumbersSubtitle(this.$store.game.configSnapshot);
   },
 
   livesLabelFor(this: KillerPlayContext, seatRef: string): string {
@@ -145,19 +133,11 @@ const killerPlayResults = {
 
   /** Replays the same preset, resending lives and seat numbers with the starter's number first. */
   playAgain(this: KillerPlayContext) {
-    return runPlayAgain(
+    return seatNumbersPlayAgain(
       this,
       GAME_TYPE_KEY,
       RULESET_VERSION_KEY,
       (engine) => (engine instanceof KillerEngine ? engine : null),
-      (prior) =>
-        variantsPlayAgain<KillerSnapshot>(RULESET_VERSION_KEY)({
-          ...prior,
-          seatNumbers: starterFirstNumbers(
-            prior.seatNumbers,
-            this.playAgainStarter ?? 0,
-          ),
-        }),
     );
   },
 };

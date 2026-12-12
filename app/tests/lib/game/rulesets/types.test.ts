@@ -8,6 +8,7 @@ import {
   Bull500Config,
   GotchaConfig,
   Indy500Config,
+  CastleConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -961,5 +962,18 @@ describe("Indy500Config", () => {
     expect(Indy500Config.safeParse({ ...locked, extra: 1 }).success).toBe(
       false,
     );
+  });
+});
+
+describe("CastleConfig", () => {
+  it("is CASTLE_V1's strict schema: 15 bricks locked, seat numbers 1–20", () => {
+    expect(RULESET_CONFIGS.CASTLE_V1).toBe(CastleConfig);
+    expect(CastleConfig.parse({})).toEqual({ bricks: 15, seat_numbers: [] });
+    expect(
+      CastleConfig.safeParse({ bricks: 15, seat_numbers: [20, 19] }).success,
+    ).toBe(true);
+    expect(CastleConfig.safeParse({ bricks: 10 }).success).toBe(false);
+    expect(CastleConfig.safeParse({ seat_numbers: [21] }).success).toBe(false);
+    expect(CastleConfig.safeParse({ extra: 1 }).success).toBe(false);
   });
 });

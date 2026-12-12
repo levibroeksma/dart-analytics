@@ -13,6 +13,7 @@ import { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import { FivesEngine } from "@modules/game/fives.engine.module";
 import { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
+import { CastleEngine } from "@modules/game/castle.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1371,7 +1372,7 @@ describe("REPLAY_PRESENTERS.GOTCHA", () => {
 describe("REPLAY_PRESENTERS.INDY_500", () => {
   const config = {
     target: 500 as const,
-    pit_interval: 100 as const,
+    pitInterval: 100 as const,
     seats: [
       {
         participantRef: "p1",
@@ -1423,5 +1424,49 @@ describe("REPLAY_PRESENTERS.INDY_500", () => {
         [bull, t20, miss],
       ]),
     ).toEqual(["60", "Pit +60", "240"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.CASTLE", () => {
+  const config = {
+    bricks: 15 as const,
+    seatNumbers: [20, 19],
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const dart = (n: number | null, zone: "TREBLE" | "DOUBLE" | "MISS") => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("shows the thrower's bricks, bricks built and bricks removed", () => {
+    const engine = new CastleEngine(config);
+    for (const d of [
+      dart(20, "TREBLE"),
+      dart(20, "TREBLE"),
+      dart(null, "MISS"),
+    ])
+      engine.record(d);
+    const before = engine.state();
+    for (const d of [
+      dart(20, "DOUBLE"),
+      dart(19, "TREBLE"),
+      dart(null, "MISS"),
+    ])
+      engine.record(d);
+    const turn = engine.facts().turns.at(-1)!;
+    const cells = REPLAY_PRESENTERS.CASTLE.turn(
+      { turn, before, after: engine.state() },
+      config,
+    );
+    expect(
+      cells.map((cell) => (cell.kind === "value" ? cell.value : "")),
+    ).toEqual(["3", "3", "2"]);
   });
 });

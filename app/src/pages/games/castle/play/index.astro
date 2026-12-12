@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Castle from "@components/layout/games/interfaces/Castle.astro";
+import CastleResults from "@components/layout/games/result-modals/CastleResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Castle — Play"
+  gameTitle="Castle"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="castlePlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/castle/setup">
+    {/* Gameplay view */}
+    <Castle
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <CastleResults />
+  </PlayPageShell>
+</GameLayout>

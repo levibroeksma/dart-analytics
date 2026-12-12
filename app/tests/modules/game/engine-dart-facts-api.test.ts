@@ -39,6 +39,7 @@ const NO_DART_ROWS: ReadonlySet<RulesetVersionKey> = new Set([
 const CONFIG_EXTRAS: Partial<Record<RulesetVersionKey, object>> = {
   ACE_V1: { rounds: 3, drawSeed: 7 },
   KILLER_V1: { lives: 3, seatNumbers: [5, 12] },
+  CASTLE_V1: { bricks: 15, seatNumbers: [5, 12] },
   FOLLOW_THE_LEADER_V1: { lives: 3 },
   PRISONER_V1: { darts: 3 },
 };

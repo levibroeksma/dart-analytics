@@ -3,6 +3,7 @@ import { getRulesetValidator } from "@services/rulesets/registry";
 import { mickeyMouseValidator } from "@services/rulesets/mickey-mouse/mickey-mouse.validator";
 import { gotchaValidator } from "@services/rulesets/gotcha/gotcha.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
+import { castleValidator } from "@services/rulesets/castle/castle.validator";
 import { bobs27V2Validator } from "@services/rulesets/bobs27/bobs27.validator";
 import {
   aroundTheClockV2Validator,
@@ -12,6 +13,10 @@ import {
 describe("getRulesetValidator", () => {
   it("returns the Score Training validator for SCORE_TRAINING_V1", () => {
     expect(getRulesetValidator("SCORE_TRAINING_V1")).toBeDefined();
+  });
+
+  it("returns the Castle validator for CASTLE_V1", () => {
+    expect(getRulesetValidator("CASTLE_V1")).toBe(castleValidator);
   });
 
   it("returns the Indy 500 validator for INDY_500_V1", () => {

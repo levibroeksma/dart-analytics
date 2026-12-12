@@ -50,6 +50,7 @@ const GAME_KEYS = {
   BULL_500: true,
   GOTCHA: true,
   INDY_500: true,
+  CASTLE: true,
   FOLLOW_THE_LEADER: true,
   MICKEY_MOUSE: true,
   PRISONER: true,

@@ -1,22 +1,13 @@
+import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
-  playScreenState,
-  boardPlayActions,
-  playScreenActions,
-  seatLabelReadouts,
-} from "@lib/game/play-screen.data";
-import { playAgainStarterData } from "@lib/game/play-again-starter";
-import { matchWinnerName } from "@lib/game/match-result-text";
+  numberBullMissBoardPlay,
+  seatRaceResults,
+} from "@lib/game/seat-race-play";
 import {
   indy500LastVisitLabel,
   indy500SeatResult,
 } from "@lib/game/indy-500-seats";
-import { numberBullMissTapActions } from "@lib/game/marks-play.data";
-import {
-  playPreviewSegments,
-  playUploadAndCompleteSession,
-  runPlayAgain,
-  resumeGameEngine,
-} from "@lib/game/play-lifecycle";
+import { playPreviewSegments, runPlayAgain } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import { isEitherBull } from "@modules/game/board-progression.module";
 import type { RulesetVersionKey } from "@lib/types";
@@ -25,7 +16,6 @@ import type {
   GamePreviewSegment,
   Indy500PlayContext,
   Indy500ResultsSnapshot,
-  MarksRing,
 } from "./types";
 import {
   INDY_500_TARGET,
@@ -80,50 +70,22 @@ const indy500PlayReadouts = {
   },
 };
 
-/** `indy500Play`'s result and replay methods; each reads its instance through `this`. */
-const indy500PlayResults = {
-  /** `<name> wins!`; a finished race always has one winner. */
-  resultsTitle(this: Indy500PlayContext): string {
-    const side = this.resultsSnapshot?.winningSideKey ?? null;
-    const winner = matchWinnerName(this.$store.game.seats, side);
-    return winner ? `${winner} wins!` : "Session complete";
-  },
-
-  /** Stores each seat's result row once the race is won. */
-  uploadAndCompleteSession(this: Indy500PlayContext): Promise<void> {
-    return playUploadAndCompleteSession(this, ({ winningSideKey, seats }) => ({
-      status: "COMPLETE",
-      winningSideKey,
-      seats: seats.map(indy500SeatResult),
-    }));
-  },
-
-  /** Replays the same preset with the chosen starter seated first. */
-  playAgain(this: Indy500PlayContext) {
-    return runPlayAgain(this, GAME_TYPE_KEY, RULESET_VERSION_KEY, (engine) =>
-      engine instanceof Indy500Engine ? engine : null,
-    );
-  },
-};
-
 export function indy500Play() {
   return {
-    ...playScreenState<Indy500Engine, Indy500ResultsSnapshot>(),
-    ...playAgainStarterData(),
-    ...boardPlayActions({
+    ...numberBullMissBoardPlay<Indy500Engine, Indy500ResultsSnapshot>({
       gameTypeKey: GAME_TYPE_KEY,
-      resume: (game) =>
-        resumeGameEngine(
-          game,
-          RULESET_VERSION_KEY,
-          (engine): engine is Indy500Engine => engine instanceof Indy500Engine,
-        ),
+      rulesetVersionKey: RULESET_VERSION_KEY,
+      isEngine: (engine): engine is Indy500Engine =>
+        engine instanceof Indy500Engine,
     }),
-    ...playScreenActions(),
-
-    ring: "SINGLE" as MarksRing,
     ...indy500PlayReadouts,
-    ...numberBullMissTapActions(),
-    ...indy500PlayResults,
+    ...seatRaceResults(indy500SeatResult),
+
+    /** Replays the same preset with the chosen starter seated first. */
+    playAgain(this: Indy500PlayContext) {
+      return runPlayAgain(this, GAME_TYPE_KEY, RULESET_VERSION_KEY, (engine) =>
+        engine instanceof Indy500Engine ? engine : null,
+      );
+    },
   };
 }
