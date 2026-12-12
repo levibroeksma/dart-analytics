@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   applyEliminationDart,
   ELIMINATION_VISIT_SPEC,
+  countVisitOnClose,
   foldElimination,
+  foldEliminationRace,
 } from "@modules/game/elimination-kernel.module";
 import type { EliminationRules } from "@modules/interfaces";
 import type { ClosedVisit, DartObservation, TurnFact } from "@modules/types";
@@ -605,5 +607,56 @@ describe("ELIMINATION_VISIT_SPEC", () => {
       ELIMINATION_VISIT_SPEC.refusal({ status: "COMPLETE" }),
     ).not.toBeNull();
     expect(ELIMINATION_VISIT_SPEC.stageOwnership).toBe("SHARED");
+  });
+});
+
+describe("foldEliminationRace", () => {
+  type RaceExt = { hits: number; visits: number };
+  const raceRules: EliminationRules<RaceExt> = {
+    startingLives: 1,
+    initExt: () => ({ hits: 0, visits: 0 }),
+    onDart: (thrower, _seats, dart) =>
+      dart.hitZoneKey === "DOUBLE"
+        ? [
+            {
+              participantRef: thrower.participantRef,
+              ext: { ...thrower.ext, hits: thrower.ext.hits + 1 },
+            },
+          ]
+        : [],
+    onVisitClose: countVisitOnClose((ext) => ({ ...ext, hits: ext.hits * 10 })),
+    decidedWinner: (seats) =>
+      seats.find((s) => s.ext.hits >= 20)?.sideKey ?? null,
+  };
+
+  it("projects each seat's ext plus `extra`, counting visits after `then`", () => {
+    const state = foldEliminationRace(
+      [turn("p1", [d(1), d(1), miss], true)],
+      seats2,
+      raceRules,
+      (ext) => ({ double: ext.hits * 2 }),
+    );
+    expect(state.seats[0]).toEqual({
+      participantRef: "p1",
+      sideKey: "A",
+      hits: 20,
+      visits: 1,
+      double: 40,
+    });
+    expect(state.status).toBe("COMPLETE");
+    expect(state.winningSideKey).toBe("A");
+    expect(state.activeParticipantRef).toBe("p1");
+  });
+
+  it("keeps the kernel's active seat while undecided; the default `then` changes nothing else", () => {
+    const counted = foldEliminationRace(
+      [turn("p1", [miss, miss, miss], true)],
+      seats2,
+      { ...raceRules, onVisitClose: countVisitOnClose() },
+      () => ({}),
+    );
+    expect(counted.status).toBe("IN_PROGRESS");
+    expect(counted.activeParticipantRef).toBe("p2");
+    expect(counted.seats[0]).toMatchObject({ hits: 0, visits: 1 });
   });
 });

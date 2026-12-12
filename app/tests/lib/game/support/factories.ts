@@ -26,6 +26,8 @@ import { castlePlay } from "@lib/game/castle-play.data";
 import { castleSetup } from "@lib/game/castle-setup.data";
 import { englishCricketPlay } from "@lib/game/english-cricket-play.data";
 import { englishCricketSetup } from "@lib/game/english-cricket-setup.data";
+import { hareAndHoundsPlay } from "@lib/game/hare-and-hounds-play.data";
+import { hareAndHoundsSetup } from "@lib/game/hare-and-hounds-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { mickeyMousePlay } from "@lib/game/mickey-mouse-play.data";
@@ -77,6 +79,8 @@ export const FACTORIES: Record<string, () => object> = {
   castleSetup,
   englishCricketPlay,
   englishCricketSetup,
+  hareAndHoundsPlay,
+  hareAndHoundsSetup,
   acePlay,
   aceSetup,
   mickeyMousePlay,

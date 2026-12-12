@@ -15,6 +15,7 @@ import type { RulesetVersionKey } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
 import type {
   DartObservation,
+  EngineFacts,
   MultiSeatState,
   SeatState,
 } from "@modules/types";
@@ -103,5 +104,47 @@ export function seatRaceResults<TSeat extends SeatState, TRow>(
         }),
       );
     },
+  };
+}
+
+/**
+ * A play page's `state()`: `fold` over the store's stages and turns with its
+ * config snapshot; null before the config loads.
+ */
+export function storeFoldedState<TConfig, TState>(
+  fold: (facts: EngineFacts, config: TConfig) => TState,
+) {
+  return function state(this: {
+    $store: { game: EngineFacts & { configSnapshot: TConfig | null } };
+  }): TState | null {
+    const { configSnapshot, stages, turns } = this.$store.game;
+    return configSnapshot ? fold({ stages, turns }, configSnapshot) : null;
+  };
+}
+
+/**
+ * A whole seated number/bull/miss play page with one winner (Hare and Hounds,
+ * English Cricket): `numberBullMissBoardPlay` for `spec`, the game's
+ * `readouts`, then `seatRaceResults` with `seatResult` and `noWinner`.
+ */
+export function seatRaceBoardPlay<
+  TEngine extends GameEngine<DartObservation, MultiSeatState>,
+  TSeat extends SeatState,
+  TRow,
+  TReadouts extends object,
+>(
+  spec: {
+    gameTypeKey: string;
+    rulesetVersionKey: RulesetVersionKey;
+    isEngine: (candidate: unknown) => candidate is TEngine;
+    seatResult: (seat: TSeat) => TRow;
+    noWinner?: string;
+  },
+  readouts: TReadouts,
+) {
+  return {
+    ...numberBullMissBoardPlay<TEngine, SeatRaceResults<TRow>>(spec),
+    ...readouts,
+    ...seatRaceResults(spec.seatResult, spec.noWinner),
   };
 }

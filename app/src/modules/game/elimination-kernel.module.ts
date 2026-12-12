@@ -178,6 +178,48 @@ export function foldElimination<TExt, TShared = undefined>(
   };
 }
 
+/**
+ * A race on the Elimination kernel (Castle, Hare and Hounds): no seat is ever
+ * out, each seat's game state lives in `ext`, and `decidedWinner` ends it.
+ * Folds `turns` and projects each seat as `{ participantRef, sideKey,
+ * ...ext }` plus `extra(ext)`; the winner stays the active seat once decided.
+ */
+export function foldEliminationRace<TExt extends object, TExtra extends object>(
+  turns: readonly TurnFact[],
+  seatFacts: readonly SeatFact[],
+  rules: EliminationRules<TExt>,
+  extra: (ext: TExt) => TExtra,
+) {
+  const match = foldElimination(turns, seatFacts, rules);
+  const won = match.seats.find((seat) => seat.sideKey === match.winningSideKey);
+  return {
+    activeParticipantRef: won?.participantRef ?? match.activeParticipantRef,
+    status: match.status,
+    winningSideKey: match.winningSideKey,
+    seats: match.seats.map((seat) => ({
+      participantRef: seat.participantRef,
+      sideKey: seat.sideKey,
+      ...seat.ext,
+      ...extra(seat.ext),
+    })),
+  };
+}
+
+/** An `onVisitClose` that counts the closing seat's visit in `ext.visits`, after `then` (default: no other change). */
+export function countVisitOnClose<TExt extends { visits: number }>(
+  then: (ext: TExt) => TExt = (ext) => ext,
+): NonNullable<EliminationRules<TExt>["onVisitClose"]> {
+  return (visit, seats, shared) => ({
+    shared,
+    changes: seats
+      .filter((seat) => seat.participantRef === visit.participantRef)
+      .map((seat) => ({
+        participantRef: seat.participantRef,
+        ext: { ...then(seat.ext), visits: seat.ext.visits + 1 },
+      })),
+  });
+}
+
 const GAME_ENDED = endedRefusal("game has ended");
 
 /**

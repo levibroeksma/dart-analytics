@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "HARE", value: "Throws first, starts on 20" },
+  { label: "HOUND", value: "Starts on 5, one step behind" },
+  { label: "TO WIN", value: "Hare laps to 20, Hound catches" },
+];
+const infoSection = {
+  title: "Hare and Hounds rules",
+  description:
+    "A chase round the board in clockwise order (20, 1, 18, 4 … 12, 5). The seat that throws first is the Hare, on 20; the other is the Hound, on 5, one step behind. Each visit is three darts at the number you stood on when the visit began; every hit in any ring moves you one step on. The Hare wins on arriving back at 20; the Hound wins the moment it reaches the Hare's number or passes it. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Hare and Hounds"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

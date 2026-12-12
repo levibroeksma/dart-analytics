@@ -194,6 +194,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { wickets: 10, run_threshold: 40 },
     script: UNIVERSAL_SCRIPT,
   },
+  HARE_AND_HOUNDS: {
+    rulesetVersionKey: "HARE_AND_HOUNDS_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { hare_start: 20, hound_start: 5 },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

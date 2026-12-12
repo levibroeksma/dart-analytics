@@ -10,6 +10,7 @@ import {
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
+  HareAndHoundsConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -987,6 +988,18 @@ describe("EnglishCricketConfig", () => {
     expect(EnglishCricketConfig.safeParse({}).success).toBe(false);
     expect(
       EnglishCricketConfig.safeParse({ ...locked, run_threshold: 30 }).success,
+    ).toBe(false);
+  });
+});
+
+describe("HareAndHoundsConfig", () => {
+  it("is HARE_AND_HOUNDS_V1's strict locked schema", () => {
+    expect(RULESET_CONFIGS.HARE_AND_HOUNDS_V1).toBe(HareAndHoundsConfig);
+    const locked = { hare_start: 20, hound_start: 5 };
+    expect(HareAndHoundsConfig.safeParse(locked).success).toBe(true);
+    expect(HareAndHoundsConfig.safeParse({}).success).toBe(false);
+    expect(
+      HareAndHoundsConfig.safeParse({ ...locked, hound_start: 9 }).success,
     ).toBe(false);
   });
 });

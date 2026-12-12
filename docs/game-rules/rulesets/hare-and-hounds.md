@@ -1,6 +1,7 @@
 # Hare and Hounds
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
+Game type: `HARE_AND_HOUNDS`
 Entry points: standalone
 Kernel: ELIMINATION
 
@@ -63,7 +64,8 @@ by catching the Hare first.
 | Hound's start | 5, one step behind the Hare | Shown, locked |
 | Darts per visit | 3 | Shown, locked |
 
-Roles are chosen at setup: the players pick who is the Hare. The source
+Roles are chosen at setup: the players pick who is the Hare. In V1 this is
+the shared who-throws-first step: the seat that throws first is the Hare. The source
 suggests a coin flip or a bull throw for this; the app does not run either,
 and the bull throw is deferred. Seat order follows the roles: the Hare is
 first, because the Hare always throws first.
@@ -152,7 +154,12 @@ thrown.
 
 ## Capture
 
-Hare and Hounds is unbuilt; this is the capture shape its V1 is designed for.
+Hare and Hounds V1 rides the Elimination kernel
+(`app/src/modules/game/hare-and-hounds.engine.module.ts`): seat 0 is the
+Hare, each seat's steps and its visit's aim live in the kernel's per-seat
+`ext`, and the winner is decided after every dart
+([pending:hare-and-hounds-roles-by-seat-order]). `SEAT_CAPS` and
+`SEAT_FLOORS` both hold two seats.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart) or
   ANALYTICS + VISUAL_BOARD, as other dart-row games
@@ -163,10 +170,10 @@ Hare and Hounds is unbuilt; this is the capture shape its V1 is designed for.
   ring position at the start of the visit, recoverable from earlier darts).
   Hit = the number and zone where it landed; `score` = the dart's **board**
   score (D18 = 36). Steps and position are derived.
-- **Stage type:** one shared stage for the game, since each seat's win depends
-  on the other's position, as 501's `SHARED` leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:428`). A visit is
-  derived from the throw order, not stored.
+- **Stage type:** one shared `EXERCISE_BLOCK` for the game, stage ownership
+  `SHARED`, since each seat's win depends on the other's position; the dart
+  engine shell opens it, as Killer and Castle. One `turns` row per visit, one
+  `darts` row per dart.
 - **Derived, never stored:** each seat's steps and ring position, the gap
   between them, which seat is ahead and the winner.
 

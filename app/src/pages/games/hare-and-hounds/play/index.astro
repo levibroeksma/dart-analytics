@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import HareAndHounds from "@components/layout/games/interfaces/HareAndHounds.astro";
+import HareAndHoundsResults from "@components/layout/games/result-modals/HareAndHoundsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Hare and Hounds — Play"
+  gameTitle="Hare and Hounds"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="hareAndHoundsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/hare-and-hounds/setup">
+    {/* Gameplay view */}
+    <HareAndHounds
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <HareAndHoundsResults />
+  </PlayPageShell>
+</GameLayout>

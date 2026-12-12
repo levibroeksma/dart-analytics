@@ -6,12 +6,13 @@ import {
 } from "./dart-engine-shell.module";
 import {
   ELIMINATION_VISIT_SPEC,
-  foldElimination,
+  countVisitOnClose,
+  foldEliminationRace,
 } from "./elimination-kernel.module";
+import { activeSeatState } from "./seat-state.module";
 import type { DartGameSpec, EliminationRules } from "./interfaces";
 import type {
   CastleExt,
-  CastleSeatState,
   CastleState,
   DartObservation,
   EliminationSeat,
@@ -82,25 +83,9 @@ function castleRules(config: CastleSnapshot): EliminationRules<CastleExt> {
       visits: 0,
     }),
     onDart: castleDart,
-    onVisitClose: (visit, seats, shared) => ({
-      shared,
-      changes: seats
-        .filter((seat) => seat.participantRef === visit.participantRef)
-        .map((seat) => ({
-          participantRef: seat.participantRef,
-          ext: { ...seat.ext, visits: seat.ext.visits + 1 },
-        })),
-    }),
+    onVisitClose: countVisitOnClose(),
     decidedWinner: (seats) =>
       seats.find((seat) => seat.ext.bricks >= CASTLE_BRICKS)?.sideKey ?? null,
-  };
-}
-
-function toCastleSeat(seat: EliminationSeat<CastleExt>): CastleSeatState {
-  return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    ...seat.ext,
   };
 }
 
@@ -109,16 +94,12 @@ export function foldCastleState(
   facts: EngineFacts,
   config: Seated<CastleSnapshot>,
 ): CastleState {
-  const match = foldElimination(facts.turns, config.seats, castleRules(config));
-  const winner = match.seats.find(
-    (seat) => seat.sideKey === match.winningSideKey,
+  return foldEliminationRace(
+    facts.turns,
+    config.seats,
+    castleRules(config),
+    () => ({}),
   );
-  return {
-    activeParticipantRef: winner?.participantRef ?? match.activeParticipantRef,
-    status: match.status,
-    winningSideKey: match.winningSideKey,
-    seats: match.seats.map(toCastleSeat),
-  };
 }
 
 /**
@@ -132,11 +113,9 @@ const castleSpec: DartGameSpec<Seated<CastleSnapshot>, CastleState> = {
   /** Only the thrower's own number can complete its castle. */
   wouldComplete: (state, observation) => {
     if (state.status !== "IN_PROGRESS") return false;
-    const seat = state.seats.find(
-      (candidate) => candidate.participantRef === state.activeParticipantRef,
-    );
+    const seat = activeSeatState(state);
     return (
-      seat?.number === observation.hitTargetNumber &&
+      seat.number === observation.hitTargetNumber &&
       seat.bricks + castleBricks(observation) >= CASTLE_BRICKS
     );
   },

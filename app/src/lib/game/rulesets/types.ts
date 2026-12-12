@@ -473,6 +473,11 @@ export const EnglishCricketConfig = z
   .object({ wickets: z.literal(10), run_threshold: z.literal(40) })
   .strict();
 
+/** Hare and Hounds V1 locks the Hare's start on 20 and the Hound's on 5; the config only carries them. */
+export const HareAndHoundsConfig = z
+  .object({ hare_start: z.literal(20), hound_start: z.literal(5) })
+  .strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -581,7 +586,8 @@ export type RulesetVersionKey =
   | "GOTCHA_V1"
   | "INDY_500_V1"
   | "CASTLE_V1"
-  | "ENGLISH_CRICKET_V1";
+  | "ENGLISH_CRICKET_V1"
+  | "HARE_AND_HOUNDS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -607,7 +613,8 @@ export type GameTypeKey =
   | "GOTCHA"
   | "INDY_500"
   | "CASTLE"
-  | "ENGLISH_CRICKET";
+  | "ENGLISH_CRICKET"
+  | "HARE_AND_HOUNDS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -659,6 +666,7 @@ export const RULESET_CONFIGS: Record<
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
+  HARE_AND_HOUNDS_V1: HareAndHoundsConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -855,6 +863,9 @@ export type CastleSnapshot = { bricks: 15; seatNumbers: number[] };
 /** English Cricket V1: ten wickets an innings, runs over a 40 visit total. */
 export type EnglishCricketSnapshot = { wickets: 10; runThreshold: 40 };
 
+/** Hare and Hounds V1: the Hare starts on 20, the Hound on 5 (one step behind). */
+export type HareAndHoundsSnapshot = { hareStart: 20; houndStart: 5 };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -935,7 +946,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                             ? CastleSnapshot
                                                             : K extends "ENGLISH_CRICKET_V1"
                                                               ? EnglishCricketSnapshot
-                                                              : BaseballSnapshot;
+                                                              : K extends "HARE_AND_HOUNDS_V1"
+                                                                ? HareAndHoundsSnapshot
+                                                                : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract
