@@ -151,6 +151,31 @@ describe("classify", () => {
     }
   });
 
+  it("a design sync run is a patch, even when it ships nothing or adds a page", () => {
+    expect(
+      classify({
+        title: "chore(design-sync): record components",
+        files: ["docs/design-system/design-sync.lock.json"],
+      }),
+    ).toEqual({
+      level: "patch",
+      reason: "design sync run",
+    });
+    expect(
+      classify({
+        title: "feat(design-sync): x",
+        files: [{ status: "A", path: "app/src/pages/x.astro" }],
+      }).level,
+    ).toBe("patch");
+    expect(
+      classify({
+        title: "chore(design-sync): x",
+        labels: ["release:skip"],
+        files: [],
+      }).level,
+    ).toBe("none");
+  });
+
   it("a style correction is a patch", () => {
     expect(
       classify({
