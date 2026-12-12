@@ -137,7 +137,7 @@ of eagles, birdies, pars and bogeys.
 
 ## Capture
 
-V1 ships this capture shape ([pending:dolf-on-visit-points-kernel]). A hole
+V1 ships this capture shape (D0598). A hole
 is one turn that the engine closes once no counted dart is left, so a turn
 holds three darts plus two per inner bull plus any outer bulls; the validator
 sets no upper bound on a turn's darts, and the play screen's three-dart strip
