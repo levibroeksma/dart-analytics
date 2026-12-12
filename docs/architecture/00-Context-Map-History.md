@@ -9,7 +9,7 @@ updated: 2026-12-09
 
 > Frozen at 1.273.0. Later entries are one file each in
 > `docs/context-history/`, so parallel PRs cannot conflict here
-> ([pending:context-history-entry-files]); `check-history-versions.sh`
+> (D0588); `check-history-versions.sh`
 > fails a new entry written into this file. Nothing in this file is authority; path
 > references may name files since renamed or deleted, which is why
 > `scripts/check-doc-links.sh` skips the path-backtick pass for
