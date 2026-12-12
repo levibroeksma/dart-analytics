@@ -47,7 +47,7 @@ const SEATS = [
 
 const SNAPSHOT = {
   target: 500,
-  pit_interval: 100,
+  pitInterval: 100,
   seats: SEATS,
 } as Seated<Indy500Snapshot>;
 

@@ -1371,7 +1371,7 @@ describe("REPLAY_PRESENTERS.GOTCHA", () => {
 describe("REPLAY_PRESENTERS.INDY_500", () => {
   const config = {
     target: 500 as const,
-    pit_interval: 100 as const,
+    pitInterval: 100 as const,
     seats: [
       {
         participantRef: "p1",

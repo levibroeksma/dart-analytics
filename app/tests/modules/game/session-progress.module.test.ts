@@ -1177,7 +1177,7 @@ describe("summarizeProgress — GOTCHA_V1", () => {
 describe("summarizeProgress — INDY_500_V1", () => {
   const config = {
     target: 500 as const,
-    pit_interval: 100 as const,
+    pitInterval: 100 as const,
     seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
   };
   const t20 = {

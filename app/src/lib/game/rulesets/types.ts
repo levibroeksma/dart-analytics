@@ -831,7 +831,7 @@ export type Bull500Snapshot = { target: 500; live_number: 20 };
 export type GotchaSnapshot = { target: 301 };
 
 /** Indy 500 V1: exactly 500, a pit stop at every 100, both locked. */
-export type Indy500Snapshot = { target: 500; pit_interval: 100 };
+export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;

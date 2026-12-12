@@ -24,7 +24,7 @@ function configOf(count: number): Seated<Indy500Snapshot> {
   const sides = ["A", "B", "C", "D"];
   return {
     target: 500,
-    pit_interval: 100,
+    pitInterval: 100,
     seats: Array.from({ length: count }, (_, index) => ({
       participantRef: `p${index + 1}`,
       displayName: `Player ${index + 1}`,
