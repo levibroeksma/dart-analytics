@@ -2,7 +2,8 @@
 /**
  * Setup form for a ruleset whose rules are all shown and locked: user and
  * guest seats, optional `LockedRows` (slot `notes` under them) and the open
- * rules card. `guestRequired` blocks Start on `canStart()` with a hint.
+ * rules card. `guestRequired` blocks Start on `canStart()`, with a hint
+ * while no guest is seated; a game whose Start needs more hints in `notes`.
  */
 interface Props {
   title: string;
@@ -23,7 +24,7 @@ import LockedRows from "./LockedRows.astro";
 import UserSection from "./UserSection.astro";
 
 const startBlockedExpr = guestRequired ? "!canStart()" : undefined;
-const guestHintAttrs = { "x-show": startBlockedExpr, "x-cloak": "" };
+const guestHintAttrs = { "x-show": "guests.length === 0", "x-cloak": "" };
 const guestHint = guestRequired ? `Add a guest to play ${title}.` : "";
 const hasSettings = lockedRows !== undefined;
 ---

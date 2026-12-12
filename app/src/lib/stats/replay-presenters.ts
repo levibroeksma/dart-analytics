@@ -3,6 +3,7 @@ import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
 import { GOLF_DARTS_HOLES } from "@modules/game/golf-darts.engine.module";
+import { BOWLING_DARTS_FRAMES } from "@modules/game/bowling-darts.engine.module";
 import { doublesPathTargetLabel } from "@lib/game/doubles-path-play";
 import { dartExerciseKindOf } from "@lib/stats/section-registry";
 import {
@@ -62,6 +63,7 @@ import type {
   WarfareSeatState,
   GoldHuntSeatState,
   GolfDartsSeatState,
+  BowlingDartsSeatState,
   GotchaSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -609,6 +611,26 @@ const GOLF_DARTS = seatPresenter<GolfDartsSeatState>(
 );
 
 /**
+ * Bowling Darts, read off the play page: the frame the visit bowled, its
+ * marks and the thrower's running total after it; the session line is
+ * each seat's total.
+ */
+const BOWLING_DARTS = seatPresenter<BowlingDartsSeatState>(
+  (prior, seat) => [
+    ["Frame", prior.frame > BOWLING_DARTS_FRAMES ? "Tie-break" : prior.frame],
+    [
+      "Marks",
+      prior.frame > BOWLING_DARTS_FRAMES
+        ? (seat.tieBreaks.at(-1) ?? 0)
+        : (seat.frames.at(-1)?.marks.join(" ") ?? "—"),
+    ],
+    ["Total", seat.total],
+  ],
+  "Total",
+  (seat) => seat.total,
+);
+
+/**
  * A running-total race read off the play page: the visit's figure (its dart
  * sum unless `visit` says otherwise), what `result` says it did, and the
  * running total; the session line is each seat's total.
@@ -792,6 +814,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   WARFARE,
   GOLD_HUNT,
   GOLF_DARTS,
+  BOWLING_DARTS,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

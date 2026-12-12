@@ -133,6 +133,18 @@ describe("prisonerValidator", () => {
     });
   });
 
+  it("names an unbanded SINGLE before an overfull visit (shared banded-board validator)", () => {
+    expect(
+      validate([...Array.from({ length: 6 }, () => outer1), single1]),
+    ).toEqual({
+      valid: false,
+      code: "VALIDATION_FAILED",
+      issues: [
+        "dart 7 in turn t1 is an unbanded SINGLE — Prisoner needs the inner or outer single",
+      ],
+    });
+  });
+
   it("delegates the board cross-check", () => {
     expect(validate([{ ...outer1, score: 60 }]).valid).toBe(false);
   });

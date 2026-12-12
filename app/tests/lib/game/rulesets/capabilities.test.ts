@@ -25,6 +25,7 @@ describe("RULESET_CAPABILITIES", () => {
       "BASEBALL_V1",
       "BOBS27_V1",
       "BOBS27_V2",
+      "BOWLING_DARTS_V1",
       "BULL_500_V1",
       "CASTLE_V1",
       "CRICKET_V1",
@@ -180,6 +181,7 @@ describe("capableRulesets", () => {
       "BASEBALL_V1",
       "BOBS27_V1",
       "BOBS27_V2",
+      "BOWLING_DARTS_V1",
       "BULL_500_V1",
       "CASTLE_V1",
       "CRICKET_V1",
@@ -632,5 +634,18 @@ describe("GOLF_DARTS_V1", () => {
     );
     expect(GAME_TYPE_BY_RULESET.GOLF_DARTS_V1).toBe("GOLF_DARTS");
     expect(STATS_TAGS.GOLF_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("BOWLING_DARTS_V1", () => {
+  it("takes the visual board only (the single bands set the pins), under the board tag", () => {
+    expect(RULESET_CAPABILITIES.BOWLING_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.PRISONER_V1,
+    );
+    expect(
+      supportsMode("BOWLING_DARTS_V1", "RECREATIONAL", "DETAILED_DARTS"),
+    ).toBe(false);
+    expect(GAME_TYPE_BY_RULESET.BOWLING_DARTS_V1).toBe("BOWLING_DARTS");
+    expect(STATS_TAGS.BOWLING_DARTS_V1).toEqual(["board"]);
   });
 });

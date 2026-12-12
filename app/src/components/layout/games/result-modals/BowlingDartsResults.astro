@@ -1,0 +1,19 @@
+---
+import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
+
+const FRAME_ROWS = Array.from({ length: 10 }, (_, index) => ({
+  label: `Frame ${index + 1}`,
+  key: `frames[${index}]`,
+}));
+
+const STAT_ROWS = [
+  { label: "Total", key: "total", hero: true, skeletonWidth: "w-10" },
+  ...FRAME_ROWS,
+  { label: "Tie-break", key: "tieBreak" },
+];
+---
+
+<SideWinnerSummary
+  overline="Bowling Darts · Summary"
+  statRows={STAT_ROWS}
+/>

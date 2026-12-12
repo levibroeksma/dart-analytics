@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
-import { createThreeDartValidator } from "@services/rulesets/three-dart.validator";
+import {
+  createBandedBoardValidator,
+  createThreeDartValidator,
+} from "@services/rulesets/three-dart.validator";
 import type { DartFactInput } from "@routes/types";
 
 const TestConfig = z.object({ rounds: z.number() }).strict();
@@ -150,6 +153,50 @@ describe("createThreeDartValidator — maxDartsPerTurn", () => {
       valid: false,
       code: "VALIDATION_FAILED",
       issues: ["turn t1 holds 4 darts — a Capped visit is at most 3"],
+    });
+  });
+});
+
+describe("createBandedBoardValidator", () => {
+  const banded = createBandedBoardValidator({
+    label: "Banded",
+    configSchema: TestConfig,
+    dartlessIssue: (clientKey) => `turn ${clientKey} needs darts`,
+  });
+
+  it("accepts board capture only, naming the ruleset", () => {
+    expect(
+      banded.validateConfig({
+        config: { rounds: 1 },
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      }).valid,
+    ).toBe(true);
+    expect(
+      banded.validateConfig({
+        config: { rounds: 1 },
+        captureModeKey: "RECREATIONAL",
+        inputModeKey: "DETAILED_DARTS",
+      }),
+    ).toEqual({
+      valid: false,
+      issues: ["Banded V1 only supports ANALYTICS + VISUAL_BOARD"],
+    });
+  });
+
+  it("rejects a dart in the unbanded SINGLE zone", () => {
+    expect(
+      banded.validateBatch({
+        config: { rounds: 1 },
+        batch: batchWithTurns([[hitDart]]),
+        existingTurnCounts: {},
+      }),
+    ).toEqual({
+      valid: false,
+      code: "VALIDATION_FAILED",
+      issues: [
+        "dart 1 in turn t1 is an unbanded SINGLE — Banded needs the inner or outer single",
+      ],
     });
   });
 });

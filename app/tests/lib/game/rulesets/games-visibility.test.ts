@@ -80,6 +80,7 @@ describe("visibleGames", () => {
         "WARFARE_V1",
         "GOLD_HUNT_V1",
         "GOLF_DARTS_V1",
+        "BOWLING_DARTS_V1",
         "CRICKET_V1",
         "TACTICS_V1",
         "MICKEY_MOUSE_V1",
@@ -117,7 +118,7 @@ describe("visibleGames", () => {
     );
     expect(keys).toEqual(
       GAME_CARDS.map((game) => game.rulesetVersionKey).filter(
-        (key) => key !== "PRISONER_V1",
+        (key) => key !== "PRISONER_V1" && key !== "BOWLING_DARTS_V1",
       ),
     );
     const analytics = visibleGames("ANALYTICS", null).map(
@@ -211,6 +212,7 @@ describe("groupedGames", () => {
           "WARFARE_V1",
           "GOLD_HUNT_V1",
           "GOLF_DARTS_V1",
+          "BOWLING_DARTS_V1",
           "PRISONER_V1",
         ],
       ],
