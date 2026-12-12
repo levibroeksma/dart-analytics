@@ -7,25 +7,15 @@ interface Props {
 const { ...props }: Props = Astro.props;
 
 // Components
-import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
-import VisitPreview from "@components/layout/games/VisitPreview.astro";
-import NumberBullMissRecreationalInput from "@components/layout/games/NumberBullMissRecreationalInput.astro";
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
 ---
 
-<SeatedPlayScreen
-  big={{ isTarget: false, value: (c) => c("totalLabel") }}
+<NumberBullMissPlayScreen
+  bigKey="totalLabel"
   tiles={[
-    { label: "Pit", value: (c) => c("pitLabel") },
-    { label: "Visit", value: (c) => c("visitLabel") },
-    { label: "Last", value: (c) => c("lastLabel") },
+    { label: "Pit", key: "pitLabel" },
+    { label: "Visit", key: "visitLabel" },
+    { label: "Last", key: "lastLabel" },
   ]}
-  idle={{ label: "Pit", value: (c) => c("pitLabel") }}
   {...props}
->
-  <VisitPreview />
-
-  <NumberBullMissRecreationalInput
-    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
-    x-cloak
-  />
-</SeatedPlayScreen>
+/>

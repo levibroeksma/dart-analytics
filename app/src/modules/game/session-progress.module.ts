@@ -51,6 +51,7 @@ import {
   GOTCHA_TARGET,
   foldGotchaState,
 } from "@modules/game/gotcha.engine.module";
+import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import {
   CASTLE_BRICKS,
   foldCastleState,
@@ -88,6 +89,7 @@ import type {
   FivesSnapshot,
   Bull500Snapshot,
   CastleSnapshot,
+  EnglishCricketSnapshot,
   GotchaSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -264,6 +266,20 @@ function castle(
   return {
     detail: joinSubtitle(["1v1", `First to ${CASTLE_BRICKS} bricks`]),
     big: big(activeOf(foldCastleState(facts, config))?.bricks, "BRICKS"),
+  };
+}
+
+function englishCricket(
+  config: Seated<EnglishCricketSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldEnglishCricketState(facts, config);
+  const batter = state.seats.find(
+    (seat) => seat.participantRef === state.batterRef,
+  );
+  return {
+    detail: joinSubtitle(["1v1", `Innings ${state.innings}`]),
+    big: big(batter?.runs, "RUNS"),
   };
 }
 
@@ -459,6 +475,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   GOTCHA_V1: gotcha,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
+  ENGLISH_CRICKET_V1: englishCricket,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,

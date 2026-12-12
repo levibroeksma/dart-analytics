@@ -284,7 +284,7 @@ describe("indy500Play", () => {
   });
 });
 
-describe("indy500Play play again", () => {
+describe("indy500Play play again (numberBullMissBoardPlay)", () => {
   it("seats the guest first when the guest starts", async () => {
     const player = { ...SEATS[0], sideKey: "A" };
     const guest = { ...SEATS[1], sideKey: "B" };

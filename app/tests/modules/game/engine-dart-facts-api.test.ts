@@ -40,6 +40,7 @@ const CONFIG_EXTRAS: Partial<Record<RulesetVersionKey, object>> = {
   ACE_V1: { rounds: 3, drawSeed: 7 },
   KILLER_V1: { lives: 3, seatNumbers: [5, 12] },
   CASTLE_V1: { bricks: 15, seatNumbers: [5, 12] },
+  ENGLISH_CRICKET_V1: { wickets: 10, runThreshold: 40 },
   FOLLOW_THE_LEADER_V1: { lives: 3 },
   PRISONER_V1: { darts: 3 },
 };

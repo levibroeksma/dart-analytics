@@ -45,6 +45,7 @@ describe("visibleGames", () => {
       "KILLER_V1",
       "FOLLOW_THE_LEADER_V1",
       "CASTLE_V1",
+      "ENGLISH_CRICKET_V1",
     ]);
   });
 
@@ -68,6 +69,7 @@ describe("visibleGames", () => {
         "FOLLOW_THE_LEADER_V1",
         "PRISONER_V1",
         "CASTLE_V1",
+        "ENGLISH_CRICKET_V1",
         "CRICKET_V1",
         "TACTICS_V1",
         "MICKEY_MOUSE_V1",
@@ -193,6 +195,7 @@ describe("groupedGames", () => {
           "KILLER_V1",
           "FOLLOW_THE_LEADER_V1",
           "CASTLE_V1",
+          "ENGLISH_CRICKET_V1",
           "PRISONER_V1",
         ],
       ],

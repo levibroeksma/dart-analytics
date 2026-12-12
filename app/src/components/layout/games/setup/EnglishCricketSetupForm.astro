@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "WICKETS", value: "10 an innings" },
+  { label: "RUNS", value: "Visit total over 40" },
+  { label: "FIRST BATTER", value: "You" },
+];
+const infoSection = {
+  title: "English Cricket rules",
+  description:
+    "Two innings: you bat first and your guest bowls, then you swap. A batting visit scores the total over 40 as runs. A bowling visit aims at the bull: an outer bull takes 1 wicket, an inner bull 2. Ten wickets end the innings at once. After both innings the higher run total wins; equal runs are a draw. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="English Cricket"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

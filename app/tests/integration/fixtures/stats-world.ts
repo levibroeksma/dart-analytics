@@ -188,6 +188,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { bricks: 15, seat_numbers: [20, 19] },
     script: UNIVERSAL_SCRIPT,
   },
+  ENGLISH_CRICKET: {
+    rulesetVersionKey: "ENGLISH_CRICKET_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { wickets: 10, run_threshold: 40 },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

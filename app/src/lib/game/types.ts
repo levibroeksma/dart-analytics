@@ -22,6 +22,7 @@ import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
+import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -48,6 +49,7 @@ import type {
   GotchaState,
   Indy500State,
   CastleState,
+  EnglishCricketState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -89,6 +91,7 @@ import type {
   GotchaSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
+  EnglishCricketSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1284,6 +1287,9 @@ export type SeatNumbersSetupContext = PresetSetupContext & {
 /** Killer setup: the two seats' target numbers and whether the pair can start. */
 export type KillerSetupContext = SeatNumbersSetupContext;
 
+/** English Cricket setup: every rule locked; Start needs a guest seated. */
+export type EnglishCricketSetupContext = GotchaSetupContext;
+
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext;
 
@@ -1404,6 +1410,20 @@ export type CastleSeatResult = {
   removed: number;
   visits: number;
 };
+
+/** One seat's English Cricket result: its runs, batting visits, best visit's runs and wickets taken. */
+export type EnglishCricketSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  runs: number;
+  battingVisits: number;
+  bestVisit: number;
+  wickets: number;
+};
+
+/** Stored final snapshot of an English Cricket session; `winningSideKey` is null on equal runs (a draw). */
+export type EnglishCricketResultsSnapshot =
+  SeatRaceResults<EnglishCricketSeatResult>;
 
 /** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
 export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
@@ -1752,6 +1772,23 @@ export interface Indy500PlayContext
     SeatLabelReadouts<Indy500PlayContext, "total" | "visit" | "pit" | "last"> {
   playAgainStarter: 0 | 1 | null;
   state(this: Indy500PlayContext): Indy500State | null;
+}
+
+/** Alpine context of the English Cricket play page: play lifecycle, ring and tap handlers, starter-step state. */
+export interface EnglishCricketPlayContext
+  extends
+    PlayLifecycleContext<
+      EnglishCricketSnapshot,
+      EnglishCricketEngine,
+      EnglishCricketResultsSnapshot
+    >,
+    NumberBullMissPlayMethods<EnglishCricketPlayContext>,
+    SeatLabelReadouts<
+      EnglishCricketPlayContext,
+      "runs" | "role" | "wickets" | "best"
+    > {
+  playAgainStarter: 0 | 1 | null;
+  state(this: EnglishCricketPlayContext): EnglishCricketState | null;
 }
 
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */

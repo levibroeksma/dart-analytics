@@ -35,6 +35,7 @@ describe("numberBullMissBoardPlay", () => {
     expect(play.resultsSnapshot).toBeNull();
     for (const key of Object.keys(numberBullMissTapActions()))
       expect(play).toHaveProperty(key);
+    expect(typeof play.playAgain).toBe("function");
   });
 });
 
@@ -54,6 +55,16 @@ describe("seatRaceResults", () => {
       }) as never;
     expect(results.resultsTitle.call(ctx("B"))).toBe("Guest wins!");
     expect(results.resultsTitle.call(ctx(undefined))).toBe("Session complete");
+    expect(results.resultsTitle.call(ctx(null))).toBe("Session complete");
+  });
+
+  it("titles a finished game without a winner with `noWinner`", () => {
+    const drawn = seatRaceResults(() => ({}), "Draw");
+    const ctx = {
+      $store: { game: { seats: SEATS } },
+      resultsSnapshot: { status: "COMPLETE", winningSideKey: null, seats: [] },
+    } as never;
+    expect(drawn.resultsTitle.call(ctx)).toBe("Draw");
   });
 
   it("stores each folded seat's row with the winning side", async () => {

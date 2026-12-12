@@ -47,6 +47,7 @@ exports[`indy500Play shape > keeps its keys, in order 1`] = `
   "recordNumber()",
   "recordBull()",
   "recordMiss()",
+  "playAgain()",
   "state()",
   "subtitle()",
   "totalLabelFor()",
@@ -60,6 +61,5 @@ exports[`indy500Play shape > keeps its keys, in order 1`] = `
   "previewSegments()",
   "resultsTitle()",
   "uploadAndCompleteSession()",
-  "playAgain()",
 ]
 `;

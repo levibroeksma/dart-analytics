@@ -14,6 +14,7 @@ import { FivesEngine } from "@modules/game/fives.engine.module";
 import { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
+import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1468,5 +1469,49 @@ describe("REPLAY_PRESENTERS.CASTLE", () => {
     expect(
       cells.map((cell) => (cell.kind === "value" ? cell.value : "")),
     ).toEqual(["3", "3", "2"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.ENGLISH_CRICKET", () => {
+  const config = {
+    wickets: 10 as const,
+    runThreshold: 40 as const,
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const dart = (n: number | null, zone: "TREBLE" | "INNER_BULL" | "MISS") => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+  const t20 = dart(20, "TREBLE");
+  const dbull = dart(25, "INNER_BULL");
+
+  function lastCells(visits: (typeof t20)[][]) {
+    const engine = new EnglishCricketEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const d of visit) engine.record(d);
+    const before = engine.state();
+    for (const d of visits.at(-1)!) engine.record(d);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.ENGLISH_CRICKET.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the runs a batting visit scored and the wickets a bowling visit took", () => {
+    expect(lastCells([[t20, t20, t20]])).toEqual(["180", "+140", "140"]);
+    expect(
+      lastCells([
+        [t20, t20, t20],
+        [dbull, dbull, t20],
+      ]),
+    ).toEqual(["160", "4 wkts", "0"]);
   });
 });

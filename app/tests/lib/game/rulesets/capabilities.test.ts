@@ -30,6 +30,7 @@ describe("RULESET_CAPABILITIES", () => {
       "CRICKET_V1",
       "CRICKET_V2",
       "DOUBLES_TRAINING_V1",
+      "ENGLISH_CRICKET_V1",
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
       "GOTCHA_V1",
@@ -179,6 +180,7 @@ describe("capableRulesets", () => {
       "CRICKET_V1",
       "CRICKET_V2",
       "DOUBLES_TRAINING_V1",
+      "ENGLISH_CRICKET_V1",
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
       "GOTCHA_V1",
@@ -560,5 +562,15 @@ describe("CASTLE_V1", () => {
   it("belongs to the CASTLE game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.CASTLE_V1).toBe("CASTLE");
     expect(STATS_TAGS.CASTLE_V1).toEqual(["board"]);
+  });
+});
+
+describe("ENGLISH_CRICKET_V1", () => {
+  it("takes per-dart and board pairs, never visit totals, under the board tag", () => {
+    expect(RULESET_CAPABILITIES.ENGLISH_CRICKET_V1).toEqual(
+      RULESET_CAPABILITIES.KILLER_V1,
+    );
+    expect(GAME_TYPE_BY_RULESET.ENGLISH_CRICKET_V1).toBe("ENGLISH_CRICKET");
+    expect(STATS_TAGS.ENGLISH_CRICKET_V1).toEqual(["board"]);
   });
 });
