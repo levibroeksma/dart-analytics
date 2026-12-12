@@ -134,7 +134,7 @@ Football Darts V1 rides the Elimination kernel as a race, as Castle
 (`app/src/modules/game/football-darts.engine.module.ts`): goals and
 possession live in each seat's `ext`, possession is dropped when the visit
 closes, and the tenth goal decides the winner
-([pending:football-darts-on-elimination-kernel]).
+(D0593).
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart);
   also ANALYTICS + VISUAL_BOARD, the same darts with landing coordinates.
