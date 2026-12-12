@@ -1,0 +1,40 @@
+name: release
+
+# Versions every merge into main (docs/architecture/03-Engineering-Workflow.md
+# § Versioning and Releases): scripts/release/release.mjs releases everything
+# since the highest v* tag as one version, an annotated tag on the pushed commit
+# plus a GitHub Release from .github/release-notes-template.md. A merge that
+# ships nothing releases nothing and is listed in the next release. Until the
+# history replay (release-backfill.yml) has pushed the first tag, it does nothing.
+
+on:
+  push:
+    branches: [main]
+
+# Shared with release-backfill.yml, so a merge during the replay waits for it.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Tagger identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release/release.mjs

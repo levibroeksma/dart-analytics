@@ -1,0 +1,58 @@
+name: release-backfill
+
+# One-off replay of the release rules over every PR merged into main
+# (docs/superpowers/specs/2026-12-12-release-versioning-design.md § Backfill
+# plan). dry-run writes versions.tsv and every release's notes to the run
+# artifact and the version table to the run summary. apply pushes the tags,
+# then creates the releases at 1 per 7.5 s (about 70 minutes for 560); a
+# rerun skips what exists. undo deletes the replay's releases and tags.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry-run, apply or undo
+        type: choice
+        options: [dry-run, apply, undo]
+        default: dry-run
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Tagger identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Replay
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          case "$MODE" in
+            apply) flag=--apply ;;
+            undo) flag=--undo ;;
+            *) flag= ;;
+          esac
+          node scripts/release/backfill.mjs --out "$RUNNER_TEMP/release-backfill" $flag
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: release-backfill-${{ inputs.mode }}
+          path: ${{ runner.temp }}/release-backfill
