@@ -64,7 +64,7 @@ Seat order is fixed at setup, as 501 (`501.md:11`); seat 1
 throws first. The source gives the army choice to the first thrower, who wins
 it by a throw at the bull; V1 skips the throw and lets the player pick their
 army on the setup screen (`player_army`); the guest holds the other half,
-whoever throws first ([pending:warfare-on-elimination-kernel]).
+whoever throws first (D0594).
 
 ## How to play
 
@@ -127,7 +127,7 @@ and darts thrown.
 Warfare V1 rides the Elimination kernel as a race
 (`app/src/modules/game/warfare.engine.module.ts`): each seat's live soldiers
 live in its kernel `ext`, and `decidedWinner` names the other side once an
-army is empty ([pending:warfare-on-elimination-kernel]).
+army is empty (D0594).
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS and
   ANALYTICS + VISUAL_BOARD. Which number each dart hit decides the game, so
