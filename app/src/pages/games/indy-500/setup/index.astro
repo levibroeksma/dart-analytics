@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import Indy500SetupForm from "@components/layout/games/setup/Indy500SetupForm.astro";
+---
+
+<GameSetupPage
+  title="Indy 500"
+  x-data="indy500Setup()"
+>
+  <Indy500SetupForm />
+</GameSetupPage>

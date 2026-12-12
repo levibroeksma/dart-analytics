@@ -1,5 +1,5 @@
 import type { Bull500Snapshot, Seated } from "@lib/types";
-import { BULL_TARGET_NUMBER } from "./board-progression.module";
+import { isEitherBull } from "./board-progression.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
@@ -30,16 +30,9 @@ export const BULL_500_LIVE_NUMBER = 20;
 
 const DARTS_PER_VISIT = 3;
 
-function isBull(dart: DartFact): boolean {
-  return (
-    dart.hitTargetNumber === BULL_TARGET_NUMBER &&
-    (dart.hitZoneKey === "OUTER_BULL" || dart.hitZoneKey === "INNER_BULL")
-  );
-}
-
 /** Whether a bull (outer or inner) is among a visit's darts. */
 export function bull500Unlocked(darts: readonly DartFact[]): boolean {
-  return darts.some(isBull);
+  return darts.some(isEitherBull);
 }
 
 /**
@@ -50,7 +43,7 @@ export function bull500VisitPoints(darts: readonly DartFact[]): number {
   let unlocked = false;
   let points = 0;
   for (const dart of darts) {
-    if (isBull(dart)) {
+    if (isEitherBull(dart)) {
       unlocked = true;
     } else if (unlocked && dart.hitTargetNumber === BULL_500_LIVE_NUMBER) {
       points += dart.score;

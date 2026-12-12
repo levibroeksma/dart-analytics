@@ -32,6 +32,7 @@ describe("RULESET_CAPABILITIES", () => {
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
       "GOTCHA_V1",
+      "INDY_500_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
       "PRISONER_V1",
@@ -179,6 +180,7 @@ describe("capableRulesets", () => {
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
       "GOTCHA_V1",
+      "INDY_500_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
       "PRISONER_V1",
@@ -524,5 +526,21 @@ describe("GOTCHA_V1", () => {
   it("belongs to the GOTCHA game type with the board and scoring tags", () => {
     expect(GAME_TYPE_BY_RULESET.GOTCHA_V1).toBe("GOTCHA");
     expect(STATS_TAGS.GOTCHA_V1).toEqual(["board", "scoring"]);
+  });
+});
+
+describe("INDY_500_V1", () => {
+  it("takes Bull 500's per-dart and board pairs, never visit totals", () => {
+    expect(RULESET_CAPABILITIES.INDY_500_V1).toEqual(
+      RULESET_CAPABILITIES.BULL_500_V1,
+    );
+    expect(supportsMode("INDY_500_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the INDY_500 game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.INDY_500_V1).toBe("INDY_500");
+    expect(STATS_TAGS.INDY_500_V1).toEqual(["board"]);
   });
 });

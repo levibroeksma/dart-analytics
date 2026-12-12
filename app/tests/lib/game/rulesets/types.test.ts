@@ -7,6 +7,7 @@ import {
   AceConfig,
   Bull500Config,
   GotchaConfig,
+  Indy500Config,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -943,6 +944,21 @@ describe("GotchaConfig", () => {
     expect(GotchaConfig.safeParse({}).success).toBe(false);
     expect(GotchaConfig.safeParse({ target: 501 }).success).toBe(false);
     expect(GotchaConfig.safeParse({ target: 301, extra: 1 }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("Indy500Config", () => {
+  it("is INDY_500_V1's strict locked schema", () => {
+    expect(RULESET_CONFIGS.INDY_500_V1).toBe(Indy500Config);
+    const locked = { target: 500, pit_interval: 100 };
+    expect(Indy500Config.safeParse(locked).success).toBe(true);
+    expect(Indy500Config.safeParse({}).success).toBe(false);
+    expect(
+      Indy500Config.safeParse({ ...locked, pit_interval: 50 }).success,
+    ).toBe(false);
+    expect(Indy500Config.safeParse({ ...locked, extra: 1 }).success).toBe(
       false,
     );
   });

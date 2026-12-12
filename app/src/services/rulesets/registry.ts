@@ -9,6 +9,7 @@ import { killerValidator } from "./killer/killer.validator";
 import { aceValidator } from "./ace/ace.validator";
 import { fivesValidator } from "./fives/fives.validator";
 import { bull500Validator } from "./bull-500/bull-500.validator";
+import { indy500Validator } from "./indy-500/indy-500.validator";
 import { gotchaValidator } from "./gotcha/gotcha.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
@@ -58,6 +59,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   FIVES_V1: fivesValidator,
   ACE_V1: aceValidator,
   BULL_500_V1: bull500Validator,
+  INDY_500_V1: indy500Validator,
   GOTCHA_V1: gotchaValidator,
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,
   PRISONER_V1: prisonerValidator,

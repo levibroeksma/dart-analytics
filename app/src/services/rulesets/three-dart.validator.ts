@@ -51,24 +51,21 @@ function isDetailedDartsOrVisualBoardCapture(
   );
 }
 
+type BatchTurn = EventsBatchRequestInput["stages"][number]["turns"][number];
+
 /**
- * Every visit, under either capture mode, carries at least one dart row —
- * never a dartless total. Returns the rejection, or `null` when every turn in
- * the batch carries at least one dart. The message is the caller's, because
- * why a visit may hold fewer than three darts is a fact about the game.
+ * The first turn `issueOf` finds fault with, as a rejection, or `null` when
+ * every turn in the batch passes.
  */
-function rejectDartlessTurn(
+function rejectFirstTurn(
   batch: EventsBatchRequestInput,
-  dartlessIssue: (clientKey: string) => string,
+  issueOf: (turn: BatchTurn) => string | null,
 ): BatchValidationResult | null {
   for (const stage of batch.stages) {
     for (const turn of stage.turns) {
-      if (turn.darts.length === 0) {
-        return {
-          valid: false,
-          code: "VALIDATION_FAILED",
-          issues: [dartlessIssue(turn.clientKey)],
-        };
+      const issue = issueOf(turn);
+      if (issue !== null) {
+        return { valid: false, code: "VALIDATION_FAILED", issues: [issue] };
       }
     }
   }
@@ -76,29 +73,26 @@ function rejectDartlessTurn(
 }
 
 /**
- * Under RECREATIONAL + DETAILED_DARTS every dart's board score must be
- * non-negative. Returns the rejection, or `null` when every dart in the batch
- * clears that floor.
+ * Every visit, under either capture mode, carries at least one dart row —
+ * never a dartless total. The message is the caller's, because why a visit
+ * may hold fewer than three darts is a fact about the game.
  */
-function rejectNegativeDartScore(
-  batch: EventsBatchRequestInput,
-): BatchValidationResult | null {
-  for (const stage of batch.stages) {
-    for (const turn of stage.turns) {
-      for (const dart of turn.darts) {
-        if (dart.score < 0) {
-          return {
-            valid: false,
-            code: "VALIDATION_FAILED",
-            issues: [
-              `turn ${turn.clientKey} dart ${dart.sequence} score must be non-negative`,
-            ],
-          };
-        }
-      }
-    }
-  }
-  return null;
+const dartlessTurnIssue =
+  (dartlessIssue: (clientKey: string) => string) => (turn: BatchTurn) =>
+    turn.darts.length === 0 ? dartlessIssue(turn.clientKey) : null;
+
+/** A turn holding more than `max` darts, named against the ruleset's visit size. */
+const overfullTurnIssue = (label: string, max: number) => (turn: BatchTurn) =>
+  turn.darts.length > max
+    ? `turn ${turn.clientKey} holds ${turn.darts.length} darts — a ${label} visit is at most ${max}`
+    : null;
+
+/** Under RECREATIONAL + DETAILED_DARTS every dart's board score must be non-negative. */
+function negativeScoreIssue(turn: BatchTurn): string | null {
+  const dart = turn.darts.find((candidate) => candidate.score < 0);
+  return dart
+    ? `turn ${turn.clientKey} dart ${dart.sequence} score must be non-negative`
+    : null;
 }
 
 /**
@@ -115,7 +109,7 @@ function rejectNegativeDartScore(
 export function createThreeDartValidator(
   options: ThreeDartValidatorOptions,
 ): RulesetValidator {
-  const { label, configSchema, dartlessIssue } = options;
+  const { label, configSchema, dartlessIssue, maxDartsPerTurn } = options;
 
   return {
     validateConfig({
@@ -136,14 +130,18 @@ export function createThreeDartValidator(
       captureModeKey,
       inputModeKey,
     }: BatchValidationInput): BatchValidationResult {
-      const dartlessRejection = rejectDartlessTurn(batch, dartlessIssue);
-      if (dartlessRejection) return dartlessRejection;
+      const shapeRejection =
+        rejectFirstTurn(batch, dartlessTurnIssue(dartlessIssue)) ??
+        (maxDartsPerTurn === undefined
+          ? null
+          : rejectFirstTurn(batch, overfullTurnIssue(label, maxDartsPerTurn)));
+      if (shapeRejection) return shapeRejection;
 
       if (isVisualBoardCapture(captureModeKey ?? "", inputModeKey ?? "")) {
         return validateVisualBoardTurns(batch, DEFAULT_MAX_TURN_SCORE);
       }
 
-      const negativeScoreRejection = rejectNegativeDartScore(batch);
+      const negativeScoreRejection = rejectFirstTurn(batch, negativeScoreIssue);
       if (negativeScoreRejection) return negativeScoreRejection;
 
       return { valid: true };

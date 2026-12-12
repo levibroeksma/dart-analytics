@@ -18,6 +18,7 @@ import {
 import { bull500EngineFactory } from "@modules/game/bull-500.engine.module";
 import { fivesEngineFactory } from "@modules/game/fives.engine.module";
 import { gotchaEngineFactory } from "@modules/game/gotcha.engine.module";
+import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1168,6 +1169,35 @@ describe("summarizeProgress — GOTCHA_V1", () => {
     const facts = factsAfter(gotchaEngineFactory, config, [100, 60, 40]);
     expect(summarizeProgress("GOTCHA_V1", config, facts)?.big).toEqual({
       value: "60",
+      label: "POINTS",
+    });
+  });
+});
+
+describe("summarizeProgress — INDY_500_V1", () => {
+  const config = {
+    target: 500 as const,
+    pit_interval: 100 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const t20 = {
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("opens on the first seat at zero toward exactly 500", () => {
+    expect(summarizeProgress("INDY_500_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · Exactly 500, pit stop every 100",
+      big: { value: "0", label: "POINTS" },
+    });
+  });
+
+  it("reads the active seat's total", () => {
+    const facts = factsAfter(indy500EngineFactory, config, [t20, t20, t20]);
+    expect(summarizeProgress("INDY_500_V1", config, facts)?.big).toEqual({
+      value: "0",
       label: "POINTS",
     });
   });
