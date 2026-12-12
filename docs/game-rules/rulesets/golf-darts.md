@@ -149,7 +149,7 @@ level on the lowest total never play it.
 ## Capture
 
 V1 ships this capture shape, taken from Baseball Darts' and Shanghai's
-([pending:golf-darts-on-visit-points-kernel]). Stopping after a dart is a
+(D0596). Stopping after a dart is a
 `STOP` visit action that stamps the open turn's `completedAt`; a closed turn
 of one or two darts is a stopped visit.
 
