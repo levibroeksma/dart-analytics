@@ -1175,6 +1175,21 @@ export type FootballDartsSeatState = SeatState & FootballDartsExt;
 /** Football Darts' folded state: the first seat to 10 goals wins on that dart. */
 export type FootballDartsState = SeatRaceState<FootballDartsSeatState>;
 
+/** A Warfare seat's game-owned part on the Elimination kernel: its army, the soldiers (board numbers) still alive in it, enemy soldiers it took, its own lost to its darts, and darts thrown. */
+export type WarfareExt = {
+  army: "TOP" | "BOTTOM";
+  alive: number[];
+  taken: number;
+  friendlyFire: number;
+  darts: number;
+};
+
+/** One Warfare seat: its army, live soldiers and tallies. */
+export type WarfareSeatState = SeatState & WarfareExt;
+
+/** Warfare's folded state: the seat whose army is emptied loses on that dart. */
+export type WarfareState = SeatRaceState<WarfareSeatState>;
+
 /**
  * One English Cricket seat: the runs it batted over its closed batting
  * visits, its best visit's runs, the wickets it took bowling, its visits in

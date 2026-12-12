@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import WarfareSetupForm from "@components/layout/games/setup/WarfareSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Warfare"
+  x-data="warfareSetup()"
+>
+  <WarfareSetupForm />
+</GameSetupPage>

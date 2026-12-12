@@ -50,6 +50,7 @@ describe("RULESET_CAPABILITIES", () => {
       "TACTICS_V1",
       "TACTICS_V2",
       "TUOD_V1",
+      "WARFARE_V1",
     ]);
   });
 
@@ -202,6 +203,7 @@ describe("capableRulesets", () => {
       "TACTICS_V1",
       "TACTICS_V2",
       "TUOD_V1",
+      "WARFARE_V1",
     ]);
   });
 
@@ -596,5 +598,15 @@ describe("FOOTBALL_DARTS_V1", () => {
     );
     expect(GAME_TYPE_BY_RULESET.FOOTBALL_DARTS_V1).toBe("FOOTBALL_DARTS");
     expect(STATS_TAGS.FOOTBALL_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("WARFARE_V1", () => {
+  it("takes per-dart and board pairs, never visit totals, under the board tag", () => {
+    expect(RULESET_CAPABILITIES.WARFARE_V1).toEqual(
+      RULESET_CAPABILITIES.KILLER_V1,
+    );
+    expect(GAME_TYPE_BY_RULESET.WARFARE_V1).toBe("WARFARE");
+    expect(STATS_TAGS.WARFARE_V1).toEqual(["board"]);
   });
 });

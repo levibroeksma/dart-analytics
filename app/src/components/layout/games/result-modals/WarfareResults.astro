@@ -1,0 +1,21 @@
+---
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import ComparisonSummary from "@components/layout/games/ComparisonSummary.astro";
+
+const STAT_ROWS = [
+  { label: "Soldiers left", key: "soldiers", hero: true, skeletonWidth: "w-8" },
+  { label: "Taken", key: "taken", side: true, skeletonWidth: "w-6" },
+  { label: "Own lost", key: "friendlyFire", side: true, skeletonWidth: "w-6" },
+  { label: "Darts", key: "darts", side: true, skeletonWidth: "w-6" },
+] as const;
+
+const WINNER_EXPR =
+  "resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1";
+---
+
+<ResultsModalShell overline="Warfare · Summary">
+  <ComparisonSummary
+    statRows={STAT_ROWS}
+    winnerExpr={WINNER_EXPR}
+  />
+</ResultsModalShell>

@@ -215,6 +215,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Win the ball with the bull, score with doubles; first to 10.",
   },
   {
+    rulesetVersionKey: "WARFARE_V1",
+    gameTypeKey: "WARFARE",
+    group: "CLASSICS",
+    href: "/games/warfare/setup",
+    title: "Warfare",
+    caption: "Two armies of ten numbers: take theirs, spare your own.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

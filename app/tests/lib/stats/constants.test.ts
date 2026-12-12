@@ -38,6 +38,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
       "GOTCHA_V1",
       "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",
+      "WARFARE_V1",
     ]);
     for (const key of HEATMAP_ONLY_LAYOUTS)
       expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);

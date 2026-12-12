@@ -1,0 +1,41 @@
+---
+// Components
+import Select from "@components/forms/Select.astro";
+import LockedSetupForm from "./LockedSetupForm.astro";
+import SettingLabel from "./SettingLabel.astro";
+
+// Data
+const lockedRows = [
+  { label: "SOLDIERS", value: "10 an army" },
+  { label: "TO WIN", value: "Take all ten enemy soldiers" },
+];
+const armyOptions = [
+  { value: "TOP", label: "Top half" },
+  { value: "BOTTOM", label: "Bottom half" },
+];
+const infoSection = {
+  title: "Warfare rules",
+  description:
+    "The board splits into two armies of ten numbers, top and bottom. A dart in any ring of an enemy number eliminates that soldier; a dart in your own number eliminates your own (friendly fire). Bulls and eliminated numbers do nothing. The army that loses its last soldier loses at once, even to its own dart. 1v1 against a guest; your guest holds the other army. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Warfare"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+>
+  <div
+    slot="notes"
+    class="flex flex-col gap-2"
+  >
+    <SettingLabel text="YOUR ARMY" />
+    <Select
+      options={armyOptions}
+      model="playerArmy"
+      ariaLabel="Your army"
+    />
+  </div>
+</LockedSetupForm>

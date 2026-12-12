@@ -23,6 +23,7 @@ import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
 import { hareAndHoundsEngineFactory } from "@modules/game/hare-and-hounds.engine.module";
 import { footballDartsEngineFactory } from "@modules/game/football-darts.engine.module";
+import { warfareEngineFactory } from "@modules/game/warfare.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1329,6 +1330,32 @@ describe("summarizeProgress — FOOTBALL_DARTS_V1", () => {
     expect(summarizeProgress("FOOTBALL_DARTS_V1", config, facts)?.big).toEqual({
       value: "0",
       label: "GOALS",
+    });
+  });
+});
+
+describe("summarizeProgress — WARFARE_V1", () => {
+  const config = {
+    soldiers: 10 as const,
+    playerArmy: "BOTTOM" as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const t20 = {
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("reads the thrower's army and its soldiers left", () => {
+    expect(summarizeProgress("WARFARE_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "1v1 · Bottom",
+      big: { value: "10", label: "SOLDIERS" },
+    });
+    const facts = factsAfter(warfareEngineFactory, config, [t20, t20, t20]);
+    expect(summarizeProgress("WARFARE_V1", config, facts)).toEqual({
+      detail: "1v1 · Top",
+      big: { value: "9", label: "SOLDIERS" },
     });
   });
 });

@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Warfare from "@components/layout/games/interfaces/Warfare.astro";
+import WarfareResults from "@components/layout/games/result-modals/WarfareResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Warfare — Play"
+  gameTitle="Warfare"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="warfarePlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/warfare/setup">
+    {/* Gameplay view */}
+    <Warfare
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <WarfareResults />
+  </PlayPageShell>
+</GameLayout>
