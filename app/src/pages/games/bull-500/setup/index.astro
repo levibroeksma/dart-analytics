@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import Bull500SetupForm from "@components/layout/games/setup/Bull500SetupForm.astro";
+---
+
+<GameSetupPage
+  title="Bull 500"
+  x-data="bull500Setup()"
+>
+  <Bull500SetupForm />
+</GameSetupPage>

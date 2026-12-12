@@ -1,0 +1,31 @@
+---
+// Components
+import InfoSection from "@components/ui/InfoSection.astro";
+import SetupShell from "./SetupShell.astro";
+import SettingSectionShell from "./SettingSectionShell.astro";
+import LockedRows from "./LockedRows.astro";
+import UserSection from "./UserSection.astro";
+
+// Data
+const lockedRows = [
+  { label: "TARGET", value: "500" },
+  { label: "LIVE SEGMENT", value: "20" },
+];
+const infoSection = {
+  title: "Bull 500 rules",
+  description:
+    "Every visit starts locked. Hit the bull (outer or inner) to unlock it; the bull itself scores nothing. After the unlock, darts in the 20 score their value: single 20, double 40, treble 60. Every other dart scores 0. Always throw all three darts; the unlock does not carry to the next visit. Reach 500 or more in as few visits as you can. Locked rules.",
+};
+---
+
+<SetupShell title="Bull 500">
+  <UserSection />
+  <SettingSectionShell>
+    <LockedRows rows={lockedRows} />
+  </SettingSectionShell>
+  <InfoSection
+    title={infoSection.title}
+    description={infoSection.description}
+    open
+  />
+</SetupShell>

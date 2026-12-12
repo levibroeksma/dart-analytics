@@ -1,6 +1,6 @@
 # Bull 500
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
 Entry points: standalone
 Game type: `BULL_500`
 Kernel: VISIT_POINTS
@@ -133,7 +133,7 @@ one scoring dart (a bull in the first two darts), out of all visits.
 
 ## Capture
 
-Bull 500 is unbuilt; this is the capture shape its V1 is designed for.
+Bull 500 V1 ships with this capture shape.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or ANALYTICS +
   VISUAL_BOARD. A visit total cannot say whether the bull came first, so

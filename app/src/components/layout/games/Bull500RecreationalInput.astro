@@ -1,0 +1,16 @@
+---
+/**
+ * Bull 500's tap input: `NumberBullMissRecreationalInput`. Every board number is tappable so a dart off the 20 is recorded where it landed; MISS is a dart off the board.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissRecreationalInput from "./NumberBullMissRecreationalInput.astro";
+---
+
+<NumberBullMissRecreationalInput {...props} />
