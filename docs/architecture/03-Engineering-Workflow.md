@@ -2,12 +2,12 @@
 status: canonical
 scope: architecture/process
 read-when: process and change-lifecycle questions
-updated: 2026-11-20
+updated: 2026-12-12
 -->
 
 # Engineering Workflow
 
-> **Version:** 1.2.0 (2026-11-20 — Dependency Updates section: weekly Dependabot PRs, 2-day cooldown, Claude impact review on breaking updates)
+> **Version:** 1.3.0 (2026-12-12 — Versioning and Releases section: semver tag + GitHub Release per shipping merge, bump rulings (a new page is a minor, a style correction and a design sync run a patch), 0.x until the owner cuts 1.0.0)
 >
 > This document defines the mandatory engineering workflow for all contributors, including human developers and AI assistants.
 >
@@ -257,6 +257,62 @@ The Claude impact comment comes from `.github/workflows/dependency-review.yml`. 
 If the token is missing, the review job fails on every breaking PR with `CLAUDE_CODE_OAUTH_TOKEN is not set as a Dependabot secret`.
 
 The repo setting *Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests"* stays on, because `graph.yml` and `schema.yml` open PRs with it. That setting lets the review job's token approve a PR. Claude cannot use it: its tool list allows only `gh pr comment` and `gh pr view`, in default permission mode, and `check-dependabot-config.sh` fails if that list grows.
+
+---
+
+# Versioning and Releases
+
+Every merge into `main` is versioned automatically D0588. A version is a git tag `v<major>.<minor>.<patch>` with a GitHub Release whose notes follow `.github/release-notes-template.md`. Nothing commits a version to `main`: `main` takes signed commits through pull requests only, so the tag is the version and `app/package.json`'s `version` field is not read.
+
+## Does a merge release?
+
+A merge releases when it changes what reaches the player: the deployed app or the production database. These paths count as shipped:
+
+- `app/src/**`, `app/public/**`
+- `app/package.json`, `app/package-lock.json`, `app/astro.config.mjs`, `app/wrangler.jsonc`, `app/tsconfig.json`
+- `database/migrations/**`, `database/seeds/**`
+
+Markdown files never count, even under those paths. A merge that touches none of them (docs, decisions, CI, gate scripts, tests, the knowledge graph refresh, `deps-dev` updates) gets no version of its own. It is listed under "Also merged" in the next release's notes.
+
+## How far it bumps
+
+The first matching row wins.
+
+| # | The merge | Bump |
+| - | --------- | ---- |
+| 1 | carries the `release:skip` label | none |
+| 2 | carries `release:major`, `release:minor` or `release:patch` | that level |
+| 3 | is a design sync run: its title scope is `design-sync` (`chore(design-sync): …`), whatever it touches | patch |
+| 4 | touches no shipped path, or its title scope is `deps-dev` | none |
+| 5 | is **breaking**: its title has `!` before the colon (`feat(api)!: …`), or its PR body has a `BREAKING CHANGE:` line | major (minor while `0.x`) |
+| 6 | adds a page: a new `.astro` file under `app/src/pages/` (API routes under `pages/api/` excluded), whatever its title | minor |
+| 7 | has a `feat` title | minor |
+| 8 | anything else that ships: `fix`, `perf`, `refactor`, `style`, `chore(deps)`, a title without a type | patch |
+
+The PR title is the squash commit's subject, so it decides rows 3 to 5, 7 and 8. Labels are for when the title's type is right for the changelog but wrong for the version.
+
+## When a change is breaking
+
+A change is breaking when someone who used the app before the release loses something or must act, with no compatibility path in the release:
+
+- an installed PWA or a queued offline batch can no longer talk to the new Worker (a removed or renamed endpoint, field or enum value with no compatibility window);
+- a game, mode, setting or statistic the player used is removed, or a stored game can no longer be opened or replayed;
+- recorded history changes meaning: a statistic is recomputed under a new definition, or a migration drops or rewrites stored facts;
+- the player must sign in again, reinstall or re-enter data.
+
+## Minor or patch
+
+A style correction (spacing, colour, size, alignment, matching the design) is a patch, never a minor, even when it touches many screens: title it `fix` or `style`, or add `release:patch` if the title must stay `feat`. A new page is a minor, even when it lands in a `fix` PR (row 6). A design sync run is a patch, even when it only updates the lock or the artifact records (row 3).
+
+Not breaking: new games, screens or stats (minor), a redesign of an existing screen that keeps what it shows (minor if it adds something, otherwise patch), bug fixes that make a wrong number right (patch, say so in the notes), additive migrations and seeds (follow the title).
+
+## 0.x and 1.0.0
+
+The app is `0.x` until the owner declares it stable. While `0.x`, a breaking change bumps the minor, not the major, so no rule reaches `1.0.0` on its own. `1.0.0` is cut by merging a PR with the `release:major` label. From then on a breaking change bumps the major.
+
+## When the release job fails
+
+The job releases everything since the last tag in one go, at the highest bump among those merges, so a failed or skipped run is caught up by the next merge. The history before this section was replayed with the same rules (spec: `docs/superpowers/specs/2026-12-12-release-versioning-design.md`).
 
 ---
 
