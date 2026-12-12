@@ -31,6 +31,31 @@ const BULL_RING: Record<Exclude<MarksRing, "TREBLE">, DartZoneKey> = {
 };
 
 /**
+ * `NumberBullMissRecreationalInput`'s four handlers, shared by every game on
+ * that input: ring toggle, a number tap, a bull tap (treble records a single
+ * bull) and an off-board MISS. Each resets the ring to SINGLE.
+ */
+export function numberBullMissTapActions() {
+  return {
+    setRing(this: MarksTapContext, ring: MarksRing) {
+      toggleMarksRing(this, ring);
+    },
+
+    async recordNumber(this: MarksTapContext, n: number) {
+      await recordMarksTap(this, n);
+    },
+
+    async recordBull(this: MarksTapContext) {
+      await recordMarksTap(this, BULL_TARGET_NUMBER);
+    },
+
+    async recordMiss(this: MarksTapContext) {
+      await recordMarksMiss(this);
+    },
+  };
+}
+
+/**
  * The recreational tap → `DartObservation` for a board number and ring.
  * @throws on a treble bull, which has no such ring.
  */

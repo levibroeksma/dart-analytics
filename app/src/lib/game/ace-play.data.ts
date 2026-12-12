@@ -16,11 +16,7 @@ import {
   aceTargetLabel,
   mintAceDrawSeed,
 } from "@lib/game/ace-seats";
-import {
-  recordMarksMiss,
-  recordMarksTap,
-  toggleMarksRing,
-} from "@lib/game/marks-play.data";
+import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
@@ -147,27 +143,10 @@ const acePlayMethods = {
       return aceDartPoints(target, dart) > 0 ? "hit" : "miss";
     });
   },
+};
 
-  /** Tapping the selected ring again returns to SINGLE. */
-  setRing(this: AcePlayContext, ring: MarksRing) {
-    toggleMarksRing(this, ring);
-  },
-
-  /** A tap on a board number with the selected ring; the ring then resets. */
-  async recordNumber(this: AcePlayContext, n: number) {
-    await recordMarksTap(this, n);
-  },
-
-  /** A tap on the bull with the selected ring (treble records a single bull). */
-  async recordBull(this: AcePlayContext) {
-    await recordMarksTap(this, 25);
-  },
-
-  /** A dart off the target scores nothing; MISS records it. */
-  async recordMiss(this: AcePlayContext) {
-    await recordMarksMiss(this);
-  },
-
+/** `acePlay`'s result and replay methods; each reads its instance through `this`. */
+const acePlayResults = {
   uploadAndCompleteSession(this: AcePlayContext): Promise<void> {
     return playUploadAndCompleteSession(this, (finalState) => {
       const rounds = aceRoundResults(
@@ -227,5 +206,7 @@ export function acePlay() {
 
     ring: "SINGLE" as MarksRing,
     ...acePlayMethods,
+    ...numberBullMissTapActions(),
+    ...acePlayResults,
   };
 }

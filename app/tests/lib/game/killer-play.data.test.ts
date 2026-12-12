@@ -1,3 +1,4 @@
+import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@client/api/sessions", () => ({
@@ -410,6 +411,13 @@ describe("killer per-seat accessors for an unknown seat", () => {
 });
 
 describe("killerPlay shape", () => {
+  it("takes its tap handlers from the shared NumberBullMiss actions", () => {
+    const shared = Object.keys(numberBullMissTapActions());
+    expect(
+      Object.keys(killerPlay()).filter((key) => shared.includes(key)),
+    ).toEqual(shared);
+  });
+
   it("keeps its keys, in order", () => {
     expect(shapeOf(killerPlay())).toMatchSnapshot();
   });

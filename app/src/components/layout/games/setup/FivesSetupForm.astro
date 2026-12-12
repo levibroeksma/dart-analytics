@@ -1,10 +1,6 @@
 ---
 // Components
-import InfoSection from "@components/ui/InfoSection.astro";
-import SetupShell from "./SetupShell.astro";
-import SettingSectionShell from "./SettingSectionShell.astro";
-import LockedRows from "./LockedRows.astro";
-import UserSection from "./UserSection.astro";
+import LockedSetupForm from "./LockedSetupForm.astro";
 
 // Data
 const lockedRows = [
@@ -19,24 +15,10 @@ const infoSection = {
 };
 ---
 
-<SetupShell
+<LockedSetupForm
   title="Fives"
-  startBlockedExpr="!canStart()"
->
-  <UserSection allowGuests />
-  <SettingSectionShell>
-    <LockedRows rows={lockedRows} />
-    <p
-      class="text-sm text-muted-foreground"
-      x-show="!canStart()"
-      x-cloak
-    >
-      Add a guest to play Fives.
-    </p>
-  </SettingSectionShell>
-  <InfoSection
-    title={infoSection.title}
-    description={infoSection.description}
-    open
-  />
-</SetupShell>
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

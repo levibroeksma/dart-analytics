@@ -1,10 +1,6 @@
 ---
 // Components
-import InfoSection from "@components/ui/InfoSection.astro";
-import SetupShell from "./SetupShell.astro";
-import SettingSectionShell from "./SettingSectionShell.astro";
-import LockedRows from "./LockedRows.astro";
-import UserSection from "./UserSection.astro";
+import LockedSetupForm from "./LockedSetupForm.astro";
 
 // Data
 const lockedRows = [
@@ -18,14 +14,8 @@ const infoSection = {
 };
 ---
 
-<SetupShell title="Bull 500">
-  <UserSection />
-  <SettingSectionShell>
-    <LockedRows rows={lockedRows} />
-  </SettingSectionShell>
-  <InfoSection
-    title={infoSection.title}
-    description={infoSection.description}
-    open
-  />
-</SetupShell>
+<LockedSetupForm
+  title="Bull 500"
+  rules={infoSection}
+  lockedRows={lockedRows}
+/>

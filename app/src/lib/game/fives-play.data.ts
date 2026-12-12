@@ -12,11 +12,7 @@ import {
   fivesLastVisitLabel,
   fivesSeatResult,
 } from "@lib/game/fives-seats";
-import {
-  recordMarksMiss,
-  recordMarksTap,
-  toggleMarksRing,
-} from "@lib/game/marks-play.data";
+import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
@@ -113,27 +109,10 @@ const fivesPlayMethods = {
       (dart) => (dart.score > 0 ? "hit" : "miss"),
     );
   },
+};
 
-  /** Tapping the selected ring again returns to SINGLE. */
-  setRing(this: FivesPlayContext, ring: MarksRing) {
-    toggleMarksRing(this, ring);
-  },
-
-  /** A tap on a board number with the selected ring; the ring then resets. */
-  async recordNumber(this: FivesPlayContext, n: number) {
-    await recordMarksTap(this, n);
-  },
-
-  /** A tap on the bull with the selected ring (treble records a single bull). */
-  async recordBull(this: FivesPlayContext) {
-    await recordMarksTap(this, 25);
-  },
-
-  /** A dart off the board: it voids the visit. */
-  async recordMiss(this: FivesPlayContext) {
-    await recordMarksMiss(this);
-  },
-
+/** `fivesPlay`'s result and replay methods; each reads its instance through `this`. */
+const fivesPlayResults = {
   uploadAndCompleteSession(this: FivesPlayContext): Promise<void> {
     return playUploadAndCompleteSession(this, (finalState) => ({
       status: "COMPLETE",
@@ -169,5 +148,7 @@ export function fivesPlay() {
 
     ring: "SINGLE" as MarksRing,
     ...fivesPlayMethods,
+    ...numberBullMissTapActions(),
+    ...fivesPlayResults,
   };
 }

@@ -9,11 +9,7 @@ import {
   bull500LastVisitLabel,
   bull500SeatResult,
 } from "@lib/game/bull-500-seats";
-import {
-  recordMarksMiss,
-  recordMarksTap,
-  toggleMarksRing,
-} from "@lib/game/marks-play.data";
+import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
@@ -121,27 +117,10 @@ const bull500PlayMethods = {
           : "miss",
     );
   },
+};
 
-  /** Tapping the selected ring again returns to SINGLE. */
-  setRing(this: Bull500PlayContext, ring: MarksRing) {
-    toggleMarksRing(this, ring);
-  },
-
-  /** A tap on a board number with the selected ring; the ring then resets. */
-  async recordNumber(this: Bull500PlayContext, n: number) {
-    await recordMarksTap(this, n);
-  },
-
-  /** A tap on the bull with the selected ring: double is the inner bull. */
-  async recordBull(this: Bull500PlayContext) {
-    await recordMarksTap(this, BULL_TARGET_NUMBER);
-  },
-
-  /** A dart off the board: scores nothing. */
-  async recordMiss(this: Bull500PlayContext) {
-    await recordMarksMiss(this);
-  },
-
+/** `bull500Play`'s result and replay methods; each reads its instance through `this`. */
+const bull500PlayResults = {
   uploadAndCompleteSession(this: Bull500PlayContext): Promise<void> {
     const turns = [...this.$store.game.turns];
     return playUploadAndCompleteSession(this, (finalState) => ({
@@ -174,5 +153,7 @@ export function bull500Play() {
 
     ring: "SINGLE" as MarksRing,
     ...bull500PlayMethods,
+    ...numberBullMissTapActions(),
+    ...bull500PlayResults,
   };
 }

@@ -1,3 +1,4 @@
+import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@client/api/sessions", () => ({
@@ -315,6 +316,13 @@ describe("bull500 resume", () => {
 });
 
 describe("bull500Play shape", () => {
+  it("takes its tap handlers from the shared NumberBullMiss actions", () => {
+    const shared = Object.keys(numberBullMissTapActions());
+    expect(
+      Object.keys(bull500Play()).filter((key) => shared.includes(key)),
+    ).toEqual(shared);
+  });
+
   it("keeps its keys, in order", () => {
     expect(shapeOf(bull500Play())).toMatchSnapshot();
   });
