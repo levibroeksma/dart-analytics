@@ -1237,6 +1237,51 @@ export type GolfDartsState = MultiSeatState<GolfDartsSeatState> & {
 /** Golf Darts' one visit action: stop the open visit, banking its last dart. */
 export type GolfDartsAction = { kind: "STOP" };
 
+/** Where a fixed-visits game with a tie playoff stands: its status, the winning seat index, and the visits each seat throws before it is done for now. */
+export type PlayoffStanding = {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winner: number | null;
+  needs: number[];
+};
+
+/** What `playoffStanding` reads per seat: closed visits, the total over the regular visits, and the value of its `round`-th playoff visit. */
+export type PlayoffSeats = {
+  visits: readonly number[];
+  totals: readonly number[];
+  playoff: (seat: number, round: number) => number;
+};
+
+/** One closed Bowling Darts frame: the pins each dart counted, each dart's mark (`X`, `/`, `-` or its pins) and its score (`null` while a bonus dart is unthrown). */
+export type BowlingFrame = {
+  pins: number[];
+  marks: string[];
+  score: number | null;
+};
+
+/**
+ * One Bowling Darts seat: its running total (bonus darts count as they are
+ * thrown), its closed frames 1-10, its tie-break frames' pins, closed
+ * visits, the open frame's darts, the frame it plays next (11 onward is a
+ * tie-break) and the pins standing in the open rack.
+ */
+export type BowlingDartsSeatState = SeatState & {
+  total: number;
+  frames: BowlingFrame[];
+  tieBreaks: number[];
+  visits: number;
+  dartsInVisit: number;
+  frame: number;
+  standing: number;
+};
+
+/** Bowling Darts' folded state: the highest total wins, a tie goes to tie-break frames (`playoff` once one is owed or thrown). */
+export type BowlingDartsState = MultiSeatState<BowlingDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  playoff: boolean;
+  seats: BowlingDartsSeatState[];
+};
+
 /**
  * One English Cricket seat: the runs it batted over its closed batting
  * visits, its best visit's runs, the wickets it took bowling, its visits in

@@ -8,6 +8,9 @@ import type {
   DartFact,
   DartObservation,
   EngineFacts,
+  PlayoffSeats,
+  PlayoffStanding,
+  SeatState,
   TurnFact,
   VisitPointsSeat,
 } from "@modules/types";
@@ -246,5 +249,94 @@ export function roundsVisitSpec<
             (seat.participantRef === state.activeParticipantRef ? 1 : 0),
       );
     },
+  };
+}
+
+/** The seats holding the best of `values` (`best` direction) among `pool`. */
+function bestSeats(
+  pool: readonly number[],
+  value: (seat: number) => number,
+  best: "LOWEST" | "HIGHEST",
+): number[] {
+  const values = pool.map(value);
+  const top = best === "LOWEST" ? Math.min(...values) : Math.max(...values);
+  return pool.filter((_, index) => values[index] === top);
+}
+
+/**
+ * A fixed-visits game decided by its best total, with ties played off a
+ * visit at a time (Golf Darts' hole-1 playoff, Bowling Darts' tie-break
+ * frame): once every seat has thrown `regular` visits, the single best total
+ * wins; seats level on it throw one more visit each, and the single best
+ * value of that round wins, else those still level throw again.
+ */
+export function playoffStanding(
+  seats: PlayoffSeats,
+  regular: number,
+  best: "LOWEST" | "HIGHEST",
+): PlayoffStanding {
+  const needs = seats.visits.map(() => regular);
+  if (seats.visits.some((visits) => visits < regular))
+    return { status: "IN_PROGRESS", winner: null, needs };
+  const all = seats.visits.map((_, seat) => seat);
+  let tied = bestSeats(all, (seat) => seats.totals[seat], best);
+  for (let round = 0; tied.length > 1; round += 1) {
+    if (tied.some((seat) => seats.visits[seat] <= regular + round)) {
+      const owed = needs.map((count, seat) =>
+        tied.includes(seat) ? regular + round + 1 : count,
+      );
+      return { status: "IN_PROGRESS", winner: null, needs: owed };
+    }
+    tied = bestSeats(tied, (seat) => seats.playoff(seat, round), best);
+  }
+  return { status: "COMPLETE", winner: tied[0], needs };
+}
+
+/**
+ * Folds a `PER_SEAT` fixed-visits game with a tie playoff (Golf Darts,
+ * Bowling Darts): each seat's own turns through `foldSeat`, the standing
+ * over every seat, the active seat (the next one still owed a visit) and
+ * whether a playoff past the `regular` visits has started or is owed.
+ */
+export function foldPlayoffGame<TSeat extends SeatState & { visits: number }>(
+  facts: EngineFacts,
+  seatFacts: readonly SeatFact[],
+  foldSeat: (
+    turns: readonly TurnFact[],
+  ) => Omit<TSeat, "participantRef" | "sideKey">,
+  standingOf: (seats: readonly TSeat[]) => PlayoffStanding,
+  regular: number,
+) {
+  const seats = seatFacts.map(
+    (seat) =>
+      ({
+        participantRef: seat.participantRef,
+        sideKey: seat.sideKey,
+        ...foldSeat(
+          facts.turns.filter(
+            (turn) => turn.participantRef === seat.participantRef,
+          ),
+        ),
+      }) as TSeat,
+  );
+  const standing = standingOf(seats);
+  const active = activeSeat(
+    facts,
+    seatFacts,
+    "PER_SEAT",
+    completedByIndex(
+      seats,
+      seats.map((seat, index) => seat.visits >= standing.needs[index]),
+    ),
+  );
+  return {
+    activeParticipantRef: active.participantRef,
+    status: standing.status,
+    winningSideKey:
+      standing.winner === null ? null : seats[standing.winner].sideKey,
+    playoff:
+      seats.some((seat) => seat.visits > regular) ||
+      standing.needs.some((owed) => owed > regular),
+    seats,
   };
 }

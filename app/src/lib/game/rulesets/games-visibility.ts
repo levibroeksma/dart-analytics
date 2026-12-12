@@ -239,6 +239,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Nine holes, last dart counts. Lowest strokes wins.",
   },
   {
+    rulesetVersionKey: "BOWLING_DARTS_V1",
+    gameTypeKey: "BOWLING_DARTS",
+    group: "CLASSICS",
+    href: "/games/bowling-darts/setup",
+    title: "Bowling Darts",
+    caption: "Ten frames in one alley number. Strikes, spares, highest total.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

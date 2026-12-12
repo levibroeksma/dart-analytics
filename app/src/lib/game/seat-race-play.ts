@@ -7,19 +7,26 @@ import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { matchWinnerName } from "@lib/game/match-result-text";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
+  playPreviewSegments,
   playUploadAndCompleteSession,
   resumeGameEngine,
   runPlayAgain,
 } from "@lib/game/play-lifecycle";
-import type { RulesetVersionKey } from "@lib/types";
+import type { RulesetVersionKey, Seated } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
 import type {
+  DartFact,
   DartObservation,
   EngineFacts,
   MultiSeatState,
   SeatState,
 } from "@modules/types";
-import type { MarksRing, PlayLifecycleContext, SeatRaceResults } from "./types";
+import type {
+  GamePreviewSegment,
+  MarksRing,
+  PlayLifecycleContext,
+  SeatRaceResults,
+} from "./types";
 
 /** A finished seated game's state: one winning side (or none) and its seats. */
 type SeatRaceState<TSeat extends SeatState> = MultiSeatState<TSeat> & {
@@ -36,16 +43,22 @@ type SeatRaceContext<TSeat extends SeatState, TRow> = PlayLifecycleContext<
  * The play-page base of a seated board game on the number/bull/miss tap
  * input (Indy 500, Castle): screen state, the starter step, board darts and
  * resume for `rulesetVersionKey`, the shared actions, the tap handlers and
- * a plain Play Again (a game that resends per-seat config overrides it).
+ * Play Again, which resends `wire(prior config)` as overrides when given
+ * (a setup choice such as Gold Hunt's rounds) and otherwise the plain preset.
+ * With `previewHit`, the visit preview marks each dart a hit or a miss by it.
  */
 export function numberBullMissBoardPlay<
   TEngine extends GameEngine<DartObservation, MultiSeatState>,
   TResults,
+  TConfig extends object = object,
 >(spec: {
   gameTypeKey: string;
   rulesetVersionKey: RulesetVersionKey;
   isEngine: (candidate: unknown) => candidate is TEngine;
+  wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
+  previewHit?: (dart: DartFact, config: Seated<TConfig> | null) => boolean;
 }) {
+  const { wire, previewHit } = spec;
   return {
     ...playScreenState<TEngine, TResults>(),
     ...playAgainStarterData(),
@@ -59,14 +72,30 @@ export function numberBullMissBoardPlay<
     ...numberBullMissTapActions(),
 
     /** Replays the same preset with the chosen starter seated first. */
-    playAgain(this: PlayLifecycleContext<object, TEngine, TResults>) {
+    playAgain(this: PlayLifecycleContext<TConfig, TEngine, TResults>) {
       return runPlayAgain(
         this,
         spec.gameTypeKey,
         spec.rulesetVersionKey,
         (engine) => (spec.isEngine(engine) ? engine : null),
+        wire &&
+          ((prior) => ({ snapshot: prior as TConfig, wire: wire(prior) })),
       );
     },
+
+    ...(previewHit && {
+      /** The open (or last) visit's darts, each a hit or a miss by `previewHit`. */
+      previewSegments(
+        this: PlayLifecycleContext<TConfig, TEngine, TResults>,
+      ): GamePreviewSegment[] {
+        const config = this.$store.game.configSnapshot;
+        return playPreviewSegments(
+          this.$store.game.turns,
+          this.hiddenTurnKey,
+          (dart) => (previewHit(dart, config) ? "hit" : "miss"),
+        );
+      },
+    }),
   };
 }
 
@@ -132,6 +161,7 @@ export function seatRaceBoardPlay<
   TSeat extends SeatState,
   TRow,
   TReadouts extends object,
+  TConfig extends object = object,
 >(
   spec: {
     gameTypeKey: string;
@@ -139,11 +169,13 @@ export function seatRaceBoardPlay<
     isEngine: (candidate: unknown) => candidate is TEngine;
     seatResult: (seat: TSeat) => TRow;
     noWinner?: string;
+    wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
+    previewHit?: (dart: DartFact, config: Seated<TConfig> | null) => boolean;
   },
   readouts: TReadouts,
 ) {
   return {
-    ...numberBullMissBoardPlay<TEngine, SeatRaceResults<TRow>>(spec),
+    ...numberBullMissBoardPlay<TEngine, SeatRaceResults<TRow>, TConfig>(spec),
     ...readouts,
     ...seatRaceResults(spec.seatResult, spec.noWinner),
   };

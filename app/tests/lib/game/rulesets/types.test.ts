@@ -15,6 +15,7 @@ import {
   WarfareConfig,
   GoldHuntConfig,
   GolfDartsConfig,
+  BowlingDartsConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -1059,5 +1060,24 @@ describe("GolfDartsConfig", () => {
     expect(GolfDartsConfig.safeParse({ holes: 9 }).success).toBe(true);
     expect(GolfDartsConfig.safeParse({ holes: 18 }).success).toBe(false);
     expect(GolfDartsConfig.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("BowlingDartsConfig", () => {
+  it("is BOWLING_DARTS_V1's strict schema: an alley number 1-20", () => {
+    expect(RULESET_CONFIGS.BOWLING_DARTS_V1).toBe(BowlingDartsConfig);
+    expect(BowlingDartsConfig.safeParse({ alley_number: 1 }).success).toBe(
+      true,
+    );
+    expect(BowlingDartsConfig.safeParse({ alley_number: 20 }).success).toBe(
+      true,
+    );
+    expect(BowlingDartsConfig.safeParse({ alley_number: 21 }).success).toBe(
+      false,
+    );
+    expect(BowlingDartsConfig.safeParse({ alley_number: 7.5 }).success).toBe(
+      false,
+    );
+    expect(BowlingDartsConfig.safeParse({}).success).toBe(false);
   });
 });

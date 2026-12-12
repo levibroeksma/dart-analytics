@@ -1,6 +1,7 @@
 # Bowling Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
+Game type: `BOWLING_DARTS`
 Entry points: standalone
 Kernel: VISIT_POINTS
 
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats) | V1 | 2+ | |
+| Three or four seats | Deferred | 2+ | Blocked on: setup seats one guest beside the player, as for every seated game so far |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source allows up to eight |
 | Config screen (presets shown) | V1 | All | |
 | Alley number: one number, 1–20, agreed before play | V1 | All | |
@@ -61,7 +63,7 @@ frames.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats | Shown, locked |
 | Alley number | None; one must be picked (1–20) | Editable |
 | Frames | 10 | Shown, locked |
 | Pin values | T 10, D 9, inner single 7, outer single 3 | Shown, locked |
@@ -70,9 +72,9 @@ Seat order is fixed at setup; seat 1 throws first in every frame. The source
 agrees the alley number "before play begins" and gives it no default, so V1
 asks for a pick. The alley is one number for the whole game and for every seat.
 
-A new ruleset has no entry in `SEAT_CAPS`, so a session seats one player until
-one is added (`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`); the four-seat
-cap above is the file-wide ceiling (`#MAX_SEATS`).
+V1 seats exactly two (`app/src/services/session-seats.service.ts#SEAT_CAPS`
+and `#SEAT_FLOORS`). The setup screen offers no pre-selected alley number:
+Start waits for a pick; the stored preset's `alley_number` is replaced by it.
 
 ## How to play
 
@@ -187,7 +189,9 @@ and the tie-break frames thrown, if any.
 
 ## Capture
 
-Bowling Darts is unbuilt; this is the capture shape its V1 is designed for.
+V1 ships this capture shape ([pending:bowling-darts-on-visit-points-kernel]).
+A frame is one turn of one to three darts that the engine closes as its racks
+dictate; tie-break frames are further turns in the same block.
 
 - **Capture / input mode:** ANALYTICS + VISUAL_BOARD only. A pin value depends
   on the inner single against the outer single, and the keypad
@@ -196,8 +200,9 @@ Bowling Darts is unbuilt; this is the capture shape its V1 is designed for.
   (`docs/architecture/05-Database/06-Spec/01-Reference-Layer.md:335`, `:336-337`;
   zones seeded in `database/seeds/0006_single_band_dart_zones.sql:23`, `:30`).
   QUICK_SCORE cannot carry the game either: a visit total says nothing of the
-  racks inside it. `app/src/lib/game/rulesets/capabilities.ts` declares each
-  ruleset's pairs; this one has no entry yet.
+  racks inside it. `app/src/lib/game/rulesets/capabilities.ts` declares
+  `BOWLING_DARTS_V1: [VISUAL_BOARD]`, and the validator rejects any other pair
+  and any unbanded `SINGLE` dart.
 - **One dart's fact:** intended = **nothing stored** (free aim; the alley
   number is a game setting, not a per-dart choice). Hit = the number and zone
   where it landed (`INNER_SINGLE`, `OUTER_SINGLE`, `DOUBLE`, `TREBLE`, a bull,
