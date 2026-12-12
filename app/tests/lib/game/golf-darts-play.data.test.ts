@@ -170,6 +170,20 @@ describe("golfDartsPlay", () => {
     ]);
   });
 
+  it("marks hole 2's darts against the 2 once the seat has played hole 1", async () => {
+    const ctx = await started();
+    await throwAll(ctx, [s1(1)]);
+    await ctx.stop();
+    await throwAll(ctx, [s1(1)]);
+    await ctx.stop();
+    await throwAll(ctx, [s1(2), s1(1)]);
+    expect(ctx.previewSegments().map((seg) => seg.status)).toEqual([
+      "hit",
+      "miss",
+      "empty",
+    ]);
+  });
+
   it("opens Stop once the visit holds a dart, and stops the visit", async () => {
     const ctx = await started();
     expect(ctx.canStop()).toBe(false);

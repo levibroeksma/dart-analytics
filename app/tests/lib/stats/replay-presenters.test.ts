@@ -1,3 +1,4 @@
+import type { DartZoneKey } from "@modules/types";
 import { zoneCentroid } from "@lib/game/board/board-geometry.module";
 import { describe, expect, it } from "vitest";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
@@ -21,6 +22,7 @@ import { WarfareEngine } from "@modules/game/warfare.engine.module";
 import { GoldHuntEngine } from "@modules/game/gold-hunt.engine.module";
 import { GolfDartsEngine } from "@modules/game/golf-darts.engine.module";
 import { BowlingDartsEngine } from "@modules/game/bowling-darts.engine.module";
+import { DolfEngine } from "@modules/game/dolf.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1773,5 +1775,38 @@ describe("REPLAY_PRESENTERS.BOWLING_DARTS", () => {
       config,
     ).map((cell) => (cell.kind === "value" ? cell.value : ""));
     expect(cells).toEqual(["2", "3 /", "30"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.DOLF", () => {
+  const config = {
+    holes: 20 as const,
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const dart = (n: number, zone: DartZoneKey) => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("shows the hole, its score and the total against par", () => {
+    const engine = new DolfEngine(config);
+    for (let i = 0; i < 6; i += 1) engine.record(dart(1, "OUTER_SINGLE"));
+    const before = engine.state();
+    engine.record(dart(2, "TREBLE"));
+    engine.record(dart(2, "DOUBLE"));
+    engine.record(dart(5, "OUTER_SINGLE"));
+    const turn = engine.facts().turns.at(-1)!;
+    const cells = REPLAY_PRESENTERS.DOLF.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+    expect(cells).toEqual(["2", "-2", "-2"]);
   });
 });

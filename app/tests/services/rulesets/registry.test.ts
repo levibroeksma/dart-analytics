@@ -11,6 +11,7 @@ import { warfareValidator } from "@services/rulesets/warfare/warfare.validator";
 import { goldHuntValidator } from "@services/rulesets/gold-hunt/gold-hunt.validator";
 import { golfDartsValidator } from "@services/rulesets/golf-darts/golf-darts.validator";
 import { bowlingDartsValidator } from "@services/rulesets/bowling-darts/bowling-darts.validator";
+import { dolfValidator } from "@services/rulesets/dolf/dolf.validator";
 import { bobs27V2Validator } from "@services/rulesets/bobs27/bobs27.validator";
 import {
   aroundTheClockV2Validator,
@@ -54,6 +55,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the Bowling Darts validator for BOWLING_DARTS_V1", () => {
     expect(getRulesetValidator("BOWLING_DARTS_V1")).toBe(bowlingDartsValidator);
+  });
+
+  it("returns the DOLF validator for DOLF_V1", () => {
+    expect(getRulesetValidator("DOLF_V1")).toBe(dolfValidator);
   });
 
   it("returns the Castle validator for CASTLE_V1", () => {

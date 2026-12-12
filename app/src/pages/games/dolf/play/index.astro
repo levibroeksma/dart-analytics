@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Dolf from "@components/layout/games/interfaces/Dolf.astro";
+import DolfResults from "@components/layout/games/result-modals/DolfResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="DOLF — Play"
+  gameTitle="DOLF"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="dolfPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/dolf/setup">
+    {/* Gameplay view */}
+    <Dolf
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <DolfResults />
+  </PlayPageShell>
+</GameLayout>

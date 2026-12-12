@@ -28,6 +28,13 @@ import type {
   SeatRaceResults,
 } from "./types";
 
+/** Whether a preview dart is a hit, from the config and the thrower's zero-based visit index (its hole or round). */
+type PreviewHit<TConfig> = (
+  dart: DartFact,
+  config: Seated<TConfig> | null,
+  visitIndex: number,
+) => boolean;
+
 /** A finished seated game's state: one winning side (or none) and its seats. */
 type SeatRaceState<TSeat extends SeatState> = MultiSeatState<TSeat> & {
   winningSideKey: string | null;
@@ -45,7 +52,8 @@ type SeatRaceContext<TSeat extends SeatState, TRow> = PlayLifecycleContext<
  * resume for `rulesetVersionKey`, the shared actions, the tap handlers and
  * Play Again, which resends `wire(prior config)` as overrides when given
  * (a setup choice such as Gold Hunt's rounds) and otherwise the plain preset.
- * With `previewHit`, the visit preview marks each dart a hit or a miss by it.
+ * With `previewHit`, the visit preview marks each dart a hit or a miss by it,
+ * given the thrower's visit index (Golf Darts' hole).
  */
 export function numberBullMissBoardPlay<
   TEngine extends GameEngine<DartObservation, MultiSeatState>,
@@ -56,7 +64,7 @@ export function numberBullMissBoardPlay<
   rulesetVersionKey: RulesetVersionKey;
   isEngine: (candidate: unknown) => candidate is TEngine;
   wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
-  previewHit?: (dart: DartFact, config: Seated<TConfig> | null) => boolean;
+  previewHit?: PreviewHit<TConfig>;
 }) {
   const { wire, previewHit } = spec;
   return {
@@ -88,11 +96,12 @@ export function numberBullMissBoardPlay<
       previewSegments(
         this: PlayLifecycleContext<TConfig, TEngine, TResults>,
       ): GamePreviewSegment[] {
-        const config = this.$store.game.configSnapshot;
-        return playPreviewSegments(
-          this.$store.game.turns,
-          this.hiddenTurnKey,
-          (dart) => (previewHit(dart, config) ? "hit" : "miss"),
+        const { configSnapshot, turns } = this.$store.game;
+        const thrower = turns.at(-1)?.participantRef;
+        const visitIndex =
+          turns.filter((turn) => turn.participantRef === thrower).length - 1;
+        return playPreviewSegments(turns, this.hiddenTurnKey, (dart) =>
+          previewHit(dart, configSnapshot, visitIndex) ? "hit" : "miss",
         );
       },
     }),
@@ -170,7 +179,7 @@ export function seatRaceBoardPlay<
     seatResult: (seat: TSeat) => TRow;
     noWinner?: string;
     wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
-    previewHit?: (dart: DartFact, config: Seated<TConfig> | null) => boolean;
+    previewHit?: PreviewHit<TConfig>;
   },
   readouts: TReadouts,
 ) {
