@@ -1,0 +1,194 @@
+# Backfill overrides: a level for each PR merged before titles carried a
+# conventional type and that ships something (the rules would make it a patch).
+# <PR number>\t<major|minor|patch|none>\t<title, as merged>
+# minor: a new page, game, mode, screen, stat, setting or capability for the player.
+# patch: a fix, polish, refactor or internal change with no new capability.
+# Read only by scripts/release/backfill.mjs; the merge-time job ignores it.
+# Spec: docs/superpowers/specs/2026-12-12-release-versioning-design.md.
+1	minor	Fix/neon dart analytics
+7	patch	Normalize read-model views & freeze v1 API response contracts
+10	patch	Apply migrations 0015/0016 and sync introspected schema
+17	patch	Architecture review remediation: single docs/ tree, DB contract fix, frontend security decision, quality gates
+19	minor	Apply dark teal theme across app shell and navigation
+23	patch	Relocate tests to app/tests/, inline Button variant logic
+25	patch	Auth file reorg + frontend conventions hardening
+26	patch	Introduce canonical frontend style guide + fix drift it surfaced
+29	minor	Score Training game engine: first end-to-end vertical slice
+30	patch	Astro/TS comment conventions, Prettier, and CI gates (D123)
+32	patch	docs/ui: style guide alignment + cn() CI gate
+39	patch	Add Cloudflare deployment specs and manual guide
+40	patch	Automate Cloudflare deployment with config setup
+45	patch	Fix: defer Neon env parsing so prerendered pages don't break in CI
+41	minor	Add Bob's 27 game engine (V1 traditional, engine-only)
+52	minor	Land the remaining engine stack (Singles, Doubles, 501) on main
+53	patch	Put all six game engines on one GameEngine contract
+54	patch	Fix game store version-check timing (production session loop)
+56	patch	Mechanize CLAUDE.md gates, extract procedures into skills
+57	patch	Fix Alpine loading spinners and Button.astro misusage (#49, #50)
+59	patch	Add design spec for iOS Home Screen web app auth fix (#55)
+60	patch	Fix iOS standalone web app content overlapping status bar
+61	patch	Harden Tailwind v4 utility syntax via style-tokens gate (D175)
+63	patch	Fix logo size
+64	minor	Score Training: configurable session duration (v2 setup)
+66	minor	Add 501 recreational v1: setup, play, checkout hints and leg stats
+73	minor	Visual board input: capture core (plan 1)
+74	patch	Score Training visit progress stats + shared play helpers
+75	minor	Visual board input: capability declaration and player settings (plan 2)
+76	minor	Visual board input: press-drag-release capture wired into both play pages (plan 3)
+77	patch	Board polish: magnifier read above the circle, real dartboard colors
+82	patch	Fix dartboard proportions, magnifier/button styling, handedness, 501 leg stats
+85	patch	Fix magnifier side-jump during drag (#83), one-line handedness picker (#84)
+86	patch	Reuse InfoSection in AppModeForm; keep handedness labels on one line
+87	minor	501: extended setup config (starting score, firstTo restyle, stat tile reorder)
+89	patch	Bob's 27 Phase 1: running score uses board value, not face value
+90	minor	Bob's 27 Phase 2: ANALYTICS + VISUAL_BOARD capability
+91	minor	Bob's 27 Phase 3: setup page + routing
+92	minor	Bob's 27 Phase 4: play page (final phase)
+93	patch	Bob's 27 play page: fix button height, preview reset, and follow-ups
+94	patch	Fix Bob's 27 recreational display: cross icon for misses, score/target swap
+96	minor	Singles Training frontend
+97	minor	Singles Training: target-labeled input buttons + session stat rows
+98	minor	Add Doubles Training v1 frontend design spec
+100	minor	Add Low→High/High→Low/Random order mode to Singles and Doubles Training
+101	patch	Shrink toggle option text to text-xs, single line
+103	patch	Fix jumpy interface, Bob's 27 results modal, 501 finish-dialog label (#102, #95, #88)
+104	patch	Fix games-index skeleton gap/icon shape, update Doubles Training caption
+105	patch	Show Bob's 27 double hit rate as a percentage
+106	patch	Fix games-index skeleton: icon placeholder was stacking below text
+107	patch	Update Analytics mode picker caption
+108	minor	Shanghai v1: solo round-by-round target game
+109	minor	121: single-player X01 checkout ladder (121→170)
+110	patch	update to checkout paths
+111	minor	Add Around the Clock v1
+115	minor	Singles/Doubles Training: ANALYTICS + VISUAL_BOARD capture
+116	minor	121/Shanghai/Around the Clock: ANALYTICS + VISUAL_BOARD (board-tap) capture
+117	minor	Uppercase game inputs, Singles Training summary stats, setup back buttons (#112, #113, #114)
+118	minor	Add profile display name + darts config
+119	minor	Redesign profile settings as inline-edit rows
+120	patch	Fix inline-edit rows attempting an invalid shared save on blur
+134	patch	Replace analytics-mode text block with a badge on /games (#121)
+135	patch	Profile settings page card cleanup (#122)
+136	patch	Widen gap between game-card text and icon
+137	minor	Show the player's display name in setup, falling back to "User"
+138	patch	Move homepage logo into the top-right header
+139	patch	Replace D1/D2/D3 dart-preview labels with a centered, rising "Dart N"
+140	patch	Put setup back button and title on one row; stop hiding the static form while loading
+141	minor	Fix Around the Clock preview hit/miss, add accuracy stat, play-again spinner
+142	patch	Fix 121 active score reset and dartboard hover highlighting (#128, #129)
+143	patch	Fix homepage header logo rendering near-invisible after #126 move
+144	patch	Fix analytics-mode target section shrinking below 40% (#131)
+147	patch	One shape per game: shared setup factory, shared three-dart validator, wiring gate (Spec 3)
+151	minor	TUOD: ANALYTICS + VISUAL_BOARD dart-by-dart capture
+152	minor	Guest player and multi-seat X01
+154	minor	501: add-guest control on the setup screen
+155	patch	501: guest-play UI fixes + shared split scoreboard
+162	minor	Add 1v1 opponent support to the remaining 7 game engines
+163	patch	Close findings F1, F3, F4, F6, F8, F14, F26 (governance + setup/ruleset-doc drift)
+171	minor	Add hit-breakdown and accuracy stats to Doubles Training results modal
+172	patch	Profile page: lay out app-mode radio cards on one line
+174	patch	Fix board magnifier sticking visible after Bounce out (#159)
+175	patch	Unify dart-preview reveal-then-clear timer across input modes
+176	patch	Clear board markers 1500ms after a visit resolves in all 4 remaining games
+177	patch	Fix TUOD: target reactivity, early bust, undo, 1v1 rounds
+178	patch	Fix 121: end the final visit early when no finish is attainable (#164)
+179	patch	Fix 166: seat-scope Shanghai's dart-preview round index in 1v1
+180	patch	Fix 166 (part 2): per-seat results stats in Shanghai's results modal
+181	patch	Fix #168: Score Training live total during an open visit
+182	patch	Consolidate accuracy/hit-rate formatting to 2 decimal places (#173)
+183	minor	Score Training: split-view Previous throw + per-player summary stats (#169)
+186	patch	Engine duplication cleanup: shared bust/checkout rule + otherSeatsComplete predicate
+187	patch	Close F39-F41: shared isDartObservationInput, exerciseBlockStage(), turnsBeforeVisit
+190	minor	501 play-page polish + match summary redesign (issue #167)
+192	minor	121 V2: ROUNDS/MINUTES end conditions
+193	patch	Dedupe recurring alert/results-modal markup across components/
+194	patch	Fix #191: bust TUOD visit on an unfinishable even remainder above 40
+195	minor	Shanghai V2: Target Needed difficulty toggle
+196	patch	Fix rounds/minutes input dropped by Alpine x-if + Fragment
+197	patch	Fix Shanghai V2 play-page resume loop; document prod seed gap
+198	minor	TUOD round/time config parity with Score Training
+204	minor	Add Hard/Extreme mandatory-hit difficulty to Singles Training
+206	patch	Fix Singles Training summary/live stats counting off-target hits as target hits
+209	patch	Polish games list and setup form UI copy/layout
+210	patch	Fix TUOD not recognizing the inner bull as a double checkout (#207)
+211	patch	Result modal consolidation: shared summary components, 1v1 stats data-layer fix, title extraction
+212	patch	Simplify Singles Training results titles
+213	minor	Add a setup-page checkout-hints toggle for 501/121/TUOD
+214	patch	Fix checkout-hints Switch overlapping the input hint above it
+217	minor	DartBot phase 1: deterministic throw engine
+219	minor	DartBot phase 3: dictated strategy, plus F47/F48 fixes
+220	minor	DartBot phase 4: seat admission
+222	minor	DartBot phase 6: the play loop
+223	minor	DartBot phase 7: X01Strategy — 501 opponent mode
+224	patch	Fold Alpine reactivity for six play controllers
+230	minor	Add DartBot level picker to the opponent chooser
+231	minor	Wire Shanghai onto the DartBot play loop
+232	minor	Wire Singles Training onto the DartBot play loop
+233	patch	Fix missing guest opponent slot on Score Training, 121, TUOD setup
+234	minor	DartBot opponent for 121, TUOD, and Score Training
+235	patch	Close D-E: measure the DartBot population prior
+236	patch	Refit DartBot LEVEL_SKILL_TABLE against the D-E population prior (D-L)
+238	minor	Add DartBot level-select stats panel to the opponent chooser
+239	patch	Fix D-L/D-M decision label collision, context maintenance
+240	patch	Recalibrate DartBot's level curve against level 1/15 guardrails (D-N)
+241	minor	Add best-leg stat to 501 1v1 match summary
+242	minor	Dart-level double-out checkout accuracy for 501, TUOD, 121
+243	patch	Fix 1v1 result modal label alignment, add skeleton loading state
+244	minor	Add general statistics views (v_player_visit_facts, v_player_leg_facts)
+245	minor	Statistics overview API: GET /api/statistics/overview
+246	minor	Shanghai V2 admits a 2nd seat: Hard mode survives a guest/DartBot add
+249	minor	Pause/resume on Score Training, TUOD, and 121's MINUTES countdown
+250	patch	Fix 121 checkout validation wrongly resetting the target (#247)
+251	minor	StatCard component + wire the Statistics page to GET /api/statistics/overview
+252	patch	Fix highest-checkout value; log prod-migration deploy gap
+254	minor	Add Quick Subtract trivia tool
+257	patch	Restyle StatCard: glass background, swap label/hint, accent value
+258	patch	Fix pause/resume visibility for timed games
+259	patch	Fix pause/resume UI per review feedback
+260	minor	Training schema: generalise exercise layer for non-game exercises (Part A)
+261	minor	Training session phase 1, Part B: exercise/training engines
+266	minor	Singles Training: add Accuracy scoring mode (SINGLES_V3)
+267	patch	Fix db:migrate/db:seed env wiring and a seed ordering bug for exercise_templates
+269	minor	Make Balanced Training playable end-to-end
+271	minor	Replace Warm-Up's manual-advance panel with a count-up timer and highlighted dartboard
+277	minor	Give Balanced Training a Leave button and hide the bottom nav during play
+279	patch	Surface errors from Balanced Training's step transition instead of swallowing them
+311	minor	Add screen wake lock to game and training-session pages
+315	patch	Fix double skeleton in 1v1 results modals
+322	patch	Give Switching/Double Pattern play screens the game shape
+323	patch	Fix ExerciseBoardInputPanel's dead x-show gate hiding the exercise board
+324	patch	Fix Switching's unuploadable dart facts (null intended zone)
+433	patch	Fix: visual board input panel doesn't fill available screen space
+534	minor	Routine step-kind generalisation: any eligible game can be a routine step
+536	minor	Weekly training schedules: named schedules, Today card, activate/deactivate
+543	patch	Skip 121/TUOD career-checkout replay when the stored snapshot names no seats
+557	patch	Unlock SegmentTimer audio in Score Training, TUOD, 121, and Quick Subtract (#307)
+599	minor	Remove default Standard Practice/Warm-Up routines; one routine Select on /training
+613	minor	Statistics phase 1a: base views and date-range index (0043)
+616	minor	Statistics phase 1b: game session list, foundation sections, IndexedDB cache
+618	minor	Statistics phase 2: board sections (heatmap, target-accuracy, confusion, grouping, miss-direction, loose-darts)
+621	minor	Statistics phase 3: checkout family for 501/121/TUOD
+625	minor	Statistics phase 4: derived intent and game-specific sections for Singles/Shanghai/Around the Clock/Bob's 27
+657	patch	Stats pages: glass cards, rounded-2xl, display headings
+666	patch	Address oldest open issues: #294, #301, #308, #329
+781	patch	Fix session result skeleton title outside card
+960	patch	Discovered-work batch: clamp notices, /games resume deck, Switching paging
+984	patch	Track kernel; Doubles Training bound to it (D468)
+985	patch	Track kernel PR 2: Bob's 27 bound to the kernel (D468)
+986	patch	Singles Training on the shell + Track kernel; shell serves several ruleset keys (D468)
+987	patch	Around the Clock on the shell + Track kernel; shell timer and state-aware visit close (D468)
+1115	patch	Checkout kernel PR 2: Random Checkout on the kernel and exercise shell
+1120	patch	Visit points kernel PR 1: kernel + Score Threshold on the exercise shell
+1127	patch	Visit points PR 2: Score Training onto the kernel and the game shell
+1197	patch	Duplication backlog Phase 1a: shared play-screen parts
+1208	patch	Duplication backlog Phase 1b: score-input and Mickey Mouse play factories on shared parts
+1214	patch	Duplication backlog Phase 2: setup screens on shared parts
+1217	patch	Duplication backlog Phase 3a: stats section modules on shared bucket helpers
+1220	patch	Duplication backlog Phase 3b: statistics read path on shared bucket window and helpers
+1221	patch	Duplication backlog Phase 3c: CRUD write path, routes and validators
+1222	patch	Design-system sync on the Design System artifact (D521)
+1348	patch	MADR decision ledger: 1 file per decision + numbering bot
+1375	patch	Mock-reset hooks gate; stats session-level reads use VISUAL_BOARD population
+1380	patch	Issue fixes: target key validation, Score Training last dart, results title skeleton, board key row
+1383	patch	Issue fixes: finishing board dart, finishable-double rule, 501 variation bounds, ledger cleanup, stats docs
+1386	patch	Issue fixes: remove gameStats store, 501 held finishing dart, inner-bull hint, pre-commit order, type-gate wrapper
+1387	patch	Issue fixes: orphaned stats helpers, keyed merge and pass rows, Mickey Mouse summary stats
