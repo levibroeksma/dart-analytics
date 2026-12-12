@@ -1,3 +1,4 @@
+import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fivesSetup } from "@lib/game/fives-setup.data";
 import type { FivesSetupContext } from "@lib/types";
@@ -109,5 +110,17 @@ describe("fivesSetup", () => {
       "PLAYER",
     ]);
     expect(call.participants.map((p: any) => p.sideKey)).toEqual(["A", "B"]);
+  });
+});
+
+describe("fivesSetup controller source", () => {
+  it("is the guest-required preset controller for FIVES", () => {
+    const shared = createGuestRequiredSetupController({
+      gameTypeKey: "FIVES",
+      rulesetVersionKey: "FIVES_V1",
+      playHref: "",
+      label: "",
+    });
+    expect(Object.keys(fivesSetup())).toEqual(Object.keys(shared));
   });
 });

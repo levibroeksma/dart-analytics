@@ -11,6 +11,7 @@ import {
 import { AceEngine, aceTargetFor } from "@modules/game/ace.engine.module";
 import { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import { FivesEngine } from "@modules/game/fives.engine.module";
+import { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1321,5 +1322,47 @@ describe("REPLAY_PRESENTERS.PRISONER", () => {
       { participantId: "p1", label: "Darts", value: "2" },
       { participantId: "p2", label: "Darts", value: "3" },
     ]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.GOTCHA", () => {
+  const config = {
+    target: 301 as const,
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Guest",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+
+  function lastCells(visits: number[]) {
+    const engine = new GotchaEngine(config);
+    for (const visit of visits.slice(0, -1)) engine.record(visit);
+    const before = engine.state();
+    engine.record(visits.at(-1)!);
+    const turn = engine.facts().turns.at(-1)!;
+    const cells = REPLAY_PRESENTERS.GOTCHA.turn(
+      { turn, before, after: engine.state() },
+      config,
+    );
+    return cells.map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the visit, the points booked and the running total", () => {
+    expect(lastCells([60])).toEqual(["60", "+60", "60"]);
+  });
+
+  it("marks a kill and a bust", () => {
+    expect(lastCells([100, 60, 0, 40])).toEqual(["40", "Kill", "100"]);
+    expect(lastCells([180, 0, 100, 0, 60])).toEqual(["60", "Bust", "280"]);
   });
 });

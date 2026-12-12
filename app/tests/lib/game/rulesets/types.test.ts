@@ -6,6 +6,7 @@ import {
   ACE_ROUNDS_MIN,
   AceConfig,
   Bull500Config,
+  GotchaConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -932,5 +933,17 @@ describe("Bull500Config", () => {
       Bull500Config.safeParse({ target: 500, live_number: 20, extra: 1 })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("GotchaConfig", () => {
+  it("is GOTCHA_V1's strict locked schema", () => {
+    expect(RULESET_CONFIGS.GOTCHA_V1).toBe(GotchaConfig);
+    expect(GotchaConfig.safeParse({ target: 301 }).success).toBe(true);
+    expect(GotchaConfig.safeParse({}).success).toBe(false);
+    expect(GotchaConfig.safeParse({ target: 501 }).success).toBe(false);
+    expect(GotchaConfig.safeParse({ target: 301, extra: 1 }).success).toBe(
+      false,
+    );
   });
 });

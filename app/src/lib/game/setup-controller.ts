@@ -27,8 +27,8 @@ import type {
  * V1 seeds exactly one configuration preset per game; index 0 is always that
  * preset.
  *
- * Five games use this: Bob's 27, Shanghai, Around the Clock, Singles
- * Training and Doubles Training. `501`, Score Training, 121 and TUOD share
+ * Bob's 27, Shanghai, Around the Clock, Singles Training, Doubles Training
+ * and the guest-required games below use this. `501`, Score Training, 121 and TUOD share
  * `startPresetSession` with it but keep their own `init` and pre-start steps
  * (preset choice, clamping, override building) in a hand-written setup
  * context — routing those through here would need one hook per branch,
@@ -178,4 +178,27 @@ export async function startPresetSession<Ctx extends PresetSetupContext>(
   } finally {
     ctx.loading = false;
   }
+}
+
+/**
+ * `createPresetSetupController` for a game that needs a second seat: Start
+ * needs a guest seated (the setup screens seat one), and `start` is a no-op
+ * while `canStart()` is false. Fives, Follow the Leader, Prisoner and Gotcha.
+ */
+export function createGuestRequiredSetupController<
+  Ctx extends PresetSetupContext & { canStart(): boolean },
+>(options: PresetSetupControllerOptions<Ctx>) {
+  const base = createPresetSetupController<Ctx>(options);
+  return {
+    ...base,
+
+    canStart(this: Ctx) {
+      return this.guests.length > 0;
+    },
+
+    async start(this: Ctx) {
+      if (!this.canStart()) return;
+      await base.start.call(this);
+    },
+  };
 }

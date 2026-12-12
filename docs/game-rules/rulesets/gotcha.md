@@ -1,7 +1,8 @@
 # Gotcha
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
 Entry points: standalone
+Game type: `GOTCHA`
 Kernel: VISIT_POINTS
 
 ## Features
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats) | V1 | 2+ | |
+| Three or four seats | Deferred | 2+ | Blocked on: setup seats one guest or bot (`app/src/lib/game/guest-list.ts:19`) and the play screen draws two seats (`app/src/components/layout/games/SplitScoreboard.astro:3`); the engine already takes four |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`) |
 | Config screen (presets shown) | V1 | All | |
 | Count up from 0 to exactly 301 | V1 | All | |
@@ -54,7 +56,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats (min 2; the engine takes up to 4) | Shown, locked |
 | Target | 301 | Shown, locked |
 | Finish | Any dart | Shown, locked |
 
@@ -82,10 +84,16 @@ what it was before the visit.
 - Only the end-of-visit total counts, not a dart mid-visit.
 - One visit can **kill** several opponents at once.
 - A bust is void, so it kills nobody.
+- Two seats can never stand on the same total above 0: the visit that would
+  put them there kills. So a kill always hits exactly one opponent in
+  practice, and a visit that leaves its thrower on 0 kills nobody (an
+  opponent on 0 has nothing to lose).
 
 ### Ends when
 
-A seat's running total is exactly 301; it wins at once.
+A seat's running total is exactly 301 at the end of a visit; it wins at
+once. The visit is judged on its total, so a visit that touches 301 on dart 2
+and passes it on dart 3 is a bust (resolved by Levi, 2026-12-12).
 
 ### Result
 
@@ -109,7 +117,7 @@ Winner, each seat's final total, kills made and suffered, busts.
 
 ## Capture
 
-Gotcha is unbuilt; this is the capture shape its V1 is designed for.
+Gotcha V1 ships with this capture shape.
 
 - **Capture / input mode:** RECREATIONAL + QUICK_SCORE (visit totals) or
   VISUAL_BOARD (one dart row each), as Score Training (`score-training.md`
@@ -137,7 +145,5 @@ Gotcha is unbuilt; this is the capture shape its V1 is designed for.
 
 ## Open questions
 
-- Does reaching exactly 301 mid-visit end the visit? The source judges the
-  turn total, so as written dart 3 can bust a visit that touched 301.
 - A solo mode: with no one to kill it is a race to exactly 301, close to Nine
   Dart Century (`../training/exercises/nine-dart-century.md`). Wanted?

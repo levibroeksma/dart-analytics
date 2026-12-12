@@ -30,6 +30,8 @@ import { fivesSetup } from "@lib/game/fives-setup.data";
 import { fivesPlay } from "@lib/game/fives-play.data";
 import { bull500Setup } from "@lib/game/bull-500-setup.data";
 import { bull500Play } from "@lib/game/bull-500-play.data";
+import { gotchaSetup } from "@lib/game/gotcha-setup.data";
+import { gotchaPlay } from "@lib/game/gotcha-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
@@ -134,6 +136,8 @@ export function registerRouteData(Alpine: Alpine) {
   Alpine.data("fivesPlay", fivesPlay);
   Alpine.data("bull500Setup", bull500Setup);
   Alpine.data("bull500Play", bull500Play);
+  Alpine.data("gotchaSetup", gotchaSetup);
+  Alpine.data("gotchaPlay", gotchaPlay);
   Alpine.data("aceSetup", aceSetup);
   Alpine.data("acePlay", acePlay);
   Alpine.data("followTheLeaderSetup", followTheLeaderSetup);

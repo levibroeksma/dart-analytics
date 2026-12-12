@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "TARGET", value: "Exactly 301" },
+  { label: "OVERSHOOT", value: "Bust" },
+  { label: "KILL", value: "Opponent back to 0" },
+];
+const infoSection = {
+  title: "Gotcha rules",
+  description:
+    "Count up from 0. Each visit adds its three-dart total. A visit that would pass 301 is a bust and scores nothing. End a visit on an opponent's exact total and they go back to 0. First to exactly 301 wins. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Gotcha"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

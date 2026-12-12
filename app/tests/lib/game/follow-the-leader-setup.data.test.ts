@@ -1,3 +1,4 @@
+import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
 import { variantsPlayAgain } from "@lib/game/play-lifecycle";
@@ -118,5 +119,17 @@ describe("followTheLeaderSetup", () => {
     const out = replay({ lives: 3, seats: [] } as any) as any;
     expect(out.snapshot).toEqual({ lives: 3 });
     expect(out.wire).toEqual({ lives: 3 });
+  });
+});
+
+describe("followTheLeaderSetup controller source", () => {
+  it("is the guest-required preset controller for FOLLOW_THE_LEADER", () => {
+    const shared = createGuestRequiredSetupController({
+      gameTypeKey: "FOLLOW_THE_LEADER",
+      rulesetVersionKey: "FOLLOW_THE_LEADER_V1",
+      playHref: "",
+      label: "",
+    });
+    expect(Object.keys(followTheLeaderSetup())).toEqual(Object.keys(shared));
   });
 });

@@ -70,6 +70,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Hit the bull, then score on the 20. First to 500.",
   },
   {
+    rulesetVersionKey: "GOTCHA_V1",
+    gameTypeKey: "GOTCHA",
+    group: "MATCH_PLAY",
+    href: "/games/gotcha/setup",
+    title: "Gotcha",
+    caption: "Count up to exactly 301. Land on a rival's total to reset them.",
+  },
+  {
     rulesetVersionKey: "ACE_V1",
     gameTypeKey: "ACE",
     group: "MATCH_PLAY",

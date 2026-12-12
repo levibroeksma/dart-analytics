@@ -1,7 +1,10 @@
 import { boardScore } from "./board-progression.module";
+import { activeSeat } from "./seat-rota.module";
+import type { SeatFact } from "@lib/types";
 import type {
   DartFact,
   DartObservation,
+  EngineFacts,
   TurnFact,
   VisitPointsSeat,
 } from "@modules/types";
@@ -138,5 +141,29 @@ export function visitRaceWouldComplete(
       (candidate) => candidate.participantRef === state.activeParticipantRef,
     )!;
     return finishes(seat.total, darts);
+  };
+}
+
+/**
+ * The outcome of a race to exactly `target` on one `SHARED` stage: the first
+ * seat whose total equals it wins at once and keeps the turn; until then the
+ * rota's seat is up. Fives and Gotcha fold to this shape.
+ */
+export function exactTargetRaceOutcome<
+  TSeat extends { participantRef: string; sideKey: string; total: number },
+>(
+  seats: TSeat[],
+  target: number,
+  facts: EngineFacts,
+  seatFacts: readonly SeatFact[],
+) {
+  const winner = seats.find((seat) => seat.total === target);
+  return {
+    activeParticipantRef:
+      winner?.participantRef ??
+      activeSeat(facts, seatFacts, "SHARED").participantRef,
+    status: winner ? ("COMPLETE" as const) : ("IN_PROGRESS" as const),
+    winningSideKey: winner?.sideKey ?? null,
+    seats,
   };
 }

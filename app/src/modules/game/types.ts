@@ -1093,6 +1093,26 @@ export type Bull500State = MultiSeatState<Bull500SeatState> & {
   seats: Bull500SeatState[];
 };
 
+/**
+ * One Gotcha seat: its running total toward 301, kills made and suffered, and
+ * the visit-points counters it shares with the kernel's seat.
+ */
+export type GotchaSeatState = SeatState &
+  Pick<
+    VisitPointsSeat,
+    "visits" | "dartsThrown" | "busts" | "openTotal" | "dartsInVisit"
+  > & { total: number; killsMade: number; killsSuffered: number };
+
+/** A race's folded state: the seats and the outcome, decided by the first seat home. */
+type SeatRaceState<TSeat extends SeatState> = MultiSeatState<TSeat> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  seats: TSeat[];
+};
+
+/** Gotcha's folded state: the first seat on exactly 301 wins at once. */
+export type GotchaState = SeatRaceState<GotchaSeatState>;
+
 /** A board bed: number and ring; both bulls carry a null number and the single beds are one ring. */
 export type BedFact = {
   number: number | null;

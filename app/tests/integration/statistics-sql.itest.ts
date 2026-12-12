@@ -48,6 +48,7 @@ const GAME_KEYS = {
   FIVES: true,
   ACE: true,
   BULL_500: true,
+  GOTCHA: true,
   FOLLOW_THE_LEADER: true,
   MICKEY_MOUSE: true,
   PRISONER: true,

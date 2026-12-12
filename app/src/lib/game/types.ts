@@ -19,6 +19,7 @@ import type { BaseballEngine } from "@modules/game/baseball.engine.module";
 import type { KillerEngine } from "@modules/game/killer.engine.module";
 import type { FivesEngine } from "@modules/game/fives.engine.module";
 import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
+import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -42,6 +43,7 @@ import type {
   KillerState,
   FivesState,
   Bull500State,
+  GotchaState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -80,6 +82,7 @@ import type {
   KillerSnapshot,
   FivesSnapshot,
   Bull500Snapshot,
+  GotchaSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -479,7 +482,6 @@ export type ScoreTrainingPlayContext = PlayLifecycleContext<
   botThrowing: boolean;
   botFlight: BotFlight | null;
   starterOpen: boolean;
-  playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
   timer: SegmentTimer | null;
@@ -712,6 +714,11 @@ export type MickeyMouseSetupContext = PresetSetupContext;
 
 /** Bull 500 setup: one seat, every rule shown and locked. */
 export type Bull500SetupContext = PresetSetupContext;
+
+/** Gotcha setup: Start needs a guest seated (the setup screens seat one guest). */
+export type GotchaSetupContext = PresetSetupContext & {
+  canStart(): boolean;
+};
 
 export type SinglesTrainingSetupContext = PresetSetupContext & {
   orderMode: TargetOrderMode;
@@ -1341,6 +1348,24 @@ export type Bull500ResultsSnapshot = {
   seats: Bull500SeatResult[];
 };
 
+/** One seat's Gotcha result: final total, visits, busts, and kills made and suffered. */
+export type GotchaSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  total: number;
+  visits: number;
+  busts: number;
+  killsMade: number;
+  killsSuffered: number;
+};
+
+/** Stored final snapshot of a Gotcha session; `winningSideKey` is the seat on exactly 301. */
+export type GotchaResultsSnapshot = {
+  status: "COMPLETE";
+  winningSideKey: string | null;
+  seats: GotchaSeatResult[];
+};
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -1617,6 +1642,45 @@ export type Bull500PlayContext = PlayLifecycleContext<
   playAgain(this: Bull500PlayContext): Promise<void>;
   abandonAndExit(this: Bull500PlayContext): Promise<void>;
 };
+
+/**
+ * The board-play methods every seated play page gets from `boardPlayActions`,
+ * `playScreenActions`, `playAgainStarterData` and the lifecycle, typed for
+ * its Alpine context `C`.
+ */
+export type SeatedBoardPlayMethods<C> = {
+  starterOpen: boolean;
+  playAgainStarter: 0 | 1 | null;
+  requestPlayAgain(): unknown;
+  playAgainStarterOptions(): StarterStepOptions;
+  visitMarkers(this: C): BoardMarker[];
+  recordDart(this: C, observation: DartObservation): Promise<void>;
+  commitDart(this: C, observation: DartObservation): Promise<void>;
+  retryReconciliation(this: C): Promise<void>;
+  undoVisit(this: C): Promise<void>;
+  resultsTitle(this: C): string;
+  back(this: C): Promise<void>;
+  playAgain(this: C): Promise<void>;
+  abandonAndExit(this: C): Promise<void>;
+};
+
+/** Per-seat readouts `<k>LabelFor(seatRef)` and their active-seat `<k>Label()`, for each key `K`. */
+export type SeatLabelReadouts<C, K extends string> = {
+  [P in K as `${P}LabelFor`]: (this: C, seatRef: string) => string;
+} & { [P in K as `${P}Label`]: (this: C) => string };
+
+/** Alpine context of the Gotcha play page: play lifecycle, keypad buffer and starter-step state. */
+export interface GotchaPlayContext
+  extends
+    PlayLifecycleContext<GotchaSnapshot, GotchaEngine, GotchaResultsSnapshot>,
+    SeatedBoardPlayMethods<GotchaPlayContext>,
+    SeatLabelReadouts<GotchaPlayContext, "total" | "visit" | "last" | "kills"> {
+  scoreInput: ScoreInputBuffer;
+  playAgainStarter: 0 | 1 | null;
+  state(this: GotchaPlayContext): GotchaState | null;
+  submitVisit(this: GotchaPlayContext): Promise<void>;
+  subtitle(this: GotchaPlayContext): string;
+}
 
 /** Alpine context of the Ace play page: play lifecycle plus starter-step state. */
 export type AcePlayContext = PlayLifecycleContext<
