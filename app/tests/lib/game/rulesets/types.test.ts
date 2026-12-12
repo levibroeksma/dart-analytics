@@ -12,6 +12,7 @@ import {
   EnglishCricketConfig,
   HareAndHoundsConfig,
   FootballDartsConfig,
+  WarfareConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -1013,6 +1014,18 @@ describe("FootballDartsConfig", () => {
     expect(FootballDartsConfig.safeParse({}).success).toBe(false);
     expect(
       FootballDartsConfig.safeParse({ ...locked, goals_to_win: 5 }).success,
+    ).toBe(false);
+  });
+});
+
+describe("WarfareConfig", () => {
+  it("is WARFARE_V1's strict locked schema", () => {
+    expect(RULESET_CONFIGS.WARFARE_V1).toBe(WarfareConfig);
+    const locked = { soldiers: 10, player_army: "TOP" };
+    expect(WarfareConfig.safeParse(locked).success).toBe(true);
+    expect(WarfareConfig.safeParse({}).success).toBe(false);
+    expect(
+      WarfareConfig.safeParse({ ...locked, player_army: "LEFT" }).success,
     ).toBe(false);
   });
 });

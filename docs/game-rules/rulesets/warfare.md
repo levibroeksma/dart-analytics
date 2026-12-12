@@ -1,8 +1,9 @@
 # Warfare
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
+Game type: `WARFARE`
 Entry points: standalone
-Kernel: MARKS
+Kernel: ELIMINATION
 
 ## Features
 
@@ -61,7 +62,9 @@ wins.
 
 Seat order is fixed at setup, as 501 (`501.md:11`); seat 1
 throws first. The source gives the army choice to the first thrower, who wins
-it by a throw at the bull; V1 gives it to seat 1 and skips the throw.
+it by a throw at the bull; V1 skips the throw and lets the player pick their
+army on the setup screen (`player_army`); the guest holds the other half,
+whoever throws first ([pending:warfare-on-elimination-kernel]).
 
 ## How to play
 
@@ -121,7 +124,10 @@ and darts thrown.
 
 ## Capture
 
-Warfare is unbuilt; this is the capture shape its V1 is designed for.
+Warfare V1 rides the Elimination kernel as a race
+(`app/src/modules/game/warfare.engine.module.ts`): each seat's live soldiers
+live in its kernel `ext`, and `decidedWinner` names the other side once an
+army is empty ([pending:warfare-on-elimination-kernel]).
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS and
   ANALYTICS + VISUAL_BOARD. Which number each dart hit decides the game, so
@@ -130,14 +136,12 @@ Warfare is unbuilt; this is the capture shape its V1 is designed for.
   the aim, but a dart's landing in either army is what counts. Hit = number
   and ring where it landed; `score` = the dart's **board** score. The ring is
   kept so Fortified Soldiers and Officers Only need no new capture.
-- **Army choice** is setup configuration, to be copied into the session's
-  configuration snapshot with the seat list. It is a new per-seat field that
-  `SeatFact` does not carry today; `composeSeatFacts`
-  (`app/src/services/session-seats.service.ts#SEAT_CAPS`) is where it would be
-  projected.
-- **Stage type:** one shared stage for the game — a dart removes the other
-  seat's soldier, as 501's shared leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:428`).
+- **Army choice** is setup configuration: `player_army` (`TOP` or `BOTTOM`)
+  in the configuration snapshot, the PLAYER seat's army; the other seat holds
+  the other half. No per-seat field on `SeatFact` is needed.
+- **Stage type:** one shared `EXERCISE_BLOCK` for the game, stage ownership
+  `SHARED` (a dart removes the other seat's soldier); the dart engine shell
+  opens it, as Killer and Castle.
 - **Derived, never stored:** which soldiers are alive per army, friendly-fire
   losses, and the winner.
 

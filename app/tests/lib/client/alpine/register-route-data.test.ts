@@ -61,6 +61,8 @@ import { hareAndHoundsSetup } from "@lib/game/hare-and-hounds-setup.data";
 import { hareAndHoundsPlay } from "@lib/game/hare-and-hounds-play.data";
 import { footballDartsSetup } from "@lib/game/football-darts-setup.data";
 import { footballDartsPlay } from "@lib/game/football-darts-play.data";
+import { warfareSetup } from "@lib/game/warfare-setup.data";
+import { warfarePlay } from "@lib/game/warfare-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
@@ -96,6 +98,8 @@ describe("registerRouteData", () => {
     ["hareAndHoundsPlay", hareAndHoundsPlay],
     ["footballDartsSetup", footballDartsSetup],
     ["footballDartsPlay", footballDartsPlay],
+    ["warfareSetup", warfareSetup],
+    ["warfarePlay", warfarePlay],
     ["aceSetup", aceSetup],
     ["acePlay", acePlay],
     ["followTheLeaderSetup", followTheLeaderSetup],

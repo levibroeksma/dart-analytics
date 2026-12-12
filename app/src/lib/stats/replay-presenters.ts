@@ -57,6 +57,7 @@ import type {
   EnglishCricketSeatState,
   HareAndHoundsSeatState,
   FootballDartsSeatState,
+  WarfareSeatState,
   GotchaSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -559,6 +560,21 @@ const FOOTBALL_DARTS = seatPresenter<FootballDartsSeatState>(
 );
 
 /**
+ * Warfare, read off the play page: the enemy soldiers the visit took, own
+ * soldiers it lost to friendly fire, and the thrower's soldiers left; the
+ * session line is each seat's soldiers left.
+ */
+const WARFARE = seatPresenter<WarfareSeatState>(
+  (prior, seat) => [
+    ["Taken", seat.taken - prior.taken],
+    ["Own lost", seat.friendlyFire - prior.friendlyFire],
+    ["Soldiers", seat.alive.length],
+  ],
+  "Soldiers",
+  (seat) => seat.alive.length,
+);
+
+/**
  * A running-total race read off the play page: the visit's figure (its dart
  * sum unless `visit` says otherwise), what `result` says it did, and the
  * running total; the session line is each seat's total.
@@ -739,6 +755,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   ENGLISH_CRICKET,
   HARE_AND_HOUNDS,
   FOOTBALL_DARTS,
+  WARFARE,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

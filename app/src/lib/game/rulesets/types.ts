@@ -483,6 +483,14 @@ export const FootballDartsConfig = z
   .object({ goals_to_win: z.literal(10) })
   .strict();
 
+/** Warfare V1: ten soldiers an army, locked; the player's army (`TOP` or `BOTTOM`) is chosen at setup. */
+export const WarfareConfig = z
+  .object({
+    soldiers: z.literal(10),
+    player_army: z.enum(["TOP", "BOTTOM"]),
+  })
+  .strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -593,7 +601,8 @@ export type RulesetVersionKey =
   | "CASTLE_V1"
   | "ENGLISH_CRICKET_V1"
   | "HARE_AND_HOUNDS_V1"
-  | "FOOTBALL_DARTS_V1";
+  | "FOOTBALL_DARTS_V1"
+  | "WARFARE_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -621,7 +630,8 @@ export type GameTypeKey =
   | "CASTLE"
   | "ENGLISH_CRICKET"
   | "HARE_AND_HOUNDS"
-  | "FOOTBALL_DARTS";
+  | "FOOTBALL_DARTS"
+  | "WARFARE";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -675,6 +685,7 @@ export const RULESET_CONFIGS: Record<
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
   HARE_AND_HOUNDS_V1: HareAndHoundsConfig,
   FOOTBALL_DARTS_V1: FootballDartsConfig,
+  WARFARE_V1: WarfareConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -877,6 +888,9 @@ export type HareAndHoundsSnapshot = { hareStart: 20; houndStart: 5 };
 /** Football Darts V1: the first seat to 10 goals wins. */
 export type FootballDartsSnapshot = { goalsToWin: 10 };
 
+/** Warfare V1: ten soldiers an army; the PLAYER seat's army, the other seat holding the other half. */
+export type WarfareSnapshot = { soldiers: 10; playerArmy: "TOP" | "BOTTOM" };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -961,7 +975,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                 ? HareAndHoundsSnapshot
                                                                 : K extends "FOOTBALL_DARTS_V1"
                                                                   ? FootballDartsSnapshot
-                                                                  : BaseballSnapshot;
+                                                                  : K extends "WARFARE_V1"
+                                                                    ? WarfareSnapshot
+                                                                    : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

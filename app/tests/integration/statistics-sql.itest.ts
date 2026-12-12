@@ -54,6 +54,7 @@ const GAME_KEYS = {
   ENGLISH_CRICKET: true,
   HARE_AND_HOUNDS: true,
   FOOTBALL_DARTS: true,
+  WARFARE: true,
   FOLLOW_THE_LEADER: true,
   MICKEY_MOUSE: true,
   PRISONER: true,

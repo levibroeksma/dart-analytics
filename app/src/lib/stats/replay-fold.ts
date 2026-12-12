@@ -13,6 +13,7 @@ import "@modules/game/castle.engine.module";
 import "@modules/game/english-cricket.engine.module";
 import "@modules/game/hare-and-hounds.engine.module";
 import "@modules/game/football-darts.engine.module";
+import "@modules/game/warfare.engine.module";
 import "@modules/game/gotcha.engine.module";
 import "@modules/game/indy-500.engine.module";
 import "@modules/game/one-twenty-one.engine.module";

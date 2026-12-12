@@ -206,6 +206,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { goals_to_win: 10 },
     script: UNIVERSAL_SCRIPT,
   },
+  WARFARE: {
+    rulesetVersionKey: "WARFARE_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { soldiers: 10, player_army: "TOP" },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

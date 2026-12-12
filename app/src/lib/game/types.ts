@@ -25,6 +25,7 @@ import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
 import type { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module";
 import type { FootballDartsEngine } from "@modules/game/football-darts.engine.module";
+import type { WarfareEngine } from "@modules/game/warfare.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -54,6 +55,7 @@ import type {
   EnglishCricketState,
   HareAndHoundsState,
   FootballDartsState,
+  WarfareState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -98,6 +100,7 @@ import type {
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
   FootballDartsSnapshot,
+  WarfareSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1302,6 +1305,11 @@ export type HareAndHoundsSetupContext = GotchaSetupContext;
 /** Football Darts setup: every rule locked; Start needs a guest seated. */
 export type FootballDartsSetupContext = GotchaSetupContext;
 
+/** Warfare setup: the player's army is chosen; Start needs a guest seated. */
+export type WarfareSetupContext = GotchaSetupContext & {
+  playerArmy: "TOP" | "BOTTOM";
+};
+
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext;
 
@@ -1463,6 +1471,20 @@ export type FootballDartsSeatResult = {
 /** Stored final snapshot of a Football Darts session. */
 export type FootballDartsResultsSnapshot =
   SeatRaceResults<FootballDartsSeatResult>;
+
+/** One seat's Warfare result: its army, soldiers left, enemy soldiers taken, own lost to friendly fire, and darts thrown. */
+export type WarfareSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  army: "TOP" | "BOTTOM";
+  soldiers: number;
+  taken: number;
+  friendlyFire: number;
+  darts: number;
+};
+
+/** Stored final snapshot of a Warfare session. */
+export type WarfareResultsSnapshot = SeatRaceResults<WarfareSeatResult>;
 
 /** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
 export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
@@ -1813,56 +1835,85 @@ export interface Indy500PlayContext
   state(this: Indy500PlayContext): Indy500State | null;
 }
 
+/**
+ * Alpine context of a seated number/bull/miss race play page (English
+ * Cricket, Hare and Hounds, Football Darts, Warfare): play lifecycle, ring
+ * and tap handlers, the starter step and `state()`; each game adds its
+ * `SeatLabelReadouts`.
+ */
+export interface NumberBullMissRaceContext<
+  TSelf,
+  TSnapshot,
+  TEngine extends GameEngine<DartObservation, unknown>,
+  TResults,
+  TState,
+>
+  extends
+    PlayLifecycleContext<TSnapshot, TEngine, TResults>,
+    NumberBullMissPlayMethods<TSelf> {
+  playAgainStarter: 0 | 1 | null;
+  state(this: TSelf): TState | null;
+}
+
 /** Alpine context of the English Cricket play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface EnglishCricketPlayContext
   extends
-    PlayLifecycleContext<
+    NumberBullMissRaceContext<
+      EnglishCricketPlayContext,
       EnglishCricketSnapshot,
       EnglishCricketEngine,
-      EnglishCricketResultsSnapshot
+      EnglishCricketResultsSnapshot,
+      EnglishCricketState
     >,
-    NumberBullMissPlayMethods<EnglishCricketPlayContext>,
     SeatLabelReadouts<
       EnglishCricketPlayContext,
       "runs" | "role" | "wickets" | "best"
-    > {
-  playAgainStarter: 0 | 1 | null;
-  state(this: EnglishCricketPlayContext): EnglishCricketState | null;
-}
+    > {}
 
 /** Alpine context of the Hare and Hounds play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface HareAndHoundsPlayContext
   extends
-    PlayLifecycleContext<
+    NumberBullMissRaceContext<
+      HareAndHoundsPlayContext,
       HareAndHoundsSnapshot,
       HareAndHoundsEngine,
-      HareAndHoundsResultsSnapshot
+      HareAndHoundsResultsSnapshot,
+      HareAndHoundsState
     >,
-    NumberBullMissPlayMethods<HareAndHoundsPlayContext>,
     SeatLabelReadouts<
       HareAndHoundsPlayContext,
       "aim" | "role" | "steps" | "gap"
-    > {
-  playAgainStarter: 0 | 1 | null;
-  state(this: HareAndHoundsPlayContext): HareAndHoundsState | null;
-}
+    > {}
 
 /** Alpine context of the Football Darts play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface FootballDartsPlayContext
   extends
-    PlayLifecycleContext<
+    NumberBullMissRaceContext<
+      FootballDartsPlayContext,
       FootballDartsSnapshot,
       FootballDartsEngine,
-      FootballDartsResultsSnapshot
+      FootballDartsResultsSnapshot,
+      FootballDartsState
     >,
-    NumberBullMissPlayMethods<FootballDartsPlayContext>,
     SeatLabelReadouts<
       FootballDartsPlayContext,
       "goals" | "toWin" | "ball" | "won"
-    > {
-  playAgainStarter: 0 | 1 | null;
-  state(this: FootballDartsPlayContext): FootballDartsState | null;
-}
+    > {}
+
+/** Alpine context of the Warfare play page: play lifecycle, ring and tap handlers, starter-step state. */
+export interface WarfarePlayContext
+  extends
+    NumberBullMissRaceContext<
+      WarfarePlayContext,
+      WarfareSnapshot,
+      WarfareEngine,
+      WarfareResultsSnapshot,
+      WarfareState
+    >,
+    SeatLabelReadouts<
+      WarfarePlayContext,
+      "soldiers" | "army" | "enemy" | "lost"
+    > {}
 
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface CastlePlayContext

@@ -691,3 +691,22 @@ describe("rejectSeatRequest — FOOTBALL_DARTS_V1", () => {
     ).not.toBeNull();
   });
 });
+
+describe("rejectSeatRequest — WARFARE_V1", () => {
+  const seat = (sideKey: string) => ({
+    participantTypeKey: "GUEST" as const,
+    sideKey,
+    displayName: `Seat ${sideKey}`,
+  });
+  const owner = { ...seat("A"), participantTypeKey: "PLAYER" as const };
+
+  it("takes exactly two seats", () => {
+    expect(rejectSeatRequest([owner], "WARFARE_V1")).toBe(
+      "WARFARE_V1 needs at least 2 seats.",
+    );
+    expect(rejectSeatRequest([owner, seat("B")], "WARFARE_V1")).toBeNull();
+    expect(
+      rejectSeatRequest([owner, seat("B"), seat("C")], "WARFARE_V1"),
+    ).not.toBeNull();
+  });
+});
