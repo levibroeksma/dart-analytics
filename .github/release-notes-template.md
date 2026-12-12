@@ -17,7 +17,8 @@ Keys:
   changes      the PR body's "## Changes" section
   decisions    one line per decision record added since previous: "- D0586 Title"
   database     one line per migration or seed file added since previous
-  also         one line per merge since previous that did not release itself
+  also         one line per other merge since previous; a merge that ships
+               nothing has no version of its own
   compare      link to the diff from previous to version
 -->
 ## {{version}} · {{date}}
@@ -45,8 +46,6 @@ Applied to production by the deploy that follows this merge.
 {{/database}}
 {{#also}}
 ### Also merged since {{previous}}
-
-These merges changed nothing that ships, so they have no version of their own.
 
 {{also}}
 {{/also}}
