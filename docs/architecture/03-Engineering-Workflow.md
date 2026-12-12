@@ -262,7 +262,7 @@ The repo setting *Settings → Actions → General → "Allow GitHub Actions to 
 
 # Versioning and Releases
 
-Every merge into `main` is versioned automatically [pending:semver-releases-on-merge-to-main]. A version is a git tag `v<major>.<minor>.<patch>` with a GitHub Release whose notes follow `.github/release-notes-template.md`. Nothing commits a version to `main`: `main` takes signed commits through pull requests only, so the tag is the version and `app/package.json`'s `version` field is not read.
+Every merge into `main` is versioned automatically D0588. A version is a git tag `v<major>.<minor>.<patch>` with a GitHub Release whose notes follow `.github/release-notes-template.md`. Nothing commits a version to `main`: `main` takes signed commits through pull requests only, so the tag is the version and `app/package.json`'s `version` field is not read.
 
 ## Does a merge release?
 
