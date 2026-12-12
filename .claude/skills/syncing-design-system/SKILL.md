@@ -143,7 +143,7 @@ When `superpowers:writing-plans`, `superpowers:executing-plans` or `superpowers:
 
 ## 13. Screens (design leads)
 
-The `<Screen>.dc.html` files at the artifact root are the design for whole screens (Home, Games, Game Setup, Game Play Recreational/Analytics, Modals, Result Modals, Profile, Login, Training, Stats). The CLI does not diff them. When the owner asks to bring production in line with the design:
+The `<Screen>.dc.html` files at the artifact root are the design for whole screens (Home, Games, Game Setup, Game Play Recreational/Analytics, Modals, Result Modals, Profile, Login, Training). `Stats.html` is different: screenshots of the app's statistics pages as built (`screens/stats/`), the only stats reference since 2026-12-12; when a stats page changes, re-shoot it rather than diff against it. The CLI does not diff any of them. When the owner asks to bring production in line with the design:
 
 1. Render each frame and the matching app route at 390×844 (Playwright; stub `/api/**` with fixture data, and hold the section requests to see the loading state). Compare side by side.
 2. The design wins on layout, spacing, type and surfaces. A difference that is only data (a mid-game value, a setting the design omits) is not drift. Ask the owner only when the design contradicts real data.
