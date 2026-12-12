@@ -2,16 +2,14 @@ import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
   numberBullMissBoardPlay,
   seatRaceResults,
+  storeFoldedState,
 } from "@lib/game/seat-race-play";
 import { englishCricketSeatResult } from "@lib/game/english-cricket-seats";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import { isEitherBull } from "@modules/game/board-progression.module";
 import type { RulesetVersionKey } from "@lib/types";
-import type {
-  EnglishCricketSeatState,
-  EnglishCricketState,
-} from "@modules/types";
+import type { EnglishCricketSeatState } from "@modules/types";
 import type {
   EnglishCricketPlayContext,
   EnglishCricketResultsSnapshot,
@@ -37,12 +35,7 @@ function bats(
 
 /** `englishCricketPlay`'s seat readouts; each reads its instance through `this`. */
 const englishCricketPlayReadouts = {
-  state(this: EnglishCricketPlayContext): EnglishCricketState | null {
-    const { configSnapshot, stages, turns } = this.$store.game;
-    return configSnapshot
-      ? foldEnglishCricketState({ stages, turns }, configSnapshot)
-      : null;
-  },
+  state: storeFoldedState(foldEnglishCricketState),
 
   /** Play-header subtitle: `INNINGS 1 · YOU BAT`; blank before config loads. */
   subtitle(this: EnglishCricketPlayContext): string {

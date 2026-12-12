@@ -52,6 +52,7 @@ const GAME_KEYS = {
   INDY_500: true,
   CASTLE: true,
   ENGLISH_CRICKET: true,
+  HARE_AND_HOUNDS: true,
   FOLLOW_THE_LEADER: true,
   MICKEY_MOUSE: true,
   PRISONER: true,

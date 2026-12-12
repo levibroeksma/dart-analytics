@@ -23,6 +23,7 @@ import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
+import type { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -50,6 +51,7 @@ import type {
   Indy500State,
   CastleState,
   EnglishCricketState,
+  HareAndHoundsState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -92,6 +94,7 @@ import type {
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
+  HareAndHoundsSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1290,6 +1293,9 @@ export type KillerSetupContext = SeatNumbersSetupContext;
 /** English Cricket setup: every rule locked; Start needs a guest seated. */
 export type EnglishCricketSetupContext = GotchaSetupContext;
 
+/** Hare and Hounds setup: every rule locked; Start needs a guest seated. */
+export type HareAndHoundsSetupContext = GotchaSetupContext;
+
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext;
 
@@ -1424,6 +1430,20 @@ export type EnglishCricketSeatResult = {
 /** Stored final snapshot of an English Cricket session; `winningSideKey` is null on equal runs (a draw). */
 export type EnglishCricketResultsSnapshot =
   SeatRaceResults<EnglishCricketSeatResult>;
+
+/** One seat's Hare and Hounds result: its role, steps taken, final ring number and closed visits. */
+export type HareAndHoundsSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  role: "HARE" | "HOUND";
+  steps: number;
+  number: number;
+  visits: number;
+};
+
+/** Stored final snapshot of a Hare and Hounds session. */
+export type HareAndHoundsResultsSnapshot =
+  SeatRaceResults<HareAndHoundsSeatResult>;
 
 /** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
 export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
@@ -1789,6 +1809,23 @@ export interface EnglishCricketPlayContext
     > {
   playAgainStarter: 0 | 1 | null;
   state(this: EnglishCricketPlayContext): EnglishCricketState | null;
+}
+
+/** Alpine context of the Hare and Hounds play page: play lifecycle, ring and tap handlers, starter-step state. */
+export interface HareAndHoundsPlayContext
+  extends
+    PlayLifecycleContext<
+      HareAndHoundsSnapshot,
+      HareAndHoundsEngine,
+      HareAndHoundsResultsSnapshot
+    >,
+    NumberBullMissPlayMethods<HareAndHoundsPlayContext>,
+    SeatLabelReadouts<
+      HareAndHoundsPlayContext,
+      "aim" | "role" | "steps" | "gap"
+    > {
+  playAgainStarter: 0 | 1 | null;
+  state(this: HareAndHoundsPlayContext): HareAndHoundsState | null;
 }
 
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */

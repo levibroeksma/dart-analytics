@@ -151,4 +151,17 @@ describe("castle engine", () => {
     const engine = engineAfter([t(20), d(19), s(5), miss]);
     expect(foldCastleState(engine.facts(), config)).toEqual(engine.state());
   });
+
+  it("projects each seat as its number and tallies only (foldEliminationRace)", () => {
+    const state = foldCastleState({ stages: [], turns: [] }, config);
+    expect(Object.keys(state.seats[0]).sort()).toEqual([
+      "bricks",
+      "built",
+      "number",
+      "participantRef",
+      "removed",
+      "sideKey",
+      "visits",
+    ]);
+  });
 });

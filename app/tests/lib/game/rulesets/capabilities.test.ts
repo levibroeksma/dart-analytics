@@ -34,6 +34,7 @@ describe("RULESET_CAPABILITIES", () => {
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
       "GOTCHA_V1",
+      "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
@@ -184,6 +185,7 @@ describe("capableRulesets", () => {
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
       "GOTCHA_V1",
+      "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
@@ -572,5 +574,15 @@ describe("ENGLISH_CRICKET_V1", () => {
     );
     expect(GAME_TYPE_BY_RULESET.ENGLISH_CRICKET_V1).toBe("ENGLISH_CRICKET");
     expect(STATS_TAGS.ENGLISH_CRICKET_V1).toEqual(["board"]);
+  });
+});
+
+describe("HARE_AND_HOUNDS_V1", () => {
+  it("takes per-dart and board pairs, never visit totals, under the board tag", () => {
+    expect(RULESET_CAPABILITIES.HARE_AND_HOUNDS_V1).toEqual(
+      RULESET_CAPABILITIES.KILLER_V1,
+    );
+    expect(GAME_TYPE_BY_RULESET.HARE_AND_HOUNDS_V1).toBe("HARE_AND_HOUNDS");
+    expect(STATS_TAGS.HARE_AND_HOUNDS_V1).toEqual(["board"]);
   });
 });

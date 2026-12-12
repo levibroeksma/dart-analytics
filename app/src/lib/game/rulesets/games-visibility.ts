@@ -198,6 +198,15 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Bat for runs over 40, bowl at the bull for wickets.",
   },
   {
+    rulesetVersionKey: "HARE_AND_HOUNDS_V1",
+    gameTypeKey: "HARE_AND_HOUNDS",
+    group: "CLASSICS",
+    href: "/games/hare-and-hounds/setup",
+    title: "Hare and Hounds",
+    caption:
+      "Chase round the board: lap it as the Hare, catch it as the Hound.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

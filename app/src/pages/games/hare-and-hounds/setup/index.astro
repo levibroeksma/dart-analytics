@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import HareAndHoundsSetupForm from "@components/layout/games/setup/HareAndHoundsSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Hare and Hounds"
+  x-data="hareAndHoundsSetup()"
+>
+  <HareAndHoundsSetupForm />
+</GameSetupPage>

@@ -149,6 +149,7 @@ describe("englishCricketPlay", () => {
     await throwAll(ctx, INNINGS_1);
     expect(ctx.subtitle()).toBe("INNINGS 2 · GUEST BAT");
     expect(makeContext({ configSnapshot: null }).subtitle()).toBe("");
+    expect(makeContext({ configSnapshot: null }).state()).toBeNull();
   });
 
   it("reads runs, role, wickets and best visit per seat", async () => {

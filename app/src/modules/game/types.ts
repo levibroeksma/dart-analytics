@@ -1146,6 +1146,21 @@ export type CastleSeatState = SeatState & CastleExt;
 /** Castle's folded state: the first seat to 15 bricks wins on that dart. */
 export type CastleState = SeatRaceState<CastleSeatState>;
 
+/** A Hare and Hounds seat's game-owned part on the Elimination kernel: its role, steps taken, the number its visit aims at, and closed visits. */
+export type HareAndHoundsExt = {
+  role: "HARE" | "HOUND";
+  steps: number;
+  aim: number;
+  visits: number;
+};
+
+/** One Hare and Hounds seat: its role, steps taken, ring number now, the number its visit aims at, and closed visits. */
+export type HareAndHoundsSeatState = SeatState &
+  HareAndHoundsExt & { number: number };
+
+/** Hare and Hounds' folded state: the Hare wins on its 20th step, the Hound on reaching the Hare's number or beyond. */
+export type HareAndHoundsState = SeatRaceState<HareAndHoundsSeatState>;
+
 /**
  * One English Cricket seat: the runs it batted over its closed batting
  * visits, its best visit's runs, the wickets it took bowling, its visits in

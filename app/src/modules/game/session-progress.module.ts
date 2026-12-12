@@ -52,6 +52,7 @@ import {
   foldGotchaState,
 } from "@modules/game/gotcha.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
+import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
 import {
   CASTLE_BRICKS,
   foldCastleState,
@@ -90,6 +91,7 @@ import type {
   Bull500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
+  HareAndHoundsSnapshot,
   GotchaSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -280,6 +282,20 @@ function englishCricket(
   return {
     detail: joinSubtitle(["1v1", `Innings ${state.innings}`]),
     big: big(batter?.runs, "RUNS"),
+  };
+}
+
+function hareAndHounds(
+  config: Seated<HareAndHoundsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldHareAndHoundsState(facts, config);
+  const active = state.seats.find(
+    (seat) => seat.participantRef === state.activeParticipantRef,
+  );
+  return {
+    detail: joinSubtitle(["1v1", active?.role === "HOUND" ? "Hound" : "Hare"]),
+    big: big(active?.number, "ON"),
   };
 }
 
@@ -476,6 +492,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,
+  HARE_AND_HOUNDS_V1: hareAndHounds,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,

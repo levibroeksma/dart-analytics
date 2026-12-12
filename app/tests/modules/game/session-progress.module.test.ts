@@ -21,6 +21,7 @@ import { gotchaEngineFactory } from "@modules/game/gotcha.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
+import { hareAndHoundsEngineFactory } from "@modules/game/hare-and-hounds.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1265,5 +1266,37 @@ describe("summarizeProgress — ENGLISH_CRICKET_V1", () => {
         label: "RUNS",
       },
     );
+  });
+});
+
+describe("summarizeProgress — HARE_AND_HOUNDS_V1", () => {
+  const config = {
+    hareStart: 20 as const,
+    houndStart: 5 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const t20 = {
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("reads the thrower's role and the number it stands on", () => {
+    expect(
+      summarizeProgress("HARE_AND_HOUNDS_V1", config, EMPTY_FACTS),
+    ).toEqual({
+      detail: "1v1 · Hare",
+      big: { value: "20", label: "ON" },
+    });
+    const facts = factsAfter(hareAndHoundsEngineFactory, config, [
+      t20,
+      t20,
+      t20,
+    ]);
+    expect(summarizeProgress("HARE_AND_HOUNDS_V1", config, facts)).toEqual({
+      detail: "1v1 · Hound",
+      big: { value: "5", label: "ON" },
+    });
   });
 });

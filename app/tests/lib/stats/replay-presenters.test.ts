@@ -15,6 +15,7 @@ import { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
+import { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1513,5 +1514,46 @@ describe("REPLAY_PRESENTERS.ENGLISH_CRICKET", () => {
         [dbull, dbull, t20],
       ]),
     ).toEqual(["160", "4 wkts", "0"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.HARE_AND_HOUNDS", () => {
+  const config = {
+    hareStart: 20 as const,
+    houndStart: 5 as const,
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const dart = (n: number | null, zone: "TREBLE" | "INNER_BULL" | "MISS") => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+  const t20 = dart(20, "TREBLE");
+
+  function lastCells(visits: (typeof t20)[][]) {
+    const engine = new HareAndHoundsEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const d of visit) engine.record(d);
+    const before = engine.state();
+    for (const d of visits.at(-1)!) engine.record(d);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.HARE_AND_HOUNDS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the steps a visit moved, the number it ends on and the steps taken", () => {
+    expect(lastCells([[t20, t20, dart(null, "MISS")]])).toEqual([
+      "2",
+      "18",
+      "2",
+    ]);
   });
 });
