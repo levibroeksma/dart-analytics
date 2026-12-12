@@ -13,13 +13,14 @@ export function parseTitle(title: string | null | undefined): {
   breaking: boolean;
 };
 export function isShipped(path: string): boolean;
+export function isPage(path: string): boolean;
 export function parseVersion(v: string | null | undefined): Version | null;
 export function formatVersion(v: Version): string;
 export function classify(merge: {
   title: string;
   labels?: string[];
   body?: string;
-  files?: string[];
+  files?: (string | { status: string; path: string })[];
   override?: Exclude<Level, "breaking">;
 }): { level: Level; reason: string };
 export function bumpFor(level: Level, current: Version): Bump;

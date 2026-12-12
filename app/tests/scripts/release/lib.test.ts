@@ -127,6 +127,39 @@ describe("classify", () => {
     ).toBe("patch");
   });
 
+  it("a new page is a minor whatever the title", () => {
+    const page = {
+      status: "A",
+      path: "app/src/pages/games/gotcha/setup.astro",
+    };
+    expect(classify({ title: "fix(games): x", files: [page] })).toEqual({
+      level: "minor",
+      reason: "adds a page (games/gotcha/setup.astro)",
+    });
+  });
+
+  it("a changed page, a new API route or a new component is not a new page", () => {
+    for (const change of [
+      { status: "M", path: "app/src/pages/index.astro" },
+      { status: "A", path: "app/src/pages/api/x.ts" },
+      { status: "A", path: "app/src/pages/api/y.astro" },
+      { status: "A", path: "app/src/components/X.astro" },
+    ]) {
+      expect(classify({ title: "fix: x", files: [change] }).level).toBe(
+        "patch",
+      );
+    }
+  });
+
+  it("a style correction is a patch", () => {
+    expect(
+      classify({
+        title: "style(stats): spacing",
+        files: ["app/src/styles/global.css"],
+      }).level,
+    ).toBe("patch");
+  });
+
   it("names the shipped areas in the reason", () => {
     expect(
       classify({
