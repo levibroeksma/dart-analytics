@@ -158,7 +158,7 @@ Hare and Hounds V1 rides the Elimination kernel
 (`app/src/modules/game/hare-and-hounds.engine.module.ts`): seat 0 is the
 Hare, each seat's steps and its visit's aim live in the kernel's per-seat
 `ext`, and the winner is decided after every dart
-([pending:hare-and-hounds-roles-by-seat-order]). `SEAT_CAPS` and
+(D0592). `SEAT_CAPS` and
 `SEAT_FLOORS` both hold two seats.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart) or
