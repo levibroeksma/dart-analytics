@@ -1,6 +1,6 @@
 # Release versioning on merge to main — design and backfill plan
 
-Date: 2026-12-12 · Owner: Levi · Record: [pending:semver-releases-on-merge-to-main]
+Date: 2026-12-12 · Owner: Levi · Record: D0588
 
 The rules themselves live in `docs/architecture/03-Engineering-Workflow.md` § Versioning and Releases. This spec covers how they are run: the merge-time release job and the one-off replay of history.
 
