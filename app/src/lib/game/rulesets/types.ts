@@ -448,6 +448,9 @@ export const Bull500Config = z
   })
   .strict();
 
+/** Gotcha V1 locks its target at 301; the config only carries it. */
+export const GotchaConfig = z.object({ target: z.literal(301) }).strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -559,7 +562,8 @@ export type RulesetVersionKey =
   | "PRISONER_V1"
   | "FIVES_V1"
   | "ACE_V1"
-  | "BULL_500_V1";
+  | "BULL_500_V1"
+  | "GOTCHA_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -581,7 +585,8 @@ export type GameTypeKey =
   | "PRISONER"
   | "FIVES"
   | "ACE"
-  | "BULL_500";
+  | "BULL_500"
+  | "GOTCHA";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -629,6 +634,7 @@ export const RULESET_CONFIGS: Record<
   FIVES_V1: FivesConfig,
   ACE_V1: AceConfig,
   BULL_500_V1: Bull500Config,
+  GOTCHA_V1: GotchaConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -813,6 +819,9 @@ export type FivesSnapshot = Record<string, never>;
 /** Bull 500 V1: target 500 on the 20, both locked. */
 export type Bull500Snapshot = { target: 500; live_number: 20 };
 
+/** Gotcha V1: count up to exactly 301, locked. */
+export type GotchaSnapshot = { target: 301 };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -885,7 +894,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                     ? AceSnapshot
                                                     : K extends "BULL_500_V1"
                                                       ? Bull500Snapshot
-                                                      : BaseballSnapshot;
+                                                      : K extends "GOTCHA_V1"
+                                                        ? GotchaSnapshot
+                                                        : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

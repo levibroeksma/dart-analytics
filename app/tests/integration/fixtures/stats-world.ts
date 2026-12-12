@@ -170,6 +170,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { target: 500, live_number: 20 },
     script: UNIVERSAL_SCRIPT,
   },
+  GOTCHA: {
+    rulesetVersionKey: "GOTCHA_V1",
+    stageTypeKey: "LEG",
+    configuration: { target: 301 },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import { mickeyMouseValidator } from "@services/rulesets/mickey-mouse/mickey-mouse.validator";
+import { gotchaValidator } from "@services/rulesets/gotcha/gotcha.validator";
 import { bobs27V2Validator } from "@services/rulesets/bobs27/bobs27.validator";
 import {
   aroundTheClockV2Validator,
@@ -10,6 +11,10 @@ import {
 describe("getRulesetValidator", () => {
   it("returns the Score Training validator for SCORE_TRAINING_V1", () => {
     expect(getRulesetValidator("SCORE_TRAINING_V1")).toBeDefined();
+  });
+
+  it("returns the Gotcha validator for GOTCHA_V1", () => {
+    expect(getRulesetValidator("GOTCHA_V1")).toBe(gotchaValidator);
   });
 
   it("returns the Bob's 27 validator for BOBS27_V1", () => {

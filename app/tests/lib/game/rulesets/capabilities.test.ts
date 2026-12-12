@@ -31,6 +31,7 @@ describe("RULESET_CAPABILITIES", () => {
       "DOUBLES_TRAINING_V1",
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
+      "GOTCHA_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
       "PRISONER_V1",
@@ -177,6 +178,7 @@ describe("capableRulesets", () => {
       "DOUBLES_TRAINING_V1",
       "FIVES_V1",
       "FOLLOW_THE_LEADER_V1",
+      "GOTCHA_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
       "PRISONER_V1",
@@ -506,5 +508,21 @@ describe("BULL_500_V1", () => {
 
   it("has no dartbot", () => {
     expect(supportsDartbot("BULL_500_V1")).toBe(false);
+  });
+});
+
+describe("GOTCHA_V1", () => {
+  it("takes Score Training's visit-total and board pairs", () => {
+    expect(RULESET_CAPABILITIES.GOTCHA_V1).toEqual(
+      RULESET_CAPABILITIES.SCORE_TRAINING_V1,
+    );
+    expect(supportsMode("GOTCHA_V1", "RECREATIONAL", "DETAILED_DARTS")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the GOTCHA game type with the board and scoring tags", () => {
+    expect(GAME_TYPE_BY_RULESET.GOTCHA_V1).toBe("GOTCHA");
+    expect(STATS_TAGS.GOTCHA_V1).toEqual(["board", "scoring"]);
   });
 });

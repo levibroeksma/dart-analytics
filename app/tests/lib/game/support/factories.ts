@@ -18,6 +18,8 @@ import { fivesPlay } from "@lib/game/fives-play.data";
 import { fivesSetup } from "@lib/game/fives-setup.data";
 import { bull500Play } from "@lib/game/bull-500-play.data";
 import { bull500Setup } from "@lib/game/bull-500-setup.data";
+import { gotchaPlay } from "@lib/game/gotcha-play.data";
+import { gotchaSetup } from "@lib/game/gotcha-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { mickeyMousePlay } from "@lib/game/mickey-mouse-play.data";
@@ -61,6 +63,8 @@ export const FACTORIES: Record<string, () => object> = {
   fivesSetup,
   bull500Play,
   bull500Setup,
+  gotchaPlay,
+  gotchaSetup,
   acePlay,
   aceSetup,
   mickeyMousePlay,

@@ -1,4 +1,5 @@
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
+import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { doublesPathTargetLabel } from "@lib/game/doubles-path-play";
 import { dartExerciseKindOf } from "@lib/stats/section-registry";
 import {
@@ -51,6 +52,7 @@ import type {
   AceSeatState,
   FivesSeatState,
   Bull500SeatState,
+  GotchaSeatState,
   KillerSeatState,
   MultiSeatState,
   OneTwentyOneSeatState,
@@ -512,6 +514,14 @@ const ACE: ReplayPresenter = {
  * (a bull stores 25 or 50). `Locked` when no bull was hit, `Bull` when one was
  * hit but no scoring dart followed, else `Scored`.
  */
+/**
+ * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
+ * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
+ */
+const GOTCHA = totalRacePresenter<GotchaSeatState>((_turn, prior, seat) =>
+  gotchaVisitResult(prior, seat),
+);
+
 const BULL_500 = totalRacePresenter<Bull500SeatState>(
   (turn, prior, seat) => {
     if (seat.total > prior.total) return "Scored";
@@ -612,6 +622,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   FIVES,
   ACE,
   BULL_500,
+  GOTCHA,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

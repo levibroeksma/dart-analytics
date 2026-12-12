@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { validateScoredBatch } from "@services/rulesets/scored-batch.validator";
+import { z } from "zod";
+import {
+  validateScoredBatch,
+  visitTotalValidator,
+} from "@services/rulesets/scored-batch.validator";
 import type { DartFactInput } from "@routes/types";
 import type { ScoredBatchOptions } from "@services/types";
 
@@ -113,6 +117,49 @@ describe("validateScoredBatch", () => {
 
   it("reports an over-max turn before the ROUNDS cap", () => {
     expect(run(QUICK, [101], { p1: 2 }, limitedVisits)).toEqual({
+      valid: false,
+      code: "VALIDATION_FAILED",
+      issues: ["turn t1 totalScore must be between 0 and 100"],
+    });
+  });
+});
+
+describe("visitTotalValidator", () => {
+  const validator = visitTotalValidator(
+    z.object({ target: z.literal(301) }).strict(),
+    "Test V1",
+    100,
+  );
+
+  it("parses the config under either supported mode pair", () => {
+    for (const modes of [QUICK, VISUAL]) {
+      expect(
+        validator.validateConfig({ config: { target: 301 }, ...modes }),
+      ).toEqual({
+        valid: true,
+        config: { target: 301 },
+      });
+    }
+  });
+
+  it("names the ruleset and the supported pairs when the mode pair is unsupported", () => {
+    const result = validator.validateConfig({
+      config: { target: 301 },
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "QUICK_SCORE",
+    });
+    expect(result.valid).toBe(false);
+    expect(JSON.stringify(result)).toContain("Test V1 only supports");
+  });
+
+  it("caps every visit at its max visit score", () => {
+    const input = {
+      config,
+      batch: dartlessBatch([101]),
+      existingTurnCounts: {},
+      ...QUICK,
+    };
+    expect(validator.validateBatch(input)).toEqual({
       valid: false,
       code: "VALIDATION_FAILED",
       issues: ["turn t1 totalScore must be between 0 and 100"],

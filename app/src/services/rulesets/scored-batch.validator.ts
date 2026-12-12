@@ -1,8 +1,13 @@
+import type { ZodType } from "zod";
+import type { RulesetValidator } from "@services/interfaces";
 import {
+  QUICK_SCORE_OR_VISUAL_BOARD_MODES,
   exceedsRoundsLimit,
   isQuickScoreCapture,
+  isQuickScoreOrVisualBoardCapture,
   validateQuickScoreTurns,
 } from "./quick-score.validator";
+import { validateModeGatedConfig } from "./mode-gated-config";
 import {
   isVisualBoardCapture,
   validateVisualBoardTurns,
@@ -61,4 +66,31 @@ export function validateScoredBatch(
   if (!turns.valid) return turns;
 
   return roundsLimitRejection(input, limitNoun);
+}
+
+/**
+ * A complete validator for a fixed-cap visit-total ruleset: config parsed
+ * against `schema` under RECREATIONAL + QUICK_SCORE or ANALYTICS +
+ * VISUAL_BOARD only, and every batch checked by `validateScoredBatch` with a
+ * per-visit cap of `maxVisitScore`. `rulesetName` heads the mode rejection.
+ */
+export function visitTotalValidator(
+  schema: ZodType<Record<string, unknown>>,
+  rulesetName: string,
+  maxVisitScore: number,
+): RulesetValidator {
+  return {
+    validateConfig: ({ config, captureModeKey, inputModeKey }) =>
+      validateModeGatedConfig(
+        schema,
+        config,
+        isQuickScoreOrVisualBoardCapture(captureModeKey, inputModeKey),
+        `${rulesetName} only supports ${QUICK_SCORE_OR_VISUAL_BOARD_MODES}`,
+      ),
+    validateBatch: (input: ModedBatchValidationInput) =>
+      validateScoredBatch(input, {
+        maxTurnScore: maxVisitScore,
+        limitNoun: "visits",
+      }),
+  };
 }

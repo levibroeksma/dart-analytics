@@ -6,11 +6,11 @@ import {
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
 import {
+  exactTargetRaceOutcome,
   foldVisitPoints,
   visitRaceVisitOpen,
   visitRaceWouldComplete,
 } from "./visit-points-kernel.module";
-import { activeSeat } from "./seat-rota.module";
 import type { DartGameSpec, VisitPointsRules } from "./interfaces";
 import type { EngineFacts, FivesSeatState, FivesState } from "./types";
 
@@ -60,15 +60,7 @@ export function foldFivesState(
       dartsInVisit: kernel.dartsInVisit,
     };
   });
-  const winner = seats.find((seat) => seat.total === FIVES_TARGET);
-  return {
-    activeParticipantRef:
-      winner?.participantRef ??
-      activeSeat(facts, config.seats, "SHARED").participantRef,
-    status: winner ? "COMPLETE" : "IN_PROGRESS",
-    winningSideKey: winner?.sideKey ?? null,
-    seats,
-  };
+  return exactTargetRaceOutcome(seats, FIVES_TARGET, facts, config.seats);
 }
 
 /**

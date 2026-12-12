@@ -6,6 +6,7 @@ import {
   fivesPoints,
   foldFivesState,
 } from "@modules/game/fives.engine.module";
+import { exactTargetRaceOutcome } from "@modules/game/visit-points-kernel.module";
 import { dartGameEngineFactory } from "@modules/game/dart-engine-shell.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import { seededUniform } from "@modules/game/seeded-rng.module";
@@ -258,6 +259,14 @@ describe("fives engine", () => {
         expect.objectContaining({ participantRef: "p2", total: 0 }),
       ],
     });
+  });
+
+  it("folds its outcome through the kernel's exact-target race", () => {
+    const facts = engineAfter(A_AT_36).facts();
+    const state = foldFivesState(facts, duel);
+    expect(state).toEqual(
+      exactTargetRaceOutcome(state.seats, FIVES_TARGET, facts, duel.seats),
+    );
   });
 
   it.each([2, 3, 4])(

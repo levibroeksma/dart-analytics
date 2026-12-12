@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import GotchaSetupForm from "@components/layout/games/setup/GotchaSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Gotcha"
+  x-data="gotchaSetup()"
+>
+  <GotchaSetupForm />
+</GameSetupPage>

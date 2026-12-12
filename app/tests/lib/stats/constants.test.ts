@@ -30,7 +30,10 @@ const SCORE_TRAINING_LAYOUT: ReadonlySet<string> = new Set([
 
 describe("HEATMAP_ONLY_LAYOUTS", () => {
   it("holds the plain-heatmap games, never a dedicated layout", () => {
-    expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual(["BULL_500_V1"]);
+    expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual([
+      "BULL_500_V1",
+      "GOTCHA_V1",
+    ]);
     for (const key of HEATMAP_ONLY_LAYOUTS)
       expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);
   });

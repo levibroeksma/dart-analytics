@@ -17,6 +17,7 @@ import {
 } from "@modules/game/ace.engine.module";
 import { bull500EngineFactory } from "@modules/game/bull-500.engine.module";
 import { fivesEngineFactory } from "@modules/game/fives.engine.module";
+import { gotchaEngineFactory } from "@modules/game/gotcha.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1146,6 +1147,28 @@ describe("summarizeProgress — PRISONER_V1", () => {
     expect(summarizeProgress("PRISONER_V1", config, facts)).toEqual({
       detail: "1v1 · Prisoner",
       big: { value: "2", label: "DARTS" },
+    });
+  });
+});
+
+describe("summarizeProgress — GOTCHA_V1", () => {
+  const config = {
+    target: 301 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+
+  it("opens on the first seat at zero toward exactly 301", () => {
+    expect(summarizeProgress("GOTCHA_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "1v1 · First to exactly 301",
+      big: { value: "0", label: "POINTS" },
+    });
+  });
+
+  it("reads the active seat's total", () => {
+    const facts = factsAfter(gotchaEngineFactory, config, [100, 60, 40]);
+    expect(summarizeProgress("GOTCHA_V1", config, facts)?.big).toEqual({
+      value: "60",
+      label: "POINTS",
     });
   });
 });

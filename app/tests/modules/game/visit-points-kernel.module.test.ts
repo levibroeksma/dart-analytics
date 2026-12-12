@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   applyVisitPointsTurn,
   closingVisitDarts,
+  exactTargetRaceOutcome,
   visitRaceVisitOpen,
   visitRaceWouldComplete,
   foldVisitPoints,
@@ -287,5 +288,39 @@ describe("visit points kernel", () => {
       ).toBe(false);
       expect(would(state("IN_PROGRESS"), observation, null, null)).toBe(false);
     });
+  });
+});
+
+describe("exactTargetRaceOutcome", () => {
+  const seatFacts = [
+    { participantRef: "p1", sideKey: "A" },
+    { participantRef: "p2", sideKey: "B" },
+  ] as never;
+  const seat = (participantRef: string, sideKey: string, total: number) => ({
+    participantRef,
+    sideKey,
+    total,
+  });
+  const noFacts = { stages: [], turns: [] };
+
+  it("keeps the rota's seat up while no seat is on the target", () => {
+    const seats = [seat("p1", "A", 40), seat("p2", "B", 50)];
+    expect(exactTargetRaceOutcome(seats, 51, noFacts, seatFacts)).toEqual({
+      activeParticipantRef: "p1",
+      status: "IN_PROGRESS",
+      winningSideKey: null,
+      seats,
+    });
+  });
+
+  it("hands the win and the turn to the seat on exactly the target", () => {
+    const seats = [seat("p1", "A", 40), seat("p2", "B", 51)];
+    expect(exactTargetRaceOutcome(seats, 51, noFacts, seatFacts)).toMatchObject(
+      {
+        activeParticipantRef: "p2",
+        status: "COMPLETE",
+        winningSideKey: "B",
+      },
+    );
   });
 });

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+  createGuestRequiredSetupController,
   createPresetSetupController,
   startPresetSession,
 } from "@lib/game/setup-controller";
@@ -543,5 +544,32 @@ describe("createPresetSetupController", () => {
       expect(seen).toBe(true);
       expect(setup.loading).toBe(false);
     });
+  });
+});
+
+describe("createGuestRequiredSetupController", () => {
+  type GuestCtx = PresetSetupContext & { canStart(): boolean };
+  const options = {
+    gameTypeKey: "FIVES",
+    rulesetVersionKey: "FIVES_V1",
+    playHref: "/games/fives/play",
+    label: "Fives",
+  } as const;
+
+  it("blocks Start until a guest is seated", () => {
+    const controller = createGuestRequiredSetupController<GuestCtx>(options);
+    expect(
+      controller.canStart.call({ guests: [] } as unknown as GuestCtx),
+    ).toBe(false);
+    expect(
+      controller.canStart.call({ guests: [{}] } as unknown as GuestCtx),
+    ).toBe(true);
+  });
+
+  it("does nothing on start while blocked", async () => {
+    const controller = createGuestRequiredSetupController<GuestCtx>(options);
+    const ctx = { canStart: () => false, $store: {} } as unknown as GuestCtx;
+    await controller.start.call(ctx);
+    expect(sessionsApi.createSession).not.toHaveBeenCalled();
   });
 });

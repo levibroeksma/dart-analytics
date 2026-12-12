@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Gotcha from "@components/layout/games/interfaces/Gotcha.astro";
+import GotchaResults from "@components/layout/games/result-modals/GotchaResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Gotcha — Play"
+  gameTitle="Gotcha"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="gotchaPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/gotcha/setup">
+    {/* Gameplay view */}
+    <Gotcha
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <GotchaResults />
+  </PlayPageShell>
+</GameLayout>
