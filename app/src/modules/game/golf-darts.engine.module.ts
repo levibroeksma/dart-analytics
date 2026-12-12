@@ -5,11 +5,14 @@ import {
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
 import { endedRefusal } from "./turn-log.module";
-import { foldVisitPoints } from "./visit-points-kernel.module";
-import { activeSeat } from "./seat-rota.module";
-import { completedByIndex } from "./seat-state.module";
+import {
+  foldPlayoffGame,
+  foldVisitPoints,
+  playoffStanding,
+} from "./visit-points-kernel.module";
 import type { DartGameSpec, DartGameVisitActions } from "./interfaces";
 import type {
+  PlayoffStanding,
   DartFact,
   DartObservation,
   EngineFacts,
@@ -48,24 +51,6 @@ export function golfStrokes(dart: CountingDart, hole: number): number {
   return 3;
 }
 
-/** Where a game stands: its status and winner, and the visits each seat throws before it is done for now. */
-type GolfStanding = {
-  status: "IN_PROGRESS" | "COMPLETE";
-  winner: number | null;
-  needs: number[];
-};
-
-/** The tied seat with the single lowest count on visit `visitIndex`, or null when two or more share it. */
-function playoffWinner(
-  holeStrokes: readonly (readonly number[])[],
-  tied: readonly number[],
-  visitIndex: number,
-): number | null {
-  const low = Math.min(...tied.map((seat) => holeStrokes[seat][visitIndex]));
-  const lowest = tied.filter((seat) => holeStrokes[seat][visitIndex] === low);
-  return lowest.length === 1 ? lowest[0] : null;
-}
-
 /**
  * The standing from each seat's closed holes in throwing order
  * (`golf-darts.md` §Ends when, §Tie playoff): once every seat has played
@@ -75,27 +60,18 @@ function playoffWinner(
 export function golfStanding(
   holeStrokes: readonly (readonly number[])[],
   holes: number,
-): GolfStanding {
-  const regular = holeStrokes.map(() => holes);
-  if (holeStrokes.some((played) => played.length < holes))
-    return { status: "IN_PROGRESS", winner: null, needs: regular };
-  const totals = holeStrokes.map((played) =>
-    played.slice(0, holes).reduce((sum, strokes) => sum + strokes, 0),
+): PlayoffStanding {
+  return playoffStanding(
+    {
+      visits: holeStrokes.map((played) => played.length),
+      totals: holeStrokes.map((played) =>
+        played.slice(0, holes).reduce((sum, strokes) => sum + strokes, 0),
+      ),
+      playoff: (seat, round) => holeStrokes[seat][holes + round],
+    },
+    holes,
+    "LOWEST",
   );
-  const low = Math.min(...totals);
-  const tied = totals.flatMap((total, seat) => (total === low ? [seat] : []));
-  if (tied.length === 1)
-    return { status: "COMPLETE", winner: tied[0], needs: regular };
-  for (let visitIndex = holes; ; visitIndex += 1) {
-    if (tied.some((seat) => holeStrokes[seat].length <= visitIndex)) {
-      const needs = regular.map((count, seat) =>
-        tied.includes(seat) ? visitIndex + 1 : count,
-      );
-      return { status: "IN_PROGRESS", winner: null, needs };
-    }
-    const winner = playoffWinner(holeStrokes, tied, visitIndex);
-    if (winner !== null) return { status: "COMPLETE", winner, needs: regular };
-  }
 }
 
 /**
@@ -134,35 +110,17 @@ export function foldGolfDartsState(
   facts: EngineFacts,
   config: Seated<GolfDartsSnapshot>,
 ): GolfDartsState {
-  const seats: GolfDartsSeatState[] = config.seats.map((seat) => ({
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    ...foldGolfDartsSeat(
-      facts.turns.filter((turn) => turn.participantRef === seat.participantRef),
-      config.holes,
-    ),
-  }));
-  const standing = golfStanding(
-    seats.map((seat) => seat.holeStrokes),
-    config.holes,
-  );
-  const active = activeSeat(
+  return foldPlayoffGame<GolfDartsSeatState>(
     facts,
     config.seats,
-    "PER_SEAT",
-    completedByIndex(
-      seats,
-      seats.map((seat, index) => seat.visits >= standing.needs[index]),
-    ),
+    (turns) => foldGolfDartsSeat(turns, config.holes),
+    (seats) =>
+      golfStanding(
+        seats.map((seat) => seat.holeStrokes),
+        config.holes,
+      ),
+    config.holes,
   );
-  return {
-    activeParticipantRef: active.participantRef,
-    status: standing.status,
-    winningSideKey:
-      standing.winner === null ? null : seats[standing.winner].sideKey,
-    playoff: seats.some((seat) => seat.visits > config.holes),
-    seats,
-  };
 }
 
 const isLive = (state: GolfDartsState): boolean =>

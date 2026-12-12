@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 vi.mock("@client/api/sessions");
 vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  runPlayAgain: vi.fn(),
   playUploadAndCompleteSession: vi.fn(
     async (
       ctx: { resultsSnapshot: unknown; engine: { state(): unknown } },
@@ -20,6 +21,7 @@ import {
   storeFoldedState,
 } from "@lib/game/seat-race-play";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
+import { runPlayAgain } from "@lib/game/play-lifecycle";
 
 const SEATS = [
   { participantRef: "p1", sideKey: "A", displayName: "You" },
@@ -38,6 +40,56 @@ describe("numberBullMissBoardPlay", () => {
     for (const key of Object.keys(numberBullMissTapActions()))
       expect(play).toHaveProperty(key);
     expect(typeof play.playAgain).toBe("function");
+  });
+
+  it("resends a setup choice on Play Again when given `wire`, else the plain preset", async () => {
+    const isEngine = (_candidate: unknown): _candidate is never => false;
+    const spec = {
+      gameTypeKey: "X",
+      rulesetVersionKey: "CASTLE_V1",
+      isEngine,
+    } as const;
+    const ctx = {} as never;
+    await numberBullMissBoardPlay(spec).playAgain.call(ctx);
+    expect(vi.mocked(runPlayAgain).mock.calls[0][4]).toBeUndefined();
+    await numberBullMissBoardPlay<never, never, { rounds: number }>({
+      ...spec,
+      wire: (prior) => ({ rounds: prior.rounds }),
+    }).playAgain.call(ctx);
+    const build = vi.mocked(runPlayAgain).mock.calls[1][4]!;
+    const prior = { rounds: 7, seats: [] };
+    expect(build(prior as never)).toEqual({
+      snapshot: prior,
+      wire: { rounds: 7 },
+    });
+  });
+});
+
+describe("numberBullMissBoardPlay previewHit", () => {
+  it("adds a visit preview only when given, marking darts by it", () => {
+    const spec = {
+      gameTypeKey: "X",
+      rulesetVersionKey: "CASTLE_V1",
+      isEngine: (_candidate: unknown): _candidate is never => false,
+    } as const;
+    expect(numberBullMissBoardPlay(spec)).not.toHaveProperty("previewSegments");
+    const play = numberBullMissBoardPlay<never, never, { target: number }>({
+      ...spec,
+      previewHit: (dart, config) => dart.hitTargetNumber === config?.target,
+    });
+    const dart = (hitTargetNumber: number) => ({ hitTargetNumber });
+    const ctx = {
+      hiddenTurnKey: null,
+      $store: {
+        game: {
+          configSnapshot: { target: 5, seats: [] },
+          turns: [{ clientKey: "t1", darts: [dart(5), dart(6)] }],
+        },
+      },
+    };
+    expect(
+      play.previewSegments!.call(ctx as never).map((seg) => seg.status),
+    ).toEqual(["hit", "miss", "empty"]);
   });
 });
 

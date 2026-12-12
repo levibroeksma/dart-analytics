@@ -58,6 +58,10 @@ import { foldWarfareState } from "@modules/game/warfare.engine.module";
 import { foldGoldHuntState } from "@modules/game/gold-hunt.engine.module";
 import { foldGolfDartsState } from "@modules/game/golf-darts.engine.module";
 import {
+  BOWLING_DARTS_FRAMES,
+  foldBowlingDartsState,
+} from "@modules/game/bowling-darts.engine.module";
+import {
   CASTLE_BRICKS,
   foldCastleState,
 } from "@modules/game/castle.engine.module";
@@ -100,6 +104,7 @@ import type {
   WarfareSnapshot,
   GoldHuntSnapshot,
   GolfDartsSnapshot,
+  BowlingDartsSnapshot,
   GotchaSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -364,6 +369,23 @@ function golfDarts(
   };
 }
 
+function bowlingDarts(
+  config: Seated<BowlingDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const seat = activeOf(foldBowlingDartsState(facts, config));
+  const frame = seat?.frame ?? 1;
+  return {
+    detail: joinSubtitle([
+      "1v1",
+      frame > BOWLING_DARTS_FRAMES
+        ? "Tie-break"
+        : `Frame ${frame} of ${BOWLING_DARTS_FRAMES}`,
+    ]),
+    big: big(seat?.total, "TOTAL"),
+  };
+}
+
 function fives(
   config: Seated<FivesSnapshot>,
   facts: EngineFacts,
@@ -562,6 +584,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   WARFARE_V1: warfare,
   GOLD_HUNT_V1: goldHunt,
   GOLF_DARTS_V1: golfDarts,
+  BOWLING_DARTS_V1: bowlingDarts,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,

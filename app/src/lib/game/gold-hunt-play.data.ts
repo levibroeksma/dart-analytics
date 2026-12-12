@@ -1,11 +1,10 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import { seatRaceBoardPlay, storeFoldedState } from "@lib/game/seat-race-play";
 import { goldHuntSeatResult } from "@lib/game/gold-hunt-seats";
-import { playPreviewSegments, runPlayAgain } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
-import type { RulesetVersionKey } from "@lib/types";
+import type { RulesetVersionKey, Seated, GoldHuntSnapshot } from "@lib/types";
 import type { GoldHuntSeatState } from "@modules/types";
-import type { GamePreviewSegment, GoldHuntPlayContext } from "./types";
+import type { GoldHuntPlayContext } from "./types";
 import {
   GOLD_HUNT_TARGET,
   GoldHuntEngine,
@@ -39,26 +38,6 @@ const goldHuntPlayReadouts = {
       return `${Math.min(seat.visits + 1, rounds)}/${rounds}`;
     },
   }),
-
-  /** The open (or last) visit's darts: a dart that scored is a hit. */
-  previewSegments(this: GoldHuntPlayContext): GamePreviewSegment[] {
-    return playPreviewSegments(
-      this.$store.game.turns,
-      this.hiddenTurnKey,
-      (dart) => (dart.score > 0 ? "hit" : "miss"),
-    );
-  },
-
-  /** Replays the same preset with the same round count, the chosen starter first. */
-  playAgain(this: GoldHuntPlayContext) {
-    return runPlayAgain(
-      this,
-      GAME_TYPE_KEY,
-      RULESET_VERSION_KEY,
-      (engine) => (engine instanceof GoldHuntEngine ? engine : null),
-      (prior) => ({ snapshot: prior, wire: { rounds: prior.rounds } }),
-    );
-  },
 };
 
 export function goldHuntPlay() {
@@ -68,6 +47,8 @@ export function goldHuntPlay() {
       rulesetVersionKey: RULESET_VERSION_KEY,
       isEngine: (engine): engine is GoldHuntEngine =>
         engine instanceof GoldHuntEngine,
+      wire: (prior: Seated<GoldHuntSnapshot>) => ({ rounds: prior.rounds }),
+      previewHit: (dart) => dart.score > 0,
       seatResult: goldHuntSeatResult,
       noWinner: "Draw",
     },

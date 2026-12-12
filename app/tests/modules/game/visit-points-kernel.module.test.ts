@@ -3,6 +3,8 @@ import {
   applyVisitPointsTurn,
   closingVisitDarts,
   exactTargetRaceOutcome,
+  foldPlayoffGame,
+  playoffStanding,
   roundsOutcome,
   roundsVisitSpec,
   visitRaceVisitOpen,
@@ -430,5 +432,109 @@ describe("roundsVisitSpec", () => {
         open(2),
       ),
     ).toBe(false);
+  });
+});
+
+describe("playoffStanding", () => {
+  const seats = (
+    visits: number[],
+    totals: number[],
+    playoff: number[][] = [],
+  ) => ({
+    visits,
+    totals,
+    playoff: (seat: number, round: number) => playoff[seat][round],
+  });
+
+  it("waits until every seat has thrown its regular visits", () => {
+    expect(playoffStanding(seats([3, 2], [9, 9]), 3, "HIGHEST")).toEqual({
+      status: "IN_PROGRESS",
+      winner: null,
+      needs: [3, 3],
+    });
+  });
+
+  it("names the single best total, in either direction", () => {
+    expect(playoffStanding(seats([3, 3], [9, 12]), 3, "HIGHEST").winner).toBe(
+      1,
+    );
+    expect(playoffStanding(seats([3, 3], [9, 12]), 3, "LOWEST").winner).toBe(0);
+  });
+
+  it("owes tied seats one more visit a round until one is best", () => {
+    expect(
+      playoffStanding(seats([3, 3, 3], [9, 9, 4]), 3, "HIGHEST").needs,
+    ).toEqual([4, 4, 3]);
+    expect(
+      playoffStanding(seats([4, 4], [9, 9], [[5], [5]]), 3, "HIGHEST").needs,
+    ).toEqual([5, 5]);
+    expect(
+      playoffStanding(
+        seats(
+          [5, 5],
+          [9, 9],
+          [
+            [5, 2],
+            [5, 8],
+          ],
+        ),
+        3,
+        "HIGHEST",
+      ),
+    ).toEqual({ status: "COMPLETE", winner: 1, needs: [3, 3] });
+  });
+});
+
+describe("foldPlayoffGame", () => {
+  const seats = [
+    {
+      participantRef: "p1",
+      displayName: "A",
+      sideKey: "A",
+      participantTypeKey: "PLAYER" as const,
+    },
+    {
+      participantRef: "p2",
+      displayName: "B",
+      sideKey: "B",
+      participantTypeKey: "GUEST" as const,
+    },
+  ];
+  const turn = (participantRef: string) =>
+    ({ participantRef, completedAt: "t", darts: [] }) as unknown as TurnFact;
+  const fold = (turns: TurnFact[], totals: number[]) =>
+    foldPlayoffGame<{
+      participantRef: string;
+      sideKey: string;
+      visits: number;
+    }>(
+      { stages: [], turns },
+      seats,
+      (own) => ({ visits: own.length }),
+      (folded) =>
+        playoffStanding(
+          {
+            visits: folded.map((seat) => seat.visits),
+            totals,
+            playoff: () => 0,
+          },
+          1,
+          "HIGHEST",
+        ),
+      1,
+    );
+
+  it("folds each seat's own turns and hands the turn to the seat still owed one", () => {
+    expect(fold([turn("p1")], [5, 5])).toMatchObject({
+      activeParticipantRef: "p2",
+      status: "IN_PROGRESS",
+      playoff: false,
+      seats: [{ visits: 1 }, { visits: 0 }],
+    });
+  });
+
+  it("names the winner's side, and flags a playoff once one is owed", () => {
+    expect(fold([turn("p1"), turn("p2")], [5, 9]).winningSideKey).toBe("B");
+    expect(fold([turn("p1"), turn("p2")], [5, 5]).playoff).toBe(true);
   });
 });

@@ -26,6 +26,7 @@ import { footballDartsEngineFactory } from "@modules/game/football-darts.engine.
 import { warfareEngineFactory } from "@modules/game/warfare.engine.module";
 import { goldHuntEngineFactory } from "@modules/game/gold-hunt.engine.module";
 import { golfDartsEngineFactory } from "@modules/game/golf-darts.engine.module";
+import { bowlingDartsEngineFactory } from "@modules/game/bowling-darts.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1417,6 +1418,36 @@ describe("summarizeProgress — GOLF_DARTS_V1", () => {
     expect(summarizeProgress("GOLF_DARTS_V1", config, facts)).toEqual({
       detail: "1v1 · Hole 2 of 9",
       big: { value: "1", label: "STROKES" },
+    });
+  });
+});
+
+describe("summarizeProgress — BOWLING_DARTS_V1", () => {
+  const config = {
+    alleyNumber: 17,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const point = zoneCentroid(17, "TREBLE")!;
+  const strike = {
+    hitTargetNumber: 17,
+    hitZoneKey: "TREBLE" as const,
+    locationX: point.x,
+    locationY: point.y,
+  };
+
+  it("reads the thrower's frame and running total", () => {
+    expect(summarizeProgress("BOWLING_DARTS_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "1v1 · Frame 1 of 10",
+      big: { value: "0", label: "TOTAL" },
+    });
+    const facts = factsAfter(bowlingDartsEngineFactory, config, [
+      strike,
+      strike,
+      strike,
+    ]);
+    expect(summarizeProgress("BOWLING_DARTS_V1", config, facts)).toEqual({
+      detail: "1v1 · Frame 2 of 10",
+      big: { value: "10", label: "TOTAL" },
     });
   });
 });

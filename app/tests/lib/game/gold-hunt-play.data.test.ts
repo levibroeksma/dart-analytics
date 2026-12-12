@@ -184,7 +184,7 @@ describe("goldHuntPlay", () => {
     expect(ctx.resultsTitle()).toBe("Draw");
   });
 
-  it("replays the same round count with the guest seated first", async () => {
+  it("replays the same round count (its wire override) with the guest seated first", async () => {
     vi.mocked(createSession).mockResolvedValue({
       sessionId: "s2",
       participants: [SEATS[1], SEATS[0]],

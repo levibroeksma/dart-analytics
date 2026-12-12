@@ -148,3 +148,39 @@ export function createThreeDartValidator(
     },
   };
 }
+
+/** The first dart in the keypad's unbanded `SINGLE` zone, as a rejection naming the ruleset, or null. */
+const unbandedSingleIssue = (label: string) => (turn: BatchTurn) => {
+  const single = turn.darts.find((dart) => dart.hitZoneKey === "SINGLE");
+  return single
+    ? `dart ${single.sequence} in turn ${turn.clientKey} is an unbanded SINGLE — ${label} needs the inner or outer single`
+    : null;
+};
+
+/**
+ * The three-dart validator for a ruleset that reads the inner and outer
+ * single bands (Prisoner, Bowling Darts): board capture only, and no dart
+ * may carry the keypad's unbanded `SINGLE`; the shared three-dart rules
+ * judge the rest.
+ */
+export function createBandedBoardValidator(
+  options: ThreeDartValidatorOptions,
+): RulesetValidator {
+  const threeDart = createThreeDartValidator(options);
+  return {
+    validateConfig(input) {
+      if (!isVisualBoardCapture(input.captureModeKey, input.inputModeKey))
+        return {
+          valid: false,
+          issues: [`${options.label} V1 only supports ${VISUAL_BOARD_MODES}`],
+        };
+      return threeDart.validateConfig(input);
+    },
+    validateBatch(input) {
+      return (
+        rejectFirstTurn(input.batch, unbandedSingleIssue(options.label)) ??
+        threeDart.validateBatch(input)
+      );
+    },
+  };
+}

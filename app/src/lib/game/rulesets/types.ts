@@ -510,6 +510,11 @@ export const GoldHuntConfig = z
 /** Golf Darts V1 locks every rule: nine holes, both single beds 3 strokes, ties replay hole 1. */
 export const GolfDartsConfig = z.object({ holes: z.literal(9) }).strict();
 
+/** Bowling Darts V1: the alley number (1–20) is picked at setup; frames, pin values and the tie-break frame are locked. */
+export const BowlingDartsConfig = z
+  .object({ alley_number: z.number().int().min(1).max(20) })
+  .strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -623,7 +628,8 @@ export type RulesetVersionKey =
   | "FOOTBALL_DARTS_V1"
   | "WARFARE_V1"
   | "GOLD_HUNT_V1"
-  | "GOLF_DARTS_V1";
+  | "GOLF_DARTS_V1"
+  | "BOWLING_DARTS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -654,7 +660,8 @@ export type GameTypeKey =
   | "FOOTBALL_DARTS"
   | "WARFARE"
   | "GOLD_HUNT"
-  | "GOLF_DARTS";
+  | "GOLF_DARTS"
+  | "BOWLING_DARTS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -711,6 +718,7 @@ export const RULESET_CONFIGS: Record<
   WARFARE_V1: WarfareConfig,
   GOLD_HUNT_V1: GoldHuntConfig,
   GOLF_DARTS_V1: GolfDartsConfig,
+  BOWLING_DARTS_V1: BowlingDartsConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -922,6 +930,9 @@ export type GoldHuntSnapshot = { rounds: number; target: 181; goldPerHit: 3 };
 /** Golf Darts V1: nine holes, locked. */
 export type GolfDartsSnapshot = { holes: 9 };
 
+/** Bowling Darts V1: the alley number whose segments score, picked at setup. */
+export type BowlingDartsSnapshot = { alleyNumber: number };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -1012,7 +1023,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                       ? GoldHuntSnapshot
                                                                       : K extends "GOLF_DARTS_V1"
                                                                         ? GolfDartsSnapshot
-                                                                        : BaseballSnapshot;
+                                                                        : K extends "BOWLING_DARTS_V1"
+                                                                          ? BowlingDartsSnapshot
+                                                                          : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

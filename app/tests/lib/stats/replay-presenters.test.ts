@@ -20,6 +20,7 @@ import { FootballDartsEngine } from "@modules/game/football-darts.engine.module"
 import { WarfareEngine } from "@modules/game/warfare.engine.module";
 import { GoldHuntEngine } from "@modules/game/gold-hunt.engine.module";
 import { GolfDartsEngine } from "@modules/game/golf-darts.engine.module";
+import { BowlingDartsEngine } from "@modules/game/bowling-darts.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1736,5 +1737,41 @@ describe("REPLAY_PRESENTERS.GOLF_DARTS", () => {
       config,
     ).map((cell) => (cell.kind === "value" ? cell.value : ""));
     expect(cells).toEqual(["2", "1", "2"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.BOWLING_DARTS", () => {
+  const config = {
+    alleyNumber: 17,
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const at = (zone: "TREBLE" | "OUTER_SINGLE" | "INNER_SINGLE") => {
+    const point = zoneCentroid(17, zone)!;
+    return {
+      hitTargetNumber: 17,
+      hitZoneKey: zone,
+      locationX: point.x,
+      locationY: point.y,
+    };
+  };
+
+  it("shows the frame, its marks and the running total", () => {
+    const engine = new BowlingDartsEngine(config);
+    engine.record(at("TREBLE"));
+    engine.record(at("TREBLE"));
+    const before = engine.state();
+    engine.record(at("OUTER_SINGLE"));
+    engine.record(at("INNER_SINGLE"));
+    const turn = engine.facts().turns.at(-1)!;
+    const cells = REPLAY_PRESENTERS.BOWLING_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+    expect(cells).toEqual(["2", "3 /", "30"]);
   });
 });

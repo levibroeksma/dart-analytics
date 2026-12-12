@@ -67,6 +67,8 @@ import { goldHuntSetup } from "@lib/game/gold-hunt-setup.data";
 import { goldHuntPlay } from "@lib/game/gold-hunt-play.data";
 import { golfDartsSetup } from "@lib/game/golf-darts-setup.data";
 import { golfDartsPlay } from "@lib/game/golf-darts-play.data";
+import { bowlingDartsSetup } from "@lib/game/bowling-darts-setup.data";
+import { bowlingDartsPlay } from "@lib/game/bowling-darts-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
@@ -108,6 +110,8 @@ describe("registerRouteData", () => {
     ["goldHuntPlay", goldHuntPlay],
     ["golfDartsSetup", golfDartsSetup],
     ["golfDartsPlay", golfDartsPlay],
+    ["bowlingDartsSetup", bowlingDartsSetup],
+    ["bowlingDartsPlay", bowlingDartsPlay],
     ["aceSetup", aceSetup],
     ["acePlay", acePlay],
     ["followTheLeaderSetup", followTheLeaderSetup],

@@ -48,6 +48,7 @@ exports[`goldHuntPlay > keeps its keys, in order, with no shared per-instance st
   "recordBull()",
   "recordMiss()",
   "playAgain()",
+  "previewSegments()",
   "state()",
   "subtitle()",
   "goldLabelFor()",
@@ -58,7 +59,6 @@ exports[`goldHuntPlay > keeps its keys, in order, with no shared per-instance st
   "wrapsLabel()",
   "roundLabelFor()",
   "roundLabel()",
-  "previewSegments()",
   "resultsTitle()",
   "uploadAndCompleteSession()",
 ]
