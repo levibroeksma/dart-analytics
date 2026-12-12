@@ -189,7 +189,7 @@ and the tie-break frames thrown, if any.
 
 ## Capture
 
-V1 ships this capture shape ([pending:bowling-darts-on-visit-points-kernel]).
+V1 ships this capture shape (D0597).
 A frame is one turn of one to three darts that the engine closes as its racks
 dictate; tie-break frames are further turns in the same block.
 
