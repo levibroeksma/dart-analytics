@@ -139,7 +139,7 @@ as normal.
 
 ## Capture
 
-V1 ships this capture shape ([pending:gold-hunt-on-visit-points-kernel]).
+V1 ships this capture shape (D0595).
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart) or
   ANALYTICS + VISUAL_BOARD. A reset mid-visit changes what the next dart adds
