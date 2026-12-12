@@ -7,7 +7,7 @@ updated: 2026-12-12
 
 # Engineering Workflow
 
-> **Version:** 1.3.0 (2026-12-12 — Versioning and Releases section: semver tag + GitHub Release per shipping merge, bump rulings (a new page is a minor, a style correction a patch), 0.x until the owner cuts 1.0.0)
+> **Version:** 1.3.0 (2026-12-12 — Versioning and Releases section: semver tag + GitHub Release per shipping merge, bump rulings (a new page is a minor, a style correction and a design sync run a patch), 0.x until the owner cuts 1.0.0)
 >
 > This document defines the mandatory engineering workflow for all contributors, including human developers and AI assistants.
 >
@@ -282,13 +282,14 @@ The first matching row wins.
 | - | --------- | ---- |
 | 1 | carries the `release:skip` label | none |
 | 2 | carries `release:major`, `release:minor` or `release:patch` | that level |
-| 3 | touches no shipped path, or its title scope is `deps-dev` | none |
-| 4 | is **breaking**: its title has `!` before the colon (`feat(api)!: …`), or its PR body has a `BREAKING CHANGE:` line | major (minor while `0.x`) |
-| 5 | adds a page: a new `.astro` file under `app/src/pages/` (API routes under `pages/api/` excluded), whatever its title | minor |
-| 6 | has a `feat` title | minor |
-| 7 | anything else that ships: `fix`, `perf`, `refactor`, `style`, `chore(deps)`, a title without a type | patch |
+| 3 | is a design sync run: its title scope is `design-sync` (`chore(design-sync): …`), whatever it touches | patch |
+| 4 | touches no shipped path, or its title scope is `deps-dev` | none |
+| 5 | is **breaking**: its title has `!` before the colon (`feat(api)!: …`), or its PR body has a `BREAKING CHANGE:` line | major (minor while `0.x`) |
+| 6 | adds a page: a new `.astro` file under `app/src/pages/` (API routes under `pages/api/` excluded), whatever its title | minor |
+| 7 | has a `feat` title | minor |
+| 8 | anything else that ships: `fix`, `perf`, `refactor`, `style`, `chore(deps)`, a title without a type | patch |
 
-The PR title is the squash commit's subject, so it decides rows 3, 4, 6 and 7. Labels are for when the title's type is right for the changelog but wrong for the version.
+The PR title is the squash commit's subject, so it decides rows 3 to 5, 7 and 8. Labels are for when the title's type is right for the changelog but wrong for the version.
 
 ## When a change is breaking
 
@@ -301,7 +302,7 @@ A change is breaking when someone who used the app before the release loses some
 
 ## Minor or patch
 
-A style correction (spacing, colour, size, alignment, matching the design) is a patch, never a minor, even when it touches many screens: title it `fix` or `style`, or add `release:patch` if the title must stay `feat`. A new page is a minor, even when it lands in a `fix` PR (row 5).
+A style correction (spacing, colour, size, alignment, matching the design) is a patch, never a minor, even when it touches many screens: title it `fix` or `style`, or add `release:patch` if the title must stay `feat`. A new page is a minor, even when it lands in a `fix` PR (row 6). A design sync run is a patch, even when it only updates the lock or the artifact records (row 3).
 
 Not breaking: new games, screens or stats (minor), a redesign of an existing screen that keeps what it shows (minor if it adds something, otherwise patch), bug fixes that make a wrong number right (patch, say so in the notes), additive migrations and seeds (follow the title).
 
