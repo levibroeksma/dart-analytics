@@ -16,8 +16,8 @@
 # a reason CI cannot fix. Local runs carry the check; CI runs 1 and 2.
 #
 # Assertion 3's scan set deliberately excludes the historical trees —
-# decisions/**, docs/superpowers/**, docs/braindump/** and
-# 00-Context-Map-History.md. D311's own Consequences paragraph records that
+# decisions/**, docs/superpowers/**, docs/braindump/**,
+# 00-Context-Map-History.md and docs/context-history/. D311's own Consequences paragraph records that
 # mentions there are provenance, not live pointers; decision records are
 # provenance and are not edited to follow an upstream rename. This mirrors the
 # carve-out check-doc-links.sh already makes for the same trees.
@@ -46,7 +46,7 @@ if [ ! -d "$CACHE_ROOT" ]; then
 else
   NAMES=$(git grep -hoE 'superpowers:[a-z][a-z0-9-]*' -- '*.md' \
     ':!decisions' ':!docs/superpowers' ':!docs/braindump' \
-    ':!docs/architecture/00-Context-Map-History.md' \
+    ':!docs/architecture/00-Context-Map-History.md' ':!docs/context-history' \
     | sed 's/^superpowers://' | sort -u)
   for name in $NAMES; do
     found=0

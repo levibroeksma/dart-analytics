@@ -7,8 +7,10 @@ updated: 2026-12-12
 
 # Context Map History
 
-> Append-only. `context-maintenance` writes its version entry here, not
-> into `00-Context-Map.md`. Nothing in this file is authority; path
+> Frozen at 1.274.0. Later entries are one file each in
+> `docs/context-history/`, so parallel PRs cannot conflict here
+> (D0589); `check-history-versions.sh`
+> fails a new entry written into this file. Nothing in this file is authority; path
 > references may name files since renamed or deleted, which is why
 > `scripts/check-doc-links.sh` skips the path-backtick pass for
 > `status: historical` documents.

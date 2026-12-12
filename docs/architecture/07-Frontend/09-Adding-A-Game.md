@@ -175,7 +175,7 @@ Setup form shape (2026-11-09):
 | ---- | --------------- |
 | `00-File-Inventory.md` | Rows for the data files, the components and the two pages |
 | `07-Frontend/08-Component-Inventory.md` | A row for each new input component |
-| `00-Context-Map-History.md` | One entry above the newest version; `check-history-versions.sh` fails a duplicate |
+| `docs/context-history/YYYY-MM-DD-<slug>.md` | The history entry, one new file; `check-history-versions.sh` checks the name |
 | `docs/game-rules/rulesets/<game>.md` | `Current version: V1 (shipped YYYY-MM-DD)`, the `Blocked on:` row for seats |
 
 ### `database/`
