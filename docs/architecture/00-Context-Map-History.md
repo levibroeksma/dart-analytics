@@ -2,7 +2,7 @@
 status: historical
 scope: context-map version history and point-in-time task records
 read-when: never during a task — provenance only
-updated: 2026-12-09
+updated: 2026-12-12
 -->
 
 # Context Map History
@@ -17,6 +17,7 @@ updated: 2026-12-09
 
 # Version History
 
+> **Version:** 1.273.0 (2026-12-12 — Versioning and releases [pending:semver-releases-on-merge-to-main]: `03-Engineering-Workflow.md` § Versioning and Releases (shipped paths, bump table, breaking-change rulings, 0.x until the owner labels `release:major`), `.github/release-notes-template.md`, spec `docs/superpowers/specs/2026-12-12-release-versioning-design.md` with the full-history replay plan; File Inventory row and the workflow pack's token figure updated)
 > **Version:** 1.272.0 (2026-12-12 — Gotcha V1, engine through screens in one PR (D0586): `gotcha.engine.module.ts` on the Visit points kernel with its kill rule in its own fold, `gotcha.validator.ts`, seed `0062` + verification, `0007` ledger rows, registries, `gotcha-{seats,setup,play}`, `Gotcha*` components and pages; `gotcha.md` ships V1 on two seats (three or four deferred), the mid-visit 301 question resolved by the owner; shared helpers to hold the duplication ratchet: `createGuestRequiredSetupController` (Fives, Follow the Leader, Prisoner, Gotcha setup), `exactTargetRaceOutcome` in the Visit points kernel (Fives, Gotcha), `visitTotalValidator` in `scored-batch.validator.ts`, `SeatedBoardPlayMethods`/`SeatLabelReadouts` context types)
 > **Version:** 1.271.0 (2026-12-12 — Bull 500 V1 screens (PR 2): `bull-500-{seats,setup,play}` in `lib/game`, `Bull500*` components and pages, games-visibility card, `register-route-data.ts`; `bull-500.md` ships V1, one seat; shared `numberBullMissTapActions` in `marks-play.data.ts` (Killer, Fives, Ace, Bull 500) and `LockedSetupForm.astro` (Fives, Bull 500) keep the duplication and coupling ratchets level)
 > **Version:** 1.270.0 (2026-12-09 — Heatmap follows the Stats.dc.html Score Training design (D0578): `StatsDensityHeatmap.astro` always draws on the `dartboard-accent` board and takes `loadingExpr` (pulsing disc over the board); `GameHeatmapSection.astro` uses it for loading and titles in `font-display text-card-title`; `08-Component-Inventory.md` and `00-File-Inventory.md` rows updated)
