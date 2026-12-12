@@ -1,4 +1,3 @@
-import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@client/api/sessions", () => ({
@@ -128,11 +127,6 @@ function dart(
 
 const t = (n: number) => dart(n, "TREBLE");
 const s = (n: number) => dart(n, "OUTER_SINGLE");
-const miss = dart(null, "MISS");
-
-async function throwAll(ctx: GotchaPlayContext, darts: DartObservation[]) {
-  for (const observation of darts) await ctx.recordDart(observation);
-}
 
 beforeEach(() => {
   vi.clearAllMocks();
