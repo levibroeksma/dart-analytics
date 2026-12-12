@@ -1,11 +1,11 @@
 # Backfill overrides: a level for each PR merged before titles carried a
 # conventional type and that ships something (the rules would make it a patch).
 # <PR number>\t<major|minor|patch|none>\t<title, as merged>
-# minor: a new game, mode, screen, stat, setting or capability for the player.
+# minor: a new page, game, mode, screen, stat, setting or capability for the player.
 # patch: a fix, polish, refactor or internal change with no new capability.
 # Read only by scripts/release/backfill.mjs; the merge-time job ignores it.
 # Spec: docs/superpowers/specs/2026-12-12-release-versioning-design.md.
-1	patch	Fix/neon dart analytics
+1	minor	Fix/neon dart analytics
 7	patch	Normalize read-model views & freeze v1 API response contracts
 10	patch	Apply migrations 0015/0016 and sync introspected schema
 17	patch	Architecture review remediation: single docs/ tree, DB contract fix, frontend security decision, quality gates
@@ -48,7 +48,7 @@
 94	patch	Fix Bob's 27 recreational display: cross icon for misses, score/target swap
 96	minor	Singles Training frontend
 97	minor	Singles Training: target-labeled input buttons + session stat rows
-98	patch	Add Doubles Training v1 frontend design spec
+98	minor	Add Doubles Training v1 frontend design spec
 100	minor	Add Low→High/High→Low/Random order mode to Singles and Doubles Training
 101	patch	Shrink toggle option text to text-xs, single line
 103	patch	Fix jumpy interface, Bob's 27 results modal, 501 finish-dialog label (#102, #95, #88)

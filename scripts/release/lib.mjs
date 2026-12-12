@@ -33,6 +33,12 @@ export function parseTitle(title) {
   };
 }
 
+const PAGES = "app/src/pages/";
+
+export function isPage(path) {
+  return path.startsWith(PAGES) && !path.startsWith(`${PAGES}api/`) && path.endsWith(".astro");
+}
+
 export function isShipped(path) {
   if (path.endsWith(".md")) return false;
   return SHIPPED.some((re) => re.test(path));
@@ -54,18 +60,23 @@ function hasBreakingFooter(body) {
 
 // The level one merge asks for, before the 0.x rule is applied, and why.
 // `override` is a level from the backfill overrides file; it ranks with labels.
+// `files` are paths, or { status, path } changes: only a change with status "A"
+// can add a page.
 export function classify({ title, labels = [], body = "", files = [], override }) {
+  const changes = files.map((f) => (typeof f === "string" ? { status: "M", path: f } : f));
+  const addedPages = changes.filter((c) => c.status === "A" && isPage(c.path)).map((c) => c.path.slice(PAGES.length));
   if (labels.includes(LABELS.skip)) return { level: "none", reason: `${LABELS.skip} label` };
   for (const level of ["major", "minor", "patch"]) {
     if (labels.includes(LABELS[level])) return { level, reason: `${LABELS[level]} label` };
   }
   if (override) return { level: override, reason: "level set in backfill-overrides.tsv" };
   const { type, scope, breaking } = parseTitle(title);
-  const shipped = files.filter(isShipped);
+  const shipped = changes.map((c) => c.path).filter(isShipped);
   if (shipped.length === 0) return { level: "none", reason: "ships nothing" };
   if (scope === "deps-dev") return { level: "none", reason: "deps-dev update" };
   const where = shippedAreas(shipped);
   if (breaking || hasBreakingFooter(body)) return { level: "breaking", reason: `breaking change, ships ${where}` };
+  if (addedPages.length) return { level: "minor", reason: `adds a page (${addedPages.join(", ")})` };
   if (type === "feat") return { level: "minor", reason: `feat title, ships ${where}` };
   return { level: "patch", reason: `${type ? `${type} title` : "untyped title"}, ships ${where}` };
 }

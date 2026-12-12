@@ -16,10 +16,7 @@ import {
 const MAX_DECISIONS = 15;
 
 function judge(merge, version) {
-  const { level, reason } = classify({
-    ...merge,
-    files: merge.files.map((f) => f.path),
-  });
+  const { level, reason } = classify(merge);
   return { merge, reason, bump: bumpFor(level, version) };
 }
 
