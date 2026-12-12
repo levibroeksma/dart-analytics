@@ -43,7 +43,7 @@ Load exactly the pack for your task type. Do not preload anything else. Escalate
 | New game type | `05-Database/10-Database-Agent-Guide.md` §"Add a new game type", `06-Spec/01-Reference-Layer.md`, `06-Spec/02-Template-Layer.md`, seeds | ~9.9k |
 | New game engine | `04-Architecture-patterns.md` §Pattern 18, `07-Frontend/04-Modules-And-OOP.md`, `05-Database/10-Database-Agent-Guide.md` §"Add a new game type", the game's `docs/game-rules/rulesets/` doc | ~11.0k |
 | Architecture question / new pattern | `01-Principles.md`, `04-Architecture-patterns.md` | ~10.9k |
-| Workflow / process question | `03-Engineering-Workflow.md` | ~2.2k |
+| Workflow / process question | `03-Engineering-Workflow.md` | ~3.5k |
 | Tooling / quality audit (hooks, gate scripts, CI, fallow) | `.claude/skills/run-all-gates/SKILL.md` (which gate runs where), `.claude/skills/validate-app/references/fallow-scoring.md`, then `.claude/settings.json`, `.husky/pre-commit`, `.github/workflows/quality.yml`; procedure: `auditing-the-codebase` skill | ~2.9k |
 | "Why was X decided?" | `DECISIONS.md` (router — Source key, routing table, Deferred list, how to find and add a decision); then run `scripts/decision-index.sh --domain <d>` for the domain your task needs from its routing table, e.g. `decisions/database/`, and read only the record files the index points to (`--tag` and `--status` filter too); deeper lineage: git history. Per-task total varies with domain: each domain's `~Tokens` figure in the File Inventory prices its index output; the single figure in the last column below prices the router + the one example index named above. | ~4k |
 | Bug in migration chain | `05-Database/03-Migrations.md`, full chain `database/migrations/0001`–`0054`; never patch applied files | ~14.4k |
