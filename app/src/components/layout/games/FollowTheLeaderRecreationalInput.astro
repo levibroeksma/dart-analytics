@@ -18,6 +18,7 @@ const { ...props }: Props = Astro.props;
 // Components
 import InputButton from "./InputButton.astro";
 import NumberPadRecreationalInput from "./NumberPadRecreationalInput.astro";
+import StopKey from "./StopKey.astro";
 ---
 
 <NumberPadRecreationalInput
@@ -44,13 +45,6 @@ import NumberPadRecreationalInput from "./NumberPadRecreationalInput.astro";
     >
       MISS
     </InputButton>
-    <InputButton
-      class="text-2xl uppercase text-accent"
-      aria-label="Stop throwing this visit"
-      :disabled="finished || !canStop()"
-      @click="stop()"
-    >
-      Stop
-    </InputButton>
+    <StopKey class="text-2xl uppercase text-accent" />
   </div>
 </NumberPadRecreationalInput>

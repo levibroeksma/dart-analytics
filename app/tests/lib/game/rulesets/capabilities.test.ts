@@ -35,6 +35,7 @@ describe("RULESET_CAPABILITIES", () => {
       "FOLLOW_THE_LEADER_V1",
       "FOOTBALL_DARTS_V1",
       "GOLD_HUNT_V1",
+      "GOLF_DARTS_V1",
       "GOTCHA_V1",
       "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",
@@ -189,6 +190,7 @@ describe("capableRulesets", () => {
       "FOLLOW_THE_LEADER_V1",
       "FOOTBALL_DARTS_V1",
       "GOLD_HUNT_V1",
+      "GOLF_DARTS_V1",
       "GOTCHA_V1",
       "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",
@@ -620,5 +622,15 @@ describe("GOLD_HUNT_V1", () => {
     );
     expect(GAME_TYPE_BY_RULESET.GOLD_HUNT_V1).toBe("GOLD_HUNT");
     expect(STATS_TAGS.GOLD_HUNT_V1).toEqual(["board"]);
+  });
+});
+
+describe("GOLF_DARTS_V1", () => {
+  it("takes per-dart and board pairs, never visit totals, under the board tag", () => {
+    expect(RULESET_CAPABILITIES.GOLF_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.KILLER_V1,
+    );
+    expect(GAME_TYPE_BY_RULESET.GOLF_DARTS_V1).toBe("GOLF_DARTS");
+    expect(STATS_TAGS.GOLF_DARTS_V1).toEqual(["board"]);
   });
 });

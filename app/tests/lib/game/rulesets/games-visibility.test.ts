@@ -50,6 +50,7 @@ describe("visibleGames", () => {
       "FOOTBALL_DARTS_V1",
       "WARFARE_V1",
       "GOLD_HUNT_V1",
+      "GOLF_DARTS_V1",
     ]);
   });
 
@@ -78,6 +79,7 @@ describe("visibleGames", () => {
         "FOOTBALL_DARTS_V1",
         "WARFARE_V1",
         "GOLD_HUNT_V1",
+        "GOLF_DARTS_V1",
         "CRICKET_V1",
         "TACTICS_V1",
         "MICKEY_MOUSE_V1",
@@ -208,6 +210,7 @@ describe("groupedGames", () => {
           "FOOTBALL_DARTS_V1",
           "WARFARE_V1",
           "GOLD_HUNT_V1",
+          "GOLF_DARTS_V1",
           "PRISONER_V1",
         ],
       ],

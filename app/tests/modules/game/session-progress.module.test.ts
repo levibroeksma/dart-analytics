@@ -25,6 +25,7 @@ import { hareAndHoundsEngineFactory } from "@modules/game/hare-and-hounds.engine
 import { footballDartsEngineFactory } from "@modules/game/football-darts.engine.module";
 import { warfareEngineFactory } from "@modules/game/warfare.engine.module";
 import { goldHuntEngineFactory } from "@modules/game/gold-hunt.engine.module";
+import { golfDartsEngineFactory } from "@modules/game/golf-darts.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1391,6 +1392,31 @@ describe("summarizeProgress — GOLD_HUNT_V1", () => {
     expect(summarizeProgress("GOLD_HUNT_V1", config, facts)).toEqual({
       detail: "1v1 · Round 2 of 10",
       big: { value: "0", label: "GOLD" },
+    });
+  });
+});
+
+describe("summarizeProgress — GOLF_DARTS_V1", () => {
+  const config = {
+    holes: 9 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const d1 = {
+    hitTargetNumber: 1,
+    hitZoneKey: "DOUBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("reads the thrower's hole and nine-hole strokes", () => {
+    expect(summarizeProgress("GOLF_DARTS_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "1v1 · Hole 1 of 9",
+      big: { value: "0", label: "STROKES" },
+    });
+    const facts = factsAfter(golfDartsEngineFactory, config, Array(6).fill(d1));
+    expect(summarizeProgress("GOLF_DARTS_V1", config, facts)).toEqual({
+      detail: "1v1 · Hole 2 of 9",
+      big: { value: "1", label: "STROKES" },
     });
   });
 });

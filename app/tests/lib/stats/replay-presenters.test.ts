@@ -19,6 +19,7 @@ import { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module
 import { FootballDartsEngine } from "@modules/game/football-darts.engine.module";
 import { WarfareEngine } from "@modules/game/warfare.engine.module";
 import { GoldHuntEngine } from "@modules/game/gold-hunt.engine.module";
+import { GolfDartsEngine } from "@modules/game/golf-darts.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1698,5 +1699,42 @@ describe("REPLAY_PRESENTERS.GOLD_HUNT", () => {
       "61",
       "0",
     ]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.GOLF_DARTS", () => {
+  const config = {
+    holes: 9 as const,
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const dart = (n: number, zone: "OUTER_SINGLE" | "DOUBLE") => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+  const STOP = { kind: "STOP" as const };
+
+  it("shows the hole, the strokes its last dart banked and the total", () => {
+    const engine = new GolfDartsEngine(config);
+    engine.record(dart(1, "DOUBLE"));
+    engine.record(STOP);
+    engine.record(dart(1, "OUTER_SINGLE"));
+    engine.record(STOP);
+    const before = engine.state();
+    engine.record(dart(2, "OUTER_SINGLE"));
+    engine.record(dart(2, "DOUBLE"));
+    engine.record(STOP);
+    const turn = engine.facts().turns.at(-1)!;
+    const cells = REPLAY_PRESENTERS.GOLF_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+    expect(cells).toEqual(["2", "1", "2"]);
   });
 });

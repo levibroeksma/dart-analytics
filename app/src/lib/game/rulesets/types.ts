@@ -507,6 +507,9 @@ export const GoldHuntConfig = z
   })
   .strict();
 
+/** Golf Darts V1 locks every rule: nine holes, both single beds 3 strokes, ties replay hole 1. */
+export const GolfDartsConfig = z.object({ holes: z.literal(9) }).strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -619,7 +622,8 @@ export type RulesetVersionKey =
   | "HARE_AND_HOUNDS_V1"
   | "FOOTBALL_DARTS_V1"
   | "WARFARE_V1"
-  | "GOLD_HUNT_V1";
+  | "GOLD_HUNT_V1"
+  | "GOLF_DARTS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -649,7 +653,8 @@ export type GameTypeKey =
   | "HARE_AND_HOUNDS"
   | "FOOTBALL_DARTS"
   | "WARFARE"
-  | "GOLD_HUNT";
+  | "GOLD_HUNT"
+  | "GOLF_DARTS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -705,6 +710,7 @@ export const RULESET_CONFIGS: Record<
   FOOTBALL_DARTS_V1: FootballDartsConfig,
   WARFARE_V1: WarfareConfig,
   GOLD_HUNT_V1: GoldHuntConfig,
+  GOLF_DARTS_V1: GolfDartsConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -913,6 +919,9 @@ export type WarfareSnapshot = { soldiers: 10; playerArmy: "TOP" | "BOTTOM" };
 /** Gold Hunt V1: the round count; target and gold per hit are locked. */
 export type GoldHuntSnapshot = { rounds: number; target: 181; goldPerHit: 3 };
 
+/** Golf Darts V1: nine holes, locked. */
+export type GolfDartsSnapshot = { holes: 9 };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -1001,7 +1010,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                     ? WarfareSnapshot
                                                                     : K extends "GOLD_HUNT_V1"
                                                                       ? GoldHuntSnapshot
-                                                                      : BaseballSnapshot;
+                                                                      : K extends "GOLF_DARTS_V1"
+                                                                        ? GolfDartsSnapshot
+                                                                        : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

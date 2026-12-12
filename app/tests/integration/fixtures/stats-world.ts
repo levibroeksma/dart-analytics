@@ -218,6 +218,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { rounds: 10, target: 181, gold_per_hit: 3 },
     script: UNIVERSAL_SCRIPT,
   },
+  GOLF_DARTS: {
+    rulesetVersionKey: "GOLF_DARTS_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { holes: 9 },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

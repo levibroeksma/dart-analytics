@@ -1,6 +1,7 @@
 # Golf Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
+Game type: `GOLF_DARTS`
 Entry points: standalone
 Kernel: VISIT_POINTS
 
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats) | V1 | 2+ | |
+| Three or four seats | Deferred | 2+ | Blocked on: setup seats one guest or bot (`app/src/lib/game/guest-list.ts:19`) and the play screen draws two seats (`app/src/components/layout/games/SplitScoreboard.astro:3`) |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source allows up to eight |
 | Config screen (presets shown) | V1 | All | |
 | Nine holes: hole n targets number n | V1 | All | |
@@ -59,7 +61,7 @@ or more players; a session seats at most four.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats | Shown, locked |
 | Holes | 9 | Shown, locked |
 | Single beds | Both worth 3 strokes | Shown, locked |
 | Tie playoff | Replay hole 1 | Shown, locked |
@@ -146,8 +148,10 @@ level on the lowest total never play it.
 
 ## Capture
 
-Golf Darts is unbuilt; this is the capture shape its V1 is designed for,
-taken from Baseball Darts' and Shanghai's.
+V1 ships this capture shape, taken from Baseball Darts' and Shanghai's
+([pending:golf-darts-on-visit-points-kernel]). Stopping after a dart is a
+`STOP` visit action that stamps the open turn's `completedAt`; a closed turn
+of one or two darts is a stopped visit.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS and
   ANALYTICS + VISUAL_BOARD — strokes are read off the counting dart's number

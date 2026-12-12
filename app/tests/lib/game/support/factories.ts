@@ -34,6 +34,8 @@ import { warfarePlay } from "@lib/game/warfare-play.data";
 import { warfareSetup } from "@lib/game/warfare-setup.data";
 import { goldHuntPlay } from "@lib/game/gold-hunt-play.data";
 import { goldHuntSetup } from "@lib/game/gold-hunt-setup.data";
+import { golfDartsPlay } from "@lib/game/golf-darts-play.data";
+import { golfDartsSetup } from "@lib/game/golf-darts-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { mickeyMousePlay } from "@lib/game/mickey-mouse-play.data";
@@ -93,6 +95,8 @@ export const FACTORIES: Record<string, () => object> = {
   warfareSetup,
   goldHuntPlay,
   goldHuntSetup,
+  golfDartsPlay,
+  golfDartsSetup,
   acePlay,
   aceSetup,
   mickeyMousePlay,

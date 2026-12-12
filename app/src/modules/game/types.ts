@@ -1212,6 +1212,32 @@ export type GoldHuntState = MultiSeatState<GoldHuntSeatState> & {
 };
 
 /**
+ * One Golf Darts seat: its nine-hole stroke total so far, strokes per closed
+ * visit in order (playoff visits after the nine holes), closed visits, the
+ * open visit's darts, the hole it plays next and the strokes the open
+ * visit's last dart would bank (`null` before a dart).
+ */
+export type GolfDartsSeatState = SeatState & {
+  strokes: number;
+  holeStrokes: number[];
+  visits: number;
+  dartsInVisit: number;
+  hole: number;
+  counting: number | null;
+};
+
+/** Golf Darts' folded state: the lowest total wins, a tie goes to the hole-1 playoff (`playoff` once it has started). */
+export type GolfDartsState = MultiSeatState<GolfDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  playoff: boolean;
+  seats: GolfDartsSeatState[];
+};
+
+/** Golf Darts' one visit action: stop the open visit, banking its last dart. */
+export type GolfDartsAction = { kind: "STOP" };
+
+/**
  * One English Cricket seat: the runs it batted over its closed batting
  * visits, its best visit's runs, the wickets it took bowling, its visits in
  * each role, and the open visit's dart total and count.
