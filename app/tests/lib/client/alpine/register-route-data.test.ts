@@ -63,6 +63,8 @@ import { footballDartsSetup } from "@lib/game/football-darts-setup.data";
 import { footballDartsPlay } from "@lib/game/football-darts-play.data";
 import { warfareSetup } from "@lib/game/warfare-setup.data";
 import { warfarePlay } from "@lib/game/warfare-play.data";
+import { goldHuntSetup } from "@lib/game/gold-hunt-setup.data";
+import { goldHuntPlay } from "@lib/game/gold-hunt-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
@@ -100,6 +102,8 @@ describe("registerRouteData", () => {
     ["footballDartsPlay", footballDartsPlay],
     ["warfareSetup", warfareSetup],
     ["warfarePlay", warfarePlay],
+    ["goldHuntSetup", goldHuntSetup],
+    ["goldHuntPlay", goldHuntPlay],
     ["aceSetup", aceSetup],
     ["acePlay", acePlay],
     ["followTheLeaderSetup", followTheLeaderSetup],

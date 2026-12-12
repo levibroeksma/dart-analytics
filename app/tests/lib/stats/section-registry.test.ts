@@ -526,6 +526,11 @@ describe("statistics section registry", () => {
     expect(tagsForGameType("WARFARE")).toEqual(new Set(["board"]));
   });
 
+  it("gives Gold Hunt no result direction and only the board tag", () => {
+    expect(RESULT_DIRECTION.GOLD_HUNT).toBeNull();
+    expect(tagsForGameType("GOLD_HUNT")).toEqual(new Set(["board"]));
+  });
+
   it("gives Castle no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.CASTLE).toBeNull();
     expect(tagsForGameType("CASTLE")).toEqual(new Set(["board"]));

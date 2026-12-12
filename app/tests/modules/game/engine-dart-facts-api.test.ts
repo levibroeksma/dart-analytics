@@ -44,6 +44,7 @@ const CONFIG_EXTRAS: Partial<Record<RulesetVersionKey, object>> = {
   HARE_AND_HOUNDS_V1: { hareStart: 20, houndStart: 5 },
   FOOTBALL_DARTS_V1: { goalsToWin: 10 },
   WARFARE_V1: { soldiers: 10, playerArmy: "TOP" },
+  GOLD_HUNT_V1: { rounds: 10, target: 181, goldPerHit: 3 },
   FOLLOW_THE_LEADER_V1: { lives: 3 },
   PRISONER_V1: { darts: 3 },
 };

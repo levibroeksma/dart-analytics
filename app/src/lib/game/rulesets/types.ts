@@ -491,6 +491,22 @@ export const WarfareConfig = z
   })
   .strict();
 
+export const GOLD_HUNT_ROUNDS_MIN = 5;
+export const GOLD_HUNT_ROUNDS_MAX = 20;
+
+/** Gold Hunt V1: the round count (5–20) is chosen at setup; target 181 and 3 gold a hit are locked. */
+export const GoldHuntConfig = z
+  .object({
+    rounds: z
+      .number()
+      .int()
+      .min(GOLD_HUNT_ROUNDS_MIN)
+      .max(GOLD_HUNT_ROUNDS_MAX),
+    target: z.literal(181),
+    gold_per_hit: z.literal(3),
+  })
+  .strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -602,7 +618,8 @@ export type RulesetVersionKey =
   | "ENGLISH_CRICKET_V1"
   | "HARE_AND_HOUNDS_V1"
   | "FOOTBALL_DARTS_V1"
-  | "WARFARE_V1";
+  | "WARFARE_V1"
+  | "GOLD_HUNT_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -631,7 +648,8 @@ export type GameTypeKey =
   | "ENGLISH_CRICKET"
   | "HARE_AND_HOUNDS"
   | "FOOTBALL_DARTS"
-  | "WARFARE";
+  | "WARFARE"
+  | "GOLD_HUNT";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -686,6 +704,7 @@ export const RULESET_CONFIGS: Record<
   HARE_AND_HOUNDS_V1: HareAndHoundsConfig,
   FOOTBALL_DARTS_V1: FootballDartsConfig,
   WARFARE_V1: WarfareConfig,
+  GOLD_HUNT_V1: GoldHuntConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -891,6 +910,9 @@ export type FootballDartsSnapshot = { goalsToWin: 10 };
 /** Warfare V1: ten soldiers an army; the PLAYER seat's army, the other seat holding the other half. */
 export type WarfareSnapshot = { soldiers: 10; playerArmy: "TOP" | "BOTTOM" };
 
+/** Gold Hunt V1: the round count; target and gold per hit are locked. */
+export type GoldHuntSnapshot = { rounds: number; target: 181; goldPerHit: 3 };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -977,7 +999,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                   ? FootballDartsSnapshot
                                                                   : K extends "WARFARE_V1"
                                                                     ? WarfareSnapshot
-                                                                    : BaseballSnapshot;
+                                                                    : K extends "GOLD_HUNT_V1"
+                                                                      ? GoldHuntSnapshot
+                                                                      : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

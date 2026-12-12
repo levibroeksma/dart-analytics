@@ -1191,6 +1191,27 @@ export type WarfareSeatState = SeatState & WarfareExt;
 export type WarfareState = SeatRaceState<WarfareSeatState>;
 
 /**
+ * One Gold Hunt seat: gold (3 per exact 181, the open visit's included),
+ * the running score, wraps past 181, visits that earned gold, closed visits
+ * and the open visit's darts.
+ */
+export type GoldHuntSeatState = SeatState & {
+  gold: number;
+  running: number;
+  wraps: number;
+  hits: number;
+  visits: number;
+  dartsInVisit: number;
+};
+
+/** Gold Hunt's folded state: most gold after the last round wins; equal most gold is a `TIE`. */
+export type GoldHuntState = MultiSeatState<GoldHuntSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE" | "TIE";
+  winningSideKey: string | null;
+  seats: GoldHuntSeatState[];
+};
+
+/**
  * One English Cricket seat: the runs it batted over its closed batting
  * visits, its best visit's runs, the wickets it took bowling, its visits in
  * each role, and the open visit's dart total and count.

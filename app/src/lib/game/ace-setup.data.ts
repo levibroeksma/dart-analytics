@@ -1,4 +1,7 @@
-import { createPresetSetupController } from "@lib/game/setup-controller";
+import {
+  clampRoundCount,
+  createPresetSetupController,
+} from "@lib/game/setup-controller";
 import { mintAceDrawSeed } from "@lib/game/ace-seats";
 import { ACE_ROUNDS_MAX, ACE_ROUNDS_MIN } from "@lib/game/rulesets/types";
 import type { AceSetupContext } from "@lib/types";
@@ -6,10 +9,7 @@ import type { AceSetupContext } from "@lib/types";
 const DEFAULT_ROUNDS = 8;
 
 function clampRounds(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    return DEFAULT_ROUNDS;
-  }
-  return Math.min(ACE_ROUNDS_MAX, Math.max(ACE_ROUNDS_MIN, Math.floor(value)));
+  return clampRoundCount(value, ACE_ROUNDS_MIN, ACE_ROUNDS_MAX, DEFAULT_ROUNDS);
 }
 
 /**

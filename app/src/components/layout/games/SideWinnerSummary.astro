@@ -1,0 +1,30 @@
+---
+/**
+ * Results modal of a seated game whose stored snapshot names the winning
+ * side (`winningSideKey`, null on a draw): `ResultsModalShell` with a
+ * `ComparisonSummary` whose winner column is the seat on that side. The
+ * default slot renders below the summary.
+ */
+interface Props {
+  overline: string;
+  statRows: readonly { label: string; key: string; fallback?: string }[];
+}
+
+// Props
+const { overline, statRows }: Props = Astro.props;
+
+// Components
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import ComparisonSummary from "@components/layout/games/ComparisonSummary.astro";
+
+const WINNER_EXPR =
+  "resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1";
+---
+
+<ResultsModalShell overline={overline}>
+  <ComparisonSummary
+    statRows={statRows}
+    winnerExpr={WINNER_EXPR}
+  />
+  <slot />
+</ResultsModalShell>

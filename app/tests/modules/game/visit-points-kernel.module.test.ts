@@ -3,6 +3,8 @@ import {
   applyVisitPointsTurn,
   closingVisitDarts,
   exactTargetRaceOutcome,
+  roundsOutcome,
+  roundsVisitSpec,
   visitRaceVisitOpen,
   visitRaceWouldComplete,
   foldVisitPoints,
@@ -322,5 +324,94 @@ describe("exactTargetRaceOutcome", () => {
         winningSideKey: "B",
       },
     );
+  });
+});
+
+describe("roundsOutcome", () => {
+  const seatFacts = [
+    { participantRef: "p1", sideKey: "A" },
+    { participantRef: "p2", sideKey: "B" },
+  ] as never;
+  const seat = (participantRef: string, sideKey: string, visits: number) => ({
+    participantRef,
+    sideKey,
+    visits,
+    points: participantRef === "p1" ? 6 : 3,
+  });
+  const noFacts = { stages: [], turns: [] };
+
+  it("stays in progress until every seat has thrown its rounds", () => {
+    expect(
+      roundsOutcome(
+        [seat("p1", "A", 5), seat("p2", "B", 4)],
+        noFacts,
+        seatFacts,
+        5,
+        (s) => s.points,
+      ),
+    ).toMatchObject({ status: "IN_PROGRESS", winningSideKey: null });
+  });
+
+  it("gives the highest metric the win, equal highest a TIE", () => {
+    const done = [seat("p1", "A", 5), seat("p2", "B", 5)];
+    expect(
+      roundsOutcome(done, noFacts, seatFacts, 5, (s) => s.points),
+    ).toMatchObject({ status: "COMPLETE", winningSideKey: "A" });
+    expect(roundsOutcome(done, noFacts, seatFacts, 5, () => 0)).toMatchObject({
+      status: "TIE",
+      winningSideKey: null,
+    });
+  });
+});
+
+describe("roundsVisitSpec", () => {
+  const spec = roundsVisitSpec<
+    { rounds: number },
+    {
+      status: string;
+      activeParticipantRef: string;
+      seats: { participantRef: string; sideKey: string; visits: number }[];
+    }
+  >(3);
+  const state = (status: string, visits: [number, number]) => ({
+    status,
+    activeParticipantRef: "p2",
+    seats: [
+      { participantRef: "p1", sideKey: "A", visits: visits[0] },
+      { participantRef: "p2", sideKey: "B", visits: visits[1] },
+    ],
+  });
+  const open = (darts: number) =>
+    ({ completedAt: null, darts: Array(darts).fill({}) }) as never;
+  const config = { rounds: 5 };
+
+  it("refuses darts once the game has ended", () => {
+    expect(spec.refusal(state("IN_PROGRESS", [0, 0]), config)).toBeNull();
+    expect(spec.refusal(state("TIE", [5, 5]), config)).toMatch(
+      /game has ended/,
+    );
+  });
+
+  it("keeps a visit open below its dart count while the game is live", () => {
+    expect(
+      spec.isVisitOpen(open(2), state("IN_PROGRESS", [0, 0]), config),
+    ).toBe(true);
+    expect(
+      spec.isVisitOpen(open(3), state("IN_PROGRESS", [0, 0]), config),
+    ).toBe(false);
+  });
+
+  it("completes on the last dart of the last seat's final round", () => {
+    const last = state("IN_PROGRESS", [5, 4]);
+    expect(spec.wouldComplete(last, {} as never, config, open(2))).toBe(true);
+    expect(spec.wouldComplete(last, {} as never, config, open(1))).toBe(false);
+    expect(
+      spec.wouldComplete(
+        state("IN_PROGRESS", [4, 4]),
+        {} as never,
+        config,
+        open(2),
+      ),
+    ).toBe(false);
   });
 });

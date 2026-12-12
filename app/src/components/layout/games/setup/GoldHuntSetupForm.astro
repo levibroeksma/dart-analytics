@@ -1,0 +1,45 @@
+---
+// Components
+import Stepper from "@components/forms/Stepper.astro";
+import LockedSetupForm from "./LockedSetupForm.astro";
+import SettingLabel from "./SettingLabel.astro";
+
+// Lib
+import {
+  GOLD_HUNT_ROUNDS_MAX,
+  GOLD_HUNT_ROUNDS_MIN,
+} from "@lib/game/rulesets/types";
+
+// Data
+const lockedRows = [
+  { label: "TARGET", value: "Exactly 181" },
+  { label: "GOLD", value: "3 a hit" },
+];
+const infoSection = {
+  title: "Gold Hunt rules",
+  description:
+    "Your score runs from 0 and every dart adds its board score as it lands. Land on exactly 181 for 3 gold; your score resets to 0 and the rest of the visit carries on. Go past 181 and the score wraps round: it becomes the total minus 181, with no gold. There is no bust. Most gold after the last round wins; equal gold is a draw. 1v1 against a guest.",
+};
+---
+
+<LockedSetupForm
+  title="Gold Hunt"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+>
+  <div
+    slot="notes"
+    class="flex flex-col gap-2"
+  >
+    <SettingLabel text="ROUNDS" />
+    <Stepper
+      min={GOLD_HUNT_ROUNDS_MIN}
+      max={GOLD_HUNT_ROUNDS_MAX}
+      ariaLabel="Rounds"
+      x-model="rounds"
+      class="self-start"
+    />
+  </div>
+</LockedSetupForm>

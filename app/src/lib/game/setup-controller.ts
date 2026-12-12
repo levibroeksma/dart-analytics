@@ -245,3 +245,14 @@ export function createSeatNumbersSetupController<
     },
   };
 }
+
+/** `value` as a whole round count within `min`–`max`; anything not a number falls back to `fallback`. */
+export function clampRoundCount(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.floor(value)));
+}

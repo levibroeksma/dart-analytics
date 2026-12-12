@@ -1,20 +1,14 @@
 ---
-import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
-import ComparisonSummary from "@components/layout/games/ComparisonSummary.astro";
+import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
 
 const STAT_ROWS = [
   { label: "Goals", key: "goals", hero: true, skeletonWidth: "w-8" },
   { label: "Won ball", key: "possessions", side: true, skeletonWidth: "w-6" },
   { label: "Visits", key: "visits", side: true, skeletonWidth: "w-6" },
 ] as const;
-
-const WINNER_EXPR =
-  "resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1";
 ---
 
-<ResultsModalShell overline="Football Darts · Summary">
-  <ComparisonSummary
-    statRows={STAT_ROWS}
-    winnerExpr={WINNER_EXPR}
-  />
-</ResultsModalShell>
+<SideWinnerSummary
+  overline="Football Darts · Summary"
+  statRows={STAT_ROWS}
+/>

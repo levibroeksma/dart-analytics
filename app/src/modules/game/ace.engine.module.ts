@@ -1,15 +1,16 @@
 import type { AceSnapshot, Seated } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
-import { NO_INTENT, endedRefusal } from "./turn-log.module";
+import { NO_INTENT } from "./turn-log.module";
 import { BULL_TARGET_NUMBER } from "./board-progression.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
-import { foldVisitPoints } from "./visit-points-kernel.module";
-import { activeSeat } from "./seat-rota.module";
-import { completedByIndex } from "./seat-state.module";
-import { scoreCompareOutcome } from "./match-outcome.module";
+import {
+  foldVisitPoints,
+  roundsOutcome,
+  roundsVisitSpec,
+} from "./visit-points-kernel.module";
 import { seededPoolDraw } from "./checkout-policies";
 import type { DartGameSpec, VisitPointsRules } from "./interfaces";
 import type {
@@ -28,8 +29,6 @@ export const ACE_TARGET_POOL: readonly number[] = [
   ...Array.from({ length: 20 }, (_, index) => index + 1),
   BULL_TARGET_NUMBER,
 ];
-
-const GAME_ENDED = endedRefusal("game has ended");
 
 const RING_POINTS: Partial<Record<DartZoneKey, number>> = {
   SINGLE: 1,
@@ -116,29 +115,18 @@ export function foldAceState(
       dartsInVisit: kernel.dartsInVisit,
     };
   });
-  const completed = seats.map((seat) => seat.visits >= config.rounds);
-  const outcome = scoreCompareOutcome(
-    seats.map((seat, index) => ({
-      sideKey: seat.sideKey,
-      completed: completed[index],
-      metric: seat.total,
-    })),
-    "HIGHEST",
-    "IN_PROGRESS",
-  );
-  const active = activeSeat(
+  const outcome = roundsOutcome(
+    seats,
     facts,
     config.seats,
-    "PER_SEAT",
-    completedByIndex(seats, completed),
+    config.rounds,
+    (seat) => seat.total,
   );
   const activeVisits = seats.find(
-    (seat) => seat.participantRef === active.participantRef,
+    (seat) => seat.participantRef === outcome.activeParticipantRef,
   )!.visits;
   return {
-    activeParticipantRef: active.participantRef,
-    status: outcome.status,
-    winningSideKey: outcome.winningSideKey,
+    ...outcome,
     target:
       outcome.status === "IN_PROGRESS"
         ? aceTargetFor(config.drawSeed, activeVisits)
@@ -165,8 +153,6 @@ export function aceRoundScores(
     }));
 }
 
-const isLive = (state: AceState): boolean => state.status === "IN_PROGRESS";
-
 /**
  * Ace's rules for the dart engine shell, one `PER_SEAT` stage per seat
  * (`ace.md`): three darts a visit, no early close.
@@ -175,22 +161,8 @@ const aceSpec: DartGameSpec<Seated<AceSnapshot>, AceState> = {
   rulesetVersionKey: "ACE_V1",
   stageOwnership: "PER_SEAT",
   fold: foldAceState,
-  refusal: (state) => (isLive(state) ? null : GAME_ENDED),
   intent: () => NO_INTENT,
-  isVisitOpen: (turn, state) =>
-    isLive(state) &&
-    turn.completedAt === null &&
-    turn.darts.length < DARTS_PER_VISIT,
-  wouldComplete: (state, _observation, config, open) => {
-    if (!isLive(state)) return false;
-    if ((open?.darts.length ?? 0) !== DARTS_PER_VISIT - 1) return false;
-    const rounds = config.rounds;
-    return state.seats.every(
-      (seat) =>
-        seat.visits >=
-        rounds - (seat.participantRef === state.activeParticipantRef ? 1 : 0),
-    );
-  },
+  ...roundsVisitSpec<Seated<AceSnapshot>, AceState>(DARTS_PER_VISIT),
 };
 
 /** Ace engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
