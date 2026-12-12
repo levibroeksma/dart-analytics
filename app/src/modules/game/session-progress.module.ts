@@ -53,6 +53,7 @@ import {
 } from "@modules/game/gotcha.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
+import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
 import {
   CASTLE_BRICKS,
   foldCastleState,
@@ -92,6 +93,7 @@ import type {
   CastleSnapshot,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
+  FootballDartsSnapshot,
   GotchaSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -299,6 +301,20 @@ function hareAndHounds(
   };
 }
 
+function footballDarts(
+  config: Seated<FootballDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldFootballDartsState(facts, config);
+  const active = state.seats.find(
+    (seat) => seat.participantRef === state.activeParticipantRef,
+  );
+  return {
+    detail: joinSubtitle(["1v1", `First to ${config.goalsToWin}`]),
+    big: big(active?.goals, "GOALS"),
+  };
+}
+
 function fives(
   config: Seated<FivesSnapshot>,
   facts: EngineFacts,
@@ -493,6 +509,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,
   HARE_AND_HOUNDS_V1: hareAndHounds,
+  FOOTBALL_DARTS_V1: footballDarts,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,

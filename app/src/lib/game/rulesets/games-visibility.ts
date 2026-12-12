@@ -207,6 +207,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
       "Chase round the board: lap it as the Hare, catch it as the Hound.",
   },
   {
+    rulesetVersionKey: "FOOTBALL_DARTS_V1",
+    gameTypeKey: "FOOTBALL_DARTS",
+    group: "CLASSICS",
+    href: "/games/football-darts/setup",
+    title: "Football Darts",
+    caption: "Win the ball with the bull, score with doubles; first to 10.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

@@ -6,6 +6,7 @@ import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
 import { englishCricketValidator } from "@services/rulesets/english-cricket/english-cricket.validator";
 import { hareAndHoundsValidator } from "@services/rulesets/hare-and-hounds/hare-and-hounds.validator";
+import { footballDartsValidator } from "@services/rulesets/football-darts/football-darts.validator";
 import { bobs27V2Validator } from "@services/rulesets/bobs27/bobs27.validator";
 import {
   aroundTheClockV2Validator,
@@ -26,6 +27,12 @@ describe("getRulesetValidator", () => {
   it("returns the Hare and Hounds validator for HARE_AND_HOUNDS_V1", () => {
     expect(getRulesetValidator("HARE_AND_HOUNDS_V1")).toBe(
       hareAndHoundsValidator,
+    );
+  });
+
+  it("returns the Football Darts validator for FOOTBALL_DARTS_V1", () => {
+    expect(getRulesetValidator("FOOTBALL_DARTS_V1")).toBe(
+      footballDartsValidator,
     );
   });
 

@@ -56,6 +56,7 @@ import type {
   CastleSeatState,
   EnglishCricketSeatState,
   HareAndHoundsSeatState,
+  FootballDartsSeatState,
   GotchaSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -158,6 +159,32 @@ export function legsWonIn(state: unknown): number {
     (sum, set) => sum + Object.values(set.legsWon).reduce((a, b) => a + b, 0),
     0,
   );
+}
+
+/**
+ * A seated game's presenter read off the play page: `cells` from the
+ * thrower's seat before and after the visit, as label/value pairs; the session
+ * line is each seat's `label` read by `read`.
+ */
+function seatPresenter<TSeat extends SeatState>(
+  cells: (
+    prior: TSeat,
+    seat: TSeat,
+    turn: TurnFact,
+  ) => [string, string | number][],
+  label: string,
+  read: (seat: TSeat) => string | number,
+): ReplayPresenter {
+  return {
+    turn({ turn, before, after }) {
+      const prior = seatIn<TSeat>(before, turn.participantRef);
+      const seat = seatIn<TSeat>(after, turn.participantRef);
+      return cells(prior, seat, turn).map(([name, value]) =>
+        valueCell(name, value),
+      );
+    },
+    session: (steps) => finalLine<TSeat>(steps, label, read),
+  };
 }
 
 /**
@@ -428,65 +455,57 @@ const MICKEY_MOUSE = marksPresenter(MICKEY_MOUSE_OBJECTIVES.length);
  * Baseball Darts, read off the play page: the inning just played, the runs
  * it scored and the running total; the session line is the run total.
  */
-const BASEBALL: ReplayPresenter = {
-  turn({ turn, before, after }) {
-    const prior = seatIn<BaseballSeatState>(before, turn.participantRef);
-    const seat = seatIn<BaseballSeatState>(after, turn.participantRef);
+const BASEBALL = seatPresenter<BaseballSeatState>(
+  (prior, seat) => {
     return [
-      valueCell("Inning", prior.targetIndex + 1),
-      valueCell("Runs", seat.runs - prior.runs),
-      valueCell("Total", seat.runs),
+      ["Inning", prior.targetIndex + 1],
+      ["Runs", seat.runs - prior.runs],
+      ["Total", seat.runs],
     ];
   },
-  session: (steps) =>
-    finalLine<BaseballSeatState>(steps, "Runs", (seat) => seat.runs),
-};
+  "Runs",
+  (seat) => seat.runs,
+);
 
 /**
  * Killer, read off the play page: the thrower's lives after the visit and the
  * lives it took; the session line is each seat's lives left.
  */
-const KILLER: ReplayPresenter = {
-  turn({ turn, before, after }) {
-    const prior = seatIn<KillerSeatState>(before, turn.participantRef);
-    const seat = seatIn<KillerSeatState>(after, turn.participantRef);
+const KILLER = seatPresenter<KillerSeatState>(
+  (prior, seat) => {
     return [
-      valueCell("Lives", seat.lives),
-      valueCell("Taken", seat.livesTaken - prior.livesTaken),
+      ["Lives", seat.lives],
+      ["Taken", seat.livesTaken - prior.livesTaken],
     ];
   },
-  session: (steps) =>
-    finalLine<KillerSeatState>(steps, "Lives", (seat) => seat.lives),
-};
+  "Lives",
+  (seat) => seat.lives,
+);
 
 /**
  * Castle, read off the play page: the thrower's bricks after the visit, the
  * bricks it built and the bricks it removed from the other castle; the
  * session line is each seat's bricks.
  */
-const CASTLE: ReplayPresenter = {
-  turn({ turn, before, after }) {
-    const prior = seatIn<CastleSeatState>(before, turn.participantRef);
-    const seat = seatIn<CastleSeatState>(after, turn.participantRef);
+const CASTLE = seatPresenter<CastleSeatState>(
+  (prior, seat) => {
     return [
-      valueCell("Bricks", seat.bricks),
-      valueCell("Built", seat.built - prior.built),
-      valueCell("Removed", seat.removed - prior.removed),
+      ["Bricks", seat.bricks],
+      ["Built", seat.built - prior.built],
+      ["Removed", seat.removed - prior.removed],
     ];
   },
-  session: (steps) =>
-    finalLine<CastleSeatState>(steps, "Bricks", (seat) => seat.bricks),
-};
+  "Bricks",
+  (seat) => seat.bricks,
+);
 
 /**
  * English Cricket, read off the play page: the visit's dart total, what it
  * did (`+12` runs batting, `2 wkts` bowling, else `0`) and the thrower's
  * runs; the session line is each seat's runs.
  */
-const ENGLISH_CRICKET: ReplayPresenter = {
-  turn({ turn, before, after }) {
-    const prior = seatIn<EnglishCricketSeatState>(before, turn.participantRef);
-    const seat = seatIn<EnglishCricketSeatState>(after, turn.participantRef);
+const ENGLISH_CRICKET = seatPresenter<EnglishCricketSeatState>(
+  (prior, seat, turn) => {
     const runs = seat.runs - prior.runs;
     const wickets = seat.wickets - prior.wickets;
     const result =
@@ -496,33 +515,48 @@ const ENGLISH_CRICKET: ReplayPresenter = {
           ? `+${runs}`
           : "0";
     return [
-      valueCell("Visit", turn.totalScore),
-      valueCell("Result", result),
-      valueCell("Runs", seat.runs),
+      ["Visit", turn.totalScore],
+      ["Result", result],
+      ["Runs", seat.runs],
     ];
   },
-  session: (steps) =>
-    finalLine<EnglishCricketSeatState>(steps, "Runs", (seat) => seat.runs),
-};
+  "Runs",
+  (seat) => seat.runs,
+);
 
 /**
  * Hare and Hounds, read off the play page: the steps the visit moved, the
  * number the thrower stands on after it and its steps; the session line is
  * each seat's steps.
  */
-const HARE_AND_HOUNDS: ReplayPresenter = {
-  turn({ turn, before, after }) {
-    const prior = seatIn<HareAndHoundsSeatState>(before, turn.participantRef);
-    const seat = seatIn<HareAndHoundsSeatState>(after, turn.participantRef);
+const HARE_AND_HOUNDS = seatPresenter<HareAndHoundsSeatState>(
+  (prior, seat) => {
     return [
-      valueCell("Moved", seat.steps - prior.steps),
-      valueCell("On", seat.number),
-      valueCell("Steps", seat.steps),
+      ["Moved", seat.steps - prior.steps],
+      ["On", seat.number],
+      ["Steps", seat.steps],
     ];
   },
-  session: (steps) =>
-    finalLine<HareAndHoundsSeatState>(steps, "Steps", (seat) => seat.steps),
-};
+  "Steps",
+  (seat) => seat.steps,
+);
+
+/**
+ * Football Darts, read off the play page: the goals the visit scored, whether
+ * it won the ball, and the thrower's goals; the session line is each seat's
+ * goals.
+ */
+const FOOTBALL_DARTS = seatPresenter<FootballDartsSeatState>(
+  (prior, seat) => {
+    return [
+      ["Scored", seat.goals - prior.goals],
+      ["Ball", seat.possessions > prior.possessions ? "Won" : "—"],
+      ["Goals", seat.goals],
+    ];
+  },
+  "Goals",
+  (seat) => seat.goals,
+);
 
 /**
  * A running-total race read off the play page: the visit's figure (its dart
@@ -534,18 +568,15 @@ function totalRacePresenter<TSeat extends SeatState & { total: number }>(
   visit: (turn: TurnFact, prior: TSeat, seat: TSeat) => number = (turn) =>
     turn.totalScore,
 ): ReplayPresenter {
-  return {
-    turn({ turn, before, after }) {
-      const prior = seatIn<TSeat>(before, turn.participantRef);
-      const seat = seatIn<TSeat>(after, turn.participantRef);
-      return [
-        valueCell("Visit", visit(turn, prior, seat)),
-        valueCell("Result", result(turn, prior, seat)),
-        valueCell("Total", seat.total),
-      ];
-    },
-    session: (steps) => finalLine<TSeat>(steps, "Total", (seat) => seat.total),
-  };
+  return seatPresenter<TSeat>(
+    (prior, seat, turn) => [
+      ["Visit", visit(turn, prior, seat)],
+      ["Result", result(turn, prior, seat)],
+      ["Total", seat.total],
+    ],
+    "Total",
+    (seat) => seat.total,
+  );
 }
 
 /**
@@ -707,6 +738,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   CASTLE,
   ENGLISH_CRICKET,
   HARE_AND_HOUNDS,
+  FOOTBALL_DARTS,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

@@ -47,6 +47,7 @@ describe("visibleGames", () => {
       "CASTLE_V1",
       "ENGLISH_CRICKET_V1",
       "HARE_AND_HOUNDS_V1",
+      "FOOTBALL_DARTS_V1",
     ]);
   });
 
@@ -72,6 +73,7 @@ describe("visibleGames", () => {
         "CASTLE_V1",
         "ENGLISH_CRICKET_V1",
         "HARE_AND_HOUNDS_V1",
+        "FOOTBALL_DARTS_V1",
         "CRICKET_V1",
         "TACTICS_V1",
         "MICKEY_MOUSE_V1",
@@ -199,6 +201,7 @@ describe("groupedGames", () => {
           "CASTLE_V1",
           "ENGLISH_CRICKET_V1",
           "HARE_AND_HOUNDS_V1",
+          "FOOTBALL_DARTS_V1",
           "PRISONER_V1",
         ],
       ],

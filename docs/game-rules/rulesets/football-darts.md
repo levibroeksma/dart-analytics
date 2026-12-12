@@ -1,8 +1,9 @@
 # Football Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
+Game type: `FOOTBALL_DARTS`
 Entry points: standalone
-Kernel: VISIT_POINTS
+Kernel: ELIMINATION
 
 ## Features
 
@@ -67,9 +68,8 @@ or two-team" game; V1 seats two.
 | Possession | Outer or inner bull | Shown, locked |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
-first. Neither seat starts in possession. A new ruleset has no entry in
-`SEAT_CAPS` and defaults to one seat
-(`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`), so V1 needs an entry of 2.
+first. Neither seat starts in possession. `SEAT_CAPS` and `SEAT_FLOORS` both
+hold two seats for this ruleset (`app/src/services/session-seats.service.ts`).
 
 ## How to play
 
@@ -130,7 +130,11 @@ possession.
 
 ## Capture
 
-Football Darts is unbuilt; this is the capture shape its V1 is designed for.
+Football Darts V1 rides the Elimination kernel as a race, as Castle
+(`app/src/modules/game/football-darts.engine.module.ts`): goals and
+possession live in each seat's `ext`, possession is dropped when the visit
+closes, and the tenth goal decides the winner
+(D0593).
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart);
   also ANALYTICS + VISUAL_BOARD, the same darts with landing coordinates.
@@ -140,10 +144,10 @@ Football Darts is unbuilt; this is the capture shape its V1 is designed for.
   is meant for follows from whether the seat holds possession. Hit = the
   number and zone where it landed (outer bull, inner bull, double, other).
   `score` = the dart's **board** score — never a goal.
-- **Stage type:** one shared `LEG` for the game — a seat's goals end the game
-  for the other, as 501's `SHARED` leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:428`). One `turns` row per
-  visit, one `darts` row per dart.
+- **Stage type:** one shared `EXERCISE_BLOCK` for the game, stage ownership
+  `SHARED` (a seat's goals end the game for the other); the dart engine shell
+  opens it, as Killer and Castle. One `turns` row per visit, one `darts` row
+  per dart.
 - **Derived, never stored:** possession, goals per seat, the winner — a fold
   over each visit's darts in order, starting each visit without possession.
 

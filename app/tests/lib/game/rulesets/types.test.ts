@@ -11,6 +11,7 @@ import {
   CastleConfig,
   EnglishCricketConfig,
   HareAndHoundsConfig,
+  FootballDartsConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -1000,6 +1001,18 @@ describe("HareAndHoundsConfig", () => {
     expect(HareAndHoundsConfig.safeParse({}).success).toBe(false);
     expect(
       HareAndHoundsConfig.safeParse({ ...locked, hound_start: 9 }).success,
+    ).toBe(false);
+  });
+});
+
+describe("FootballDartsConfig", () => {
+  it("is FOOTBALL_DARTS_V1's strict locked schema", () => {
+    expect(RULESET_CONFIGS.FOOTBALL_DARTS_V1).toBe(FootballDartsConfig);
+    const locked = { goals_to_win: 10 };
+    expect(FootballDartsConfig.safeParse(locked).success).toBe(true);
+    expect(FootballDartsConfig.safeParse({}).success).toBe(false);
+    expect(
+      FootballDartsConfig.safeParse({ ...locked, goals_to_win: 5 }).success,
     ).toBe(false);
   });
 });
