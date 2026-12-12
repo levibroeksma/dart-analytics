@@ -6,6 +6,7 @@ import {
   marksPlayAccessors,
   marksPreviewSegments,
   marksTapObservation,
+  numberBullMissTapActions,
   recordMarksMiss,
   recordMarksTap,
   resumeMarksEngine,
@@ -259,6 +260,24 @@ describe("recordMarksTap", () => {
     await recordMarksTap(done, 20);
     expect(noEngine.committed).toEqual([]);
     expect(done.committed).toEqual([]);
+  });
+});
+
+describe("numberBullMissTapActions", () => {
+  it("routes the ring, number, bull and miss taps through the marks helpers", async () => {
+    const actions = numberBullMissTapActions();
+    const ctx = { ...tapContext(), ...actions };
+    ctx.setRing("DOUBLE");
+    expect(ctx.ring).toBe("DOUBLE");
+    await ctx.recordBull();
+    await ctx.recordNumber(20);
+    await ctx.recordMiss();
+    expect(ctx.committed.map((dart) => dart.hitZoneKey)).toEqual([
+      "INNER_BULL",
+      "SINGLE",
+      "MISS",
+    ]);
+    expect(ctx.ring).toBe("SINGLE");
   });
 });
 

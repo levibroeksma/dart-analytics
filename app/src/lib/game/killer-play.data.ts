@@ -12,11 +12,7 @@ import {
   outOrderNames,
   starterFirstNumbers,
 } from "@lib/game/killer-seats";
-import {
-  recordMarksMiss,
-  recordMarksTap,
-  toggleMarksRing,
-} from "@lib/game/marks-play.data";
+import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
@@ -117,27 +113,10 @@ const killerPlayMethods = {
       (dart) => (dart.hitZoneKey === "DOUBLE" ? "hit" : "miss"),
     );
   },
+};
 
-  /** Tapping the selected ring again returns to SINGLE. */
-  setRing(this: KillerPlayContext, ring: MarksRing) {
-    toggleMarksRing(this, ring);
-  },
-
-  /** A tap on a board number with the selected ring; the ring then resets. */
-  async recordNumber(this: KillerPlayContext, n: number) {
-    await recordMarksTap(this, n);
-  },
-
-  /** A tap on the bull with the selected ring (treble records a single bull). */
-  async recordBull(this: KillerPlayContext) {
-    await recordMarksTap(this, 25);
-  },
-
-  /** A dart off every number: counts as thrown, changes nothing. */
-  async recordMiss(this: KillerPlayContext) {
-    await recordMarksMiss(this);
-  },
-
+/** `killerPlay`'s result and replay methods; each reads its instance through `this`. */
+const killerPlayResults = {
   uploadAndCompleteSession(this: KillerPlayContext): Promise<void> {
     return playUploadAndCompleteSession(this, (finalState) => ({
       status: "COMPLETE",
@@ -192,5 +171,7 @@ export function killerPlay() {
 
     ring: "SINGLE" as MarksRing,
     ...killerPlayMethods,
+    ...numberBullMissTapActions(),
+    ...killerPlayResults,
   };
 }

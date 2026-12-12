@@ -1,0 +1,20 @@
+---
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import SinglePlayerSummary from "@components/layout/games/SinglePlayerSummary.astro";
+
+const STAT_ROWS = [
+  { label: "Total", key: "total", hero: true, skeletonWidth: "w-28" },
+  { label: "Visits", key: "visits", side: true, skeletonWidth: "w-11" },
+  { label: "Darts", key: "darts", side: true, skeletonWidth: "w-11" },
+  { label: "Best visit", key: "bestVisit", skeletonWidth: "w-11" },
+  {
+    label: "Useful unlocks",
+    key: "usefulUnlockRate",
+    skeletonWidth: "w-14",
+  },
+] as const;
+---
+
+<ResultsModalShell overline="Bull 500 · Summary">
+  <SinglePlayerSummary statRows={STAT_ROWS} />
+</ResultsModalShell>

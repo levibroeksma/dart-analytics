@@ -1,0 +1,31 @@
+---
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
+import VisitPreview from "@components/layout/games/VisitPreview.astro";
+import Bull500RecreationalInput from "@components/layout/games/Bull500RecreationalInput.astro";
+---
+
+<SeatedPlayScreen
+  big={{ isTarget: false, value: (c) => c("totalLabel") }}
+  tiles={[
+    { label: "Bull", value: (c) => c("lockLabel") },
+    { label: "Visit", value: (c) => c("visitLabel") },
+    { label: "Last", value: (c) => c("lastLabel") },
+  ]}
+  soloCaption="POINTS"
+  {...props}
+>
+  <VisitPreview />
+
+  <Bull500RecreationalInput
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-cloak
+  />
+</SeatedPlayScreen>

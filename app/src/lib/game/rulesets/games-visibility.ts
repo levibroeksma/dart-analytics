@@ -62,6 +62,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "First to exactly 51. Only totals divisible by 5 score.",
   },
   {
+    rulesetVersionKey: "BULL_500_V1",
+    gameTypeKey: "BULL_500",
+    group: "MATCH_PLAY",
+    href: "/games/bull-500/setup",
+    title: "Bull 500",
+    caption: "Hit the bull, then score on the 20. First to 500.",
+  },
+  {
     rulesetVersionKey: "ACE_V1",
     gameTypeKey: "ACE",
     group: "MATCH_PLAY",

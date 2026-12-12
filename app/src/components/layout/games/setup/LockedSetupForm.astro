@@ -1,0 +1,57 @@
+---
+/**
+ * Setup form for a ruleset whose rules are all shown and locked: user and
+ * guest seats, optional `LockedRows` (slot `notes` under them) and the open
+ * rules card. `guestRequired` blocks Start on `canStart()` with a hint.
+ */
+interface Props {
+  title: string;
+  rules: { title: string; description: string };
+  lockedRows?: { label: string; value: string }[];
+  allowGuests?: boolean;
+  allowDartbot?: boolean;
+  guestRequired?: boolean;
+}
+
+const { title, rules, lockedRows, guestRequired, ...seats }: Props =
+  Astro.props;
+
+import InfoSection from "@components/ui/InfoSection.astro";
+import SetupShell from "./SetupShell.astro";
+import SettingSectionShell from "./SettingSectionShell.astro";
+import LockedRows from "./LockedRows.astro";
+import UserSection from "./UserSection.astro";
+
+const startBlockedExpr = guestRequired ? "!canStart()" : undefined;
+const guestHintAttrs = { "x-show": startBlockedExpr, "x-cloak": "" };
+const guestHint = guestRequired ? `Add a guest to play ${title}.` : "";
+const hasSettings = lockedRows !== undefined;
+---
+
+<SetupShell
+  title={title}
+  startBlockedExpr={startBlockedExpr}
+>
+  <UserSection {...seats} />
+  {
+    hasSettings && (
+      <SettingSectionShell>
+        <LockedRows rows={lockedRows} />
+        <slot name="notes" />
+        {guestHint && (
+          <p
+            class="text-sm text-muted-foreground"
+            {...guestHintAttrs}
+          >
+            {guestHint}
+          </p>
+        )}
+      </SettingSectionShell>
+    )
+  }
+  <InfoSection
+    title={rules.title}
+    description={rules.description}
+    open
+  />
+</SetupShell>

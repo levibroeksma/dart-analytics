@@ -17,6 +17,7 @@ updated: 2026-12-09
 
 # Version History
 
+> **Version:** 1.271.0 (2026-12-12 — Bull 500 V1 screens (PR 2): `bull-500-{seats,setup,play}` in `lib/game`, `Bull500*` components and pages, games-visibility card, `register-route-data.ts`; `bull-500.md` ships V1, one seat; shared `numberBullMissTapActions` in `marks-play.data.ts` (Killer, Fives, Ace, Bull 500) and `LockedSetupForm.astro` (Fives, Bull 500) keep the duplication and coupling ratchets level)
 > **Version:** 1.270.0 (2026-12-09 — Heatmap follows the Stats.dc.html Score Training design (D0578): `StatsDensityHeatmap.astro` always draws on the `dartboard-accent` board and takes `loadingExpr` (pulsing disc over the board); `GameHeatmapSection.astro` uses it for loading and titles in `font-display text-card-title`; `08-Component-Inventory.md` and `00-File-Inventory.md` rows updated)
 > **Version:** 1.269.0 (2026-12-08 — Dependabot PRs skip the DB rehearsal D0576: `db-rehearsal.yml`'s `gate` skips Dependabot-triggered runs (no `NEON_API_KEY`) and treats `app/package-lock.json` like `app/package.json`; `05-Database/11-Neon-Integration.md` updated)
 > **Version:** 1.268.0 (2026-12-08 — Dependabot npm minor/patch group (fallow 3.42 → 3.53): 3 unused exports and 41 unused type exports the newer fallow reports lose their `export`; the replay row type in `statistics.repository.ts` is declared once (`ReplayDbRow`) instead of twice, clearing the new clone group; `scripts/quality-benchmarks.json` records fallow 3.53.0 and its `health_score` row moves 92.8 → 92.7, the same code scored by the newer formula)

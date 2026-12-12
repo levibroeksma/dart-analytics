@@ -18,6 +18,7 @@ import type { TacticsEngine } from "@modules/game/tactics.engine.module";
 import type { BaseballEngine } from "@modules/game/baseball.engine.module";
 import type { KillerEngine } from "@modules/game/killer.engine.module";
 import type { FivesEngine } from "@modules/game/fives.engine.module";
+import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -40,6 +41,7 @@ import type {
   BaseballState,
   KillerState,
   FivesState,
+  Bull500State,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -77,6 +79,7 @@ import type {
   BaseballSnapshot,
   KillerSnapshot,
   FivesSnapshot,
+  Bull500Snapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -707,6 +710,9 @@ export type TacticsSetupContext = PresetSetupContext;
 
 export type MickeyMouseSetupContext = PresetSetupContext;
 
+/** Bull 500 setup: one seat, every rule shown and locked. */
+export type Bull500SetupContext = PresetSetupContext;
+
 export type SinglesTrainingSetupContext = PresetSetupContext & {
   orderMode: TargetOrderMode;
   difficulty: "EASY" | "HARD" | "EXTREME";
@@ -1317,6 +1323,24 @@ export type FivesResultsSnapshot = {
   seats: FivesSeatResult[];
 };
 
+/** One seat's Bull 500 result: final total, visits and darts to the target, best visit and the useful unlock rate (whole percent of visits with a bull on dart 1 or 2). */
+export type Bull500SeatResult = {
+  participantRef: string;
+  sideKey: string;
+  total: number;
+  visits: number;
+  darts: number;
+  bestVisit: number;
+  usefulUnlockRate: string;
+};
+
+/** Stored final snapshot of a Bull 500 session; `winningSideKey` is the seat that reached 500. */
+export type Bull500ResultsSnapshot = {
+  status: "COMPLETE";
+  winningSideKey: string | null;
+  seats: Bull500SeatResult[];
+};
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -1550,6 +1574,48 @@ export type FivesPlayContext = PlayLifecycleContext<
   back(this: FivesPlayContext): Promise<void>;
   playAgain(this: FivesPlayContext): Promise<void>;
   abandonAndExit(this: FivesPlayContext): Promise<void>;
+};
+
+/** Alpine context of the Bull 500 play page: play lifecycle plus the ring picker. */
+export type Bull500PlayContext = PlayLifecycleContext<
+  Bull500Snapshot,
+  Bull500Engine,
+  Bull500ResultsSnapshot
+> & {
+  starterOpen: boolean;
+  playAgainStarter: 0 | 1 | null;
+  requestPlayAgain(): unknown;
+  playAgainStarterOptions(): StarterStepOptions;
+  ring: MarksRing;
+  setRing(this: Bull500PlayContext, ring: MarksRing): void;
+  state(this: Bull500PlayContext): Bull500State | null;
+  visitMarkers(this: Bull500PlayContext): BoardMarker[];
+  recordDart(
+    this: Bull500PlayContext,
+    observation: DartObservation,
+  ): Promise<void>;
+  commitDart(
+    this: Bull500PlayContext,
+    observation: DartObservation,
+  ): Promise<void>;
+  isBullVisit(this: Bull500PlayContext): boolean;
+  previewSegments(this: Bull500PlayContext): GamePreviewSegment[];
+  recordNumber(this: Bull500PlayContext, n: number): Promise<void>;
+  recordBull(this: Bull500PlayContext): Promise<void>;
+  recordMiss(this: Bull500PlayContext): Promise<void>;
+  totalLabel(this: Bull500PlayContext): string;
+  visitLabel(this: Bull500PlayContext): string;
+  lastLabel(this: Bull500PlayContext): string;
+  lockLabel(this: Bull500PlayContext): string;
+  subtitle(this: Bull500PlayContext): string;
+  init(this: Bull500PlayContext): Promise<void>;
+  retryReconciliation(this: Bull500PlayContext): Promise<void>;
+  undoVisit(this: Bull500PlayContext): Promise<void>;
+  uploadAndCompleteSession(this: Bull500PlayContext): Promise<void>;
+  resultsTitle(this: Bull500PlayContext): string;
+  back(this: Bull500PlayContext): Promise<void>;
+  playAgain(this: Bull500PlayContext): Promise<void>;
+  abandonAndExit(this: Bull500PlayContext): Promise<void>;
 };
 
 /** Alpine context of the Ace play page: play lifecycle plus starter-step state. */
