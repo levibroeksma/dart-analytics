@@ -1131,6 +1131,21 @@ export type Indy500SeatState = SeatState &
 /** Indy 500's folded state: the first seat on exactly 500 wins at that dart. */
 export type Indy500State = SeatRaceState<Indy500SeatState>;
 
+/** A Castle seat's game-owned part on the Elimination kernel: its number, bricks and tallies. */
+export type CastleExt = {
+  number: number;
+  bricks: number;
+  built: number;
+  removed: number;
+  visits: number;
+};
+
+/** One Castle seat: its number, castle bricks (0–15), bricks built and removed from others, closed visits. */
+export type CastleSeatState = SeatState & CastleExt;
+
+/** Castle's folded state: the first seat to 15 bricks wins on that dart. */
+export type CastleState = SeatRaceState<CastleSeatState>;
+
 /** A board bed: number and ring; both bulls carry a null number and the single beds are one ring. */
 export type BedFact = {
   number: number | null;

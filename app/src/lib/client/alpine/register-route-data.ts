@@ -34,6 +34,8 @@ import { gotchaSetup } from "@lib/game/gotcha-setup.data";
 import { gotchaPlay } from "@lib/game/gotcha-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
+import { castleSetup } from "@lib/game/castle-setup.data";
+import { castlePlay } from "@lib/game/castle-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
@@ -102,8 +104,33 @@ function registerStatisticsData(Alpine: Alpine) {
   Alpine.data("setupCardSection", setupCardSection);
 }
 
+/** The seated board games' setup and play pages (Killer through TUOD). */
+function registerSeatedGameData(Alpine: Alpine) {
+  Alpine.data("killerSetup", killerSetup);
+  Alpine.data("killerPlay", killerPlay);
+  Alpine.data("fivesSetup", fivesSetup);
+  Alpine.data("fivesPlay", fivesPlay);
+  Alpine.data("bull500Setup", bull500Setup);
+  Alpine.data("bull500Play", bull500Play);
+  Alpine.data("gotchaSetup", gotchaSetup);
+  Alpine.data("gotchaPlay", gotchaPlay);
+  Alpine.data("indy500Setup", indy500Setup);
+  Alpine.data("indy500Play", indy500Play);
+  Alpine.data("castleSetup", castleSetup);
+  Alpine.data("castlePlay", castlePlay);
+  Alpine.data("aceSetup", aceSetup);
+  Alpine.data("acePlay", acePlay);
+  Alpine.data("followTheLeaderSetup", followTheLeaderSetup);
+  Alpine.data("followTheLeaderPlay", followTheLeaderPlay);
+  Alpine.data("prisonerSetup", prisonerSetup);
+  Alpine.data("prisonerPlay", prisonerPlay);
+  Alpine.data("tuodSetup", tuodSetup);
+  Alpine.data("tuodPlay", tuodPlay);
+}
+
 export function registerRouteData(Alpine: Alpine) {
   registerStatisticsData(Alpine);
+  registerSeatedGameData(Alpine);
   Alpine.data("loginForm", loginForm);
   Alpine.data("gamesIndex", gamesIndex);
   Alpine.data("resumeDeck", resumeDeck);
@@ -132,24 +159,6 @@ export function registerRouteData(Alpine: Alpine) {
   Alpine.data("mickeyMousePlay", mickeyMousePlay);
   Alpine.data("baseballSetup", baseballSetup);
   Alpine.data("baseballPlay", baseballPlay);
-  Alpine.data("killerSetup", killerSetup);
-  Alpine.data("killerPlay", killerPlay);
-  Alpine.data("fivesSetup", fivesSetup);
-  Alpine.data("fivesPlay", fivesPlay);
-  Alpine.data("bull500Setup", bull500Setup);
-  Alpine.data("bull500Play", bull500Play);
-  Alpine.data("gotchaSetup", gotchaSetup);
-  Alpine.data("gotchaPlay", gotchaPlay);
-  Alpine.data("indy500Setup", indy500Setup);
-  Alpine.data("indy500Play", indy500Play);
-  Alpine.data("aceSetup", aceSetup);
-  Alpine.data("acePlay", acePlay);
-  Alpine.data("followTheLeaderSetup", followTheLeaderSetup);
-  Alpine.data("followTheLeaderPlay", followTheLeaderPlay);
-  Alpine.data("prisonerSetup", prisonerSetup);
-  Alpine.data("prisonerPlay", prisonerPlay);
-  Alpine.data("tuodSetup", tuodSetup);
-  Alpine.data("tuodPlay", tuodPlay);
   Alpine.data("quickSubtractPlay", quickSubtractPlay);
   Alpine.data("routinePlay", routinePlay);
   Alpine.data("routineDetail", routineDetail);

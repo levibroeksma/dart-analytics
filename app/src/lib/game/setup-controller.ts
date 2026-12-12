@@ -12,10 +12,12 @@ import {
   resolveSessionModePair,
   startSessionInput,
 } from "@lib/game/session-mode-resolution";
+import { starterFirstNumbers } from "@lib/game/killer-seats";
 import type {
   PresetSetupContext,
   PresetSetupControllerOptions,
   RulesetVersionKey,
+  SeatNumbersSetupContext,
 } from "./types";
 
 /**
@@ -194,6 +196,47 @@ export function createGuestRequiredSetupController<
 
     canStart(this: Ctx) {
       return this.guests.length > 0;
+    },
+
+    async start(this: Ctx) {
+      if (!this.canStart()) return;
+      await base.start.call(this);
+    },
+  };
+}
+
+/**
+ * The setup controller for a 1v1 game where each seat owns a board number
+ * (Killer, Castle): the preset controller plus the two seats' numbers, sent
+ * as `seat_numbers` with the starter's number first. Start needs exactly one
+ * guest and two different numbers; `start` is a no-op while blocked.
+ */
+export function createSeatNumbersSetupController<
+  Ctx extends SeatNumbersSetupContext,
+>(options: Omit<PresetSetupControllerOptions<Ctx>, "configOverrides">) {
+  const base = createPresetSetupController<Ctx>({
+    ...options,
+    configOverrides: (ctx) => ({
+      seat_numbers: starterFirstNumbers(ctx.seatNumbers, ctx.starterIndex),
+    }),
+  });
+
+  return {
+    ...base,
+    seatNumbers: [20, 19] as [number, number],
+
+    canStart(this: Ctx) {
+      return this.startBlockedReason() === "";
+    },
+
+    startBlockedReason(this: Ctx) {
+      if (this.guests.length === 0)
+        return `Add a guest to play ${options.label}.`;
+      if (this.guests.length > 1)
+        return `${options.label} is 1v1: keep one guest.`;
+      if (this.seatNumbers[0] === this.seatNumbers[1])
+        return "Pick different numbers.";
+      return "";
     },
 
     async start(this: Ctx) {

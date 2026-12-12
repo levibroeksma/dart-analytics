@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   applyEliminationDart,
+  ELIMINATION_VISIT_SPEC,
   foldElimination,
 } from "@modules/game/elimination-kernel.module";
 import type { EliminationRules } from "@modules/interfaces";
@@ -580,5 +581,29 @@ describe("elimination kernel decided winner latched in ext", () => {
     );
     expect(m.seats[0].ext.target).toBe(21);
     expect(m).toMatchObject({ status: "COMPLETE", winningSideKey: "A" });
+  });
+});
+
+describe("ELIMINATION_VISIT_SPEC", () => {
+  const open = ELIMINATION_VISIT_SPEC.isVisitOpen;
+  const turn = (darts: number, completedAt: string | null = null) => ({
+    completedAt,
+    darts: Array.from({ length: darts }),
+  });
+  const live = { status: "IN_PROGRESS" as const };
+
+  it("stays open below the dart limit while the match runs", () => {
+    expect(open(turn(2), live)).toBe(true);
+    expect(open(turn(3), live)).toBe(false);
+    expect(open(turn(1, "now"), live)).toBe(false);
+    expect(open(turn(1), { status: "COMPLETE" })).toBe(false);
+  });
+
+  it("refuses darts once the match is over, and stores no intent", () => {
+    expect(ELIMINATION_VISIT_SPEC.refusal(live)).toBeNull();
+    expect(
+      ELIMINATION_VISIT_SPEC.refusal({ status: "COMPLETE" }),
+    ).not.toBeNull();
+    expect(ELIMINATION_VISIT_SPEC.stageOwnership).toBe("SHARED");
   });
 });

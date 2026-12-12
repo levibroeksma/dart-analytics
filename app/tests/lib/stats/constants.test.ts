@@ -32,6 +32,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
   it("holds the plain-heatmap games, never a dedicated layout", () => {
     expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual([
       "BULL_500_V1",
+      "CASTLE_V1",
       "GOTCHA_V1",
       "INDY_500_V1",
     ]);

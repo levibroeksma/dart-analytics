@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   createGuestRequiredSetupController,
+  createSeatNumbersSetupController,
   createPresetSetupController,
   startPresetSession,
 } from "@lib/game/setup-controller";
-import type { PresetSetupContext } from "@lib/types";
+import type { PresetSetupContext, SeatNumbersSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as presetsApi from "@client/api/configuration-templates";
 
@@ -570,6 +571,37 @@ describe("createGuestRequiredSetupController", () => {
     const controller = createGuestRequiredSetupController<GuestCtx>(options);
     const ctx = { canStart: () => false, $store: {} } as unknown as GuestCtx;
     await controller.start.call(ctx);
+    expect(sessionsApi.createSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("createSeatNumbersSetupController", () => {
+  const controller = createSeatNumbersSetupController<SeatNumbersSetupContext>({
+    gameTypeKey: "CASTLE",
+    rulesetVersionKey: "CASTLE_V1",
+    playHref: "/games/castle/play",
+    label: "Castle",
+  });
+  const reasonFor = (guests: unknown[], seatNumbers: [number, number]) => {
+    const ctx = { ...controller, guests, seatNumbers };
+    return controller.startBlockedReason.call(
+      ctx as unknown as SeatNumbersSetupContext,
+    );
+  };
+
+  it("names the game in the guest blockers, then asks for distinct numbers", () => {
+    expect(controller.seatNumbers).toEqual([20, 19]);
+    expect(reasonFor([], [20, 19])).toBe("Add a guest to play Castle.");
+    expect(reasonFor([{}, {}], [20, 19])).toBe(
+      "Castle is 1v1: keep one guest.",
+    );
+    expect(reasonFor([{}], [7, 7])).toBe("Pick different numbers.");
+    expect(reasonFor([{}], [7, 8])).toBe("");
+  });
+
+  it("does nothing on start while blocked", async () => {
+    const ctx = { canStart: () => false, $store: {} };
+    await controller.start.call(ctx as unknown as SeatNumbersSetupContext);
     expect(sessionsApi.createSession).not.toHaveBeenCalled();
   });
 });

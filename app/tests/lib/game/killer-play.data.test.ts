@@ -151,7 +151,7 @@ beforeEach(() => {
 });
 
 describe("killerPlay", () => {
-  it("reads each seat's number in the subtitle; blank before config loads", () => {
+  it("reads each seat's number in the subtitle (seatNumbersSubtitle); blank before config loads", () => {
     expect(makeContext().subtitle()).toBe("YOU: 20 · GUEST: 19");
     expect(makeContext({ configSnapshot: null }).subtitle()).toBe("");
   });

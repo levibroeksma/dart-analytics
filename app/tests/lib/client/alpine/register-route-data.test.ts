@@ -53,6 +53,8 @@ import { gotchaSetup } from "@lib/game/gotcha-setup.data";
 import { gotchaPlay } from "@lib/game/gotcha-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
+import { castleSetup } from "@lib/game/castle-setup.data";
+import { castlePlay } from "@lib/game/castle-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
@@ -80,6 +82,8 @@ describe("registerRouteData", () => {
     ["gotchaPlay", gotchaPlay],
     ["indy500Setup", indy500Setup],
     ["indy500Play", indy500Play],
+    ["castleSetup", castleSetup],
+    ["castlePlay", castlePlay],
     ["aceSetup", aceSetup],
     ["acePlay", acePlay],
     ["followTheLeaderSetup", followTheLeaderSetup],

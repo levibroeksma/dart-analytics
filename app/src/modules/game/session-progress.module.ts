@@ -52,6 +52,10 @@ import {
   foldGotchaState,
 } from "@modules/game/gotcha.engine.module";
 import {
+  CASTLE_BRICKS,
+  foldCastleState,
+} from "@modules/game/castle.engine.module";
+import {
   INDY_500_TARGET,
   foldIndy500State,
 } from "@modules/game/indy-500.engine.module";
@@ -83,6 +87,7 @@ import type {
   AceSnapshot,
   FivesSnapshot,
   Bull500Snapshot,
+  CastleSnapshot,
   GotchaSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -249,6 +254,16 @@ function killer(
   return {
     detail: joinSubtitle(["1v1", seat?.killer ? "Killer" : "Not Killer"]),
     big: big(seat?.lives, "LIVES"),
+  };
+}
+
+function castle(
+  config: Seated<CastleSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  return {
+    detail: joinSubtitle(["1v1", `First to ${CASTLE_BRICKS} bricks`]),
+    big: big(activeOf(foldCastleState(facts, config))?.bricks, "BRICKS"),
   };
 }
 
@@ -443,6 +458,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   BULL_500_V1: bull500,
   GOTCHA_V1: gotcha,
   INDY_500_V1: indy500,
+  CASTLE_V1: castle,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,

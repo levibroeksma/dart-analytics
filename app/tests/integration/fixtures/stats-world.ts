@@ -182,6 +182,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { target: 500, pit_interval: 100 },
     script: UNIVERSAL_SCRIPT,
   },
+  CASTLE: {
+    rulesetVersionKey: "CASTLE_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { bricks: 15, seat_numbers: [20, 19] },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

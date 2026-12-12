@@ -25,6 +25,7 @@ import {
   observationPercent,
 } from "@lib/game/bot-flight";
 import { toWireConfig } from "@lib/game/rulesets/config-codec";
+import { starterFirstNumbers } from "@lib/game/killer-seats";
 import type { ConfigSnapshotFor, RulesetVersionKey, Seated } from "@lib/types";
 import type { SegmentTimer } from "@modules/ui/segment-timer.module";
 import type {
@@ -989,4 +990,34 @@ export async function runPlayAgain<
   } finally {
     context.playAgainLoading = false;
   }
+}
+
+/**
+ * Play Again for a seat-numbers game (Killer, Castle): the same preset, its
+ * seat numbers resent with the chosen starter's number first.
+ */
+export function seatNumbersPlayAgain<
+  TConfig extends { seatNumbers: number[] },
+  TEngine extends GameEngine<DartObservation, unknown>,
+  TResults,
+>(
+  context: PlayLifecycleContext<TConfig, TEngine, TResults>,
+  gameTypeKey: string,
+  rulesetVersionKey: RulesetVersionKey,
+  narrowEngine: (engine: GameEngine<unknown, unknown>) => TEngine | null,
+): Promise<void> {
+  return runPlayAgain(
+    context,
+    gameTypeKey,
+    rulesetVersionKey,
+    narrowEngine,
+    (prior) =>
+      variantsPlayAgain<TConfig>(rulesetVersionKey)({
+        ...prior,
+        seatNumbers: starterFirstNumbers(
+          prior.seatNumbers,
+          context.playAgainStarter ?? 0,
+        ),
+      }),
+  );
 }

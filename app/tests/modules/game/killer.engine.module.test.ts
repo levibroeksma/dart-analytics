@@ -70,6 +70,7 @@ describe("killer engine", () => {
     engine.record(miss);
     expect(engine.state().activeParticipantRef).toBe("p2");
     expect(engine.facts().turns[0].completedAt).not.toBeNull();
+    expect(engine.facts().turns[0].darts).toHaveLength(3);
   });
 
   it("becoming a Killer on dart 1 lets darts 2–3 take lives (E4)", () => {

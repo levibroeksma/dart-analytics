@@ -182,6 +182,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Hit the bed they set, or lose a life.",
   },
   {
+    rulesetVersionKey: "CASTLE_V1",
+    gameTypeKey: "CASTLE",
+    group: "CLASSICS",
+    href: "/games/castle/setup",
+    title: "Castle",
+    caption: "Build your castle to 15 bricks. Knock theirs down.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

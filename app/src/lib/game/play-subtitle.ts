@@ -13,6 +13,25 @@ export function joinSubtitle(parts: readonly string[]): string {
 }
 
 /**
+ * A seat-numbers game's play-header subtitle: `YOU: 20 · GUEST: 19`, each
+ * seat's name beside its number; blank before the config loads.
+ */
+export function seatNumbersSubtitle(
+  config: {
+    seats: readonly { displayName: string }[];
+    seatNumbers: readonly number[];
+  } | null,
+): string {
+  if (!config) return "";
+  return joinSubtitle(
+    config.seats.map(
+      (seat, i) =>
+        `${seat.displayName.toUpperCase()}: ${config.seatNumbers[i]}`,
+    ),
+  );
+}
+
+/**
  * A target-order mode's setup label in sentence case (`Low → High`); blank
  * for a missing or unknown mode, since a stored config snapshot may predate it.
  */

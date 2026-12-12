@@ -53,6 +53,7 @@ import type {
   AceSeatState,
   FivesSeatState,
   Bull500SeatState,
+  CastleSeatState,
   GotchaSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -457,6 +458,25 @@ const KILLER: ReplayPresenter = {
 };
 
 /**
+ * Castle, read off the play page: the thrower's bricks after the visit, the
+ * bricks it built and the bricks it removed from the other castle; the
+ * session line is each seat's bricks.
+ */
+const CASTLE: ReplayPresenter = {
+  turn({ turn, before, after }) {
+    const prior = seatIn<CastleSeatState>(before, turn.participantRef);
+    const seat = seatIn<CastleSeatState>(after, turn.participantRef);
+    return [
+      valueCell("Bricks", seat.bricks),
+      valueCell("Built", seat.built - prior.built),
+      valueCell("Removed", seat.removed - prior.removed),
+    ];
+  },
+  session: (steps) =>
+    finalLine<CastleSeatState>(steps, "Bricks", (seat) => seat.bricks),
+};
+
+/**
  * A running-total race read off the play page: the visit's figure (its dart
  * sum unless `visit` says otherwise), what `result` says it did, and the
  * running total; the session line is each seat's total.
@@ -636,6 +656,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   BULL_500,
   GOTCHA,
   INDY_500,
+  CASTLE,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

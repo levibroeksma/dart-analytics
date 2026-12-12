@@ -9,7 +9,7 @@ import type { DartObservation, DartZoneKey } from "@modules/types";
 
 const config: Seated<Indy500Snapshot> = {
   target: 500,
-  pit_interval: 100,
+  pitInterval: 100,
   seats: ["A", "B"].map((sideKey, index) => ({
     participantRef: `p${index + 1}`,
     displayName: sideKey,

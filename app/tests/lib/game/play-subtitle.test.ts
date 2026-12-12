@@ -4,6 +4,7 @@ import {
   joinSubtitle,
   orderModeLabel,
   orderModeSentenceLabel,
+  seatNumbersSubtitle,
 } from "@lib/game/play-subtitle";
 
 describe("joinSubtitle", () => {
@@ -60,5 +61,17 @@ describe("ORDER_MODE_LABELS", () => {
       ["HIGH_TO_LOW", "High → Low"],
       ["RANDOM", "Random"],
     ]);
+  });
+});
+
+describe("seatNumbersSubtitle", () => {
+  it("pairs each seat's name with its number; blank without a config", () => {
+    expect(
+      seatNumbersSubtitle({
+        seats: [{ displayName: "You" }, { displayName: "Guest" }],
+        seatNumbers: [20, 19],
+      }),
+    ).toBe("YOU: 20 · GUEST: 19");
+    expect(seatNumbersSubtitle(null)).toBe("");
   });
 });

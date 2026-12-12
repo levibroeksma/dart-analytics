@@ -1,5 +1,6 @@
 import type { SeatFact } from "@lib/types";
 import type { EliminationRules } from "./interfaces";
+import { NO_INTENT, endedRefusal } from "./turn-log.module";
 import { eliminationWinner } from "./match-outcome.module";
 import type {
   DartObservation,
@@ -176,3 +177,27 @@ export function foldElimination<TExt, TShared = undefined>(
     activeParticipantRef: activeSeat(seats, turns, shared, rules),
   };
 }
+
+const GAME_ENDED = endedRefusal("game has ended");
+
+/**
+ * The spec fields a three-dart shared-stage Elimination game repeats
+ * (Killer, Castle): one `SHARED` stage, refusal once the game has ended, no
+ * stored intent, and a visit open while its turn has no `completedAt`, holds
+ * fewer than three darts and the match is still in progress.
+ */
+export const ELIMINATION_VISIT_SPEC = {
+  stageOwnership: "SHARED" as const,
+  refusal: (state: MatchStatus) =>
+    state.status === "IN_PROGRESS" ? null : GAME_ENDED,
+  intent: () => NO_INTENT,
+  isVisitOpen: (
+    turn: { completedAt: string | null; darts: readonly unknown[] },
+    state: MatchStatus,
+  ): boolean =>
+    turn.completedAt === null &&
+    turn.darts.length < 3 &&
+    state.status === "IN_PROGRESS",
+};
+
+type MatchStatus = { status: "IN_PROGRESS" | "COMPLETE" };

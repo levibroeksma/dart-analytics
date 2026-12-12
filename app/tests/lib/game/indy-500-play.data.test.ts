@@ -47,7 +47,7 @@ const SEATS = [
 
 const SNAPSHOT = {
   target: 500,
-  pit_interval: 100,
+  pitInterval: 100,
   seats: SEATS,
 } as Seated<Indy500Snapshot>;
 
@@ -272,7 +272,7 @@ describe("indy500Play", () => {
     expect(ctx.resultsTitle()).toBe("You wins!");
   });
 
-  it("titles an unfinished session generically", () => {
+  it("titles an unfinished session generically (seatRaceResults)", () => {
     expect(makeContext().resultsTitle()).toBe("Session complete");
   });
 

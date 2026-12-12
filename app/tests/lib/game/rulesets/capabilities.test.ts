@@ -26,6 +26,7 @@ describe("RULESET_CAPABILITIES", () => {
       "BOBS27_V1",
       "BOBS27_V2",
       "BULL_500_V1",
+      "CASTLE_V1",
       "CRICKET_V1",
       "CRICKET_V2",
       "DOUBLES_TRAINING_V1",
@@ -174,6 +175,7 @@ describe("capableRulesets", () => {
       "BOBS27_V1",
       "BOBS27_V2",
       "BULL_500_V1",
+      "CASTLE_V1",
       "CRICKET_V1",
       "CRICKET_V2",
       "DOUBLES_TRAINING_V1",
@@ -542,5 +544,21 @@ describe("INDY_500_V1", () => {
   it("belongs to the INDY_500 game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.INDY_500_V1).toBe("INDY_500");
     expect(STATS_TAGS.INDY_500_V1).toEqual(["board"]);
+  });
+});
+
+describe("CASTLE_V1", () => {
+  it("takes Killer's per-dart and board pairs, never visit totals", () => {
+    expect(RULESET_CAPABILITIES.CASTLE_V1).toEqual(
+      RULESET_CAPABILITIES.KILLER_V1,
+    );
+    expect(supportsMode("CASTLE_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the CASTLE game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.CASTLE_V1).toBe("CASTLE");
+    expect(STATS_TAGS.CASTLE_V1).toEqual(["board"]);
   });
 });

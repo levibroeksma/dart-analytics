@@ -1,6 +1,5 @@
 import type { KillerSnapshot, Seated } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
-import { NO_INTENT, endedRefusal } from "./turn-log.module";
 import { eliminationWinner } from "./match-outcome.module";
 import {
   dartGameEngineClass,
@@ -8,6 +7,7 @@ import {
 } from "./dart-engine-shell.module";
 import {
   applyEliminationDart,
+  ELIMINATION_VISIT_SPEC,
   foldElimination,
 } from "./elimination-kernel.module";
 import { killerHit } from "./elimination-policies";
@@ -19,8 +19,6 @@ import type {
   KillerSeatState,
   KillerState,
 } from "./types";
-
-const GAME_ENDED = endedRefusal("game has ended");
 
 /** Killer V1 as Elimination rules: three lives, each seat's number from the snapshot, `killerHit` per dart. */
 function killerRules(config: KillerSnapshot): EliminationRules<KillerExt> {
@@ -76,14 +74,8 @@ export function foldKillerState(
  */
 const killerSpec: DartGameSpec<Seated<KillerSnapshot>, KillerState> = {
   rulesetVersionKey: "KILLER_V1",
-  stageOwnership: "SHARED",
+  ...ELIMINATION_VISIT_SPEC,
   fold: foldKillerState,
-  refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
-  intent: () => NO_INTENT,
-  isVisitOpen: (turn, state) =>
-    turn.completedAt === null &&
-    turn.darts.length < 3 &&
-    state.status === "IN_PROGRESS",
   wouldComplete: (state, observation, config) => {
     if (state.status !== "IN_PROGRESS") return false;
     const after = applyEliminationDart(
