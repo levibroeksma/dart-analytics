@@ -1,6 +1,6 @@
 # Release versioning on merge to main — design and backfill plan
 
-Date: 2026-12-12 · Owner: Levi · Record: [pending:semver-releases-on-merge-to-main]
+Date: 2026-12-12 · Owner: Levi · Record: D0588
 
 The rules themselves live in `docs/architecture/03-Engineering-Workflow.md` § Versioning and Releases. This spec covers how they are run: the merge-time release job and the one-off replay of history.
 
@@ -44,7 +44,9 @@ Every PR merged into `main` up to the moment the backfill runs: 966 on 2026-12-1
 | No release (nothing shipped) | 404 |
 | Major | 0 |
 
-Result: 562 releases, from `0.0.1` (#1) to `0.157.0` (#1464). 187 of the patch releases come from titles without a conventional type ("Apply dark teal theme across app shell and navigation", "Issue fixes: …"), which default to patch.
+Result: 562 releases, from `0.0.1` (#1) to `0.157.0` (#1464).
+
+With the overrides file (73 of the 187 untyped PRs set to minor), new pages as minors, design sync runs as patches and `deps-dev` updates releasing nothing: 566 releases, 230 minor and 336 patch, ending at `0.230.0`. 187 of the patch releases come from titles without a conventional type ("Apply dark teal theme across app shell and navigation", "Issue fixes: …"), which default to patch.
 
 ### Steps
 
@@ -60,7 +62,7 @@ Result: 562 releases, from `0.0.1` (#1) to `0.157.0` (#1464). 187 of the patch r
 
 ### Undo
 
-`release-backfill.yml` with `undo: true` deletes the releases and tags it created, listed from the run's `versions.tsv`. Tags and releases do not touch `main`, deploys or the database.
+`release-backfill.yml` in `undo` mode recomputes the same plan and deletes those releases and tags. Tags and releases do not touch `main`, deploys or the database.
 
 ## Labels
 
