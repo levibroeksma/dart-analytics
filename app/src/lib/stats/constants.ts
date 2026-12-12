@@ -60,4 +60,5 @@ export const FIVES_LAYOUTS: ReadonlySet<string> = new Set(["FIVES_V1"]);
 export const HEATMAP_ONLY_LAYOUTS: ReadonlySet<string> = new Set([
   "BULL_500_V1",
   "GOTCHA_V1",
+  "INDY_500_V1",
 ]);

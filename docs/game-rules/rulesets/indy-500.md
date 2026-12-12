@@ -1,7 +1,8 @@
 # Indy 500
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
 Entry points: standalone
+Game type: `INDY_500`
 Kernel: VISIT_POINTS
 
 ## Features
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats) | V1 | 2+ | |
+| Three or four seats | Deferred | 2+ | Blocked on: setup seats one guest or bot (`app/src/lib/game/guest-list.ts:19`) and the play screen draws two seats (`app/src/components/layout/games/SplitScoreboard.astro:3`); the engine already takes four |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source allows six |
 | Config screen (presets shown) | V1 | All | |
 | Count up from 0 to exactly 500 | V1 | All | |
@@ -62,7 +64,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats (min 2; the engine takes up to 4) | Shown, locked |
 | Target | 500 | Shown, locked |
 | Pit-stop thresholds | 100, 200, 300, 400 | Shown, locked |
 | Pit target | Either bull (outer 25 or inner 50) | Shown, locked |
@@ -162,15 +164,17 @@ Winner, each seat's final running total, visits taken, pit stops made, busts.
 
 ## Capture
 
-Indy 500 is unbuilt; this is the capture shape its V1 is designed for.
+Indy 500 V1 ships with this capture shape.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart) or
   ANALYTICS + VISUAL_BOARD. Whether a dart scores depends on whether a bull
   came before it in the visit, which a visit total cannot show, so
   QUICK_SCORE cannot carry this game. Inner versus outer bull is irrelevant to
   the rules, so keypad capture is enough.
-- **One dart's fact:** intended = the bull while the seat is owed a stop,
-  nothing stored otherwise (free aim). Hit = the number and ring that landed.
+- **One dart's fact:** no intended target is stored (free aim). A dart's
+  stored intention needs a ring (`chk_dart_target_consistency` in
+  `database/migrations/0007_constraints.sql`), and either bull clears a stop,
+  so a pit-stop dart has no one intended ring to record. Hit = the number and ring that landed.
   `score` = the dart's **board** score, so a treble 20 thrown while owed stores
   60 even though it is worth 0 game points, and the clearing bull stores 25 or
   50. Game points are derived, never stored.

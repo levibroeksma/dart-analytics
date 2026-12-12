@@ -33,6 +33,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
     expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual([
       "BULL_500_V1",
       "GOTCHA_V1",
+      "INDY_500_V1",
     ]);
     for (const key of HEATMAP_ONLY_LAYOUTS)
       expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);

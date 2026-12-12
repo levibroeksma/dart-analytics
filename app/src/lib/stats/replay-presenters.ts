@@ -1,5 +1,6 @@
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
+import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { doublesPathTargetLabel } from "@lib/game/doubles-path-play";
 import { dartExerciseKindOf } from "@lib/stats/section-registry";
 import {
@@ -53,6 +54,7 @@ import type {
   FivesSeatState,
   Bull500SeatState,
   GotchaSeatState,
+  Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
   OneTwentyOneSeatState,
@@ -510,11 +512,6 @@ const ACE: ReplayPresenter = {
 };
 
 /**
- * Bull 500: the visit's figure is the points it booked, never the dart sum
- * (a bull stores 25 or 50). `Locked` when no bull was hit, `Bull` when one was
- * hit but no scoring dart followed, else `Scored`.
- */
-/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -522,6 +519,21 @@ const GOTCHA = totalRacePresenter<GotchaSeatState>((_turn, prior, seat) =>
   gotchaVisitResult(prior, seat),
 );
 
+/**
+ * Indy 500: `Bust`, `Pit` for a cleared pit stop (`Pit +40` with points
+ * after it), else the points it booked; the visit's figure is those points,
+ * never the dart sum.
+ */
+const INDY_500 = totalRacePresenter<Indy500SeatState>(
+  (_turn, prior, seat) => indy500VisitResult(prior, seat),
+  (_turn, prior, seat) => seat.total - prior.total,
+);
+
+/**
+ * Bull 500: the visit's figure is the points it booked, never the dart sum
+ * (a bull stores 25 or 50). `Locked` when no bull was hit, `Bull` when one was
+ * hit but no scoring dart followed, else `Scored`.
+ */
 const BULL_500 = totalRacePresenter<Bull500SeatState>(
   (turn, prior, seat) => {
     if (seat.total > prior.total) return "Scored";
@@ -623,6 +635,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   ACE,
   BULL_500,
   GOTCHA,
+  INDY_500,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

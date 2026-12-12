@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Indy500 from "@components/layout/games/interfaces/Indy500.astro";
+import Indy500Results from "@components/layout/games/result-modals/Indy500Results.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Indy 500 — Play"
+  gameTitle="Indy 500"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="indy500Play()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/indy-500/setup">
+    {/* Gameplay view */}
+    <Indy500
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <Indy500Results />
+  </PlayPageShell>
+</GameLayout>

@@ -2,8 +2,7 @@ import {
   playScreenState,
   boardPlayActions,
   playScreenActions,
-  forActiveSeat,
-  seatStateFor,
+  seatLabelReadouts,
 } from "@lib/game/play-screen.data";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { matchWinnerName } from "@lib/game/match-result-text";
@@ -27,6 +26,8 @@ import {
 const GAME_TYPE_KEY = "GOTCHA";
 const RULESET_VERSION_KEY: RulesetVersionKey = "GOTCHA_V1";
 
+type GotchaLabel = "total" | "visit" | "last" | "kills";
+
 /** Rebuilds the engine for the persisted session from the store's fact log. */
 function resumeEngine(
   game: GotchaPlayContext["$store"]["game"],
@@ -36,16 +37,6 @@ function resumeEngine(
     RULESET_VERSION_KEY,
     (engine): engine is GotchaEngine => engine instanceof GotchaEngine,
   );
-}
-
-/** A seat's readout through `read`, or `""` before the fold has the seat. */
-function readSeat(
-  context: GotchaPlayContext,
-  seatRef: string,
-  read: (seat: GotchaSeatState) => string,
-): string {
-  const seat = seatStateFor(context.state(), seatRef);
-  return seat ? read(seat) : "";
 }
 
 /** `gotchaPlay`'s seat readouts; each reads its instance through `this`. */
@@ -64,45 +55,21 @@ const gotchaPlayReadouts = {
       : "";
   },
 
-  /** A seat's running total toward 301. */
-  totalLabelFor(this: GotchaPlayContext, seatRef: string): string {
-    return readSeat(this, seatRef, (seat) => String(seat.total));
-  },
-
-  /** The open board visit's dart sum; `—` with no dart thrown yet. */
-  visitLabelFor(this: GotchaPlayContext, seatRef: string): string {
-    return readSeat(this, seatRef, (seat) =>
-      seat.dartsInVisit > 0 ? String(seat.openTotal) : "—",
-    );
-  },
-
-  /** How the seat's last visit went: `+60`, `0`, `Bust` or `Kill`. */
-  lastLabelFor(this: GotchaPlayContext, seatRef: string): string {
-    const { configSnapshot, turns } = this.$store.game;
-    return readSeat(this, seatRef, () =>
-      configSnapshot
-        ? gotchaLastVisitLabel(turns, configSnapshot, seatRef)
-        : "",
-    );
-  },
-
-  /** Kills the seat has made. */
-  killsLabelFor(this: GotchaPlayContext, seatRef: string): string {
-    return readSeat(this, seatRef, (seat) => String(seat.killsMade));
-  },
-
-  totalLabel(this: GotchaPlayContext): string {
-    return forActiveSeat(this, (ref) => this.totalLabelFor(ref), "");
-  },
-  visitLabel(this: GotchaPlayContext): string {
-    return forActiveSeat(this, (ref) => this.visitLabelFor(ref), "");
-  },
-  lastLabel(this: GotchaPlayContext): string {
-    return forActiveSeat(this, (ref) => this.lastLabelFor(ref), "");
-  },
-  killsLabel(this: GotchaPlayContext): string {
-    return forActiveSeat(this, (ref) => this.killsLabelFor(ref), "");
-  },
+  /**
+   * Total toward 301; the open board visit's dart sum (`—` before a dart);
+   * the last visit (`+60`, `0`, `Bust`, `Kill`); kills made.
+   */
+  ...seatLabelReadouts<GotchaPlayContext, GotchaSeatState, GotchaLabel>({
+    total: (seat) => String(seat.total),
+    visit: (seat) => (seat.dartsInVisit > 0 ? String(seat.openTotal) : "—"),
+    last: (seat, context) => {
+      const { configSnapshot, turns } = context.$store.game;
+      return configSnapshot
+        ? gotchaLastVisitLabel(turns, configSnapshot, seat.participantRef)
+        : "";
+    },
+    kills: (seat) => String(seat.killsMade),
+  }),
 };
 
 /** `gotchaPlay`'s input and result methods; each reads its instance through `this`. */

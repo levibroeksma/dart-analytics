@@ -54,6 +54,7 @@ import {
   seatStateFor,
   timedPlayData,
   timedScoreScreenData,
+  seatLabelReadouts,
 } from "@lib/game/play-screen.data";
 import type { DartbotSeat, PlayStoreContext, SeatFact } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
@@ -903,5 +904,40 @@ describe("playRunGatedBotVisit", () => {
     expect(wait).toBeUndefined();
     expect(gate!(MISS)).toBe(true);
     expect(wouldComplete).toHaveBeenCalledWith(MISS);
+  });
+});
+
+describe("seatLabelReadouts", () => {
+  type Seat = { participantRef: string; total: number };
+  type Ctx = {
+    state(): { activeParticipantRef: string; seats: Seat[] } | null;
+    suffix: string;
+  };
+  const readouts = seatLabelReadouts<Ctx, Seat, "total">({
+    total: (seat, context) => `${seat.total}${context.suffix}`,
+  });
+  const ctx = (state: ReturnType<Ctx["state"]>): Ctx & typeof readouts => ({
+    state: () => state,
+    suffix: " pts",
+    ...readouts,
+  });
+  const state = {
+    activeParticipantRef: "p2",
+    seats: [
+      { participantRef: "p1", total: 10 },
+      { participantRef: "p2", total: 20 },
+    ],
+  };
+
+  it("builds a per-seat reader and its active-seat twin for each key", () => {
+    expect(Object.keys(readouts)).toEqual(["totalLabelFor", "totalLabel"]);
+    const play = ctx(state);
+    expect(play.totalLabelFor("p1")).toBe("10 pts");
+    expect(play.totalLabel()).toBe("20 pts");
+  });
+
+  it("reads blank for an unknown seat and before state exists", () => {
+    expect(ctx(state).totalLabelFor("nobody")).toBe("");
+    expect(ctx(null).totalLabel()).toBe("");
   });
 });

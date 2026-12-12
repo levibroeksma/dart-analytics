@@ -10,6 +10,7 @@ import "@modules/game/fives.engine.module";
 import "@modules/game/ace.engine.module";
 import "@modules/game/bull-500.engine.module";
 import "@modules/game/gotcha.engine.module";
+import "@modules/game/indy-500.engine.module";
 import "@modules/game/one-twenty-one.engine.module";
 import "@modules/game/prisoner.engine.module";
 import "@modules/game/score-training.engine.module";

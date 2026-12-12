@@ -40,6 +40,7 @@ import type {
   ExpirableEngine,
   PlayLifecycleContext,
   PlayStoreContext,
+  SeatLabelReadouts,
 } from "./types";
 
 type ScreenContext = PlayLifecycleContext<
@@ -314,6 +315,39 @@ export function forActiveSeat<T>(
 ): T {
   const state = context.state();
   return state ? read(state.activeParticipantRef) : fallback;
+}
+
+/**
+ * Builds `<k>LabelFor(seatRef)` and its active-seat `<k>Label()` for each
+ * reader key: the reader gets the folded seat (and the context), and both
+ * read `""` before the state holds the seat.
+ */
+export function seatLabelReadouts<
+  C extends {
+    state(): {
+      activeParticipantRef: string;
+      seats: readonly S[];
+    } | null;
+  },
+  S extends { participantRef: string },
+  K extends string,
+>(readers: {
+  readonly [P in K]: (seat: S, context: C) => string;
+}): SeatLabelReadouts<C, K> {
+  const readouts: Record<string, unknown> = {};
+  for (const key of Object.keys(readers) as K[]) {
+    const labelFor = function (this: C, seatRef: string): string {
+      const seat = seatStateFor(this.state(), seatRef);
+      return seat ? readers[key](seat, this) : "";
+    };
+    const forKey = `${key}LabelFor`;
+    readouts[forKey] = labelFor;
+    readouts[`${key}Label`] = function (this: C): string {
+      const read = (this as unknown as Record<string, typeof labelFor>)[forKey];
+      return forActiveSeat(this, (ref) => read.call(this, ref), "");
+    };
+  }
+  return readouts as SeatLabelReadouts<C, K>;
 }
 
 /** The seat with `seatRef` in a folded state; undefined for a null state or an unknown ref. */

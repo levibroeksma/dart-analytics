@@ -78,6 +78,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Count up to exactly 301. Land on a rival's total to reset them.",
   },
   {
+    rulesetVersionKey: "INDY_500_V1",
+    gameTypeKey: "INDY_500",
+    group: "MATCH_PLAY",
+    href: "/games/indy-500/setup",
+    title: "Indy 500",
+    caption: "Race to exactly 500. Hit a bull for a pit stop every hundred.",
+  },
+  {
     rulesetVersionKey: "ACE_V1",
     gameTypeKey: "ACE",
     group: "MATCH_PLAY",

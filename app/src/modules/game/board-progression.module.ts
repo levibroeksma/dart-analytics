@@ -112,6 +112,16 @@ export function boardScore(
   return targetNumber;
 }
 
+/** Whether a dart landed in either bull, outer (25) or inner (50). */
+export function isEitherBull(
+  dart: Pick<DartObservation, "hitTargetNumber" | "hitZoneKey">,
+): boolean {
+  return (
+    dart.hitTargetNumber === BULL_TARGET_NUMBER &&
+    (dart.hitZoneKey === "OUTER_BULL" || dart.hitZoneKey === "INNER_BULL")
+  );
+}
+
 /**
  * Whether a dart hits `target`: the bullseye for BULL; any ring for a
  * NUMBER; the named ring for DOUBLE/TREBLE; any double or the bullseye for

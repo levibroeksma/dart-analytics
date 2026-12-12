@@ -506,6 +506,11 @@ describe("statistics section registry", () => {
     expect(tagsForGameType("BULL_500")).toEqual(new Set(["board"]));
   });
 
+  it("gives Indy 500 no result direction and only the board tag", () => {
+    expect(RESULT_DIRECTION.INDY_500).toBeNull();
+    expect(tagsForGameType("INDY_500")).toEqual(new Set(["board"]));
+  });
+
   it("gives Gotcha no result direction and the board and scoring tags", () => {
     expect(RESULT_DIRECTION.GOTCHA).toBeNull();
     expect(tagsForGameType("GOTCHA")).toEqual(new Set(["board", "scoring"]));

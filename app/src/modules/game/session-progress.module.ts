@@ -52,6 +52,10 @@ import {
   foldGotchaState,
 } from "@modules/game/gotcha.engine.module";
 import {
+  INDY_500_TARGET,
+  foldIndy500State,
+} from "@modules/game/indy-500.engine.module";
+import {
   foldAroundTheClockState,
   rulesOf,
 } from "@modules/game/around-the-clock.engine.module";
@@ -80,6 +84,7 @@ import type {
   FivesSnapshot,
   Bull500Snapshot,
   GotchaSnapshot,
+  Indy500Snapshot,
   KillerSnapshot,
   PrisonerSnapshot,
   ScoreTrainingSnapshot,
@@ -282,6 +287,19 @@ function bull500(
   };
 }
 
+function indy500(
+  config: Seated<Indy500Snapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      `Exactly ${INDY_500_TARGET}, pit stop every 100`,
+    ]),
+    big: big(activeOf(foldIndy500State(facts, config))?.total, "POINTS"),
+  };
+}
+
 function gotcha(
   config: Seated<GotchaSnapshot>,
   facts: EngineFacts,
@@ -424,6 +442,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   ACE_V1: ace,
   BULL_500_V1: bull500,
   GOTCHA_V1: gotcha,
+  INDY_500_V1: indy500,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,
