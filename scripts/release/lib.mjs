@@ -71,6 +71,7 @@ export function classify({ title, labels = [], body = "", files = [], override }
   }
   if (override) return { level: override, reason: "level set in backfill-overrides.tsv" };
   const { type, scope, breaking } = parseTitle(title);
+  if (scope === "design-sync") return { level: "patch", reason: "design sync run" };
   const shipped = changes.map((c) => c.path).filter(isShipped);
   if (shipped.length === 0) return { level: "none", reason: "ships nothing" };
   if (scope === "deps-dev") return { level: "none", reason: "deps-dev update" };

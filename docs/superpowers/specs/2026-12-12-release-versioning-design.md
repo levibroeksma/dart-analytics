@@ -46,7 +46,7 @@ Every PR merged into `main` up to the moment the backfill runs: 966 on 2026-12-1
 
 Result: 562 releases, from `0.0.1` (#1) to `0.157.0` (#1464).
 
-With the overrides file (73 of the 187 untyped PRs set to minor), new pages as minors and `deps-dev` updates releasing nothing: 561 releases, 231 minor and 330 patch, ending at `0.231.0`. 187 of the patch releases come from titles without a conventional type ("Apply dark teal theme across app shell and navigation", "Issue fixes: …"), which default to patch.
+With the overrides file (73 of the 187 untyped PRs set to minor), new pages as minors, design sync runs as patches and `deps-dev` updates releasing nothing: 566 releases, 230 minor and 336 patch, ending at `0.230.0`. 187 of the patch releases come from titles without a conventional type ("Apply dark teal theme across app shell and navigation", "Issue fixes: …"), which default to patch.
 
 ### Steps
 
