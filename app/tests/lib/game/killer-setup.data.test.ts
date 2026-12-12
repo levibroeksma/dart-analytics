@@ -77,7 +77,7 @@ describe("killerSetup", () => {
     const setup = createSetup();
     setup.guests = [{ displayName: "A" }, { displayName: "B" }];
     expect(setup.canStart()).toBe(false);
-    expect(setup.startBlockedReason()).not.toBe("Add a guest to play Killer.");
+    expect(setup.startBlockedReason()).toBe("Killer is 1v1: keep one guest.");
   });
 
   it("blocks start when both seats share a number", () => {

@@ -1,8 +1,9 @@
 # Castle
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
 Entry points: standalone
-Kernel: VISIT_POINTS
+Game type: `CASTLE`
+Kernel: ELIMINATION
 
 ## Features
 
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats, 1v1) | V1 | 2+ | |
+| Three and four seats | Deferred | 2+ | Blocked on: setup seats one guest (`app/src/lib/game/guest-list.ts`) and the play screen draws two seats, as Killer; the session already takes four (`SEAT_CAPS`) |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source's listing allows up to 8 and its text up to 20 |
 | Config screen (presets shown) | V1 | All | |
 | Seat numbers: one per seat, 1–20, no two alike, set at setup | V1 | All | |
@@ -58,17 +60,17 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats (1v1 in V1) | Editable |
 | Seat numbers | Chosen per seat, 1–20, no two alike | Editable |
 | Bricks to win | 15 | Shown, locked |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. The source picks numbers by a closest-to-bull throw, a random draw, or
 claiming the number a dart hit; V1 sets them on the config screen instead.
-Short Castle and Grand Castle unlock the last row (see Later versions). A new
-ruleset has no entry in `SEAT_CAPS` and defaults to one seat
-(`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`), so V1 multiplayer needs an
-entry of 4.
+Short Castle and Grand Castle unlock the last row (see Later versions).
+`SEAT_CAPS` allows four seats and `SEAT_FLOORS` two
+(`app/src/services/session-seats.service.ts`); the V1 screens seat exactly one
+guest, as Killer.
 
 ## How to play
 
@@ -129,7 +131,12 @@ others, and the visits it took.
 
 ## Capture
 
-Castle is unbuilt; this is the capture shape its V1 is designed for.
+Castle V1 runs on the ELIMINATION kernel
+(`app/src/modules/game/castle.engine.module.ts`): it is a shared-board game
+where a dart changes another seat, which is that kernel's shape, while
+VISIT_POINTS folds each seat on its own. Lives stay fixed (no seat is ever
+out); the bricks live in each seat's `ext`, and the kernel's decided winner is
+the seat on 15.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS and ANALYTICS +
   VISUAL_BOARD. Which number and ring each dart hit decides everything, so
@@ -139,11 +146,10 @@ Castle is unbuilt; this is the capture shape its V1 is designed for.
   it landed. `score` = the dart's **board** score; bricks are never stored.
 - **Seat numbers** are setup configuration, copied into the session's
   configuration snapshot with the seat list.
-- **Stage type:** one shared `LEG` for the game — a dart changes another
-  seat's castle, as 501's `SHARED` leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:428`). The `LEG` opens at
-  the first visit and no second one opens; it closes on the 15th brick. One
-  `turns` row per visit, one `darts` row per dart.
+- **Stage type:** one shared `EXERCISE_BLOCK` for the game, stage ownership
+  `SHARED`, as Killer: a dart changes another seat's castle. The dart engine
+  shell opens it at the first dart and no second one opens; the 15th brick
+  completes the game. One `turns` row per visit, one `darts` row per dart.
 - **Derived, never stored:** every castle's bricks (a fold of the dart log in
   order, capped at 15 and floored at 0), bricks built and removed per seat,
   the winner.
@@ -164,12 +170,12 @@ Castle is unbuilt; this is the capture shape its V1 is designed for.
 
 ## Open questions
 
-- Player count: the source's listing says 2–8, its text 2–20. V1 caps at four
-  either way (the session seat limit).
+- Player count: the source's listing says 2–8, its text 2–20. The session
+  caps at four either way; the V1 screens seat two.
 - Does a bull count as a number that builds or attacks? The source speaks only
   of assigned numbers 1–20, so V1 reads a bull as doing nothing.
 - A seat at 0 bricks: the source never calls it out. V1 reads it as still
   playing, since a castle "cannot be reduced below zero" and the win is
   reaching 15, not outlasting the rest.
-- Seat numbers: player-chosen on the config screen (V1 proposal) or one of the
-  source's draw methods?
+- Seat numbers: V1 shipped them player-chosen on the config screen (the
+  proposal above); is one of the source's draw methods wanted later?

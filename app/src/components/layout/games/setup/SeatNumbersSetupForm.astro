@@ -1,0 +1,72 @@
+---
+/**
+ * The setup form of a 1v1 seat-numbers game (Killer, Castle): the seats, the
+ * game's rules, and a number Select per seat. Binds to
+ * `createSeatNumbersSetupController`'s `seatNumbers` and `startBlockedReason()`.
+ */
+interface Props {
+  title: string;
+  rulesTitle: string;
+  rulesDescription: string;
+}
+
+// Props
+const { title, rulesTitle, rulesDescription }: Props = Astro.props;
+
+// Components
+import Select from "@components/forms/Select.astro";
+import InfoSection from "@components/ui/InfoSection.astro";
+import SetupShell from "./SetupShell.astro";
+import SettingSectionShell from "./SettingSectionShell.astro";
+import SettingLabel from "./SettingLabel.astro";
+import UserSection from "./UserSection.astro";
+
+// Data
+const numberOptions = Array.from({ length: 20 }, (_, i) => ({
+  value: i + 1,
+  label: String(i + 1),
+}));
+---
+
+<SetupShell
+  title={title}
+  startBlockedExpr="!canStart()"
+>
+  <UserSection allowGuests />
+  <InfoSection
+    title={rulesTitle}
+    description={rulesDescription}
+  />
+  <SettingSectionShell>
+    <div class="flex flex-col gap-2">
+      <SettingLabel text="YOU" />
+      <Select
+        options={numberOptions}
+        model="seatNumbers[0]"
+        ariaLabel="Your number"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-2"
+      x-show="guests.length === 1"
+      x-cloak
+    >
+      <div class="flex items-center gap-2 px-0.5">
+        <span
+          class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
+          x-text="guests[0]?.displayName ?? 'Guest'"
+        ></span>
+      </div>
+      <Select
+        options={numberOptions}
+        model="seatNumbers[1]"
+        ariaLabel="Guest number"
+      />
+    </div>
+    <p
+      class="text-sm text-muted-foreground"
+      x-text="startBlockedReason()"
+    >
+    </p>
+  </SettingSectionShell>
+</SetupShell>

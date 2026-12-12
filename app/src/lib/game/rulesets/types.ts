@@ -456,6 +456,18 @@ export const Indy500Config = z
   .object({ target: z.literal(500), pit_interval: z.literal(100) })
   .strict();
 
+/**
+ * The number each seat owns (Killer, Castle), in seat order
+ * (`seat_numbers[i]` belongs to `seats[i]`). Defaults to `[]` so a seeded
+ * template parses; the validator enforces one distinct number per seat.
+ */
+const SeatNumbers = z.array(z.number().int().min(1).max(20)).default([]);
+
+/** Castle V1: 15 bricks to win, locked; one distinct number per seat, chosen at setup. */
+export const CastleConfig = z
+  .object({ bricks: z.literal(15).default(15), seat_numbers: SeatNumbers })
+  .strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -511,16 +523,9 @@ export const AroundTheClockV3Config = AroundTheClockV2Fields.extend({
   lives: z.literal(3),
 }).strict();
 
-/**
- * Killer V1: three lives each, and the number each seat owns, in seat order
- * (`seat_numbers[i]` belongs to `seats[i]`). Defaults to `[]` so the seeded
- * template parses; the validator enforces one distinct number per seat.
- */
+/** Killer V1: three lives each, and the number each seat owns (`SeatNumbers`). */
 export const KillerConfig = z
-  .object({
-    lives: z.literal(3).default(3),
-    seat_numbers: z.array(z.number().int().min(1).max(20)).default([]),
-  })
+  .object({ lives: z.literal(3).default(3), seat_numbers: SeatNumbers })
   .strict();
 
 /** Follow the Leader V1: three lives each, locked; defaults so the seeded preset parses. */
@@ -569,7 +574,8 @@ export type RulesetVersionKey =
   | "ACE_V1"
   | "BULL_500_V1"
   | "GOTCHA_V1"
-  | "INDY_500_V1";
+  | "INDY_500_V1"
+  | "CASTLE_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -593,7 +599,8 @@ export type GameTypeKey =
   | "ACE"
   | "BULL_500"
   | "GOTCHA"
-  | "INDY_500";
+  | "INDY_500"
+  | "CASTLE";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -643,6 +650,7 @@ export const RULESET_CONFIGS: Record<
   BULL_500_V1: Bull500Config,
   GOTCHA_V1: GotchaConfig,
   INDY_500_V1: Indy500Config,
+  CASTLE_V1: CastleConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -833,6 +841,9 @@ export type GotchaSnapshot = { target: 301 };
 /** Indy 500 V1: exactly 500, a pit stop at every 100, both locked. */
 export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 
+/** Castle V1: 15 bricks to win and each seat's number, in seat order. */
+export type CastleSnapshot = { bricks: 15; seatNumbers: number[] };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -909,7 +920,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                         ? GotchaSnapshot
                                                         : K extends "INDY_500_V1"
                                                           ? Indy500Snapshot
-                                                          : BaseballSnapshot;
+                                                          : K extends "CASTLE_V1"
+                                                            ? CastleSnapshot
+                                                            : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

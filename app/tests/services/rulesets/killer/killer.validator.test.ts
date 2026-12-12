@@ -93,6 +93,7 @@ describe("killerValidator", () => {
     ["number 0", { lives: 3, seat_numbers: [0, 12] }],
     ["number 21", { lives: 3, seat_numbers: [5, 21] }],
     ["five lives", { lives: 5, seat_numbers: [5, 12] }],
+    ["three seats", { lives: 3, seat_numbers: [5, 12, 7] }],
     ["an unknown key", { lives: 3, seat_numbers: [5, 12], teams: true }],
   ])("rejects %s", (_label, config) => {
     expect(keypad(config).valid).toBe(false);

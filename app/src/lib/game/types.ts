@@ -21,6 +21,7 @@ import type { FivesEngine } from "@modules/game/fives.engine.module";
 import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
+import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -46,6 +47,7 @@ import type {
   Bull500State,
   GotchaState,
   Indy500State,
+  CastleState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -86,6 +88,7 @@ import type {
   Bull500Snapshot,
   GotchaSnapshot,
   Indy500Snapshot,
+  CastleSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1271,12 +1274,18 @@ export type BaseballPlayContext = PlayLifecycleContext<
   abandonAndExit(this: BaseballPlayContext): Promise<void>;
 };
 
-/** Killer setup: the two seats' target numbers and whether the pair can start. */
-export type KillerSetupContext = PresetSetupContext & {
+/** A 1v1 seat-numbers setup (Killer, Castle): the two seats' numbers and whether the pair can start. */
+export type SeatNumbersSetupContext = PresetSetupContext & {
   seatNumbers: [number, number];
   canStart(): boolean;
   startBlockedReason(): string;
 };
+
+/** Killer setup: the two seats' target numbers and whether the pair can start. */
+export type KillerSetupContext = SeatNumbersSetupContext;
+
+/** Castle setup: the two seats' castle numbers and whether the pair can start. */
+export type CastleSetupContext = SeatNumbersSetupContext;
 
 /** Fives setup: Start needs a guest seated (the setup screens seat one guest). */
 export type FivesSetupContext = PresetSetupContext & {
@@ -1375,19 +1384,32 @@ export type Indy500SeatResult = {
   busts: number;
 };
 
-/** Stored final snapshot of an Indy 500 session; `winningSideKey` is the seat on exactly 500. */
-export type Indy500ResultsSnapshot = {
+/** Stored final snapshot of a seated game with one winner: the winning side (null when none) and each seat's result row. */
+export type SeatRaceResults<TRow> = {
   status: "COMPLETE";
   winningSideKey: string | null;
-  seats: Indy500SeatResult[];
+  seats: TRow[];
 };
 
-/** Stored final snapshot of a Gotcha session; `winningSideKey` is the seat on exactly 301. */
-export type GotchaResultsSnapshot = {
-  status: "COMPLETE";
-  winningSideKey: string | null;
-  seats: GotchaSeatResult[];
+/** Stored final snapshot of an Indy 500 session; `winningSideKey` is the seat on exactly 500. */
+export type Indy500ResultsSnapshot = SeatRaceResults<Indy500SeatResult>;
+
+/** One seat's Castle result: its number, final bricks, bricks built and removed from the other castle, and visits. */
+export type CastleSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  number: number;
+  bricks: number;
+  built: number;
+  removed: number;
+  visits: number;
 };
+
+/** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
+export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
+
+/** Stored final snapshot of a Gotcha session; `winningSideKey` is the seat on exactly 301. */
+export type GotchaResultsSnapshot = SeatRaceResults<GotchaSeatResult>;
 
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
@@ -1705,6 +1727,19 @@ export interface GotchaPlayContext
   subtitle(this: GotchaPlayContext): string;
 }
 
+/** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */
+export interface NumberBullMissPlayMethods<
+  C,
+> extends SeatedBoardPlayMethods<C> {
+  ring: MarksRing;
+  setRing(this: C, ring: MarksRing): void;
+  recordNumber(this: C, n: number): Promise<void>;
+  recordBull(this: C): Promise<void>;
+  recordMiss(this: C): Promise<void>;
+  subtitle(this: C): string;
+  previewSegments(this: C): GamePreviewSegment[];
+}
+
 /** Alpine context of the Indy 500 play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface Indy500PlayContext
   extends
@@ -1713,17 +1748,20 @@ export interface Indy500PlayContext
       Indy500Engine,
       Indy500ResultsSnapshot
     >,
-    SeatedBoardPlayMethods<Indy500PlayContext>,
+    NumberBullMissPlayMethods<Indy500PlayContext>,
     SeatLabelReadouts<Indy500PlayContext, "total" | "visit" | "pit" | "last"> {
-  ring: MarksRing;
   playAgainStarter: 0 | 1 | null;
-  setRing(this: Indy500PlayContext, ring: MarksRing): void;
-  recordNumber(this: Indy500PlayContext, n: number): Promise<void>;
-  recordBull(this: Indy500PlayContext): Promise<void>;
-  recordMiss(this: Indy500PlayContext): Promise<void>;
   state(this: Indy500PlayContext): Indy500State | null;
-  subtitle(this: Indy500PlayContext): string;
-  previewSegments(this: Indy500PlayContext): GamePreviewSegment[];
+}
+
+/** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */
+export interface CastlePlayContext
+  extends
+    PlayLifecycleContext<CastleSnapshot, CastleEngine, CastleResultsSnapshot>,
+    NumberBullMissPlayMethods<CastlePlayContext>,
+    SeatLabelReadouts<CastlePlayContext, "bricks" | "number" | "toWin"> {
+  playAgainStarter: 0 | 1 | null;
+  state(this: CastlePlayContext): CastleState | null;
 }
 
 /** Alpine context of the Ace play page: play lifecycle plus starter-step state. */

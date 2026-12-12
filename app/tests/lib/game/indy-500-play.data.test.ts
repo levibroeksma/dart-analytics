@@ -272,7 +272,7 @@ describe("indy500Play", () => {
     expect(ctx.resultsTitle()).toBe("You wins!");
   });
 
-  it("titles an unfinished session generically", () => {
+  it("titles an unfinished session generically (seatRaceResults)", () => {
     expect(makeContext().resultsTitle()).toBe("Session complete");
   });
 
