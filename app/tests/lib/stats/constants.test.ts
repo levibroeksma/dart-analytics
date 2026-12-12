@@ -36,6 +36,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
       "ENGLISH_CRICKET_V1",
       "FOOTBALL_DARTS_V1",
       "GOLD_HUNT_V1",
+      "GOLF_DARTS_V1",
       "GOTCHA_V1",
       "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",

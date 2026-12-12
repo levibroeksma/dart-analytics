@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "HOLES", value: "9, hole n is number n" },
+  { label: "STROKES", value: "Double 1 · Treble 2 · Single 3" },
+  { label: "TIE", value: "Replay hole 1" },
+];
+const infoSection = {
+  title: "Golf Darts rules",
+  description:
+    "Nine holes: hole 1 is the 1, hole 2 the 2, and so on. Throw one to three darts a hole and stop after any of them; only the last dart counts. A double of the hole's number is 1 stroke, a treble 2, a single 3. Any other number or the bull is 4, off the board 5. The lowest total after nine holes wins. Level totals replay hole 1 until one seat scores lower. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Golf Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

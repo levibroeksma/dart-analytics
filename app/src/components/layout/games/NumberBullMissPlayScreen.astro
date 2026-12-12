@@ -1,11 +1,12 @@
 ---
 /**
- * Play screen for the seated number/bull/miss games (Indy 500, Castle,
- * English Cricket): the seat shell with the big value, its stat tiles (the
- * first is also the waiting seat's stat), `VisitPreview` and the shared
- * `NumberBullMissRecreationalInput`.
+ * Play screen for the seated number/bull/miss games (Indy 500, Castle, English
+ * Cricket, Golf Darts): seat shell, big value, stat tiles (the first is also the
+ * waiting seat's stat), `VisitPreview` and `NumberBullMissRecreationalInput`.
  * @param {string} bigKey State key the big value reads
  * @param {object[]} tiles `{ label, key }` per stat tile; non-empty
+ * @slot boardActions Extra keys for the board's bottom row (Golf Darts' Stop)
+ * @slot padKey A third key beside BULL and MISS on the tap pad
  */
 interface Props {
   bigKey: string;
@@ -29,6 +30,8 @@ const toTile = ({ label, key }: { label: string; key: string }): Tile => ({
   value: (c) => c(key),
 });
 const [first, ...rest] = tiles;
+const hasBoardActions = Astro.slots.has("boardActions");
+const padKey = await Astro.slots.render("padKey");
 ---
 
 <SeatedPlayScreen
@@ -36,9 +39,19 @@ const [first, ...rest] = tiles;
   tiles={[toTile(first), ...rest.map(toTile)]}
   {...props}
 >
+  {
+    hasBoardActions && (
+      <slot
+        name="boardActions"
+        slot="boardActions"
+      />
+    )
+  }
+
   <VisitPreview />
 
   <NumberBullMissRecreationalInput
+    padKey={padKey}
     x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
     x-cloak
   />

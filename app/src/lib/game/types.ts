@@ -27,6 +27,7 @@ import type { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.m
 import type { FootballDartsEngine } from "@modules/game/football-darts.engine.module";
 import type { WarfareEngine } from "@modules/game/warfare.engine.module";
 import type { GoldHuntEngine } from "@modules/game/gold-hunt.engine.module";
+import type { GolfDartsEngine } from "@modules/game/golf-darts.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -58,6 +59,7 @@ import type {
   FootballDartsState,
   WarfareState,
   GoldHuntState,
+  GolfDartsState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -104,6 +106,7 @@ import type {
   FootballDartsSnapshot,
   WarfareSnapshot,
   GoldHuntSnapshot,
+  GolfDartsSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1318,6 +1321,9 @@ export type GoldHuntSetupContext = GotchaSetupContext & {
   rounds: number;
 };
 
+/** Golf Darts setup: every rule locked; Start needs a guest seated. */
+export type GolfDartsSetupContext = GotchaSetupContext;
+
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext;
 
@@ -1506,6 +1512,18 @@ export type GoldHuntSeatResult = {
 
 /** Stored final snapshot of a Gold Hunt session; no `winningSideKey` on a draw. */
 export type GoldHuntResultsSnapshot = SeatRaceResults<GoldHuntSeatResult>;
+
+/** One seat's Golf Darts result: its nine-hole stroke total, strokes per hole, and its playoff counts (`—` when it played none). */
+export type GolfDartsSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  strokes: number;
+  holeStrokes: number[];
+  playoff: string;
+};
+
+/** Stored final snapshot of a Golf Darts session; `winningSideKey` is the lowest total or the playoff winner. */
+export type GolfDartsResultsSnapshot = SeatRaceResults<GolfDartsSeatResult>;
 
 /** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
 export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
@@ -1858,8 +1876,8 @@ export interface Indy500PlayContext
 
 /**
  * Alpine context of a seated number/bull/miss race play page (English
- * Cricket, Hare and Hounds, Football Darts, Warfare, Gold Hunt): play lifecycle, ring
- * and tap handlers, the starter step and `state()`; each game adds its
+ * Cricket, Hare and Hounds, Football Darts, Warfare, Gold Hunt, Golf Darts):
+ * play lifecycle, ring and tap handlers, the starter step and `state()`; each game adds its
  * `SeatLabelReadouts`.
  */
 export interface NumberBullMissRaceContext<
@@ -1950,6 +1968,24 @@ export interface GoldHuntPlayContext
       GoldHuntPlayContext,
       "gold" | "running" | "wraps" | "round"
     > {}
+
+/** Alpine context of the Golf Darts play page: play lifecycle, ring and tap handlers, starter-step state and the Stop key. */
+export interface GolfDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      GolfDartsPlayContext,
+      GolfDartsSnapshot,
+      GolfDartsEngine,
+      GolfDartsResultsSnapshot,
+      GolfDartsState
+    >,
+    SeatLabelReadouts<
+      GolfDartsPlayContext,
+      "strokes" | "hole" | "counting" | "last"
+    > {
+  canStop(this: GolfDartsPlayContext): boolean;
+  stop(this: GolfDartsPlayContext): Promise<void>;
+}
 
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface CastlePlayContext

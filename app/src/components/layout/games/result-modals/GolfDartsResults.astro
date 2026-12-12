@@ -1,0 +1,19 @@
+---
+import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
+
+const HOLE_ROWS = Array.from({ length: 9 }, (_, index) => ({
+  label: `Hole ${index + 1}`,
+  key: `holeStrokes[${index}]`,
+}));
+
+const STAT_ROWS = [
+  { label: "Strokes", key: "strokes", hero: true, skeletonWidth: "w-8" },
+  ...HOLE_ROWS,
+  { label: "Playoff", key: "playoff" },
+];
+---
+
+<SideWinnerSummary
+  overline="Golf Darts · Summary"
+  statRows={STAT_ROWS}
+/>

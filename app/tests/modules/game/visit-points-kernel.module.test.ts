@@ -28,6 +28,23 @@ const BEATS: VisitPointsRules = {
 };
 
 describe("visit points kernel", () => {
+  it("closes a turn that carries completedAt before its dart count (a stopped visit)", () => {
+    const stopped = {
+      completedAt: "t",
+      totalScore: 20,
+      darts: [{ score: 20 }],
+    } as unknown as TurnFact;
+    expect(foldVisitPoints([stopped], RULES)).toMatchObject({
+      visits: 1,
+      points: 20,
+      dartsInVisit: 0,
+    });
+    expect(foldVisitPoints([dartsTurn([20])], RULES)).toMatchObject({
+      visits: 0,
+      dartsInVisit: 1,
+    });
+  });
+
   it("empty log is the initial seat", () => {
     expect(foldVisitPoints([], RULES)).toEqual({
       visits: 0,
@@ -186,7 +203,7 @@ describe("visit points kernel", () => {
     };
     const hit = (numbers: (number | null)[]): TurnFact =>
       ({
-        completedAt: "t",
+        completedAt: numbers.length === 3 ? "t" : null,
         totalScore: 0,
         darts: numbers.map((hitTargetNumber) => ({
           score: 0,

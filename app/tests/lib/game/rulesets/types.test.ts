@@ -14,6 +14,7 @@ import {
   FootballDartsConfig,
   WarfareConfig,
   GoldHuntConfig,
+  GolfDartsConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -1049,5 +1050,14 @@ describe("GoldHuntConfig", () => {
       false,
     );
     expect(GoldHuntConfig.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("GolfDartsConfig", () => {
+  it("is GOLF_DARTS_V1's strict locked schema: nine holes", () => {
+    expect(RULESET_CONFIGS.GOLF_DARTS_V1).toBe(GolfDartsConfig);
+    expect(GolfDartsConfig.safeParse({ holes: 9 }).success).toBe(true);
+    expect(GolfDartsConfig.safeParse({ holes: 18 }).success).toBe(false);
+    expect(GolfDartsConfig.safeParse({}).success).toBe(false);
   });
 });

@@ -56,6 +56,7 @@ const GAME_KEYS = {
   FOOTBALL_DARTS: true,
   WARFARE: true,
   GOLD_HUNT: true,
+  GOLF_DARTS: true,
   FOLLOW_THE_LEADER: true,
   MICKEY_MOUSE: true,
   PRISONER: true,

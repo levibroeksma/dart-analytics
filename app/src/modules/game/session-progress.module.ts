@@ -56,6 +56,7 @@ import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.mod
 import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
 import { foldWarfareState } from "@modules/game/warfare.engine.module";
 import { foldGoldHuntState } from "@modules/game/gold-hunt.engine.module";
+import { foldGolfDartsState } from "@modules/game/golf-darts.engine.module";
 import {
   CASTLE_BRICKS,
   foldCastleState,
@@ -98,6 +99,7 @@ import type {
   FootballDartsSnapshot,
   WarfareSnapshot,
   GoldHuntSnapshot,
+  GolfDartsSnapshot,
   GotchaSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -347,6 +349,21 @@ function goldHunt(
   };
 }
 
+function golfDarts(
+  config: Seated<GolfDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const seat = activeOf(foldGolfDartsState(facts, config));
+  const hole =
+    (seat?.visits ?? 0) >= config.holes
+      ? "Playoff"
+      : `Hole ${seat?.hole ?? 1} of ${config.holes}`;
+  return {
+    detail: joinSubtitle(["1v1", hole]),
+    big: big(seat?.strokes, "STROKES"),
+  };
+}
+
 function fives(
   config: Seated<FivesSnapshot>,
   facts: EngineFacts,
@@ -544,6 +561,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   FOOTBALL_DARTS_V1: footballDarts,
   WARFARE_V1: warfare,
   GOLD_HUNT_V1: goldHunt,
+  GOLF_DARTS_V1: golfDarts,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,

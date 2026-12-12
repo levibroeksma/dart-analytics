@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import GolfDarts from "@components/layout/games/interfaces/GolfDarts.astro";
+import GolfDartsResults from "@components/layout/games/result-modals/GolfDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Golf Darts — Play"
+  gameTitle="Golf Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="golfDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/golf-darts/setup">
+    {/* Gameplay view */}
+    <GolfDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <GolfDartsResults />
+  </PlayPageShell>
+</GameLayout>

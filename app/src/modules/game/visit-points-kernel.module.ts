@@ -47,7 +47,7 @@ export function applyVisitPointsTurn(
       ? turn.totalScore
       : turn.darts.reduce((sum, dart) => sum + dart.score, 0);
   const dartsThrown = seat.dartsThrown + darts;
-  if (darts > 0 && darts < rules.dartsPerVisit) {
+  if (darts > 0 && darts < rules.dartsPerVisit && turn.completedAt === null) {
     return { ...seat, openTotal: total, dartsInVisit: darts, dartsThrown };
   }
   const voided = rules.voids?.(turn.darts) ?? false;

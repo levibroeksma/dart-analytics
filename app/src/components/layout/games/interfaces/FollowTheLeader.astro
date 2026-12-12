@@ -20,6 +20,7 @@ import VisitPreview from "@components/layout/games/VisitPreview.astro";
 import InputButton from "@components/layout/games/InputButton.astro";
 import FollowTheLeaderRecreationalInput from "@components/layout/games/FollowTheLeaderRecreationalInput.astro";
 import Badge from "@components/ui/Badge.astro";
+import StopKey from "@components/layout/games/StopKey.astro";
 
 // Icons
 import UndoIcon from "@icons/undo.svg";
@@ -37,14 +38,7 @@ import UndoIcon from "@icons/undo.svg";
     class="contents"
     aria-live="polite"
   >
-    <InputButton
-      class="font-sans text-control font-medium uppercase text-accent"
-      aria-label="Stop throwing this visit"
-      :disabled="finished || !canStop()"
-      @click="stop()"
-    >
-      Stop
-    </InputButton>
+    <StopKey />
   </div>
 
   <VisitPreview />

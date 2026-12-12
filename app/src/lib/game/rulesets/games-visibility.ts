@@ -231,6 +231,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Land on exactly 181 for gold. Overshoot and it wraps.",
   },
   {
+    rulesetVersionKey: "GOLF_DARTS_V1",
+    gameTypeKey: "GOLF_DARTS",
+    group: "CLASSICS",
+    href: "/games/golf-darts/setup",
+    title: "Golf Darts",
+    caption: "Nine holes, last dart counts. Lowest strokes wins.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",
