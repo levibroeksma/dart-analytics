@@ -2,7 +2,7 @@
 # Context-history guard.
 #
 # 1. docs/architecture/00-Context-Map-History.md is frozen at HISTORY_FROZEN
-#    (1.273.0). Its entries at or above HISTORY_FLOOR must be unique and
+#    (1.274.0). Its entries at or above HISTORY_FLOOR must be unique and
 #    strictly descending, and none may sit above the freeze: a new entry goes
 #    in its own file under docs/context-history/ instead. Every PR prepending a
 #    line at the top of one shared file conflicted on GitHub, which ignores the
@@ -19,7 +19,7 @@ cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"
 FILE="${1:-docs/architecture/00-Context-Map-History.md}"
 DIR="${2:-docs/context-history}"
 FLOOR="${HISTORY_FLOOR:-1.200.0}"
-FROZEN="${HISTORY_FROZEN:-1.273.0}"
+FROZEN="${HISTORY_FROZEN:-1.274.0}"
 
 if [ ! -f "$FILE" ]; then
   echo "FAIL: $FILE not found" >&2

@@ -1,5 +1,5 @@
 ---
-id: D0588
+id: D0589
 status: accepted
 date: 2026-12-12
 origin: contemporaneous
@@ -16,7 +16,7 @@ superseded-by:
 # Context history entries are one file per change, the shared history file is frozen
 
 ## Context and Problem Statement
-Every PR prepended its version entry to the top of `docs/architecture/00-Context-Map-History.md` and bumped its `updated:` date. Two open PRs therefore always edited the same lines. The `merge=union` attribute in `.gitattributes` only applies to a local merge; GitHub ignores it, so every second PR showed a merge conflict (PR #1466 against #1465 on 2026-12-12), and both PRs also claimed the same version number (1.273.0).
+Every PR prepended its version entry to the top of `docs/architecture/00-Context-Map-History.md` and bumped its `updated:` date. Two open PRs therefore always edited the same lines. The `merge=union` attribute in `.gitattributes` only applies to a local merge; GitHub ignores it, so every second PR showed a merge conflict (PR #1466 against #1465 on 2026-12-12), and both PRs also claimed the same version number (1.273.0). The freeze sits at 1.274.0, the last entry written into the file (PR #1466).
 
 ## Decision Drivers
 * Parallel PRs must never conflict on the context history, with no manual rebase.
@@ -34,7 +34,7 @@ Chosen option: "One dated file per change", because a new file never touches a l
 ### Consequences
 * Good, because the history can no longer cause a merge conflict or a duplicate version.
 * Good, because no bot or workflow change is needed.
-* Bad, because history now lives in two places: the frozen file up to 1.273.0 and the folder after it, and entries of one day order by slug, not by merge time.
+* Bad, because history now lives in two places: the frozen file up to 1.274.0 and the folder after it, and entries of one day order by slug, not by merge time.
 * Neutral, because `check-history-versions.sh` keeps guarding the frozen file and now checks entry names.
 
 ### Confidence
@@ -44,7 +44,7 @@ High — the conflict was reproduced locally by merging PR #1466 into main witho
 Something starts to need an ordinal version for context-map changes, or the folder grows large enough that a single listing becomes unwieldy.
 
 ### Confirmation
-`scripts/check-history-versions.sh` (quality workflow) fails an entry above 1.273.0 in the frozen file and any file in `docs/context-history/` not named `YYYY-MM-DD-<slug>.md`; `scripts/test-check-history-versions.sh` proves each case.
+`scripts/check-history-versions.sh` (quality workflow) fails an entry above 1.274.0 in the frozen file and any file in `docs/context-history/` not named `YYYY-MM-DD-<slug>.md`; `scripts/test-check-history-versions.sh` proves each case.
 
 ## Pros and Cons of the Options
 ### One dated file per change

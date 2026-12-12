@@ -12,7 +12,7 @@ updated: 2026-11-10
 > - Pack lacks the answer? Escalate to `00-File-Inventory.md`.
 > - Why was something decided? `DECISIONS.md` routes to `decisions/**`.
 > - Provenance and version history? `00-Context-Map-History.md` up to
->   1.273.0, then one file per change in `docs/context-history/` (never
+>   1.274.0, then one file per change in `docs/context-history/` (never
 >   loaded by a task).
 > - Noticed something the task didn't ask you to change? Capture it as a
 >   GitHub issue via the `capturing-discovered-work` skill; never fix it in
@@ -96,4 +96,4 @@ It is non-canonical but **not disposable**: a rules file is the standing registe
 
 # Maintenance Protocol
 
-This map is kept correct by the mandatory Context Maintenance rules in the root `CLAUDE.md`. Since the split (D213) the three files are maintained separately: every new, moved, renamed, or deleted doc is registered in `00-File-Inventory.md` — not here — and the per-task history entry is a new file in `docs/context-history/` (`00-Context-Map-History.md` is frozen at 1.273.0), never this file, which stays small because every task reads it. `scripts/check-context-map.sh` must pass, as must the context-integrity guards `scripts/check-doc-links.sh` (canonical doc links + path-like refs) and `scripts/check-context-budget.sh` (per-file `~tokens` drift from the inventory, per-pack from this map) before any task is claimed done. (2026-07-23; split 2026-08-19)
+This map is kept correct by the mandatory Context Maintenance rules in the root `CLAUDE.md`. Since the split (D213) the three files are maintained separately: every new, moved, renamed, or deleted doc is registered in `00-File-Inventory.md` — not here — and the per-task history entry is a new file in `docs/context-history/` (`00-Context-Map-History.md` is frozen at 1.274.0), never this file, which stays small because every task reads it. `scripts/check-context-map.sh` must pass, as must the context-integrity guards `scripts/check-doc-links.sh` (canonical doc links + path-like refs) and `scripts/check-context-budget.sh` (per-file `~tokens` drift from the inventory, per-pack from this map) before any task is claimed done. (2026-07-23; split 2026-08-19)

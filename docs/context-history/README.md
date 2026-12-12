@@ -2,7 +2,7 @@
 
 One file per change, the record `context-maintenance` step 2 writes. This is
 what used to be the version entry at the top of `00-Context-Map-History.md`;
-that file is frozen at 1.273.0 and keeps everything up to it.
+that file is frozen at 1.274.0 and keeps everything up to it.
 
 Provenance only, never loaded by a task. Path references may name files since
 renamed or deleted; nothing here is authority.
