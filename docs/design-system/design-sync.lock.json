@@ -1,6 +1,6 @@
 {
   "artifactUrl": "https://claude.ai/artifact/UV4KESxRUBTSfEhxNEZQQA",
-  "lastChangeAt": "2026-11-05T13:20:55Z",
+  "lastChangeAt": "2026-12-12T00:14:02Z",
   "pairs": [
     {
       "design": "components/Button/Button",
@@ -417,12 +417,20 @@
       "date": "2026-12-08"
     },
     {
+      "id": "component:Heatmap",
+      "area": "components",
+      "designHash": "c1ba96b85ffc981d8c353732f25d318f9431f2bbbc010836b2c20337a7c75e84",
+      "codeHash": "6ee6ca35c586c6ecdf11d6d7b28a96d99fd4995a659895d860c2ee0738647515",
+      "decision": "design-wins",
+      "date": "2026-12-12"
+    },
+    {
       "id": "component:IconButton",
       "area": "components",
-      "designHash": "5db556618f2519f7560926c56cc530e041f87154753dcec67dc744837caff17b",
-      "codeHash": "1f25aa987e3f7f410af4cdf97a7b1a10698a79dd0343955376e33fd52b8af58c",
-      "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "designHash": "3aef9d5ae454ccece51ef23dc4798bc211ef158d9f48e15121d816ef8cbaba32",
+      "codeHash": "84aa6eda8b13e94dc6f8b85ffd9beba195870009dafde23c3997a3b403613888",
+      "decision": "code-wins",
+      "date": "2026-12-12"
     },
     {
       "id": "component:InfoSection",
@@ -572,17 +580,17 @@
       "id": "component:SegmentedControl",
       "area": "components",
       "designHash": "04ce917b5b99db7b721ecdd70710a73096ac195f304f231ff9649a4637de9fb2",
-      "codeHash": "b98fb9a7cac1848b93741baa85cbe0b27c48da87db3207e57a322bf6d3b50214",
-      "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "codeHash": "618e751939c51f432401369b0a8656c2b7711ba4b67038f3a6ce009a69123029",
+      "decision": "code-wins",
+      "date": "2026-12-12"
     },
     {
       "id": "component:Select",
       "area": "components",
-      "designHash": "625d850c87a1fc5f64a03f4ac3b2c4a592f7917049c81cc1f0fe3f38deae0c22",
-      "codeHash": "3e767bd8c54871553f0b99373a47d8656fa6a0e7a2f2320dde6bd020173f8561",
-      "decision": "design-wins",
-      "date": "2026-11-05"
+      "designHash": "f7ba9fcfe9e673db644e90cb017f4253de6911d16c96e6f47bdc3e0b4be03b3e",
+      "codeHash": "1bd7fa828f8d05f90ee86648eaaaeb3acbabe8aa58f0b2590c0e287cf76405e0",
+      "decision": "code-wins",
+      "date": "2026-12-12"
     },
     {
       "id": "component:SettingField",
@@ -635,10 +643,10 @@
     {
       "id": "component:StatTile",
       "area": "components",
-      "designHash": "91988fe73998c6fc9b2004f71c02babb8e9898e6330c4b544b9f3c1b43e4e8bc",
-      "codeHash": "ccf3cc91a33301331cd9a07f553c5308c3c1dd69a4a297c7c27e4cad746aa519",
-      "decision": "design-wins",
-      "date": "2026-11-05"
+      "designHash": "84d9143050b500e577fefe81f2c2b2ac1eabfa9522a8364c4e442567633ebf8e",
+      "codeHash": "484f56d6a258c68c01f6f66691eb771fb41aed7ecf09d0cd6e1ba045dba2ca98",
+      "decision": "code-wins",
+      "date": "2026-12-12"
     },
     {
       "id": "component:Stepper",
@@ -660,9 +668,9 @@
       "id": "component:Tag",
       "area": "components",
       "designHash": "10ed108257792ce1474f91dc15527973ac4b624ce5918de06d7ac716daf8da1e",
-      "codeHash": "a384f824b53c95d73fdf19e492dcce6f38fd7971e59457c4bd148a183e1f9aeb",
-      "decision": "accepted-divergence",
-      "date": "2026-11-05"
+      "codeHash": "45891299f9e3fb1d8c837bec7a3a935eca3b51af03b399663548d882a3321607",
+      "decision": "code-wins",
+      "date": "2026-12-12"
     },
     {
       "id": "component:TextArea",
