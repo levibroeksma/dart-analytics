@@ -8,6 +8,7 @@ import { englishCricketValidator } from "@services/rulesets/english-cricket/engl
 import { hareAndHoundsValidator } from "@services/rulesets/hare-and-hounds/hare-and-hounds.validator";
 import { footballDartsValidator } from "@services/rulesets/football-darts/football-darts.validator";
 import { warfareValidator } from "@services/rulesets/warfare/warfare.validator";
+import { goldHuntValidator } from "@services/rulesets/gold-hunt/gold-hunt.validator";
 import { bobs27V2Validator } from "@services/rulesets/bobs27/bobs27.validator";
 import {
   aroundTheClockV2Validator,
@@ -39,6 +40,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the Warfare validator for WARFARE_V1", () => {
     expect(getRulesetValidator("WARFARE_V1")).toBe(warfareValidator);
+  });
+
+  it("returns the Gold Hunt validator for GOLD_HUNT_V1", () => {
+    expect(getRulesetValidator("GOLD_HUNT_V1")).toBe(goldHuntValidator);
   });
 
   it("returns the Castle validator for CASTLE_V1", () => {

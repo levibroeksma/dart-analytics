@@ -15,6 +15,7 @@ import { englishCricketValidator } from "./english-cricket/english-cricket.valid
 import { hareAndHoundsValidator } from "./hare-and-hounds/hare-and-hounds.validator";
 import { footballDartsValidator } from "./football-darts/football-darts.validator";
 import { warfareValidator } from "./warfare/warfare.validator";
+import { goldHuntValidator } from "./gold-hunt/gold-hunt.validator";
 import { gotchaValidator } from "./gotcha/gotcha.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
@@ -70,6 +71,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   HARE_AND_HOUNDS_V1: hareAndHoundsValidator,
   FOOTBALL_DARTS_V1: footballDartsValidator,
   WARFARE_V1: warfareValidator,
+  GOLD_HUNT_V1: goldHuntValidator,
   GOTCHA_V1: gotchaValidator,
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,
   PRISONER_V1: prisonerValidator,

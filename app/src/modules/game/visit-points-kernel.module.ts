@@ -1,5 +1,8 @@
 import { boardScore } from "./board-progression.module";
 import { activeSeat } from "./seat-rota.module";
+import { completedByIndex } from "./seat-state.module";
+import { scoreCompareOutcome } from "./match-outcome.module";
+import { endedRefusal } from "./turn-log.module";
 import type { SeatFact } from "@lib/types";
 import type {
   DartFact,
@@ -8,7 +11,7 @@ import type {
   TurnFact,
   VisitPointsSeat,
 } from "@modules/types";
-import type { VisitPointsRules } from "@modules/interfaces";
+import type { DartGameSpec, VisitPointsRules } from "@modules/interfaces";
 
 /** The seat before any turn: no visits, no points, no open visit. */
 const INITIAL_VISIT_POINTS_SEAT: VisitPointsSeat = Object.freeze({
@@ -165,5 +168,83 @@ export function exactTargetRaceOutcome<
     status: winner ? ("COMPLETE" as const) : ("IN_PROGRESS" as const),
     winningSideKey: winner?.sideKey ?? null,
     seats,
+  };
+}
+
+/** A seat of a fixed-rounds game: its closed visits. */
+type RoundsSeat = { participantRef: string; sideKey: string; visits: number };
+
+/**
+ * A fixed-rounds `PER_SEAT` game's outcome (Ace, Gold Hunt): a seat is done
+ * after `rounds` visits; once every seat is, the highest `metric` wins and
+ * equal highest is a `TIE`. The active seat is the next one still throwing.
+ */
+export function roundsOutcome<TSeat extends RoundsSeat>(
+  seats: readonly TSeat[],
+  facts: EngineFacts,
+  seatFacts: readonly SeatFact[],
+  rounds: number,
+  metric: (seat: TSeat) => number,
+) {
+  const completed = seats.map((seat) => seat.visits >= rounds);
+  const outcome = scoreCompareOutcome(
+    seats.map((seat, index) => ({
+      sideKey: seat.sideKey,
+      completed: completed[index],
+      metric: metric(seat),
+    })),
+    "HIGHEST",
+    "IN_PROGRESS",
+  );
+  const active = activeSeat(
+    facts,
+    seatFacts,
+    "PER_SEAT",
+    completedByIndex(seats, completed),
+  );
+  return {
+    activeParticipantRef: active.participantRef,
+    status: outcome.status,
+    winningSideKey: outcome.winningSideKey,
+  };
+}
+
+const ROUNDS_GAME_ENDED = endedRefusal("game has ended");
+
+/**
+ * The shell hooks of a fixed-rounds game (Ace, Gold Hunt): darts are refused
+ * once it ends, a visit is always `dartsPerVisit` darts, and the last dart
+ * of the last seat's final round completes it.
+ */
+export function roundsVisitSpec<
+  TConfig extends { rounds: number },
+  TState extends {
+    status: string;
+    activeParticipantRef: string;
+    seats: readonly RoundsSeat[];
+  },
+>(
+  dartsPerVisit: number,
+): Pick<
+  DartGameSpec<TConfig, TState>,
+  "refusal" | "isVisitOpen" | "wouldComplete"
+> {
+  const isLive = (state: TState) => state.status === "IN_PROGRESS";
+  return {
+    refusal: (state) => (isLive(state) ? null : ROUNDS_GAME_ENDED),
+    isVisitOpen: (turn, state) =>
+      isLive(state) &&
+      turn.completedAt === null &&
+      turn.darts.length < dartsPerVisit,
+    wouldComplete: (state, _observation, config, open) => {
+      if (!isLive(state)) return false;
+      if ((open?.darts.length ?? 0) !== dartsPerVisit - 1) return false;
+      return state.seats.every(
+        (seat) =>
+          seat.visits >=
+          config.rounds -
+            (seat.participantRef === state.activeParticipantRef ? 1 : 0),
+      );
+    },
   };
 }

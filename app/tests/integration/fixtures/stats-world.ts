@@ -212,6 +212,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { soldiers: 10, player_army: "TOP" },
     script: UNIVERSAL_SCRIPT,
   },
+  GOLD_HUNT: {
+    rulesetVersionKey: "GOLD_HUNT_V1",
+    stageTypeKey: "EXERCISE_BLOCK",
+    configuration: { rounds: 10, target: 181, gold_per_hit: 3 },
+    script: UNIVERSAL_SCRIPT,
+  },
   FIVES: {
     rulesetVersionKey: "FIVES_V1",
     stageTypeKey: "LEG",

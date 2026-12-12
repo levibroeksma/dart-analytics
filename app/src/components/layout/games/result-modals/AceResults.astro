@@ -1,6 +1,5 @@
 ---
-import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
-import ComparisonSummary from "@components/layout/games/ComparisonSummary.astro";
+import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
 
 const STAT_ROWS = [
   { label: "Total", key: "total", hero: true, skeletonWidth: "w-8" },
@@ -12,17 +11,12 @@ const STAT_ROWS = [
   },
   { label: "Best round", key: "bestRound", side: true, skeletonWidth: "w-6" },
 ] as const;
-
-const WINNER_EXPR =
-  "resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1";
 ---
 
-<ResultsModalShell overline="Ace · Summary">
-  <ComparisonSummary
-    statRows={STAT_ROWS}
-    winnerExpr={WINNER_EXPR}
-  />
-
+<SideWinnerSummary
+  overline="Ace · Summary"
+  statRows={STAT_ROWS}
+>
   <ul class="inset-well flex w-full flex-col gap-2 rounded-2xl px-4 py-3">
     <template x-for="row in roundRows()">
       <li class="flex items-baseline justify-between gap-4 text-sm">
@@ -37,4 +31,4 @@ const WINNER_EXPR =
       </li>
     </template>
   </ul>
-</ResultsModalShell>
+</SideWinnerSummary>

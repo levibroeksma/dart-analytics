@@ -1,6 +1,7 @@
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
+import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
 import { doublesPathTargetLabel } from "@lib/game/doubles-path-play";
 import { dartExerciseKindOf } from "@lib/stats/section-registry";
 import {
@@ -58,6 +59,7 @@ import type {
   HareAndHoundsSeatState,
   FootballDartsSeatState,
   WarfareSeatState,
+  GoldHuntSeatState,
   GotchaSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -575,6 +577,21 @@ const WARFARE = seatPresenter<WarfareSeatState>(
 );
 
 /**
+ * Gold Hunt, read off the play page: `Gold`, `Wrap` or `0` for the visit,
+ * and the thrower's running score and gold after it; the session line is
+ * each seat's gold.
+ */
+const GOLD_HUNT = seatPresenter<GoldHuntSeatState>(
+  (prior, seat) => [
+    ["Result", goldHuntVisitResult(prior, seat)],
+    ["Score", seat.running],
+    ["Gold", seat.gold],
+  ],
+  "Gold",
+  (seat) => seat.gold,
+);
+
+/**
  * A running-total race read off the play page: the visit's figure (its dart
  * sum unless `visit` says otherwise), what `result` says it did, and the
  * running total; the session line is each seat's total.
@@ -756,6 +773,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   HARE_AND_HOUNDS,
   FOOTBALL_DARTS,
   WARFARE,
+  GOLD_HUNT,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

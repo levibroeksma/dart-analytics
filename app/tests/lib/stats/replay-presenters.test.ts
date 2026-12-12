@@ -18,6 +18,7 @@ import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.modul
 import { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module";
 import { FootballDartsEngine } from "@modules/game/football-darts.engine.module";
 import { WarfareEngine } from "@modules/game/warfare.engine.module";
+import { GoldHuntEngine } from "@modules/game/gold-hunt.engine.module";
 import { KillerEngine } from "@modules/game/killer.engine.module";
 import {
   foldPrisonerState,
@@ -1640,5 +1641,62 @@ describe("REPLAY_PRESENTERS.WARFARE", () => {
   it("shows the soldiers a visit took, own soldiers lost and soldiers left", () => {
     const s = (n: number) => ({ ...t20, hitTargetNumber: n });
     expect(lastCells([[s(11), s(20), s(14)]])).toEqual(["2", "1", "9"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.GOLD_HUNT", () => {
+  const config = {
+    rounds: 10,
+    target: 181 as const,
+    goldPerHit: 3 as const,
+    seats: ["A", "B"].map((sideKey, i) => ({
+      participantRef: `p${i + 1}`,
+      displayName: sideKey,
+      sideKey,
+      participantTypeKey: "PLAYER" as const,
+    })),
+  };
+  const dart = (n: number, zone: "OUTER_SINGLE" | "TREBLE") => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+  const t20 = dart(20, "TREBLE");
+  const s1 = dart(1, "OUTER_SINGLE");
+
+  function lastCells(visits: (typeof t20)[][]) {
+    const engine = new GoldHuntEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const d of visit) engine.record(d);
+    const before = engine.state();
+    for (const d of visits.at(-1)!) engine.record(d);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.GOLD_HUNT.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows 0 for a plain visit with the running score and gold", () => {
+    expect(lastCells([[t20, t20, s1]])).toEqual(["0", "121", "0"]);
+  });
+
+  it("shows Gold when a visit lands on exactly 181", () => {
+    const filler = [s1, s1, s1];
+    expect(lastCells([[t20, t20, s1], filler, [t20, t20, s1]])).toEqual([
+      "Gold",
+      "61",
+      "3",
+    ]);
+  });
+
+  it("shows Wrap when a visit overshoots 181", () => {
+    const filler = [s1, s1, s1];
+    expect(lastCells([[t20, t20, t20], filler, [t20, s1, s1]])).toEqual([
+      "Wrap",
+      "61",
+      "0",
+    ]);
   });
 });

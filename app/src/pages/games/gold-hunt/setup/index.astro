@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import GoldHuntSetupForm from "@components/layout/games/setup/GoldHuntSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Gold Hunt"
+  x-data="goldHuntSetup()"
+>
+  <GoldHuntSetupForm />
+</GameSetupPage>

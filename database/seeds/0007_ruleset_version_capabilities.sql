@@ -106,7 +106,9 @@ FROM (
             ('FOOTBALL_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
             ('FOOTBALL_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('WARFARE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('WARFARE_V1', 'ANALYTICS', 'VISUAL_BOARD')
+            ('WARFARE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('GOLD_HUNT_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
+            ('GOLD_HUNT_V1', 'ANALYTICS', 'VISUAL_BOARD')
     ) AS declared(ruleset_key, capture_key, input_key)
     JOIN ruleset_versions rv ON rv.implementation_key = declared.ruleset_key
     JOIN capture_modes cm ON cm.implementation_key = declared.capture_key

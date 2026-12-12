@@ -13,6 +13,7 @@ import {
   HareAndHoundsConfig,
   FootballDartsConfig,
   WarfareConfig,
+  GoldHuntConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -1027,5 +1028,26 @@ describe("WarfareConfig", () => {
     expect(
       WarfareConfig.safeParse({ ...locked, player_army: "LEFT" }).success,
     ).toBe(false);
+  });
+});
+
+describe("GoldHuntConfig", () => {
+  it("is GOLD_HUNT_V1's strict schema: 5–20 rounds, target and gold locked", () => {
+    expect(RULESET_CONFIGS.GOLD_HUNT_V1).toBe(GoldHuntConfig);
+    const preset = { rounds: 10, target: 181, gold_per_hit: 3 };
+    expect(GoldHuntConfig.safeParse(preset).success).toBe(true);
+    expect(GoldHuntConfig.safeParse({ ...preset, rounds: 5 }).success).toBe(
+      true,
+    );
+    expect(GoldHuntConfig.safeParse({ ...preset, rounds: 4 }).success).toBe(
+      false,
+    );
+    expect(GoldHuntConfig.safeParse({ ...preset, rounds: 21 }).success).toBe(
+      false,
+    );
+    expect(GoldHuntConfig.safeParse({ ...preset, target: 180 }).success).toBe(
+      false,
+    );
+    expect(GoldHuntConfig.safeParse({}).success).toBe(false);
   });
 });

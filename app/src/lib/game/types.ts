@@ -26,6 +26,7 @@ import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.
 import type { HareAndHoundsEngine } from "@modules/game/hare-and-hounds.engine.module";
 import type { FootballDartsEngine } from "@modules/game/football-darts.engine.module";
 import type { WarfareEngine } from "@modules/game/warfare.engine.module";
+import type { GoldHuntEngine } from "@modules/game/gold-hunt.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -56,6 +57,7 @@ import type {
   HareAndHoundsState,
   FootballDartsState,
   WarfareState,
+  GoldHuntState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -101,6 +103,7 @@ import type {
   HareAndHoundsSnapshot,
   FootballDartsSnapshot,
   WarfareSnapshot,
+  GoldHuntSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1310,6 +1313,11 @@ export type WarfareSetupContext = GotchaSetupContext & {
   playerArmy: "TOP" | "BOTTOM";
 };
 
+/** Gold Hunt setup: the editable round count; Start needs a guest seated. */
+export type GoldHuntSetupContext = GotchaSetupContext & {
+  rounds: number;
+};
+
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext;
 
@@ -1485,6 +1493,19 @@ export type WarfareSeatResult = {
 
 /** Stored final snapshot of a Warfare session. */
 export type WarfareResultsSnapshot = SeatRaceResults<WarfareSeatResult>;
+
+/** One seat's Gold Hunt result: its gold, visits that earned gold, final running score and wraps past 181. */
+export type GoldHuntSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  gold: number;
+  hits: number;
+  running: number;
+  wraps: number;
+};
+
+/** Stored final snapshot of a Gold Hunt session; no `winningSideKey` on a draw. */
+export type GoldHuntResultsSnapshot = SeatRaceResults<GoldHuntSeatResult>;
 
 /** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
 export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
@@ -1837,7 +1858,7 @@ export interface Indy500PlayContext
 
 /**
  * Alpine context of a seated number/bull/miss race play page (English
- * Cricket, Hare and Hounds, Football Darts, Warfare): play lifecycle, ring
+ * Cricket, Hare and Hounds, Football Darts, Warfare, Gold Hunt): play lifecycle, ring
  * and tap handlers, the starter step and `state()`; each game adds its
  * `SeatLabelReadouts`.
  */
@@ -1913,6 +1934,21 @@ export interface WarfarePlayContext
     SeatLabelReadouts<
       WarfarePlayContext,
       "soldiers" | "army" | "enemy" | "lost"
+    > {}
+
+/** Alpine context of the Gold Hunt play page: play lifecycle, ring and tap handlers, starter-step state. */
+export interface GoldHuntPlayContext
+  extends
+    NumberBullMissRaceContext<
+      GoldHuntPlayContext,
+      GoldHuntSnapshot,
+      GoldHuntEngine,
+      GoldHuntResultsSnapshot,
+      GoldHuntState
+    >,
+    SeatLabelReadouts<
+      GoldHuntPlayContext,
+      "gold" | "running" | "wraps" | "round"
     > {}
 
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */

@@ -1,6 +1,7 @@
 # Gold Hunt
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
+Game type: `GOLD_HUNT`
 Entry points: standalone
 Kernel: VISIT_POINTS
 
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats) | V1 | 2+ | |
+| Three or four seats | Deferred | 2+ | Blocked on: setup seats one guest or bot (`app/src/lib/game/guest-list.ts:19`) and the play screen draws two seats (`app/src/components/layout/games/SplitScoreboard.astro:3`); the engine already takes four |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source allows six |
 | Config screen (round count editable) | V1 | All | |
 | Running score from 0, each dart added as it lands | V1 | All | |
@@ -61,7 +63,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats (min 2; the engine takes up to 4) | Shown, locked |
 | Rounds | 10 (min 5, max 20) | Editable |
 | Target | 181 | Shown, locked |
 | Gold per hit | 3 | Shown, locked |
@@ -137,7 +139,7 @@ as normal.
 
 ## Capture
 
-Gold Hunt is unbuilt; this is the capture shape its V1 is designed for.
+V1 ships this capture shape (D0595).
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart) or
   ANALYTICS + VISUAL_BOARD. A reset mid-visit changes what the next dart adds

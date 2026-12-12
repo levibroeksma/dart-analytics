@@ -41,7 +41,7 @@ Load exactly the pack for your task type. Do not preload anything else. Escalate
 | New portable UI primitive | `07-Frontend/04-Modules-And-OOP.md`, `07-Frontend/03-Alpine-Patterns.md`, `07-Frontend/07-Style-Guide.md`, `app/CLAUDE.md` | ~13.8k |
 | New test / test-strategy question | `07-Frontend/06-Test-Strategy.md`, `app/CLAUDE.md` | ~4.1k |
 | New game type | `05-Database/10-Database-Agent-Guide.md` §"Add a new game type", `06-Spec/01-Reference-Layer.md`, `06-Spec/02-Template-Layer.md`, seeds | ~9.9k |
-| New game engine | `04-Architecture-patterns.md` §Pattern 18, `07-Frontend/04-Modules-And-OOP.md`, `05-Database/10-Database-Agent-Guide.md` §"Add a new game type", the game's `docs/game-rules/rulesets/` doc | ~11.0k |
+| New game engine | `04-Architecture-patterns.md` §Pattern 18, `07-Frontend/04-Modules-And-OOP.md`, `05-Database/10-Database-Agent-Guide.md` §"Add a new game type", the game's `docs/game-rules/rulesets/` doc | ~15.8k |
 | Architecture question / new pattern | `01-Principles.md`, `04-Architecture-patterns.md` | ~10.9k |
 | Workflow / process question | `03-Engineering-Workflow.md` | ~3.5k |
 | Tooling / quality audit (hooks, gate scripts, CI, fallow) | `.claude/skills/run-all-gates/SKILL.md` (which gate runs where), `.claude/skills/validate-app/references/fallow-scoring.md`, then `.claude/settings.json`, `.husky/pre-commit`, `.github/workflows/quality.yml`; procedure: `auditing-the-codebase` skill | ~2.9k |

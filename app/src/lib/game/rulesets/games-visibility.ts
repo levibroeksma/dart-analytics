@@ -223,6 +223,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Two armies of ten numbers: take theirs, spare your own.",
   },
   {
+    rulesetVersionKey: "GOLD_HUNT_V1",
+    gameTypeKey: "GOLD_HUNT",
+    group: "CLASSICS",
+    href: "/games/gold-hunt/setup",
+    title: "Gold Hunt",
+    caption: "Land on exactly 181 for gold. Overshoot and it wraps.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

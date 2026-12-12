@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+  clampRoundCount,
   createGuestRequiredSetupController,
   createSeatNumbersSetupController,
   createPresetSetupController,
@@ -603,5 +604,15 @@ describe("createSeatNumbersSetupController", () => {
     const ctx = { canStart: () => false, $store: {} };
     await controller.start.call(ctx as unknown as SeatNumbersSetupContext);
     expect(sessionsApi.createSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("clampRoundCount", () => {
+  it("clamps to whole rounds within the range and falls back on a non-number", () => {
+    expect(clampRoundCount(2, 3, 12, 8)).toBe(3);
+    expect(clampRoundCount(15, 3, 12, 8)).toBe(12);
+    expect(clampRoundCount(6.9, 3, 12, 8)).toBe(6);
+    expect(clampRoundCount("x", 3, 12, 8)).toBe(8);
+    expect(clampRoundCount(Number.NaN, 3, 12, 8)).toBe(8);
   });
 });

@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import GoldHunt from "@components/layout/games/interfaces/GoldHunt.astro";
+import GoldHuntResults from "@components/layout/games/result-modals/GoldHuntResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Gold Hunt — Play"
+  gameTitle="Gold Hunt"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="goldHuntPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/gold-hunt/setup">
+    {/* Gameplay view */}
+    <GoldHunt
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <GoldHuntResults />
+  </PlayPageShell>
+</GameLayout>

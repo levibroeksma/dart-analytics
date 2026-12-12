@@ -24,6 +24,7 @@ import { englishCricketEngineFactory } from "@modules/game/english-cricket.engin
 import { hareAndHoundsEngineFactory } from "@modules/game/hare-and-hounds.engine.module";
 import { footballDartsEngineFactory } from "@modules/game/football-darts.engine.module";
 import { warfareEngineFactory } from "@modules/game/warfare.engine.module";
+import { goldHuntEngineFactory } from "@modules/game/gold-hunt.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1356,6 +1357,40 @@ describe("summarizeProgress — WARFARE_V1", () => {
     expect(summarizeProgress("WARFARE_V1", config, facts)).toEqual({
       detail: "1v1 · Top",
       big: { value: "9", label: "SOLDIERS" },
+    });
+  });
+});
+
+describe("summarizeProgress — GOLD_HUNT_V1", () => {
+  const config = {
+    rounds: 10,
+    target: 181 as const,
+    goldPerHit: 3 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const t20 = {
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("reads the thrower's round and gold", () => {
+    expect(summarizeProgress("GOLD_HUNT_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "1v1 · Round 1 of 10",
+      big: { value: "0", label: "GOLD" },
+    });
+    const facts = factsAfter(goldHuntEngineFactory, config, [
+      t20,
+      t20,
+      t20,
+      t20,
+      t20,
+      t20,
+    ]);
+    expect(summarizeProgress("GOLD_HUNT_V1", config, facts)).toEqual({
+      detail: "1v1 · Round 2 of 10",
+      big: { value: "0", label: "GOLD" },
     });
   });
 });
