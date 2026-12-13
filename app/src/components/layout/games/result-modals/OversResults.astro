@@ -1,0 +1,16 @@
+---
+import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
+
+const STAT_ROWS = [
+  { label: "Lives left", key: "lives" },
+  { label: "Out", key: "out" },
+  { label: "Visits", key: "visits" },
+  { label: "Average", key: "average" },
+  { label: "Highest", key: "highest" },
+] as const;
+---
+
+<SideWinnerSummary
+  overline="Overs · Summary"
+  statRows={STAT_ROWS}
+/>

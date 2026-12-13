@@ -13,6 +13,7 @@ import { AceEngine, aceTargetFor } from "@modules/game/ace.engine.module";
 import { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import { FivesEngine } from "@modules/game/fives.engine.module";
 import { GotchaEngine } from "@modules/game/gotcha.engine.module";
+import { OversEngine } from "@modules/game/overs.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -1375,6 +1376,45 @@ describe("REPLAY_PRESENTERS.GOTCHA", () => {
   it("marks a kill and a bust", () => {
     expect(lastCells([100, 60, 0, 40])).toEqual(["40", "Kill", "100"]);
     expect(lastCells([180, 0, 100, 0, 60])).toEqual(["60", "Bust", "280"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.OVERS", () => {
+  const config = {
+    lives: 3 as const,
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Guest",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+
+  function lastCells(visits: number[]) {
+    const engine = new OversEngine(config);
+    for (const visit of visits.slice(0, -1)) engine.record(visit);
+    const before = engine.state();
+    engine.record(visits.at(-1)!);
+    const turn = engine.facts().turns.at(-1)!;
+    const cells = REPLAY_PRESENTERS.OVERS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    );
+    return cells.map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the target faced, how the visit went and the lives left", () => {
+    expect(lastCells([60])).toEqual(["—", "Set", "3"]);
+    expect(lastCells([60, 50, 40])).toEqual(["60", "Fail", "2"]);
+    expect(lastCells([60, 50, 70])).toEqual(["60", "Beat", "3"]);
   });
 });
 

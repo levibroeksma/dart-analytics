@@ -113,7 +113,9 @@ FROM (
             ('GOLF_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('BOWLING_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('DOLF_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('DOLF_V1', 'ANALYTICS', 'VISUAL_BOARD')
+            ('DOLF_V1', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('OVERS_V1', 'RECREATIONAL', 'QUICK_SCORE'),
+            ('OVERS_V1', 'ANALYTICS', 'VISUAL_BOARD')
     ) AS declared(ruleset_key, capture_key, input_key)
     JOIN ruleset_versions rv ON rv.implementation_key = declared.ruleset_key
     JOIN capture_modes cm ON cm.implementation_key = declared.capture_key

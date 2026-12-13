@@ -8,6 +8,7 @@ app/src/modules/game/baseball.engine.module.ts | TRACK | KERNEL_BOUND | docs/gam
 app/src/modules/game/bobs27.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/rulesets/bobs-27.md |
 app/src/modules/game/bull-500.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/bull-500.md |
 app/src/modules/game/gotcha.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/gotcha.md |
+app/src/modules/game/overs.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/overs.md |
 app/src/modules/game/indy-500.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/indy-500.md |
 app/src/modules/game/castle.engine.module.ts | ELIMINATION | KERNEL_BOUND | docs/game-rules/rulesets/castle.md |
 app/src/modules/game/english-cricket.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/english-cricket.md |

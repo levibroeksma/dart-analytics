@@ -1,5 +1,6 @@
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
+import { oversResultLabel } from "@lib/game/overs-seats";
 import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
 import { GOLF_DARTS_HOLES } from "@modules/game/golf-darts.engine.module";
@@ -67,6 +68,7 @@ import type {
   BowlingDartsSeatState,
   DolfSeatState,
   GotchaSeatState,
+  OversSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -708,6 +710,21 @@ const GOTCHA = totalRacePresenter<GotchaSeatState>((_turn, prior, seat) =>
 );
 
 /**
+ * Overs, read off the play page: the target the visit faced, how it went
+ * (`Set`, `Beat`, `Fail`) and the lives left after it; the session line is
+ * each seat's lives.
+ */
+const OVERS = seatPresenter<OversSeatState>(
+  (prior, seat) => [
+    ["Target", prior.target ?? "—"],
+    ["Result", oversResultLabel(seat.last)],
+    ["Lives", seat.lives],
+  ],
+  "Lives",
+  (seat) => seat.lives,
+);
+
+/**
  * Indy 500: `Bust`, `Pit` for a cleared pit stop (`Pit +40` with points
  * after it), else the points it booked; the visit's figure is those points,
  * never the dart sum.
@@ -823,6 +840,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   ACE,
   BULL_500,
   GOTCHA,
+  OVERS,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

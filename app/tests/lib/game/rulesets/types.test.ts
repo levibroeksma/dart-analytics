@@ -7,6 +7,7 @@ import {
   AceConfig,
   Bull500Config,
   GotchaConfig,
+  OversConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -955,6 +956,16 @@ describe("GotchaConfig", () => {
     expect(GotchaConfig.safeParse({ target: 301, extra: 1 }).success).toBe(
       false,
     );
+  });
+});
+
+describe("OversConfig", () => {
+  it("is OVERS_V1's strict locked schema: three lives", () => {
+    expect(RULESET_CONFIGS.OVERS_V1).toBe(OversConfig);
+    expect(OversConfig.safeParse({ lives: 3 }).success).toBe(true);
+    expect(OversConfig.safeParse({}).success).toBe(false);
+    expect(OversConfig.safeParse({ lives: 5 }).success).toBe(false);
+    expect(OversConfig.safeParse({ lives: 3, extra: 1 }).success).toBe(false);
   });
 });
 

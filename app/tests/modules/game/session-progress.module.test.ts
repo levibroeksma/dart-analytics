@@ -18,6 +18,7 @@ import {
 import { bull500EngineFactory } from "@modules/game/bull-500.engine.module";
 import { fivesEngineFactory } from "@modules/game/fives.engine.module";
 import { gotchaEngineFactory } from "@modules/game/gotcha.engine.module";
+import { oversEngineFactory } from "@modules/game/overs.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
@@ -1179,6 +1180,25 @@ describe("summarizeProgress — GOTCHA_V1", () => {
     expect(summarizeProgress("GOTCHA_V1", config, facts)?.big).toEqual({
       value: "60",
       label: "POINTS",
+    });
+  });
+});
+
+describe("summarizeProgress — OVERS_V1", () => {
+  const config = {
+    lives: 3 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+
+  it("reads the round and the active seat's target, none before its opening visit", () => {
+    expect(summarizeProgress("OVERS_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "1v1 · Round 1",
+      big: null,
+    });
+    const facts = factsAfter(oversEngineFactory, config, [100, 60]);
+    expect(summarizeProgress("OVERS_V1", config, facts)).toEqual({
+      detail: "1v1 · Round 2",
+      big: { value: "100", label: "TARGET" },
     });
   });
 });

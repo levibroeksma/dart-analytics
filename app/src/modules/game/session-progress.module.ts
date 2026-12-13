@@ -51,6 +51,7 @@ import {
   GOTCHA_TARGET,
   foldGotchaState,
 } from "@modules/game/gotcha.engine.module";
+import { foldOversState } from "@modules/game/overs.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
 import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
@@ -108,6 +109,7 @@ import type {
   BowlingDartsSnapshot,
   DolfSnapshot,
   GotchaSnapshot,
+  OversSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
   PrisonerSnapshot,
@@ -457,6 +459,18 @@ function gotcha(
   };
 }
 
+function overs(
+  config: Seated<OversSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldOversState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle(["1v1", `Round ${state.round}`]),
+    big: big(seat?.target ?? undefined, "TARGET"),
+  };
+}
+
 function followTheLeader(
   config: Seated<FollowTheLeaderSnapshot>,
   facts: EngineFacts,
@@ -589,6 +603,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   ACE_V1: ace,
   BULL_500_V1: bull500,
   GOTCHA_V1: gotcha,
+  OVERS_V1: overs,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,

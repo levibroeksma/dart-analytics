@@ -1,0 +1,36 @@
+---
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
+import ScoreInput from "@components/layout/games/ScoreInput.astro";
+---
+
+<SeatedPlayScreen
+  big={{ isTarget: true, value: (c) => c("targetLabel") }}
+  tiles={[
+    { label: "Lives", value: (c) => c("livesLabel") },
+    { label: "Last", value: (c) => c("lastLabel") },
+    { label: "Visit", value: (c) => c("visitLabel") },
+  ]}
+  idle={{ label: "Lives", value: (c) => c("livesLabel") }}
+  {...props}
+>
+  <ScoreInput
+    value="scoreInput.value"
+    digitHandler="scoreInput.appendDigit"
+    onDelete="scoreInput.deleteLast($event)"
+    onSubmit="submitVisit()"
+    submitDisabled="!scoreInput.value || finished"
+    padDisabled="finished"
+    undoClick="undoVisit()"
+    undoDisabled="!$store.game.turns.length || finished"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-cloak
+  />
+</SeatedPlayScreen>

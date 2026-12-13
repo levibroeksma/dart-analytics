@@ -1113,6 +1113,38 @@ type SeatRaceState<TSeat extends SeatState> = MultiSeatState<TSeat> & {
 /** Gotcha's folded state: the first seat on exactly 301 wins at once. */
 export type GotchaState = SeatRaceState<GotchaSeatState>;
 
+/** How an Overs visit went against the seat's own target: the opening visit only sets it. */
+export type OversJudgement = "OPEN" | "BEAT" | "FAIL";
+
+/**
+ * One Overs seat: the sum of its closed visits (for the average), closed
+ * visits, the open board visit's total and darts, lives left, its target
+ * (null before its opening visit), highest visit, how its last visit went,
+ * times every seat still in was revived, and whether (and in which round)
+ * it went out.
+ */
+export type OversSeatState = SeatState &
+  Pick<VisitPointsSeat, "visits" | "openTotal" | "dartsInVisit"> & {
+    total: number;
+    lives: number;
+    target: number | null;
+    highest: number;
+    last: OversJudgement | null;
+    revivals: number;
+    out: boolean;
+    outRound: number | null;
+  };
+
+/** Overs' folded state: the round being played, seats still to throw in it, the order seats went out, and the last seat standing. */
+export type OversState = MultiSeatState<OversSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  round: number;
+  roundLeft: number;
+  outOrder: string[];
+  seats: OversSeatState[];
+};
+
 /**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open

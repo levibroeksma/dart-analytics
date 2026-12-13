@@ -20,6 +20,7 @@ import type { KillerEngine } from "@modules/game/killer.engine.module";
 import type { FivesEngine } from "@modules/game/fives.engine.module";
 import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
+import type { OversEngine } from "@modules/game/overs.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -54,6 +55,7 @@ import type {
   FivesState,
   Bull500State,
   GotchaState,
+  OversState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -103,6 +105,7 @@ import type {
   FivesSnapshot,
   Bull500Snapshot,
   GotchaSnapshot,
+  OversSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -749,6 +752,9 @@ export type Bull500SetupContext = PresetSetupContext;
 export type GotchaSetupContext = PresetSetupContext & {
   canStart(): boolean;
 };
+
+/** Overs setup: every rule locked; Start needs a guest seated. */
+export type OversSetupContext = GotchaSetupContext;
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1575,6 +1581,20 @@ export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
 /** Stored final snapshot of a Gotcha session; `winningSideKey` is the seat on exactly 301. */
 export type GotchaResultsSnapshot = SeatRaceResults<GotchaSeatResult>;
 
+/** One seat's Overs result: lives left, the round it went out (`—` if never), visits, visit average and highest visit. */
+export type OversSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  lives: number;
+  out: string;
+  visits: number;
+  average: string;
+  highest: number;
+};
+
+/** Stored final snapshot of an Overs session; `winningSideKey` is the last seat with a life. */
+export type OversResultsSnapshot = SeatRaceResults<OversSeatResult>;
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -1889,6 +1909,19 @@ export interface GotchaPlayContext
   state(this: GotchaPlayContext): GotchaState | null;
   submitVisit(this: GotchaPlayContext): Promise<void>;
   subtitle(this: GotchaPlayContext): string;
+}
+
+/** Alpine context of the Overs play page: play lifecycle, keypad buffer and starter-step state. */
+export interface OversPlayContext
+  extends
+    PlayLifecycleContext<OversSnapshot, OversEngine, OversResultsSnapshot>,
+    SeatedBoardPlayMethods<OversPlayContext>,
+    SeatLabelReadouts<OversPlayContext, "lives" | "target" | "last" | "visit"> {
+  scoreInput: ScoreInputBuffer;
+  playAgainStarter: 0 | 1 | null;
+  state(this: OversPlayContext): OversState | null;
+  submitVisit(this: OversPlayContext): Promise<void>;
+  subtitle(this: OversPlayContext): string;
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

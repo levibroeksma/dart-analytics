@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
+  isKeypadVisitTotal,
+  keypadVisitInput,
   applyVisitPointsTurn,
   closingVisitDarts,
   exactTargetRaceOutcome,
@@ -546,5 +548,40 @@ describe("foldPlayoffGame", () => {
   it("names the winner's side, and flags a playoff once one is owed", () => {
     expect(fold([turn("p1"), turn("p2")], [5, 9]).winningSideKey).toBe("B");
     expect(fold([turn("p1"), turn("p2")], [5, 5]).playoff).toBe(true);
+  });
+});
+
+describe("keypadVisitInput", () => {
+  const { visitInput } = keypadVisitInput<
+    unknown,
+    {
+      status: string;
+      activeParticipantRef: string;
+    }
+  >(180);
+  const live = { status: "IN_PROGRESS", activeParticipantRef: "p1" };
+
+  it("takes a number as one whole visit of that total", () => {
+    expect(visitInput!.isVisit(60)).toBe(true);
+    expect(visitInput!.total(live as never, 60)).toBe(60);
+    expect(visitInput!.refusal(live as never, 60, null, null)).toBeNull();
+  });
+
+  it("refuses once the game ends, during an open board visit, or out of range", () => {
+    expect(
+      visitInput!.refusal(
+        { ...live, status: "COMPLETE" } as never,
+        60,
+        null,
+        null,
+      ),
+    ).toMatch(/ended/);
+    expect(
+      visitInput!.refusal(live as never, 60, null, {} as TurnFact),
+    ).toMatch(/open visit/);
+    expect(visitInput!.refusal(live as never, 181, null, null)).toMatch(
+      /between 0 and 180/,
+    );
+    expect(isKeypadVisitTotal(2.5, 180)).toBe(false);
   });
 });
