@@ -1,0 +1,1 @@
+Game Screens and Stats screenshots moved from the Design System artifact to a separate **Darts Analytics Screens** artifact (slug `74b59d59-1da6-4dfc-92df-eef06fc77f0b`) to free the main artifact's 512-file cap (510 → 468 files). `syncing-design-system` skill names the new artifact in its header, § 13 and § 14; lock `lastChangeAt` follows the main artifact.
