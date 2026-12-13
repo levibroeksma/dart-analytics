@@ -166,6 +166,9 @@ bash scripts/check-game-rules.sh
 - **`superpowers:brainstorming`** runs *after* this skill and consumes its
   output. Brainstorming owns the spec; this skill owns the rules document the
   spec is designed from.
+- **`syncing-design-system` § 14** — once the spec names a game's setup, play
+  and result screens, they are drawn in the Design System artifact and
+  approved before `superpowers:writing-plans` runs.
 - **`capturing-discovered-work`** — a contradiction you notice in a file the
   task did not ask you to change is a GitHub issue, never a fix in this pass.
 - **`context-maintenance`** — a new rules file needs no File Inventory row
