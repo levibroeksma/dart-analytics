@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Knockout from "@components/layout/games/interfaces/Knockout.astro";
+import KnockoutResults from "@components/layout/games/result-modals/KnockoutResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Knockout — Play"
+  gameTitle="Knockout"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="knockoutPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/knockout/setup">
+    {/* Gameplay view */}
+    <Knockout
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <KnockoutResults />
+  </PlayPageShell>
+</GameLayout>

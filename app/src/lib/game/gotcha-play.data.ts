@@ -1,4 +1,4 @@
-import { seatLabelReadouts } from "@lib/game/play-screen.data";
+import { openVisitLabel, seatLabelReadouts } from "@lib/game/play-screen.data";
 import { storeFoldedState } from "@lib/game/seat-race-play";
 import { keypadSeatRacePlay } from "@lib/game/keypad-seat-play";
 import { gotchaLastVisitLabel, gotchaSeatResult } from "@lib/game/gotcha-seats";
@@ -30,7 +30,7 @@ const gotchaPlayReadouts = {
    */
   ...seatLabelReadouts<GotchaPlayContext, GotchaSeatState, GotchaLabel>({
     total: (seat) => String(seat.total),
-    visit: (seat) => (seat.dartsInVisit > 0 ? String(seat.openTotal) : "—"),
+    visit: openVisitLabel,
     last: (seat, context) => {
       const { configSnapshot, turns } = context.$store.game;
       return configSnapshot
@@ -46,8 +46,7 @@ export function gotchaPlay() {
     {
       gameTypeKey: "GOTCHA",
       rulesetVersionKey: "GOTCHA_V1",
-      isEngine: (engine): engine is GotchaEngine =>
-        engine instanceof GotchaEngine,
+      engineClass: GotchaEngine,
       seatResult: gotchaSeatResult,
     },
     gotchaPlayReadouts,

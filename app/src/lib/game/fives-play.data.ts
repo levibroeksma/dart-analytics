@@ -4,6 +4,7 @@ import {
   playScreenActions,
   forActiveSeat,
   seatStateFor,
+  openVisitLabel,
 } from "@lib/game/play-screen.data";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { matchWinnerName } from "@lib/game/match-result-text";
@@ -80,7 +81,7 @@ const fivesPlayMethods = {
   visitLabelFor(this: FivesPlayContext, seatRef: string): string {
     const seat = seatStateFor(this.state(), seatRef);
     if (!seat) return "";
-    return seat.dartsInVisit > 0 ? String(seat.openTotal) : "—";
+    return openVisitLabel(seat);
   },
 
   visitLabel(this: FivesPlayContext): string {

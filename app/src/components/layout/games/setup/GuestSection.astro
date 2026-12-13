@@ -10,10 +10,11 @@ import CrossIcon from "@icons/cross.svg";
 
 interface Props {
   allowDartbot?: boolean;
+  maxGuests?: number;
 }
 
 // Props
-const { allowDartbot = false }: Props = Astro.props;
+const { allowDartbot = false, maxGuests }: Props = Astro.props;
 ---
 
 <template
@@ -60,4 +61,7 @@ const { allowDartbot = false }: Props = Astro.props;
   </div>
 </template>
 
-<AddGuestButton allowDartbot={allowDartbot} />
+<AddGuestButton
+  allowDartbot={allowDartbot}
+  maxGuests={maxGuests}
+/>

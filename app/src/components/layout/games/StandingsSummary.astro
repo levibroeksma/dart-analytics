@@ -1,0 +1,70 @@
+---
+/**
+ * Results ledger for three or four seats: one row per seat in finishing
+ * order — place, name and the game's stat columns — with the winner's row
+ * tinted. `rowsExpr` evaluates to rows carrying `place`, `name`, `winner`
+ * and each column's `key`. Until results are saved the ledger shows one
+ * pulse row per seated player at the same height.
+ * @param {object[]} columns `{ label, key }` stat columns after the name
+ * @param {string} [rowsExpr="standings()"] Alpine expr for the ordered rows
+ */
+interface Props {
+  columns: readonly { label: string; key: string }[];
+  rowsExpr?: string;
+}
+
+// Props
+const { columns, rowsExpr = "standings()" }: Props = Astro.props;
+
+// Data
+const READY = "completionStatus === 'succeeded'";
+const gridStyle = `grid-template-columns: 2.25rem minmax(0, 1fr) repeat(${columns.length}, 3.5rem)`;
+const rowTint = {
+  ":class": "row.winner ? 'text-accent-bright' : 'text-foreground'",
+};
+---
+
+<dl class="inset-well flex w-full flex-col rounded-2xl px-4 py-1">
+  <div
+    class="grid h-9 items-center font-mono text-eyebrow font-semibold uppercase text-muted"
+    style={gridStyle}
+  >
+    <dt>#</dt>
+    <dt>Player</dt>
+    {columns.map((column) => <dt class="text-right">{column.label}</dt>)}
+  </div>
+  <template
+    x-for="row in rows"
+    x-data={`{ get rows() { return ${READY} ? ${rowsExpr} : $store.game.seats.map((seat) => ({ skeleton: true })); } }`}
+  >
+    <div
+      class="grid h-10 items-center border-t border-border font-mono text-control tabular-nums"
+      style={gridStyle}
+      {...rowTint}
+    >
+      <template x-if="row.skeleton">
+        <span
+          class="col-span-full h-4 animate-pulse rounded-md bg-skeleton"
+          aria-hidden="true"
+        ></span>
+      </template>
+      <template x-if="!row.skeleton">
+        <dd class="contents">
+          <span x-text="row.place"></span>
+          <span
+            class="truncate font-sans text-sm font-semibold"
+            x-text="row.name"
+          ></span>
+          {
+            columns.map((column) => (
+              <span
+                class="text-right"
+                x-text={`row.${column.key}`}
+              />
+            ))
+          }
+        </dd>
+      </template>
+    </div>
+  </template>
+</dl>

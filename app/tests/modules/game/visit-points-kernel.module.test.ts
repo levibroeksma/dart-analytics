@@ -2,6 +2,10 @@ import { describe, it, expect } from "vitest";
 import {
   isKeypadVisitTotal,
   keypadVisitInput,
+  keypadVisitRaceSpec,
+  stepClosesVisit,
+  visitTotalSeatFields,
+  VISIT_TOTAL_RULES,
   applyVisitPointsTurn,
   closingVisitDarts,
   exactTargetRaceOutcome,
@@ -583,5 +587,82 @@ describe("keypadVisitInput", () => {
       /between 0 and 180/,
     );
     expect(isKeypadVisitTotal(2.5, 180)).toBe(false);
+  });
+});
+
+describe("keypadVisitRaceSpec", () => {
+  type RaceState = {
+    status: string;
+    activeParticipantRef: string;
+    seats: { participantRef: string; total: number }[];
+  };
+  const live: RaceState = {
+    status: "IN_PROGRESS",
+    activeParticipantRef: "p1",
+    seats: [{ participantRef: "p1", total: 0 }],
+  };
+  const spec = keypadVisitRaceSpec({
+    rulesetVersionKey: "KNOCKOUT_V1",
+    fold: () => live,
+    maxVisit: 180,
+    visitEndsGame: (_state: RaceState, total: number) => total === 99,
+  });
+  const dart = (score: number) =>
+    ({ score, hitZoneKey: "SINGLE", hitTargetNumber: score }) as never;
+  const openTurn = (scores: number[]) =>
+    ({ darts: scores.map((score) => ({ score })), completedAt: null }) as never;
+
+  it("is a SHARED keypad-or-board race over three-dart visits", () => {
+    expect(spec).toMatchObject({
+      stageOwnership: "SHARED",
+      coordinateCapture: true,
+      liveTotal: true,
+    });
+    expect(spec.refusal(live, null as never)).toBeNull();
+    expect(
+      spec.refusal({ ...live, status: "COMPLETE" }, null as never),
+    ).toMatch(/ended/);
+  });
+
+  it("asks visitEndsGame about a keypad total only while no board visit is open", () => {
+    expect(spec.wouldComplete!(live, 99, null, null)).toBe(true);
+    expect(spec.wouldComplete!(live, 98, null, null)).toBe(false);
+    expect(spec.wouldComplete!(live, 181, null, null)).toBe(false);
+    expect(spec.wouldComplete!(live, 99, null, openTurn([33]))).toBe(false);
+  });
+
+  it("asks it about the board visit's sum only on the closing dart", () => {
+    expect(spec.wouldComplete!(live, dart(33), null, openTurn([33, 33]))).toBe(
+      true,
+    );
+    expect(spec.wouldComplete!(live, dart(33), null, openTurn([33]))).toBe(
+      false,
+    );
+  });
+});
+
+describe("stepClosesVisit and visitTotalSeatFields", () => {
+  const keypad = (total: number) =>
+    ({ darts: [], totalScore: total, completedAt: "now" }) as never;
+
+  it("steps a tally's kernel seat and says when a visit closed", () => {
+    const tally = { kernel: foldVisitPoints([], VISIT_TOTAL_RULES) };
+    expect(stepClosesVisit(tally, keypad(60), VISIT_TOTAL_RULES)).toBe(true);
+    expect(visitTotalSeatFields(tally.kernel)).toEqual({
+      total: 60,
+      visits: 1,
+      openTotal: 0,
+      dartsInVisit: 0,
+    });
+    const open = {
+      darts: [{ score: 20 }],
+      totalScore: 20,
+      completedAt: null,
+    } as never;
+    expect(stepClosesVisit(tally, open, VISIT_TOTAL_RULES)).toBe(false);
+    expect(visitTotalSeatFields(tally.kernel)).toMatchObject({
+      openTotal: 20,
+      dartsInVisit: 1,
+    });
   });
 });

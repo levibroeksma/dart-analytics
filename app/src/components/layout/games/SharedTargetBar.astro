@@ -1,0 +1,40 @@
+---
+/**
+ * The one target every seat plays against (Knockout): a `glass` bar above
+ * the seat cards with the `TARGET` eyebrow, the value and a caption. The
+ * value pulses as a skeleton until the folded state exists.
+ * @param {string} valueExpr Alpine expr for the target (`—` before one)
+ * @param {string} captionExpr Alpine expr for the caption beside it
+ */
+interface Props {
+  valueExpr: string;
+  captionExpr: string;
+}
+
+// Props
+const { valueExpr, captionExpr }: Props = Astro.props;
+---
+
+<div class="glass flex h-14 shrink-0 items-center gap-4 rounded-key px-4.5">
+  <span
+    class="font-mono text-eyebrow font-semibold uppercase text-accent-bright"
+  >
+    Target
+  </span>
+  <span
+    class="font-display text-2xl leading-none tabular-nums text-foreground text-shadow-glow"
+    x-show="state()"
+    x-cloak
+    x-text={valueExpr}
+  ></span>
+  <span
+    class="h-6 w-12 animate-pulse rounded-row bg-skeleton"
+    x-show="!state()"
+    x-cloak
+    aria-hidden="true"
+  ></span>
+  <span
+    class="ml-auto truncate text-xs text-muted"
+    x-text={captionExpr}
+  ></span>
+</div>

@@ -4,13 +4,16 @@
  * Guest/DartBot chooser (`OpponentChooserModal.astro`, D-J) instead of
  * jumping straight to the guest-name modal. `GuestSection.astro` only sets
  * this true from a setup screen `supportsDartbot()` admits.
+ * @param {number} [maxGuests=1] Guests a setup may seat; the button hides at
+ * that many (Knockout seats three)
  */
 interface Props {
   allowDartbot?: boolean;
+  maxGuests?: number;
 }
 
 // Props
-const { allowDartbot = false }: Props = Astro.props;
+const { allowDartbot = false, maxGuests = 1 }: Props = Astro.props;
 
 // Components
 import IconBtn from "@components/forms/IconBtn.astro";
@@ -21,7 +24,7 @@ import PlusIcon from "@icons/plus.svg";
 
 <div
   class="flex flex-col items-center gap-1.5"
-  x-show="guests.length < 1 && !bot"
+  x-show={`guests.length < ${maxGuests} && !bot`}
   x-cloak
 >
   <IconBtn

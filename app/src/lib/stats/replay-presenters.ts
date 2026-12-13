@@ -1,6 +1,7 @@
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
+import { knockoutResultLabel } from "@lib/game/knockout-seats";
 import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
 import { GOLF_DARTS_HOLES } from "@modules/game/golf-darts.engine.module";
@@ -69,6 +70,8 @@ import type {
   DolfSeatState,
   GotchaSeatState,
   OversSeatState,
+  KnockoutSeatState,
+  KnockoutState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -725,6 +728,25 @@ const OVERS = seatPresenter<OversSeatState>(
 );
 
 /**
+ * Knockout, read off the play page: the shared target the visit faced
+ * (`—` for the opening visit), how it went (`Set`, `Survived`, `Strike`) and
+ * the strikes after it; the session line is each seat's strikes.
+ */
+const KNOCKOUT: ReplayPresenter = {
+  turn({ turn, before, after }) {
+    const seat = seatIn<KnockoutSeatState>(after, turn.participantRef);
+    const target = (before as KnockoutState | null)?.target ?? null;
+    return [
+      valueCell("Target", target ?? "—"),
+      valueCell("Result", knockoutResultLabel(seat.last)),
+      valueCell("Strikes", seat.strikes),
+    ];
+  },
+  session: (steps) =>
+    finalLine<KnockoutSeatState>(steps, "Strikes", (seat) => seat.strikes),
+};
+
+/**
  * Indy 500: `Bust`, `Pit` for a cleared pit stop (`Pit +40` with points
  * after it), else the points it booked; the visit's figure is those points,
  * never the dart sum.
@@ -841,6 +863,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   BULL_500,
   GOTCHA,
   OVERS,
+  KNOCKOUT,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

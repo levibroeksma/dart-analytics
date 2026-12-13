@@ -42,6 +42,7 @@ describe("RULESET_CAPABILITIES", () => {
       "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",
       "KILLER_V1",
+      "KNOCKOUT_V1",
       "MICKEY_MOUSE_V1",
       "OVERS_V1",
       "PRISONER_V1",
@@ -200,6 +201,7 @@ describe("capableRulesets", () => {
       "HARE_AND_HOUNDS_V1",
       "INDY_500_V1",
       "KILLER_V1",
+      "KNOCKOUT_V1",
       "MICKEY_MOUSE_V1",
       "OVERS_V1",
       "PRISONER_V1",
@@ -563,6 +565,25 @@ describe("OVERS_V1", () => {
   it("belongs to the OVERS game type with the board and scoring tags", () => {
     expect(GAME_TYPE_BY_RULESET.OVERS_V1).toBe("OVERS");
     expect(STATS_TAGS.OVERS_V1).toEqual(["board", "scoring"]);
+  });
+});
+
+describe("KNOCKOUT_V1", () => {
+  it("takes Score Training's visit-total and board pairs", () => {
+    expect(RULESET_CAPABILITIES.KNOCKOUT_V1).toEqual(
+      RULESET_CAPABILITIES.SCORE_TRAINING_V1,
+    );
+    expect(supportsMode("KNOCKOUT_V1", "RECREATIONAL", "DETAILED_DARTS")).toBe(
+      false,
+    );
+    expect(supportsMode("KNOCKOUT_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      true,
+    );
+  });
+
+  it("belongs to the KNOCKOUT game type with the board and scoring tags", () => {
+    expect(GAME_TYPE_BY_RULESET.KNOCKOUT_V1).toBe("KNOCKOUT");
+    expect(STATS_TAGS.KNOCKOUT_V1).toEqual(["board", "scoring"]);
   });
 });
 
