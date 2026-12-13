@@ -54,6 +54,15 @@ describe("keypadSeatRacePlay", () => {
     expect(ctx.uploadAndCompleteSession).not.toHaveBeenCalled();
   });
 
+  it("ignores an empty keypad or a finished game", async () => {
+    const ctx = page();
+    await ctx.submitVisit.call(ctx as never);
+    ctx.finished = true;
+    ctx.scoreInput.setValue("60");
+    await ctx.submitVisit.call(ctx as never);
+    expect(ctx.engine.record).not.toHaveBeenCalled();
+  });
+
   it("finishes and uploads when the visit decides the game", async () => {
     const ctx = page(true);
     ctx.scoreInput.setValue("60");

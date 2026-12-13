@@ -24,6 +24,29 @@ type KeypadVisitContext<
   scoreInput: ScoreInputBuffer;
 };
 
+/** The keypad's visit total: recorded as one closed visit; the visit that decides the game ends it. */
+async function keypadSubmitVisit<
+  TEngine extends GameEngine<DartObservation, MultiSeatState> & {
+    record(input: DartObservation | number): void;
+  },
+  TRow,
+>(this: KeypadVisitContext<TEngine, TRow>) {
+  if (!this.engine || this.finished || !this.scoreInput.value) return;
+  try {
+    this.engine.record(Number(this.scoreInput.value));
+  } catch (err: unknown) {
+    this.error = (err as Error).message;
+    return;
+  }
+  this.error = "";
+  this.scoreInput.clear();
+  this.$store.game.recordFacts(this.engine.facts());
+  if (!this.engine.isComplete()) return;
+  this.finished = true;
+  this.completionStatus = "pending";
+  await this.uploadAndCompleteSession();
+}
+
 /**
  * The whole play page of a seated game played on the board or a visit-total
  * keypad (Gotcha, Overs): screen state, the starter step, board darts and
@@ -59,23 +82,7 @@ export function keypadSeatRacePlay<
     scoreInput: new ScoreInputBuffer({ maxLength: 3 }),
     ...readouts,
 
-    /** The keypad's visit total: recorded as one closed visit; the visit that decides the game ends it. */
-    async submitVisit(this: KeypadVisitContext<TEngine, TRow>) {
-      if (!this.engine || this.finished || !this.scoreInput.value) return;
-      try {
-        this.engine.record(Number(this.scoreInput.value));
-      } catch (err: unknown) {
-        this.error = (err as Error).message;
-        return;
-      }
-      this.error = "";
-      this.scoreInput.clear();
-      this.$store.game.recordFacts(this.engine.facts());
-      if (!this.engine.isComplete()) return;
-      this.finished = true;
-      this.completionStatus = "pending";
-      await this.uploadAndCompleteSession();
-    },
+    submitVisit: keypadSubmitVisit,
 
     ...seatRaceResults(spec.seatResult),
 
