@@ -515,6 +515,9 @@ export const BowlingDartsConfig = z
   .object({ alley_number: z.number().int().min(1).max(20) })
   .strict();
 
+/** DOLF V1 locks every rule: twenty holes, par 0, the bull bonus; nothing to configure. */
+export const DolfConfig = z.object({ holes: z.literal(20) }).strict();
+
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
@@ -629,7 +632,8 @@ export type RulesetVersionKey =
   | "WARFARE_V1"
   | "GOLD_HUNT_V1"
   | "GOLF_DARTS_V1"
-  | "BOWLING_DARTS_V1";
+  | "BOWLING_DARTS_V1"
+  | "DOLF_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -661,7 +665,8 @@ export type GameTypeKey =
   | "WARFARE"
   | "GOLD_HUNT"
   | "GOLF_DARTS"
-  | "BOWLING_DARTS";
+  | "BOWLING_DARTS"
+  | "DOLF";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -719,6 +724,7 @@ export const RULESET_CONFIGS: Record<
   GOLD_HUNT_V1: GoldHuntConfig,
   GOLF_DARTS_V1: GolfDartsConfig,
   BOWLING_DARTS_V1: BowlingDartsConfig,
+  DOLF_V1: DolfConfig,
 };
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
@@ -933,6 +939,9 @@ export type GolfDartsSnapshot = { holes: 9 };
 /** Bowling Darts V1: the alley number whose segments score, picked at setup. */
 export type BowlingDartsSnapshot = { alleyNumber: number };
 
+/** DOLF V1: twenty holes, locked. */
+export type DolfSnapshot = { holes: 20 };
+
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
@@ -1025,7 +1034,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                         ? GolfDartsSnapshot
                                                                         : K extends "BOWLING_DARTS_V1"
                                                                           ? BowlingDartsSnapshot
-                                                                          : BaseballSnapshot;
+                                                                          : K extends "DOLF_V1"
+                                                                            ? DolfSnapshot
+                                                                            : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

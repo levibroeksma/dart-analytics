@@ -5,6 +5,7 @@ import {
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
+import { foldEachSeat } from "./seat-state.module";
 import { NO_INTENT, endedRefusal } from "./turn-log.module";
 import {
   applyVisitPointsTurn,
@@ -143,13 +144,11 @@ export function foldIndy500State(
   facts: EngineFacts,
   config: Seated<Indy500Snapshot>,
 ): Indy500State {
-  const seats: Indy500SeatState[] = config.seats.map((seat) => ({
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    ...foldIndy500Seat(
-      facts.turns.filter((turn) => turn.participantRef === seat.participantRef),
-    ),
-  }));
+  const seats = foldEachSeat<Indy500SeatState>(
+    facts,
+    config.seats,
+    foldIndy500Seat,
+  );
   const outcome = exactTargetRaceOutcome(
     seats,
     INDY_500_TARGET,

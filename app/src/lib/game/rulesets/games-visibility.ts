@@ -247,6 +247,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Ten frames in one alley number. Strikes, spares, highest total.",
   },
   {
+    rulesetVersionKey: "DOLF_V1",
+    gameTypeKey: "DOLF",
+    group: "CLASSICS",
+    href: "/games/dolf/setup",
+    title: "DOLF",
+    caption: "Twenty holes against par. Eagles, birdies, lowest total wins.",
+  },
+  {
     rulesetVersionKey: "PRISONER_V1",
     gameTypeKey: "PRISONER",
     group: "CLASSICS",

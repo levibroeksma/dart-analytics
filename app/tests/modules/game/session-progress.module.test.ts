@@ -27,6 +27,7 @@ import { warfareEngineFactory } from "@modules/game/warfare.engine.module";
 import { goldHuntEngineFactory } from "@modules/game/gold-hunt.engine.module";
 import { golfDartsEngineFactory } from "@modules/game/golf-darts.engine.module";
 import { bowlingDartsEngineFactory } from "@modules/game/bowling-darts.engine.module";
+import { dolfEngineFactory } from "@modules/game/dolf.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -1448,6 +1449,39 @@ describe("summarizeProgress — BOWLING_DARTS_V1", () => {
     expect(summarizeProgress("BOWLING_DARTS_V1", config, facts)).toEqual({
       detail: "1v1 · Frame 2 of 10",
       big: { value: "10", label: "TOTAL" },
+    });
+  });
+});
+
+describe("summarizeProgress — DOLF_V1", () => {
+  const config = {
+    holes: 20 as const,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const eagle = {
+    hitTargetNumber: 1,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("reads the thrower's hole and total", () => {
+    expect(summarizeProgress("DOLF_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "1v1 · Hole 1 of 20",
+      big: { value: "0", label: "TOTAL" },
+    });
+    const par = { ...eagle, hitZoneKey: "OUTER_SINGLE" as const };
+    const facts = factsAfter(dolfEngineFactory, config, [
+      eagle,
+      eagle,
+      eagle,
+      par,
+      par,
+      par,
+    ]);
+    expect(summarizeProgress("DOLF_V1", config, facts)).toEqual({
+      detail: "1v1 · Hole 2 of 20",
+      big: { value: "-6", label: "TOTAL" },
     });
   });
 });

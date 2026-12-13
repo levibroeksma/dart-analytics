@@ -91,6 +91,35 @@ describe("numberBullMissBoardPlay previewHit", () => {
       play.previewSegments!.call(ctx as never).map((seg) => seg.status),
     ).toEqual(["hit", "miss", "empty"]);
   });
+
+  it("hands previewHit the thrower's zero-based visit index", () => {
+    const seen: number[] = [];
+    const play = numberBullMissBoardPlay({
+      gameTypeKey: "X",
+      rulesetVersionKey: "CASTLE_V1",
+      isEngine: (_candidate: unknown): _candidate is never => false,
+      previewHit: (_dart, _config, visitIndex) => {
+        seen.push(visitIndex);
+        return true;
+      },
+    });
+    const turn = (clientKey: string, participantRef: string) => ({
+      clientKey,
+      participantRef,
+      darts: [{ hitTargetNumber: 1 }],
+    });
+    const ctx = {
+      hiddenTurnKey: null,
+      $store: {
+        game: {
+          configSnapshot: null,
+          turns: [turn("t1", "p1"), turn("t2", "p2"), turn("t3", "p1")],
+        },
+      },
+    };
+    play.previewSegments!.call(ctx as never);
+    expect(seen).toEqual([1]);
+  });
 });
 
 describe("seatRaceResults", () => {

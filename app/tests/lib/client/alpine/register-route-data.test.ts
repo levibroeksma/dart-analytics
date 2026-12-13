@@ -69,6 +69,8 @@ import { golfDartsSetup } from "@lib/game/golf-darts-setup.data";
 import { golfDartsPlay } from "@lib/game/golf-darts-play.data";
 import { bowlingDartsSetup } from "@lib/game/bowling-darts-setup.data";
 import { bowlingDartsPlay } from "@lib/game/bowling-darts-play.data";
+import { dolfSetup } from "@lib/game/dolf-setup.data";
+import { dolfPlay } from "@lib/game/dolf-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { followTheLeaderSetup } from "@lib/game/follow-the-leader-setup.data";
@@ -112,6 +114,8 @@ describe("registerRouteData", () => {
     ["golfDartsPlay", golfDartsPlay],
     ["bowlingDartsSetup", bowlingDartsSetup],
     ["bowlingDartsPlay", bowlingDartsPlay],
+    ["dolfSetup", dolfSetup],
+    ["dolfPlay", dolfPlay],
     ["aceSetup", aceSetup],
     ["acePlay", acePlay],
     ["followTheLeaderSetup", followTheLeaderSetup],

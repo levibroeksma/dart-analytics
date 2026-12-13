@@ -1,6 +1,7 @@
 # DOLF
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-12)
+Game type: `DOLF`
 Entry points: standalone
 Kernel: VISIT_POINTS
 
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats) | V1 | 2+ | |
+| Three or four seats | Deferred | 2+ | Blocked on: setup seats one guest beside the player, as for every seated game so far |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source suggests two to eight |
 | Config screen (presets shown) | V1 | All | |
 | Twenty holes: segments 1 to 20 in order; par is 0 | V1 | All | |
@@ -61,14 +63,14 @@ under par. A session seats at most four
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats | Shown, locked |
 | Holes | 1–20, in order | Shown, locked |
 | Par | 0 per hole | Shown, locked |
 | Bullseye Bonus | On | Shown, locked |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws first
-on every hole. A new ruleset allows one seat until it is added to `SEAT_CAPS`
-(`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`).
+on every hole. V1 seats exactly two
+(`app/src/services/session-seats.service.ts#SEAT_CAPS` and `#SEAT_FLOORS`).
 
 ## How to play
 
@@ -135,7 +137,11 @@ of eagles, birdies, pars and bogeys.
 
 ## Capture
 
-DOLF is unbuilt; this is the capture shape its V1 is designed for.
+V1 ships this capture shape (D0598). A hole
+is one turn that the engine closes once no counted dart is left, so a turn
+holds three darts plus two per inner bull plus any outer bulls; the validator
+sets no upper bound on a turn's darts, and the play screen's three-dart strip
+shows a longer visit's last three.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart);
   also ANALYTICS + VISUAL_BOARD, the same darts with landing coordinates.

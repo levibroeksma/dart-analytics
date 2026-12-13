@@ -4,6 +4,7 @@ import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
 import { GOLF_DARTS_HOLES } from "@modules/game/golf-darts.engine.module";
 import { BOWLING_DARTS_FRAMES } from "@modules/game/bowling-darts.engine.module";
+import { dolfParLabel } from "@lib/game/dolf-seats";
 import { doublesPathTargetLabel } from "@lib/game/doubles-path-play";
 import { dartExerciseKindOf } from "@lib/stats/section-registry";
 import {
@@ -64,6 +65,7 @@ import type {
   GoldHuntSeatState,
   GolfDartsSeatState,
   BowlingDartsSeatState,
+  DolfSeatState,
   GotchaSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -631,6 +633,21 @@ const BOWLING_DARTS = seatPresenter<BowlingDartsSeatState>(
 );
 
 /**
+ * DOLF, read off the play page: the hole the visit played, its score and
+ * the thrower's total after it, both against par; the session line is each
+ * seat's total.
+ */
+const DOLF = seatPresenter<DolfSeatState>(
+  (prior, seat) => [
+    ["Hole", prior.hole],
+    ["Score", dolfParLabel(seat.holeScores.at(-1) ?? 0)],
+    ["Total", dolfParLabel(seat.total)],
+  ],
+  "Total",
+  (seat) => dolfParLabel(seat.total),
+);
+
+/**
  * A running-total race read off the play page: the visit's figure (its dart
  * sum unless `visit` says otherwise), what `result` says it did, and the
  * running total; the session line is each seat's total.
@@ -815,6 +832,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   GOLD_HUNT,
   GOLF_DARTS,
   BOWLING_DARTS,
+  DOLF,
 };
 
 /** No facts to fold: every dart exercise kind's per-turn headline and darts count read off `state` alone (`stepMetrics`'s `numberField` reads), never off `facts` -- only Switching's own "hits" key uses `facts`, and a turn cell never shows it (session() does, over the real facts). */

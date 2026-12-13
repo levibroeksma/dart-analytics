@@ -29,6 +29,7 @@ import type { WarfareEngine } from "@modules/game/warfare.engine.module";
 import type { GoldHuntEngine } from "@modules/game/gold-hunt.engine.module";
 import type { GolfDartsEngine } from "@modules/game/golf-darts.engine.module";
 import type { BowlingDartsEngine } from "@modules/game/bowling-darts.engine.module";
+import type { DolfEngine } from "@modules/game/dolf.engine.module";
 import type { AceEngine } from "@modules/game/ace.engine.module";
 import type { FollowTheLeaderEngine } from "@modules/game/follow-the-leader.engine.module";
 import type { PrisonerEngine } from "@modules/game/prisoner.engine.module";
@@ -62,6 +63,7 @@ import type {
   GoldHuntState,
   GolfDartsState,
   BowlingDartsState,
+  DolfState,
   AceState,
   FollowTheLeaderAction,
   FollowTheLeaderState,
@@ -110,6 +112,7 @@ import type {
   GoldHuntSnapshot,
   GolfDartsSnapshot,
   BowlingDartsSnapshot,
+  DolfSnapshot,
   AceSnapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
@@ -1332,6 +1335,9 @@ export type BowlingDartsSetupContext = GotchaSetupContext & {
   alleyNumber: number | null;
 };
 
+/** DOLF setup: every rule locked; Start needs a guest seated. */
+export type DolfSetupContext = GotchaSetupContext;
+
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext;
 
@@ -1545,6 +1551,23 @@ export type BowlingDartsSeatResult = {
 /** Stored final snapshot of a Bowling Darts session; `winningSideKey` is the highest total or the tie-break winner. */
 export type BowlingDartsResultsSnapshot =
   SeatRaceResults<BowlingDartsSeatResult>;
+
+/** One seat's DOLF result: its total against par (`+3`, `E`, `−2`), its eagle/birdie/par/bogey counts and bonus darts, and its hole scores in two lines of ten. */
+export type DolfSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  total: string;
+  eagles: number;
+  birdies: number;
+  pars: number;
+  bogeys: number;
+  bonusDarts: number;
+  front: string;
+  back: string;
+};
+
+/** Stored final snapshot of a DOLF session; `winningSideKey` is the lowest total, null on a tie. */
+export type DolfResultsSnapshot = SeatRaceResults<DolfSeatResult>;
 
 /** Stored final snapshot of a Castle session; `winningSideKey` is the seat on 15 bricks. */
 export type CastleResultsSnapshot = SeatRaceResults<CastleSeatResult>;
@@ -1898,7 +1921,7 @@ export interface Indy500PlayContext
 /**
  * Alpine context of a seated number/bull/miss race play page (English
  * Cricket, Hare and Hounds, Football Darts, Warfare, Gold Hunt, Golf Darts,
- * Bowling Darts):
+ * Bowling Darts, DOLF):
  * play lifecycle, ring and tap handlers, the starter step and `state()`; each game adds its
  * `SeatLabelReadouts`.
  */
@@ -2023,6 +2046,18 @@ export interface BowlingDartsPlayContext
       BowlingDartsPlayContext,
       "total" | "frame" | "standing" | "last"
     > {}
+
+/** Alpine context of the DOLF play page: play lifecycle, ring and tap handlers, starter-step state and the hole readouts. */
+export interface DolfPlayContext
+  extends
+    NumberBullMissRaceContext<
+      DolfPlayContext,
+      DolfSnapshot,
+      DolfEngine,
+      DolfResultsSnapshot,
+      DolfState
+    >,
+    SeatLabelReadouts<DolfPlayContext, "total" | "hole" | "left" | "now"> {}
 
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface CastlePlayContext

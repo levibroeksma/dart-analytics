@@ -4,6 +4,7 @@ import {
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
+import { seatStateOf } from "./seat-state.module";
 import { endedRefusal } from "./turn-log.module";
 import {
   foldPlayoffGame,
@@ -223,9 +224,6 @@ export function foldBowlingDartsState(
 const isLive = (state: BowlingDartsState): boolean =>
   state.status === "IN_PROGRESS";
 
-const seatOf = (state: BowlingDartsState, participantRef: string) =>
-  state.seats.find((seat) => seat.participantRef === participantRef)!;
-
 /**
  * Bowling Darts' rules for the dart engine shell, one `PER_SEAT` stage per
  * seat (`bowling-darts.md`): a turn is a frame of one to three darts,
@@ -246,12 +244,12 @@ const bowlingDartsSpec: DartGameSpec<
     turn.completedAt === null &&
     !walkBowlingFrame(
       turn.darts,
-      bowlingFrameKind(seatOf(state, turn.participantRef).visits),
+      bowlingFrameKind(seatStateOf(state, turn.participantRef).visits),
       config.alleyNumber,
     ).done,
   wouldComplete: (state, input, config, open) => {
     if (!isLive(state)) return false;
-    const seat = seatOf(state, state.activeParticipantRef);
+    const seat = seatStateOf(state, state.activeParticipantRef);
     const kind = bowlingFrameKind(seat.visits);
     const walk = walkBowlingFrame(
       [...(open?.darts ?? []), input],

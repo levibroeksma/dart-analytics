@@ -1,6 +1,6 @@
 import { boardScore } from "./board-progression.module";
 import { activeSeat } from "./seat-rota.module";
-import { completedByIndex } from "./seat-state.module";
+import { completedByIndex, foldEachSeat } from "./seat-state.module";
 import { scoreCompareOutcome } from "./match-outcome.module";
 import { endedRefusal } from "./turn-log.module";
 import type { SeatFact } from "@lib/types";
@@ -307,18 +307,7 @@ export function foldPlayoffGame<TSeat extends SeatState & { visits: number }>(
   standingOf: (seats: readonly TSeat[]) => PlayoffStanding,
   regular: number,
 ) {
-  const seats = seatFacts.map(
-    (seat) =>
-      ({
-        participantRef: seat.participantRef,
-        sideKey: seat.sideKey,
-        ...foldSeat(
-          facts.turns.filter(
-            (turn) => turn.participantRef === seat.participantRef,
-          ),
-        ),
-      }) as TSeat,
-  );
+  const seats = foldEachSeat<TSeat>(facts, seatFacts, foldSeat);
   const standing = standingOf(seats);
   const active = activeSeat(
     facts,
