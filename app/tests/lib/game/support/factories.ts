@@ -38,6 +38,8 @@ import { golfDartsPlay } from "@lib/game/golf-darts-play.data";
 import { golfDartsSetup } from "@lib/game/golf-darts-setup.data";
 import { bowlingDartsPlay } from "@lib/game/bowling-darts-play.data";
 import { bowlingDartsSetup } from "@lib/game/bowling-darts-setup.data";
+import { dolfPlay } from "@lib/game/dolf-play.data";
+import { dolfSetup } from "@lib/game/dolf-setup.data";
 import { acePlay } from "@lib/game/ace-play.data";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import { mickeyMousePlay } from "@lib/game/mickey-mouse-play.data";
@@ -101,6 +103,8 @@ export const FACTORIES: Record<string, () => object> = {
   golfDartsSetup,
   bowlingDartsPlay,
   bowlingDartsSetup,
+  dolfPlay,
+  dolfSetup,
   acePlay,
   aceSetup,
   mickeyMousePlay,

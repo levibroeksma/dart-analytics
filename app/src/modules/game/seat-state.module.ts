@@ -2,6 +2,7 @@ import type { SeatFact } from "@lib/types";
 import type {
   DartFact,
   DartObservation,
+  EngineFacts,
   MultiSeatState,
   SeatFoldStep,
   SeatState,
@@ -89,9 +90,41 @@ export function foldSeatStates<TSeat>(
 export function activeSeatState<TSeat extends SeatState>(
   state: MultiSeatState<TSeat>,
 ): TSeat {
-  return state.seats.find(
-    (seat) => seat.participantRef === state.activeParticipantRef,
-  )!;
+  return seatStateOf(state, state.activeParticipantRef);
+}
+
+/** The folded seat of `participantRef`, which must be one of `state.seats` (a turn's thrower, the active seat). */
+export function seatStateOf<TSeat extends SeatState>(
+  state: Pick<MultiSeatState<TSeat>, "seats">,
+  participantRef: string,
+): TSeat {
+  return state.seats.find((seat) => seat.participantRef === participantRef)!;
+}
+
+/**
+ * Each seat folded from its own turns only, independent of the others, and
+ * stamped with its seat facts (Gold Hunt, Indy 500, DOLF and every playoff
+ * game).
+ */
+export function foldEachSeat<TSeat extends SeatState>(
+  facts: EngineFacts,
+  seatFacts: readonly SeatFact[],
+  foldSeat: (
+    turns: readonly TurnFact[],
+  ) => Omit<TSeat, "participantRef" | "sideKey">,
+): TSeat[] {
+  return seatFacts.map(
+    (seat) =>
+      ({
+        participantRef: seat.participantRef,
+        sideKey: seat.sideKey,
+        ...foldSeat(
+          facts.turns.filter(
+            (turn) => turn.participantRef === seat.participantRef,
+          ),
+        ),
+      }) as TSeat,
+  );
 }
 
 /**

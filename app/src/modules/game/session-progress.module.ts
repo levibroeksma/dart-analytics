@@ -61,6 +61,7 @@ import {
   BOWLING_DARTS_FRAMES,
   foldBowlingDartsState,
 } from "@modules/game/bowling-darts.engine.module";
+import { foldDolfState } from "@modules/game/dolf.engine.module";
 import {
   CASTLE_BRICKS,
   foldCastleState,
@@ -105,6 +106,7 @@ import type {
   GoldHuntSnapshot,
   GolfDartsSnapshot,
   BowlingDartsSnapshot,
+  DolfSnapshot,
   GotchaSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -386,6 +388,17 @@ function bowlingDarts(
   };
 }
 
+function dolf(
+  config: Seated<DolfSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const seat = activeOf(foldDolfState(facts, config));
+  return {
+    detail: joinSubtitle(["1v1", `Hole ${seat?.hole ?? 1} of ${config.holes}`]),
+    big: big(seat?.total, "TOTAL"),
+  };
+}
+
 function fives(
   config: Seated<FivesSnapshot>,
   facts: EngineFacts,
@@ -585,6 +598,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   GOLD_HUNT_V1: goldHunt,
   GOLF_DARTS_V1: golfDarts,
   BOWLING_DARTS_V1: bowlingDarts,
+  DOLF_V1: dolf,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,

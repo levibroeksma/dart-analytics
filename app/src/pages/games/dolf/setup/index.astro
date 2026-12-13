@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import DolfSetupForm from "@components/layout/games/setup/DolfSetupForm.astro";
+---
+
+<GameSetupPage
+  title="DOLF"
+  x-data="dolfSetup()"
+>
+  <DolfSetupForm />
+</GameSetupPage>

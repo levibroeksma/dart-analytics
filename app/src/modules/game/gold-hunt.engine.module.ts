@@ -4,6 +4,7 @@ import {
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
+import { foldEachSeat } from "./seat-state.module";
 import {
   foldVisitPoints,
   roundsOutcome,
@@ -107,13 +108,11 @@ export function foldGoldHuntState(
   facts: EngineFacts,
   config: Seated<GoldHuntSnapshot>,
 ): GoldHuntState {
-  const seats: GoldHuntSeatState[] = config.seats.map((seat) => ({
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    ...foldGoldHuntSeat(
-      facts.turns.filter((turn) => turn.participantRef === seat.participantRef),
-    ),
-  }));
+  const seats = foldEachSeat<GoldHuntSeatState>(
+    facts,
+    config.seats,
+    foldGoldHuntSeat,
+  );
   return {
     ...roundsOutcome(
       seats,

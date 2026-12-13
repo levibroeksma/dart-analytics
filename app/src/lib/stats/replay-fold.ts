@@ -17,6 +17,7 @@ import "@modules/game/warfare.engine.module";
 import "@modules/game/gold-hunt.engine.module";
 import "@modules/game/golf-darts.engine.module";
 import "@modules/game/bowling-darts.engine.module";
+import "@modules/game/dolf.engine.module";
 import "@modules/game/gotcha.engine.module";
 import "@modules/game/indy-500.engine.module";
 import "@modules/game/one-twenty-one.engine.module";

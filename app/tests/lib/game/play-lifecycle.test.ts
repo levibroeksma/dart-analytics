@@ -2388,6 +2388,22 @@ describe("playPreviewSegments", () => {
     expect(seenIndexes).toEqual([0, 1, 2]);
   });
 
+  it("shows a visit longer than three darts by its last three, indexed within the turn", () => {
+    const miss = { ...DART, hitTargetNumber: 1 };
+    const turns = [turnWithDarts("t1", [DART, DART, miss, DART, miss])];
+    const seenIndexes: number[] = [];
+    const segments = playPreviewSegments(turns, null, (dart, index) => {
+      seenIndexes.push(index);
+      return dart.hitTargetNumber === 5 ? "hit" : "miss";
+    });
+    expect(seenIndexes).toEqual([2, 3, 4]);
+    expect(segments.map((segment) => segment.status)).toEqual([
+      "miss",
+      "hit",
+      "miss",
+    ]);
+  });
+
   it("keeps the game strip label-free: no segment carries a label or a value status", () => {
     const turns = [turnWithDarts("t1", [DART, DART])];
     const segments = playPreviewSegments(turns, null, () => "hit");

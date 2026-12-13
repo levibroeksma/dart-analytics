@@ -3,14 +3,21 @@ import {
   activeSeatState,
   completedByIndex,
   durationSeatComplete,
+  foldEachSeat,
   foldSeatSteps,
   foldSeatStates,
   otherSeatsComplete,
   seatedRefusal,
+  seatStateOf,
   toObservation,
 } from "@modules/game/seat-state.module";
 import type { SeatFact } from "@lib/types";
-import type { DartFact, DartObservation, TurnFact } from "@modules/types";
+import type {
+  DartFact,
+  DartObservation,
+  SeatState,
+  TurnFact,
+} from "@modules/types";
 
 function seat(participantRef: string, sideKey: string): SeatFact {
   return {
@@ -320,5 +327,31 @@ describe("seatedRefusal", () => {
   it("refuses with the match message first once the match has ended", () => {
     expect(refusal(state("COMPLETE", "IN_PROGRESS", "WON"))).toBe("match over");
     expect(refusal(state("COMPLETE", "WON", "WON"))).toBe("match over");
+  });
+});
+
+describe("seatStateOf", () => {
+  it("finds the folded seat of a participant", () => {
+    const seats = [
+      { participantRef: "p1", sideKey: "A", n: 1 },
+      { participantRef: "p2", sideKey: "B", n: 2 },
+    ];
+    expect(seatStateOf({ seats }, "p2").n).toBe(2);
+  });
+});
+
+describe("foldEachSeat", () => {
+  it("folds each seat from its own turns only, stamped with its seat facts", () => {
+    const turn = (participantRef: string) => ({ participantRef }) as TurnFact;
+    const seatFacts = [seat("p1", "A"), seat("p2", "B")];
+    const seats = foldEachSeat<SeatState & { turns: number }>(
+      { stages: [], turns: [turn("p1"), turn("p2"), turn("p1")] },
+      seatFacts,
+      (turns) => ({ turns: turns.length }),
+    );
+    expect(seats).toEqual([
+      { participantRef: "p1", sideKey: "A", turns: 2 },
+      { participantRef: "p2", sideKey: "B", turns: 1 },
+    ]);
   });
 });

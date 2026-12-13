@@ -1,0 +1,19 @@
+---
+import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
+
+const STAT_ROWS = [
+  { label: "Total", key: "total", hero: true, skeletonWidth: "w-10" },
+  { label: "Eagles", key: "eagles" },
+  { label: "Birdies", key: "birdies" },
+  { label: "Pars", key: "pars" },
+  { label: "Bogeys", key: "bogeys" },
+  { label: "Bonus darts", key: "bonusDarts" },
+  { label: "Holes 1–10", key: "front" },
+  { label: "Holes 11–20", key: "back" },
+];
+---
+
+<SideWinnerSummary
+  overline="DOLF · Summary"
+  statRows={STAT_ROWS}
+/>
