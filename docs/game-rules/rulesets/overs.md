@@ -149,7 +149,7 @@ highest visit.
 
 ## Capture
 
-V1 ships this capture shape ([pending:overs-on-visit-points-kernel]). Each seat's visits run through the Visit points kernel; targets, lives and rounds are walked in the game's own fold over the shared stage.
+V1 ships this capture shape (D0600). Each seat's visits run through the Visit points kernel; targets, lives and rounds are walked in the game's own fold over the shared stage.
 
 - **Capture / input mode:** RECREATIONAL + QUICK_SCORE (visit totals) or
   ANALYTICS + VISUAL_BOARD (one dart row each), the pair Score Training offers
