@@ -152,7 +152,7 @@ The `<Screen>.dc.html` files at the artifact root are the design for whole scree
 
 ## 14. Design first (new or changed screens)
 
-A feature that adds a screen, or changes one visibly (a new game's setup, play or result screen, a new page, a new modal), starts in the Design System artifact, not in code. Decision: [pending:design-first-screens].
+A feature that adds a screen, or changes one visibly (a new game's setup, play or result screen, a new page, a new modal), starts in the Design System artifact, not in code. Decision: D0599.
 
 1. **Before the plan.** Once the spec names the screens (after `superpowers:brainstorming`, before `superpowers:writing-plans`), draw each one in the artifact: a phone frame at 390 px built from the artifact's tokens and components (`tokens.css`, the component bundle, the card READMEs), with real copy and plausible data, plus its loading state (skeleton rule). A game's screens go on `Game Screens.html` as a setup, play and result frame marked `design`; other screens go on the page of their family (`Modals.dc.html`, `Training.dc.html`, …) or a new page listed in the hub's `__DS.screens` and `__DS.files`.
 2. **Owner approval.** Show the owner the frames (artifact link) and wait for a yes; the plan is written only after it. Without an interactive owner, stop here and say what is waiting.
