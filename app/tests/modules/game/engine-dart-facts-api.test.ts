@@ -48,6 +48,7 @@ const CONFIG_EXTRAS: Partial<Record<RulesetVersionKey, object>> = {
   GOLF_DARTS_V1: { holes: 9 },
   BOWLING_DARTS_V1: { alley_number: 20 },
   DOLF_V1: { holes: 20 },
+  OVERS_V1: { lives: 3 },
   FOLLOW_THE_LEADER_V1: { lives: 3 },
   PRISONER_V1: { darts: 3 },
 };

@@ -1,6 +1,7 @@
 # Overs
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-13)
+Game type: `OVERS`
 Entry points: standalone
 Kernel: VISIT_POINTS
 
@@ -10,7 +11,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Feature | Version | Applies to | Reason |
 | --- | --- | --- | --- |
-| Multiplayer (2–4 seats) | V1 | 2+ | |
+| Multiplayer (2 seats) | V1 | 2+ | |
+| Three or four seats | Deferred | 2+ | Blocked on: setup seats one guest beside the player, as for every seated game so far |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source allows up to eight |
 | Config screen (presets shown) | V1 | All | |
 | Visit = 3 darts, scored as the board total | V1 | All | |
@@ -59,7 +61,7 @@ a session seats at most four.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 4) | Editable |
+| Players | 2 seats | Shown, locked |
 | Lives | 3 | Shown, locked |
 | Target | The seat's own last visit | Shown, locked |
 | Direction | Over (strictly higher) | Shown, locked |
@@ -147,7 +149,7 @@ highest visit.
 
 ## Capture
 
-Overs is unbuilt; this is the capture shape its V1 is designed for.
+V1 ships this capture shape (D0600). Each seat's visits run through the Visit points kernel; targets, lives and rounds are walked in the game's own fold over the shared stage.
 
 - **Capture / input mode:** RECREATIONAL + QUICK_SCORE (visit totals) or
   ANALYTICS + VISUAL_BOARD (one dart row each), the pair Score Training offers

@@ -49,6 +49,7 @@ const GAME_KEYS = {
   ACE: true,
   BULL_500: true,
   GOTCHA: true,
+  OVERS: true,
   INDY_500: true,
   CASTLE: true,
   ENGLISH_CRICKET: true,
