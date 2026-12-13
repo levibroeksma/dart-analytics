@@ -1,70 +1,55 @@
 ---
 /**
- * Accent rules card: collapsed it shows the heading over a two-line preview
- * of the explanation with a down chevron; tap shows it in full and turns the
- * chevron up. `title` is rendered verbatim — callers own any suffix
+ * Accent rules card: closed it shows only the heading with a right-pointing
+ * chevron; a tap folds the explanation open (`x-collapse`) and turns the
+ * chevron down, a second tap folds it away. Every setup screen starts it
+ * closed. `title` is rendered verbatim — callers own any suffix
  * (e.g. a setup form passes "Scoring Training rules").
  * @param {string} title
  * @param {string} description
  * @param {string} [id] Id placed on the heading, for a caller's `aria-labelledby`
- * @param {boolean} [open=false] Always expanded, no chevron, not interactive
- *   (setups without settings)
  */
 interface Props {
   title: string;
   description: string;
   id?: string;
-  open?: boolean;
 }
 
 // Props
-const { title, description, id, open = false }: Props = Astro.props;
+const { title, description, id }: Props = Astro.props;
 
 // Icons
 import ChevronDownIcon from "@icons/chevron-down.svg";
 ---
 
-{
-  open ? (
-    <div class="glass-info flex flex-col gap-2 rounded-2xl px-4 py-3.5">
-      <h4
-        id={id}
-        class="font-sans text-body-sm/5 font-semibold text-accent-bright"
-      >
-        {title}
-      </h4>
-      <p class="text-xs leading-relaxed text-muted text-pretty">
-        {description}
-      </p>
-    </div>
-  ) : (
-    <div
-      x-data="{ expanded: false }"
-      class="glass-info flex flex-col gap-2 rounded-2xl px-4 py-3.5"
+<div
+  x-data="{ expanded: false }"
+  class="glass-info flex flex-col rounded-2xl px-4 py-3.5"
+>
+  <button
+    type="button"
+    x-on:click="expanded = ! expanded"
+    {...{ ":aria-expanded": "expanded ? 'true' : 'false'" }}
+    class="flex w-full items-center justify-between"
+  >
+    <h4
+      id={id}
+      class="font-sans text-body-sm/5 font-semibold text-accent-bright"
     >
-      <button
-        type="button"
-        x-on:click="expanded = ! expanded"
-        {...{ ":aria-expanded": "expanded ? 'true' : 'false'" }}
-        class="flex w-full items-center justify-between"
-      >
-        <h4
-          id={id}
-          class="font-sans text-body-sm/5 font-semibold text-accent-bright"
-        >
-          {title}
-        </h4>
-        <ChevronDownIcon
-          class="size-4.5 text-muted-foreground transition-transform duration-300"
-          {...{ ":class": "expanded ? 'rotate-180' : ''" }}
-        />
-      </button>
-      <p
-        class="text-xs leading-relaxed text-muted text-pretty"
-        {...{ ":class": "expanded ? '' : 'line-clamp-2'" }}
-      >
-        {description}
-      </p>
-    </div>
-  )
-}
+      {title}
+    </h4>
+    <ChevronDownIcon
+      class="size-4.5 text-muted-foreground transition-transform duration-300"
+      {...{ ":class": "expanded ? '' : '-rotate-90'" }}
+    />
+  </button>
+  <div
+    x-show="expanded"
+    x-collapse
+    x-cloak
+  >
+    <p class="pt-2 text-xs leading-relaxed text-muted text-pretty">
+      {description}
+    </p>
+  </div>
+</div>

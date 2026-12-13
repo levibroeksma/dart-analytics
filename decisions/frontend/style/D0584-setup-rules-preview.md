@@ -1,7 +1,7 @@
 ---
 id: D0584
-status: accepted
-date: 2026-12-11
+status: superseded
+date: 2026-12-13
 origin: contemporaneous
 original-date:
 tags: [frontend, setup, design-sync, component]
@@ -10,7 +10,7 @@ decision-makers: [owner]
 consulted: []
 informed: []
 supersedes:
-superseded-by:
+superseded-by: D0601
 ---
 
 # Setup rules card previews two lines; setup cards use the design's 8px rhythm

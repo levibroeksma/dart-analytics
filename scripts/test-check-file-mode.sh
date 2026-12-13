@@ -38,9 +38,9 @@ expect pass "astro-conventions: :class" "$T" astro-conventions - $A
 
 S=app/src/components/layout/games/setup/XSetupForm.astro
 T=$(tree $S $'---\n---\n<InfoSection title="t" description="d" open />\n<SettingSectionShell><Switch label="x" /></SettingSectionShell>')
-expect fail "astro-conventions: setup open with controls" "$T" astro-conventions "let it fold" $S
+expect fail "astro-conventions: setup open with controls" "$T" astro-conventions "always folds" $S
 T=$(tree $S $'---\n---\n<InfoSection title="t" description="d" open />\n<LockedRows rows={[]} />')
-expect pass "astro-conventions: setup open without controls" "$T" astro-conventions - $S
+expect fail "astro-conventions: setup open without controls" "$T" astro-conventions "always folds" $S
 T=$(tree $S $'---\n---\n<InfoSection title="t" description="d" />\n<SettingSectionShell><Switch label="x" /></SettingSectionShell>')
 expect pass "astro-conventions: setup folded info with controls" "$T" astro-conventions - $S
 

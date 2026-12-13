@@ -161,7 +161,7 @@ describe("base rules leave token bundles in charge", () => {
         /<h4[^>]*class="([^"]*)"/g,
       ),
     ].map((m) => m[1].split(" "));
-    expect(titles).toHaveLength(2);
+    expect(titles).toHaveLength(1);
     for (const cls of titles) {
       expect(cls).toEqual(
         expect.arrayContaining([
@@ -174,11 +174,12 @@ describe("base rules leave token bundles in charge", () => {
     }
   });
 
-  it("collapsed InfoSection previews two lines under a down chevron", () => {
+  it("closed InfoSection shows only the title and a right chevron; the rules fold open", () => {
     const info = src("components/ui/InfoSection.astro");
-    expect(info).toMatch(/":class": "expanded \? '' : 'line-clamp-2'"/);
-    expect(info).toMatch(/":class": "expanded \? 'rotate-180' : ''"/);
-    expect(info).not.toMatch(/x-collapse/);
+    expect(info).toMatch(/":class": "expanded \? '' : '-rotate-90'"/);
+    expect(info).toMatch(/x-show="expanded"\s+x-collapse\s+x-cloak/);
+    expect(info).not.toMatch(/line-clamp/);
+    expect(info).not.toMatch(/open\?:/);
   });
 
   it("the dashed IconBtn is a 35% white dashed ring", () => {
