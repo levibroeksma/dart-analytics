@@ -51,6 +51,8 @@ import { bull500Setup } from "@lib/game/bull-500-setup.data";
 import { bull500Play } from "@lib/game/bull-500-play.data";
 import { gotchaSetup } from "@lib/game/gotcha-setup.data";
 import { gotchaPlay } from "@lib/game/gotcha-play.data";
+import { oversSetup } from "@lib/game/overs-setup.data";
+import { oversPlay } from "@lib/game/overs-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { castleSetup } from "@lib/game/castle-setup.data";
@@ -96,6 +98,8 @@ describe("registerRouteData", () => {
     ["bull500Play", bull500Play],
     ["gotchaSetup", gotchaSetup],
     ["gotchaPlay", gotchaPlay],
+    ["oversSetup", oversSetup],
+    ["oversPlay", oversPlay],
     ["indy500Setup", indy500Setup],
     ["indy500Play", indy500Play],
     ["castleSetup", castleSetup],

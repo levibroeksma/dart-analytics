@@ -78,6 +78,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Count up to exactly 301. Land on a rival's total to reset them.",
   },
   {
+    rulesetVersionKey: "OVERS_V1",
+    gameTypeKey: "OVERS",
+    group: "MATCH_PLAY",
+    href: "/games/overs/setup",
+    title: "Overs",
+    caption: "Beat your own last visit or lose a life. Last one standing wins.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",

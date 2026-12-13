@@ -54,8 +54,8 @@ exports[`gotchaPlay shape > keeps its keys, in order 1`] = `
   "killsLabelFor()",
   "killsLabel()",
   "submitVisit()",
-  "uploadAndCompleteSession()",
   "resultsTitle()",
+  "uploadAndCompleteSession()",
   "playAgain()",
 ]
 `;
