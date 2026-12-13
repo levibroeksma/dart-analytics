@@ -174,6 +174,40 @@ export function exactTargetRaceOutcome<
   };
 }
 
+const KEYPAD_GAME_ENDED = endedRefusal("game has ended");
+
+const KEYPAD_OPEN_VISIT_REFUSAL =
+  "Finish the open visit on the board before entering a keypad total.";
+
+/** Whether a keypad visit total is a whole number from 0 to `maxVisit`. */
+export function isKeypadVisitTotal(total: number, maxVisit: number): boolean {
+  return Number.isInteger(total) && total >= 0 && total <= maxVisit;
+}
+
+/**
+ * The keypad half of a seated board-or-keypad game (Gotcha, Overs): a
+ * number is one whole visit, refused once the game ends, while a board visit
+ * is open, or outside 0 to `maxVisit`.
+ */
+export function keypadVisitInput<
+  TConfig,
+  TState extends { status: string; activeParticipantRef: string },
+>(maxVisit: number): Pick<DartGameSpec<TConfig, TState, number>, "visitInput"> {
+  return {
+    visitInput: {
+      isVisit: (input): input is number => typeof input === "number",
+      refusal: (state, input, _config, open) => {
+        if (state.status !== "IN_PROGRESS") return KEYPAD_GAME_ENDED;
+        if (open !== null) return KEYPAD_OPEN_VISIT_REFUSAL;
+        if (!isKeypadVisitTotal(input, maxVisit))
+          return `Enter a score between 0 and ${maxVisit}.`;
+        return null;
+      },
+      total: (_state, input) => input,
+    },
+  };
+}
+
 /** A seat of a fixed-rounds game: its closed visits. */
 type RoundsSeat = { participantRef: string; sideKey: string; visits: number };
 

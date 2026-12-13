@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Overs from "@components/layout/games/interfaces/Overs.astro";
+import OversResults from "@components/layout/games/result-modals/OversResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Overs — Play"
+  gameTitle="Overs"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="oversPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/overs/setup">
+    {/* Gameplay view */}
+    <Overs
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <OversResults />
+  </PlayPageShell>
+</GameLayout>

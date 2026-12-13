@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "LIVES", value: "3" },
+  { label: "TARGET", value: "Your own last visit" },
+  { label: "BEAT", value: "Strictly higher" },
+];
+const infoSection = {
+  title: "Overs rules",
+  description:
+    "Beat your own last visit or lose a life. Your first visit sets your target. Each later visit must total strictly more than your previous one; equal or lower costs a life, and that total becomes your new target either way. Three lives; out at none. The last seat with a life at the end of a round wins. If every seat left loses its last life in the same round, each gets one back. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Overs"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

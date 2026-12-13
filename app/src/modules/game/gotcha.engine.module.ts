@@ -7,6 +7,8 @@ import {
 } from "./dart-engine-shell.module";
 import {
   applyVisitPointsTurn,
+  isKeypadVisitTotal,
+  keypadVisitInput,
   exactTargetRaceOutcome,
   foldVisitPoints,
   visitRaceVisitOpen,
@@ -31,9 +33,6 @@ const GOTCHA_MAX_VISIT = 180;
 const DARTS_PER_VISIT = 3;
 
 const GAME_ENDED = endedRefusal("game has ended");
-
-const OPEN_VISIT_REFUSAL =
-  "Finish the open visit on the board before entering a keypad total.";
 
 /** Gotcha V1 as Visit points rules: a visit scores its total; passing 301 busts. */
 export const GOTCHA_RULES: VisitPointsRules = {
@@ -131,10 +130,6 @@ export function gotchaVisitResult(
   return booked > 0 ? `+${booked}` : "0";
 }
 
-function isPlayableTotal(total: number): boolean {
-  return Number.isInteger(total) && total >= 0 && total <= GOTCHA_MAX_VISIT;
-}
-
 const dartsWouldComplete = visitRaceWouldComplete(
   DARTS_PER_VISIT,
   (total, darts) =>
@@ -151,7 +146,7 @@ function gotchaWouldComplete(
     return dartsWouldComplete(state, input, config, open);
   }
   if (state.status !== "IN_PROGRESS" || open !== null) return false;
-  if (!isPlayableTotal(input)) return false;
+  if (!isKeypadVisitTotal(input, GOTCHA_MAX_VISIT)) return false;
   const seat = state.seats.find(
     (candidate) => candidate.participantRef === state.activeParticipantRef,
   )!;
@@ -170,17 +165,7 @@ const gotchaSpec: DartGameSpec<Seated<GotchaSnapshot>, GotchaState, number> = {
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
   isVisitOpen: visitRaceVisitOpen(DARTS_PER_VISIT),
   wouldComplete: gotchaWouldComplete,
-  visitInput: {
-    isVisit: (input): input is number => typeof input === "number",
-    refusal: (state, input, _config, open) => {
-      if (state.status !== "IN_PROGRESS") return GAME_ENDED;
-      if (open !== null) return OPEN_VISIT_REFUSAL;
-      if (!isPlayableTotal(input))
-        return `Enter a score between 0 and ${GOTCHA_MAX_VISIT}.`;
-      return null;
-    },
-    total: (_state, input) => input,
-  },
+  ...keypadVisitInput(GOTCHA_MAX_VISIT),
   coordinateCapture: true,
   liveTotal: true,
 };

@@ -451,6 +451,9 @@ export const Bull500Config = z
 /** Gotcha V1 locks its target at 301; the config only carries it. */
 export const GotchaConfig = z.object({ target: z.literal(301) }).strict();
 
+/** Overs V1 locks every rule: three lives, each seat's own last visit as its target, strictly over. */
+export const OversConfig = z.object({ lives: z.literal(3) }).strict();
+
 /** Indy 500 V1 locks its target at 500 and a pit stop every 100; the config only carries them. */
 export const Indy500Config = z
   .object({ target: z.literal(500), pit_interval: z.literal(100) })
@@ -633,7 +636,8 @@ export type RulesetVersionKey =
   | "GOLD_HUNT_V1"
   | "GOLF_DARTS_V1"
   | "BOWLING_DARTS_V1"
-  | "DOLF_V1";
+  | "DOLF_V1"
+  | "OVERS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -666,7 +670,8 @@ export type GameTypeKey =
   | "GOLD_HUNT"
   | "GOLF_DARTS"
   | "BOWLING_DARTS"
-  | "DOLF";
+  | "DOLF"
+  | "OVERS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -715,6 +720,7 @@ export const RULESET_CONFIGS: Record<
   ACE_V1: AceConfig,
   BULL_500_V1: Bull500Config,
   GOTCHA_V1: GotchaConfig,
+  OVERS_V1: OversConfig,
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
@@ -912,6 +918,9 @@ export type Bull500Snapshot = { target: 500; live_number: 20 };
 /** Gotcha V1: count up to exactly 301, locked. */
 export type GotchaSnapshot = { target: 301 };
 
+/** Overs V1: three lives, locked. */
+export type OversSnapshot = { lives: 3 };
+
 /** Indy 500 V1: exactly 500, a pit stop at every 100, both locked. */
 export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 
@@ -1036,7 +1045,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                           ? BowlingDartsSnapshot
                                                                           : K extends "DOLF_V1"
                                                                             ? DolfSnapshot
-                                                                            : BaseballSnapshot;
+                                                                            : K extends "OVERS_V1"
+                                                                              ? OversSnapshot
+                                                                              : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

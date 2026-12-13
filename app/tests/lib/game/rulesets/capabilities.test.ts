@@ -43,6 +43,7 @@ describe("RULESET_CAPABILITIES", () => {
       "INDY_500_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
+      "OVERS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
       "SHANGHAI_V1",
@@ -200,6 +201,7 @@ describe("capableRulesets", () => {
       "INDY_500_V1",
       "KILLER_V1",
       "MICKEY_MOUSE_V1",
+      "OVERS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
       "SHANGHAI_V1",
@@ -544,6 +546,23 @@ describe("GOTCHA_V1", () => {
   it("belongs to the GOTCHA game type with the board and scoring tags", () => {
     expect(GAME_TYPE_BY_RULESET.GOTCHA_V1).toBe("GOTCHA");
     expect(STATS_TAGS.GOTCHA_V1).toEqual(["board", "scoring"]);
+  });
+});
+
+describe("OVERS_V1", () => {
+  it("takes Score Training's visit-total and board pairs", () => {
+    expect(RULESET_CAPABILITIES.OVERS_V1).toEqual(
+      RULESET_CAPABILITIES.SCORE_TRAINING_V1,
+    );
+    expect(supportsMode("OVERS_V1", "RECREATIONAL", "DETAILED_DARTS")).toBe(
+      false,
+    );
+    expect(supportsMode("OVERS_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(true);
+  });
+
+  it("belongs to the OVERS game type with the board and scoring tags", () => {
+    expect(GAME_TYPE_BY_RULESET.OVERS_V1).toBe("OVERS");
+    expect(STATS_TAGS.OVERS_V1).toEqual(["board", "scoring"]);
   });
 });
 
