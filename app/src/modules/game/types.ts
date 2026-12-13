@@ -1282,6 +1282,34 @@ export type BowlingDartsState = MultiSeatState<BowlingDartsSeatState> & {
   seats: BowlingDartsSeatState[];
 };
 
+/** A DOLF dart's name on its hole: treble −2, double −1, single 0, anything else +1 (`dolf.md` §Visit). */
+export type DolfDartName = "EAGLE" | "BIRDIE" | "PAR" | "BOGEY";
+
+/**
+ * One DOLF seat: its total against par over closed holes, each closed
+ * hole's score in order, its eagle/birdie/par/bogey counts, bonus darts
+ * earned, closed visits, the open visit's darts, the hole it plays next,
+ * and the open hole's score so far and counted darts left.
+ */
+export type DolfSeatState = SeatState & {
+  total: number;
+  holeScores: number[];
+  names: Record<DolfDartName, number>;
+  bonusDarts: number;
+  visits: number;
+  dartsInVisit: number;
+  hole: number;
+  holeSoFar: number;
+  dartsLeft: number;
+};
+
+/** DOLF's folded state: the lowest total after hole 20 wins; level lowest totals are a `TIE` with no winner. */
+export type DolfState = MultiSeatState<DolfSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE" | "TIE";
+  winningSideKey: string | null;
+  seats: DolfSeatState[];
+};
+
 /**
  * One English Cricket seat: the runs it batted over its closed batting
  * visits, its best visit's runs, the wickets it took bowling, its visits in

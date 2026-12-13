@@ -16,6 +16,7 @@ import {
   GoldHuntConfig,
   GolfDartsConfig,
   BowlingDartsConfig,
+  DolfConfig,
   FivesConfig,
   KillerConfig,
   FollowTheLeaderConfig,
@@ -1079,5 +1080,15 @@ describe("BowlingDartsConfig", () => {
       false,
     );
     expect(BowlingDartsConfig.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("DolfConfig", () => {
+  it("is DOLF_V1's strict schema: twenty holes, locked", () => {
+    expect(RULESET_CONFIGS.DOLF_V1).toBe(DolfConfig);
+    expect(DolfConfig.safeParse({ holes: 20 }).success).toBe(true);
+    expect(DolfConfig.safeParse({ holes: 9 }).success).toBe(false);
+    expect(DolfConfig.safeParse({}).success).toBe(false);
+    expect(DolfConfig.safeParse({ holes: 20, par: 0 }).success).toBe(false);
   });
 });

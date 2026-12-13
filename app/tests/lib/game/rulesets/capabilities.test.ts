@@ -30,6 +30,7 @@ describe("RULESET_CAPABILITIES", () => {
       "CASTLE_V1",
       "CRICKET_V1",
       "CRICKET_V2",
+      "DOLF_V1",
       "DOUBLES_TRAINING_V1",
       "ENGLISH_CRICKET_V1",
       "FIVES_V1",
@@ -186,6 +187,7 @@ describe("capableRulesets", () => {
       "CASTLE_V1",
       "CRICKET_V1",
       "CRICKET_V2",
+      "DOLF_V1",
       "DOUBLES_TRAINING_V1",
       "ENGLISH_CRICKET_V1",
       "FIVES_V1",
@@ -647,5 +649,19 @@ describe("BOWLING_DARTS_V1", () => {
     ).toBe(false);
     expect(GAME_TYPE_BY_RULESET.BOWLING_DARTS_V1).toBe("BOWLING_DARTS");
     expect(STATS_TAGS.BOWLING_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("DOLF_V1", () => {
+  it("takes per-dart keypad or board capture, under the board tag", () => {
+    expect(RULESET_CAPABILITIES.DOLF_V1).toEqual(
+      RULESET_CAPABILITIES.GOLF_DARTS_V1,
+    );
+    expect(supportsMode("DOLF_V1", "RECREATIONAL", "DETAILED_DARTS")).toBe(
+      true,
+    );
+    expect(supportsMode("DOLF_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(false);
+    expect(GAME_TYPE_BY_RULESET.DOLF_V1).toBe("DOLF");
+    expect(STATS_TAGS.DOLF_V1).toEqual(["board"]);
   });
 });

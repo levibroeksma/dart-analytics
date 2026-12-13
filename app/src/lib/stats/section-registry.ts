@@ -528,6 +528,7 @@ export const RESULT_DIRECTION: Readonly<Record<GameTypeKey, ResultDirection>> =
     GOLD_HUNT: null,
     GOLF_DARTS: null,
     BOWLING_DARTS: null,
+    DOLF: null,
     FOLLOW_THE_LEADER: null,
     PRISONER: null,
   };

@@ -1,0 +1,24 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+const lockedRows = [
+  { label: "HOLES", value: "20, hole n is number n · par 0" },
+  { label: "SCORES", value: "Treble −2 · Double −1 · Single 0 · Other +1" },
+  { label: "BULL", value: "Inner +2 darts · Outer re-throw" },
+];
+const infoSection = {
+  title: "DOLF rules",
+  description:
+    "Golf on the dartboard: twenty holes, hole 1 is the 1, hole 2 the 2, up to 20, and par is 0. Each hole is three darts at its number: a treble is an eagle (−2), a double a birdie (−1), either single a par (0), and any other dart, off the board included, a bogey (+1). An inner bull scores 0 and earns two extra darts, which stack; an outer bull is thrown again and counts for nothing. Every seat plays each hole before the next. The lowest total wins; level totals are a draw. 1v1 against a guest. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="DOLF"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

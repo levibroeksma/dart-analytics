@@ -533,6 +533,16 @@ describe("foldPlayoffGame", () => {
     });
   });
 
+  it("stamps every folded seat with its own participant and side", () => {
+    const { seats: folded } = fold([turn("p2")], [5, 5]);
+    expect(
+      folded.map(({ participantRef, sideKey }) => [participantRef, sideKey]),
+    ).toEqual([
+      ["p1", "A"],
+      ["p2", "B"],
+    ]);
+  });
+
   it("names the winner's side, and flags a playoff once one is owed", () => {
     expect(fold([turn("p1"), turn("p2")], [5, 9]).winningSideKey).toBe("B");
     expect(fold([turn("p1"), turn("p2")], [5, 5]).playoff).toBe(true);
