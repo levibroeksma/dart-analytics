@@ -1,6 +1,6 @@
 ---
 name: syncing-design-system
-description: Use when the owner asks to sync the design system, at session start when the hook asks for the design-sync check, or when checking whether the "Darts Analytics Design System" artifact and the codebase have drifted. Reads and publishes the Design System artifact with the claude-artifacts tools; applies ready-marked design changes and merged code changes automatically, everything else per item by the owner (D499, D523).
+description: Use when the owner asks to sync the design system, at session start when the hook asks for the design-sync check, or when checking whether the "Darts Analytics Design System" artifact and the codebase have drifted. Reads and publishes the Design System artifact with the claude-artifacts tools; applies ready-marked design changes and merged code changes automatically, everything else per item by the owner (D499, D523). Also use before planning a feature that adds or changes a screen: the screen goes into the artifact first (§ 14).
 ---
 
 # Syncing the Design System
@@ -149,3 +149,14 @@ The `<Screen>.dc.html` files at the artifact root are the design for whole scree
 2. The design wins on layout, spacing, type and surfaces. A difference that is only data (a mid-game value, a setting the design omits) is not drift. Ask the owner only when the design contradicts real data.
 3. One PR per screen family, TDD on the changed classes (`app/tests/lib/ui/brand-tokens.test.ts` holds the source assertions).
 4. A component change that the screens forced makes its `components/<Name>/` card stale. Report it as a `mismatch` in the next manual run (§ 4–5), not inside the screen PR.
+
+## 14. Design first (new or changed screens)
+
+A feature that adds a screen, or changes one visibly (a new game's setup, play or result screen, a new page, a new modal), starts in the Design System artifact, not in code. Decision: D0599.
+
+1. **Before the plan.** Once the spec names the screens (after `superpowers:brainstorming`, before `superpowers:writing-plans`), draw each one in the artifact: a phone frame at 390 px built from the artifact's tokens and components (`tokens.css`, the component bundle, the card READMEs), with real copy and plausible data, plus its loading state (skeleton rule). A game's screens go on `Game Screens.html` as a setup, play and result frame marked `design`; other screens go on the page of their family (`Modals.dc.html`, `Training.dc.html`, …) or a new page listed in the hub's `__DS.screens` and `__DS.files`.
+2. **Owner approval.** Show the owner the frames (artifact link) and wait for a yes; the plan is written only after it. Without an interactive owner, stop here and say what is waiting.
+3. **Build to the frames.** Plan tasks cite the frames; § 11 applies to anything they leave open. A difference forced by real data is asked, not decided (§ 13 step 2).
+4. **After merge.** Re-shoot the built screens (pipeline: project files `ds-game-screens/`) and replace the `design` frames with the as-built strip, so the artifact never lags `main`.
+
+Exempt: changes that reuse a screen without changing how it looks (a new preset, a fixed bug, copy-only edits). The 512-file cap applies: one image per game strip.
