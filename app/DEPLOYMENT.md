@@ -8,10 +8,11 @@
 
 ## Architecture
 
-This app deploys as a **single Cloudflare Worker** (`wrangler.jsonc`, `name: "app"`) using the Workers Assets model:
+This app deploys as a **single Cloudflare Worker** (`cloudflare.config.ts`, `name: "app"`) using the Workers Assets model:
 
-- `assets.directory: ./dist` — the built Astro static output, served directly by the Worker
-- `main: @astrojs/cloudflare/entrypoints/server` — the SSR/API entrypoint
+- `@astrojs/cloudflare` 15 reads only `cloudflare.config.ts`; `astro build` writes the Worker and its static assets to `.cloudflare/output/v1/`
+- `entrypoint: @astrojs/cloudflare/entrypoints/server` — the SSR/API entrypoint
+- `wrangler.jsonc` stays only so `wrangler secret` commands find the Worker name; keep its `name`, `compatibility_date` and flags in step with `cloudflare.config.ts`
 - No separate Cloudflare Pages project. No named environments (`env.production`) in `wrangler.jsonc` — everything targets the single top-level Worker.
 
 This means: **never pass `--env production` to `wrangler` commands** in this repo — there is no such environment defined, and doing so silently targets a nonexistent environment instead of erroring, which leaves the real Worker without its secrets.
@@ -175,13 +176,13 @@ Browser auth traffic now goes through the same-origin `/api/auth` proxy (D172): 
 
 ## Phase 4: Deploy
 
-Deploys are automatic: every push to `main` that touches `app/**`, `database/**` or the deploy workflows triggers `.github/workflows/deploy.yml` (doc-only merges skip it, D392), which runs quality checks, asks production whether anything is pending, and only then rehearses the schema change on a throwaway Neon branch and applies migrations and seeds to production (an app-only merge skips both, D434), then builds and deploys via `wrangler deploy` (no `--env` flag — targets the single Worker). The whole run is inside the `deploy-production` concurrency group, so two merges cannot race the same migration.
+Deploys are automatic: every push to `main` that touches `app/**`, `database/**` or the deploy workflows triggers `.github/workflows/deploy.yml` (doc-only merges skip it, D392), which runs quality checks, asks production whether anything is pending, and only then rehearses the schema change on a throwaway Neon branch and applies migrations and seeds to production (an app-only merge skips both, D434), then builds and deploys via `cf deploy --prebuilt` (the `cf` CLI deploys the build output as is; no `--env` flag — targets the single Worker). The whole run is inside the `deploy-production` concurrency group, so two merges cannot race the same migration.
 
 **Manual deploy (optional, e.g. for local testing):**
 
 ```bash
 npm run build
-wrangler deploy
+npx cf deploy --prebuilt
 ```
 
 ### Verify deployment
