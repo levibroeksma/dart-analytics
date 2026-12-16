@@ -1145,6 +1145,38 @@ export type OversState = MultiSeatState<OversSeatState> & {
   seats: OversSeatState[];
 };
 
+/** How a Knockout visit went against the shared target: the opening visit only sets it. */
+export type KnockoutJudgement = "OPEN" | "SURVIVE" | "STRIKE";
+
+/**
+ * One Knockout seat: the sum of its closed visits (for the average), closed
+ * visits, the open board visit's total and darts, its last closed visit's
+ * total, strikes taken, highest visit, how its last visit went, whether it
+ * is out, and its finishing place once out (last out is 2nd).
+ */
+export type KnockoutSeatState = SeatState &
+  Pick<
+    VisitPointsSeat,
+    "visits" | "openTotal" | "dartsInVisit" | "lastVisitTotal"
+  > & {
+    total: number;
+    strikes: number;
+    highest: number;
+    last: KnockoutJudgement | null;
+    out: boolean;
+    outPlace: number | null;
+  };
+
+/** Knockout's folded state: the shared target (null before the opening visit), the round, the order seats went out, and the last seat standing. */
+export type KnockoutState = MultiSeatState<KnockoutSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  target: number | null;
+  round: number;
+  outOrder: string[];
+  seats: KnockoutSeatState[];
+};
+
 /**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open

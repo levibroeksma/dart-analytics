@@ -3,6 +3,7 @@ import { getRulesetValidator } from "@services/rulesets/registry";
 import { mickeyMouseValidator } from "@services/rulesets/mickey-mouse/mickey-mouse.validator";
 import { gotchaValidator } from "@services/rulesets/gotcha/gotcha.validator";
 import { oversValidator } from "@services/rulesets/overs/overs.validator";
+import { knockoutValidator } from "@services/rulesets/knockout/knockout.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
 import { englishCricketValidator } from "@services/rulesets/english-cricket/english-cricket.validator";
@@ -76,6 +77,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the Overs validator for OVERS_V1", () => {
     expect(getRulesetValidator("OVERS_V1")).toBe(oversValidator);
+  });
+
+  it("returns the Knockout validator for KNOCKOUT_V1", () => {
+    expect(getRulesetValidator("KNOCKOUT_V1")).toBe(knockoutValidator);
   });
 
   it("returns the Bob's 27 validator for BOBS27_V1", () => {

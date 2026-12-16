@@ -1,6 +1,7 @@
 # Knockout
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-13)
+Game type: `KNOCKOUT`
 Entry points: standalone
 Kernel: VISIT_POINTS
 
@@ -132,7 +133,7 @@ four (`app/src/services/session-seats.service.ts#MAX_SEATS`).
 
 ## Capture
 
-Knockout is unbuilt; this is the capture shape its V1 is designed for.
+The capture shape V1 ships with.
 
 - **Capture / input mode:** RECREATIONAL + QUICK_SCORE (visit totals) or
   VISUAL_BOARD (one dart row each) — the pair Score Training offers
@@ -162,10 +163,13 @@ Knockout is unbuilt; this is the capture shape its V1 is designed for.
 
 ## Open questions
 
-- Does the opener also throw a normal visit in round 1? Proposed reading: no
-  — the opening visit is seat 1's turn, and seat 2 throws against it.
+- ~~Does the opener also throw a normal visit in round 1?~~ Resolved for V1
+  (2026-12-13): no — the opening visit is seat 1's turn, and seat 2 throws
+  against it.
 - Progressive Knockout: what is the starting target?
-- Two seats: the source says minimum three. Allow a 1v1 game anyway?
+- ~~Two seats: the source says minimum three. Allow a 1v1 game anyway?~~
+  Resolved (owner, 2026-12-13): no — V1 keeps the source's minimum of three,
+  with a setup that seats up to three guests.
 - Legs: the source says the first thrower each round "has no target to beat",
   yet also that every turn is judged against "the immediately preceding
   player's" total. When a round opens, does the first thrower face the last

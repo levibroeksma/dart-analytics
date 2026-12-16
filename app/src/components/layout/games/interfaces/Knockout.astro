@@ -1,0 +1,28 @@
+---
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import KeypadVisitPlayScreen from "@components/layout/games/KeypadVisitPlayScreen.astro";
+import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+---
+
+<KeypadVisitPlayScreen
+  big={{ isTarget: false, value: (c) => c("scoreLabel") }}
+  tiles={[
+    { label: "Strikes", value: (c) => c("strikesLabel") },
+    { label: "Last", value: (c) => c("lastLabel") },
+  ]}
+  seatCount={4}
+  {...props}
+>
+  <SharedTargetBar
+    slot="between"
+    valueExpr="targetLabel()"
+    captionExpr="targetCaption()"
+  />
+</KeypadVisitPlayScreen>

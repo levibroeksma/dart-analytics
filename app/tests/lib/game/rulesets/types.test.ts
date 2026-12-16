@@ -8,6 +8,7 @@ import {
   Bull500Config,
   GotchaConfig,
   OversConfig,
+  KnockoutConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -966,6 +967,18 @@ describe("OversConfig", () => {
     expect(OversConfig.safeParse({}).success).toBe(false);
     expect(OversConfig.safeParse({ lives: 5 }).success).toBe(false);
     expect(OversConfig.safeParse({ lives: 3, extra: 1 }).success).toBe(false);
+  });
+});
+
+describe("KnockoutConfig", () => {
+  it("is KNOCKOUT_V1's strict locked schema: out at three strikes", () => {
+    expect(RULESET_CONFIGS.KNOCKOUT_V1).toBe(KnockoutConfig);
+    expect(KnockoutConfig.safeParse({ strikes: 3 }).success).toBe(true);
+    expect(KnockoutConfig.safeParse({}).success).toBe(false);
+    expect(KnockoutConfig.safeParse({ lives: 3 }).success).toBe(false);
+    expect(KnockoutConfig.safeParse({ strikes: 3, extra: 1 }).success).toBe(
+      false,
+    );
   });
 });
 
