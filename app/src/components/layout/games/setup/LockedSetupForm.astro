@@ -1,8 +1,8 @@
 ---
 /**
  * Setup form for a ruleset whose rules are all shown and locked: user and
- * guest seats, optional `LockedRows` (slot `notes` under them) and the open
- * rules card. `guestRequired` blocks Start on `canStart()`, with a hint
+ * guest seats, the folded rules card, then optional `LockedRows` (slot
+ * `notes` under them). `guestRequired` blocks Start on `canStart()`, with a hint
  * while no guest is seated; a game whose Start needs more hints in `notes`.
  */
 interface Props {
@@ -34,6 +34,10 @@ const hasSettings = lockedRows !== undefined;
   startBlockedExpr={startBlockedExpr}
 >
   <UserSection {...seats} />
+  <InfoSection
+    title={rules.title}
+    description={rules.description}
+  />
   {
     hasSettings && (
       <SettingSectionShell>
@@ -50,8 +54,4 @@ const hasSettings = lockedRows !== undefined;
       </SettingSectionShell>
     )
   }
-  <InfoSection
-    title={rules.title}
-    description={rules.description}
-  />
 </SetupShell>
