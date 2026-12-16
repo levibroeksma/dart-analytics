@@ -5,16 +5,14 @@
  * and a `ScoreInput` keypad hidden while the board is the input.
  * @slot between Forwarded to `SeatedPlayScreen` (Knockout's target bar)
  */
-interface Props {
-  [key: string]: unknown;
-}
-
-// Props
-const { ...props }: Props = Astro.props;
-
-// Components
+import type { ComponentProps } from "astro/types";
 import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
 import ScoreInput from "@components/layout/games/ScoreInput.astro";
+
+type Props = ComponentProps<typeof SeatedPlayScreen>;
+
+// Props
+const props: Props = Astro.props;
 ---
 
 <SeatedPlayScreen {...props}>
