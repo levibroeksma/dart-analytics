@@ -53,22 +53,54 @@ async function mintedToken(): Promise<string | null> {
   return result.data?.token ?? null;
 }
 
+/** Pauses before each refetch that follows a thrown auth request. */
+const RETRY_DELAYS_MS = [400, 1200];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** The fresh session's JWT, else a minted one, else null. */
+async function refreshedToken(): Promise<string | null> {
+  const fresh = await freshSessionToken();
+  if (isUsableJwt(fresh)) return fresh;
+  const minted = await mintedToken();
+  return isUsableJwt(minted) ? minted : null;
+}
+
 /**
  * The Neon Auth JWT for the Worker API's bearer check. Uses the cached
  * session's JWT while it is valid; past its expiry (a long game, or the
  * home-screen app resumed from the background) it refetches the session
  * past every cache, and then asks the JWT endpoint, before giving up.
  * `forceRefresh` skips the cached session, for a retry after a 401.
+ *
+ * An auth request that throws (a dropped connection, an upstream 5xx) is
+ * retried past every cache after a pause; the last failure is rethrown so
+ * the caller can show its code.
  */
 export async function getAccessToken(
   options: { forceRefresh?: boolean } = {},
 ): Promise<string | null> {
+  let lastFailure: unknown;
   if (!options.forceRefresh) {
-    const cached = await cachedSessionToken();
-    if (isUsableJwt(cached)) return cached;
+    try {
+      const cached = await cachedSessionToken();
+      if (isUsableJwt(cached)) return cached;
+    } catch (error) {
+      lastFailure = error;
+      await sleep(RETRY_DELAYS_MS[0]!);
+    }
   }
-  const fresh = await freshSessionToken();
-  if (isUsableJwt(fresh)) return fresh;
-  const minted = await mintedToken();
-  return isUsableJwt(minted) ? minted : null;
+  for (let attempt = 0; attempt < RETRY_DELAYS_MS.length; attempt++) {
+    try {
+      return await refreshedToken();
+    } catch (error) {
+      lastFailure = error;
+      if (attempt + 1 < RETRY_DELAYS_MS.length) {
+        await sleep(RETRY_DELAYS_MS[attempt + 1]!);
+      }
+    }
+  }
+  throw lastFailure;
 }

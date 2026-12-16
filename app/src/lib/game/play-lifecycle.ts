@@ -12,6 +12,7 @@ import {
   fetchActiveSessions,
 } from "@client/api/sessions";
 import { buildEventsBatch } from "@modules/game/events.payload.module";
+import { SessionApiError } from "@client/api/session-api-error";
 import { reconcileActiveSession } from "@lib/game/session-recovery";
 import { markersForTurns } from "@lib/game/board-input.data";
 import {
@@ -734,22 +735,31 @@ export function playPreviewSegments(
   });
 }
 
-/** What a failed upload or completion call can carry: an API or auth error code, and the server's request id. */
-type SaveFailure = { code?: unknown; message?: string; requestId?: unknown };
+/** What a failed upload or completion call can carry: an API or auth error code, and a message. */
+type SaveFailure = { code?: unknown; message?: string };
+
+/** The longest auth-library message the save error repeats. */
+const MAX_CAUSE_MESSAGE = 80;
 
 /**
- * The cause shown inside the save error, e.g. ` (UNAUTHORIZED, ref 7f3a91c2)`:
- * the error code, and the first block of the server's request id when the
- * request reached the Worker. Lets a failed save on a phone be matched to its
- * Worker log line. Empty when the error carries no code.
+ * The cause shown inside the save error. An API refusal shows its code and
+ * the first block of the server's request id, e.g. ` (UNAUTHORIZED, ref
+ * 7f3a91c2)`, so a failed save on a phone can be matched to its Worker log
+ * line. Any other coded error (the auth library failing to get a login
+ * token) shows its code and its own message, e.g. ` (unexpected_failure:
+ * HTTP 502 Bad Gateway)`. Empty when the error carries no code.
  */
 function saveFailureCause(error: SaveFailure): string {
   if (typeof error.code !== "string" || !error.code) return "";
-  const ref =
-    typeof error.requestId === "string" && error.requestId
-      ? `, ref ${error.requestId.split("-")[0]}`
+  if (error instanceof SessionApiError) {
+    const ref = error.requestId ? `, ref ${error.requestId.split("-")[0]}` : "";
+    return ` (${error.code}${ref})`;
+  }
+  const message =
+    typeof error.message === "string" && error.message
+      ? `: ${error.message.slice(0, MAX_CAUSE_MESSAGE)}`
       : "";
-  return ` (${error.code}${ref})`;
+  return ` (${error.code}${message})`;
 }
 
 /**

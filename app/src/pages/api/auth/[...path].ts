@@ -80,6 +80,20 @@ function browserResponse(upstream: Response): Response {
  * `ok/data/requestId` envelope. Trailing slash(es) on `NEON_AUTH_BASE_URL`
  * are stripped before joining.
  */
+/**
+ * Where `handleAuthRequest` reports an upstream 5xx or an unreachable Neon
+ * Auth: the Worker logs. Without it those failures are silent, and a login
+ * token that cannot be fetched shows the client only `unexpected_failure`.
+ */
+const AUTH_PROXY_LOG = {
+  error: (message: string, meta?: Record<string, unknown>) =>
+    console.error(message, meta),
+  warn: (message: string, meta?: Record<string, unknown>) =>
+    console.warn(message, meta),
+  info: () => {},
+  debug: () => {},
+};
+
 export const ALL: APIRoute = async ({ request, params }) => {
   let authBaseUrl: string;
   try {
@@ -99,6 +113,7 @@ export const ALL: APIRoute = async ({ request, params }) => {
     authBaseUrl.replace(/\/+$/, ""),
     request,
     forwardPath,
+    AUTH_PROXY_LOG,
   );
   return browserResponse(upstream);
 };
