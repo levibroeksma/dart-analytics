@@ -24,6 +24,10 @@ const infoSection = {
   startBlockedExpr="!canStart()"
 >
   <UserSection allowGuests />
+  <InfoSection
+    title={infoSection.title}
+    description={infoSection.description}
+  />
   <SettingSectionShell>
     <LockedRows rows={lockedRows} />
     <p
@@ -34,8 +38,4 @@ const infoSection = {
       Add a guest to play Follow the Leader.
     </p>
   </SettingSectionShell>
-  <InfoSection
-    title={infoSection.title}
-    description={infoSection.description}
-  />
 </SetupShell>
