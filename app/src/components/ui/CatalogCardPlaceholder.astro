@@ -21,13 +21,11 @@ const shapes =
     : ["h-5.25 w-14 rounded-full", "h-5.25 w-18 rounded-full"];
 ---
 
-{
-  shapes.map((shape) => (
-    <span
-      class={`shrink-0 animate-pulse bg-white/12 ${shape}`}
-      aria-hidden="true"
-      x-cloak
-      {...{ "x-show": showExpr }}
-    />
-  ))
-}
+{shapes.map((shape) => (
+  <span
+    class={`shrink-0 animate-pulse bg-white/12 ${shape}`}
+    aria-hidden="true"
+    x-cloak
+    {...{ "x-show": showExpr }}
+  />
+))}

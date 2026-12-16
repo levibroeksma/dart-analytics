@@ -33,47 +33,49 @@ import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
   >
     <div class="flex items-baseline justify-between gap-3">
       <div class="flex flex-col">
-        <span
-          class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-          >Target</span
-        >
+        <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
+          Target
+        </span>
         <span
           class="font-display text-xl text-foreground"
           x-text="targetLabel() || '—'"
         ></span>
       </div>
       <div class="flex gap-4 font-mono text-eyebrow uppercase">
-        <span class="text-muted-foreground"
-          >Held <span
+        <span class="text-muted-foreground">
+          Held{" "}
+          <span
             class="text-foreground"
             x-text="heldLabel()"
-          ></span></span
-        >
-        <span class="text-muted-foreground"
-          >Left <span
+          ></span>
+        </span>
+        <span class="text-muted-foreground">
+          Left{" "}
+          <span
             class="text-foreground"
             x-text="dartsLeftLabel()"
-          ></span></span
-        >
-        <span class="text-muted-foreground"
-          >Sitting <span
+          ></span>
+        </span>
+        <span class="text-muted-foreground">
+          Sitting{" "}
+          <span
             class="text-foreground"
             x-text="sittingLabel()"
-          ></span></span
-        >
+          ></span>
+        </span>
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span
-        class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-        >Prison</span
-      >
+      <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
+        Prison
+      </span>
       <span
         class="text-sm text-muted-foreground"
         x-show="lodgedList().length === 0"
         x-cloak
-        >Empty</span
       >
+        Empty
+      </span>
       <template
         x-for="entry in lodgedList()"
         :key="entry.number"

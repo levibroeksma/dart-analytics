@@ -47,14 +47,12 @@ const options = [
     <span
       class="font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright"
       x-text="showBotLevelPicker ? `DartBot · Lv. ${pendingBotLevel}` : 'Game setup'"
-    >
-    </span>
+    ></span>
     <h2
       id="opponent-chooser-title"
       class="text-balance font-display text-xl text-foreground"
       x-text="showBotLevelPicker ? 'Difficulty' : 'Add opponent'"
-    >
-    </h2>
+    ></h2>
   </div>
 
   <div
@@ -62,25 +60,23 @@ const options = [
     x-show="!showBotLevelPicker"
     x-cloak
   >
-    {
-      options.map((option) => (
-        <button
-          type="button"
-          class="inset-well flex h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 text-left"
-          x-on:click={option.click}
-        >
-          <span class="flex flex-col gap-1">
-            <span class="text-control font-semibold text-foreground">
-              {option.title}
-            </span>
-            <span class="font-mono text-eyebrow font-semibold uppercase text-muted">
-              {option.hint}
-            </span>
+    {options.map((option) => (
+      <button
+        type="button"
+        class="inset-well flex h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 text-left"
+        x-on:click={option.click}
+      >
+        <span class="flex flex-col gap-1">
+          <span class="text-control font-semibold text-foreground">
+            {option.title}
           </span>
-          <ChevronIcon class="size-4 -rotate-90 text-muted" />
-        </button>
-      ))
-    }
+          <span class="font-mono text-eyebrow font-semibold uppercase text-muted">
+            {option.hint}
+          </span>
+        </span>
+        <ChevronIcon class="size-4 -rotate-90 text-muted" />
+      </button>
+    ))}
   </div>
 
   <div

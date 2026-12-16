@@ -17,8 +17,7 @@ import Chart from "@components/ui/Chart.astro";
   <div
     class="glass absolute inset-0 rounded-2xl"
     aria-hidden="true"
-  >
-  </div>
+  ></div>
   <div class="relative space-y-3 p-4">
     <div class="flex items-baseline justify-between gap-2">
       <h2 class="font-display text-sm tracking-wide">Score trend</h2>
@@ -28,9 +27,7 @@ import Chart from "@components/ui/Chart.astro";
           :class="loading && 'animate-pulse rounded-md bg-skeleton text-transparent'"
           x-text="loading ? '00.0' : (averages.threeDart?.toFixed(1) ?? '—')"
         ></span>
-        <span
-          class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
-        >
+        <span class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase">
           Period avg
         </span>
       </span>

@@ -20,8 +20,7 @@ import Badge from "@components/ui/Badge.astro";
     <h1
       class="font-display text-xl text-foreground"
       x-text="routine.routineName"
-    >
-    </h1>
+    ></h1>
     <Badge
       variant="accent"
       class="font-mono text-micro uppercase"
@@ -33,8 +32,7 @@ import Badge from "@components/ui/Badge.astro";
     x-show="routine.description"
     x-cloak
     x-text="routine.description"
-  >
-  </p>
+  ></p>
   <div
     class="flex h-2 gap-0.75"
     aria-hidden="true"
@@ -47,16 +45,11 @@ import Badge from "@components/ui/Badge.astro";
         class="rounded"
         :class="stepTone(index, 'bg')"
         :style="{ flexGrow: stepWeight(step) }"
-      >
-      </div>
+      ></div>
     </template>
   </div>
-  <div
-    class="flex justify-between font-mono text-micro uppercase text-muted-foreground"
-  >
-    <span
-      x-text="`${routine.steps.length} ${routine.steps.length === 1 ? 'step' : 'steps'}`"
-    ></span>
+  <div class="flex justify-between font-mono text-micro uppercase text-muted-foreground">
+    <span x-text="`${routine.steps.length} ${routine.steps.length === 1 ? 'step' : 'steps'}`"></span>
     <span x-text="`0:00 → ${totalMinutes()}:00`"></span>
   </div>
 </div>

@@ -38,8 +38,7 @@ const eyebrowClass =
   <div
     class="glass absolute inset-0 rounded-2xl"
     aria-hidden="true"
-  >
-  </div>
+  ></div>
   <div class="relative flex flex-col gap-2 p-4">
     <div class="flex items-center justify-between gap-2">
       <h2 class="font-display text-sm tracking-wider text-foreground">
@@ -50,14 +49,12 @@ const eyebrowClass =
           class={rangeSkeletonClass}
           x-show="loading"
           x-cloak
-        >
-        </span>
+        ></span>
         <span
           x-show="!loading"
           x-cloak
           x-text="rangeLabel"
-        >
-        </span>
+        ></span>
       </span>
     </div>
     <ErrorAlert
@@ -82,9 +79,7 @@ const eyebrowClass =
               <span class={captionSkeletonClass}></span>
             </span>
           </div>
-          <span
-            class="glass-button flex size-10 shrink-0 items-center justify-center rounded-full text-foreground"
-          >
+          <span class="glass-button flex size-10 shrink-0 items-center justify-center rounded-full text-foreground">
             <PlayIcon class="size-4" />
           </span>
         </div>
@@ -118,8 +113,7 @@ const eyebrowClass =
       x-show="loading && !items.length"
       x-cloak
       aria-hidden="true"
-    >
-    </div>
+    ></div>
     <Pagination
       x-show="hasPrevious || hasNext"
       x-cloak

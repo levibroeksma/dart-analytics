@@ -65,14 +65,12 @@ const stepClass = "size-6 border-0 p-0 text-foreground";
     />
   </IconBtn>
   <span aria-live="polite">
-    {
-      labelExpr && (
-        <span
-          class="sr-only"
-          x-text={`(${labelExpr}) + ', '`}
-        />
-      )
-    }
+    {labelExpr && (
+      <span
+        class="sr-only"
+        x-text={`(${labelExpr}) + ', '`}
+      />
+    )}
     <span
       class="tabular-nums"
       x-text={positionExpr}

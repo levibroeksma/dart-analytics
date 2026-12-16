@@ -20,28 +20,23 @@ const { labelExpr, valueExpr, skeletonWidth }: Props = Astro.props;
 import ResultValue from "@components/layout/games/ResultValue.astro";
 ---
 
-<div
-  class="inset-well flex h-16 min-w-0 flex-col-reverse items-center justify-center gap-2 rounded-xl px-3"
->
+<div class="inset-well flex h-16 min-w-0 flex-col-reverse items-center justify-center gap-2 rounded-xl px-3">
   <dt
     class="max-w-full truncate font-mono text-eyebrow font-semibold uppercase text-muted"
     x-text={labelExpr}
-  >
-  </dt>
-  {
-    skeletonWidth ? (
-      <dd class="text-lg/none">
-        <ResultValue
-          class="font-display text-lg/none tabular-nums text-foreground"
-          valueExpr={valueExpr}
-          skeletonWidth={skeletonWidth}
-        />
-      </dd>
-    ) : (
-      <dd
+  ></dt>
+  {skeletonWidth ? (
+    <dd class="text-lg/none">
+      <ResultValue
         class="font-display text-lg/none tabular-nums text-foreground"
-        x-text={valueExpr}
+        valueExpr={valueExpr}
+        skeletonWidth={skeletonWidth}
       />
-    )
-  }
+    </dd>
+  ) : (
+    <dd
+      class="font-display text-lg/none tabular-nums text-foreground"
+      x-text={valueExpr}
+    />
+  )}
 </div>

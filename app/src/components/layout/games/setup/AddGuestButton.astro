@@ -28,9 +28,9 @@ import PlusIcon from "@icons/plus.svg";
     type="button"
     variant="dashed"
     ariaLabel="Add opponent"
-    @click={allowDartbot
-      ? "showOpponentChooser = true"
-      : "showAddGuestModal = true"}
+    @click={
+      allowDartbot ? "showOpponentChooser = true" : "showAddGuestModal = true"
+    }
     class="flex size-13 items-center justify-center rounded-full border-medium"
   >
     <PlusIcon class="size-5 opacity-80" />

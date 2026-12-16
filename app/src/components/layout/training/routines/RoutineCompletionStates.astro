@@ -22,29 +22,27 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import Button from "@components/forms/Button.astro";
 ---
 
-{
-  description && (
-    <div
-      x-show="showFinishConfirm"
-      x-cloak
+{description && (
+  <div
+    x-show="showFinishConfirm"
+    x-cloak
+  >
+    <ConfirmDialog
+      titleId="routine-finish-confirm-title"
+      title="Finish session?"
+      description={description}
+      confirmLabel="Finish"
+      onCancel="cancelFinish()"
+      onConfirm="confirmFinish()"
+      dismissible={false}
     >
-      <ConfirmDialog
-        titleId="routine-finish-confirm-title"
-        title="Finish session?"
-        description={description}
-        confirmLabel="Finish"
-        onCancel="cancelFinish()"
-        onConfirm="confirmFinish()"
-        dismissible={false}
-      >
-        <InlayRow
-          slot="context"
-          rowExpr="stepContextRow()"
-        />
-      </ConfirmDialog>
-    </div>
-  )
-}
+      <InlayRow
+        slot="context"
+        rowExpr="stepContextRow()"
+      />
+    </ConfirmDialog>
+  </div>
+)}
 <div
   x-show="finished && completionStatus === 'failed'"
   x-cloak

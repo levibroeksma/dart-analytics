@@ -42,9 +42,11 @@ const skeleton = "inline-block animate-pulse rounded-md bg-skeleton align-top";
     x-show="!loading"
     x-cloak
   >
-    <span x-text="hero.direction"></span>{" "}<span
+    <span x-text="hero.direction"></span>{" "}
+    <span
       class="font-semibold text-accent-bright"
       x-text="hero.delta"
-    ></span> in the <span x-text="hero.window"></span>
+    ></span>{" "}
+    in the <span x-text="hero.window"></span>
   </span>
 </div>

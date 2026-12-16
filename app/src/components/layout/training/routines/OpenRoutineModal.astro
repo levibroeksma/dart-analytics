@@ -35,9 +35,11 @@ import InlayRow from "@components/ui/InlayRow.astro";
     <span
       x-show="openRoutineStartedLabel()"
       x-cloak
-      >from <span x-text="openRoutineStartedLabel()"></span></span
-    > is still open. Resume it at your first unfinished step, or abandon it to start
-    this one.
+    >
+      from <span x-text="openRoutineStartedLabel()"></span>
+    </span>{" "}
+    is still open. Resume it at your first unfinished step, or abandon it to
+    start this one.
   </p>
   <InlayRow
     parts={[
@@ -50,8 +52,7 @@ import InlayRow from "@components/ui/InlayRow.astro";
     x-show="openRoutineError"
     x-text="openRoutineError"
     x-cloak
-  >
-  </p>
+  ></p>
 
   <div
     slot="footer"

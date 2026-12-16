@@ -36,54 +36,52 @@ import { groupedGames } from "@lib/game/rulesets/games-visibility";
       <DifficultyLegend inlay />
     </div>
 
-    {
-      groupedGames().map((group) => (
-        <div
-          class="flex flex-col gap-2 pt-2.5"
-          x-show={`groupVisible('${group.key}')`}
-          x-cloak
-        >
-          <span class="section-eyebrow">{group.title}</span>
-          <div class="catalog-rows">
-            {group.games.map((game) => (
-              <CatalogRow
-                href={game.href}
-                x-show={`isVisible('${game.rulesetVersionKey}')`}
-                x-cloak
+    {groupedGames().map((group) => (
+      <div
+        class="flex flex-col gap-2 pt-2.5"
+        x-show={`groupVisible('${group.key}')`}
+        x-cloak
+      >
+        <span class="section-eyebrow">{group.title}</span>
+        <div class="catalog-rows">
+          {group.games.map((game) => (
+            <CatalogRow
+              href={game.href}
+              x-show={`isVisible('${game.rulesetVersionKey}')`}
+              x-cloak
+            >
+              <Fragment slot="title">{game.title}</Fragment>
+              <CatalogCardPlaceholder
+                slot="meter"
+                part="meter"
+                showExpr="tagsLoading"
+              />
+              <DifficultyMeter
+                slot="meter"
+                levelExpr={`gameLevel('${game.gameTypeKey}', '${game.rulesetVersionKey}')`}
+              />
+              <Fragment slot="caption">{game.caption}</Fragment>
+              <CatalogCardPlaceholder
+                slot="tags"
+                part="tags"
+                showExpr="tagsLoading"
+              />
+              <template
+                slot="tags"
+                x-for={`tag in gameTags('${game.gameTypeKey}', '${game.rulesetVersionKey}')`}
+                {...{ ":key": "tag.key" }}
               >
-                <Fragment slot="title">{game.title}</Fragment>
-                <CatalogCardPlaceholder
-                  slot="meter"
-                  part="meter"
-                  showExpr="tagsLoading"
+                <Tag
+                  nameExpr="tag.name"
+                  axisExpr="tag.axis"
+                  primaryExpr="tag.primary"
                 />
-                <DifficultyMeter
-                  slot="meter"
-                  levelExpr={`gameLevel('${game.gameTypeKey}', '${game.rulesetVersionKey}')`}
-                />
-                <Fragment slot="caption">{game.caption}</Fragment>
-                <CatalogCardPlaceholder
-                  slot="tags"
-                  part="tags"
-                  showExpr="tagsLoading"
-                />
-                <template
-                  slot="tags"
-                  x-for={`tag in gameTags('${game.gameTypeKey}', '${game.rulesetVersionKey}')`}
-                  {...{ ":key": "tag.key" }}
-                >
-                  <Tag
-                    nameExpr="tag.name"
-                    axisExpr="tag.axis"
-                    primaryExpr="tag.primary"
-                  />
-                </template>
-              </CatalogRow>
-            ))}
-          </div>
+              </template>
+            </CatalogRow>
+          ))}
         </div>
-      ))
-    }
+      </div>
+    ))}
 
     <div
       class="alert rounded-md border border-border px-4 py-3 space-y-2"

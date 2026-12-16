@@ -36,9 +36,7 @@ const skeleton =
   x-show="tiles.length"
   x-cloak
 >
-  <div
-    class="flex items-center justify-between gap-2 font-mono text-eyebrow font-semibold uppercase"
-  >
+  <div class="flex items-center justify-between gap-2 font-mono text-eyebrow font-semibold uppercase">
     <span x-text="hero?.title"></span>
     <span class={captionClass}> vs previous period </span>
   </div>
@@ -60,8 +58,9 @@ const skeleton =
       x-show={pillSkeleton}
       x-cloak
       aria-hidden="true"
-      >&nbsp;</span
     >
+      &nbsp;
+    </span>
     <span
       class="shrink-0 rounded-full px-2.5 py-1 font-mono text-eyebrow font-semibold whitespace-nowrap uppercase"
       :class={pillClass}
