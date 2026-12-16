@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { getSession, token } = vi.hoisted(() => {
   vi.stubGlobal("location", { origin: "https://app.example.com" });
   return { getSession: vi.fn(), token: vi.fn() };
 });
 
-vi.mock("@neondatabase/neon-js/auth", () => ({
+vi.mock("@neon/auth", () => ({
   createAuthClient: () => ({ getSession, token }),
 }));
 
@@ -88,6 +88,47 @@ describe("getAccessToken", () => {
     expect(getSession).toHaveBeenCalledTimes(1);
     expect(getSession.mock.calls[0]![0]).toMatchObject({
       query: { disableCookieCache: true },
+    });
+  });
+
+  describe("when an auth request throws", () => {
+    const failure = Object.assign(new Error("Load failed"), {
+      code: "unexpected_failure",
+      status: 500,
+    });
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("retries the session fetch past every cache and returns its JWT", async () => {
+      const fresh = jwt(600);
+      getSession
+        .mockRejectedValueOnce(failure)
+        .mockResolvedValueOnce(sessionWith(fresh));
+
+      const pending = getAccessToken();
+      await vi.runAllTimersAsync();
+
+      expect(await pending).toBe(fresh);
+      expect(getSession.mock.calls[1]![0]).toMatchObject({
+        fetchOptions: { headers: { "X-Force-Fetch": "true" } },
+      });
+    });
+
+    it("rethrows the last failure once every attempt has failed", async () => {
+      getSession.mockRejectedValue(failure);
+      token.mockRejectedValue(failure);
+
+      const pending = getAccessToken();
+      const settled = pending.catch((error: unknown) => error);
+      await vi.runAllTimersAsync();
+
+      expect(await settled).toBe(failure);
+      expect(getSession).toHaveBeenCalledTimes(3);
     });
   });
 });

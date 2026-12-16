@@ -1,5 +1,9 @@
 ---
+<<<<<<<< HEAD:decisions/game-engine/D0606-high-and-low-on-visit-points-kernel.md
 id: D0606
+========
+id: D0607
+>>>>>>>> origin/feat/high-and-low:decisions/game-engine/D0607-high-and-low-on-visit-points-kernel.md
 status: accepted
 date: 2026-12-16
 origin: contemporaneous
