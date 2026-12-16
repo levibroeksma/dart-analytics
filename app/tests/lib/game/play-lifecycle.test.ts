@@ -72,6 +72,7 @@ import type {
   TurnFact,
 } from "@modules/types";
 import type { GameEngine, GameEngineFactory } from "@modules/interfaces";
+import { SessionApiError } from "@client/api/session-api-error";
 import type {
   BotDartThrower,
   BotFlight,
@@ -1779,6 +1780,43 @@ describe("playUploadAndCompleteSession", () => {
     expect(context.completionStatus).toBe("failed");
     expect(context.completionError).toBe(
       "Could not save your game. Check your connection and retry.",
+    );
+  });
+
+  it("names the server's error code and request ref when the upload is refused", async () => {
+    vi.mocked(appendBatch).mockRejectedValue(
+      new SessionApiError(
+        "UNAUTHORIZED",
+        "Authentication required",
+        "7f3a91c2-0000-4000-8000-000000000000",
+      ),
+    );
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+
+    await playUploadAndCompleteSession(context, (state) => ({
+      tally: state.tally,
+    }));
+
+    expect(context.completionStatus).toBe("failed");
+    expect(context.completionError).toBe(
+      "Could not save your game (UNAUTHORIZED, ref 7f3a91c2). Check your connection and retry.",
+    );
+  });
+
+  it("names the error code without a ref when the request never reached the server", async () => {
+    vi.mocked(appendBatch).mockRejectedValue(
+      new SessionApiError("SERVICE_UNAVAILABLE", "Service unavailable", ""),
+    );
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+
+    await playUploadAndCompleteSession(context, (state) => ({
+      tally: state.tally,
+    }));
+
+    expect(context.completionError).toBe(
+      "Could not save your game (SERVICE_UNAVAILABLE). Check your connection and retry.",
     );
   });
 

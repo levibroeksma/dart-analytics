@@ -19,12 +19,18 @@ export function ok(data: unknown, requestId: string, status = 200): Response {
   });
 }
 
-/** Frozen error envelope; status/message/retryable come from the registry. */
+/**
+ * Frozen error envelope; status/message/retryable come from the registry.
+ * Every refusal is logged with its code, request id and details: the client
+ * shows the code and the request id's first block, and the Worker logs record
+ * no response body, so this line is the only place the reason survives.
+ */
 export function fail(
   code: ErrorCode,
   requestId: string,
   details: Record<string, unknown> = {},
 ): Response {
+  console.warn(`[api] ${code} requestId=${requestId}`, JSON.stringify(details));
   const { status, message, retryable } = ERROR_HTTP[code];
   return new Response(
     JSON.stringify({
