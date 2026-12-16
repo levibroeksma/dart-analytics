@@ -20,6 +20,7 @@ import { fivesEngineFactory } from "@modules/game/fives.engine.module";
 import { gotchaEngineFactory } from "@modules/game/gotcha.engine.module";
 import { oversEngineFactory } from "@modules/game/overs.engine.module";
 import { knockoutEngineFactory } from "@modules/game/knockout.engine.module";
+import { highAndLowEngineFactory } from "@modules/game/high-and-low.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
@@ -1223,6 +1224,33 @@ describe("summarizeProgress — KNOCKOUT_V1", () => {
     expect(summarizeProgress("KNOCKOUT_V1", config, facts)).toEqual({
       detail: "Round 2 · 3 left",
       big: { value: "100", label: "TARGET" },
+    });
+  });
+});
+
+describe("summarizeProgress — HIGH_AND_LOW_V1", () => {
+  const config = {
+    lives: 3 as const,
+    seats: [
+      YOU,
+      { ...YOU, participantRef: "p2", sideKey: "B" },
+      { ...YOU, participantRef: "p3", sideKey: "C" },
+    ],
+  };
+
+  it("reads the round, the seats still in and the shared target a re-throw set", () => {
+    expect(summarizeProgress("HIGH_AND_LOW_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "Round 1 · 3 left",
+      big: null,
+    });
+    const facts = factsAfter(
+      highAndLowEngineFactory,
+      config,
+      [100, 120, 90, 50],
+    );
+    expect(summarizeProgress("HIGH_AND_LOW_V1", config, facts)).toEqual({
+      detail: "Round 2 · 3 left",
+      big: { value: "50", label: "TARGET" },
     });
   });
 });

@@ -1,0 +1,31 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One to three guests: `HIGH_AND_LOW_MIN_GUESTS`/`HIGH_AND_LOW_MAX_GUESTS` in
+// `high-and-low-seats.ts`, which this prerendered form cannot import (its
+// client imports run at build time).
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 3;
+const lockedRows = [
+  { label: "LIVES", value: "3" },
+  { label: "BEAT", value: "Strictly higher" },
+  { label: "MISS", value: "Lose a life, re-throw" },
+];
+const infoSection = {
+  title: "High and Low rules",
+  description:
+    "Beat the last score or lose a life. Seat 1's opening visit sets the first target. Each later visit must score strictly more than the target; a beat becomes the new target. A tie or lower visit costs a life, and that player throws again to set a fresh target. Out at zero lives; the last player with a life wins. Two to four players, in the order seated. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="High and Low"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={MIN_GUESTS}
+  maxGuests={MAX_GUESTS}
+/>

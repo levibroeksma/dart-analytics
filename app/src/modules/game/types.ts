@@ -1145,6 +1145,21 @@ export type OversState = MultiSeatState<OversSeatState> & {
   seats: OversSeatState[];
 };
 
+/** What a last-seat-standing fold (Knockout, High and Low) carries between visits: the shared target (null before the opening visit), the seat to throw, the round and the order seats went out. */
+export type LastStandingWalk = {
+  target: number | null;
+  active: string;
+  round: number;
+  outOrder: string[];
+};
+
+/** A last-seat-standing seat's running tally: its kernel seat, highest visit and how its last visit went. */
+export type LastStandingTally = {
+  kernel: VisitPointsSeat;
+  highest: number;
+  last: unknown;
+};
+
 /** How a Knockout visit went against the shared target: the opening visit only sets it. */
 export type KnockoutJudgement = "OPEN" | "SURVIVE" | "STRIKE";
 
@@ -1175,6 +1190,39 @@ export type KnockoutState = MultiSeatState<KnockoutSeatState> & {
   round: number;
   outOrder: string[];
   seats: KnockoutSeatState[];
+};
+
+/** How a High and Low visit went: setting the target (opening visit or re-throw), beating it, or missing it. */
+export type HighAndLowJudgement = "SET" | "BEAT" | "MISS";
+
+/**
+ * One High and Low seat: the sum of its closed visits (for the average),
+ * closed visits, the open board visit's total and darts, its last closed
+ * visit's total, lives left, highest visit, how its last visit went, whether
+ * it is out, and its finishing place once out (last out is 2nd).
+ */
+export type HighAndLowSeatState = SeatState &
+  Pick<
+    VisitPointsSeat,
+    "visits" | "openTotal" | "dartsInVisit" | "lastVisitTotal"
+  > & {
+    total: number;
+    lives: number;
+    highest: number;
+    last: HighAndLowJudgement | null;
+    out: boolean;
+    outPlace: number | null;
+  };
+
+/** High and Low's folded state: the shared target (null before the opening visit), the seat owing a re-throw, the round, the order seats went out. */
+export type HighAndLowState = MultiSeatState<HighAndLowSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  target: number | null;
+  rethrowRef: string | null;
+  round: number;
+  outOrder: string[];
+  seats: HighAndLowSeatState[];
 };
 
 /**

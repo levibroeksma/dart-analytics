@@ -3,6 +3,9 @@ import {
   isKeypadVisitTotal,
   keypadVisitInput,
   keypadVisitRaceSpec,
+  foldLastStanding,
+  passToNextSeatIn,
+  placedVisitSeatFields,
   stepClosesVisit,
   visitTotalSeatFields,
   VISIT_TOTAL_RULES,
@@ -664,5 +667,138 @@ describe("stepClosesVisit and visitTotalSeatFields", () => {
       openTotal: 20,
       dartsInVisit: 1,
     });
+  });
+});
+
+describe("placedVisitSeatFields", () => {
+  const keypad = (total: number) =>
+    ({ darts: [], totalScore: total, completedAt: "now" }) as never;
+  const seat = { participantRef: "b", sideKey: "B" };
+
+  it("carries the kernel fields, highest and last judgement of a seat still in", () => {
+    const tally = {
+      kernel: foldVisitPoints([keypad(60), keypad(40)], VISIT_TOTAL_RULES),
+      highest: 60,
+      last: "MISS",
+    };
+    expect(placedVisitSeatFields(seat, tally, ["a", "b", "c"], [])).toEqual({
+      participantRef: "b",
+      sideKey: "B",
+      total: 100,
+      visits: 2,
+      openTotal: 0,
+      dartsInVisit: 0,
+      lastVisitTotal: 40,
+      highest: 60,
+      last: "MISS",
+      out: false,
+      outPlace: null,
+    });
+  });
+
+  it("places a seat out in reverse order of going out", () => {
+    const tally = {
+      kernel: foldVisitPoints([], VISIT_TOTAL_RULES),
+      highest: 0,
+      last: null,
+    };
+    const order = ["a", "b", "c"];
+    expect(placedVisitSeatFields(seat, tally, order, ["b"])).toMatchObject({
+      out: true,
+      outPlace: 3,
+    });
+    expect(placedVisitSeatFields(seat, tally, order, ["a", "b"])).toMatchObject(
+      { outPlace: 2 },
+    );
+  });
+});
+
+describe("passToNextSeatIn", () => {
+  it("passes to the next seat still in and counts a round on the wrap", () => {
+    const walk = { target: 60, active: "b", round: 1, outOrder: ["c"] };
+    passToNextSeatIn(walk, "b", ["a", "b", "c"]);
+    expect(walk).toMatchObject({ active: "a", round: 2 });
+    passToNextSeatIn(walk, "a", ["a", "b", "c"]);
+    expect(walk).toMatchObject({ active: "b", round: 2 });
+  });
+});
+
+describe("foldLastStanding", () => {
+  const seats = [
+    { participantRef: "a", sideKey: "A" },
+    { participantRef: "b", sideKey: "B" },
+  ];
+  const turn = (participantRef: string, total: number | null) =>
+    ({
+      participantRef,
+      darts: total === null ? [{ score: 20 }] : [],
+      totalScore: total ?? 20,
+      completedAt: total === null ? null : "now",
+    }) as never;
+  type Tally = {
+    kernel: ReturnType<typeof foldVisitPoints>;
+    highest: number;
+    last: string | null;
+    fails: number;
+  };
+  type Walk = Parameters<typeof passToNextSeatIn>[0];
+  const rules = {
+    freshTally: (): Tally => ({
+      kernel: foldVisitPoints([], VISIT_TOTAL_RULES),
+      highest: 0,
+      last: null as string | null,
+      fails: 0,
+    }),
+    walk: {},
+    step(walk: Walk, ref: string, tally: Tally, order: readonly string[]) {
+      const total = tally.kernel.lastVisitTotal ?? 0;
+      tally.highest = Math.max(tally.highest, total);
+      tally.last = walk.target !== null && total < walk.target ? "FAIL" : "OK";
+      if (tally.last === "FAIL") tally.fails += 1;
+      else walk.target = total;
+      if (tally.fails > 0) walk.outOrder.push(ref);
+      passToNextSeatIn(walk, ref, order);
+    },
+    seatExtras: (tally: Tally) => ({ fails: tally.fails }),
+  };
+
+  it("walks closed visits through the step and keeps the game going", () => {
+    const state = foldLastStanding(
+      { turns: [turn("a", 60)] } as never,
+      seats,
+      rules,
+    );
+    expect(state).toMatchObject({
+      status: "IN_PROGRESS",
+      activeParticipantRef: "b",
+      target: 60,
+      round: 1,
+      outOrder: [],
+    });
+    expect(state.seats[0]).toMatchObject({ highest: 60, last: "OK", fails: 0 });
+    expect(state).not.toHaveProperty("active");
+  });
+
+  it("keeps an open turn's thrower active", () => {
+    const state = foldLastStanding(
+      { turns: [turn("a", 60), turn("b", null)] } as never,
+      seats,
+      rules,
+    );
+    expect(state.activeParticipantRef).toBe("b");
+  });
+
+  it("ends when one seat is left and places the seat out", () => {
+    const state = foldLastStanding(
+      { turns: [turn("a", 60), turn("b", 40)] } as never,
+      seats,
+      rules,
+    );
+    expect(state).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+      activeParticipantRef: "a",
+    });
+    expect(state.seats[1]).toMatchObject({ out: true, outPlace: 2, fails: 1 });
   });
 });

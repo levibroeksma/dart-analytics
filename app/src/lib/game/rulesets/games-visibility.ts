@@ -95,6 +95,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
       "Match or beat the target or take a strike. Three or four players.",
   },
   {
+    rulesetVersionKey: "HIGH_AND_LOW_V1",
+    gameTypeKey: "HIGH_AND_LOW",
+    group: "MATCH_PLAY",
+    href: "/games/high-and-low/setup",
+    title: "High and Low",
+    caption: "Beat the last visit or lose a life and set a new target.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",

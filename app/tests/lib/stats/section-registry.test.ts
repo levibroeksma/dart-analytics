@@ -571,6 +571,13 @@ describe("statistics section registry", () => {
     expect(tagsForGameType("KNOCKOUT")).toEqual(new Set(["board", "scoring"]));
   });
 
+  it("gives High and Low no result direction and the board and scoring tags", () => {
+    expect(RESULT_DIRECTION.HIGH_AND_LOW).toBeNull();
+    expect(tagsForGameType("HIGH_AND_LOW")).toEqual(
+      new Set(["board", "scoring"]),
+    );
+  });
+
   it("gives Fives no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.FIVES).toBeNull();
     expect(tagsForGameType("FIVES")).toEqual(new Set(["board"]));

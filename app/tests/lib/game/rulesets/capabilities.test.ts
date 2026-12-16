@@ -40,6 +40,7 @@ describe("RULESET_CAPABILITIES", () => {
       "GOLF_DARTS_V1",
       "GOTCHA_V1",
       "HARE_AND_HOUNDS_V1",
+      "HIGH_AND_LOW_V1",
       "INDY_500_V1",
       "KILLER_V1",
       "KNOCKOUT_V1",
@@ -199,6 +200,7 @@ describe("capableRulesets", () => {
       "GOLF_DARTS_V1",
       "GOTCHA_V1",
       "HARE_AND_HOUNDS_V1",
+      "HIGH_AND_LOW_V1",
       "INDY_500_V1",
       "KILLER_V1",
       "KNOCKOUT_V1",
@@ -584,6 +586,25 @@ describe("KNOCKOUT_V1", () => {
   it("belongs to the KNOCKOUT game type with the board and scoring tags", () => {
     expect(GAME_TYPE_BY_RULESET.KNOCKOUT_V1).toBe("KNOCKOUT");
     expect(STATS_TAGS.KNOCKOUT_V1).toEqual(["board", "scoring"]);
+  });
+});
+
+describe("HIGH_AND_LOW_V1", () => {
+  it("takes Score Training's visit-total and board pairs", () => {
+    expect(RULESET_CAPABILITIES.HIGH_AND_LOW_V1).toEqual(
+      RULESET_CAPABILITIES.SCORE_TRAINING_V1,
+    );
+    expect(
+      supportsMode("HIGH_AND_LOW_V1", "RECREATIONAL", "DETAILED_DARTS"),
+    ).toBe(false);
+    expect(supportsMode("HIGH_AND_LOW_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      true,
+    );
+  });
+
+  it("belongs to the HIGH_AND_LOW game type with the board and scoring tags", () => {
+    expect(GAME_TYPE_BY_RULESET.HIGH_AND_LOW_V1).toBe("HIGH_AND_LOW");
+    expect(STATS_TAGS.HIGH_AND_LOW_V1).toEqual(["board", "scoring"]);
   });
 });
 

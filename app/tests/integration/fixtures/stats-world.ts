@@ -188,6 +188,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { strikes: 3 },
     script: UNIVERSAL_SCRIPT,
   },
+  HIGH_AND_LOW: {
+    rulesetVersionKey: "HIGH_AND_LOW_V1",
+    stageTypeKey: "LEG",
+    configuration: { lives: 3 },
+    script: UNIVERSAL_SCRIPT,
+  },
   INDY_500: {
     rulesetVersionKey: "INDY_500_V1",
     stageTypeKey: "EXERCISE_BLOCK",

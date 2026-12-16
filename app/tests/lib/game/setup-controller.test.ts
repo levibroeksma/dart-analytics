@@ -3,6 +3,7 @@ import {
   clampRoundCount,
   createGuestRequiredSetupController,
   createSeatNumbersSetupController,
+  createSeatOrderSetupController,
   createPresetSetupController,
   startPresetSession,
 } from "@lib/game/setup-controller";
@@ -572,6 +573,46 @@ describe("createGuestRequiredSetupController", () => {
     const controller = createGuestRequiredSetupController<GuestCtx>(options);
     const ctx = { canStart: () => false, $store: {} } as unknown as GuestCtx;
     await controller.start.call(ctx);
+    expect(sessionsApi.createSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("createSeatOrderSetupController", () => {
+  type GuestCtx = PresetSetupContext & { canStart(): boolean };
+  const controller = createSeatOrderSetupController<GuestCtx>(
+    {
+      gameTypeKey: "KNOCKOUT",
+      rulesetVersionKey: "KNOCKOUT_V1",
+      playHref: "/games/knockout/play",
+      label: "Knockout",
+    },
+    { min: 2, max: 3 },
+  );
+  const withGuests = (count: number) =>
+    ({
+      guests: Array.from({ length: count }, () => ({})),
+    }) as unknown as GuestCtx;
+
+  it("allows Start only between the minimum and maximum guests", () => {
+    expect(controller.canStart.call(withGuests(1))).toBe(false);
+    expect(controller.canStart.call(withGuests(2))).toBe(true);
+    expect(controller.canStart.call(withGuests(3))).toBe(true);
+    expect(controller.canStart.call(withGuests(4))).toBe(false);
+  });
+
+  it("seats typed guests up to the maximum", () => {
+    const ctx = {
+      guests: [{}, {}, {}],
+      newGuestName: "Jo",
+      bot: null,
+    } as unknown as GuestCtx;
+    controller.addGuest.call(ctx);
+    expect(ctx.guests).toHaveLength(3);
+  });
+
+  it("does nothing on Start while blocked", async () => {
+    const ctx = { canStart: () => false, $store: {} } as unknown as GuestCtx;
+    await controller.beginStart.call(ctx);
     expect(sessionsApi.createSession).not.toHaveBeenCalled();
   });
 });
