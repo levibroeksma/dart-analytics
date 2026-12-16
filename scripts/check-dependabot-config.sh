@@ -3,7 +3,7 @@
 # pins (docs/superpowers/specs/2026-11-19-dependency-updates-design.md): npm in
 # /app and github-actions in /, weekly Monday 06:00 Europe/Amsterdam, a 2-day
 # cooldown, at most 5 open PRs, and minor+patch grouped with majors left
-# ungrouped, and npm ignoring typescript majors only ([pending:typescript-majors-wait-for-astro-check]). Also guards .github/workflows/dependency-review.yml: read +
+# ungrouped, and npm ignoring typescript majors only (D0602). Also guards .github/workflows/dependency-review.yml: read +
 # PR-comment permissions only, Dependabot-only jobs, SHA-pinned actions, the
 # Claude step on the workflow token, in default permission mode, limited to
 # read, domain-scoped fetch and comment tools, and to the dependabot bot.
