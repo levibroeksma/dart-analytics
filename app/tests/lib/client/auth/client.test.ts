@@ -1,0 +1,93 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const { getSession, token } = vi.hoisted(() => {
+  vi.stubGlobal("location", { origin: "https://app.example.com" });
+  return { getSession: vi.fn(), token: vi.fn() };
+});
+
+vi.mock("@neondatabase/neon-js/auth", () => ({
+  createAuthClient: () => ({ getSession, token }),
+}));
+
+vi.unmock("@client/auth/client");
+
+import { getAccessToken } from "@client/auth/client";
+
+function jwt(expSecondsFromNow: number): string {
+  const encode = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  const exp = Math.floor(Date.now() / 1000) + expSecondsFromNow;
+  return `${encode({ alg: "EdDSA" })}.${encode({ sub: "u1", exp })}.sig`;
+}
+
+function sessionWith(tokenValue: string | null) {
+  return {
+    data:
+      tokenValue === null ? null : { session: { token: tokenValue }, user: {} },
+    error: null,
+  };
+}
+
+describe("getAccessToken", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("returns the session JWT while it is still valid", async () => {
+    const valid = jwt(600);
+    getSession.mockResolvedValue(sessionWith(valid));
+
+    expect(await getAccessToken()).toBe(valid);
+    expect(getSession).toHaveBeenCalledTimes(1);
+    expect(token).not.toHaveBeenCalled();
+  });
+
+  it("refetches the session past every cache when the cached JWT has expired", async () => {
+    const fresh = jwt(600);
+    getSession
+      .mockResolvedValueOnce(sessionWith(jwt(-60)))
+      .mockResolvedValueOnce(sessionWith(fresh));
+
+    expect(await getAccessToken()).toBe(fresh);
+    expect(getSession).toHaveBeenCalledTimes(2);
+    expect(getSession.mock.calls[1]![0]).toMatchObject({
+      query: { disableCookieCache: true },
+      fetchOptions: { headers: { "X-Force-Fetch": "true" } },
+    });
+  });
+
+  it("refetches when the session carries an opaque token instead of a JWT", async () => {
+    const fresh = jwt(600);
+    getSession
+      .mockResolvedValueOnce(sessionWith("opaque-session-token"))
+      .mockResolvedValueOnce(sessionWith(fresh));
+
+    expect(await getAccessToken()).toBe(fresh);
+  });
+
+  it("falls back to the JWT endpoint when the refetched session still has no JWT", async () => {
+    const minted = jwt(900);
+    getSession.mockResolvedValue(sessionWith("opaque-session-token"));
+    token.mockResolvedValue({ data: { token: minted }, error: null });
+
+    expect(await getAccessToken()).toBe(minted);
+  });
+
+  it("returns null when there is no session at all", async () => {
+    getSession.mockResolvedValue(sessionWith(null));
+    token.mockResolvedValue({ data: null, error: { status: 401 } });
+
+    expect(await getAccessToken()).toBeNull();
+  });
+
+  it("skips the cache on the first call when asked to force a refresh", async () => {
+    const fresh = jwt(600);
+    getSession.mockResolvedValue(sessionWith(fresh));
+
+    expect(await getAccessToken({ forceRefresh: true })).toBe(fresh);
+    expect(getSession).toHaveBeenCalledTimes(1);
+    expect(getSession.mock.calls[0]![0]).toMatchObject({
+      query: { disableCookieCache: true },
+    });
+  });
+});
