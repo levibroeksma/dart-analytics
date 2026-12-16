@@ -108,6 +108,30 @@ describe("Shanghai engine batch through its validator (VISUAL_BOARD, 1v1)", () =
     });
   }
 
+  for (const difficulty of ["NORMAL", "HARD"] as const) {
+    for (const seed of [1, 2, 3]) {
+      it(`SHANGHAI_V3 ${difficulty} on numbers 11-20, seed ${seed}`, () => {
+        const config: ShanghaiV3Snapshot & { seats: typeof SEATS } = {
+          difficulty,
+          rangeStart: 11,
+          rangeEnd: 20,
+          instantWin: true,
+          seats: SEATS,
+        };
+        const engine = new ShanghaiEngine(config, undefined, "SHANGHAI_V3");
+        const batch = playToCompletion(engine, seed);
+        expect(
+          validate(shanghaiV3Validator, batch, {
+            difficulty,
+            range_start: 11,
+            range_end: 20,
+            instant_win: true,
+          }),
+        ).toEqual({ valid: true });
+      });
+    }
+  }
+
   it("still rejects a visit total that no target hit explains", () => {
     const engine = new ShanghaiEngine(
       { difficulty: "NORMAL", seats: SEATS } as ShanghaiV2Snapshot & {

@@ -38,6 +38,44 @@ describe("authStore.init", () => {
   });
 });
 
+describe("authStore.init on a resumed page", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("refetches the session past the client cache before sending a protected page to login", async () => {
+    const replace = vi.fn();
+    vi.stubGlobal("location", { pathname: "/games", replace });
+    vi.mocked(authClient.getSession)
+      .mockResolvedValueOnce({ data: null, error: { status: 401 } })
+      .mockResolvedValueOnce({ data: { session: { id: "s1" } }, error: null });
+
+    const store = authStore();
+    await store.init();
+
+    expect(authClient.getSession).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(authClient.getSession).mock.calls[1]![0]).toMatchObject({
+      query: { disableCookieCache: true },
+      fetchOptions: { headers: { "X-Force-Fetch": "true" } },
+    });
+    expect(replace).not.toHaveBeenCalled();
+    expect(store.status).toBe("authenticated");
+  });
+
+  it("still sends a protected page to login when the refetch finds no session", async () => {
+    const replace = vi.fn();
+    vi.stubGlobal("location", { pathname: "/games", replace });
+    vi.mocked(authClient.getSession).mockResolvedValue({
+      data: null,
+      error: null,
+    });
+
+    await authStore().init();
+
+    expect(replace).toHaveBeenCalledWith("/login");
+  });
+});
+
 describe("authStore.signIn", () => {
   beforeEach(() => vi.resetAllMocks());
 
