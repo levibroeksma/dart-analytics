@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { ok, fail } from "@server/envelope";
 import { ERROR_HTTP } from "@server/errors";
 
@@ -25,6 +25,18 @@ describe("ok()", () => {
 });
 
 describe("fail()", () => {
+  it("logs the code, request id and details, so a refused request can be found in the Worker logs", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    fail("VALIDATION_FAILED", REQUEST_ID, { issues: ["dart 1 claims zone"] });
+
+    expect(warn).toHaveBeenCalledWith(
+      `[api] VALIDATION_FAILED requestId=${REQUEST_ID}`,
+      JSON.stringify({ issues: ["dart 1 claims zone"] }),
+    );
+    warn.mockRestore();
+  });
+
   it("emits X-Request-Id carrying the same id the body echoes", async () => {
     const response = fail("VALIDATION_FAILED", REQUEST_ID, { field: "score" });
 

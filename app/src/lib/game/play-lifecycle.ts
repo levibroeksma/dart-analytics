@@ -734,6 +734,24 @@ export function playPreviewSegments(
   });
 }
 
+/** What a failed upload or completion call can carry: an API or auth error code, and the server's request id. */
+type SaveFailure = { code?: unknown; message?: string; requestId?: unknown };
+
+/**
+ * The cause shown inside the save error, e.g. ` (UNAUTHORIZED, ref 7f3a91c2)`:
+ * the error code, and the first block of the server's request id when the
+ * request reached the Worker. Lets a failed save on a phone be matched to its
+ * Worker log line. Empty when the error carries no code.
+ */
+function saveFailureCause(error: SaveFailure): string {
+  if (typeof error.code !== "string" || !error.code) return "";
+  const ref =
+    typeof error.requestId === "string" && error.requestId
+      ? `, ref ${error.requestId.split("-")[0]}`
+      : "";
+  return ` (${error.code}${ref})`;
+}
+
 /**
  * Uploads the fact log, then marks the session COMPLETED. On this path
  * only, SESSION_ALREADY_COMPLETED counts as success. Final state is read
@@ -768,13 +786,12 @@ export async function playUploadAndCompleteSession<
     await appendBatch(sessionId, idempotencyKey, batch);
     await completeSession(sessionId, "COMPLETED");
   } catch (err: unknown) {
-    const error = err as { code?: string; message?: string };
+    const error = err as SaveFailure;
     const alreadyCompleted =
       error.code === "SESSION_ALREADY_COMPLETED" ||
       error.message?.includes("SESSION_ALREADY_COMPLETED");
     if (!alreadyCompleted) {
-      context.completionError =
-        "Could not save your game. Check your connection and retry.";
+      context.completionError = `Could not save your game${saveFailureCause(error)}. Check your connection and retry.`;
       context.completionStatus = "failed";
       return;
     }
