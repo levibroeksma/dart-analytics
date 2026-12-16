@@ -86,7 +86,7 @@
     "jsdom": "^29.1.1",
     "lint-staged": "^17.6.3",
     "opentype.js": "^2.0.1",
-    "postgres": "^3.4.9",
+    "postgres": "^4.3.0",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "0.14.1",
     "tsx": "^4.23.15",
