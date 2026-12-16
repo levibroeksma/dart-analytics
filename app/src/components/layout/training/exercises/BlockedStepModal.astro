@@ -36,8 +36,10 @@ import InlayRow from "@components/ui/InlayRow.astro";
     <span
       x-show="blockingStartedLabel()"
       x-cloak
-      >from <span x-text="blockingStartedLabel()"></span></span
-    > is still open, so this step cannot start. Abandon it to play your Finishing
+    >
+      from <span x-text="blockingStartedLabel()"></span>
+    </span>{" "}
+    is still open, so this step cannot start. Abandon it to play your Finishing
     step now.
   </p>
   <InlayRow parts={["'Ten Up One Down'", "blockingStartedLabel()"]} />
@@ -46,8 +48,7 @@ import InlayRow from "@components/ui/InlayRow.astro";
     x-show="blockingError"
     x-text="blockingError"
     x-cloak
-  >
-  </p>
+  ></p>
 
   <SheetActions slot="footer">
     <Button

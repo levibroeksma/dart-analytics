@@ -45,28 +45,21 @@ const className = cn(
 ---
 
 <div class={className}>
-  <div
-    class="@container flex min-w-0 flex-col items-center justify-center gap-2"
-  >
+  <div class="@container flex min-w-0 flex-col items-center justify-center gap-2">
     <slot name="above" />
     <p
       class="whitespace-nowrap font-display leading-none tabular-nums text-foreground text-shadow-glow"
       :class={`$bigValueSize(${valueExpr})`}
       x-text={valueExpr}
-    >
-    </p>
-    {
-      caption && (
-        <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
-          {caption}
-        </span>
-      )
-    }
+    ></p>
+    {caption && (
+      <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
+        {caption}
+      </span>
+    )}
     <slot name="route" />
   </div>
-  <div
-    class="flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-4"
-  >
+  <div class="flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-4">
     <slot />
     <slot name="progress" />
   </div>

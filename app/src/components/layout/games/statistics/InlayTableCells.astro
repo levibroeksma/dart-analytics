@@ -28,18 +28,16 @@ const skeleton =
 ---
 
 <div class={columns.length ? `grid gap-1 ${gridClass}` : "hidden"}>
-  {
-    columns.map((column) => (
-      <span class="flex min-w-0 flex-col gap-0.5">
-        <span class="truncate font-mono text-eyebrow-sm tracking-normal text-muted-foreground uppercase">
-          {column.header}
-        </span>
-        <span
-          class="self-start font-mono text-caption"
-          {...{ ":class": skeleton }}
-          x-text={`row.cells[${column.index}]`}
-        />
+  {columns.map((column) => (
+    <span class="flex min-w-0 flex-col gap-0.5">
+      <span class="truncate font-mono text-eyebrow-sm tracking-normal text-muted-foreground uppercase">
+        {column.header}
       </span>
-    ))
-  }
+      <span
+        class="self-start font-mono text-caption"
+        {...{ ":class": skeleton }}
+        x-text={`row.cells[${column.index}]`}
+      />
+    </span>
+  ))}
 </div>

@@ -64,13 +64,11 @@ const barEffect =
       <h2
         class="truncate font-display text-base text-foreground"
         x-text="$store.replay.header ? (titles[$store.replay.header.gameTypeKey] ?? $store.replay.header.gameTypeKey ?? $store.replay.exerciseTitle) : 'Replay'"
-      >
-      </h2>
+      ></h2>
       <span
         class={eyebrowClass}
         x-text="$store.replay.caption(Intl.DateTimeFormat().resolvedOptions().timeZone)"
-      >
-      </span>
+      ></span>
     </div>
     <button
       type="button"
@@ -124,14 +122,12 @@ const barEffect =
             <span
               class="truncate font-mono text-overline font-semibold text-muted-foreground uppercase"
               x-text="$store.replay.seatSummaries.length > 1 ? summary.seat : '3-dart average'"
-            >
-            </span>
+            ></span>
             <span
               class="font-display tracking-tight text-foreground"
               :class="$store.replay.seatSummaries.length > 1 ? 'text-value' : 'text-summary-lg'"
               x-text="summary.average"
-            >
-            </span>
+            ></span>
           </div>
         </template>
       </div>
@@ -153,8 +149,7 @@ const barEffect =
                 <span
                   class="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black bg-accent"
                   :style="`left: ${marker.leftPercent}%; top: ${marker.topPercent}%`"
-                >
-                </span>
+                ></span>
               </template>
             </div>
           </DartBoard>
@@ -203,19 +198,16 @@ const barEffect =
           <span
             class={turnEyebrowClass}
             x-text="$store.replay.selectedTurn?.label"
-          >
-          </span>
+          ></span>
           <div class="flex items-baseline gap-2 whitespace-nowrap">
             <span
               class="font-mono text-xs font-semibold"
               x-text="$store.replay.selectedTurn?.darts.length ? $store.replay.selectedTurn.darts.map((dart) => dart.label).join('  ·  ') : 'Visit total only'"
-            >
-            </span>
+            ></span>
             <span
               class="font-display text-xl leading-none"
               x-text="$store.replay.selectedTurn?.total"
-            >
-            </span>
+            ></span>
           </div>
           <span
             class="flex flex-wrap items-center justify-center gap-3 text-xs"
@@ -232,15 +224,13 @@ const barEffect =
                   x-show="cell.kind !== 'flag'"
                   x-cloak
                   x-text="cell.label"
-                >
-                </span>
+                ></span>
                 <span
                   class="text-foreground"
                   x-show="cell.kind === 'value'"
                   x-cloak
                   x-text="cell.value ?? ''"
-                >
-                </span>
+                ></span>
                 <Badge
                   variant="error"
                   class="text-xs"
@@ -262,8 +252,7 @@ const barEffect =
                     <span
                       class="size-2 rounded-full"
                       :class="mark === 'hit' ? 'bg-accent' : 'bg-surface-overlay'"
-                    >
-                    </span>
+                    ></span>
                   </template>
                 </span>
               </span>
@@ -294,8 +283,7 @@ const barEffect =
           <span
             class={eyebrowClass}
             x-text="$store.replay.turns.length"
-          >
-          </span>
+          ></span>
         </div>
         <div class="relative flex h-14 items-end gap-0.5">
           <template
@@ -310,15 +298,13 @@ const barEffect =
               :aria-label="`Turn ${bar.index + 1}`"
               :aria-pressed="bar.tone === 'selected'"
               @click="$store.replay.select(bar.index)"
-            >
-            </button>
+            ></button>
           </template>
           <div
             class="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/60"
             aria-hidden="true"
             :style="`bottom: ${$store.replay.averageBarPercent}%`"
-          >
-          </div>
+          ></div>
         </div>
       </div>
 
@@ -350,8 +336,7 @@ const barEffect =
               x-show="$store.replay.seatSummaries.length > 1"
               x-cloak
               x-text="summary.seat"
-            >
-            </span>
+            ></span>
             <div
               class="grid w-full gap-2"
               :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-1' : 'grid-cols-3'"
@@ -367,13 +352,11 @@ const barEffect =
                   <span
                     class="font-display text-lg"
                     x-text="tile.value"
-                  >
-                  </span>
+                  ></span>
                   <span
                     class="font-mono text-eyebrow-sm font-semibold text-muted uppercase"
                     x-text="tile.label"
-                  >
-                  </span>
+                  ></span>
                 </div>
               </template>
             </div>
@@ -401,13 +384,11 @@ const barEffect =
             <span
               class="text-foreground"
               x-text="$store.replay.participantName(entry.participantId)"
-            >
-            </span>
+            ></span>
             <span
               class="text-muted-foreground"
               x-text="`${entry.label}: ${entry.value}`"
-            >
-            </span>
+            ></span>
           </div>
         </template>
       </div>

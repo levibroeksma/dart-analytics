@@ -14,11 +14,9 @@ import SettingLabel from "./SettingLabel.astro";
 const { rows }: Props = Astro.props;
 ---
 
-{
-  rows.map((row) => (
-    <div class="flex flex-col gap-2">
-      <SettingLabel text={row.label} />
-      <p class="text-sm text-foreground">{row.value}</p>
-    </div>
-  ))
-}
+{rows.map((row) => (
+  <div class="flex flex-col gap-2">
+    <SettingLabel text={row.label} />
+    <p class="text-sm text-foreground">{row.value}</p>
+  </div>
+))}

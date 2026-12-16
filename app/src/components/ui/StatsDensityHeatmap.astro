@@ -45,16 +45,13 @@ const hideWhile = loadingExpr ? `!(${loadingExpr})` : undefined;
     x-cloak
     class="pointer-events-none absolute inset-0 size-full"
     aria-hidden="true"
-  >
-  </canvas>
-  {
-    loadingExpr && (
-      <div
-        class="absolute inset-0 animate-pulse rounded-full bg-foreground/10"
-        aria-hidden="true"
-        x-show={loadingExpr}
-        x-cloak
-      />
-    )
-  }
+  ></canvas>
+  {loadingExpr && (
+    <div
+      class="absolute inset-0 animate-pulse rounded-full bg-foreground/10"
+      aria-hidden="true"
+      x-show={loadingExpr}
+      x-cloak
+    />
+  )}
 </DartBoard>

@@ -23,17 +23,18 @@ import ScheduleStrip from "@components/layout/training/schedules/ScheduleStrip.a
         x-show="loading"
         x-cloak
         aria-hidden="true"
-      >
-      </div>
+      ></div>
       <p
         class="text-xs/normal text-pretty text-muted"
         x-show="!loading && hasSchedule()"
         x-cloak
       >
-        <span x-text="`${counts().done} done · `"></span><span
+        <span x-text="`${counts().done} done · `"></span>
+        <span
           class="text-missed"
           x-text="`${counts().missed} missed`"
-        ></span><span x-text="` · ${counts().toGo} to go`"></span>
+        ></span>
+        <span x-text="` · ${counts().toGo} to go`"></span>
       </p>
       <p
         class="text-xs/normal text-pretty text-muted"

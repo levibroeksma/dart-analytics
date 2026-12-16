@@ -34,22 +34,20 @@ const hasSettings = lockedRows !== undefined;
   startBlockedExpr={startBlockedExpr}
 >
   <UserSection {...seats} />
-  {
-    hasSettings && (
-      <SettingSectionShell>
-        <LockedRows rows={lockedRows} />
-        <slot name="notes" />
-        {guestHint && (
-          <p
-            class="text-sm text-muted-foreground"
-            {...guestHintAttrs}
-          >
-            {guestHint}
-          </p>
-        )}
-      </SettingSectionShell>
-    )
-  }
+  {hasSettings && (
+    <SettingSectionShell>
+      <LockedRows rows={lockedRows} />
+      <slot name="notes" />
+      {guestHint && (
+        <p
+          class="text-sm text-muted-foreground"
+          {...guestHintAttrs}
+        >
+          {guestHint}
+        </p>
+      )}
+    </SettingSectionShell>
+  )}
   <InfoSection
     title={rules.title}
     description={rules.description}

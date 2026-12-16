@@ -60,39 +60,37 @@ const refAttrs = boardRef ? { "x-ref": boardRef } : {};
     {...refAttrs}
   >
     <g class="dartboard-group">
-      {
-        BOARD_SEGMENTS.map((segment) => (
-          <g class={`segment ${segment.tone}`}>
-            <path
-              d={segment.singleBig}
-              class="single big"
-            />
-            <path
-              d={segment.singleSmall}
-              class="single small"
-            />
-            <path
-              d={segment.treble}
-              class="multiplier treble"
-            />
-            <path
-              d={segment.double}
-              class="multiplier double"
-            />
-            <text
-              x={segment.labelX}
-              y={segment.labelY}
-              dy="0.35em"
-              text-anchor="middle"
-              font-size="16px"
-              font-weight="bold"
-              font-family="sans-serif"
-            >
-              {segment.label}
-            </text>
-          </g>
-        ))
-      }
+      {BOARD_SEGMENTS.map((segment) => (
+        <g class={`segment ${segment.tone}`}>
+          <path
+            d={segment.singleBig}
+            class="single big"
+          />
+          <path
+            d={segment.singleSmall}
+            class="single small"
+          />
+          <path
+            d={segment.treble}
+            class="multiplier treble"
+          />
+          <path
+            d={segment.double}
+            class="multiplier double"
+          />
+          <text
+            x={segment.labelX}
+            y={segment.labelY}
+            dy="0.35em"
+            text-anchor="middle"
+            font-size="16px"
+            font-weight="bold"
+            font-family="sans-serif"
+          >
+            {segment.label}
+          </text>
+        </g>
+      ))}
       <g class="bullSegment">
         <circle
           r="15.9"
@@ -104,29 +102,27 @@ const refAttrs = boardRef ? { "x-ref": boardRef } : {};
         ></circle>
       </g>
     </g>
-    {
-      (highlightPathExpr || dimPathExpr) && (
-        <g
-          class="board-highlight-group pointer-events-none"
-          aria-hidden="true"
-        >
-          {dimPathExpr && (
-            <path
-              class="fill-black/60"
-              fill-rule="evenodd"
-              {...{ ":d": dimPathExpr }}
-            />
-          )}
-          {highlightPathExpr && (
-            <path
-              stroke-width="3"
-              class="highlight-glow fill-none stroke-accent"
-              {...{ ":d": highlightPathExpr }}
-            />
-          )}
-        </g>
-      )
-    }
+    {(highlightPathExpr || dimPathExpr) && (
+      <g
+        class="board-highlight-group pointer-events-none"
+        aria-hidden="true"
+      >
+        {dimPathExpr && (
+          <path
+            class="fill-black/60"
+            fill-rule="evenodd"
+            {...{ ":d": dimPathExpr }}
+          />
+        )}
+        {highlightPathExpr && (
+          <path
+            stroke-width="3"
+            class="highlight-glow fill-none stroke-accent"
+            {...{ ":d": highlightPathExpr }}
+          />
+        )}
+      </g>
+    )}
   </svg>
 
   <slot />

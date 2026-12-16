@@ -56,7 +56,8 @@ const dynamicClass =
 
 <span
   class={className}
-  {...dynamicClass === undefined ? {} : { ":class": dynamicClass }}
+  {...(dynamicClass === undefined ? {} : { ":class": dynamicClass })}
   x-text={nameExpr}
-  ><slot /></span
 >
+  <slot />
+</span>

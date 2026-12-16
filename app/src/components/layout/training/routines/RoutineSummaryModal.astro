@@ -34,8 +34,7 @@ import SheetActions from "@components/ui/SheetActions.astro";
       <span
         class="font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright"
         x-text="`${routineName} · ${$store.trainingSession.elapsedLabel}`"
-      >
-      </span>
+      ></span>
       <h2
         id="routine-summary-title"
         class="text-balance font-display text-xl text-foreground"
@@ -52,21 +51,17 @@ import SheetActions from "@components/ui/SheetActions.astro";
         <h3
           class="pb-1 font-display text-card-title text-foreground"
           x-text="step.label"
-        >
-        </h3>
+        ></h3>
         <dl>
           <template
             x-for="row in step.rows"
             :key="row.label"
           >
-            <div
-              class="flex h-9 items-center justify-between border-t border-border"
-            >
+            <div class="flex h-9 items-center justify-between border-t border-border">
               <dt
                 class="font-mono text-eyebrow font-semibold uppercase text-muted"
                 x-text="row.label"
-              >
-              </dt>
+              ></dt>
               <dd>
                 <ResultValue
                   class="font-mono text-control tabular-nums text-foreground"

@@ -79,14 +79,11 @@ const infoSection = {
         x-show="scoreClampNotice"
         x-text="scoreClampNotice"
         x-cloak
-      >
-      </p>
+      ></p>
     </div>
     <div class="flex flex-col gap-2">
       <SettingLabel text="MATCH FORMAT" />
-      <div
-        class="grid grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] items-center gap-2.5"
-      >
+      <div class="grid grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] items-center gap-2.5">
         <Toggle
           orientation="vertical"
           options={matchFormatOpts}
@@ -113,8 +110,7 @@ const infoSection = {
         x-show="legsPlayedNotice()"
         x-text="legsPlayedNotice()"
         x-cloak
-      >
-      </p>
+      ></p>
     </div>
     <div
       class="flex flex-col gap-2"
@@ -143,8 +139,7 @@ const infoSection = {
         x-show="legsPerSetPlayedNotice()"
         x-text="legsPerSetPlayedNotice()"
         x-cloak
-      >
-      </p>
+      ></p>
     </div>
     <Switch
       label="Win by 2 legs"

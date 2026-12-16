@@ -93,29 +93,25 @@ const seatDisplay = (index: 0 | 1, c: Call) => ({
       score={bigSolo}
       caption={soloCaption}
     >
-      {
-        route && (
-          <RouteChips
-            slot="route"
-            routeExpr={route(solo)}
-          />
-        )
-      }
-      {
-        hasRows ? (
-          <div
-            class="contents"
-            x-data={rowsRefOf(0)}
-          >
-            <slot name="rows" />
-          </div>
-        ) : (
-          <PlayStatTileList
-            tiles={tiles}
-            call={solo}
-          />
-        )
-      }
+      {route && (
+        <RouteChips
+          slot="route"
+          routeExpr={route(solo)}
+        />
+      )}
+      {hasRows ? (
+        <div
+          class="contents"
+          x-data={rowsRefOf(0)}
+        >
+          <slot name="rows" />
+        </div>
+      ) : (
+        <PlayStatTileList
+          tiles={tiles}
+          call={solo}
+        />
+      )}
     </SinglePlayerDisplay>
   </template>
 
@@ -133,34 +129,30 @@ const seatDisplay = (index: 0 | 1, c: Call) => ({
         class="contents"
         x-data={hasRows ? rowsRefOf(0) : undefined}
       >
-        {
-          hasRows ? (
-            <slot name="rows" />
-          ) : (
-            <PlayStatTileList
-              tiles={tiles}
-              call={seatA}
-              compact
-            />
-          )
-        }
+        {hasRows ? (
+          <slot name="rows" />
+        ) : (
+          <PlayStatTileList
+            tiles={tiles}
+            call={seatA}
+            compact
+          />
+        )}
       </div>
       <div
         slot="progressB"
         class="contents"
         x-data={hasRows ? rowsRefOf(1) : undefined}
       >
-        {
-          hasRows ? (
-            <slot name="rows" />
-          ) : (
-            <PlayStatTileList
-              tiles={tiles}
-              call={seatB}
-              compact
-            />
-          )
-        }
+        {hasRows ? (
+          <slot name="rows" />
+        ) : (
+          <PlayStatTileList
+            tiles={tiles}
+            call={seatB}
+            compact
+          />
+        )}
       </div>
     </SplitScoreboard>
   </template>
@@ -175,23 +167,17 @@ const seatDisplay = (index: 0 | 1, c: Call) => ({
     <slot />
   </div>
   <BotBoardPanel />
-  {
-    /* Visual board — shown instead of the input above for an
-    ANALYTICS + VISUAL_BOARD session, which enters every dart by pointer. */
-  }
+  {/* Visual board — shown instead of the input above for an
+    ANALYTICS + VISUAL_BOARD session, which enters every dart by pointer. */}
   <BoardInputPanel showExpr={boardShowExpr}>
-    {
-      hasBoardActions && (
-        <slot
-          name="boardActions"
-          slot="actions"
-        />
-      )
-    }
+    {hasBoardActions && (
+      <slot
+        name="boardActions"
+        slot="actions"
+      />
+    )}
   </BoardInputPanel>
-  {
-    countdownDisabled && (
-      <CountdownResumePrompt disabledExpr={countdownDisabled} />
-    )
-  }
+  {countdownDisabled && (
+    <CountdownResumePrompt disabledExpr={countdownDisabled} />
+  )}
 </div>

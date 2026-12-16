@@ -41,14 +41,12 @@ const tileProps = (tile: Tile, index: number) => ({
 });
 ---
 
-{
-  tiles.map((tile, index) =>
-    tile.showWhen ? (
-      <template x-if={tile.showWhen(call)}>
-        <PlayStatTile {...tileProps(tile, index)} />
-      </template>
-    ) : (
+{tiles.map((tile, index) =>
+  tile.showWhen ? (
+    <template x-if={tile.showWhen(call)}>
       <PlayStatTile {...tileProps(tile, index)} />
-    ),
-  )
-}
+    </template>
+  ) : (
+    <PlayStatTile {...tileProps(tile, index)} />
+  ),
+)}
