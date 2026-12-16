@@ -89,6 +89,18 @@ describe("knockout engine", () => {
     expect(state).toMatchObject({ round: 2, activeParticipantRef: "p2" });
   });
 
+  it("records a strike's total as the striker's highest without moving the target", () => {
+    const state = engineAfter([140, 120]).state();
+    expect(state.target).toBe(140);
+    expect(seatOf(state, "p2")).toMatchObject({
+      last: "STRIKE",
+      strikes: 1,
+      highest: 120,
+      out: false,
+      outPlace: null,
+    });
+  });
+
   it("scores a board visit by its darts and keeps the open visit's sum", () => {
     const engine = engineAfter([t(20), t(20)]);
     expect(seatOf(engine.state(), "p1")).toMatchObject({

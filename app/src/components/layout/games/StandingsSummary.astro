@@ -1,27 +1,17 @@
 ---
 /**
- * Results ledger for three or four seats: one row per seat in finishing
- * order — place, name and the game's stat columns — with the winner's row
- * tinted. `rowsExpr` evaluates to rows carrying `place`, `name`, `winner`
- * and each column's `key`. Until results are saved the ledger shows one
- * pulse row per seated player at the same height.
- * @param {object[]} columns `{ label, key }` stat columns after the name
- * @param {string} [rowsExpr="standings()"] Alpine expr for the ordered rows
+ * Results ledger for 3–4 seats in finishing order: `rowsExpr` rows carry
+ * `place`, `name`, `winner` (tinted) and each `columns` key; one same-height
+ * pulse row per seat until results are saved.
  */
 interface Props {
   columns: readonly { label: string; key: string }[];
   rowsExpr?: string;
 }
 
-// Props
 const { columns, rowsExpr = "standings()" }: Props = Astro.props;
-
-// Data
-const READY = "completionStatus === 'succeeded'";
+const rowsData = `{ get rows() { return completionStatus === 'succeeded' ? ${rowsExpr} : $store.game.seats.map(() => ({ skeleton: true })); } }`;
 const gridStyle = `grid-template-columns: 2.25rem minmax(0, 1fr) repeat(${columns.length}, 3.5rem)`;
-const rowTint = {
-  ":class": "row.winner ? 'text-accent-bright' : 'text-foreground'",
-};
 ---
 
 <dl class="inset-well flex w-full flex-col rounded-2xl px-4 py-1">
@@ -35,12 +25,12 @@ const rowTint = {
   </div>
   <template
     x-for="row in rows"
-    x-data={`{ get rows() { return ${READY} ? ${rowsExpr} : $store.game.seats.map((seat) => ({ skeleton: true })); } }`}
+    x-data={rowsData}
   >
     <div
       class="grid h-10 items-center border-t border-border font-mono text-control tabular-nums"
       style={gridStyle}
-      {...rowTint}
+      :class="row.winner ? 'text-accent-bright' : 'text-foreground'"
     >
       <template x-if="row.skeleton">
         <span

@@ -19,14 +19,8 @@ interface Props {
   maxGuests?: number;
 }
 
-// Props
-const {
-  allowGuests = false,
-  allowDartbot = false,
-  maxGuests,
-}: Props = Astro.props;
+const { allowGuests = false, ...guestProps }: Props = Astro.props;
 
-// Components
 import UserIconDisplay from "./UserIconDisplay.astro";
 import GuestSection from "./GuestSection.astro";
 import GuestNameModal from "./GuestNameModal.astro";
@@ -46,14 +40,7 @@ import OpponentChooserModal from "./OpponentChooserModal.astro";
       name="User"
       nameExpr="$store.profile.displayName || 'User'"
     />
-    {
-      allowGuests && (
-        <GuestSection
-          allowDartbot={allowDartbot}
-          maxGuests={maxGuests}
-        />
-      )
-    }
+    {allowGuests && <GuestSection {...guestProps} />}
   </div>
 </div>
 {

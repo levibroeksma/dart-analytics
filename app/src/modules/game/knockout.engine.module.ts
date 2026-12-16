@@ -84,6 +84,37 @@ function nextSeat(
   return { ref: from, wrapped: false };
 }
 
+/** Judges a tally's just-closed visit against the target; returns the target after it. */
+function judgeClosedVisit(tally: KnockoutTally, target: number | null) {
+  const total = tally.kernel.lastVisitTotal ?? 0;
+  tally.last = judgeKnockoutVisit(target, total);
+  tally.highest = Math.max(tally.highest, total);
+  if (tally.last !== "STRIKE") return total;
+  tally.strikes += 1;
+  return target;
+}
+
+/** One seat's state from its tally; a seat out finishes in reverse order of going out. */
+function knockoutSeat(
+  seat: Seated<KnockoutSnapshot>["seats"][number],
+  tally: KnockoutTally,
+  order: readonly string[],
+  outOrder: readonly string[],
+): KnockoutSeatState {
+  const outIndex = outOrder.indexOf(seat.participantRef);
+  return {
+    participantRef: seat.participantRef,
+    sideKey: seat.sideKey,
+    ...visitTotalSeatFields(tally.kernel),
+    lastVisitTotal: tally.kernel.lastVisitTotal,
+    strikes: tally.strikes,
+    highest: tally.highest,
+    last: tally.last,
+    out: outIndex >= 0,
+    outPlace: outIndex >= 0 ? order.length - outIndex : null,
+  };
+}
+
 /**
  * Folds the whole fact log into Knockout's state on one `SHARED` stage:
  * every turn in write order through its thrower's Visit points seat, each
@@ -106,11 +137,7 @@ export function foldKnockoutState(
     const tally = tallies.get(turn.participantRef);
     if (!tally) continue;
     if (!stepClosesVisit(tally, turn, VISIT_TOTAL_RULES)) continue;
-    const total = tally.kernel.lastVisitTotal ?? 0;
-    tally.last = judgeKnockoutVisit(target, total);
-    tally.highest = Math.max(tally.highest, total);
-    if (tally.last === "STRIKE") tally.strikes += 1;
-    else target = total;
+    target = judgeClosedVisit(tally, target);
     if (tally.strikes >= KNOCKOUT_STRIKES) outOrder.push(turn.participantRef);
     const next = nextSeat(order, turn.participantRef, isIn);
     active = next.ref;
@@ -118,22 +145,9 @@ export function foldKnockoutState(
   }
   const open = facts.turns.at(-1)?.completedAt === null;
   if (open) active = facts.turns.at(-1)!.participantRef;
-  const seats: KnockoutSeatState[] = config.seats.map((seat) => {
-    const tally = tallies.get(seat.participantRef)!;
-    return {
-      participantRef: seat.participantRef,
-      sideKey: seat.sideKey,
-      ...visitTotalSeatFields(tally.kernel),
-      lastVisitTotal: tally.kernel.lastVisitTotal,
-      strikes: tally.strikes,
-      highest: tally.highest,
-      last: tally.last,
-      out: !isIn(seat.participantRef),
-      outPlace: isIn(seat.participantRef)
-        ? null
-        : order.length - outOrder.indexOf(seat.participantRef),
-    };
-  });
+  const seats = config.seats.map((seat) =>
+    knockoutSeat(seat, tallies.get(seat.participantRef)!, order, outOrder),
+  );
   const standing = seats.filter((seat) => !seat.out);
   const winner = standing.length === 1 ? standing[0]! : null;
   return {
