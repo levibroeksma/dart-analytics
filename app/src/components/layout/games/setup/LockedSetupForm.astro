@@ -1,8 +1,8 @@
 ---
 /**
- * Locked-rules setup: seats (`maxGuests` guests), optional `LockedRows` (slot
- * `notes` for more Start hints) and the rules card. `guestRequired` blocks
- * Start on `canStart()`, hinting while fewer than `minGuests` are seated.
+ * Locked-rules setup: seats (`maxGuests` guests), the folded rules card, then
+ * optional `LockedRows` (slot `notes` for more Start hints). `guestRequired`
+ * blocks Start on `canStart()`, hinting while fewer than `minGuests` are seated.
  */
 interface Props {
   title: string;
@@ -36,6 +36,10 @@ const guestHint = guestRequired ? `Add ${guestCount} to play ${title}.` : "";
   startBlockedExpr={startBlockedExpr}
 >
   <UserSection {...seats} />
+  <InfoSection
+    title={rules.title}
+    description={rules.description}
+  />
   {
     lockedRows && (
       <SettingSectionShell>
@@ -52,8 +56,4 @@ const guestHint = guestRequired ? `Add ${guestCount} to play ${title}.` : "";
       </SettingSectionShell>
     )
   }
-  <InfoSection
-    title={rules.title}
-    description={rules.description}
-  />
 </SetupShell>

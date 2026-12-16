@@ -141,7 +141,8 @@ Check `08-Component-Inventory.md` before hand-rolling markup — `SeatedPlayScre
 Setup form shape (2026-11-09):
 
 1. `InfoSection` always folds; it has no `open` prop, and `scripts/check-astro-conventions.sh` fails any caller that passes one (D0601).
-2. A choice between named modes (Classic / Easy, Rounds / Time) is a horizontal `Toggle` under a `SettingLabel`; `Switch` is for one on/off option (checkout hints, Odds first).
+2. Order: `UserSection`, then the rules `InfoSection`, then `SettingSectionShell`; `scripts/check-astro-conventions.sh` fails a form whose rules card sits below its settings (#1493, 2026-12-16).
+3. A choice between named modes (Classic / Easy, Rounds / Time) is a horizontal `Toggle` under a `SettingLabel`; `Switch` is for one on/off option (checkout hints, Odds first).
 
 ### `app/src/pages/games/<route-slug>/`
 
