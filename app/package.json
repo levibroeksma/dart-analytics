@@ -52,7 +52,7 @@
     "@alpinejs/sort": "^3.17.6",
     "@astrojs/alpinejs": "^1.0.0",
     "@astrojs/check": "^0.9.12",
-    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/ts-plugin": "^1.11.1",
     "@neon/config": "^0.9.1",
     "@neon/env": "^2.1.23",
