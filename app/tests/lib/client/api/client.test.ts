@@ -131,4 +131,69 @@ describe("apiRequest", () => {
     expect(result).toMatchObject({ ok: true, requestId: "req-123" });
     vi.unstubAllGlobals();
   });
+
+  it("refreshes the token and retries once when the server answers UNAUTHORIZED", async () => {
+    vi.mocked(getAccessToken)
+      .mockResolvedValueOnce("stale-jwt")
+      .mockResolvedValueOnce("fresh-jwt");
+    const unauthorized = {
+      ok: false,
+      requestId: "r1",
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+        retryable: false,
+      },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 401, json: async () => unauthorized })
+      .mockResolvedValueOnce({
+        status: 200,
+        json: async () => ({
+          ok: true,
+          data: { saved: true },
+          requestId: "r2",
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiRequest("/api/sessions/s1/events/batch", {
+      method: "POST",
+      body: "{}",
+      headers: { "Idempotency-Key": "k1" },
+    });
+
+    expect(result.ok).toBe(true);
+    expect(getAccessToken).toHaveBeenNthCalledWith(2, { forceRefresh: true });
+    const retryHeaders = fetchMock.mock.calls[1][1].headers as Headers;
+    expect(retryHeaders.get("Authorization")).toBe("Bearer fresh-jwt");
+    expect(retryHeaders.get("Idempotency-Key")).toBe("k1");
+
+    vi.unstubAllGlobals();
+  });
+
+  it("returns UNAUTHORIZED after one refresh when the server still rejects the token", async () => {
+    vi.mocked(getAccessToken).mockResolvedValue("jwt");
+    const unauthorized = {
+      ok: false,
+      requestId: "r1",
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+        retryable: false,
+      },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ status: 401, json: async () => unauthorized });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiRequest("/api/sessions/active");
+
+    expect(result.ok).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    vi.unstubAllGlobals();
+  });
 });

@@ -349,7 +349,7 @@ describe("shanghaiValidator.validateBatch ANALYTICS + VISUAL_BOARD", () => {
   it("takes the round from the turns already stored and the range start", () => {
     expect(validate(0, darts, 1).valid).toBe(true);
     expect(validate(4, darts, 1).valid).toBe(false);
-    expect(validate(60, darts, 0, { rangeStart: 20 }).valid).toBe(true);
+    expect(validate(60, darts, 0, { range_start: 20 }).valid).toBe(true);
   });
 
   it("accepts a negative total only for a visit with no point on the number (Hard halving)", () => {
