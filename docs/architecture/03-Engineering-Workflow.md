@@ -245,6 +245,8 @@ Dependabot keeps the `app/` npm packages and the GitHub Actions in `.github/work
 
 A release younger than 2 days waits (`cooldown`). CVE fixes skip that wait. Each ecosystem has at most 5 open update PRs. No job pushes, approves or merges.
 
+TypeScript majors are ignored [pending:typescript-majors-wait-for-astro-check]: `astro check` (the type gate) needs the TypeScript compiler API, which TypeScript 7.0 does not ship. Lift the ignore once `@astrojs/check` supports a TypeScript 7 release.
+
 The Claude impact comment comes from `.github/workflows/dependency-review.yml`. It lists the breaking changes, the files that use the affected APIs, and a verdict: `safe`, `needs changes` or `unclear`.
 
 **Owner setup (once):**

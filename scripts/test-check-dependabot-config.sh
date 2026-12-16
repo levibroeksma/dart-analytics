@@ -41,6 +41,12 @@ expect_fail group-major major
 mutate limit 'd["updates"].each { |u| u["open-pull-requests-limit"] = 10 }'
 expect_fail limit open-pull-requests-limit
 
+mutate no-ts-ignore 'd["updates"].each { |u| u.delete("ignore") }'
+expect_fail no-ts-ignore typescript
+
+mutate ts-ignore-all 'd["updates"].each { |u| (u["ignore"] || []).each { |i| i.delete("update-types") } }'
+expect_fail ts-ignore-all typescript
+
 mutate timezone 'd["updates"].each { |u| u["schedule"]["timezone"] = "UTC" }'
 expect_fail timezone timezone
 
