@@ -1,0 +1,31 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// Two or three guests: `KNOCKOUT_MIN_GUESTS`/`KNOCKOUT_MAX_GUESTS` in
+// `knockout-seats.ts`, which this prerendered form cannot import (its
+// client imports run at build time).
+const MIN_GUESTS = 2;
+const MAX_GUESTS = 3;
+const lockedRows = [
+  { label: "STRIKES", value: "Out at 3" },
+  { label: "TARGET", value: "Last survivor's visit" },
+  { label: "SURVIVE", value: "Equal or higher" },
+];
+const infoSection = {
+  title: "Knockout rules",
+  description:
+    "Match or beat the target or take a strike. Seat 1's opening visit sets the first target. Each later visit that equals or beats the target survives and becomes the new target; a lower visit takes a strike and leaves the target where it is. Three strikes and you are out. The last seat standing wins. Three or four players, in the order seated. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Knockout"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={MIN_GUESTS}
+  maxGuests={MAX_GUESTS}
+/>

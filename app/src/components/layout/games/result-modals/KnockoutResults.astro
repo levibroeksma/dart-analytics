@@ -1,0 +1,14 @@
+---
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Strikes", key: "strikes" },
+  { label: "Avg", key: "average" },
+  { label: "High", key: "highest" },
+] as const;
+---
+
+<ResultsModalShell overline="Knockout · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

@@ -52,6 +52,7 @@ import {
   foldGotchaState,
 } from "@modules/game/gotcha.engine.module";
 import { foldOversState } from "@modules/game/overs.engine.module";
+import { foldKnockoutState } from "@modules/game/knockout.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
 import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
@@ -110,6 +111,7 @@ import type {
   DolfSnapshot,
   GotchaSnapshot,
   OversSnapshot,
+  KnockoutSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
   PrisonerSnapshot,
@@ -471,6 +473,18 @@ function overs(
   };
 }
 
+function knockout(
+  config: Seated<KnockoutSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldKnockoutState(facts, config);
+  const left = state.seats.filter((seat) => !seat.out).length;
+  return {
+    detail: joinSubtitle([`Round ${state.round}`, `${left} left`]),
+    big: big(state.target ?? undefined, "TARGET"),
+  };
+}
+
 function followTheLeader(
   config: Seated<FollowTheLeaderSnapshot>,
   facts: EngineFacts,
@@ -604,6 +618,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   BULL_500_V1: bull500,
   GOTCHA_V1: gotcha,
   OVERS_V1: overs,
+  KNOCKOUT_V1: knockout,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,

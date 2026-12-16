@@ -182,6 +182,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { lives: 3 },
     script: UNIVERSAL_SCRIPT,
   },
+  KNOCKOUT: {
+    rulesetVersionKey: "KNOCKOUT_V1",
+    stageTypeKey: "LEG",
+    configuration: { strikes: 3 },
+    script: UNIVERSAL_SCRIPT,
+  },
   INDY_500: {
     rulesetVersionKey: "INDY_500_V1",
     stageTypeKey: "EXERCISE_BLOCK",

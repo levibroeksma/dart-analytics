@@ -1,9 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  oversAverage,
-  oversResultLabel,
-  oversSeatResult,
-} from "@lib/game/overs-seats";
+import { oversResultLabel, oversSeatResult } from "@lib/game/overs-seats";
 import type { OversSeatState } from "@modules/types";
 
 const seat = (over: Partial<OversSeatState> = {}): OversSeatState => ({
@@ -49,6 +45,6 @@ describe("oversSeatResult", () => {
   });
 
   it("dashes the average before a visit", () => {
-    expect(oversAverage(seat({ visits: 0, total: 0 }))).toBe("—");
+    expect(oversSeatResult(seat({ visits: 0, total: 0 })).average).toBe("—");
   });
 });

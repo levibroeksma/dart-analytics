@@ -1,9 +1,8 @@
 ---
 /**
- * Setup form for a ruleset whose rules are all shown and locked: user and
- * guest seats, the folded rules card, then optional `LockedRows` (slot
- * `notes` under them). `guestRequired` blocks Start on `canStart()`, with a hint
- * while no guest is seated; a game whose Start needs more hints in `notes`.
+ * Locked-rules setup: seats (`maxGuests` guests), the folded rules card, then
+ * optional `LockedRows` (slot `notes` for more Start hints). `guestRequired`
+ * blocks Start on `canStart()`, hinting while fewer than `minGuests` are seated.
  */
 interface Props {
   title: string;
@@ -12,9 +11,11 @@ interface Props {
   allowGuests?: boolean;
   allowDartbot?: boolean;
   guestRequired?: boolean;
+  minGuests?: 1 | 2;
+  maxGuests?: number;
 }
 
-const { title, rules, lockedRows, guestRequired, ...seats }: Props =
+const { title, rules, lockedRows, guestRequired, minGuests, ...seats }: Props =
   Astro.props;
 
 import InfoSection from "@components/ui/InfoSection.astro";
@@ -24,9 +25,10 @@ import LockedRows from "./LockedRows.astro";
 import UserSection from "./UserSection.astro";
 
 const startBlockedExpr = guestRequired ? "!canStart()" : undefined;
-const guestHintAttrs = { "x-show": "guests.length === 0", "x-cloak": "" };
-const guestHint = guestRequired ? `Add a guest to play ${title}.` : "";
-const hasSettings = lockedRows !== undefined;
+const guestCount = minGuests === 2 ? "two guests" : "a guest";
+const fewGuests = `guests.length < ${minGuests ?? 1}`;
+const guestHintAttrs = { "x-show": fewGuests, "x-cloak": "" };
+const guestHint = guestRequired ? `Add ${guestCount} to play ${title}.` : "";
 ---
 
 <SetupShell
@@ -38,7 +40,7 @@ const hasSettings = lockedRows !== undefined;
     title={rules.title}
     description={rules.description}
   />
-  {hasSettings && (
+  {lockedRows && (
     <SettingSectionShell>
       <LockedRows rows={lockedRows} />
       <slot name="notes" />

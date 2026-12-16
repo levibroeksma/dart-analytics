@@ -1,0 +1,35 @@
+---
+/**
+ * Play screen for the seated keypad visit-total games (Gotcha, Overs,
+ * Knockout): `SeatedPlayScreen` with the game's big value and stat tiles,
+ * and a `ScoreInput` keypad hidden while the board is the input.
+ * @slot between Forwarded to `SeatedPlayScreen` (Knockout's target bar)
+ */
+import type { ComponentProps } from "astro/types";
+import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
+import ScoreInput from "@components/layout/games/ScoreInput.astro";
+
+type Props = ComponentProps<typeof SeatedPlayScreen>;
+
+// Props
+const props: Props = Astro.props;
+---
+
+<SeatedPlayScreen {...props}>
+  <slot
+    name="between"
+    slot="between"
+  />
+  <ScoreInput
+    value="scoreInput.value"
+    digitHandler="scoreInput.appendDigit"
+    onDelete="scoreInput.deleteLast($event)"
+    onSubmit="submitVisit()"
+    submitDisabled="!scoreInput.value || finished"
+    padDisabled="finished"
+    undoClick="undoVisit()"
+    undoDisabled="!$store.game.turns.length || finished"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-cloak
+  />
+</SeatedPlayScreen>

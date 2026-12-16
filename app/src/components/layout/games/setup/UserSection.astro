@@ -11,16 +11,16 @@
  * @param {boolean} [allowDartbot=false] Forwarded to `GuestSection` — offers
  * the DartBot branch of its opponent chooser (D-J). Meaningless without
  * `allowGuests`, since the chooser only renders with it.
+ * @param {number} [maxGuests=1] Forwarded to `GuestSection`'s add button.
  */
 interface Props {
   allowGuests?: boolean;
   allowDartbot?: boolean;
+  maxGuests?: number;
 }
 
-// Props
-const { allowGuests = false, allowDartbot = false }: Props = Astro.props;
+const { allowGuests = false, ...guestProps }: Props = Astro.props;
 
-// Components
 import UserIconDisplay from "./UserIconDisplay.astro";
 import GuestSection from "./GuestSection.astro";
 import GuestNameModal from "./GuestNameModal.astro";
@@ -40,7 +40,7 @@ import OpponentChooserModal from "./OpponentChooserModal.astro";
       name="User"
       nameExpr="$store.profile.displayName || 'User'"
     />
-    {allowGuests && <GuestSection allowDartbot={allowDartbot} />}
+    {allowGuests && <GuestSection {...guestProps} />}
   </div>
 </div>
 {allowGuests && (

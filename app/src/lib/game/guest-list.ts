@@ -4,8 +4,8 @@ import type { GuestListContext } from "./types";
 /**
  * Adds the guest currently typed into the add-guest modal, then closes it.
  *
- * Refuses silently when a guest is already seated (V1 caps a session at one
- * guest, so the second seat is the only one to fill), when a DartBot already
+ * Refuses silently when `maxGuests` guests are already seated (one by
+ * default: most games seat one opponent; Knockout seats three), when a DartBot already
  * occupies that same opponent slot, or when the typed name is blank once
  * trimmed — a blank name would seat an unnamed opponent no scoreboard could
  * label. None of these is an error the player needs telling about: the
@@ -15,8 +15,11 @@ import type { GuestListContext } from "./types";
  *   of its own (Score Training and TUOD force ROUNDS once a session is
  *   guested) runs it only when the list really changed.
  */
-export function addTypedGuest(context: GuestListContext): boolean {
-  if (context.guests.length >= 1 || context.bot) return false;
+export function addTypedGuest(
+  context: GuestListContext,
+  maxGuests = 1,
+): boolean {
+  if (context.guests.length >= maxGuests || context.bot) return false;
   const name = context.newGuestName.trim();
   if (!name) return false;
 
