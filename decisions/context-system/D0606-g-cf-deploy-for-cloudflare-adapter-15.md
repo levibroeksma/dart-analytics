@@ -1,5 +1,5 @@
 ---
-id: D0605
+id: D0606
 status: accepted
 date: 2026-12-16
 origin: contemporaneous
