@@ -3,7 +3,7 @@
 # pins (docs/superpowers/specs/2026-11-19-dependency-updates-design.md): npm in
 # /app and github-actions in /, weekly Monday 06:00 Europe/Amsterdam, a 2-day
 # cooldown, at most 5 open PRs, and minor+patch grouped with majors left
-# ungrouped. Also guards .github/workflows/dependency-review.yml: read +
+# ungrouped, and npm ignoring typescript majors only (D0602). Also guards .github/workflows/dependency-review.yml: read +
 # PR-comment permissions only, Dependabot-only jobs, SHA-pinned actions, the
 # Claude step on the workflow token, in default permission mode, limited to
 # read, domain-scoped fetch and comment tools, and to the dependabot bot.
@@ -44,6 +44,10 @@ updates.each do |u|
   errs << "#{e}: cooldown default-days must be 2" unless days == 2
   limit = u["open-pull-requests-limit"]
   errs << "#{e}: open-pull-requests-limit must be 5" unless limit == 5
+  if e == "npm"
+    ts = (u["ignore"] || []).select { |i| i["dependency-name"] == "typescript" }
+    errs << "npm: must ignore typescript version-update:semver-major only" unless ts.size == 1 && ts[0]["update-types"] == ["version-update:semver-major"]
+  end
   groups = u["groups"] || {}
   errs << "#{e}: needs one minor+patch group" unless groups.size == 1
   groups.each do |name, g|
