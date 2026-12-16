@@ -5,7 +5,7 @@
  * Requires NEON_AUTH_BASE_URL in app/.env (loaded via --env-file in npm script).
  */
 
-import { createAuthClient } from "@neondatabase/neon-js/auth";
+import { createAuthClient } from "@neon/auth";
 
 const DEV_EMAIL = "levi@broeksma.nl";
 const DEV_PASSWORD = "BB@@bb22";
