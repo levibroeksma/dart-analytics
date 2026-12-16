@@ -1,6 +1,7 @@
 # High and Low
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-16)
+Game type: `HIGH_AND_LOW`
 Entry points: standalone
 Kernel: VISIT_POINTS
 
@@ -98,9 +99,9 @@ The seat throws three darts against the target:
   seat still in.
 - **Out** at zero lives: the seat throws its re-throw, then takes no more
   turns. The source has the seat that lost a life re-throw, and lists no
-  exception for the one that lost its last; V1 follows it (see Open
-  questions). If one seat is left, there is
-  no further throw and the game ends.
+  exception for the one that lost its last; V1 follows it (owner,
+  2026-12-16). If one seat is left, there is no further throw and the game
+  ends.
 - A seat that is out is skipped.
 
 ### Ends when
@@ -139,7 +140,7 @@ each seat's lives left and visit average.
 
 ## Capture
 
-High and Low is unbuilt; this is the capture shape its V1 is designed for.
+The capture shape V1 ships with.
 
 - **Capture / input mode:** RECREATIONAL + QUICK_SCORE (visit totals) or
   VISUAL_BOARD (one dart row each) — the pair Score Training offers
@@ -177,10 +178,9 @@ High and Low is unbuilt; this is the capture shape its V1 is designed for.
 - When does play switch between phases in Alternating High and Low: every
   round, or after each elimination? The source offers both. Blocks the Low
   phase and the alternating format.
-- Does a seat that loses its last life still re-throw? The source says the
-  seat that lost a life re-throws, yet explains simultaneous eliminations as
-  "consecutive players all fail against the same target", which only holds if
-  the target stays when a seat goes out. Proposed reading: it re-throws, and
-  only a case with three or more seats left depends on it.
-- Seats: the setup text says "2 or more players"; the source's metadata gives
-  a minimum of 3. V1 allows two; confirm.
+- ~~Does a seat that loses its last life still re-throw?~~ Resolved (owner,
+  2026-12-16): yes — it re-throws to set the target, then is out. When only
+  one other seat is left, the game ends at the miss with no re-throw.
+- ~~Seats: the setup text says "2 or more players"; the source's metadata
+  gives a minimum of 3. V1 allows two; confirm.~~ Resolved (owner,
+  2026-12-16): 2–4 seats.

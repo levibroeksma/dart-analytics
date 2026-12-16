@@ -22,6 +22,7 @@ import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import type { OversEngine } from "@modules/game/overs.engine.module";
 import type { KnockoutEngine } from "@modules/game/knockout.engine.module";
+import type { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -58,6 +59,7 @@ import type {
   GotchaState,
   OversState,
   KnockoutState,
+  HighAndLowState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -109,6 +111,7 @@ import type {
   GotchaSnapshot,
   OversSnapshot,
   KnockoutSnapshot,
+  HighAndLowSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -761,6 +764,9 @@ export type OversSetupContext = GotchaSetupContext;
 
 /** Knockout setup: every rule locked; Start needs two or three guests seated (three or four seats). */
 export type KnockoutSetupContext = GotchaSetupContext;
+
+/** High and Low setup: every rule locked; Start needs one to three guests seated (two to four seats). */
+export type HighAndLowSetupContext = GotchaSetupContext;
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1601,25 +1607,39 @@ export type OversSeatResult = {
 /** Stored final snapshot of an Overs session; `winningSideKey` is the last seat with a life. */
 export type OversResultsSnapshot = SeatRaceResults<OversSeatResult>;
 
-/** One seat's Knockout result: finishing place (`1st` for the winner, then reverse order out), strikes, visits, visit average and highest visit. */
-export type KnockoutSeatResult = {
+/** One seat's result in a last-seat-standing game: finishing place (`1st` for the winner, then reverse order out), visits, visit average and highest visit. */
+export type PlacedSeatResult = {
   participantRef: string;
   sideKey: string;
   place: string;
-  strikes: number;
   visits: number;
   average: string;
   highest: number;
 };
 
-/** One standings row on the Knockout results sheet: the stored result plus the seat's name and whether it won. */
-export type KnockoutStanding = KnockoutSeatResult & {
+/** One standings row on a results sheet: the stored result plus the seat's name and whether it won. */
+export type Standing<R extends PlacedSeatResult> = R & {
   name: string;
   winner: boolean;
 };
 
+/** One seat's Knockout result: its placed result plus strikes taken. */
+export type KnockoutSeatResult = PlacedSeatResult & { strikes: number };
+
+/** One standings row on the Knockout results sheet. */
+export type KnockoutStanding = Standing<KnockoutSeatResult>;
+
 /** Stored final snapshot of a Knockout session; `winningSideKey` is the last seat standing. */
 export type KnockoutResultsSnapshot = SeatRaceResults<KnockoutSeatResult>;
+
+/** One seat's High and Low result: its placed result plus lives left. */
+export type HighAndLowSeatResult = PlacedSeatResult & { lives: number };
+
+/** One standings row on the High and Low results sheet. */
+export type HighAndLowStanding = Standing<HighAndLowSeatResult>;
+
+/** Stored final snapshot of a High and Low session; `winningSideKey` is the last seat with a life. */
+export type HighAndLowResultsSnapshot = SeatRaceResults<HighAndLowSeatResult>;
 
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
@@ -1971,6 +1991,29 @@ export interface KnockoutPlayContext
   standings(this: KnockoutPlayContext): KnockoutStanding[];
   submitVisit(this: KnockoutPlayContext): Promise<void>;
   subtitle(this: KnockoutPlayContext): string;
+}
+
+/** Alpine context of the High and Low play page: play lifecycle, keypad buffer, the shared target and the seat readouts. */
+export interface HighAndLowPlayContext
+  extends
+    PlayLifecycleContext<
+      HighAndLowSnapshot,
+      HighAndLowEngine,
+      HighAndLowResultsSnapshot
+    >,
+    SeatedBoardPlayMethods<HighAndLowPlayContext>,
+    SeatLabelReadouts<
+      HighAndLowPlayContext,
+      "score" | "lives" | "last" | "visit"
+    > {
+  scoreInput: ScoreInputBuffer;
+  playAgainStarter: 0 | 1 | null;
+  state(this: HighAndLowPlayContext): HighAndLowState | null;
+  targetLabel(this: HighAndLowPlayContext): string;
+  targetCaption(this: HighAndLowPlayContext): string;
+  standings(this: HighAndLowPlayContext): HighAndLowStanding[];
+  submitVisit(this: HighAndLowPlayContext): Promise<void>;
+  subtitle(this: HighAndLowPlayContext): string;
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

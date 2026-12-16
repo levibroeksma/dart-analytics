@@ -24,6 +24,8 @@ import { oversPlay } from "@lib/game/overs-play.data";
 import { oversSetup } from "@lib/game/overs-setup.data";
 import { knockoutPlay } from "@lib/game/knockout-play.data";
 import { knockoutSetup } from "@lib/game/knockout-setup.data";
+import { highAndLowPlay } from "@lib/game/high-and-low-play.data";
+import { highAndLowSetup } from "@lib/game/high-and-low-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { castlePlay } from "@lib/game/castle-play.data";
@@ -93,6 +95,8 @@ export const FACTORIES: Record<string, () => object> = {
   oversSetup,
   knockoutPlay,
   knockoutSetup,
+  highAndLowPlay,
+  highAndLowSetup,
   indy500Play,
   indy500Setup,
   castlePlay,

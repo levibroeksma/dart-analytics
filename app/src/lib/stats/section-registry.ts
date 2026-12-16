@@ -521,6 +521,7 @@ export const RESULT_DIRECTION: Readonly<Record<GameTypeKey, ResultDirection>> =
     GOTCHA: null,
     OVERS: null,
     KNOCKOUT: null,
+    HIGH_AND_LOW: null,
     INDY_500: null,
     CASTLE: null,
     ENGLISH_CRICKET: null,

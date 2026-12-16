@@ -1,0 +1,34 @@
+---
+/**
+ * Play screen for the last-seat-standing keypad games (Knockout, High and
+ * Low): `KeypadVisitPlayScreen` with four seats, the last visit as the big
+ * value, the game's tally and last-visit tiles, and `SharedTargetBar` above
+ * the seats.
+ */
+import KeypadVisitPlayScreen from "@components/layout/games/KeypadVisitPlayScreen.astro";
+import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+
+interface Props {
+  tally: { label: string; key: string };
+  [key: string]: unknown;
+}
+
+// Props
+const { tally, ...props }: Props = Astro.props;
+---
+
+<KeypadVisitPlayScreen
+  big={{ isTarget: false, value: (c) => c("scoreLabel") }}
+  tiles={[
+    { label: tally.label, value: (c) => c(`${tally.key}Label`) },
+    { label: "Last", value: (c) => c("lastLabel") },
+  ]}
+  seatCount={4}
+  {...props}
+>
+  <SharedTargetBar
+    slot="between"
+    valueExpr="targetLabel()"
+    captionExpr="targetCaption()"
+  />
+</KeypadVisitPlayScreen>

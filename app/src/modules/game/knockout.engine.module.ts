@@ -7,16 +7,16 @@ import {
 import {
   foldVisitPoints,
   keypadVisitRaceSpec,
-  stepClosesVisit,
-  visitTotalSeatFields,
+  foldLastStanding,
+  passToNextSeatIn,
   VISIT_TOTAL_RULES,
 } from "./visit-points-kernel.module";
 import { activeSeatState } from "./seat-state.module";
 import type {
   EngineFacts,
   KnockoutJudgement,
-  KnockoutSeatState,
   KnockoutState,
+  LastStandingWalk,
   VisitPointsSeat,
 } from "./types";
 
@@ -68,22 +68,6 @@ const freshTally = (): KnockoutTally => ({
   last: null,
 });
 
-/** The next seat still in after `from` in seat order, and whether the walk wrapped to a new round. */
-function nextSeat(
-  order: readonly string[],
-  from: string,
-  isIn: (ref: string) => boolean,
-): { ref: string; wrapped: boolean } {
-  const start = order.indexOf(from);
-  for (let step = 1; step <= order.length; step += 1) {
-    const index = (start + step) % order.length;
-    if (isIn(order[index]!)) {
-      return { ref: order[index]!, wrapped: start + step >= order.length };
-    }
-  }
-  return { ref: from, wrapped: false };
-}
-
 /** Judges a tally's just-closed visit against the target; returns the target after it. */
 function judgeClosedVisit(tally: KnockoutTally, target: number | null) {
   const total = tally.kernel.lastVisitTotal ?? 0;
@@ -94,71 +78,26 @@ function judgeClosedVisit(tally: KnockoutTally, target: number | null) {
   return target;
 }
 
-/** One seat's state from its tally; a seat out finishes in reverse order of going out. */
-function knockoutSeat(
-  seat: Seated<KnockoutSnapshot>["seats"][number],
-  tally: KnockoutTally,
-  order: readonly string[],
-  outOrder: readonly string[],
-): KnockoutSeatState {
-  const outIndex = outOrder.indexOf(seat.participantRef);
-  return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    ...visitTotalSeatFields(tally.kernel),
-    lastVisitTotal: tally.kernel.lastVisitTotal,
-    strikes: tally.strikes,
-    highest: tally.highest,
-    last: tally.last,
-    out: outIndex >= 0,
-    outPlace: outIndex >= 0 ? order.length - outIndex : null,
-  };
-}
-
 /**
  * Folds the whole fact log into Knockout's state on one `SHARED` stage:
- * every turn in write order through its thrower's Visit points seat, each
- * closed visit judged against the shared target. A survivor's total becomes
- * the target; a strike leaves it; the third strike puts the seat out. Play
- * passes to the next seat still in; one seat left wins.
+ * each closed visit judged against the shared target. A survivor's total
+ * becomes the target; a strike leaves it; the third strike puts the seat
+ * out. Play passes to the next seat still in; one seat left wins.
  */
 export function foldKnockoutState(
   facts: EngineFacts,
   config: Seated<KnockoutSnapshot>,
 ): KnockoutState {
-  const order = config.seats.map((seat) => seat.participantRef);
-  const tallies = new Map(order.map((ref) => [ref, freshTally()]));
-  const outOrder: string[] = [];
-  const isIn = (ref: string) => !outOrder.includes(ref);
-  let target: number | null = null;
-  let active = order[0]!;
-  let round = 1;
-  for (const turn of facts.turns) {
-    const tally = tallies.get(turn.participantRef);
-    if (!tally) continue;
-    if (!stepClosesVisit(tally, turn, VISIT_TOTAL_RULES)) continue;
-    target = judgeClosedVisit(tally, target);
-    if (tally.strikes >= KNOCKOUT_STRIKES) outOrder.push(turn.participantRef);
-    const next = nextSeat(order, turn.participantRef, isIn);
-    active = next.ref;
-    if (next.wrapped) round += 1;
-  }
-  const open = facts.turns.at(-1)?.completedAt === null;
-  if (open) active = facts.turns.at(-1)!.participantRef;
-  const seats = config.seats.map((seat) =>
-    knockoutSeat(seat, tallies.get(seat.participantRef)!, order, outOrder),
-  );
-  const standing = seats.filter((seat) => !seat.out);
-  const winner = standing.length === 1 ? standing[0]! : null;
-  return {
-    activeParticipantRef: winner?.participantRef ?? active,
-    status: winner ? "COMPLETE" : "IN_PROGRESS",
-    winningSideKey: winner?.sideKey ?? null,
-    target,
-    round,
-    outOrder,
-    seats,
-  };
+  return foldLastStanding(facts, config.seats, {
+    freshTally,
+    walk: {},
+    step(walk: LastStandingWalk, ref: string, tally: KnockoutTally, order) {
+      walk.target = judgeClosedVisit(tally, walk.target);
+      if (tally.strikes >= KNOCKOUT_STRIKES) walk.outOrder.push(ref);
+      passToNextSeatIn(walk, ref, order);
+    },
+    seatExtras: (tally) => ({ strikes: tally.strikes }),
+  });
 }
 
 /**
