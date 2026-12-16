@@ -5,6 +5,7 @@
 # 3) no fused `x-cloak:<attr>` (Prettier glues a bare `:class` onto x-cloak)
 # 4) no long-form `x-bind:` (D100); inside `{}` use a spread: {...{ ":class": expr }}
 # 5) InfoSection always folds: no caller pins it `open` (09-Adding-A-Game)
+# 6) the rules card (InfoSection) comes before the settings card (SettingSectionShell)
 set -euo pipefail
 cd "${CHECK_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || echo .)}"
 
@@ -114,6 +115,12 @@ def check_setup_form(path: Path, text: str, template: str) -> None:
             line = text.count("\n", 0, offset + info.start()) + 1 if offset >= 0 else 1
             print(f"FAIL: {path}:{line}: InfoSection `open`; the rules card always folds", file=sys.stderr)
             fail = 1
+    rules = re.search(r"<InfoSection\b", template)
+    settings = re.search(r"<SettingSectionShell\b", template)
+    if rules and settings and settings.start() < rules.start():
+        line = text.count("\n", 0, offset + rules.start()) + 1 if offset >= 0 else 1
+        print(f"FAIL: {path}:{line}: InfoSection after SettingSectionShell; the rules card goes above the settings", file=sys.stderr)
+        fail = 1
 
 
 def main() -> int:
@@ -134,7 +141,7 @@ def main() -> int:
         return 1
     if file_mode:
         return 0
-    print("OK: Astro x-show/x-cloak pairing, no fused x-cloak:, no x-bind:, no template HTML comments, setup-form InfoSection folds.")
+    print("OK: Astro x-show/x-cloak pairing, no fused x-cloak:, no x-bind:, no template HTML comments, setup-form InfoSection folds and sits above the settings.")
     return 0
 
 
