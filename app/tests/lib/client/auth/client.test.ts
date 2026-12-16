@@ -5,7 +5,7 @@ const { getSession, token } = vi.hoisted(() => {
   return { getSession: vi.fn(), token: vi.fn() };
 });
 
-vi.mock("@neondatabase/neon-js/auth", () => ({
+vi.mock("@neon/auth", () => ({
   createAuthClient: () => ({ getSession, token }),
 }));
 

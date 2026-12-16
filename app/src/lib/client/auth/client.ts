@@ -1,4 +1,4 @@
-import { createAuthClient } from "@neondatabase/neon-js/auth";
+import { createAuthClient } from "@neon/auth";
 
 const AUTH_PROXY_PATH = "/api/auth";
 

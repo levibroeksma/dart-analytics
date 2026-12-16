@@ -3,7 +3,7 @@ import {
   handleAuthRequest,
   parseSetCookies,
   serializeSetCookie,
-} from "@neondatabase/neon-js/auth/server";
+} from "@neon/auth/server";
 import { env } from "@lib/env";
 
 /**
@@ -71,7 +71,7 @@ function browserResponse(upstream: Response): Response {
 /**
  * Same-origin transport for Neon Auth (Better Auth) traffic (D172). The
  * upstream call is Neon's own `handleAuthRequest` from
- * `@neondatabase/auth/server`: it forwards only the headers and Neon Auth
+ * `@neon/auth/server`: it forwards only the headers and Neon Auth
  * cookies upstream needs, sets `Origin` from the browser request (Better
  * Auth's CSRF check) and marks the request as proxied. Its session-data
  * cookie cache (`handleAuthProxyRequest`) is deliberately not used: a cached
