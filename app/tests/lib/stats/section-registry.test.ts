@@ -578,6 +578,11 @@ describe("statistics section registry", () => {
     );
   });
 
+  it("gives Shoot Out no result direction and only the board tag", () => {
+    expect(RESULT_DIRECTION.SHOOT_OUT).toBeNull();
+    expect(tagsForGameType("SHOOT_OUT")).toEqual(new Set(["board"]));
+  });
+
   it("gives Fives no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.FIVES).toBeNull();
     expect(tagsForGameType("FIVES")).toEqual(new Set(["board"]));

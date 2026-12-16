@@ -10,6 +10,7 @@ import {
   OversConfig,
   KnockoutConfig,
   HighAndLowConfig,
+  ShootOutConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -992,6 +993,14 @@ describe("HighAndLowConfig", () => {
     expect(HighAndLowConfig.safeParse({ lives: 3, extra: 1 }).success).toBe(
       false,
     );
+  });
+});
+
+describe("ShootOutConfig", () => {
+  it("is SHOOT_OUT_V1's strict locked schema: carries nothing", () => {
+    expect(RULESET_CONFIGS.SHOOT_OUT_V1).toBe(ShootOutConfig);
+    expect(ShootOutConfig.safeParse({}).success).toBe(true);
+    expect(ShootOutConfig.safeParse({ lives: 3 }).success).toBe(false);
   });
 });
 

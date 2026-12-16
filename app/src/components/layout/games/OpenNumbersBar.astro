@@ -1,0 +1,27 @@
+---
+/**
+ * Shoot Out's numbers bar: `SharedTargetBar` with the `OPEN` count and the
+ * visit's multiplier, over the numbers 1–20, each dimmed and struck once
+ * closed; the numbers pulse as skeletons until the folded state exists.
+ */
+import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+
+const NUMBERS = Array.from({ length: 20 }, (_, index) => index + 1);
+---
+
+<SharedTargetBar
+  label="Open"
+  valueExpr="openCountLabel()"
+  captionExpr="multiplierCaption()"
+>
+  <ol class="grid grid-cols-10 gap-1">
+    {NUMBERS.map((number) => (
+      <li
+        class="flex h-6 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity"
+        :class={`!state() ? 'animate-pulse bg-skeleton text-transparent' : isOpen(${number}) ? 'bg-accent/20 text-foreground' : 'text-muted opacity-35 line-through'`}
+      >
+        {number}
+      </li>
+    ))}
+  </ol>
+</SharedTargetBar>

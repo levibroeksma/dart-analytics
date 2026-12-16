@@ -23,6 +23,7 @@ import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import type { OversEngine } from "@modules/game/overs.engine.module";
 import type { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import type { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
+import type { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -60,6 +61,7 @@ import type {
   OversState,
   KnockoutState,
   HighAndLowState,
+  ShootOutState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -112,6 +114,7 @@ import type {
   OversSnapshot,
   KnockoutSnapshot,
   HighAndLowSnapshot,
+  ShootOutSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -767,6 +770,9 @@ export type KnockoutSetupContext = GotchaSetupContext;
 
 /** High and Low setup: every rule locked; Start needs one to three guests seated (two to four seats). */
 export type HighAndLowSetupContext = GotchaSetupContext;
+
+/** Shoot Out setup: every rule locked; Start needs one to three guests seated (two to four seats). */
+export type ShootOutSetupContext = GotchaSetupContext;
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1618,7 +1624,7 @@ export type PlacedSeatResult = {
 };
 
 /** One standings row on a results sheet: the stored result plus the seat's name and whether it won. */
-export type Standing<R extends PlacedSeatResult> = R & {
+export type Standing<R extends { place: string }> = R & {
   name: string;
   winner: boolean;
 };
@@ -1640,6 +1646,22 @@ export type HighAndLowStanding = Standing<HighAndLowSeatResult>;
 
 /** Stored final snapshot of a High and Low session; `winningSideKey` is the last seat with a life. */
 export type HighAndLowResultsSnapshot = SeatRaceResults<HighAndLowSeatResult>;
+
+/** One seat's Shoot Out result: its total, numbers closed, visits and best visit. */
+export type ShootOutSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  total: number;
+  closed: number;
+  visits: number;
+  best: number;
+};
+
+/** One standings row on the Shoot Out results sheet: its place by total (tied totals share it). */
+export type ShootOutStanding = Standing<ShootOutSeatResult & { place: string }>;
+
+/** Stored final snapshot of a Shoot Out session; `winningSideKey` is the highest total, null on a tie. */
+export type ShootOutResultsSnapshot = SeatRaceResults<ShootOutSeatResult>;
 
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
@@ -2014,6 +2036,24 @@ export interface HighAndLowPlayContext
   standings(this: HighAndLowPlayContext): HighAndLowStanding[];
   submitVisit(this: HighAndLowPlayContext): Promise<void>;
   subtitle(this: HighAndLowPlayContext): string;
+}
+
+/** Alpine context of the Shoot Out play page: play lifecycle, ring and tap handlers, the open numbers and standings. */
+export interface ShootOutPlayContext
+  extends
+    NumberBullMissRaceContext<
+      ShootOutPlayContext,
+      ShootOutSnapshot,
+      ShootOutEngine,
+      ShootOutResultsSnapshot,
+      ShootOutState
+    >,
+    SeatLabelReadouts<ShootOutPlayContext, "total" | "visit" | "closed"> {
+  openCountLabel(this: ShootOutPlayContext): string;
+  multiplierCaption(this: ShootOutPlayContext): string;
+  isOpen(this: ShootOutPlayContext, number: number): boolean;
+  previewSegments(this: ShootOutPlayContext): GamePreviewSegment[];
+  standings(this: ShootOutPlayContext): ShootOutStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

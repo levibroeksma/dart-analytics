@@ -1,8 +1,9 @@
 # Shoot Out
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-16)
+Game type: `SHOOT_OUT`
 Entry points: standalone
-Kernel: MARKS
+Kernel: VISIT_POINTS
 
 ## Features
 
@@ -123,7 +124,7 @@ with no winner; V1 has no tiebreak.
 
 ## Capture
 
-Shoot Out is unbuilt; this is the capture shape its V1 is designed for.
+The capture shape V1 ships with.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
   ANALYTICS + VISUAL_BOARD — which number each dart landed in decides every
@@ -131,11 +132,13 @@ Shoot Out is unbuilt; this is the capture shape its V1 is designed for.
 - **One dart's fact:** intended = **nothing stored** — any open number is a
   legitimate aim. Hit = number and ring where it landed; `score` = the dart's
   **board** score (S20 = 20, T20 = 60, miss = 0) — never the visit points.
-- **Stage type:** one shared `LEG` for the game — a dart closes a number for
-  every seat, as 501's `SHARED` leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:428`). The `LEG` opens at
-  the first visit and no second one opens; the game ends when the last number
-  closes. One `turns` row per visit, one `darts` row per dart.
+- **Stage type:** one shared stage for the game (`SHARED` ownership) — a
+  dart closes a number for every seat. V1 uses the dart engine shell's single
+  stage, as Fives; the game ends when the last number closes. One `turns` row
+  per visit, one `darts` row per dart.
+- **Kernel:** Visit points — each visit is stepped through its seat's
+  kernel seat with the hits-times-open-count score built per visit; the
+  shared closed set is walked in the game's own fold.
 - **Derived, never stored:** which numbers are closed, N at the start of each
   visit, hits, visit scores, totals, the winner.
 

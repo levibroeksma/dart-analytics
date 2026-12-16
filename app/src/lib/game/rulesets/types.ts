@@ -460,6 +460,9 @@ export const KnockoutConfig = z.object({ strikes: z.literal(3) }).strict();
 /** High and Low V1 locks every rule: three lives, the High phase only, a tie fails. */
 export const HighAndLowConfig = z.object({ lives: z.literal(3) }).strict();
 
+/** Shoot Out V1 locks every rule (1–20 open, the bull out, N fixed per visit); the config carries nothing. */
+export const ShootOutConfig = z.object({}).strict();
+
 /** Indy 500 V1 locks its target at 500 and a pit stop every 100; the config only carries them. */
 export const Indy500Config = z
   .object({ target: z.literal(500), pit_interval: z.literal(100) })
@@ -645,7 +648,8 @@ export type RulesetVersionKey =
   | "DOLF_V1"
   | "OVERS_V1"
   | "KNOCKOUT_V1"
-  | "HIGH_AND_LOW_V1";
+  | "HIGH_AND_LOW_V1"
+  | "SHOOT_OUT_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -681,7 +685,8 @@ export type GameTypeKey =
   | "DOLF"
   | "OVERS"
   | "KNOCKOUT"
-  | "HIGH_AND_LOW";
+  | "HIGH_AND_LOW"
+  | "SHOOT_OUT";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -733,6 +738,7 @@ export const RULESET_CONFIGS: Record<
   OVERS_V1: OversConfig,
   KNOCKOUT_V1: KnockoutConfig,
   HIGH_AND_LOW_V1: HighAndLowConfig,
+  SHOOT_OUT_V1: ShootOutConfig,
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
@@ -939,6 +945,9 @@ export type KnockoutSnapshot = { strikes: 3 };
 /** High and Low V1: three lives, locked. */
 export type HighAndLowSnapshot = { lives: 3 };
 
+/** Shoot Out V1: every rule locked; nothing to carry. */
+export type ShootOutSnapshot = Record<string, never>;
+
 /** Indy 500 V1: exactly 500, a pit stop at every 100, both locked. */
 export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 
@@ -1069,7 +1078,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                 ? KnockoutSnapshot
                                                                                 : K extends "HIGH_AND_LOW_V1"
                                                                                   ? HighAndLowSnapshot
-                                                                                  : BaseballSnapshot;
+                                                                                  : K extends "SHOOT_OUT_V1"
+                                                                                    ? ShootOutSnapshot
+                                                                                    : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

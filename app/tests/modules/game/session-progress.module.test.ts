@@ -21,6 +21,7 @@ import { gotchaEngineFactory } from "@modules/game/gotcha.engine.module";
 import { oversEngineFactory } from "@modules/game/overs.engine.module";
 import { knockoutEngineFactory } from "@modules/game/knockout.engine.module";
 import { highAndLowEngineFactory } from "@modules/game/high-and-low.engine.module";
+import { shootOutEngineFactory } from "@modules/game/shoot-out.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
@@ -893,6 +894,36 @@ describe("summarizeProgress — BULL_500_V1", () => {
       value: "40",
       label: "POINTS",
     });
+  });
+});
+
+describe("summarizeProgress — SHOOT_OUT_V1", () => {
+  const config = {
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const on = (n: number | null) => ({
+    hitTargetNumber: n,
+    hitZoneKey: n === null ? ("MISS" as const) : ("OUTER_SINGLE" as const),
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens with all twenty numbers open", () => {
+    expect(summarizeProgress("SHOOT_OUT_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · 20 open",
+      big: { value: "0", label: "POINTS" },
+    });
+  });
+
+  it("counts closed numbers and reads the thrower's total", () => {
+    const facts = factsAfter(shootOutEngineFactory, config, [
+      on(20),
+      on(19),
+      on(null),
+    ]);
+    expect(summarizeProgress("SHOOT_OUT_V1", config, facts)?.detail).toBe(
+      "2 players · 18 open",
+    );
   });
 });
 

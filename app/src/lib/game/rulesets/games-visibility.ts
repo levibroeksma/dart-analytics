@@ -103,6 +103,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Beat the last visit or lose a life and set a new target.",
   },
   {
+    rulesetVersionKey: "SHOOT_OUT_V1",
+    gameTypeKey: "SHOOT_OUT",
+    group: "MATCH_PLAY",
+    href: "/games/shoot-out/setup",
+    title: "Shoot Out",
+    caption: "Close any open number; each hit scores the numbers still open.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",
