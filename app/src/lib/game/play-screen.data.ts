@@ -350,6 +350,30 @@ export function seatLabelReadouts<
   return readouts as SeatLabelReadouts<C, K>;
 }
 
+/** How a visit went, by the game's `labels` for its judgement; `—` before one (Overs, Knockout). */
+export function judgementLabel<K extends string>(
+  labels: Record<K, string>,
+  last: K | null,
+): string {
+  return last === null ? "—" : labels[last];
+}
+
+/** An open board visit's running dart sum; `—` with no dart thrown yet (Fives, Gotcha, Overs, Knockout). */
+export function openVisitLabel(seat: {
+  dartsInVisit: number;
+  openTotal: number;
+}): string {
+  return seat.dartsInVisit > 0 ? String(seat.openTotal) : "—";
+}
+
+/** A seat's visit average to one decimal (`54.3`); `—` before a visit (Overs, Knockout). */
+export function visitAverageLabel(seat: {
+  total: number;
+  visits: number;
+}): string {
+  return seat.visits > 0 ? (seat.total / seat.visits).toFixed(1) : "—";
+}
+
 /** The seat with `seatRef` in a folded state; undefined for a null state or an unknown ref. */
 export function seatStateFor<TSeat extends { participantRef: string }>(
   state: { seats: readonly TSeat[] } | null | undefined,

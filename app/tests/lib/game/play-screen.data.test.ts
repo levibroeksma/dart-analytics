@@ -55,6 +55,9 @@ import {
   timedPlayData,
   timedScoreScreenData,
   seatLabelReadouts,
+  judgementLabel,
+  openVisitLabel,
+  visitAverageLabel,
 } from "@lib/game/play-screen.data";
 import type { DartbotSeat, PlayStoreContext, SeatFact } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
@@ -939,5 +942,25 @@ describe("seatLabelReadouts", () => {
   it("reads blank for an unknown seat and before state exists", () => {
     expect(ctx(state).totalLabelFor("nobody")).toBe("");
     expect(ctx(null).totalLabel()).toBe("");
+  });
+});
+
+describe("seat label helpers", () => {
+  it("judgementLabel names a judgement by the game's labels, dash before one", () => {
+    const labels = { OPEN: "Set", STRIKE: "Strike" } as const;
+    expect(judgementLabel<keyof typeof labels>(labels, null)).toBe("—");
+    expect(judgementLabel<keyof typeof labels>(labels, "STRIKE")).toBe(
+      "Strike",
+    );
+  });
+
+  it("openVisitLabel shows an open visit's sum, dash with no dart", () => {
+    expect(openVisitLabel({ dartsInVisit: 0, openTotal: 0 })).toBe("—");
+    expect(openVisitLabel({ dartsInVisit: 2, openTotal: 40 })).toBe("40");
+  });
+
+  it("visitAverageLabel averages to one decimal, dash before a visit", () => {
+    expect(visitAverageLabel({ total: 0, visits: 0 })).toBe("—");
+    expect(visitAverageLabel({ total: 163, visits: 3 })).toBe("54.3");
   });
 });

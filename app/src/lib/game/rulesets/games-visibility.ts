@@ -86,6 +86,15 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Beat your own last visit or lose a life. Last one standing wins.",
   },
   {
+    rulesetVersionKey: "KNOCKOUT_V1",
+    gameTypeKey: "KNOCKOUT",
+    group: "MATCH_PLAY",
+    href: "/games/knockout/setup",
+    title: "Knockout",
+    caption:
+      "Match or beat the target or take a strike. Three or four players.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",
