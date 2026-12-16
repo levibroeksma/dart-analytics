@@ -52,22 +52,20 @@ import PlusIcon from "@icons/plus.svg";
         x-cloak
         aria-hidden="true"
       >
-        {
-          [0, 1, 2].map(() => (
-            <div class="flex items-center gap-3 py-3.5">
-              <div class="flex flex-1 flex-col gap-1.5">
-                <div class="h-4.5 w-35 animate-pulse rounded bg-white/12" />
-                <div class="flex gap-1.5">
-                  <div class="h-4 w-11 animate-pulse rounded-md bg-white/12" />
-                  <div class="h-4 w-18 animate-pulse rounded-md bg-white/12" />
-                </div>
-              </div>
-              <div class="glass-button flex size-10 shrink-0 items-center justify-center rounded-full text-foreground">
-                <PlayIcon class="size-4" />
+        {[0, 1, 2].map(() => (
+          <div class="flex items-center gap-3 py-3.5">
+            <div class="flex flex-1 flex-col gap-1.5">
+              <div class="h-4.5 w-35 animate-pulse rounded bg-white/12" />
+              <div class="flex gap-1.5">
+                <div class="h-4 w-11 animate-pulse rounded-md bg-white/12" />
+                <div class="h-4 w-18 animate-pulse rounded-md bg-white/12" />
               </div>
             </div>
-          ))
-        }
+            <div class="glass-button flex size-10 shrink-0 items-center justify-center rounded-full text-foreground">
+              <PlayIcon class="size-4" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
 
@@ -88,15 +86,13 @@ import PlusIcon from "@icons/plus.svg";
           x-show="loading"
           x-cloak
           aria-hidden="true"
-        >
-        </div>
+        ></div>
         <p
           class="text-xs/normal text-pretty text-muted"
           x-show="!loading"
           x-cloak
           x-text="personalRoutines().length ? 'Build another from any game or drill.' : 'No custom routines yet. Build one from any game or drill.'"
-        >
-        </p>
+        ></p>
         <button
           type="button"
           class="glass-button flex size-11 shrink-0 items-center justify-center rounded-full text-foreground"

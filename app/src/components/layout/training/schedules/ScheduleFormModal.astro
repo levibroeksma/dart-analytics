@@ -77,13 +77,11 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
           <h2
             class="font-display text-control text-foreground"
             x-text="selectedDayLabel()"
-          >
-          </h2>
+          ></h2>
           <span
             class="font-mono text-eyebrow font-semibold uppercase text-muted"
             x-text="hasRoutine(selectedIndex) ? '1 routine' : 'Rest'"
-          >
-          </span>
+          ></span>
         </div>
         <ul class="flex flex-col gap-2">
           <template

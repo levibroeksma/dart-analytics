@@ -57,29 +57,27 @@ const toggleAttrs = {
 const iconAttrs = { ":class": `${openExpr} ? 'rotate-45' : ''` };
 ---
 
-{
-  !detached && (
-    <div class="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto flex max-w-lg justify-end p-4 pt-safe">
-      <Button
-        variant="sheet-raised"
-        icon
-        class="pointer-events-auto size-11 rounded-full p-0"
-        loadingExpr="false"
-        ariaLabel={toggleLabelClosed}
-        aria-controls={bodyId}
-        {...toggleAttrs}
+{!detached && (
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto flex max-w-lg justify-end p-4 pt-safe">
+    <Button
+      variant="sheet-raised"
+      icon
+      class="pointer-events-auto size-11 rounded-full p-0"
+      loadingExpr="false"
+      ariaLabel={toggleLabelClosed}
+      aria-controls={bodyId}
+      {...toggleAttrs}
+    >
+      <span
+        slot="iconBefore"
+        class="flex transition-transform duration-200"
+        {...iconAttrs}
       >
-        <span
-          slot="iconBefore"
-          class="flex transition-transform duration-200"
-          {...iconAttrs}
-        >
-          <PlusIcon class="size-4" />
-        </span>
-      </Button>
-    </div>
-  )
-}
+        <PlusIcon class="size-4" />
+      </span>
+    </Button>
+  </div>
+)}
 
 <div
   x-show={openExpr}

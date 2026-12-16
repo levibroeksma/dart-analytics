@@ -71,21 +71,18 @@ const skeleton =
           class="inline-block h-lh w-20 animate-pulse rounded-md bg-skeleton align-top"
           x-show="loading"
           x-cloak
-        >
-        </span>
+        ></span>
         <span
           x-show="!loading"
           x-cloak
           x-text="error !== null ? '—' : headline"
-        >
-        </span>
+        ></span>
       </span>
       <span
         class="min-h-lh self-start text-caption text-muted"
         :class={skeleton}
         x-text="caption"
-      >
-      </span>
+      ></span>
     </div>
     <div
       class="flex shrink-0 justify-center"
@@ -100,8 +97,7 @@ const skeleton =
       x-show="loading && !open"
       x-cloak
       aria-hidden="true"
-    >
-    </div>
+    ></div>
   </div>
   <div
     class="flex flex-col gap-2"
@@ -113,7 +109,6 @@ const skeleton =
       class="self-start text-caption text-muted"
       :class={skeleton}
       x-text={footerExpr}
-    >
-    </p>
+    ></p>
   </div>
 </div>

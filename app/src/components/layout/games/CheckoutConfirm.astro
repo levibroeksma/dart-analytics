@@ -65,42 +65,40 @@ const optionClass =
     Confirm the last dart landed in a double, then say how the visit was thrown.
   </p>
 
-  {
-    groups.map((group) => (
-      <div class="flex w-full flex-col gap-2">
-        <p
-          id={`${group.id}-label`}
-          class="px-0.5 font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-        >
-          {group.label}
-        </p>
-        <div
-          class="inset-well grid gap-1 rounded-full p-1"
-          role="radiogroup"
-          aria-labelledby={`${group.id}-label`}
-          {...{
-            ":style": `\`grid-template-columns: repeat(\${${group.optionsExpr}.length}, minmax(0, 1fr))\``,
-          }}
-        >
-          <template x-for={`count in ${group.optionsExpr}`}>
-            <button
-              type="button"
-              role="radio"
-              class={optionClass}
-              {...{
-                ":class": `${group.model} === count ? 'glass-blue text-foreground' : 'text-muted-foreground'`,
-                ":aria-checked": `${group.model} === count`,
-                ":tabindex": `${group.model} === count ? 0 : -1`,
-                ":aria-label": `count + ' ${group.label.toLowerCase()}'`,
-                "x-text": "count",
-                "x-on:click": `${group.model} = count`,
-              }}
-            />
-          </template>
-        </div>
+  {groups.map((group) => (
+    <div class="flex w-full flex-col gap-2">
+      <p
+        id={`${group.id}-label`}
+        class="px-0.5 font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
+      >
+        {group.label}
+      </p>
+      <div
+        class="inset-well grid gap-1 rounded-full p-1"
+        role="radiogroup"
+        aria-labelledby={`${group.id}-label`}
+        {...{
+          ":style": `\`grid-template-columns: repeat(\${${group.optionsExpr}.length}, minmax(0, 1fr))\``,
+        }}
+      >
+        <template x-for={`count in ${group.optionsExpr}`}>
+          <button
+            type="button"
+            role="radio"
+            class={optionClass}
+            {...{
+              ":class": `${group.model} === count ? 'glass-blue text-foreground' : 'text-muted-foreground'`,
+              ":aria-checked": `${group.model} === count`,
+              ":tabindex": `${group.model} === count ? 0 : -1`,
+              ":aria-label": `count + ' ${group.label.toLowerCase()}'`,
+              "x-text": "count",
+              "x-on:click": `${group.model} = count`,
+            }}
+          />
+        </template>
       </div>
-    ))
-  }
+    </div>
+  ))}
 
   <SheetActions slot="footer">
     <Button

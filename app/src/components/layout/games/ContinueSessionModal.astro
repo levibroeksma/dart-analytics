@@ -41,26 +41,24 @@ import SheetActions from "@components/ui/SheetActions.astro";
       x-show="activeSessionLocal"
       x-cloak
     >
-      You have an active {gameTitle} session. Continue playing or start a new one?
+      You have an active {gameTitle} session. Continue playing or start a new
+      one?
     </span>
     <span
       x-show="!activeSessionLocal"
       x-cloak
     >
-      This {gameTitle} game is in progress on another device. Start a new one abandons
-      it.
+      This {gameTitle} game is in progress on another device. Start a new one
+      abandons it.
     </span>
   </p>
-  <InlayRow
-    rowExpr="$store.game.contextRow(activeSession?.sessionId ?? null, activeSession?.gameTypeName ?? null)"
-  />
+  <InlayRow rowExpr="$store.game.contextRow(activeSession?.sessionId ?? null, activeSession?.gameTypeName ?? null)" />
   <p
     class="text-center text-sm text-error"
     x-show="error"
     x-text="error"
     x-cloak
-  >
-  </p>
+  ></p>
 
   <SheetActions slot="footer">
     <Button

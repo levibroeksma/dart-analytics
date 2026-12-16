@@ -31,12 +31,10 @@ const className = cn(
   <div class="col-span-2">
     <h4 class="text-xs">Legend</h4>
   </div>
-  {
-    DIFFICULTY_LEVEL_NAMES.map((name, index) => (
-      <span class="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase text-muted-foreground">
-        <DifficultyMeter level={(index + 1) as DifficultyLevel} />
-        {name}
-      </span>
-    ))
-  }
+  {DIFFICULTY_LEVEL_NAMES.map((name, index) => (
+    <span class="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase text-muted-foreground">
+      <DifficultyMeter level={(index + 1) as DifficultyLevel} />
+      {name}
+    </span>
+  ))}
 </div>

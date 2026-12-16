@@ -20,16 +20,13 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
       x-show="!open"
       x-cloak
     >
-      <span
-        class="truncate font-mono text-eyebrow font-semibold text-muted-foreground"
-      >
+      <span class="truncate font-mono text-eyebrow font-semibold text-muted-foreground">
         BEST LEG
       </span>
       <span
         class="font-display text-lg"
         x-text="bestLegValue"
-      >
-      </span>
+      ></span>
       <span class="text-caption text-muted">Tap to replay</span>
     </div>
     <GrowingCardClose ariaLabel="Close replay" />
@@ -40,9 +37,7 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
 </template>
 <template x-if="bestLegSessionId === null">
   <div class="glass flex flex-col gap-1.5 rounded-xl px-3 py-3.5">
-    <span
-      class="truncate font-mono text-eyebrow font-semibold text-muted-foreground"
-    >
+    <span class="truncate font-mono text-eyebrow font-semibold text-muted-foreground">
       BEST LEG
     </span>
     <span class="font-display text-lg">
@@ -50,14 +45,12 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
         class="inline-block h-lh w-12 animate-pulse rounded-md bg-skeleton align-top"
         x-show="bestLegLoading"
         x-cloak
-      >
-      </span>
+      ></span>
       <span
         x-show="!bestLegLoading"
         x-cloak
         x-text="bestLegValue"
-      >
-      </span>
+      ></span>
     </span>
     <span class="min-h-lh text-caption text-muted"></span>
   </div>

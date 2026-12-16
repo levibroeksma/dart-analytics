@@ -42,9 +42,7 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
     slots="routes.length || 3"
     bar
   >
-    <span
-      class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
-    >
+    <span class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase">
       Starting score
     </span>
     <div
@@ -52,8 +50,7 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
       x-show="loading && !targets.length"
       x-cloak
       aria-hidden="true"
-    >
-    </div>
+    ></div>
     <div
       x-show="targets.length"
       x-cloak

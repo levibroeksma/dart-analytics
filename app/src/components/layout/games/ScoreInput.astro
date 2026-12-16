@@ -64,9 +64,7 @@ const rootClass = cn("input-well flex flex-col", classNameProp);
   class={rootClass}
   {...props}
 >
-  <div
-    class="inset-well flex shrink-0 items-center gap-2 rounded-key py-1.25 pr-1.25 pl-5"
-  >
+  <div class="inset-well flex shrink-0 items-center gap-2 rounded-key py-1.25 pr-1.25 pl-5">
     <span
       class="min-w-0 flex-1 truncate font-mono text-value font-medium tabular-nums"
       :class={`(!${value} || ${value} === '0') ? 'text-placeholder' : 'text-foreground'`}
@@ -83,38 +81,33 @@ const rootClass = cn("input-well flex flex-col", classNameProp);
   <div
     class="h-px shrink-0 bg-white/8"
     aria-hidden="true"
-  >
-  </div>
+  ></div>
   <div class="grid min-h-0 flex-1 auto-rows-fr grid-cols-3 gap-2">
-    {
-      digits.map((digit) => (
-        <InputButton
-          {...{
-            "x-on:click": `${digitHandler}(${digit}, $event)`,
-            ...padAttrs,
-          }}
-        >
-          {digit}
-        </InputButton>
-      ))
-    }
-    {
-      undoClick ? (
-        <InputButton
-          variant="muted"
-          aria-label="Undo last visit"
-          {...{ "x-on:click": undoClick, ":disabled": undoDisabled }}
-        >
-          <UndoIcon class="size-6 text-muted-foreground" />
-        </InputButton>
-      ) : (
-        <InputButton
-          variant="muted"
-          aria-hidden="true"
-          {...{ ":disabled": "true" }}
-        />
-      )
-    }
+    {digits.map((digit) => (
+      <InputButton
+        {...{
+          "x-on:click": `${digitHandler}(${digit}, $event)`,
+          ...padAttrs,
+        }}
+      >
+        {digit}
+      </InputButton>
+    ))}
+    {undoClick ? (
+      <InputButton
+        variant="muted"
+        aria-label="Undo last visit"
+        {...{ "x-on:click": undoClick, ":disabled": undoDisabled }}
+      >
+        <UndoIcon class="size-6 text-muted-foreground" />
+      </InputButton>
+    ) : (
+      <InputButton
+        variant="muted"
+        aria-hidden="true"
+        {...{ ":disabled": "true" }}
+      />
+    )}
     <InputButton
       {...{ "x-on:click": `${digitHandler}(0, $event)`, ...padAttrs }}
     >

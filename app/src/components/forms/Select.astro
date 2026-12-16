@@ -88,26 +88,21 @@ const wrapperClass = cn("relative h-12", classNameProp);
       <span
         slot="iconBefore"
         x-text={pickedLabel}
-      >
-      </span>
+      ></span>
       <ChevronDownIcon
         slot="iconAfter"
         class="size-4 transition-transform duration-250 ease-in group-data-open:rotate-180"
         aria-hidden="true"
       />
     </Button>
-    <div
-      class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-in group-data-open:grid-rows-[1fr]"
-    >
+    <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-in group-data-open:grid-rows-[1fr]">
       <div
         role="listbox"
         aria-label={ariaLabel}
         class="min-h-0 overflow-hidden"
         :inert="!open"
       >
-        <div
-          class="max-h-[60dvh] space-y-1 overflow-y-auto p-2 pt-0 opacity-0 transition-opacity duration-75 group-data-open:opacity-100 group-data-open:delay-150 group-data-open:duration-150"
-        >
+        <div class="max-h-[60dvh] space-y-1 overflow-y-auto p-2 pt-0 opacity-0 transition-opacity duration-75 group-data-open:opacity-100 group-data-open:delay-150 group-data-open:duration-150">
           <template
             x-for={`option in ${list}`}
             :key="option.value"

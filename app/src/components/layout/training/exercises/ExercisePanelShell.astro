@@ -58,15 +58,13 @@ const soloTiles: Tile[] = tiles.map(({ label, value, showWhen }) => ({
     score={score}
     caption={caption}
   >
-    {
-      chip && (
-        <RouteChips
-          slot="route"
-          routeExpr={chip.routeExpr}
-          currentIndexExpr={chip.currentIndexExpr}
-        />
-      )
-    }
+    {chip && (
+      <RouteChips
+        slot="route"
+        routeExpr={chip.routeExpr}
+        currentIndexExpr={chip.currentIndexExpr}
+      />
+    )}
     <PlayStatTileList
       tiles={soloTiles}
       call={soloCall()}

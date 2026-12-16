@@ -69,8 +69,7 @@ const ringClass =
             id="starter-step-title"
             class={eyebrowClass}
             x-text="method === 'bull' ? 'BULL-OFF' : 'WHO THROWS FIRST'"
-          >
-          </h2>
+          ></h2>
         </div>
         <span
           class="font-mono text-eyebrow font-semibold transition-colors duration-300"
@@ -173,8 +172,7 @@ const ringClass =
           <p
             class="text-center text-sm text-pretty text-muted-foreground"
             x-text="prompt()"
-          >
-          </p>
+          ></p>
           <Button
             variant="secondary"
             class="glass-button h-13 w-full rounded-row text-control"
@@ -198,9 +196,7 @@ const ringClass =
               class="coin-shadow absolute bottom-8 left-1/2 h-4.5 w-30 -translate-x-1/2 rounded-full"
               :class="coinUp ? 'coin-shadow-up' : ''"
             ></span>
-            <div
-              class="coin-stage absolute bottom-12 left-1/2 size-31 -translate-x-1/2"
-            >
+            <div class="coin-stage absolute bottom-12 left-1/2 size-31 -translate-x-1/2">
               <div
                 class="size-full"
                 :class="coinUp ? 'coin-up' : 'coin-down'"
@@ -210,27 +206,19 @@ const ringClass =
                   :style="`transform: rotateX(${rotation}deg)`"
                 >
                   <div class="coin-face absolute inset-0 rounded-full">
-                    <div
-                      class="coin-inner-heads absolute inset-1.75 flex flex-col items-center justify-center gap-1 rounded-full"
-                    >
+                    <div class="coin-inner-heads absolute inset-1.75 flex flex-col items-center justify-center gap-1 rounded-full">
                       <DartboardIcon class="size-12.5 opacity-60" />
-                      <span
-                        class="font-mono text-eyebrow-sm font-semibold tracking-widest"
-                        >HEADS</span
-                      >
+                      <span class="font-mono text-eyebrow-sm font-semibold tracking-widest">
+                        HEADS
+                      </span>
                     </div>
                   </div>
-                  <div
-                    class="coin-face coin-back absolute inset-0 rounded-full"
-                  >
-                    <div
-                      class="coin-inner-tails absolute inset-1.75 flex flex-col items-center justify-center gap-1 rounded-full"
-                    >
+                  <div class="coin-face coin-back absolute inset-0 rounded-full">
+                    <div class="coin-inner-tails absolute inset-1.75 flex flex-col items-center justify-center gap-1 rounded-full">
                       <DartIcon class="size-12.5 opacity-60" />
-                      <span
-                        class="font-mono text-eyebrow-sm font-semibold tracking-widest"
-                        >TAILS</span
-                      >
+                      <span class="font-mono text-eyebrow-sm font-semibold tracking-widest">
+                        TAILS
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -240,8 +228,7 @@ const ringClass =
           <p
             class="text-center text-sm text-pretty text-muted-foreground"
             x-text="prompt()"
-          >
-          </p>
+          ></p>
           <div
             class="grid grid-cols-2 gap-2"
             x-show="coinPhase !== 'result'"
@@ -288,9 +275,7 @@ const ringClass =
           class="h-11 w-full text-sm"
           @click="again()"
         >
-          <span
-            x-text="method === 'coin' ? 'Toss again' : tie() ? 'Throw again' : 'Bull again'"
-          ></span>
+          <span x-text="method === 'coin' ? 'Toss again' : tie() ? 'Throw again' : 'Bull again'"></span>
         </Button>
       </div>
     </Modal>

@@ -23,59 +23,57 @@ const rowValueExpr = `(${rowExpr})?.value`;
 const rowShowExpr = `${partsExpr}.length > 0 || ${rowValueExpr}`;
 ---
 
-{
-  rowExpr ? (
-    <div
-      class="inset-well flex h-13 w-full items-center justify-between gap-3 rounded-2xl px-4"
-      x-show={rowShowExpr}
+{rowExpr ? (
+  <div
+    class="inset-well flex h-13 w-full items-center justify-between gap-3 rounded-2xl px-4"
+    x-show={rowShowExpr}
+    x-cloak
+  >
+    <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-soft-foreground">
+      <template
+        x-for={`(part, index) in ${partsExpr}`}
+        {...{ ":key": "index" }}
+      >
+        <span class="flex min-w-0 items-center gap-2">
+          <span
+            class="size-0.75 shrink-0 rounded-full bg-muted"
+            x-show="index > 0"
+            x-cloak
+          />
+          <span
+            class="truncate"
+            x-text="part"
+          />
+        </span>
+      </template>
+    </span>
+    <span
+      class="font-display text-lg leading-none tabular-nums text-foreground"
+      x-show={rowValueExpr}
+      x-text={rowValueExpr}
       x-cloak
-    >
-      <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-soft-foreground">
-        <template
-          x-for={`(part, index) in ${partsExpr}`}
-          {...{ ":key": "index" }}
-        >
-          <span class="flex min-w-0 items-center gap-2">
-            <span
-              class="size-0.75 shrink-0 rounded-full bg-muted"
-              x-show="index > 0"
-              x-cloak
-            />
-            <span
-              class="truncate"
-              x-text="part"
-            />
-          </span>
-        </template>
-      </span>
+    />
+  </div>
+) : (
+  <div class="inset-well flex h-13 w-full items-center justify-between gap-3 rounded-2xl px-4">
+    <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-soft-foreground">
+      {parts.map((part, index) => (
+        <>
+          {index > 0 && (
+            <span class="size-0.75 shrink-0 rounded-full bg-muted" />
+          )}
+          <span
+            class="truncate"
+            x-text={part}
+          />
+        </>
+      ))}
+    </span>
+    {valueExpr && (
       <span
         class="font-display text-lg leading-none tabular-nums text-foreground"
-        x-show={rowValueExpr}
-        x-text={rowValueExpr}
-        x-cloak
+        x-text={valueExpr}
       />
-    </div>
-  ) : (
-    <div class="inset-well flex h-13 w-full items-center justify-between gap-3 rounded-2xl px-4">
-      <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-soft-foreground">
-        {parts.map((part, index) => (
-          <>
-            {index > 0 && (
-              <span class="size-0.75 shrink-0 rounded-full bg-muted" />
-            )}
-            <span
-              class="truncate"
-              x-text={part}
-            />
-          </>
-        ))}
-      </span>
-      {valueExpr && (
-        <span
-          class="font-display text-lg leading-none tabular-nums text-foreground"
-          x-text={valueExpr}
-        />
-      )}
-    </div>
-  )
-}
+    )}
+  </div>
+)}

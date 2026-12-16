@@ -69,25 +69,21 @@ const dismissAttrs = dismissible
       class="h-1.25 w-10 shrink-0 self-center rounded-full bg-white/25"
       aria-hidden="true"
     ></span>
-    {
-      hasHeader && (
-        <div class="flex w-full flex-col items-center gap-2 text-center">
-          {overline && (
-            <span class="font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright">
-              {overline}
-            </span>
-          )}
-          <slot name="header" />
-        </div>
-      )
-    }
-    {
-      hasBody && (
-        <div class="contents">
-          <slot />
-        </div>
-      )
-    }
+    {hasHeader && (
+      <div class="flex w-full flex-col items-center gap-2 text-center">
+        {overline && (
+          <span class="font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright">
+            {overline}
+          </span>
+        )}
+        <slot name="header" />
+      </div>
+    )}
+    {hasBody && (
+      <div class="contents">
+        <slot />
+      </div>
+    )}
     <slot name="footer" />
   </div>
 </div>

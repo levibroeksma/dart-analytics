@@ -69,33 +69,23 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
           <SwitchingPanel />
         </template>
 
-        <template
-          x-if="adapter?.panel === 'double-pattern' && doublePatternEngine"
-        >
+        <template x-if="adapter?.panel === 'double-pattern' && doublePatternEngine">
           <DoublePatternPanel />
         </template>
 
-        <template
-          x-if="adapter?.panel === 'target-scoring' && targetScoringEngine"
-        >
+        <template x-if="adapter?.panel === 'target-scoring' && targetScoringEngine">
           <TargetScoringPanel />
         </template>
 
-        <template
-          x-if="adapter?.panel === 'switching-chain' && switchingChainEngine"
-        >
+        <template x-if="adapter?.panel === 'switching-chain' && switchingChainEngine">
           <SwitchingChainPanel />
         </template>
 
-        <template
-          x-if="adapter?.panel === 'score-threshold' && scoreThresholdEngine"
-        >
+        <template x-if="adapter?.panel === 'score-threshold' && scoreThresholdEngine">
           <ScoreThresholdPanel />
         </template>
 
-        <template
-          x-if="adapter?.panel === 'bullseye-checkout' && bullseyeCheckoutEngine"
-        >
+        <template x-if="adapter?.panel === 'bullseye-checkout' && bullseyeCheckoutEngine">
           <BullseyeCheckoutPanel />
         </template>
 
@@ -103,15 +93,11 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
           <BullUpPanel />
         </template>
 
-        <template
-          x-if="adapter?.panel === 'checkout-sequence' && checkoutSequenceEngine"
-        >
+        <template x-if="adapter?.panel === 'checkout-sequence' && checkoutSequenceEngine">
           <CheckoutSequencePanel />
         </template>
 
-        <template
-          x-if="adapter?.panel === 'random-checkout' && randomCheckoutEngine"
-        >
+        <template x-if="adapter?.panel === 'random-checkout' && randomCheckoutEngine">
           <RandomCheckoutPanel />
         </template>
         <template x-if="adapter?.panel === 'hit-count' && hitCountEngine">
@@ -126,9 +112,7 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         <template x-if="adapter?.panel === 'halve-it' && halveItEngine">
           <HalveItPanel />
         </template>
-        <template
-          x-if="adapter?.panel === 'doubles-snakes-ladders' && snakesLaddersEngine"
-        >
+        <template x-if="adapter?.panel === 'doubles-snakes-ladders' && snakesLaddersEngine">
           <SnakesLaddersPanel />
         </template>
 
@@ -141,19 +125,16 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
               <p
                 class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
                 x-text="subtitle()"
-              >
-              </p>
+              ></p>
             </div>
             <TenUpOneDown
               x-show="!finished"
               x-cloak
             />
-            {
-              /* TUOD's own confirm gates, same wiring as `games/tuod/play`. The
+            {/* TUOD's own confirm gates, same wiring as `games/tuod/play`. The
             store raises these instead of recording: a session-ending dart sets
             `showFinishConfirm` and waits, so without the dialog the step can
-            never finish and the routine hangs. */
-            }
+            never finish and the routine hangs. */}
             <div
               x-show="showDoubleConfirm"
               x-cloak
@@ -176,17 +157,14 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
               <p
                 class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
                 x-text="subtitle()"
-              >
-              </p>
+              ></p>
             </div>
             <ScoreTraining
               x-show="!finished"
               x-cloak
             />
-            {
-              /* Score Training's own confirm gate, same wiring as
-            `games/score-training/play`. */
-            }
+            {/* Score Training's own confirm gate, same wiring as
+            `games/score-training/play`. */}
             <RoutineCompletionStates
               description="This visit completes the session. Confirm to save and finish, or cancel to reconsider."
               savingText="Saving your scoring session…"
@@ -203,8 +181,7 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
               <p
                 class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
                 x-text="subtitle()"
-              >
-              </p>
+              ></p>
             </div>
             <OneTwentyOne
               x-show="!finished"
@@ -250,16 +227,13 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
               <p
                 class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
                 x-text="subtitle()"
-              >
-              </p>
+              ></p>
             </div>
             <AroundTheClock
               x-show="!finished"
               x-cloak
             />
-            <RoutineCompletionStates
-              savingText="Saving your Around the Clock session…"
-            />
+            <RoutineCompletionStates savingText="Saving your Around the Clock session…" />
           </div>
         </template>
       </div>

@@ -62,11 +62,8 @@ const slotClassExpr =
           <div
             class="deck-tint pointer-events-none absolute inset-0 z-10 rounded-2xl"
             aria-hidden="true"
-          >
-          </div>
-          <div
-            class="flex min-h-7 items-center justify-between font-mono text-caption font-semibold"
-          >
+          ></div>
+          <div class="flex min-h-7 items-center justify-between font-mono text-caption font-semibold">
             <span class="text-eyebrow-lg text-foreground">IN PROGRESS</span>
             <DeckPager
               positionExpr="position()"
@@ -99,8 +96,9 @@ const slotClassExpr =
                 class="text-body-sm font-semibold text-accent-foreground-muted"
                 x-show="!slot.card.local"
                 x-cloak
-                >Progress is on another device</span
               >
+                Progress is on another device
+              </span>
             </div>
             <div
               class="flex flex-none flex-col items-end gap-0.5"
