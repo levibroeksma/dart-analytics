@@ -43,6 +43,8 @@ T=$(tree $S $'---\n---\n<InfoSection title="t" description="d" open />\n<LockedR
 expect fail "astro-conventions: setup open without controls" "$T" astro-conventions "always folds" $S
 T=$(tree $S $'---\n---\n<InfoSection title="t" description="d" />\n<SettingSectionShell><Switch label="x" /></SettingSectionShell>')
 expect pass "astro-conventions: setup folded info with controls" "$T" astro-conventions - $S
+T=$(tree $S $'---\n---\n<SettingSectionShell><LockedRows rows={[]} /></SettingSectionShell>\n<InfoSection title="t" description="d" />')
+expect fail "astro-conventions: rules below settings" "$T" astro-conventions "goes above the settings" $S
 
 T=$(tree $A '<div class:list={["a"]}></div>')
 expect fail "astro-class-composition: class:list" "$T" astro-class-composition "class:list" $A
