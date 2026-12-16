@@ -56,3 +56,15 @@ Medium. The production failure could not be reproduced outside production. The c
 - the proxy marker is sent
 - only Neon Auth cookies are forwarded
 - `get-session` always reaches upstream with its JWT
+
+## Pros and Cons of the Options
+### B. The toolkit's full handleAuthProxyRequest
+* Bad, because a cached `get-session` returns no `set-auth-jwt`, so the browser would send the opaque session token and the Worker API would answer 401.
+* Bad, because it needs a new `NEON_AUTH_COOKIE_SECRET` Worker secret.
+### C. Roll the client back to 0.7.0-beta
+* Bad, because the owner wants the latest client, and #1498 already moved `main` to 0.9.0-beta.
+
+## Evidence / More Information
+* `@neondatabase/auth` 0.7.0-beta `BUILDING-AN-ADAPTER.md` and `README.md` § Server toolkit.
+* Incident thread and the closed rollback PR #1504.
+* Owner rejected the rollback and asked to follow the new best practice on 2026-12-16. Decided: 2026-12-16.
