@@ -3,6 +3,7 @@
   "entry": [
     "neon.ts",
     "astro.config.mjs",
+    "cloudflare.config.ts",
     "scripts/seed.ts",
     "scripts/smoke.ts",
     "scripts/seed-dev-auth.ts",
