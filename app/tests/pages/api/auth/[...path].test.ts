@@ -182,6 +182,22 @@ describe("ALL /api/auth/[...path]", () => {
     expect(await response.json()).toEqual({ error: "invalid" });
   });
 
+  it("logs an upstream 5xx, so a failed login token can be traced in the Worker logs", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("{}", { status: 503, statusText: "Service Unavailable" }),
+    );
+
+    const response = await ALL(requestFor("get-session") as never);
+
+    expect(response.status).toBe(503);
+    expect(warn).toHaveBeenCalledWith(
+      "[neon-auth] Upstream HTTP error",
+      expect.objectContaining({ proxyPath: "get-session", status: 503 }),
+    );
+    warn.mockRestore();
+  });
+
   it("returns 502 when Neon Auth is unreachable", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(
       new TypeError("fetch failed", {

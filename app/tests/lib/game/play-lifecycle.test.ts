@@ -1820,6 +1820,25 @@ describe("playUploadAndCompleteSession", () => {
     );
   });
 
+  it("adds the auth library's own message when getting a login token fails", async () => {
+    vi.mocked(appendBatch).mockRejectedValue(
+      Object.assign(new Error("HTTP 502 Bad Gateway"), {
+        code: "unexpected_failure",
+        status: 502,
+      }),
+    );
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+
+    await playUploadAndCompleteSession(context, (state) => ({
+      tally: state.tally,
+    }));
+
+    expect(context.completionError).toBe(
+      "Could not save your game (unexpected_failure: HTTP 502 Bad Gateway). Check your connection and retry.",
+    );
+  });
+
   it("treats SESSION_ALREADY_COMPLETED as success", async () => {
     vi.mocked(appendBatch).mockResolvedValue({
       created: { stages: 1, turns: 0, darts: 0 },
