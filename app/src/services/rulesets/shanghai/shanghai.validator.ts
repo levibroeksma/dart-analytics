@@ -17,12 +17,13 @@ type ShanghaiConfigSchema = Parameters<
 /**
  * A closed visit's `totalScore` is the change it made to the seat's score
  * (`closedVisitTotal`): the points on the round's number, or 0 for a void
- * visit. A visit with no point on the number may instead be negative — the
+ * visit. The round's number counts from the stored config's `range_start`
+ * (V3, snake_case as `ShanghaiV3Config` validates it); V1 and V2 start at 1. A visit with no point on the number may instead be negative — the
  * Hard blank halving, which needs the running score the batch lacks.
  */
 const rejectWrongPoints: RoundTotalRule = (turn, round, config) => {
   const rangeStart =
-    typeof config.rangeStart === "number" ? config.rangeStart : 1;
+    typeof config.range_start === "number" ? config.range_start : 1;
   const points = scoreOnNumber(turn, rangeStart + round - 1);
   if (turn.totalScore === points || turn.totalScore === 0) return null;
   if (points === 0 && turn.totalScore < 0) return null;

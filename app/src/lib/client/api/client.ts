@@ -67,25 +67,24 @@ async function attempt<T>(
   return body;
 }
 
-/**
- * Authenticated JSON request against the Worker API. Always resolves to an
- * ApiResult — transport/parse failures become a retryable SERVICE_UNAVAILABLE
- * failure. GET requests (idempotent) retry with backoff on retryable failures;
- * writes are never auto-retried (they own idempotency keys at the call site).
- */
-export async function apiRequest<T>(
-  path: string,
-  init: RequestInit = {},
-): Promise<ApiResult<T>> {
-  const token = await getAccessToken();
-  if (!token) return UNAUTHORIZED;
-
+function requestHeaders(init: RequestInit, token: string): Headers {
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
   if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+  return headers;
+}
 
+function isUnauthorized<T>(result: ApiResult<T>): boolean {
+  return !result.ok && result.error.code === "UNAUTHORIZED";
+}
+
+async function attemptWithBackoff<T>(
+  path: string,
+  init: RequestInit,
+  headers: Headers,
+): Promise<ApiResult<T>> {
   const method = (init.method ?? "GET").toUpperCase();
   const maxAttempts = method === "GET" ? MAX_GET_RETRIES + 1 : 1;
 
@@ -96,4 +95,32 @@ export async function apiRequest<T>(
     result = await attempt<T>(path, init, headers);
   }
   return result;
+}
+
+/**
+ * Authenticated JSON request against the Worker API. Always resolves to an
+ * ApiResult — transport/parse failures become a retryable SERVICE_UNAVAILABLE
+ * failure. GET requests (idempotent) retry with backoff on retryable failures;
+ * writes are never auto-retried (they own idempotency keys at the call site).
+ * A server UNAUTHORIZED is retried once, any method, with a force-refreshed
+ * token: the Worker rejected the request before running it, so nothing was
+ * written.
+ */
+export async function apiRequest<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<ApiResult<T>> {
+  const token = await getAccessToken();
+  if (!token) return UNAUTHORIZED;
+
+  const result = await attemptWithBackoff<T>(
+    path,
+    init,
+    requestHeaders(init, token),
+  );
+  if (!isUnauthorized(result)) return result;
+
+  const refreshed = await getAccessToken({ forceRefresh: true });
+  if (!refreshed) return result;
+  return attemptWithBackoff<T>(path, init, requestHeaders(init, refreshed));
 }
