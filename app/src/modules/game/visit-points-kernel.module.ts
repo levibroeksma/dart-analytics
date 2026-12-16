@@ -74,6 +74,35 @@ export function applyVisitPointsTurn(
   };
 }
 
+/**
+ * Steps one turn through a tally's kernel seat in place (Overs, Knockout);
+ * true when the turn closed a visit, so the game judges its total.
+ */
+export function stepClosesVisit(
+  tally: { kernel: VisitPointsSeat },
+  turn: TurnFact,
+  rules: VisitPointsRules,
+): boolean {
+  const before = tally.kernel.visits;
+  tally.kernel = applyVisitPointsTurn(tally.kernel, turn, rules);
+  return tally.kernel.visits !== before;
+}
+
+/** A visit-total seat state's kernel fields: points as `total`, closed visits and the open board visit (Overs, Knockout). */
+export function visitTotalSeatFields(kernel: VisitPointsSeat): Pick<
+  VisitPointsSeat,
+  "visits" | "openTotal" | "dartsInVisit"
+> & {
+  total: number;
+} {
+  return {
+    total: kernel.points,
+    visits: kernel.visits,
+    openTotal: kernel.openTotal,
+    dartsInVisit: kernel.dartsInVisit,
+  };
+}
+
 /** Folds one seat's turns, in write order, from the initial seat. */
 export function foldVisitPoints(
   turns: readonly TurnFact[],
@@ -176,6 +205,15 @@ export function exactTargetRaceOutcome<
 
 const KEYPAD_GAME_ENDED = endedRefusal("game has ended");
 
+/** Darts in one visit of a keypad-or-board race. */
+const RACE_DARTS_PER_VISIT = 3;
+
+/** Visit points rules of a game that only judges the three-dart visit total (Score Training, Overs, Knockout): a visit scores its total. */
+export const VISIT_TOTAL_RULES: VisitPointsRules = {
+  dartsPerVisit: RACE_DARTS_PER_VISIT,
+  points: (total) => total,
+};
+
 const KEYPAD_OPEN_VISIT_REFUSAL =
   "Finish the open visit on the board before entering a keypad total.";
 
@@ -205,6 +243,49 @@ export function keypadVisitInput<
       },
       total: (_state, input) => input,
     },
+  };
+}
+
+/**
+ * The whole dart-shell spec of a seated three-dart visit game judged on the
+ * visit total over one `SHARED` stage (Overs, Knockout): board darts or one
+ * keypad total of at most `maxVisit`, refused once the game ends, and
+ * `wouldComplete` asking `visitEndsGame` about the visit's total — a keypad
+ * number while no board visit is open, or the board dart that closes one.
+ */
+export function keypadVisitRaceSpec<
+  TConfig,
+  TState extends VisitRaceState,
+>(options: {
+  rulesetVersionKey: DartGameSpec<TConfig, TState, number>["rulesetVersionKey"];
+  fold: (facts: EngineFacts, config: TConfig) => TState;
+  maxVisit: number;
+  visitEndsGame: (state: TState, total: number) => boolean;
+}): DartGameSpec<TConfig, TState, number> {
+  const { maxVisit, visitEndsGame } = options;
+  return {
+    rulesetVersionKey: options.rulesetVersionKey,
+    stageOwnership: "SHARED",
+    fold: options.fold,
+    refusal: (state) =>
+      state.status === "IN_PROGRESS" ? null : KEYPAD_GAME_ENDED,
+    isVisitOpen: visitRaceVisitOpen(RACE_DARTS_PER_VISIT),
+    wouldComplete: (state, input, _config, open) => {
+      if (typeof input === "number") {
+        return open === null && isKeypadVisitTotal(input, maxVisit)
+          ? visitEndsGame(state, input)
+          : false;
+      }
+      const darts = closingVisitDarts(open, input, RACE_DARTS_PER_VISIT);
+      if (darts === null) return false;
+      return visitEndsGame(
+        state,
+        darts.reduce((sum, dart) => sum + dart.score, 0),
+      );
+    },
+    ...keypadVisitInput<TConfig, TState>(maxVisit),
+    coordinateCapture: true,
+    liveTotal: true,
   };
 }
 

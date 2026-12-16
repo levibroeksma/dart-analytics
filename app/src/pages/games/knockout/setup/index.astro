@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import KnockoutSetupForm from "@components/layout/games/setup/KnockoutSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Knockout"
+  x-data="knockoutSetup()"
+>
+  <KnockoutSetupForm />
+</GameSetupPage>

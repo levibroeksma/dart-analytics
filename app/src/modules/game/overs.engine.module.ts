@@ -1,27 +1,22 @@
 import type { OversSnapshot, Seated } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
-import { endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
 import {
-  applyVisitPointsTurn,
-  isKeypadVisitTotal,
-  keypadVisitInput,
-  closingVisitDarts,
   foldVisitPoints,
-  visitRaceVisitOpen,
+  keypadVisitRaceSpec,
+  stepClosesVisit,
+  visitTotalSeatFields,
+  VISIT_TOTAL_RULES,
 } from "./visit-points-kernel.module";
 import { activeSeatState } from "./seat-state.module";
-import type { DartGameSpec, VisitPointsRules } from "./interfaces";
 import type {
-  DartObservation,
   EngineFacts,
   OversJudgement,
   OversSeatState,
   OversState,
-  TurnFact,
   VisitPointsSeat,
 } from "./types";
 
@@ -30,16 +25,6 @@ export const OVERS_LIVES = 3;
 
 /** The highest total one three-dart visit can score. */
 const OVERS_MAX_VISIT = 180;
-
-const DARTS_PER_VISIT = 3;
-
-const GAME_ENDED = endedRefusal("game has ended");
-
-/** Overs V1 as Visit points rules: a visit's points are its board total. */
-const OVERS_RULES: VisitPointsRules = {
-  dartsPerVisit: DARTS_PER_VISIT,
-  points: (total) => total,
-};
 
 /**
  * One closed visit against the seat's own target (`overs.md` §Each later
@@ -65,7 +50,7 @@ type OversTally = {
 };
 
 const freshTally = (): OversTally => ({
-  kernel: foldVisitPoints([], OVERS_RULES),
+  kernel: foldVisitPoints([], VISIT_TOTAL_RULES),
   lives: OVERS_LIVES,
   target: null,
   highest: 0,
@@ -130,9 +115,7 @@ export function foldOversState(
   for (const turn of facts.turns) {
     const tally = tallies.get(turn.participantRef);
     if (!tally) continue;
-    const visitsBefore = tally.kernel.visits;
-    tally.kernel = applyVisitPointsTurn(tally.kernel, turn, OVERS_RULES);
-    if (tally.kernel.visits === visitsBefore) continue;
+    if (!stepClosesVisit(tally, turn, VISIT_TOTAL_RULES)) continue;
     judgeTally(tally);
     thrown += 1;
     if (thrown < round.length) continue;
@@ -148,10 +131,7 @@ export function foldOversState(
     return {
       participantRef: seat.participantRef,
       sideKey: seat.sideKey,
-      total: tally.kernel.points,
-      visits: tally.kernel.visits,
-      openTotal: tally.kernel.openTotal,
-      dartsInVisit: tally.kernel.dartsInVisit,
+      ...visitTotalSeatFields(tally.kernel),
       lives: tally.lives,
       target: tally.target,
       highest: tally.highest,
@@ -191,41 +171,17 @@ export function oversVisitEndsGame(state: OversState, total: number): boolean {
   return alive.length === 1;
 }
 
-function oversWouldComplete(
-  state: OversState,
-  input: DartObservation | number,
-  _config: Seated<OversSnapshot>,
-  open: TurnFact | null,
-): boolean {
-  if (typeof input === "number") {
-    return open === null && isKeypadVisitTotal(input, OVERS_MAX_VISIT)
-      ? oversVisitEndsGame(state, input)
-      : false;
-  }
-  const darts = closingVisitDarts(open, input, DARTS_PER_VISIT);
-  if (darts === null) return false;
-  return oversVisitEndsGame(
-    state,
-    darts.reduce((sum, dart) => sum + dart.score, 0),
-  );
-}
-
 /**
  * Overs' rules for the dart engine shell over one `SHARED` stage
  * (`overs.md`): a visit is three board darts or one keypad total, judged
  * against the thrower's own last visit; rounds skip seats that are out.
  */
-const oversSpec: DartGameSpec<Seated<OversSnapshot>, OversState, number> = {
+const oversSpec = keypadVisitRaceSpec<Seated<OversSnapshot>, OversState>({
   rulesetVersionKey: "OVERS_V1",
-  stageOwnership: "SHARED",
   fold: foldOversState,
-  refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
-  isVisitOpen: visitRaceVisitOpen(DARTS_PER_VISIT),
-  wouldComplete: oversWouldComplete,
-  ...keypadVisitInput(OVERS_MAX_VISIT),
-  coordinateCapture: true,
-  liveTotal: true,
-};
+  maxVisit: OVERS_MAX_VISIT,
+  visitEndsGame: oversVisitEndsGame,
+});
 
 /** Overs engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
 export class OversEngine extends dartGameEngineClass(oversSpec) {}

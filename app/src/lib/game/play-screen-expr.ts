@@ -7,7 +7,7 @@
  */
 import type { Call } from "./interfaces";
 
-export function seatRef(index: 0 | 1): string {
+export function seatRef(index: number): string {
   return `state()?.seats[${index}]?.participantRef`;
 }
 
@@ -15,7 +15,7 @@ export function soloCall(): Call {
   return Object.assign((fn: string) => `${fn}()`, { solo: true });
 }
 
-export function seatCall(index: 0 | 1): Call {
+export function seatCall(index: number): Call {
   return Object.assign((fn: string) => `${fn}For(${seatRef(index)})`, {
     solo: false,
   });

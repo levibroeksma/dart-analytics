@@ -1,46 +1,22 @@
 ---
 /**
- * Two-seat scoreboard in the play screen's 40% band (D327). Seats keep
- * their order (seat A, the match's starter, on top); the throwing seat grows
- * into the full card and the waiting seat shrinks to its 64px bar. Each
- * `SplitScoreboardHalf` cross-fades its own layers on its `activeExpr`, and
- * `seatMorph()` animates the heights and glides name and score on a switch.
- * @param {object} seatA `{ nameExpr, activeExpr, scoreExpr, idleStatExpr, legsExpr?, checkoutExpr? }`
- * @param {object} seatB Same shape as `seatA`
- * @param {string} idleStatLabel Label of the idle row's stat (the game's first stat)
- * @param {string} [legsToWinExpr] Alpine expr for the leg target; omit to hide `LegBars`
+ * Seat scoreboard in the play screen's 40% band (D327): two to four
+ * `SplitScoreboardHalf` cards in seat order (seat A, the match's starter, on
+ * top). The throwing seat grows into the full card and the waiting seats
+ * shrink to their bars. Each card cross-fades its own layers on its
+ * `activeExpr`, and `seatMorph()` animates the heights and glides name and
+ * score on a switch.
+ * @param {string[]} activeExprs Each seat's Alpine expr, true while it throws
  * @param {string} [class] Extra classes
- * @slot progressA Seat A's compact `PlayStatTile` rows
- * @slot progressB Seat B's compact `PlayStatTile` rows
+ * @slot default The seats' `SplitScoreboardHalf` cards
  */
-interface SeatDisplay {
-  nameExpr: string;
-  activeExpr: string;
-  scoreExpr: string;
-  idleStatExpr: string;
-  legsExpr?: string;
-  checkoutExpr?: string;
-}
-
 interface Props {
-  seatA: SeatDisplay;
-  seatB: SeatDisplay;
-  idleStatLabel: string;
-  legsToWinExpr?: string;
+  activeExprs: string[];
   class?: string;
 }
 
 // Props
-const {
-  seatA,
-  seatB,
-  idleStatLabel,
-  legsToWinExpr,
-  class: classNameProp = "",
-}: Props = Astro.props;
-
-// Components
-import SplitScoreboardHalf from "./SplitScoreboardHalf.astro";
+const { activeExprs, class: classNameProp = "" }: Props = Astro.props;
 
 // Lib
 import { cn } from "@client/cn";
@@ -54,31 +30,8 @@ const className = cn(
 
 <div
   class={className}
-  x-data={`seatMorph(() => [${seatA.activeExpr}, ${seatB.activeExpr}].join())`}
+  x-data={`seatMorph(() => [${activeExprs.join(", ")}].join())`}
   @resize.window="capture()"
 >
-  <SplitScoreboardHalf
-    nameExpr={seatA.nameExpr}
-    activeExpr={seatA.activeExpr}
-    scoreExpr={seatA.scoreExpr}
-    idleStatExpr={seatA.idleStatExpr}
-    idleStatLabel={idleStatLabel}
-    legsExpr={seatA.legsExpr}
-    legsToWinExpr={legsToWinExpr}
-    checkoutExpr={seatA.checkoutExpr}
-  >
-    <slot name="progressA" />
-  </SplitScoreboardHalf>
-  <SplitScoreboardHalf
-    nameExpr={seatB.nameExpr}
-    activeExpr={seatB.activeExpr}
-    scoreExpr={seatB.scoreExpr}
-    idleStatExpr={seatB.idleStatExpr}
-    idleStatLabel={idleStatLabel}
-    legsExpr={seatB.legsExpr}
-    legsToWinExpr={legsToWinExpr}
-    checkoutExpr={seatB.checkoutExpr}
-  >
-    <slot name="progressB" />
-  </SplitScoreboardHalf>
+  <slot />
 </div>

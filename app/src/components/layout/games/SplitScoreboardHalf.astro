@@ -5,7 +5,7 @@
  * holds it grows to fill the band under the `glass-active-seat` glow and
  * shows the panel (name, `LegBars`, the score at `seatValueSize` and the route
  * chips, centred, with compact stat rows right of a hairline); otherwise it is
- * a 64px `glass` bar (name centred over `LegBars`, the muted score, one stat
+ * a 64px (`compact`: 48px) `glass` bar (name centred over `LegBars`, the muted score, one stat
  * tile). Name and score are `data-seat-twin`s that `seatMorph()` glides
  * between layers; a falling score counts down (`scoreTween`).
  * @param {string} nameExpr Alpine expr for the seat's display name
@@ -16,6 +16,7 @@
  * @param {string} [legsExpr] Alpine expr for legs won; shown with `legsToWinExpr`
  * @param {string} [legsToWinExpr] Alpine expr for the leg target; omit to hide `LegBars`
  * @param {string} [checkoutExpr] Alpine expr for the route ("T20 9 D16"); omit to hide the chips
+ * @param {boolean} [compact=false] A 48px waiting bar (three or four seats)
  * @slot default The active card's compact `PlayStatTile` rows
  */
 interface Props {
@@ -27,6 +28,7 @@ interface Props {
   legsExpr?: string;
   legsToWinExpr?: string;
   checkoutExpr?: string;
+  compact?: boolean;
 }
 
 // Props
@@ -39,7 +41,12 @@ const {
   legsExpr,
   legsToWinExpr,
   checkoutExpr,
+  compact = false,
 }: Props = Astro.props;
+
+// Styles
+const barHeight = compact ? "h-12" : "h-16";
+const idleTileHeight = compact ? "h-9" : "h-11";
 
 // Components
 import LegBars from "./LegBars.astro";
@@ -49,7 +56,7 @@ import RouteChips from "./RouteChips.astro";
 <div
   data-seat-card
   class="glass relative min-h-0 overflow-hidden rounded-key"
-  :class={`(${activeExpr}) ? 'flex-1' : 'h-16 shrink-0'`}
+  :class={`(${activeExpr}) ? 'flex-1' : '${barHeight} shrink-0'`}
 >
   <div
     class="glass-active-seat seat-glow pointer-events-none absolute inset-0 rounded-key"
@@ -92,7 +99,7 @@ import RouteChips from "./RouteChips.astro";
     </div>
   </div>
   <div
-    class="absolute inset-x-0 top-0 flex h-16 items-center gap-3 pr-2.5 pl-4"
+    class={`absolute inset-x-0 top-0 flex ${barHeight} items-center gap-3 pr-2.5 pl-4`}
     :class={`(${activeExpr}) ? 'opacity-0 seat-layer-out' : 'opacity-100 seat-layer-in'`}
     :data-seat-visible={`String(!(${activeExpr}))`}
     :inert={`!!(${activeExpr})`}
@@ -118,7 +125,9 @@ import RouteChips from "./RouteChips.astro";
       x-data={`scoreTween(() => ${scoreExpr})`}
       x-text="display"
     ></span>
-    <div class="inset-well flex h-11 w-20 shrink-0 flex-col items-center justify-center rounded-row">
+    <div
+      class={`inset-well flex ${idleTileHeight} w-20 shrink-0 flex-col items-center justify-center rounded-row`}
+    >
       <span
         class="font-mono text-body-sm tabular-nums text-foreground"
         x-text={idleStatExpr}
