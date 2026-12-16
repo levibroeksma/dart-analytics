@@ -1,0 +1,20 @@
+---
+/**
+ * Renders its content as is, or inside an `x-if` template when `when` is
+ * set: a seat card that exists only while the session has that seat.
+ * @param {string} [when] Alpine expr; omit to render unconditionally
+ */
+interface Props {
+  when?: string;
+}
+
+const { when }: Props = Astro.props;
+---
+
+{when ? (
+  <template x-if={when}>
+    <slot />
+  </template>
+) : (
+  <slot />
+)}

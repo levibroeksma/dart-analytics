@@ -6,6 +6,7 @@ describe("play-screen-expr", () => {
   it("seatRef points at the seat's participantRef", () => {
     expect(seatRef(0)).toBe("state()?.seats[0]?.participantRef");
     expect(seatRef(1)).toBe("state()?.seats[1]?.participantRef");
+    expect(seatRef(3)).toBe("state()?.seats[3]?.participantRef");
   });
 
   it("soloCall expands fn to a bare call", () => {
@@ -18,6 +19,9 @@ describe("play-screen-expr", () => {
     const c = seatCall(1);
     expect(c("average")).toBe("averageFor(state()?.seats[1]?.participantRef)");
     expect(c.solo).toBe(false);
+    expect(seatCall(2)("average")).toBe(
+      "averageFor(state()?.seats[2]?.participantRef)",
+    );
   });
 
   it("one tile expands to matching solo and seat expressions", () => {

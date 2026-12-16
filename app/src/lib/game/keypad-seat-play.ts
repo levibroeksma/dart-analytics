@@ -64,18 +64,20 @@ export function keypadSeatRacePlay<
   spec: {
     gameTypeKey: string;
     rulesetVersionKey: RulesetVersionKey;
-    isEngine: (candidate: unknown) => candidate is TEngine;
+    engineClass: abstract new (...args: never[]) => TEngine;
     seatResult: (seat: TSeat) => TRow;
   },
   readouts: TReadouts,
 ) {
+  const isEngine = (candidate: unknown): candidate is TEngine =>
+    candidate instanceof spec.engineClass;
   return {
     ...playScreenState<TEngine, SeatRaceResults<TRow>>(),
     ...playAgainStarterData(),
     ...boardPlayActions({
       gameTypeKey: spec.gameTypeKey,
       resume: (game) =>
-        resumeGameEngine(game, spec.rulesetVersionKey, spec.isEngine),
+        resumeGameEngine(game, spec.rulesetVersionKey, isEngine),
     }),
     ...playScreenActions(),
 
@@ -92,7 +94,7 @@ export function keypadSeatRacePlay<
         this,
         spec.gameTypeKey,
         spec.rulesetVersionKey,
-        (engine) => (spec.isEngine(engine) ? engine : null),
+        (engine) => (isEngine(engine) ? engine : null),
         undefined,
         () => this.scoreInput.clear(),
       );

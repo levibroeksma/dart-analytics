@@ -1,8 +1,8 @@
 ---
 /**
- * Play-screen shell for a game with a solo and a two-seat layout (#915).
+ * Play-screen shell for a game with a solo and a seated layout (#915).
  * Each value is an `Expr` written once; the shell expands it for the solo
- * `SinglePlayerDisplay` and both `SplitScoreboard` seats. It owns the
+ * `SinglePlayerDisplay` and each `SplitScoreboard` seat. It owns the
  * wrapper, both `x-if` layouts, `ErrorAlert`, `BoardInputPanel` and the
  * optional `CountdownResumePrompt`, plus `BotBoardPanel`, which stands in
  * for the input stack while Dartbot throws off the visual board.
@@ -16,6 +16,8 @@
  * @param {string} [soloCaption] Mono eyebrow under the solo big value
  * @param {string} [boardShowExpr] `BoardInputPanel`'s `showExpr`; its default
  *   when unset
+ * @param {2|4} [seatCount=2] Seat cards rendered; 4 adds seats 3 and 4 while
+ *   the session has them, with compact waiting bars
  * @slot rows Replaces the stat tiles in the solo display and each active seat
  *   card; its content reads `rowsRef`, the seat's participant ref
  * @slot between Between the solo and two-seat layouts
@@ -34,6 +36,7 @@ interface Props {
   countdownDisabled?: string;
   soloCaption?: string;
   boardShowExpr?: string;
+  seatCount?: 2 | 4;
   [key: string]: unknown;
 }
 
@@ -47,12 +50,15 @@ const {
   countdownDisabled,
   soloCaption,
   boardShowExpr,
+  seatCount = 2,
   ...props
 }: Props = Astro.props;
 
 // Components
 import SinglePlayerDisplay from "@components/layout/games/SinglePlayerDisplay.astro";
 import SplitScoreboard from "@components/layout/games/SplitScoreboard.astro";
+import SplitScoreboardHalf from "@components/layout/games/SplitScoreboardHalf.astro";
+import SeatSlot from "@components/layout/games/SeatSlot.astro";
 import PlayStatTileList from "@components/layout/games/PlayStatTileList.astro";
 import RouteChips from "@components/layout/games/RouteChips.astro";
 import BoardInputPanel from "@components/layout/games/BoardInputPanel.astro";
@@ -66,13 +72,11 @@ import { seatCall, seatRef, soloCall } from "@lib/game/play-screen-expr";
 // Data
 const hasRows = Astro.slots.has("rows");
 const hasBoardActions = Astro.slots.has("boardActions");
-const rowsRefOf = (index: 0 | 1) =>
+const rowsRefOf = (index: number) =>
   `{ get rowsRef() { return ${seatRef(index)} } }`;
 const solo = soloCall();
 const bigSolo = big.value(solo);
-const seatA = seatCall(0);
-const seatB = seatCall(1);
-const seatDisplay = (index: 0 | 1, c: Call) => ({
+const seatDisplay = (index: number, c: Call) => ({
   nameExpr: `$store.game.seats[${index}]?.displayName`,
   activeExpr: `state()?.activeParticipantRef === ${seatRef(index)}`,
   scoreExpr: big.value(c),
@@ -80,6 +84,9 @@ const seatDisplay = (index: 0 | 1, c: Call) => ({
   legsExpr: legs?.won(c),
   checkoutExpr: route?.(c),
 });
+const seatDisplays = Array.from({ length: seatCount }, (_, index) =>
+  seatDisplay(index, seatCall(index)),
+);
 ---
 
 <div
@@ -118,42 +125,36 @@ const seatDisplay = (index: 0 | 1, c: Call) => ({
   <slot name="between" />
 
   <template x-if="(state()?.seats.length ?? 1) >= 2">
-    <SplitScoreboard
-      seatA={seatDisplay(0, seatA)}
-      seatB={seatDisplay(1, seatB)}
-      idleStatLabel={idle.label}
-      legsToWinExpr={legs?.toWin}
-    >
-      <div
-        slot="progressA"
-        class="contents"
-        x-data={hasRows ? rowsRefOf(0) : undefined}
-      >
-        {hasRows ? (
-          <slot name="rows" />
-        ) : (
-          <PlayStatTileList
-            tiles={tiles}
-            call={seatA}
-            compact
-          />
-        )}
-      </div>
-      <div
-        slot="progressB"
-        class="contents"
-        x-data={hasRows ? rowsRefOf(1) : undefined}
-      >
-        {hasRows ? (
-          <slot name="rows" />
-        ) : (
-          <PlayStatTileList
-            tiles={tiles}
-            call={seatB}
-            compact
-          />
-        )}
-      </div>
+    <SplitScoreboard activeExprs={seatDisplays.map((seat) => seat.activeExpr)}>
+      {seatDisplays.map((seat, index) => (
+        <SeatSlot
+          when={
+            index < 2 ? undefined : `(state()?.seats.length ?? 0) > ${index}`
+          }
+        >
+          <SplitScoreboardHalf
+            {...seat}
+            idleStatLabel={idle.label}
+            legsToWinExpr={legs?.toWin}
+            compact={seatCount > 2}
+          >
+            <div
+              class="contents"
+              x-data={hasRows ? rowsRefOf(index) : undefined}
+            >
+              {hasRows ? (
+                <slot name="rows" />
+              ) : (
+                <PlayStatTileList
+                  tiles={tiles}
+                  call={seatCall(index)}
+                  compact
+                />
+              )}
+            </div>
+          </SplitScoreboardHalf>
+        </SeatSlot>
+      ))}
     </SplitScoreboard>
   </template>
 

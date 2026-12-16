@@ -21,6 +21,7 @@ import type { FivesEngine } from "@modules/game/fives.engine.module";
 import type { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import type { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import type { OversEngine } from "@modules/game/overs.engine.module";
+import type { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -56,6 +57,7 @@ import type {
   Bull500State,
   GotchaState,
   OversState,
+  KnockoutState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -106,6 +108,7 @@ import type {
   Bull500Snapshot,
   GotchaSnapshot,
   OversSnapshot,
+  KnockoutSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -755,6 +758,9 @@ export type GotchaSetupContext = PresetSetupContext & {
 
 /** Overs setup: every rule locked; Start needs a guest seated. */
 export type OversSetupContext = GotchaSetupContext;
+
+/** Knockout setup: every rule locked; Start needs two or three guests seated (three or four seats). */
+export type KnockoutSetupContext = GotchaSetupContext;
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1595,6 +1601,26 @@ export type OversSeatResult = {
 /** Stored final snapshot of an Overs session; `winningSideKey` is the last seat with a life. */
 export type OversResultsSnapshot = SeatRaceResults<OversSeatResult>;
 
+/** One seat's Knockout result: finishing place (`1st` for the winner, then reverse order out), strikes, visits, visit average and highest visit. */
+export type KnockoutSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  place: string;
+  strikes: number;
+  visits: number;
+  average: string;
+  highest: number;
+};
+
+/** One standings row on the Knockout results sheet: the stored result plus the seat's name and whether it won. */
+export type KnockoutStanding = KnockoutSeatResult & {
+  name: string;
+  winner: boolean;
+};
+
+/** Stored final snapshot of a Knockout session; `winningSideKey` is the last seat standing. */
+export type KnockoutResultsSnapshot = SeatRaceResults<KnockoutSeatResult>;
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -1922,6 +1948,29 @@ export interface OversPlayContext
   state(this: OversPlayContext): OversState | null;
   submitVisit(this: OversPlayContext): Promise<void>;
   subtitle(this: OversPlayContext): string;
+}
+
+/** Alpine context of the Knockout play page: play lifecycle, keypad buffer, the shared target and the seat readouts. */
+export interface KnockoutPlayContext
+  extends
+    PlayLifecycleContext<
+      KnockoutSnapshot,
+      KnockoutEngine,
+      KnockoutResultsSnapshot
+    >,
+    SeatedBoardPlayMethods<KnockoutPlayContext>,
+    SeatLabelReadouts<
+      KnockoutPlayContext,
+      "score" | "strikes" | "last" | "visit"
+    > {
+  scoreInput: ScoreInputBuffer;
+  playAgainStarter: 0 | 1 | null;
+  state(this: KnockoutPlayContext): KnockoutState | null;
+  targetLabel(this: KnockoutPlayContext): string;
+  targetCaption(this: KnockoutPlayContext): string;
+  standings(this: KnockoutPlayContext): KnockoutStanding[];
+  submitVisit(this: KnockoutPlayContext): Promise<void>;
+  subtitle(this: KnockoutPlayContext): string;
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

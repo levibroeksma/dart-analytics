@@ -38,7 +38,20 @@ describe("addTypedGuest", () => {
     expect(state.showAddGuestModal).toBe(true);
   });
 
-  it("refuses a second guest — V1 seats at most one", () => {
+  it("seats up to maxGuests guests, then refuses (Knockout seats three)", () => {
+    const state = context({
+      guests: [{ displayName: "Rosa" }, { displayName: "Sam" }],
+      newGuestName: "Jo",
+    });
+
+    expect(addTypedGuest(state, 3)).toBe(true);
+    expect(state.guests).toHaveLength(3);
+    state.newGuestName = "Alex";
+    expect(addTypedGuest(state, 3)).toBe(false);
+    expect(state.guests).toHaveLength(3);
+  });
+
+  it("refuses a second guest by default — most games seat one", () => {
     const state = context({
       guests: [{ displayName: "Rosa" }],
       newGuestName: "Sam",

@@ -14,6 +14,7 @@ import { Bull500Engine } from "@modules/game/bull-500.engine.module";
 import { FivesEngine } from "@modules/game/fives.engine.module";
 import { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import { OversEngine } from "@modules/game/overs.engine.module";
+import { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -1415,6 +1416,51 @@ describe("REPLAY_PRESENTERS.OVERS", () => {
     expect(lastCells([60])).toEqual(["—", "Set", "3"]);
     expect(lastCells([60, 50, 40])).toEqual(["60", "Fail", "2"]);
     expect(lastCells([60, 50, 70])).toEqual(["60", "Beat", "3"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.KNOCKOUT", () => {
+  const config = {
+    strikes: 3 as const,
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Guest",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+      {
+        participantRef: "p3",
+        displayName: "Jo",
+        sideKey: "C",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+
+  function lastCells(visits: number[]) {
+    const engine = new KnockoutEngine(config);
+    for (const visit of visits.slice(0, -1)) engine.record(visit);
+    const before = engine.state();
+    engine.record(visits.at(-1)!);
+    const turn = engine.facts().turns.at(-1)!;
+    const cells = REPLAY_PRESENTERS.KNOCKOUT.turn(
+      { turn, before, after: engine.state() },
+      config,
+    );
+    return cells.map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the shared target faced, how the visit went and the strikes", () => {
+    expect(lastCells([60])).toEqual(["—", "Set", "0"]);
+    expect(lastCells([60, 50])).toEqual(["60", "Strike", "1"]);
+    expect(lastCells([60, 50, 60])).toEqual(["60", "Survived", "0"]);
   });
 });
 

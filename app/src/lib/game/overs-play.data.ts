@@ -1,4 +1,4 @@
-import { seatLabelReadouts } from "@lib/game/play-screen.data";
+import { openVisitLabel, seatLabelReadouts } from "@lib/game/play-screen.data";
 import { storeFoldedState } from "@lib/game/seat-race-play";
 import { keypadSeatRacePlay } from "@lib/game/keypad-seat-play";
 import { oversResultLabel, oversSeatResult } from "@lib/game/overs-seats";
@@ -27,7 +27,7 @@ const oversPlayReadouts = {
     lives: (seat) => (seat.out ? "Out" : `${seat.lives}/${OVERS_LIVES}`),
     target: (seat) => (seat.target === null ? "—" : String(seat.target)),
     last: (seat) => oversResultLabel(seat.last),
-    visit: (seat) => (seat.dartsInVisit > 0 ? String(seat.openTotal) : "—"),
+    visit: openVisitLabel,
   }),
 };
 
@@ -36,8 +36,7 @@ export function oversPlay() {
     {
       gameTypeKey: "OVERS",
       rulesetVersionKey: "OVERS_V1",
-      isEngine: (engine): engine is OversEngine =>
-        engine instanceof OversEngine,
+      engineClass: OversEngine,
       seatResult: oversSeatResult,
     },
     oversPlayReadouts,

@@ -15,7 +15,7 @@ function page(complete = false) {
     {
       gameTypeKey: "X",
       rulesetVersionKey: "GOTCHA_V1",
-      isEngine: (_candidate: unknown): _candidate is never => false,
+      engineClass: class {} as unknown as abstract new () => never,
       seatResult: (seat: { participantRef: string }) => seat.participantRef,
     },
     { readout: () => "r" },

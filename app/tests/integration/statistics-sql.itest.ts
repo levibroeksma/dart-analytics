@@ -50,6 +50,7 @@ const GAME_KEYS = {
   BULL_500: true,
   GOTCHA: true,
   OVERS: true,
+  KNOCKOUT: true,
   INDY_500: true,
   CASTLE: true,
   ENGLISH_CRICKET: true,
