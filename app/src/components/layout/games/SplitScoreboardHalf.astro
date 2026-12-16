@@ -62,17 +62,14 @@ import RouteChips from "./RouteChips.astro";
     class="glass-active-seat seat-glow pointer-events-none absolute inset-0 rounded-key"
     :class={`(${activeExpr}) ? 'opacity-100' : 'opacity-0'`}
     aria-hidden="true"
-  >
-  </div>
+  ></div>
   <div
     class="seat-panel relative grid min-h-0 grid-cols-scoreboard grid-rows-1 px-4.5 py-4"
     :class={`(${activeExpr}) ? 'opacity-100 seat-layer-in' : 'opacity-0 seat-layer-out'`}
     :data-seat-visible={`String(!!(${activeExpr}))`}
     :inert={`!(${activeExpr})`}
   >
-    <div
-      class="@container flex min-w-0 flex-col items-center justify-center gap-2"
-    >
+    <div class="@container flex min-w-0 flex-col items-center justify-center gap-2">
       <div
         class="flex min-w-0 flex-col items-center gap-2"
         data-seat-twin="name"
@@ -81,14 +78,12 @@ import RouteChips from "./RouteChips.astro";
           class="truncate text-sm font-semibold text-accent-bright"
           x-text={nameExpr}
         ></span>
-        {
-          legsExpr && legsToWinExpr && (
-            <LegBars
-              wonExpr={legsExpr}
-              toWinExpr={legsToWinExpr}
-            />
-          )
-        }
+        {legsExpr && legsToWinExpr && (
+          <LegBars
+            wonExpr={legsExpr}
+            toWinExpr={legsToWinExpr}
+          />
+        )}
       </div>
       <p
         class="whitespace-nowrap font-display leading-none tabular-nums text-foreground text-shadow-glow"
@@ -96,13 +91,10 @@ import RouteChips from "./RouteChips.astro";
         data-seat-twin="score"
         x-data={`scoreTween(() => ${scoreExpr})`}
         x-text="display"
-      >
-      </p>
+      ></p>
       {checkoutExpr && <RouteChips routeExpr={checkoutExpr} />}
     </div>
-    <div
-      class="flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-3"
-    >
+    <div class="flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-3">
       <slot />
     </div>
   </div>
@@ -120,14 +112,12 @@ import RouteChips from "./RouteChips.astro";
         class="truncate text-sm font-semibold text-muted"
         x-text={nameExpr}
       ></span>
-      {
-        legsExpr && legsToWinExpr && (
-          <LegBars
-            wonExpr={legsExpr}
-            toWinExpr={legsToWinExpr}
-          />
-        )
-      }
+      {legsExpr && legsToWinExpr && (
+        <LegBars
+          wonExpr={legsExpr}
+          toWinExpr={legsToWinExpr}
+        />
+      )}
     </div>
     <span
       class="ml-auto font-display text-2xl tabular-nums text-muted"
@@ -142,9 +132,7 @@ import RouteChips from "./RouteChips.astro";
         class="font-mono text-body-sm tabular-nums text-foreground"
         x-text={idleStatExpr}
       ></span>
-      <span
-        class="font-mono text-eyebrow-sm font-semibold uppercase text-muted"
-      >
+      <span class="font-mono text-eyebrow-sm font-semibold uppercase text-muted">
         {idleStatLabel}
       </span>
     </div>

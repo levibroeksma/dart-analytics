@@ -29,14 +29,10 @@ import DartIcon from "@icons/dart.svg";
 >
   <div class="flex flex-col gap-0.5">
     <div class="flex items-center gap-2">
-      <h3 class="font-semibold text-base text-accent">
-        {title}
-      </h3>
+      <h3 class="font-semibold text-base text-accent">{title}</h3>
       {duration && <Badge class="text-xs">{duration}</Badge>}
     </div>
-    <p class="text-xs text-muted-foreground">
-      {caption}
-    </p>
+    <p class="text-xs text-muted-foreground">{caption}</p>
   </div>
   <DartIcon class="-rotate-45 size-8 text-accent" />
 </CardWrapper>

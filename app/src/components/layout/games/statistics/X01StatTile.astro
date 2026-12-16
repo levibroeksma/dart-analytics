@@ -27,9 +27,7 @@ const skeleton =
 ---
 
 <div class="glass flex flex-col gap-1.5 rounded-xl px-3 py-3.5">
-  <span
-    class="truncate font-mono text-eyebrow font-semibold text-muted-foreground"
-  >
+  <span class="truncate font-mono text-eyebrow font-semibold text-muted-foreground">
     {label}
   </span>
   <span class="font-display text-lg">
@@ -37,14 +35,12 @@ const skeleton =
       class={cn(skeleton, "w-12")}
       x-show="loading"
       x-cloak
-    >
-    </span>
+    ></span>
     <span
       x-show="!loading"
       x-cloak
       x-text={valueExpr}
-    >
-    </span>
+    ></span>
   </span>
   <span
     class="min-h-lh text-caption"
@@ -52,12 +48,10 @@ const skeleton =
     x-cloak
     x-text={hintExpr}
     {...{ ":class": hintClassExpr }}
-  >
-  </span>
+  ></span>
   <span
     class={cn(skeleton, "w-10 text-caption")}
     x-show="loading"
     x-cloak
-  >
-  </span>
+  ></span>
 </div>

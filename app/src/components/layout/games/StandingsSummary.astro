@@ -21,7 +21,9 @@ const gridStyle = `grid-template-columns: 2.25rem minmax(0, 1fr) repeat(${column
   >
     <dt>#</dt>
     <dt>Player</dt>
-    {columns.map((column) => <dt class="text-right">{column.label}</dt>)}
+    {columns.map((column) => (
+      <dt class="text-right">{column.label}</dt>
+    ))}
   </div>
   <template
     x-for="row in rows"
@@ -45,14 +47,12 @@ const gridStyle = `grid-template-columns: 2.25rem minmax(0, 1fr) repeat(${column
             class="truncate font-sans text-sm font-semibold"
             x-text="row.name"
           ></span>
-          {
-            columns.map((column) => (
-              <span
-                class="text-right"
-                x-text={`row.${column.key}`}
-              />
-            ))
-          }
+          {columns.map((column) => (
+            <span
+              class="text-right"
+              x-text={`row.${column.key}`}
+            />
+          ))}
         </dd>
       </template>
     </div>

@@ -65,31 +65,25 @@ const className = cn(
   class={className}
   {...props}
 >
-  {
-    Astro.slots.has("media") && (
-      <div class="mb-4 overflow-hidden rounded-xl">
-        <slot name="media" />
-      </div>
-    )
-  }
+  {Astro.slots.has("media") && (
+    <div class="mb-4 overflow-hidden rounded-xl">
+      <slot name="media" />
+    </div>
+  )}
 
-  {
-    Astro.slots.has("icon") && (
-      <span class="mb-3 flex size-10 items-center justify-center rounded-lg bg-black/25 text-foreground">
-        <slot name="icon" />
-      </span>
-    )
-  }
+  {Astro.slots.has("icon") && (
+    <span class="mb-3 flex size-10 items-center justify-center rounded-lg bg-black/25 text-foreground">
+      <slot name="icon" />
+    </span>
+  )}
 
   {title && <h4 class="text-lg">{title}</h4>}
 
-  {
-    description && (
-      <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {description}
-      </p>
-    )
-  }
+  {description && (
+    <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+      {description}
+    </p>
+  )}
 
   <slot />
 </Tag>

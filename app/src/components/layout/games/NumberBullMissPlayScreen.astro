@@ -39,14 +39,12 @@ const padKey = await Astro.slots.render("padKey");
   tiles={[toTile(first), ...rest.map(toTile)]}
   {...props}
 >
-  {
-    hasBoardActions && (
-      <slot
-        name="boardActions"
-        slot="boardActions"
-      />
-    )
-  }
+  {hasBoardActions && (
+    <slot
+      name="boardActions"
+      slot="boardActions"
+    />
+  )}
 
   <VisitPreview />
 

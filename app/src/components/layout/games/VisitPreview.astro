@@ -55,25 +55,21 @@ const emptyText = labelled
       class={columnClass}
       :class="column.status === 'empty' && !column.next && 'opacity-50'"
     >
-      <div
-        class="flex h-4.5 items-center font-mono text-eyebrow font-semibold uppercase tracking-widest"
-      >
+      <div class="flex h-4.5 items-center font-mono text-eyebrow font-semibold uppercase tracking-widest">
         <template x-if="column.status === 'hit'">
           <span class="flex items-center gap-1.5 text-accent">
             <CheckIcon class="size-3.5" />
             {labelled ? <span x-text="column.label ?? 'HIT'" /> : "HIT"}
           </span>
         </template>
-        {
-          labelled && (
-            <template x-if="column.status === 'value'">
-              <span
-                class="text-accent"
-                x-text="column.label"
-              />
-            </template>
-          )
-        }
+        {labelled && (
+          <template x-if="column.status === 'value'">
+            <span
+              class="text-accent"
+              x-text="column.label"
+            />
+          </template>
+        )}
         <template x-if="column.status === 'miss'">
           <span class="flex items-center gap-1.5 text-dim-foreground">
             <CrossIcon class="size-3" />

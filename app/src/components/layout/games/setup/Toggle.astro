@@ -74,29 +74,24 @@ const listStyle =
     <div
       class="pointer-events-none absolute left-0 top-0 z-0 rounded-full glass-blue transition-transform duration-500 ease-out"
       :style="`width:${pill.w}px;height:${pill.h}px;transform:translate(${pill.x}px,${pill.y}px)`"
-    >
-    </div>
+    ></div>
     <ul
       class={listClass}
       style={listStyle}
     >
-      {
-        options.map((opt) => (
-          <ToggleListItem
-            value={opt.value}
-            label={opt.label}
-            disabled={opt.disabled}
-            tall={orientation === "vertical"}
-          />
-        ))
-      }
+      {options.map((opt) => (
+        <ToggleListItem
+          value={opt.value}
+          label={opt.label}
+          disabled={opt.disabled}
+          tall={orientation === "vertical"}
+        />
+      ))}
     </ul>
   </div>
 </div>
-{
-  hint && (
-    <div class="px-0.5 text-xs text-muted">
-      <span x-text={`${hint}`} />
-    </div>
-  )
-}
+{hint && (
+  <div class="px-0.5 text-xs text-muted">
+    <span x-text={`${hint}`} />
+  </div>
+)}

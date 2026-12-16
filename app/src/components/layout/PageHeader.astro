@@ -53,13 +53,11 @@ const className = cn(
   <h2 class="text-center font-display text-lg tracking-wide text-foreground">
     {title}
   </h2>
-  {
-    Astro.slots.has("actions") ? (
-      <div class="flex justify-end gap-2">
-        <slot name="actions" />
-      </div>
-    ) : (
-      <span />
-    )
-  }
+  {Astro.slots.has("actions") ? (
+    <div class="flex justify-end gap-2">
+      <slot name="actions" />
+    </div>
+  ) : (
+    <span />
+  )}
 </header>

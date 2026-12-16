@@ -100,29 +100,25 @@ const seatDisplays = Array.from({ length: seatCount }, (_, index) =>
       score={bigSolo}
       caption={soloCaption}
     >
-      {
-        route && (
-          <RouteChips
-            slot="route"
-            routeExpr={route(solo)}
-          />
-        )
-      }
-      {
-        hasRows ? (
-          <div
-            class="contents"
-            x-data={rowsRefOf(0)}
-          >
-            <slot name="rows" />
-          </div>
-        ) : (
-          <PlayStatTileList
-            tiles={tiles}
-            call={solo}
-          />
-        )
-      }
+      {route && (
+        <RouteChips
+          slot="route"
+          routeExpr={route(solo)}
+        />
+      )}
+      {hasRows ? (
+        <div
+          class="contents"
+          x-data={rowsRefOf(0)}
+        >
+          <slot name="rows" />
+        </div>
+      ) : (
+        <PlayStatTileList
+          tiles={tiles}
+          call={solo}
+        />
+      )}
     </SinglePlayerDisplay>
   </template>
 
@@ -130,37 +126,35 @@ const seatDisplays = Array.from({ length: seatCount }, (_, index) =>
 
   <template x-if="(state()?.seats.length ?? 1) >= 2">
     <SplitScoreboard activeExprs={seatDisplays.map((seat) => seat.activeExpr)}>
-      {
-        seatDisplays.map((seat, index) => (
-          <SeatSlot
-            when={
-              index < 2 ? undefined : `(state()?.seats.length ?? 0) > ${index}`
-            }
+      {seatDisplays.map((seat, index) => (
+        <SeatSlot
+          when={
+            index < 2 ? undefined : `(state()?.seats.length ?? 0) > ${index}`
+          }
+        >
+          <SplitScoreboardHalf
+            {...seat}
+            idleStatLabel={idle.label}
+            legsToWinExpr={legs?.toWin}
+            compact={seatCount > 2}
           >
-            <SplitScoreboardHalf
-              {...seat}
-              idleStatLabel={idle.label}
-              legsToWinExpr={legs?.toWin}
-              compact={seatCount > 2}
+            <div
+              class="contents"
+              x-data={hasRows ? rowsRefOf(index) : undefined}
             >
-              <div
-                class="contents"
-                x-data={hasRows ? rowsRefOf(index) : undefined}
-              >
-                {hasRows ? (
-                  <slot name="rows" />
-                ) : (
-                  <PlayStatTileList
-                    tiles={tiles}
-                    call={seatCall(index)}
-                    compact
-                  />
-                )}
-              </div>
-            </SplitScoreboardHalf>
-          </SeatSlot>
-        ))
-      }
+              {hasRows ? (
+                <slot name="rows" />
+              ) : (
+                <PlayStatTileList
+                  tiles={tiles}
+                  call={seatCall(index)}
+                  compact
+                />
+              )}
+            </div>
+          </SplitScoreboardHalf>
+        </SeatSlot>
+      ))}
     </SplitScoreboard>
   </template>
 
@@ -174,23 +168,17 @@ const seatDisplays = Array.from({ length: seatCount }, (_, index) =>
     <slot />
   </div>
   <BotBoardPanel />
-  {
-    /* Visual board — shown instead of the input above for an
-    ANALYTICS + VISUAL_BOARD session, which enters every dart by pointer. */
-  }
+  {/* Visual board — shown instead of the input above for an
+    ANALYTICS + VISUAL_BOARD session, which enters every dart by pointer. */}
   <BoardInputPanel showExpr={boardShowExpr}>
-    {
-      hasBoardActions && (
-        <slot
-          name="boardActions"
-          slot="actions"
-        />
-      )
-    }
+    {hasBoardActions && (
+      <slot
+        name="boardActions"
+        slot="actions"
+      />
+    )}
   </BoardInputPanel>
-  {
-    countdownDisabled && (
-      <CountdownResumePrompt disabledExpr={countdownDisabled} />
-    )
-  }
+  {countdownDisabled && (
+    <CountdownResumePrompt disabledExpr={countdownDisabled} />
+  )}
 </div>

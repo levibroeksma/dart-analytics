@@ -11,12 +11,10 @@ interface Props {
 const { when }: Props = Astro.props;
 ---
 
-{
-  when ? (
-    <template x-if={when}>
-      <slot />
-    </template>
-  ) : (
+{when ? (
+  <template x-if={when}>
     <slot />
-  )
-}
+  </template>
+) : (
+  <slot />
+)}

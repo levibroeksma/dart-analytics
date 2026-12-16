@@ -43,17 +43,13 @@ import OpponentChooserModal from "./OpponentChooserModal.astro";
     {allowGuests && <GuestSection {...guestProps} />}
   </div>
 </div>
-{
-  allowGuests && (
-    <template x-if="showAddGuestModal">
-      <GuestNameModal />
-    </template>
-  )
-}
-{
-  allowGuests && (
-    <template x-if="showOpponentChooser">
-      <OpponentChooserModal />
-    </template>
-  )
-}
+{allowGuests && (
+  <template x-if="showAddGuestModal">
+    <GuestNameModal />
+  </template>
+)}
+{allowGuests && (
+  <template x-if="showOpponentChooser">
+    <OpponentChooserModal />
+  </template>
+)}

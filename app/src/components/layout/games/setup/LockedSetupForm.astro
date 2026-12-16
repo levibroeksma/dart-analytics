@@ -40,20 +40,18 @@ const guestHint = guestRequired ? `Add ${guestCount} to play ${title}.` : "";
     title={rules.title}
     description={rules.description}
   />
-  {
-    lockedRows && (
-      <SettingSectionShell>
-        <LockedRows rows={lockedRows} />
-        <slot name="notes" />
-        {guestHint && (
-          <p
-            class="text-sm text-muted-foreground"
-            {...guestHintAttrs}
-          >
-            {guestHint}
-          </p>
-        )}
-      </SettingSectionShell>
-    )
-  }
+  {lockedRows && (
+    <SettingSectionShell>
+      <LockedRows rows={lockedRows} />
+      <slot name="notes" />
+      {guestHint && (
+        <p
+          class="text-sm text-muted-foreground"
+          {...guestHintAttrs}
+        >
+          {guestHint}
+        </p>
+      )}
+    </SettingSectionShell>
+  )}
 </SetupShell>
