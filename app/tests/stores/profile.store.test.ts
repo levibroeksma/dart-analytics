@@ -40,7 +40,7 @@ describe("profileStore", () => {
       dartsWeightGrams: null,
     });
 
-    const store = profileStore();
+    const store = profileStore(() => "/games/501/setup");
     await store.init();
 
     expect(fetchProfile).toHaveBeenCalledTimes(1);
@@ -194,5 +194,13 @@ describe("profileStore shape", () => {
     expect(
       sharedStateKeys(profileStore(), profileStore()),
     ).toMatchInlineSnapshot(`[]`);
+  });
+
+  it("does not load on a route that never reads it", async () => {
+    const store = profileStore(() => "/");
+    await store.init();
+
+    expect(fetchProfile).not.toHaveBeenCalled();
+    expect(store.loaded).toBe(false);
   });
 });

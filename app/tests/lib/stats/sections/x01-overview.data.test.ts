@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shapeOf, sharedStateKeys } from "../../../support/factory-shape";
+import {
+  heatmapWindow,
+  precedingWindow,
+  trendWindow,
+  localTz,
+} from "@lib/stats/sections/score-trend-window";
 
 const loadGameSection = vi.fn();
 
@@ -87,8 +93,10 @@ describe("x01Overview load", () => {
     expect(scoringCalls[0][2]).toMatchObject({
       bucket: "day",
       variation: 501,
-      from: "2026-08-02T10:00:00.000Z",
+      from: trendWindow("30d", NOW, localTz()).from,
     });
+    const current = heatmapWindow("30d", NOW);
+    const previous = precedingWindow("30d", NOW)!;
     for (const id of ["checkout-rate", "bust-rate", "leg-stats"]) {
       const windows = callsFor(id).map(([game, , r]) => [
         game,
@@ -98,20 +106,8 @@ describe("x01Overview load", () => {
         r.to,
       ]);
       expect(windows).toEqual([
-        [
-          "501",
-          "none",
-          501,
-          "2026-09-01T10:00:00.000Z",
-          "2026-10-01T10:01:00.000Z",
-        ],
-        [
-          "501",
-          "none",
-          501,
-          "2026-08-02T10:00:00.000Z",
-          "2026-09-01T10:00:00.000Z",
-        ],
+        ["501", "none", 501, current.from, current.to],
+        ["501", "none", 501, previous.from, previous.to],
       ]);
     }
   });
