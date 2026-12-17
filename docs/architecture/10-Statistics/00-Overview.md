@@ -175,7 +175,7 @@ unit for `day`/`week`/`month`, or calendar months in `tz` for `none`/`year` —
 so a closed chunk is cached forever (§7) and every server metric is additive
 (§5.1). Missing chunks are read range-first: one request per run of missing
 chunks, split back into chunks client-side, and only a run over the cap is
-re-read one chunk at a time ([pending:range-first-server-sections]). <!-- 2026-12-17 -->
+re-read one chunk at a time (D0610). <!-- 2026-12-17 -->
 
 ---
 
@@ -319,7 +319,7 @@ behind one module; Alpine stores read through it.
   one range request (month buckets for `none`, day buckets when the run starts
   mid-month, so nothing is floored to before the window), split back into
   chunks. A run over the fold cap falls back to one request per chunk, four in
-  flight ([pending:range-first-server-sections]) <!-- 2026-12-17 -->. Results are merged
+  flight (D0610) <!-- 2026-12-17 -->. Results are merged
   with `mergeMetrics(sectionId, a, b)` (`lib/stats/merge-metrics.ts`): numeric
   leaves sum, `maxTarget` merges by `max` with `null` as the identity, and
   record-keyed metrics merge by key — one exhaustive
