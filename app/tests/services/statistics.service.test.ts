@@ -877,6 +877,10 @@ describe("getGameSection", () => {
     expect(result.ok).toBe(true);
     if (result.ok)
       expect(result.data.range.from).toBe("2025-12-31T23:00:00.000Z");
+    expect(repo.findBucketedSessionAggregates).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ from: "2025-12-31T23:00:00.000Z" }),
+    );
   });
 
   it("dispatches target-accuracy through findIntentCells", async () => {

@@ -1036,13 +1036,12 @@ type ResolvedGameSectionRequest = {
  * `target` is named over `status` when both are invalid, matching the
  * dispatch's behaviour before the routine-step refactor.
  */
-async function resolveGameSectionRequest(
-  db: Db,
+function resolveGameSectionRequest(
   meta: SectionMeta,
   gameTypeKey: GameTypeKey,
   q: StatisticsRangeQueryData,
   routineStep: RoutineStepScope | undefined,
-): Promise<ResolvedGameSectionRequest | { error: string }> {
+): ResolvedGameSectionRequest | { error: string } {
   const resolvedVariation = resolveVariation(
     gameTypeKey,
     q.variation,
@@ -1331,8 +1330,7 @@ async function dispatchGameSection(
   const meta = SECTIONS[sectionId];
   const db = getDb();
 
-  const resolvedRequest = await resolveGameSectionRequest(
-    db,
+  const resolvedRequest = resolveGameSectionRequest(
     meta,
     gameTypeKey,
     q,
