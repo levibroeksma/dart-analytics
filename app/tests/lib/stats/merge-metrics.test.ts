@@ -2,6 +2,9 @@ import { emptyFivesMetrics } from "@modules/stats/sections/fives.module";
 import { emptyEliminationMetrics } from "@modules/stats/sections/elimination.module";
 import { describe, expect, it } from "vitest";
 import {
+  addDaysCivil,
+  civilOf,
+  utcForZonedMidnight,
   chunkWindows,
   mergeMetrics,
   zonedYearWindow,
@@ -94,6 +97,42 @@ describe("chunkWindows", () => {
       { from: "2026-01-15T00:00:00.000Z", to: "2026-02-01T00:00:00.000Z" },
       { from: "2026-02-01T00:00:00.000Z", to: "2026-02-10T00:00:00.000Z" },
     ]);
+  });
+});
+
+describe("civil date helpers", () => {
+  it("reads an instant's calendar date in the zone", () => {
+    expect(
+      civilOf(new Date("2026-12-17T23:30:00Z"), "Europe/Amsterdam"),
+    ).toEqual({ year: 2026, month: 12, day: 18 });
+    expect(civilOf(new Date("2026-12-17T23:30:00Z"), "UTC")).toEqual({
+      year: 2026,
+      month: 12,
+      day: 17,
+    });
+  });
+
+  it("moves by calendar days across month and year ends", () => {
+    expect(addDaysCivil({ year: 2026, month: 12, day: 31 }, 1)).toEqual({
+      year: 2027,
+      month: 1,
+      day: 1,
+    });
+    expect(addDaysCivil({ year: 2026, month: 3, day: 1 }, -1)).toEqual({
+      year: 2026,
+      month: 2,
+      day: 28,
+    });
+  });
+
+  it("finds local midnight on both sides of a DST change", () => {
+    const tz = "Europe/Amsterdam";
+    expect(
+      utcForZonedMidnight({ year: 2026, month: 10, day: 25 }, tz).toISOString(),
+    ).toBe("2026-10-24T22:00:00.000Z");
+    expect(
+      utcForZonedMidnight({ year: 2026, month: 10, day: 26 }, tz).toISOString(),
+    ).toBe("2026-10-25T23:00:00.000Z");
   });
 });
 

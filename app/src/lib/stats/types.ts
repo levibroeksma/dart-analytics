@@ -231,6 +231,9 @@ export type ServerSectionMetrics = {
   heatmap: HeatmapMetrics;
 };
 
+/** A calendar date with no time-of-day or zone attached — the unit every chunk-window boundary is computed in. */
+export type CivilDate = { year: number; month: number; day: number };
+
 /** One chunked request's span (`00-Overview.md` §4, phase-3 decision 2). */
 export type ChunkWindow = { from: string; to: string };
 

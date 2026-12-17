@@ -4,6 +4,7 @@ import { addMarksMetrics } from "@modules/stats/sections/marks.module";
 import type {
   Bucket,
   ChunkWindow,
+  CivilDate,
   ServerSectionId,
   ServerSectionMetrics,
 } from "./types";
@@ -11,9 +12,6 @@ import type {
   Bobs27SurvivalGroupMetrics,
   MissDirectionEntry,
 } from "@modules/types";
-
-/** A calendar date with no time-of-day or zone attached — the unit every chunk-window boundary is computed in. */
-type CivilDate = { year: number; month: number; day: number };
 
 /**
  * `instant`'s wall-clock date and time in `tz`, read through
@@ -55,7 +53,8 @@ function zonedParts(
   };
 }
 
-function civilOf(instant: Date, tz: string): CivilDate {
+/** `instant`'s calendar date in `tz`. */
+export function civilOf(instant: Date, tz: string): CivilDate {
   const parts = zonedParts(instant, tz);
   return { year: parts.year, month: parts.month, day: parts.day };
 }
@@ -66,7 +65,7 @@ function civilOf(instant: Date, tz: string): CivilDate {
  * jump, since the offset changes by at most a few hours and the first pass
  * already lands within one such jump of the target.
  */
-function utcForZonedMidnight(civil: CivilDate, tz: string): Date {
+export function utcForZonedMidnight(civil: CivilDate, tz: string): Date {
   const desiredMs = Date.UTC(civil.year, civil.month - 1, civil.day);
   let guessMs = desiredMs;
   for (let pass = 0; pass < 2; pass += 1) {
@@ -86,7 +85,8 @@ function utcForZonedMidnight(civil: CivilDate, tz: string): Date {
   return new Date(guessMs);
 }
 
-function addDaysCivil(civil: CivilDate, days: number): CivilDate {
+/** `civil` moved by `days` calendar days. */
+export function addDaysCivil(civil: CivilDate, days: number): CivilDate {
   const ms =
     Date.UTC(civil.year, civil.month - 1, civil.day) + days * 86_400_000;
   const date = new Date(ms);

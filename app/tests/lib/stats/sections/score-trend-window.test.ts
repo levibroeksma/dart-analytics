@@ -20,7 +20,6 @@ import {
 
 const TZ = "Europe/Amsterdam";
 const NOW = new Date("2026-10-01T10:00:00.000Z");
-const DAY = 86_400_000;
 
 function bucket(
   start: string,
@@ -59,71 +58,90 @@ describe("TREND_RANGE_OPTIONS", () => {
 describe("precedingWindow", () => {
   it("spans the equal period before the heatmap window, ending at its start", () => {
     for (const key of ["30d", "90d", "1y"] as const) {
-      const trend = trendWindow(key, NOW, "UTC");
-      expect(precedingWindow(key, NOW)).toEqual({
+      const trend = trendWindow(key, NOW, TZ);
+      expect(precedingWindow(key, NOW, TZ)).toEqual({
         from: trend.from,
-        to: heatmapWindow(key, NOW).from,
+        to: heatmapWindow(key, NOW, TZ).from,
       });
     }
   });
 
   it("has no preceding period for all time", () => {
-    expect(precedingWindow("all", NOW)).toBeNull();
+    expect(precedingWindow("all", NOW, TZ)).toBeNull();
   });
 });
 
 describe("heatmapWindow", () => {
-  it("30d spans the current 30 days only, with the trend's `to`", () => {
-    const w = heatmapWindow("30d", NOW);
-    expect(w.from).toBe(new Date(NOW.getTime() - 30 * DAY).toISOString());
-    expect(w.to).toBe(new Date(NOW.getTime() + 60_000).toISOString());
+  it("30d spans the current 30 local days only, with the trend's `to`", () => {
+    const w = heatmapWindow("30d", NOW, TZ);
+    expect(w.from).toBe("2026-09-01T22:00:00.000Z");
+    expect(w.to).toBe(trendWindow("30d", NOW, TZ).to);
   });
 
   it("90d starts at the trend's 91-day boundary", () => {
-    expect(heatmapWindow("90d", NOW).from).toBe(
-      new Date(NOW.getTime() - 91 * DAY).toISOString(),
+    expect(heatmapWindow("90d", NOW, TZ).from).toBe(
+      trendWindow("90d", NOW, TZ).boundary,
     );
   });
 
-  it("1y starts 12 months back", () => {
-    expect(heatmapWindow("1y", NOW).from).toBe("2025-10-01T10:00:00.000Z");
+  it("1y starts 12 months back, at local midnight", () => {
+    expect(heatmapWindow("1y", NOW, TZ).from).toBe("2025-10-01T22:00:00.000Z");
   });
 
   it("all starts where the all-time trend request starts", () => {
-    expect(heatmapWindow("all", NOW).from).toBe(
+    expect(heatmapWindow("all", NOW, TZ).from).toBe(
       trendWindow("all", NOW, TZ).from,
     );
   });
 });
 
 describe("trendWindow", () => {
-  it("30d reads 60 days of day buckets with the boundary 30 days back", () => {
+  it("30d reads 60 local days of day buckets with the boundary 30 days back, up to tomorrow's midnight", () => {
     const w = trendWindow("30d", NOW, TZ);
     expect(w.bucket).toBe("day");
     expect(w.tz).toBe(TZ);
-    expect(w.from).toBe(new Date(NOW.getTime() - 60 * DAY).toISOString());
-    expect(w.boundary).toBe(new Date(NOW.getTime() - 30 * DAY).toISOString());
-    expect(w.to).toBe(new Date(NOW.getTime() + 60_000).toISOString());
+    expect(w.from).toBe("2026-08-02T22:00:00.000Z");
+    expect(w.boundary).toBe("2026-09-01T22:00:00.000Z");
+    expect(w.to).toBe("2026-10-01T22:00:00.000Z");
+  });
+
+  it("counts civil days across a DST change, every edge at local midnight", () => {
+    expect(
+      trendWindow("30d", new Date("2026-12-17T18:31:00Z"), TZ),
+    ).toMatchObject({
+      from: "2026-10-18T22:00:00.000Z",
+      boundary: "2026-11-17T23:00:00.000Z",
+      to: "2026-12-17T23:00:00.000Z",
+      bucket: "day",
+    });
+  });
+
+  it("returns the same window for two instants on the same local day", () => {
+    for (const key of ["30d", "90d", "1y", "all"] as const) {
+      expect(trendWindow(key, new Date("2026-12-16T23:05:00Z"), TZ)).toEqual(
+        trendWindow(key, new Date("2026-12-17T22:55:00Z"), TZ),
+      );
+    }
   });
 
   it("90d reads 26 weeks of week buckets with the boundary 13 weeks back", () => {
     const w = trendWindow("90d", NOW, TZ);
     expect(w.bucket).toBe("week");
-    expect(w.from).toBe(new Date(NOW.getTime() - 182 * DAY).toISOString());
-    expect(w.boundary).toBe(new Date(NOW.getTime() - 91 * DAY).toISOString());
+    expect(w.from).toBe("2026-04-02T22:00:00.000Z");
+    expect(w.boundary).toBe("2026-07-02T22:00:00.000Z");
   });
 
   it("1y reads 24 months of month buckets with the boundary 12 months back", () => {
     const w = trendWindow("1y", NOW, TZ);
     expect(w.bucket).toBe("month");
-    expect(w.from).toBe("2024-10-01T10:00:00.000Z");
-    expect(w.boundary).toBe("2025-10-01T10:00:00.000Z");
+    expect(w.from).toBe("2024-10-01T22:00:00.000Z");
+    expect(w.boundary).toBe("2025-10-01T22:00:00.000Z");
   });
 
-  it("all reads 119 months of month buckets with no previous period", () => {
+  it("all reads from the first local midnight of the month 119 months back, with no previous period", () => {
     const w = trendWindow("all", NOW, TZ);
     expect(w.bucket).toBe("month");
-    expect(w.from).toBe("2016-11-01T10:00:00.000Z");
+    expect(w.from).toBe("2016-10-31T23:00:00.000Z");
     expect(w.boundary).toBeNull();
   });
 });
@@ -161,7 +179,7 @@ describe("weekFallbackWindow", () => {
   it("returns a week window from the first data month when the span is under 4 months", () => {
     expect(weekFallbackWindow([emptyMay, aug, sep], NOW, TZ)).toEqual({
       from: aug.start,
-      to: new Date(NOW.getTime() + 60_000).toISOString(),
+      to: trendWindow("30d", NOW, TZ).to,
       bucket: "week",
       tz: TZ,
       boundary: null,
@@ -327,10 +345,10 @@ describe("trendChart", () => {
 });
 
 describe("personalBestWindow", () => {
-  it("spans all time, un-bucketed, up to now", () => {
-    const window = personalBestWindow(NOW);
-    expect(window.from).toBe("2016-11-01T10:00:00.000Z");
-    expect(window.to).toBe("2026-10-01T10:01:00.000Z");
+  it("spans all time from the first local midnight of the month 119 months back, un-bucketed, up to tomorrow's midnight", () => {
+    const window = personalBestWindow(NOW, TZ);
+    expect(window.from).toBe("2016-10-31T23:00:00.000Z");
+    expect(window.to).toBe("2026-10-01T22:00:00.000Z");
     expect(window.bucket).toBe("none");
   });
 });

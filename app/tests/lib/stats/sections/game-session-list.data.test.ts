@@ -15,9 +15,9 @@ const { gameSessionList } =
 
 import { gameScopeKey } from "@modules/stats/routine-scope.module";
 import { shapeOf, sharedStateKeys } from "../../../support/factory-shape";
+import { heatmapWindow } from "@lib/stats/sections/score-trend-window";
 
 const NOW = new Date("2026-10-01T10:00:00.000Z");
-const DAY = 86_400_000;
 
 function item(id: string) {
   return {
@@ -71,8 +71,7 @@ describe("gameSessionList", () => {
     const { s } = section();
     await s.load(NOW);
     expect(fetchGameSessions).toHaveBeenCalledWith("SCORE_TRAINING", {
-      from: new Date(NOW.getTime() - 30 * DAY).toISOString(),
-      to: new Date(NOW.getTime() + 60_000).toISOString(),
+      ...heatmapWindow("30d", NOW),
       status: "completed",
       limit: 5,
     });
