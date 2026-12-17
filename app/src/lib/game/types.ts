@@ -2748,6 +2748,12 @@ export type DeviceSessionRecords = {
   drop(sessionId: string): void;
 };
 
+/** The `game` store's records as the active-sessions load reads and drops them. */
+export type DeviceRecordsAccess = {
+  records(): Readonly<Record<string, LocalGame>>;
+  drop(sessionId: string): void;
+};
+
 /** One `game` store record, as the resume deck overlays it onto its server-fetched cards. */
 export type LocalGame = {
   sessionId: string | null;

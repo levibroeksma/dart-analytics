@@ -1,5 +1,6 @@
 import type { Alpine } from "alpinejs";
 import type { Persist } from "@alpinejs/persist";
+import type { DeviceRecordsAccess } from "@lib/types";
 import { activeSessionsStore } from "@stores/active-sessions.store";
 import { authStore } from "@stores/auth.store";
 import { boardInputStore } from "@stores/board-input.store";
@@ -30,6 +31,14 @@ function syncDeviceRecords(Alpine: Alpine) {
   };
 }
 
+function deviceRecords(Alpine: Alpine): DeviceRecordsAccess {
+  const game = () => Alpine.store("game") as ReturnType<typeof gameStore>;
+  return {
+    records: () => game().records,
+    drop: (sessionId) => game().drop(sessionId),
+  };
+}
+
 export function registerStores(Alpine: Alpine) {
   Alpine.store("auth", authStore());
   Alpine.store("settings", settingsStore());
@@ -40,7 +49,7 @@ export function registerStores(Alpine: Alpine) {
   Alpine.store("trainingSession", trainingSessionStore());
   Alpine.store(
     "activeSessions",
-    activeSessionsStore(syncDeviceRecords(Alpine)),
+    activeSessionsStore(syncDeviceRecords(Alpine), deviceRecords(Alpine)),
   );
   Alpine.store("x01Quality", x01QualityStore());
   /**
