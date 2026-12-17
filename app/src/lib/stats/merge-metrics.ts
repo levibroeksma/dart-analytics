@@ -63,26 +63,33 @@ export function civilOf(instant: Date, tz: string): CivilDate {
  * The UTC instant of `civil`'s local midnight in `tz`. Two passes of
  * "format the guess, correct by the difference" converge even across a DST
  * jump, since the offset changes by at most a few hours and the first pass
- * already lands within one such jump of the target.
+ * already lands within one such jump of the target. Where a DST jump skips
+ * midnight itself (America/Santiago, America/Havana), the day starts at the
+ * first instant after the gap, as Postgres `date_trunc` has it.
  */
 export function utcForZonedMidnight(civil: CivilDate, tz: string): Date {
   const desiredMs = Date.UTC(civil.year, civil.month - 1, civil.day);
   let guessMs = desiredMs;
   for (let pass = 0; pass < 2; pass += 1) {
-    const parts = zonedParts(new Date(guessMs), tz);
-    const actualMs = Date.UTC(
-      parts.year,
-      parts.month - 1,
-      parts.day,
-      parts.hour,
-      parts.minute,
-      parts.second,
-    );
-    const diff = desiredMs - actualMs;
+    const diff = desiredMs - localWallMs(new Date(guessMs), tz);
     if (diff === 0) break;
     guessMs += diff;
   }
-  return new Date(guessMs);
+  const short = desiredMs - localWallMs(new Date(guessMs), tz);
+  return new Date(short > 0 ? guessMs + short : guessMs);
+}
+
+/** `instant`'s local wall-clock time in `tz`, read as if it were UTC. */
+function localWallMs(instant: Date, tz: string): number {
+  const parts = zonedParts(instant, tz);
+  return Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+    parts.second,
+  );
 }
 
 /** `civil` moved by `days` calendar days. */

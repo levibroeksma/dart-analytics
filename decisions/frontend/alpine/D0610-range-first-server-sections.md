@@ -31,7 +31,7 @@ D0369 had the client fetch each missing chunk window of a `server` section one a
 ## Decision Outcome
 Chosen option: "One range request per run of missing chunks", because it keeps the chunk cache and needs no schema change while cutting the cold all-time read to one request. Owner decision of 2026-12-17: "One read per screen", with repeat visits showing cached numbers ("Cached numbers, no hint").
 
-Rolling windows end at the next local midnight and count civil days or months, so their keys stay stable for a day (`STATS_SCHEMA_VERSION` 6). A `none` read uses month buckets, or day buckets when its run starts mid-month, and folds each chunk's buckets back into one. A run over the cap falls back to one request per chunk, four in flight; a single chunk over the cap still shows the card error.
+Rolling windows end at the next local midnight and count civil days or months, so their keys stay stable for a day (`STATS_SCHEMA_VERSION` 6). A `none` read uses month buckets, or day buckets when its run starts mid-month, and folds each chunk's buckets back into one. A run over the cap, a run whose response skipped sessions, and a `none` run starting mid-day fall back to one request per chunk, four in flight; a single chunk over the cap still shows the card error. The first chunk keeps the bucket the server floored to before its start, as a lone fetch of that chunk would.
 
 ### Consequences
 * Good, because a first visit to the 501 overview drops from 13 + 120 requests to 7 + 1, and switching to all time from 289 to 7.

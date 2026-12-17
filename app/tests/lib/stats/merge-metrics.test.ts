@@ -136,6 +136,21 @@ describe("civil date helpers", () => {
       utcForZonedMidnight({ year: 2026, month: 10, day: 26 }, tz).toISOString(),
     ).toBe("2026-10-25T23:00:00.000Z");
   });
+
+  it("starts a day whose midnight a DST jump skips at the first instant after the gap", () => {
+    expect(
+      utcForZonedMidnight(
+        { year: 2026, month: 9, day: 6 },
+        "America/Santiago",
+      ).toISOString(),
+    ).toBe("2026-09-06T04:00:00.000Z");
+    expect(
+      utcForZonedMidnight(
+        { year: 2026, month: 3, day: 8 },
+        "America/Havana",
+      ).toISOString(),
+    ).toBe("2026-03-08T05:00:00.000Z");
+  });
 });
 
 describe("isChunkStart", () => {
