@@ -1,6 +1,10 @@
 import type { MiddlewareHandler } from "astro";
 import { eq } from "drizzle-orm";
 import { getDb } from "./db/client";
+import {
+  getCachedPlayerId,
+  rememberPlayerId,
+} from "./lib/server/player-id-cache";
 import { players } from "./db/schema";
 import { verifyBearerToken } from "./lib/auth/verify-jwt";
 import { fail } from "./lib/server/envelope";
@@ -10,6 +14,22 @@ import { runWithMetrics, withTiming } from "./lib/server/request-metrics";
 
 type Ctx = Parameters<MiddlewareHandler>[0];
 type Next = Parameters<MiddlewareHandler>[1];
+
+/**
+ * The player id for a verified auth user: remembered per Worker isolate after
+ * the first lookup; a user with no player is never remembered.
+ */
+async function playerIdFor(authUserId: string): Promise<string | undefined> {
+  const cached = getCachedPlayerId(authUserId);
+  if (cached) return cached;
+  const [player] = await getDb()
+    .select({ id: players.id })
+    .from(players)
+    .where(eq(players.authUserId, authUserId))
+    .limit(1);
+  if (player) rememberPlayerId(authUserId, player.id);
+  return player?.id;
+}
 
 /**
  * Resolves identity for the two API route classes and runs the handler.
@@ -35,15 +55,10 @@ async function handleApiRequest(
     return next();
   }
 
-  const db = getDb();
-  const [player] = await db
-    .select({ id: players.id })
-    .from(players)
-    .where(eq(players.authUserId, verified.authUserId))
-    .limit(1);
-  if (!player) return fail("PLAYER_NOT_PROVISIONED", ctx.locals.requestId);
+  const playerId = await playerIdFor(verified.authUserId);
+  if (!playerId) return fail("PLAYER_NOT_PROVISIONED", ctx.locals.requestId);
 
-  ctx.locals.auth = { authUserId: verified.authUserId, playerId: player.id };
+  ctx.locals.auth = { authUserId: verified.authUserId, playerId };
   return next();
 }
 

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { personalBestWindow } from "@lib/stats/sections/score-trend-window";
 
 const loadGameSection = vi.fn();
 
@@ -56,7 +57,7 @@ describe("fetchBestLeg", () => {
     const best = await fetchBestLeg(301, NOW);
     expect(best).toEqual({ darts: 15, sessionId: "b" });
     expect(loadGameSection.mock.calls[0][2]).toMatchObject({
-      bucket: "none",
+      ...personalBestWindow(NOW),
       variation: 301,
     });
   });

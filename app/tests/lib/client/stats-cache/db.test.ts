@@ -17,8 +17,8 @@ function deleteStatsDb(): Promise<void> {
 describe("openStatsDb", () => {
   beforeEach(() => deleteStatsDb());
 
-  it("bumps the schema version so caches keyed to erased types are discarded", () => {
-    expect(STATS_SCHEMA_VERSION).toBe(5);
+  it("bumps the schema version so caches keyed to millisecond windows are discarded", () => {
+    expect(STATS_SCHEMA_VERSION).toBe(6);
   });
 
   it("wipes every store on upgrade rather than merging", async () => {

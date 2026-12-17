@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { heatmapWindow } from "@lib/stats/sections/score-trend-window";
 
 const loadGameSection = vi.fn();
 
@@ -47,11 +48,7 @@ describe("periodSection", () => {
     expect(loadGameSection).toHaveBeenCalledWith(
       "SCORE_TRAINING",
       "completion",
-      {
-        from: new Date(NOW.getTime() - 30 * DAY).toISOString(),
-        to: new Date(NOW.getTime() + 60_000).toISOString(),
-        bucket: "none",
-      },
+      { ...heatmapWindow("30d", NOW), bucket: "none" },
     );
   });
 

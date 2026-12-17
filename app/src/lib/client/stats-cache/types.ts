@@ -74,6 +74,7 @@ export type SeriesFetcher<M> = (range: {
   from: string;
   to: string;
   bucket?: Bucket;
+  tz?: string;
 }) => Promise<CachedSeries<M>>;
 
 /** One page of `findGameSessionsPage`'s response shape, as cached client-side. */
