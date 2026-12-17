@@ -15,7 +15,7 @@ Non-goals: resuming a game on a different device, which needs incremental fact u
 Anti-goals:
 - a session is abandoned without the player choosing it, except an empty one under owner decision 2;
 - turns already thrown are lost;
-- a completed batch is dropped between completion and upload (D90 outbox behaviour stays).
+- a finished game's turns are dropped before the server confirms its upload.
 
 ## How it works today
 
@@ -87,7 +87,7 @@ There is no blocking collision. This is a device-state and write-path issue; the
 - `startSession` adds a record and makes it current. It never touches other records.
 - The resume card, the setup "Continue" action and the routine adapter set `currentSessionId` before navigating.
 - `reset()` removes only the current record. Completion and abandon call it as today.
-- **Sync:** whenever the active-sessions list loads, records whose session is not in the list are dropped, unless the outbox (D90) still holds an unsent batch for them.
+- **Sync:** whenever the active-sessions list loads successfully, records whose session is not in the list are dropped. A finished game whose upload failed is still ACTIVE on the server, so it stays listed and its record survives. A failed list load drops nothing.
 - **Migration:** on the first load after release, a non-empty legacy slot becomes the first map entry. `STORE_VERSION` 3 → 4 is a migration, not a discard, so no turns are lost.
 - **Size guard:** at most one record per game type, matching the server index.
 
@@ -106,9 +106,9 @@ There is no blocking collision. This is a device-state and write-path issue; the
 
 - The third state is a visible change. It is drawn in the Design System artifact and approved before the plan (D0599). The deck keeps its no-skeleton behaviour.
 
-### Empty sessions (owner decision 2)
+### Empty sessions (owner decision 2: auto-clean)
 
-- **Auto-clean (recommended):** a session with 0 turns may be abandoned without asking, (a) when the player starts another game of the same type, and (b) by the device sync above when the device has no record and the session is older than 12 hours. This needs a decision record that narrows D0460 to sessions with turns. Turns are counted server-side (`v_stats_session_facts.turn_count` or the active-sessions payload).
+- **Auto-clean (chosen):** a session counts as empty only when **this device** holds its record and that record has 0 turns. The server can't tell: turns are uploaded only at completion, so every game in progress has 0 turns on the server. An empty session is abandoned without asking (a) when setup starts a new game of the same type, and (b) when the active-sessions list loads and the empty record is older than 12 hours. A session this device holds no record of is never auto-cleaned; it gets the S2 card state instead. A new decision record narrows D0460 to sessions with turns.
 - **Late start (alternative):** create the server session when the first visit is recorded. No empty sessions ever exist, but every game's play flow changes, as do setup's "already active" checks.
 
 ### Later: checkpoints
@@ -120,13 +120,13 @@ Per-visit upload (#815) would make "on another device" resumable and remove the 
 - **S0. Device id.** Migration adding `device_id`, the create payloads, the active-sessions response, and logging of reconcile outcomes. No visible change.
 - **S1. Per-session device store.** Map, façade, migration, routine adapter, sync. Runs alongside data-loading Phase 1.
 - **S2. Card states.** Design System frames first, then the third state on the deck, the compact card and the setup modal.
-- **S3. Empty sessions.** Auto-clean or late start, per owner decision 2, with its decision record.
+- **S3. Empty sessions.** Auto-clean, with its decision record. Needs S1, but not S0.
 
-## Owner decisions
+## Owner decisions (answered 2026-12-17)
 
-1. **Multiple open games:** A, one record per open game on the device (recommended); or B, one open game per player on the server.
-2. **Empty sessions:** auto-clean empty sessions, narrowing D0460 to sessions with turns (recommended); or late start.
-3. **Order:** S1 alongside data-loading Phase 1, then S0, S2 and S3 (recommended: S0 first only if you want measurement before the fix).
+1. **Multiple open games:** A — one device record per open game. No server change to the single-active index.
+2. **Empty sessions:** auto-clean. Sessions with 0 turns are abandoned without asking, when replaced or after 12 hours, and D0460 is narrowed to sessions with turns (new decision record in S3).
+3. **Order:** recommended default. S1 runs alongside data-loading Phase 1, then S3. S0 and S2 follow once the Design System frames for the new card state are approved.
 
 ## Left to the builder
 

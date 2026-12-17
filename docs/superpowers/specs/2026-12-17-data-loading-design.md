@@ -89,7 +89,7 @@ Each `/api/*` request runs these Neon HTTP round trips (`db/client.ts:11`, one H
 
 | # | Where | What | Severity |
 | --- | --- | --- | --- |
-| F1 | `cache.ts` + `score-trend-window.ts` | All-time reads walk 119 monthly chunks one by one; up to 289 requests when a period is first opened | high |
+| F1 | `cache.ts` + `score-trend-window.ts` | All-time reads walk 119 monthly chunks one by one, although every game scope is under the 5,000-dart fold cap; up to 289 requests when a period is first opened | high |
 | F2 | `register-stores.ts`, `stats.store.ts` | An unused store runs a career-wide fold on every page load | high |
 | F3 | `score-trend-window.ts` (`daysBack`, `upTo`) | Rolling windows are keyed to the millisecond; the cache can't serve a repeat visit | high |
 | F4 | `middleware.ts`, `statistics.service.ts` | 3–5 sequential DB round trips per request; bucket floor done in SQL | medium |
@@ -122,8 +122,8 @@ Rules:
 - **Bucket floors in TypeScript.** `findBucketFloor` goes away.
 - **Player id without a DB hop:** an isolate-level `Map<authUserId, playerId>`. A JWT claim is the alternative if Neon Auth supports custom claims; that's the builder's call.
 - **Conditional reads:** the response carries `ETag: <dataVersion>:<params>`. A request with a matching `If-None-Match` gets `304` after one `dataVersion` query.
-- **Personal bests** (best leg, best finish, top-out, highest average) become SQL aggregates over the base views (a thin `v_stats_*` view, §10 of `10-Statistics/00-Overview.md`), not ten-year folds.
-- **Career tiles** read the same aggregates. The career fold is not called on Home.
+- **Personal bests** (best leg, best finish, best average) and all-time ranges fold the whole range in one pass whenever the scope is within `MAX_FOLD_DARTS`. Measured 2026-12-17, the largest game scope is 2,136 darts (Cricket), and 501 is 2,060 (`select game_type_key, sum(dart_count) from v_stats_session_facts group by 1`). Only a scope over the cap is split, and only into month runs that fit. Game rules stay out of SQL.
+- **Career tiles** use SQL where the value is plain arithmetic (total darts, best game average). Highest checkout uses the bounded checkout fold. The full career fold is not called on Home.
 - A section that throws returns `{ status: "error" }`. The page response is still `200`.
 - **Fold cap:** a page request whose server sections would exceed `MAX_FOLD_DARTS` for the selected period folds month by month **inside one Worker invocation**, in parallel. The cap applies per fold, not per request. The 50 ms budget is per fold, as measured in D369.
 
@@ -140,7 +140,7 @@ Rules:
 ### Loading skeletons
 
 - No persisted copy: every dynamic part shows its skeleton at loaded height (unchanged rule).
-- Persisted copy present: no skeleton; the cached values show until fresh ones replace them. Whether to show a "refreshing" hint is owner decision 2. If yes, it is drawn in the Design System first (D0599).
+- Persisted copy present: no skeleton; the cached values show until fresh ones replace them. No "refreshing" hint (owner decision 2).
 
 ### Neon
 
@@ -159,19 +159,19 @@ Rules:
 ## Phases (one PR each)
 
 0. **Measure.** Add a `Server-Timing` header with DB round trips and milliseconds per request, and a dev-only client counter of requests per page. Record a baseline for Home and the 501 statistics page, cold and warm, plus `pg_stat_statements` after one day.
-1. **Quick wins.** Delete the `stats` store; make `profile`/`settings` lazy; drop the duplicate overview call on Home; use SQL aggregates for personal bests; align windows to midnight; remove `findBucketFloor`; cache the player lookup. Target: Home 9 → 6 requests, 501 first visit 133 → about 15.
+1. **Quick wins.** Delete the `stats` store, which also removes Home's duplicate overview call; load `profile`/`settings` only on the routes that read them; read server sections range-first (one request per run of missing months, split only when over the fold cap); align windows to midnight; compute the bucket floor in TypeScript; cache the player lookup. Target: Home 9 → 6 requests, 501 first visit 133 → about 10.
 2. **Home view model.** `GET /api/home` and the persisted `home` store.
 3. **Statistics view model.** The page endpoint and the `gameStats` store; 501 first, then the rest in the stats-rollout order. One PR per game family.
 4. **Clean-up.** Retire chunked client reads and the overview endpoint where nothing uses them. Apply the Neon settings. Re-measure against Phase 0.
 
 Each phase records its decision (`decisions/frontend/alpine/pending-*.md`, and `api/` for the endpoints). Phase 3 supersedes D0385.
 
-## Owner decisions
+## Owner decisions (answered 2026-12-17)
 
-1. **Loading model for statistics:** A (one read per screen, recommended) or B (keep per-section fetching, fix the multipliers).
-2. **Repeat visits:** show cached numbers instantly and refresh in the background (recommended), with or without a visible "refreshing" hint (recommended: without).
-3. **Neon compute:** lower to 0.25–2 CU now and decide on scale-to-zero after Phase 0 (recommended), or keep the current settings until Phase 4.
-4. **Order relative to the open-session fix:** run both side by side, with companion Phase S1 next to Phase 1 here (recommended).
+1. **Loading model for statistics:** A — one read per screen. Phase 3 supersedes D0385's fetch model.
+2. **Repeat visits:** cached numbers show at once and are replaced silently, with no "refreshing" hint. Skeletons appear only when no cached copy exists. No Design System change is needed.
+3. **Neon compute:** recommended default, not asked separately. Lower to 0.25–2 CU in Phase 4, and decide on scale-to-zero after Phase 0. The owner may override.
+4. **Order:** recommended default. Companion S1 runs alongside Phase 1 here.
 
 ## Left to the builder
 
