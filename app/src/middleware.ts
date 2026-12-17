@@ -6,6 +6,7 @@ import { verifyBearerToken } from "./lib/auth/verify-jwt";
 import { fail } from "./lib/server/envelope";
 import { classifyThrownError } from "./lib/server/classify-error";
 import { classifyRoute } from "./lib/utils/route-class";
+import { runWithMetrics, withTiming } from "./lib/server/request-metrics";
 
 type Ctx = Parameters<MiddlewareHandler>[0];
 type Next = Parameters<MiddlewareHandler>[1];
@@ -63,15 +64,24 @@ export const onRequest: MiddlewareHandler = async (ctx, next) => {
     return next();
 
   if (cls === "api-provision" || cls === "api-protected") {
-    try {
-      return await handleApiRequest(ctx, next, cls);
-    } catch (error) {
-      console.error(
-        `[api] uncaught error requestId=${ctx.locals.requestId}`,
-        error,
-      );
-      return fail(classifyThrownError(error), ctx.locals.requestId);
-    }
+    const started = performance.now();
+    const { result, metrics } = await runWithMetrics(async () => {
+      try {
+        return await handleApiRequest(ctx, next, cls);
+      } catch (error) {
+        console.error(
+          `[api] uncaught error requestId=${ctx.locals.requestId}`,
+          error,
+        );
+        return fail(classifyThrownError(error), ctx.locals.requestId);
+      }
+    });
+    return withTiming(
+      result,
+      metrics,
+      performance.now() - started,
+      ctx.url.pathname,
+    );
   }
 
   return next();

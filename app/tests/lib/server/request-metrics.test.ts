@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   recordDbCall,
   runWithMetrics,
+  serverTimingHeader,
   timedFetch,
 } from "@server/request-metrics";
 
@@ -57,5 +58,19 @@ describe("timedFetch", () => {
     });
     expect(metrics.dbCalls).toBe(1);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("serverTimingHeader", () => {
+  it("writes database time, call count and the remaining app time", () => {
+    expect(serverTimingHeader({ dbCalls: 4, dbMs: 12.34 }, 20)).toBe(
+      'db;dur=12.3;desc="4 queries", app;dur=7.7',
+    );
+  });
+
+  it("never reports negative app time", () => {
+    expect(serverTimingHeader({ dbCalls: 2, dbMs: 30 }, 25)).toBe(
+      'db;dur=30.0;desc="2 queries", app;dur=0.0',
+    );
   });
 });

@@ -38,3 +38,43 @@ export async function timedFetch(
     recordDbCall(performance.now() - started);
   }
 }
+
+/** A duration in ms to one decimal, as `Server-Timing` and the timing log write it. */
+function ms(value: number): string {
+  return value.toFixed(1);
+}
+
+/** The `Server-Timing` value: database time and call count, then the time spent outside the database. */
+export function serverTimingHeader(
+  metrics: RequestMetrics,
+  totalMs: number,
+): string {
+  const appMs = Math.max(0, totalMs - metrics.dbMs);
+  return `db;dur=${ms(metrics.dbMs)};desc="${metrics.dbCalls} queries", app;dur=${ms(appMs)}`;
+}
+
+/**
+ * `response` with the `Server-Timing` header set, plus one `[api-timing]`
+ * log line for Workers observability. A copy is returned because a response
+ * from `fetch` has immutable headers.
+ */
+export function withTiming(
+  response: Response,
+  metrics: RequestMetrics,
+  totalMs: number,
+  path: string,
+): Response {
+  const timed = new Response(response.body, response);
+  timed.headers.set("Server-Timing", serverTimingHeader(metrics, totalMs));
+  console.info(
+    "[api-timing]",
+    JSON.stringify({
+      path,
+      status: response.status,
+      dbCalls: metrics.dbCalls,
+      dbMs: Number(ms(metrics.dbMs)),
+      totalMs: Number(ms(totalMs)),
+    }),
+  );
+  return timed;
+}
