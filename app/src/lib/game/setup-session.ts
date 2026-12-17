@@ -4,6 +4,7 @@ import {
   type SessionActiveData,
 } from "@client/api/sessions";
 import { reconcileActiveSession } from "@lib/game/session-recovery";
+import { isEmptyHere } from "@lib/game/empty-sessions";
 import { DEFAULT_BOT_LEVEL } from "@lib/game/rulesets/capabilities";
 import type { SetupSessionContext, StarterStepOptions } from "./types";
 
@@ -37,6 +38,26 @@ const STARTER_METHODS = {
   },
 };
 
+/**
+ * Abandons this game's open session when no dart of it was thrown on this
+ * device, so starting a new game replaces it without asking. Resolves false
+ * when the session has turns here or the abandon fails; the modal then asks.
+ */
+async function replacedEmpty(
+  context: SetupSessionContext,
+  session: SessionActiveData | null,
+): Promise<boolean> {
+  const game = context.$store.game;
+  if (!session || !isEmptyHere(session, game.records ?? {})) return false;
+  try {
+    await completeSession(session.sessionId, "ABANDONED");
+  } catch {
+    return false;
+  }
+  game.drop(session.sessionId);
+  return true;
+}
+
 /** The active-session modal for one game: reconcile against the server's list, retry, continue to play. */
 function activeSessionMethods(gameTypeKey: string, playHref: string) {
   return {
@@ -50,7 +71,11 @@ function activeSessionMethods(gameTypeKey: string, playHref: string) {
         this.$store.game,
       );
 
-      if (result.action === "no_active") {
+      if (
+        result.action === "no_active" ||
+        (result.action === "match" &&
+          (await replacedEmpty(this, result.activeSession)))
+      ) {
         this.showActiveSessionModal = false;
       } else {
         this.activeSession = result.activeSession;
