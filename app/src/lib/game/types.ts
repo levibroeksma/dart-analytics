@@ -174,6 +174,7 @@ export type SetupSessionContext = {
     game: DeviceSessionRecords & {
       sessionId: string | null;
       gameTypeKey?: string | null;
+      records?: Readonly<Record<string, LocalGame>>;
       startSession(input: unknown): void;
       reset(): void;
     };
