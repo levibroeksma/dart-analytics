@@ -81,4 +81,48 @@ describe("registerStores device-record sync", () => {
     ]);
     vi.doUnmock("@client/api/sessions");
   });
+
+  it("abandons and drops an empty record older than 12 hours", async () => {
+    const completeSession = vi.fn(async () => ({}));
+    vi.doMock("@client/api/sessions", async (importOriginal) => ({
+      ...(await importOriginal<object>()),
+      fetchActiveSessions: vi.fn(async () => [
+        {
+          sessionId: "empty",
+          isRoutineStep: false,
+          startedAt: "2020-01-01T00:00:00.000Z",
+        },
+      ]),
+      completeSession,
+    }));
+    vi.resetModules();
+    const { registerStores: register } =
+      await import("@lib/client/alpine/register-stores");
+    const { alpine, stores } = fakeAlpine();
+    register(alpine);
+    const game = stores.game as {
+      records: Record<string, unknown>;
+      startSession(input: Record<string, unknown>): void;
+    };
+    game.startSession({
+      sessionId: "empty",
+      gameTypeKey: "A",
+      rulesetVersionKey: "X",
+      templateRef: null,
+      configSnapshot: { seats: [] },
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "QUICK_SCORE",
+    });
+    const activeSessions = stores.activeSessions as {
+      sessions: unknown[];
+      load(): Promise<void>;
+    };
+
+    await activeSessions.load();
+
+    expect(completeSession).toHaveBeenCalledWith("empty", "ABANDONED");
+    expect(game.records).toEqual({});
+    expect(activeSessions.sessions).toEqual([]);
+    vi.doUnmock("@client/api/sessions");
+  });
 });
