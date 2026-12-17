@@ -247,14 +247,14 @@ The client owns session-progress persistence (D67). Setup and play share one hel
 
 | Condition | Returned `action` | Caller behavior |
 | --------- | ----------------- | --------------- |
-| Server `ACTIVE` + device holds a record for it | `"match"` | That record is selected (whichever game was current). Setup: Continue/Abandon modal (`activeSessionLocal` true), unless the record has no turns: setup then abandons it without asking and drops the record, falling back to the modal if the abandon fails ([pending:auto-clean-empty-sessions]). <!-- 2026-12-17 --> Play: resume silently. |
+| Server `ACTIVE` + device holds a record for it | `"match"` | That record is selected (whichever game was current). Setup: Continue/Abandon modal (`activeSessionLocal` true), unless the record has no turns: setup then abandons it without asking and drops the record, falling back to the modal if the abandon fails (D0611). <!-- 2026-12-17 --> Play: resume silently. |
 | Server `ACTIVE` + no record for it | `"elsewhere"` | Records untouched, nothing abandoned. Setup: same modal with `activeSessionLocal` false — "in progress on another device", Start new (abandons it) or Back (`/games`); the picker stays hidden while it is `ACTIVE` (`uq_sessions_single_active`). Play: no-session panel. |
 | Record for this game, no server `ACTIVE` | `"no_active"` | Helper drops this game's record only; other games' records stay. |
 | Both empty | `"no_active"` | No store change. |
 
 The `game` store keeps one record per open session, keyed by `sessionId`, at most one per game type; its old field names (`turns`, `configSnapshot`, …) read and write the current record. `startSession` replaces only a record of the same game type, `reset()` drops only the current record, and a successful active-sessions load drops records the server no longer lists (D0609). <!-- 2026-12-17 -->
 
-An open session is **empty** when this device holds its record and the record has no turns; the server cannot tell, because turns upload at completion (`empty-sessions.ts`). A successful active-sessions load abandons every empty session strictly older than 12 hours from its `startedAt`, all at once; each success drops its record and leaves it out of `sessions`, a failure keeps both for the next load, and `loaded` turns true only once that settles. A session without a record here and routine steps are never auto-cleaned ([pending:auto-clean-empty-sessions]). <!-- 2026-12-17 -->
+An open session is **empty** when this device holds its record and the record has no turns; the server cannot tell, because turns upload at completion (`empty-sessions.ts`). A successful active-sessions load abandons every empty session strictly older than 12 hours from its `startedAt`, all at once; each success drops its record and leaves it out of `sessions`, a failure keeps both for the next load, and `loaded` turns true only once that settles. A session without a record here and routine steps are never auto-cleaned (D0611). <!-- 2026-12-17 -->
 
 Server DB orphans remain server responsibility (future sweep). See `00-Overview.md` state model. <!-- 2026-10-13 -->
 
