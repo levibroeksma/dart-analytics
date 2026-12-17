@@ -81,6 +81,7 @@ export const onRequest: MiddlewareHandler = async (ctx, next) => {
       metrics,
       performance.now() - started,
       ctx.url.pathname,
+      ctx.locals.auth !== undefined,
     );
   }
 

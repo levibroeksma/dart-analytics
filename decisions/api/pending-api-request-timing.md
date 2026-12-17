@@ -34,7 +34,10 @@ Chosen option: "`neonConfig.fetchFunction` wrapped with a timer, per-request `As
 ### Consequences
 * Good, because every api-* response reports its database calls and time, error-boundary responses included.
 * Bad, because WebSocket transactions (`withTransaction`) are not counted, and every API response is copied once to set the header.
-* Neutral, because the auth proxy (`/api/auth/*`) stays untimed, as it bypasses the middleware boundary (D172).
+* Bad, because on Workers `performance.now()` advances only on I/O, so `app;dur` is I/O wait, not CPU time; CPU per invocation is read from the Workers observability record instead.
+* Neutral, because `db;dur` is the time at least one query was in flight (parallel queries counted once), while the log line also carries the summed `dbMs`.
+* Neutral, because the header is sent only on authenticated responses, and the auth proxy (`/api/auth/*`) stays untimed, as it bypasses the middleware boundary (D172).
+* Neutral, because timing never throws: a failure returns the response untouched, so the error-boundary envelope is kept.
 
 ### Confidence
 High — the hook is the driver's documented extension point; the unit tests pin counting, concurrency and the header format.

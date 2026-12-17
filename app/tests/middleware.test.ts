@@ -143,6 +143,20 @@ describe("middleware request timing", () => {
     info.mockRestore();
   });
 
+  it("leaves the header off when the caller is not authenticated", async () => {
+    vi.mocked(verifyBearerToken).mockResolvedValue(null as never);
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const next = vi.fn(() => new Response("{}", { status: 200 }));
+    const res = (await onRequest(
+      ctxFor("/api/sessions/active") as never,
+      next as never,
+    )) as Response;
+    expect(res.headers.get("Server-Timing")).toBeNull();
+    const lines = info.mock.calls.filter((call) => call[0] === "[api-timing]");
+    expect(lines).toHaveLength(1);
+    info.mockRestore();
+  });
+
   it("does not time page routes", async () => {
     const next = vi.fn(() => new Response("page"));
     const res = (await onRequest(

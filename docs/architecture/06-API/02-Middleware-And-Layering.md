@@ -295,8 +295,10 @@ Request arrives
 ```
 
 Every api-* request except the auth proxy runs inside `runWithMetrics`; the response (error-boundary
-responses included) leaves with `Server-Timing: db;dur=…;desc="N queries", app;dur=…` and one
-`[api-timing]` log line `{ path, status, dbCalls, dbMs, totalMs }` ([pending:api-request-timing]). <!-- 2026-12-17 -->
+responses included) writes one `[api-timing]` log line `{ path, status, dbCalls, dbMs, dbWallMs, totalMs }`;
+authenticated responses also carry `Server-Timing: db;dur=<dbWallMs>;desc="N queries", app;dur=…`. `dbWallMs` counts
+parallel queries once; on Workers the clock moves only on I/O, so `app` is I/O wait, not CPU time
+([pending:api-request-timing]). <!-- 2026-12-17 -->
 
 ---
 
