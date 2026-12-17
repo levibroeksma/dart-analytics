@@ -28,6 +28,7 @@ import type {
   TurnFact,
 } from "@modules/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -67,6 +68,7 @@ type GameStub = Bull500PlayContext["$store"]["game"];
 
 function gameStub(overrides: Partial<GameStub> = {}): GameStub {
   return {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

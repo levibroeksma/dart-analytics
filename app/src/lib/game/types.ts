@@ -171,7 +171,7 @@ export type SetupSessionContext = {
   starterOpen: boolean;
   starterIndex: 0 | 1;
   $store: {
-    game: {
+    game: DeviceSessionRecords & {
       sessionId: string | null;
       gameTypeKey?: string | null;
       startSession(input: unknown): void;
@@ -393,7 +393,7 @@ export type CountdownConfig = {
  * disagree.
  */
 export type PlayStoreContext<TConfig> = {
-  game: {
+  game: DeviceSessionRecords & {
     rulesetVersionKey: RulesetVersionKey | null;
     sessionId: string | null;
     gameTypeKey?: string | null;
@@ -2738,6 +2738,13 @@ export type ActiveSessionsStore = {
   loaded: boolean;
   failed: boolean;
   load(this: ActiveSessionsStore): Promise<void>;
+};
+
+/** The `game` store's per-session record lookup that reconciliation drives. */
+export type DeviceSessionRecords = {
+  recordFor(gameTypeKey: string): { sessionId: string } | null;
+  select(sessionId: string): boolean;
+  drop(sessionId: string): void;
 };
 
 /** The slice of the `game` store the resume deck overlays onto its server-fetched cards. */

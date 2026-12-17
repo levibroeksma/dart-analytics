@@ -3,6 +3,7 @@ import { createSetupSession } from "@lib/game/setup-session";
 import type { SetupSessionContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as recovery from "@lib/game/session-recovery";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@lib/game/session-recovery");
@@ -13,7 +14,12 @@ describe("createSetupSession", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store = {
-      game: { sessionId: "local-id", reset: vi.fn(), startSession: vi.fn() },
+      game: {
+        ...singleSlotRecords(),
+        sessionId: "local-id",
+        reset: vi.fn(),
+        startSession: vi.fn(),
+      },
       settings: { captureModeKey: "RECREATIONAL", inputModeKey: "QUICK_SCORE" },
     };
   });
@@ -81,7 +87,7 @@ describe("createSetupSession", () => {
   });
 
   describe("reconcile", () => {
-    it("passes the game key, local session id and store to recovery", async () => {
+    it("passes the game key and the store's records to recovery", async () => {
       vi.mocked(recovery.reconcileActiveSession).mockResolvedValue({
         action: "no_active",
       } as any);
@@ -90,7 +96,6 @@ describe("createSetupSession", () => {
       await s.reconcile(active);
       expect(recovery.reconcileActiveSession).toHaveBeenCalledWith(
         "TEST",
-        "local-id",
         active,
         store.game,
       );
