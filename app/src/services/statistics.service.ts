@@ -5,6 +5,7 @@ import {
   shapeHomeStats,
 } from "@modules/stats/home-stats.module";
 import { getDb } from "@db/client";
+import { bucketFloor } from "@lib/stats/bucket-floor";
 import { MAX_LANDING_DARTS } from "@lib/stats/constants";
 import {
   dartExerciseKindOf,
@@ -126,7 +127,6 @@ import { targetAccuracyBuckets } from "@modules/stats/sections/target-accuracy.m
 import { trebleRateBuckets } from "@modules/stats/sections/treble-rate.module";
 import { volumeBuckets } from "@modules/stats/sections/volume.module";
 import {
-  findBucketFloor,
   findBucketedSessionAggregates,
   findDartFoldRows,
   findReplayFoldRows,
@@ -1061,7 +1061,7 @@ async function resolveGameSectionRequest(
     return { error: resolvedTarget.error };
   }
 
-  const resolvedRange = await resolveSectionRange(db, meta, q);
+  const resolvedRange = resolveSectionRange(meta, q);
   if ("error" in resolvedRange) {
     return { error: resolvedRange.error };
   }
@@ -1161,8 +1161,7 @@ async function loadDataVersion(
  * bucket and `target` checks first to keep `00-Overview.md` §5's
  * bucket → target → status order (a routine section has no `target`).
  */
-async function resolveSectionRange(
-  db: Db,
+function resolveSectionRange(
   meta: { bucketable: boolean; includesAbandoned: boolean },
   q: {
     from: string;
@@ -1170,7 +1169,7 @@ async function resolveSectionRange(
     tz?: string;
     status?: StatusFilter;
   },
-): Promise<{ from: string; statuses: string[] } | { error: string }> {
+): { from: string; statuses: string[] } | { error: string } {
   if (q.bucket !== "none" && !meta.bucketable) {
     return { error: "this section does not support bucket" };
   }
@@ -1181,9 +1180,7 @@ async function resolveSectionRange(
   }
 
   const from =
-    q.bucket === "none"
-      ? q.from
-      : await findBucketFloor(db, q.from, q.bucket, q.tz!);
+    q.bucket === "none" ? q.from : bucketFloor(q.from, q.bucket, q.tz!);
 
   return { from, statuses: resolvedStatus.statuses };
 }
@@ -1587,7 +1584,7 @@ export async function getRoutineSection(
     return { ok: false, code: "NOT_FOUND" };
   }
 
-  const resolvedRange = await resolveSectionRange(db, meta, q);
+  const resolvedRange = resolveSectionRange(meta, q);
   if ("error" in resolvedRange) {
     return validationFailed(resolvedRange.error);
   }
@@ -1797,7 +1794,7 @@ export async function getRoutineStepSection(
     return { ok: false, code: "NOT_FOUND" };
   }
 
-  const resolvedRange = await resolveSectionRange(db, routineSectionMeta, q);
+  const resolvedRange = resolveSectionRange(routineSectionMeta, q);
   if ("error" in resolvedRange) {
     return validationFailed(resolvedRange.error);
   }

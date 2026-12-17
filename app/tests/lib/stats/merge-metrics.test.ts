@@ -5,6 +5,7 @@ import {
   addDaysCivil,
   civilOf,
   isChunkStart,
+  zonedUnitStart,
   utcForZonedMidnight,
   chunkWindows,
   mergeMetrics,
@@ -144,6 +145,14 @@ describe("isChunkStart", () => {
     expect(isChunkStart("2026-12-13T23:00:00.000Z", "week", AMS)).toBe(true);
     expect(isChunkStart("2026-12-14T23:00:00.000Z", "week", AMS)).toBe(false);
     expect(isChunkStart("2026-12-15T23:00:00.000Z", "day", AMS)).toBe(true);
+  });
+});
+
+describe("zonedUnitStart", () => {
+  it("opens a year at its local New Year's midnight", () => {
+    expect(
+      zonedUnitStart("2026-06-15T12:00:00.000Z", "year", AMS).toISOString(),
+    ).toBe("2025-12-31T23:00:00.000Z");
   });
 });
 

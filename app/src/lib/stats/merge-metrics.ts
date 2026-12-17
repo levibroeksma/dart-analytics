@@ -189,15 +189,29 @@ export function chunkWindows(
   return windows;
 }
 
+/** The local-midnight start, in `tz`, of the day, Monday-started week, month or year holding `instant`. */
+export function zonedUnitStart(
+  instant: string,
+  unit: ChunkUnit | "year",
+  tz: string,
+): Date {
+  const civil = civilOf(new Date(instant), tz);
+  const start =
+    unit === "year"
+      ? { year: civil.year, month: 1, day: 1 }
+      : startOfUnitCivil(unit, civil);
+  return utcForZonedMidnight(start, tz);
+}
+
 /** Whether `instant` is the local-midnight start of its own `bucket` chunk unit in `tz`. */
 export function isChunkStart(
   instant: string,
   bucket: Bucket,
   tz: string,
 ): boolean {
-  const unit = chunkUnitOf(bucket);
-  const start = startOfUnitCivil(unit, civilOf(new Date(instant), tz));
-  return utcForZonedMidnight(start, tz).toISOString() === instant;
+  return (
+    zonedUnitStart(instant, chunkUnitOf(bucket), tz).toISOString() === instant
+  );
 }
 
 /** The calendar-year window in `tz` containing `instant` — the year a `year`-bucket regroup keys its months by. */

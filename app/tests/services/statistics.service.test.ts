@@ -13,7 +13,6 @@ vi.mock("@repositories/statistics.repository", () => ({
   countGameSessions: vi.fn(),
   findGameDataVersion: vi.fn(),
   findGameVariations: vi.fn(),
-  findBucketFloor: vi.fn(),
   findBucketedSessionAggregates: vi.fn(),
   findIntentCells: vi.fn(),
   findIntentLandings: vi.fn(),
@@ -856,14 +855,11 @@ describe("getGameSection", () => {
     if (result.ok) {
       expect(result.data.sectionId).toBe("completion");
       expect(result.data.buckets).toHaveLength(1);
+      expect(result.data.range.from).toBe(baseRangeQuery.from);
     }
-    expect(repo.findBucketFloor).not.toHaveBeenCalled();
   });
 
   it("floors from to the bucket start when bucketed, and echoes it in range", async () => {
-    vi.mocked(repo.findBucketFloor).mockResolvedValue(
-      "2026-01-01T00:00:00.000Z",
-    );
     vi.mocked(repo.findGameDataVersion).mockResolvedValue({
       count: 0,
       maxCompletedAt: null,
@@ -878,15 +874,9 @@ describe("getGameSection", () => {
       status: "completed",
     });
 
-    expect(repo.findBucketFloor).toHaveBeenCalledWith(
-      expect.anything(),
-      "2026-01-15T00:00:00.000Z",
-      "month",
-      "Europe/Amsterdam",
-    );
     expect(result.ok).toBe(true);
     if (result.ok)
-      expect(result.data.range.from).toBe("2026-01-01T00:00:00.000Z");
+      expect(result.data.range.from).toBe("2025-12-31T23:00:00.000Z");
   });
 
   it("dispatches target-accuracy through findIntentCells", async () => {
@@ -3295,9 +3285,6 @@ describe("getRoutineSection", () => {
 
   it("floors from to the bucket start when bucketed, and echoes it in range", async () => {
     vi.mocked(repo.findRoutineHeader).mockResolvedValue(makeRoutineHeaderRow());
-    vi.mocked(repo.findBucketFloor).mockResolvedValue(
-      "2026-01-01T00:00:00.000Z",
-    );
     vi.mocked(repo.findRoutineDataVersion).mockResolvedValue({
       runCount: 5,
       maxCompletedAt: "2026-01-10T00:00:00.000Z",
@@ -3316,15 +3303,9 @@ describe("getRoutineSection", () => {
       },
     );
 
-    expect(repo.findBucketFloor).toHaveBeenCalledWith(
-      expect.anything(),
-      "2026-01-15T00:00:00.000Z",
-      "month",
-      "Europe/Amsterdam",
-    );
     expect(result.ok).toBe(true);
     if (result.ok)
-      expect(result.data.range.from).toBe("2026-01-01T00:00:00.000Z");
+      expect(result.data.range.from).toBe("2025-12-31T23:00:00.000Z");
   });
 
   it("dispatches routine-volume through findRoutineRunBuckets, with an encoded dataVersion", async () => {
@@ -3521,9 +3502,6 @@ describe("getRoutineStepSection", () => {
     vi.mocked(repo.findRoutineStepDescriptors).mockResolvedValue([
       makeExerciseStepDescriptorRow(),
     ]);
-    vi.mocked(repo.findBucketFloor).mockResolvedValue(
-      "2026-01-01T00:00:00.000Z",
-    );
     vi.mocked(repo.findRoutineDataVersion).mockResolvedValue({
       runCount: 5,
       maxCompletedAt: "2026-01-10T00:00:00.000Z",
@@ -3543,15 +3521,9 @@ describe("getRoutineStepSection", () => {
       },
     );
 
-    expect(repo.findBucketFloor).toHaveBeenCalledWith(
-      expect.anything(),
-      "2026-01-15T00:00:00.000Z",
-      "month",
-      "Europe/Amsterdam",
-    );
     expect(result.ok).toBe(true);
     if (result.ok)
-      expect(result.data.range.from).toBe("2026-01-01T00:00:00.000Z");
+      expect(result.data.range.from).toBe("2025-12-31T23:00:00.000Z");
   });
 
   it("dispatches step-volume through findStepBuckets", async () => {
