@@ -2,7 +2,7 @@
 status: canonical
 scope: frontend/alpine-patterns
 read-when: Alpine stores, data components, persist
-updated: 2026-11-10
+updated: 2026-12-17
 -->
 
 # Frontend Alpine Patterns
@@ -247,10 +247,12 @@ The client owns session-progress persistence (D67). Setup and play share one hel
 
 | Condition | Returned `action` | Caller behavior |
 | --------- | ----------------- | --------------- |
-| Server `ACTIVE` + local `sessionId` **matches** | `"match"` | Resume path. Setup: Continue/Abandon modal (`activeSessionLocal` true). Play: keep store, resume silently. Store untouched. |
-| Server `ACTIVE` + local missing / `sessionId` **mismatch** | `"elsewhere"` | Store untouched, nothing abandoned. Setup: same modal with `activeSessionLocal` false — "in progress on another device", Start new (abandons it, store untouched) or Back (`/games`); the picker stays hidden while it is `ACTIVE` (`uq_sessions_single_active`). Play: no-session panel. |
-| Local present, no server `ACTIVE` | `"no_active"` | Helper `store.reset()` (stale local) only when `store.gameTypeKey` is the caller's game; another game's session stays untouched. |
+| Server `ACTIVE` + device holds a record for it | `"match"` | That record is selected (whichever game was current). Setup: Continue/Abandon modal (`activeSessionLocal` true). Play: resume silently. |
+| Server `ACTIVE` + no record for it | `"elsewhere"` | Records untouched, nothing abandoned. Setup: same modal with `activeSessionLocal` false — "in progress on another device", Start new (abandons it) or Back (`/games`); the picker stays hidden while it is `ACTIVE` (`uq_sessions_single_active`). Play: no-session panel. |
+| Record for this game, no server `ACTIVE` | `"no_active"` | Helper drops this game's record only; other games' records stay. |
 | Both empty | `"no_active"` | No store change. |
+
+The `game` store keeps one record per open session, keyed by `sessionId`, at most one per game type; its old field names (`turns`, `configSnapshot`, …) read and write the current record. `startSession` replaces only a record of the same game type, `reset()` drops only the current record, and a successful active-sessions load drops records the server no longer lists ([pending:one-device-record-per-open-session]). <!-- 2026-12-17 -->
 
 Server DB orphans remain server responsibility (future sweep). See `00-Overview.md` state model. <!-- 2026-10-13 -->
 
