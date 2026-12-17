@@ -99,3 +99,70 @@ describe("middleware auth proxy bypass", () => {
     ).rejects.toThrow("proxy boom");
   });
 });
+
+describe("middleware request timing", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(verifyBearerToken).mockResolvedValue({
+      authUserId: "u1",
+    } as never);
+    vi.mocked(getDb).mockReturnValue({
+      select: () => ({
+        from: () => ({
+          where: () => ({ limit: () => Promise.resolve([{ id: "p1" }]) }),
+        }),
+      }),
+    } as never);
+  });
+
+  it("sets a Server-Timing header on an API response", async () => {
+    const next = vi.fn(() => new Response("{}", { status: 200 }));
+    const res = (await onRequest(
+      ctxFor("/api/sessions/active") as never,
+      next as never,
+    )) as Response;
+    const header = res.headers.get("Server-Timing") ?? "";
+    expect(header).toMatch(
+      /^db;dur=\d+\.\d;desc="\d+ queries", app;dur=\d+\.\d$/,
+    );
+  });
+
+  it("logs one timing line with the status, also when the handler throws", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const next = vi.fn(() => {
+      throw new Error("boom");
+    });
+    await onRequest(ctxFor("/api/sessions/active") as never, next as never);
+    const lines = info.mock.calls.filter((call) => call[0] === "[api-timing]");
+    expect(lines).toHaveLength(1);
+    const entry = JSON.parse(String(lines[0]![1]));
+    expect(entry.path).toBe("/api/sessions/active");
+    expect(entry.status).toBe(500);
+    expect(typeof entry.dbCalls).toBe("number");
+    info.mockRestore();
+  });
+
+  it("leaves the header off when the caller is not authenticated", async () => {
+    vi.mocked(verifyBearerToken).mockResolvedValue(null as never);
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const next = vi.fn(() => new Response("{}", { status: 200 }));
+    const res = (await onRequest(
+      ctxFor("/api/sessions/active") as never,
+      next as never,
+    )) as Response;
+    expect(res.headers.get("Server-Timing")).toBeNull();
+    const lines = info.mock.calls.filter((call) => call[0] === "[api-timing]");
+    expect(lines).toHaveLength(1);
+    info.mockRestore();
+  });
+
+  it("does not time page routes", async () => {
+    const next = vi.fn(() => new Response("page"));
+    const res = (await onRequest(
+      ctxFor("/games") as never,
+      next as never,
+    )) as Response;
+    expect(res.headers.get("Server-Timing")).toBeNull();
+  });
+});

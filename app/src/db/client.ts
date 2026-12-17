@@ -1,8 +1,12 @@
-import { neon, Pool } from "@neondatabase/serverless";
+import { neon, neonConfig, Pool } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { drizzle as drizzleServerless } from "drizzle-orm/neon-serverless";
 import { env } from "@lib/env";
+import { timedFetch } from "@server/request-metrics";
 import * as schema from "./schema";
+
+/** Every Neon HTTP query is counted and timed into the current API request's metrics (`middleware.ts`). */
+neonConfig.fetchFunction = timedFetch;
 
 /**
  * Returns a Drizzle client over Neon serverless HTTP.
