@@ -318,8 +318,10 @@ behind one module; Alpine stores read through it.
   whatever chunks are already cached, and fetches each run of missing ones as
   one range request (month buckets for `none`, day buckets when the run starts
   mid-month, so nothing is floored to before the window), split back into
-  chunks. A run over the fold cap falls back to one request per chunk, four in
-  flight (D0610) <!-- 2026-12-17 -->. Results are merged
+  chunks; the first chunk keeps the bucket the server floored to before its
+  start. A run over the fold cap, a run whose response skipped sessions (the
+  count cannot be split by chunk) and a `none` run starting mid-day fall back
+  to one request per chunk, four in flight (D0610) <!-- 2026-12-17 -->. Results are merged
   with `mergeMetrics(sectionId, a, b)` (`lib/stats/merge-metrics.ts`): numeric
   leaves sum, `maxTarget` merges by `max` with `null` as the identity, and
   record-keyed metrics merge by key — one exhaustive

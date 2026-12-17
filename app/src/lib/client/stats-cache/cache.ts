@@ -595,8 +595,10 @@ function foldIntoWindow<M>(
 /**
  * One range response split back into per-window chunks, each shaped as if
  * its window had been fetched on its own: its own range and the buckets that
- * start inside it, folded into one bucket for a `none` read.
- * `skippedSessions` lands on the first chunk only, so sums stay exact.
+ * start inside it, folded into one bucket for a `none` read. The first chunk
+ * also keeps a bucket the server floored to before its start, as a fetch of
+ * that window alone would. Only called when the response skipped no
+ * session, so no chunk carries a count that belongs to another.
  */
 function splitRangeResponse<M>(
   request: ChunkRequest<M>,
@@ -605,7 +607,7 @@ function splitRangeResponse<M>(
 ): CachedSeries<M>[] {
   return windows.map((window, index) => {
     const inside = response.buckets.filter(
-      (b) => b.start >= window.from && b.start < window.to,
+      (b) => (index === 0 || b.start >= window.from) && b.start < window.to,
     );
     const none = request.requestBucket === "none";
     return {
@@ -613,7 +615,6 @@ function splitRangeResponse<M>(
       bucket: request.requestBucket,
       tz: none ? null : response.tz,
       range: { from: window.from, to: window.to },
-      skippedSessions: index === 0 ? response.skippedSessions : undefined,
       buckets: none ? foldIntoWindow(request.merge, window, inside) : inside,
     };
   });
@@ -623,26 +624,40 @@ function splitRangeResponse<M>(
  * The bucket a run's range request asks for: the read's own bucket, or for a
  * `none` read whole months, or days when the run starts mid-month (a month
  * bucket would floor to the month's start and take in darts before it).
+ * Null for a `none` run that starts mid-day: any bucket would floor to before
+ * its start, so its windows are fetched one by one.
  */
 function rangeBucketFor<M>(
   request: ChunkRequest<M>,
   windows: readonly ChunkWindowSpan[],
-): Bucket {
+): Bucket | null {
   if (request.requestBucket !== "none") return request.requestBucket;
-  return isChunkStart(windows[0]!.from, "month", request.tz) ? "month" : "day";
+  const from = windows[0]!.from;
+  if (isChunkStart(from, "month", request.tz)) return "month";
+  return isChunkStart(from, "day", request.tz) ? "day" : null;
 }
 
-/** One request for the whole run, split into per-window chunks; closed ones are stored. */
+/**
+ * One request for the whole run, split into per-window chunks; closed ones
+ * are stored. A run that cannot be read as one range, or whose response
+ * skipped sessions (the count cannot be split by window), is fetched one
+ * window at a time instead.
+ */
 async function fetchRange<M>(
   request: ChunkRequest<M>,
   windows: readonly ChunkWindowSpan[],
 ): Promise<CachedSeries<M>[]> {
+  const bucket = rangeBucketFor(request, windows);
+  if (bucket === null) return fetchEachWindow(request, windows);
   const response = await request.fetcher({
     from: windows[0]!.from,
     to: windows[windows.length - 1]!.to,
-    bucket: rangeBucketFor(request, windows),
+    bucket,
     tz: request.tz,
   });
+  if (windows.length > 1 && (response.skippedSessions ?? 0) > 0) {
+    return fetchEachWindow(request, windows);
+  }
   const chunks = splitRangeResponse(request, response, windows);
   await Promise.all(
     chunks.map((chunk, index) =>
