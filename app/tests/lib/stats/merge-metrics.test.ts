@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDaysCivil,
   civilOf,
+  isChunkStart,
   utcForZonedMidnight,
   chunkWindows,
   mergeMetrics,
@@ -133,6 +134,16 @@ describe("civil date helpers", () => {
     expect(
       utcForZonedMidnight({ year: 2026, month: 10, day: 26 }, tz).toISOString(),
     ).toBe("2026-10-25T23:00:00.000Z");
+  });
+});
+
+describe("isChunkStart", () => {
+  it("is true only at the local midnight that opens the unit", () => {
+    expect(isChunkStart("2026-11-30T23:00:00.000Z", "month", AMS)).toBe(true);
+    expect(isChunkStart("2026-12-01T00:00:00.000Z", "month", AMS)).toBe(false);
+    expect(isChunkStart("2026-12-13T23:00:00.000Z", "week", AMS)).toBe(true);
+    expect(isChunkStart("2026-12-14T23:00:00.000Z", "week", AMS)).toBe(false);
+    expect(isChunkStart("2026-12-15T23:00:00.000Z", "day", AMS)).toBe(true);
   });
 });
 

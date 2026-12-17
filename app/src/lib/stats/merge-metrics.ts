@@ -189,6 +189,17 @@ export function chunkWindows(
   return windows;
 }
 
+/** Whether `instant` is the local-midnight start of its own `bucket` chunk unit in `tz`. */
+export function isChunkStart(
+  instant: string,
+  bucket: Bucket,
+  tz: string,
+): boolean {
+  const unit = chunkUnitOf(bucket);
+  const start = startOfUnitCivil(unit, civilOf(new Date(instant), tz));
+  return utcForZonedMidnight(start, tz).toISOString() === instant;
+}
+
 /** The calendar-year window in `tz` containing `instant` — the year a `year`-bucket regroup keys its months by. */
 export function zonedYearWindow(instant: string, tz: string): ChunkWindow {
   const civil = civilOf(new Date(instant), tz);
