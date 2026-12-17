@@ -2,7 +2,7 @@
 status: canonical
 scope: api/middleware-layering
 read-when: middleware or folder-layering changes
-updated: 2026-07-29
+updated: 2026-12-17
 -->
 
 # API Middleware And Layering
@@ -43,6 +43,7 @@ Per `00-Overview.md`, middleware verifies identity once per request and sets `lo
 | Idempotency logic                           | No                     | Write handler + service |
 | Response envelope formatting                | Optional shared helper | Controller applies      |
 | API error boundary (uncaught → enveloped 5xx) | Yes (api-* routes except `api-auth-proxy`, D172) | Never |
+| Request timing (`Server-Timing` header, `[api-timing]` log line) | Yes (same routes as the error boundary, D0608) <!-- 2026-12-17 --> | Never |
 | UUIDv7 generation                           | No                     | Service layer           |
 | Database transactions                       | No                     | Service layer           |
 
@@ -250,6 +251,7 @@ Factory for `@neondatabase/serverless`:
 
 - HTTP client for simple reads
 - WebSocket transaction client for batch writes and multi-table orchestration
+- `neonConfig.fetchFunction` is `timedFetch` (`lib/server/request-metrics.ts`), so every HTTP query is counted into the current request's metrics; WebSocket transactions are not counted (D0608) <!-- 2026-12-17 -->
 
 Do not expose the raw client to controllers or repositories outside the established factory pattern.
 
@@ -291,6 +293,12 @@ Request arrives
     │
     └─ next() → route handler
 ```
+
+Every api-* request except the auth proxy runs inside `runWithMetrics`; the response (error-boundary
+responses included) writes one `[api-timing]` log line `{ path, status, dbCalls, dbMs, dbWallMs, totalMs }`;
+authenticated responses also carry `Server-Timing: db;dur=<dbWallMs>;desc="N queries", app;dur=…`. `dbWallMs` counts
+parallel queries once; on Workers the clock moves only on I/O, so `app` is I/O wait, not CPU time
+(D0608). <!-- 2026-12-17 -->
 
 ---
 
