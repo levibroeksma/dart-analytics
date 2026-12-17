@@ -39,6 +39,7 @@ import type { OneTwentyOnePlayContext } from "@lib/types";
 import type { DartFact, TurnFact } from "@modules/types";
 import * as sessionsApi from "@client/api/sessions";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const dartRngIndices = vi.hoisted(() => [] as number[]);
 vi.mock("@modules/dartbot/rng.module", async (importOriginal) => {
@@ -100,6 +101,7 @@ const config = { seats: SEATS };
 function baseStore(): OneTwentyOnePlayContext["$store"] {
   return {
     game: {
+      ...singleSlotRecords(),
       get seats() {
         return this.configSnapshot?.seats ?? [];
       },

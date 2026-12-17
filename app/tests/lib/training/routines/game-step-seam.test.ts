@@ -39,6 +39,7 @@ import { gameStep } from "@lib/training/routines/game-step.data";
 import { tuodPlay } from "@lib/game/tuod-play.data";
 import type { TuodPlayContext, TuodSnapshot, Seated } from "@lib/types";
 import type { DartObservation, EngineFacts, StageFact } from "@modules/types";
+import { singleSlotRecords } from "../../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -98,6 +99,7 @@ function settingsStub(): SettingsStub {
  */
 function gameStub(overrides: Partial<GameStub> = {}): GameStub {
   return {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

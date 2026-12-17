@@ -46,7 +46,6 @@ function activeSessionMethods(gameTypeKey: string, playHref: string) {
     ) {
       const result = await reconcileActiveSession(
         gameTypeKey,
-        this.$store.game.sessionId,
         activeSessions,
         this.$store.game,
       );

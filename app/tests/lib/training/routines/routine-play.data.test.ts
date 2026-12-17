@@ -2976,7 +2976,7 @@ describe("routinePlay — Finishing", () => {
     });
     const store = makeStore();
     await startRoutine(store);
-    expect(store.$store.game.reset).toHaveBeenCalledOnce();
+    expect(store.$store.game.reset).not.toHaveBeenCalled();
     expect(store.$store.game.startSession).toHaveBeenCalledWith(
       expect.objectContaining({
         gameTypeKey: "TUOD",

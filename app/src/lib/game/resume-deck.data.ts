@@ -120,48 +120,51 @@ function moverState(
   return "staged";
 }
 
-function holdsSession(
-  session: SessionActiveData,
-  local: LocalGame | null,
-): local is LocalGame {
-  return (
-    local !== null &&
-    session.rulesetVersionKey !== null &&
-    local.sessionId === session.sessionId &&
-    local.rulesetVersionKey === session.rulesetVersionKey
-  );
-}
+/** This device's records, keyed by session id. */
+type DeviceRecords = Readonly<Record<string, LocalGame>>;
 
 /**
- * The local `game` store's progress for a session, or null when the store holds
- * a different session or ruleset (or its fact log summarises to nothing).
+ * The record this device holds for `session`, or null when it holds none or
+ * holds it under another ruleset.
  */
+function heldRecord(
+  session: SessionActiveData,
+  records: DeviceRecords,
+): LocalGame | null {
+  const record = records[session.sessionId];
+  return record &&
+    session.rulesetVersionKey !== null &&
+    record.rulesetVersionKey === session.rulesetVersionKey
+    ? record
+    : null;
+}
+
+/** A record's progress, or null when its fact log summarises to nothing. */
 function localProgress(
   session: SessionActiveData,
-  local: LocalGame | null,
+  record: LocalGame | null,
 ): SessionProgress | null {
-  if (!holdsSession(session, local) || session.rulesetVersionKey === null) {
-    return null;
-  }
-  return summarizeProgress(session.rulesetVersionKey, local.configSnapshot, {
-    stages: local.stages,
-    turns: local.turns,
+  if (!record || session.rulesetVersionKey === null) return null;
+  return summarizeProgress(session.rulesetVersionKey, record.configSnapshot, {
+    stages: record.stages,
+    turns: record.turns,
   });
 }
 
 function toResumeCard(
   session: SessionActiveData,
   card: GameCardDescriptor,
-  local: LocalGame | null,
+  records: DeviceRecords,
   now: Date,
 ): ResumeCard {
-  const progress = localProgress(session, local) ?? session.progress;
+  const record = heldRecord(session, records);
+  const progress = localProgress(session, record) ?? session.progress;
   return {
     sessionId: session.sessionId,
     title: card.title,
     href: card.href,
     started: `STARTED ${startedAgo(session.startedAt, now)}`,
-    local: holdsSession(session, local),
+    local: record !== null,
     detail: progress?.detail ?? "",
     big: progress?.big ?? null,
   };
@@ -170,14 +173,14 @@ function toResumeCard(
 /**
  * Turns active sessions into resume cards, newest-started first. Routine steps
  * and sessions whose ruleset has no game card are dropped. Progress comes from
- * the server; when the local `game` store holds that same session (matching id
+ * the server; when this device holds a record for the session (matching id
  * and ruleset) its fact log is summarised instead, falling back to the
- * server's progress when it yields none. A card's `local` flag marks the
- * session the store holds, the only one the setup page can resume.
+ * server's progress when it yields none. A card's `local` flag marks every
+ * session this device holds, the ones the setup page can resume.
  */
 export function toResumeCards(
   sessions: SessionActiveData[],
-  local: LocalGame | null,
+  records: DeviceRecords,
   now: Date,
   cards: readonly GameCardDescriptor[] = GAME_CARDS,
 ): ResumeCard[] {
@@ -187,7 +190,7 @@ export function toResumeCards(
     .flatMap((session) => {
       const card = cardForRuleset(cards, session.rulesetVersionKey);
       if (!card || session.rulesetVersionKey === null) return [];
-      return [toResumeCard(session, card, local, now)];
+      return [toResumeCard(session, card, records, now)];
     });
 }
 
@@ -199,7 +202,7 @@ const resumeDeckMethods = {
     this.failed = this.$store.activeSessions.failed;
     this.cards = toResumeCards(
       this.$store.activeSessions.sessions,
-      this.$store.game,
+      this.$store.game.records,
       new Date(),
     );
     this.loading = false;

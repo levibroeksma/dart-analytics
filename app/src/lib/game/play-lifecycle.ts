@@ -131,7 +131,6 @@ export async function playInit<
     const activeSessions = await fetchActiveSessions();
     const result = await reconcileActiveSession(
       gameTypeKey,
-      context.$store.game.sessionId,
       activeSessions,
       context.$store.game,
     );

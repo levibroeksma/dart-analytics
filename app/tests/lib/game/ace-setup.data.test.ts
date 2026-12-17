@@ -3,6 +3,7 @@ import { aceSetup } from "@lib/game/ace-setup.data";
 import type { AceSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as templatesApi from "@client/api/configuration-templates";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@client/api/configuration-templates");
@@ -22,7 +23,12 @@ describe("aceSetup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store = {
-      game: { sessionId: null, reset: vi.fn(), startSession: vi.fn() },
+      game: {
+        ...singleSlotRecords(),
+        sessionId: null,
+        reset: vi.fn(),
+        startSession: vi.fn(),
+      },
       settings: {
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",
