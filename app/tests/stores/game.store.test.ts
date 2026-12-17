@@ -48,14 +48,17 @@ function rehydratingPersistFactory(
     })) as Persist;
 }
 
-/** A turn as v1 persisted it: no `stageClientKey`, so uploads would throw. */
-const V1_TURN = {
-  clientKey: "t1",
-  sequence: 1,
-  completedAt: "2026-07-20T10:00:00.000Z",
-  totalScore: 60,
-  darts: [],
-};
+/** A Storage stand-in holding raw JSON strings under their keys. */
+function memoryStorage(entries: Record<string, string>) {
+  const map = new Map(Object.entries(entries));
+  return {
+    getItem: (key: string) => map.get(key) ?? null,
+    removeItem: (key: string) => {
+      map.delete(key);
+    },
+    keys: () => [...map.keys()],
+  };
+}
 
 const SESSION_INPUT = {
   gameTypeKey: "SCORE_TRAINING",
@@ -79,6 +82,17 @@ const SESSION_INPUT = {
   captureModeKey: "RECREATIONAL",
   inputModeKey: "QUICK_SCORE",
 } as const;
+
+const RECORD = {
+  ...SESSION_INPUT,
+  stages: [],
+  turns: [],
+  timerRemainingMs: null,
+  timerStartedAt: null,
+  timerExpired: false,
+  timerPaused: false,
+  idempotencyKey: null,
+};
 
 const FACTS: EngineFacts = {
   stages: [
@@ -128,6 +142,7 @@ describe("gameStore", () => {
 
   it("startSession clears any fact log and upload state left by a prior session", () => {
     const store = gameStore(stubPersistFactory());
+    store.startSession({ ...SESSION_INPUT, sessionId: "s0" });
     store.recordFacts(FACTS);
     store.idempotencyKey = "old-key";
     store.timerRemainingMs = 1000;
@@ -148,6 +163,7 @@ describe("gameStore", () => {
 
   it("recordFacts persists the engine's stages and turns", () => {
     const store = gameStore(stubPersistFactory());
+    store.startSession({ ...SESSION_INPUT });
     store.recordFacts(FACTS);
 
     expect(store.stages).toEqual(FACTS.stages);
@@ -156,6 +172,7 @@ describe("gameStore", () => {
 
   it("replaces the fact log wholesale so engine and store cannot diverge", () => {
     const store = gameStore(stubPersistFactory());
+    store.startSession({ ...SESSION_INPUT });
     store.recordFacts(FACTS);
     store.recordFacts({ stages: [], turns: [] });
 
@@ -169,6 +186,7 @@ describe("gameStore", () => {
       stages: [...FACTS.stages],
       turns: [...FACTS.turns],
     };
+    store.startSession({ ...SESSION_INPUT });
     store.recordFacts(facts);
 
     facts.turns.push(FACTS.turns[0]);
@@ -213,90 +231,112 @@ describe("gameStore", () => {
 
   describe("D91 store version", () => {
     /**
-     * Real Alpine resolves every `$persist` field to its hydrated value
-     * before calling a registered store's `init()` (`initInterceptors` runs
-     * first in `alpinejs/src/store.js`). The version check must live in
-     * `init()`, not run eagerly in the factory body: at factory-construction
-     * time in real Alpine, `_v` is still the unresolved interceptor Alpine's
-     * persist plugin returns, so an eager `!==` comparison there is never
-     * equal and would discard on every single page load regardless of the
-     * real persisted version. This test pins that the factory itself does
-     * not touch state — only `init()`, called after the fields hold their
-     * real values, may discard.
+     * Real Alpine resolves every `$persist` field before calling `init()`;
+     * at factory time `_v` is still an interceptor, so the version check
+     * must not run eagerly.
      */
-    it("does not discard eagerly — the factory leaves incompatible state untouched until init() runs", () => {
+    it("does not touch persisted state until init() runs", () => {
       const store = gameStore(
         rehydratingPersistFactory({
           "game._v": 1,
-          "game.sessionId": "stale-session",
+          "game.records": { S1: { ...RECORD, sessionId: "S1" } },
+          "game.currentSessionId": "S1",
         }),
+        null,
       );
 
-      expect(store.sessionId).toBe("stale-session");
+      expect(store.sessionId).toBe("S1");
       expect(store._v).toBe(1);
     });
 
-    it("discards persisted state written by an incompatible store version once init() runs", () => {
+    it("discards state written by a version older than the v3 slot", () => {
+      const legacy = memoryStorage({ "game.sessionId": '"stale"' });
       const store = gameStore(
-        rehydratingPersistFactory({
-          "game._v": 1,
-          "game.gameTypeKey": "SCORE_TRAINING",
-          "game.rulesetVersionKey": "SCORE_TRAINING_V1",
-          "game.sessionId": "stale-session",
-          "game.configSnapshot": SESSION_INPUT.configSnapshot,
-          "game.templateRef": "tpl-1",
-          "game.stages": [],
-          "game.turns": [V1_TURN],
-          "game.timerRemainingMs": 5000,
-          "game.timerStartedAt": "2026-07-20T10:00:00.000Z",
-          "game.timerExpired": true,
-          "game.timerPaused": true,
-          "game.idempotencyKey": "stale-key",
-        }),
+        rehydratingPersistFactory({ "game._v": 2 }),
+        legacy,
       );
 
       store.init();
 
-      expect(store.turns).toEqual([]);
-      expect(store.stages).toEqual([]);
+      expect(store.records).toEqual({});
       expect(store.sessionId).toBeNull();
-      expect(store.gameTypeKey).toBeNull();
-      expect(store.rulesetVersionKey).toBeNull();
-      expect(store.seats).toEqual([]);
-      expect(store.configSnapshot).toBeNull();
-      expect(store.templateRef).toBeNull();
-      expect(store.timerRemainingMs).toBeNull();
-      expect(store.timerStartedAt).toBeNull();
-      expect(store.timerExpired).toBe(false);
-      expect(store.timerPaused).toBe(false);
-      expect(store.idempotencyKey).toBeNull();
+      expect(store.turns).toEqual([]);
+      expect(store._v).toBe(4);
     });
 
-    it("stamps the current version so the discard happens exactly once", () => {
+    it("migrates a v3 slot into the first record, keeping its turns", () => {
+      const legacy = memoryStorage({
+        "game.sessionId": '"S9"',
+        "game.gameTypeKey": '"SCORE_TRAINING"',
+        "game.rulesetVersionKey": '"SCORE_TRAINING_V1"',
+        "game.configSnapshot": JSON.stringify(SESSION_INPUT.configSnapshot),
+        "game.stages": JSON.stringify(FACTS.stages),
+        "game.turns": JSON.stringify(FACTS.turns),
+        "game.timerPaused": "true",
+        "game.idempotencyKey": '"key-1"',
+      });
       const store = gameStore(
-        rehydratingPersistFactory({ "game._v": 2, "game.sessionId": "stale" }),
+        rehydratingPersistFactory({ "game._v": 3 }),
+        legacy,
       );
 
       store.init();
 
-      expect(store._v).toBe(3);
+      expect(store.currentSessionId).toBe("S9");
+      expect(store.records.S9.turns).toEqual(FACTS.turns);
+      expect(store.records.S9.stages).toEqual(FACTS.stages);
+      expect(store.gameTypeKey).toBe("SCORE_TRAINING");
+      expect(store.timerPaused).toBe(true);
+      expect(store.idempotencyKey).toBe("key-1");
+      expect(store._v).toBe(4);
+      expect(legacy.keys()).toEqual([]);
     });
 
-    it("rehydrates state written by the current store version without discarding", () => {
+    it("migrates an empty v3 slot to no records", () => {
+      const legacy = memoryStorage({ "game.sessionId": "null" });
+      const store = gameStore(
+        rehydratingPersistFactory({ "game._v": 3 }),
+        legacy,
+      );
+
+      store.init();
+
+      expect(store.records).toEqual({});
+      expect(store.currentSessionId).toBeNull();
+      expect(legacy.keys()).toEqual([]);
+    });
+
+    it("starts empty when the v3 slot holds corrupt JSON", () => {
+      const legacy = memoryStorage({
+        "game.sessionId": '"S9"',
+        "game.turns": "{not json",
+      });
+      const store = gameStore(
+        rehydratingPersistFactory({ "game._v": 3 }),
+        legacy,
+      );
+
+      expect(() => store.init()).not.toThrow();
+      expect(store.records.S9.turns).toEqual([]);
+      expect(legacy.keys()).toEqual([]);
+    });
+
+    it("rehydrates state written by the current version untouched", () => {
       const store = gameStore(
         rehydratingPersistFactory({
-          "game._v": 3,
-          "game.sessionId": "live-session",
-          "game.stages": FACTS.stages,
-          "game.turns": FACTS.turns,
+          "game._v": 4,
+          "game.records": {
+            S1: { ...RECORD, sessionId: "S1", turns: FACTS.turns },
+          },
+          "game.currentSessionId": "S1",
         }),
+        null,
       );
 
       store.init();
 
-      expect(store.sessionId).toBe("live-session");
+      expect(store.sessionId).toBe("S1");
       expect(store.turns).toEqual(FACTS.turns);
-      expect(store.stages).toEqual(FACTS.stages);
     });
   });
 
@@ -331,34 +371,111 @@ describe("gameStore", () => {
       }) as Persist;
     };
 
-    gameStore(factory);
+    gameStore(factory, null);
     for (const init of pendingInits) init();
 
-    expect(factoryCalls).toBe(15);
+    expect(factoryCalls).toBe(3);
     expect(aliasesAtInit).toEqual([
       "game._v",
-      "game.gameTypeKey",
-      "game.rulesetVersionKey",
-      "game.sessionId",
-      "game.captureModeKey",
-      "game.inputModeKey",
-      "game.configSnapshot",
-      "game.templateRef",
-      "game.stages",
-      "game.turns",
-      "game.timerRemainingMs",
-      "game.timerStartedAt",
-      "game.timerExpired",
-      "game.timerPaused",
-      "game.idempotencyKey",
+      "game.records",
+      "game.currentSessionId",
     ]);
-    expect(new Set(aliasesAtInit).size).toBe(aliasesAtInit.length);
+  });
+});
+
+describe("one record per open session", () => {
+  const CRICKET = {
+    ...SESSION_INPUT,
+    gameTypeKey: "CRICKET",
+    rulesetVersionKey: "CRICKET_V1",
+    sessionId: "S2",
+  } as const;
+
+  function storeWith501() {
+    const store = gameStore(stubPersistFactory(), null);
+    store.startSession({ ...SESSION_INPUT, sessionId: "S1" });
+    store.recordFacts({
+      stages: FACTS.stages,
+      turns: [FACTS.turns[0], { ...FACTS.turns[0], clientKey: "t2" }],
+    });
+    return store;
+  }
+
+  it("starting a second game keeps the first", () => {
+    const store = storeWith501();
+    store.startSession({ ...CRICKET });
+
+    expect(store.holds("S1")).toBe(true);
+    expect(store.holds("S2")).toBe(true);
+    expect(store.records.S1.turns).toHaveLength(2);
+    expect(store.sessionId).toBe("S2");
+  });
+
+  it("fields read the current record", () => {
+    const store = storeWith501();
+    store.startSession({ ...CRICKET });
+
+    expect(store.select("S1")).toBe(true);
+    expect(store.turns).toHaveLength(2);
+    expect(store.select("S2")).toBe(true);
+    expect(store.turns).toHaveLength(0);
+    expect(store.select("nope")).toBe(false);
+    expect(store.sessionId).toBe("S2");
+  });
+
+  it("a same game type replaces only its own record", () => {
+    const store = storeWith501();
+    store.startSession({ ...CRICKET });
+    store.startSession({ ...SESSION_INPUT, sessionId: "S3" });
+
+    expect(store.holds("S1")).toBe(false);
+    expect(store.holds("S2")).toBe(true);
+    expect(store.recordFor("SCORE_TRAINING")?.sessionId).toBe("S3");
+  });
+
+  it("reset drops only the current record", () => {
+    const store = storeWith501();
+    store.startSession({ ...CRICKET });
+    store.reset();
+
+    expect(store.holds("S2")).toBe(false);
+    expect(store.holds("S1")).toBe(true);
+    expect(store.sessionId).toBeNull();
+  });
+
+  it("setters with no current record are no-ops", () => {
+    const store = storeWith501();
+    store.reset();
+    store.idempotencyKey = "k";
+    store.turns = [];
+
+    expect(Object.keys(store.records)).toEqual([]);
+    expect(store.idempotencyKey).toBeNull();
+  });
+
+  it("writing sessionId re-keys the current record", () => {
+    const store = storeWith501();
+    store.sessionId = "S5";
+
+    expect(store.holds("S1")).toBe(false);
+    expect(store.records.S5.turns).toHaveLength(2);
+    expect(store.currentSessionId).toBe("S5");
+  });
+
+  it("dropExcept keeps only listed sessions", () => {
+    const store = storeWith501();
+    store.startSession({ ...CRICKET });
+    store.dropExcept(["S1"]);
+
+    expect(Object.keys(store.records)).toEqual(["S1"]);
+    expect(store.currentSessionId).toBeNull();
   });
 });
 
 describe("setSessionModes", () => {
   it("adopts the server's capture/input pair", () => {
     const store = gameStore(stubPersistFactory());
+    store.startSession({ ...SESSION_INPUT });
     store.setSessionModes({
       captureModeKey: "ANALYTICS",
       inputModeKey: "VISUAL_BOARD",
@@ -369,6 +486,7 @@ describe("setSessionModes", () => {
 
   it("adopts a null pair from a session that captures no darts", () => {
     const store = gameStore(stubPersistFactory());
+    store.startSession({ ...SESSION_INPUT });
     store.setSessionModes({
       captureModeKey: "ANALYTICS",
       inputModeKey: "VISUAL_BOARD",
@@ -435,5 +553,13 @@ describe("gameStore shape", () => {
         gameStore(stubPersistFactory()),
       ),
     ).toMatchInlineSnapshot(`[]`);
+  });
+});
+
+describe("game.store module", () => {
+  it("exports only the store factory; the v3 migration stays private", async () => {
+    expect(Object.keys(await import("@stores/game.store"))).toEqual([
+      "gameStore",
+    ]);
   });
 });

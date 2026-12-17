@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { killerSetup } from "@lib/game/killer-setup.data";
 import type { KillerSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@client/api/configuration-templates");
@@ -21,7 +22,12 @@ describe("killerSetup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store = {
-      game: { sessionId: null, reset: vi.fn(), startSession: vi.fn() },
+      game: {
+        ...singleSlotRecords(),
+        sessionId: null,
+        reset: vi.fn(),
+        startSession: vi.fn(),
+      },
       settings: {
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",

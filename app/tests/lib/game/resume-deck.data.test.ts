@@ -40,6 +40,12 @@ const localGame = (overrides: Partial<LocalGame> = {}): LocalGame => ({
   ...overrides,
 });
 
+/** The store's records holding `games`, keyed by session id. */
+const recordsOf = (...games: LocalGame[]): Record<string, LocalGame> =>
+  Object.fromEntries(
+    games.flatMap((game) => (game.sessionId ? [[game.sessionId, game]] : [])),
+  );
+
 const cardsOf = (count: number) =>
   Array.from({ length: count }, (_, i) => ({
     sessionId: `s-${i}`,
@@ -55,7 +61,7 @@ describe("toResumeCards", () => {
   it("gives a 501_V1 session the 501 card", () => {
     const cards = toResumeCards(
       [session({ rulesetVersionKey: "501_V1" })],
-      null,
+      {},
       NOW,
     );
     expect(cards).toHaveLength(1);
@@ -67,7 +73,7 @@ describe("toResumeCards", () => {
   });
 
   it("drops routine steps", () => {
-    const cards = toResumeCards([session({ isRoutineStep: true })], null, NOW);
+    const cards = toResumeCards([session({ isRoutineStep: true })], {}, NOW);
     expect(cards).toEqual([]);
   });
 
@@ -77,7 +83,7 @@ describe("toResumeCards", () => {
         session({ rulesetVersionKey: null }),
         session({ rulesetVersionKey: "NOPE_V9" }),
       ],
-      null,
+      {},
       NOW,
     );
     expect(cards).toEqual([]);
@@ -93,7 +99,7 @@ describe("toResumeCards", () => {
           startedAt: "2026-10-10T11:00:00.000Z",
         }),
       ],
-      null,
+      {},
       NOW,
     );
     expect(cards.map((card) => card.sessionId)).toEqual(["new", "old"]);
@@ -112,14 +118,14 @@ describe("toResumeCards", () => {
           startedAt: "2026-10-10T11:45:00.000+00:00",
         }),
       ],
-      null,
+      {},
       NOW,
     );
     expect(cards.map((card) => card.sessionId)).toEqual(["later", "earlier"]);
   });
 
   it("maps title, href, started label and server progress", () => {
-    const [card] = toResumeCards([session()], null, NOW);
+    const [card] = toResumeCards([session()], {}, NOW);
     expect(card).toEqual({
       sessionId: "s-501",
       title: "501",
@@ -132,7 +138,7 @@ describe("toResumeCards", () => {
   });
 
   it("falls back to empty detail and no big when the server sent no progress", () => {
-    const [card] = toResumeCards([session({ progress: null })], null, NOW);
+    const [card] = toResumeCards([session({ progress: null })], {}, NOW);
     expect(card.detail).toBe("");
     expect(card.big).toBeNull();
   });
@@ -143,7 +149,7 @@ describe("toResumeCards", () => {
       big: { value: "100", label: "TO GO" },
     });
     const local = localGame({ stages: [{} as any], turns: [{} as any] });
-    const [card] = toResumeCards([session()], local, NOW);
+    const [card] = toResumeCards([session()], recordsOf(local), NOW);
     expect(summarizeProgress).toHaveBeenCalledWith(
       "501_V2",
       local.configSnapshot,
@@ -156,7 +162,7 @@ describe("toResumeCards", () => {
   it("ignores a stale store left over from a different session", () => {
     const [card] = toResumeCards(
       [session()],
-      localGame({ sessionId: "other-session" }),
+      recordsOf(localGame({ sessionId: "other-session" })),
       NOW,
     );
     expect(summarizeProgress).not.toHaveBeenCalled();
@@ -164,7 +170,11 @@ describe("toResumeCards", () => {
   });
 
   it("ignores a store whose ruleset differs from the session's", () => {
-    toResumeCards([session()], localGame({ rulesetVersionKey: "121_V1" }), NOW);
+    toResumeCards(
+      [session()],
+      recordsOf(localGame({ rulesetVersionKey: "121_V1" })),
+      NOW,
+    );
     expect(summarizeProgress).not.toHaveBeenCalled();
   });
 
@@ -182,7 +192,7 @@ describe("toResumeCards", () => {
           startedAt: "2026-10-10T11:30:00.000Z",
         }),
       ],
-      localGame({ sessionId: "s-501" }),
+      recordsOf(localGame({ sessionId: "s-501" })),
       NOW,
     );
     expect(cards.map((card) => [card.sessionId, card.detail])).toEqual([
@@ -192,14 +202,41 @@ describe("toResumeCards", () => {
     expect(summarizeProgress).toHaveBeenCalledTimes(1);
   });
 
+  it("finds every open game this device holds, each with its own progress", () => {
+    vi.mocked(summarizeProgress).mockImplementation(
+      (ruleset) => ({ detail: `local ${ruleset}`, big: null }) as never,
+    );
+    const cards = toResumeCards(
+      [
+        session({ sessionId: "s-501", startedAt: "2026-10-10T11:00:00.000Z" }),
+        session({
+          sessionId: "s-tuod",
+          rulesetVersionKey: "CRICKET_V1",
+          startedAt: "2026-10-10T11:30:00.000Z",
+        }),
+      ],
+      recordsOf(
+        localGame({ sessionId: "s-501" }),
+        localGame({ sessionId: "s-tuod", rulesetVersionKey: "CRICKET_V1" }),
+      ),
+      NOW,
+    );
+    expect(
+      cards.map((card) => [card.sessionId, card.local, card.detail]),
+    ).toEqual([
+      ["s-tuod", true, "local CRICKET_V1"],
+      ["s-501", true, "local 501_V2"],
+    ]);
+  });
+
   it("flags local only on an exact session and ruleset match", () => {
-    const [card] = toResumeCards([session()], localGame(), NOW);
+    const [card] = toResumeCards([session()], recordsOf(localGame()), NOW);
     expect(card.local).toBe(true);
   });
 
   it("is not local for a stale store, an empty store or a ruleset mismatch", () => {
     const flag = (local: LocalGame | null) =>
-      toResumeCards([session()], local, NOW)[0].local;
+      toResumeCards([session()], local ? recordsOf(local) : {}, NOW)[0].local;
     expect(flag(localGame({ sessionId: "other-session" }))).toBe(false);
     expect(flag(localGame({ sessionId: null, rulesetVersionKey: null }))).toBe(
       false,
@@ -210,7 +247,7 @@ describe("toResumeCards", () => {
 
   it("keeps server progress when the local summary is null", () => {
     vi.mocked(summarizeProgress).mockReturnValue(null);
-    const [card] = toResumeCards([session()], localGame(), NOW);
+    const [card] = toResumeCards([session()], recordsOf(localGame()), NOW);
     expect(card.detail).toBe("vs Dartbot · Leg 3");
     expect(card.big).toEqual({ value: "170", label: "TO GO" });
   });
@@ -222,7 +259,7 @@ describe("resumeDeck", () => {
   ): ResumeDeckContext {
     return Object.assign(resumeDeck(), {
       $store: {
-        game: localGame({ sessionId: null, rulesetVersionKey: null }),
+        game: { records: {} },
         activeSessions: activeSessionsStore(),
       },
       navigate: vi.fn(),

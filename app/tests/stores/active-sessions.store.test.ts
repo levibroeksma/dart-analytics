@@ -56,3 +56,28 @@ describe("activeSessionsStore", () => {
     expect(store.failed).toBe(true);
   });
 });
+
+describe("activeSessionsStore sync", () => {
+  it("begins the sync when the fetch starts and finishes it once with the listed ids", async () => {
+    fetchActiveSessions.mockResolvedValue([session, { sessionId: "s2" }]);
+    const finish = vi.fn();
+    const begin = vi.fn(() => finish);
+    const store = activeSessionsStore(begin);
+
+    await Promise.all([store.load(), store.load()]);
+
+    expect(begin).toHaveBeenCalledTimes(1);
+    expect(finish).toHaveBeenCalledTimes(1);
+    expect(finish).toHaveBeenCalledWith(["s1", "s2"]);
+  });
+
+  it("never finishes the sync when the fetch fails", async () => {
+    fetchActiveSessions.mockRejectedValue(new Error("offline"));
+    const finish = vi.fn();
+    const store = activeSessionsStore(() => finish);
+
+    await store.load();
+
+    expect(finish).not.toHaveBeenCalled();
+  });
+});
