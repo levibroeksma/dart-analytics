@@ -80,7 +80,6 @@ export function gameAdapter(input: {
     title: input.title,
     panel: input.panel,
     open(ctx, result) {
-      ctx.$store.game.reset();
       ctx.$store.game.startSession({
         gameTypeKey: result.gameTypeKey,
         rulesetVersionKey: result.rulesetVersionKey,
