@@ -408,6 +408,118 @@ describe("readSection (server)", () => {
     expect(second.buckets).toHaveLength(12);
   });
 
+  it("keeps the first bucket the server floored to before a mid-month start", async () => {
+    const query = {
+      bucket: "month" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-15T00:00:00.000Z",
+      to: "2026-04-01T00:00:00.000Z",
+    };
+    const months = [
+      "2026-01-01T00:00:00.000Z",
+      "2026-02-01T00:00:00.000Z",
+      "2026-03-01T00:00:00.000Z",
+      "2026-04-01T00:00:00.000Z",
+    ];
+    const fetcher = vi.fn().mockImplementation(async (span: Span) =>
+      response(
+        span.from,
+        span.to,
+        months
+          .slice(0, -1)
+          .map((start, i) => bucket(start, months[i + 1]!, true, 1)),
+      ),
+    );
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(result.buckets.map((b) => b.start)).toEqual(months.slice(0, -1));
+  });
+
+  it("refetches a run window by window when its range response skipped sessions", async () => {
+    const query = {
+      bucket: "month" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-03-01T00:00:00.000Z",
+    };
+    const fetcher = vi.fn().mockImplementation(async (span: Span) => {
+      const whole = await serverLike((unit) =>
+        response(unit.from, unit.to, [bucket(unit.from, unit.to, true, 1)]),
+      )(span);
+      const holdsFebruary = span.to > "2026-02-01T00:00:00.000Z";
+      return { ...whole, skippedSessions: holdsFebruary ? 1 : 0 };
+    });
+
+    const first = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(first.skippedSessions).toBe(1);
+
+    fetcher.mockClear();
+    const february = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      { ...query, from: "2026-02-01T00:00:00.000Z" },
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(february.skippedSessions).toBe(1);
+  });
+
+  it("reads an unbucketed run that starts mid-day window by window", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-15T12:00:00.000Z",
+      to: "2026-03-01T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(async (span: Span) =>
+        response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+      );
+
+    await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map((call) => call[0].from)).toEqual(
+      expect.arrayContaining([
+        "2026-01-15T12:00:00.000Z",
+        "2026-02-01T00:00:00.000Z",
+      ]),
+    );
+  });
+
   it("fetches an all-time unbucketed read in one month-bucketed request when within the cap", async () => {
     const query = {
       bucket: "none" as const,
