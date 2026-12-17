@@ -69,7 +69,7 @@ function readLegacy(storage: LegacyStorage, field: string): unknown {
  * The v3 slot as a record, or null when it held no session. Every legacy key
  * is removed either way, so the migration runs once.
  */
-export function migrateLegacySlot(storage: LegacyStorage): GameRecord | null {
+function migrateLegacySlot(storage: LegacyStorage): GameRecord | null {
   const sessionId = readLegacy(storage, "sessionId");
   const record =
     typeof sessionId === "string" && sessionId !== ""

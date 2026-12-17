@@ -555,3 +555,11 @@ describe("gameStore shape", () => {
     ).toMatchInlineSnapshot(`[]`);
   });
 });
+
+describe("game.store module", () => {
+  it("exports only the store factory; the v3 migration stays private", async () => {
+    expect(Object.keys(await import("@stores/game.store"))).toEqual([
+      "gameStore",
+    ]);
+  });
+});
