@@ -26,3 +26,6 @@ export type ItemRouteSpec<U> = {
   remove: (playerId: string, id: string) => Promise<ServiceResult<unknown>>;
   updateSchema: BodySchema<U>;
 };
+
+/** One API request's Neon HTTP calls: how many, and their summed wall time in ms. */
+export type RequestMetrics = { dbCalls: number; dbMs: number };
