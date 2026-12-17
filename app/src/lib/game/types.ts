@@ -2747,7 +2747,7 @@ export type DeviceSessionRecords = {
   drop(sessionId: string): void;
 };
 
-/** The slice of the `game` store the resume deck overlays onto its server-fetched cards. */
+/** One `game` store record, as the resume deck overlays it onto its server-fetched cards. */
 export type LocalGame = {
   sessionId: string | null;
   rulesetVersionKey: string | null;
@@ -2768,7 +2768,10 @@ export type ResumeDeckContext = {
   from: number | null;
   direction: DeckDirection | null;
   animTimers: ReturnType<typeof setTimeout>[];
-  $store: { game: LocalGame; activeSessions: ActiveSessionsStore };
+  $store: {
+    game: { records: Readonly<Record<string, LocalGame>> };
+    activeSessions: ActiveSessionsStore;
+  };
   init(this: ResumeDeckContext): Promise<void>;
   top(this: ResumeDeckContext): ResumeCard | null;
   position(this: ResumeDeckContext): string;
