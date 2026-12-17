@@ -252,7 +252,7 @@ The client owns session-progress persistence (D67). Setup and play share one hel
 | Record for this game, no server `ACTIVE` | `"no_active"` | Helper drops this game's record only; other games' records stay. |
 | Both empty | `"no_active"` | No store change. |
 
-The `game` store keeps one record per open session, keyed by `sessionId`, at most one per game type; its old field names (`turns`, `configSnapshot`, …) read and write the current record. `startSession` replaces only a record of the same game type, `reset()` drops only the current record, and a successful active-sessions load drops records the server no longer lists ([pending:one-device-record-per-open-session]). <!-- 2026-12-17 -->
+The `game` store keeps one record per open session, keyed by `sessionId`, at most one per game type; its old field names (`turns`, `configSnapshot`, …) read and write the current record. `startSession` replaces only a record of the same game type, `reset()` drops only the current record, and a successful active-sessions load drops records the server no longer lists (D0609). <!-- 2026-12-17 -->
 
 Server DB orphans remain server responsibility (future sweep). See `00-Overview.md` state model. <!-- 2026-10-13 -->
 
