@@ -9,7 +9,6 @@ import { profileStore } from "@stores/profile.store";
 import { replayStore } from "@stores/replay.store";
 import { routineStatsStore } from "@stores/routine-stats.store";
 import { settingsStore } from "@stores/settings.store";
-import { statsStore } from "@stores/stats.store";
 import { statsVariationStore } from "@stores/stats-variation.store";
 import { trainingSessionStore } from "@stores/training-session.store";
 import { x01QualityStore } from "@stores/x01-quality.store";
@@ -18,7 +17,6 @@ export function registerStores(Alpine: Alpine) {
   Alpine.store("auth", authStore());
   Alpine.store("settings", settingsStore());
   Alpine.store("profile", profileStore());
-  Alpine.store("stats", statsStore());
   Alpine.store("routineStats", routineStatsStore());
   Alpine.store("replay", replayStore());
   Alpine.store("trainingSession", trainingSessionStore());

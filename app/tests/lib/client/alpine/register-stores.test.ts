@@ -26,7 +26,6 @@ describe("registerStores", () => {
       "auth",
       "settings",
       "profile",
-      "stats",
       "routineStats",
       "replay",
       "trainingSession",
