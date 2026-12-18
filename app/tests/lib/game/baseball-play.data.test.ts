@@ -21,6 +21,7 @@ import { baseballPlay, baseballSeatResult } from "@lib/game/baseball-play.data";
 import type { BaseballPlayContext, BaseballSnapshot, Seated } from "@lib/types";
 import type { StageFact, TurnFact } from "@modules/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -54,6 +55,7 @@ type GameStub = BaseballPlayContext["$store"]["game"];
 
 function gameStub(overrides: Partial<GameStub> = {}): GameStub {
   return {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

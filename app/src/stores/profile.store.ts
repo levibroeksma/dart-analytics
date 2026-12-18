@@ -1,3 +1,4 @@
+import { loadsOn } from "@lib/client/alpine/store-routes";
 import { fetchProfile, saveProfile } from "@client/api/profile";
 
 /**
@@ -33,9 +34,12 @@ function optionalWeight(value: unknown): number | null | undefined {
  *
  * Registered through `Alpine.store("profile", profileStore())`, so Alpine
  * calls `init()` once its interceptors resolve — that is the sanctioned
- * hydration hook, `x-init` being forbidden repo-wide.
+ * hydration hook, `x-init` being forbidden repo-wide. It loads only on the
+ * routes that read it (`loadsOn`); elsewhere `loaded` stays false.
  */
-export function profileStore() {
+export function profileStore(
+  currentPath: () => string = () => globalThis.location?.pathname ?? "",
+) {
   return {
     displayName: "",
     dartsDescription: null as string | null,
@@ -59,7 +63,7 @@ export function profileStore() {
     },
 
     async init() {
-      await this.load();
+      if (loadsOn(currentPath(), "profile")) await this.load();
     },
 
     async load() {

@@ -9,6 +9,7 @@ import {
   GotchaConfig,
   OversConfig,
   KnockoutConfig,
+  HighAndLowConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -977,6 +978,18 @@ describe("KnockoutConfig", () => {
     expect(KnockoutConfig.safeParse({}).success).toBe(false);
     expect(KnockoutConfig.safeParse({ lives: 3 }).success).toBe(false);
     expect(KnockoutConfig.safeParse({ strikes: 3, extra: 1 }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("HighAndLowConfig", () => {
+  it("is HIGH_AND_LOW_V1's strict locked schema: three lives", () => {
+    expect(RULESET_CONFIGS.HIGH_AND_LOW_V1).toBe(HighAndLowConfig);
+    expect(HighAndLowConfig.safeParse({ lives: 3 }).success).toBe(true);
+    expect(HighAndLowConfig.safeParse({}).success).toBe(false);
+    expect(HighAndLowConfig.safeParse({ lives: 5 }).success).toBe(false);
+    expect(HighAndLowConfig.safeParse({ lives: 3, extra: 1 }).success).toBe(
       false,
     );
   });

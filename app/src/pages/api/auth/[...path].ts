@@ -1,64 +1,23 @@
 import type { APIRoute } from "astro";
+import {
+  handleAuthRequest,
+  parseSetCookies,
+  serializeSetCookie,
+} from "@neon/auth/server";
 import { env } from "@lib/env";
 
-const STRIPPED_REQUEST_HEADERS = [
-  "connection",
-  "keep-alive",
-  "host",
-  "x-forwarded-host",
-  "x-forwarded-proto",
-  "forwarded",
+/**
+ * Upstream response headers the browser receives, as Neon's own proxy
+ * forwards them. `content-encoding` is left out: `fetch` already decoded
+ * the body, so the header would describe bytes the browser never gets.
+ */
+const RESPONSE_HEADERS = [
+  "content-type",
+  "date",
+  "set-auth-jwt",
+  "set-auth-token",
+  "x-neon-ret-request-id",
 ];
-
-/**
- * Copies the browser's headers for the upstream call. `host` is dropped rather
- * than rewritten — it is a forbidden header name that `fetch` sets from the
- * target URL regardless. Hop-by-hop forwarded headers (`x-forwarded-host`,
- * `x-forwarded-proto`, `forwarded`) are also stripped: Vite/Workers inject
- * the app's hostname there, and Neon Auth treats that as the auth host —
- * rejecting with `INVALID_HOSTNAME` when it is `localhost` or a Worker
- * origin. `origin` is deliberately forwarded unchanged: Better Auth
- * origin-checks it against its trustedOrigins list, and rewriting
- * it here would defeat that CSRF protection.
- */
-function buildForwardHeaders(request: Request): Headers {
-  const headers = new Headers(request.headers);
-  for (const name of STRIPPED_REQUEST_HEADERS) headers.delete(name);
-  return headers;
-}
-
-/**
- * Rebinds one upstream cookie to the app's own host: drops `Domain` so it
- * binds to whatever host served the request, and forces `SameSite=Lax`,
- * appending the attribute when upstream omitted it entirely.
- */
-function rebindCookie(cookie: string): string {
-  const withoutDomain = cookie.replace(/;\s*Domain=[^;]+/i, "");
-  return /SameSite=/i.test(withoutDomain)
-    ? withoutDomain.replace(/SameSite=[^;]+/i, "SameSite=Lax")
-    : `${withoutDomain}; SameSite=Lax`;
-}
-
-const STRIPPED_RESPONSE_HEADERS = ["content-encoding", "content-length"];
-
-/**
- * Rewrites `Set-Cookie` per `rebindCookie()` and drops `Content-Encoding` /
- * `Content-Length`. Both describe the upstream's original compressed byte
- * stream, but `fetch` already transparently decompresses the body before
- * this handler ever sees it — forwarding the stale headers alongside the
- * decoded body would tell the browser it received gzip bytes of a length
- * the real body doesn't match, breaking every `authClient` call.
- */
-function buildResponseHeaders(upstreamHeaders: Headers): Headers {
-  const built = new Headers(upstreamHeaders);
-  for (const name of STRIPPED_RESPONSE_HEADERS) built.delete(name);
-  const setCookies = upstreamHeaders.getSetCookie();
-  if (setCookies.length === 0) return built;
-  built.delete("set-cookie");
-  for (const cookie of setCookies)
-    built.append("set-cookie", rebindCookie(cookie));
-  return built;
-}
 
 /**
  * True when `forwardPath` contains a `..` path segment, literal or
@@ -74,16 +33,67 @@ function hasTraversalSegment(forwardPath: string): boolean {
 }
 
 /**
- * Same-origin transport for Neon Auth (Better Auth) traffic (D172). Forwards
- * every `/api/auth/*` request verbatim to `NEON_AUTH_BASE_URL` and rewrites
- * `Set-Cookie` so the session cookie binds first-party to whatever host
- * served the request, instead of cross-site to Neon Auth's own domain —
- * the fix for iOS standalone web app login. Not a domain endpoint: the
- * upstream response passes through untouched, never wrapped in the
- * `ok/data/requestId` envelope. Trailing slash(es) on `NEON_AUTH_BASE_URL`
- * are stripped before joining with the forwarded path, so a misconfigured
- * base URL never produces a double slash in the upstream target.
+ * Rebinds every upstream cookie first-party, as Neon's proxy toolkit does:
+ * no `Partitioned` (WebKit drops partitioned cookies in the iOS home-screen
+ * app), `SameSite=Lax`, `Secure`, and no `Domain`, so it binds to whatever
+ * host served the request rather than Neon Auth's own domain.
  */
+function firstPartyCookies(upstream: Headers): string[] {
+  return upstream.getSetCookie().flatMap((header) =>
+    parseSetCookies(header).map((cookie) =>
+      serializeSetCookie({
+        ...cookie,
+        domain: undefined,
+        partitioned: undefined,
+        sameSite: "lax",
+        secure: true,
+      }),
+    ),
+  );
+}
+
+function browserResponse(upstream: Response): Response {
+  const headers = new Headers();
+  for (const name of RESPONSE_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  for (const cookie of firstPartyCookies(upstream.headers)) {
+    headers.append("set-cookie", cookie);
+  }
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers,
+  });
+}
+
+/**
+ * Same-origin transport for Neon Auth (Better Auth) traffic (D172). The
+ * upstream call is Neon's own `handleAuthRequest` from
+ * `@neon/auth/server`: it forwards only the headers and Neon Auth
+ * cookies upstream needs, sets `Origin` from the browser request (Better
+ * Auth's CSRF check) and marks the request as proxied. Its session-data
+ * cookie cache (`handleAuthProxyRequest`) is deliberately not used: a cached
+ * `get-session` carries no `set-auth-jwt`, and the Worker API authenticates
+ * with that JWT. The upstream response is never wrapped in the
+ * `ok/data/requestId` envelope. Trailing slash(es) on `NEON_AUTH_BASE_URL`
+ * are stripped before joining.
+ */
+/**
+ * Where `handleAuthRequest` reports an upstream 5xx or an unreachable Neon
+ * Auth: the Worker logs. Without it those failures are silent, and a login
+ * token that cannot be fetched shows the client only `unexpected_failure`.
+ */
+const AUTH_PROXY_LOG = {
+  error: (message: string, meta?: Record<string, unknown>) =>
+    console.error(message, meta),
+  warn: (message: string, meta?: Record<string, unknown>) =>
+    console.warn(message, meta),
+  info: () => {},
+  debug: () => {},
+};
+
 export const ALL: APIRoute = async ({ request, params }) => {
   let authBaseUrl: string;
   try {
@@ -98,28 +108,12 @@ export const ALL: APIRoute = async ({ request, params }) => {
   if (hasTraversalSegment(forwardPath)) {
     return new Response("Invalid path segment", { status: 400 });
   }
-  const requestUrl = new URL(request.url);
-  const normalizedBaseUrl = authBaseUrl.replace(/\/+$/, "");
-  const target = new URL(
-    `${normalizedBaseUrl}/${forwardPath}${requestUrl.search}`,
+
+  const upstream = await handleAuthRequest(
+    authBaseUrl.replace(/\/+$/, ""),
+    request,
+    forwardPath,
+    AUTH_PROXY_LOG,
   );
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
-
-  let upstreamResponse: Response;
-  try {
-    upstreamResponse = await fetch(target, {
-      method: request.method,
-      headers: buildForwardHeaders(request),
-      body: hasBody ? await request.blob() : undefined,
-      redirect: "manual",
-    });
-  } catch {
-    return new Response("Neon Auth unreachable", { status: 502 });
-  }
-
-  return new Response(upstreamResponse.body, {
-    status: upstreamResponse.status,
-    statusText: upstreamResponse.statusText,
-    headers: buildResponseHeaders(upstreamResponse.headers),
-  });
+  return browserResponse(upstream);
 };

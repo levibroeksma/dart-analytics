@@ -51,6 +51,36 @@ describe("apiRequest", () => {
     vi.unstubAllGlobals();
   });
 
+  it("gives up on a request that never answers and returns a retryable failure", async () => {
+    vi.useFakeTimers();
+    vi.mocked(getAccessToken).mockResolvedValue("test-jwt");
+    const fetchMock = vi.fn(
+      (_path: string, init: RequestInit) =>
+        new Promise((_, reject) => {
+          init.signal!.addEventListener("abort", () =>
+            reject(new DOMException("Timed out", "TimeoutError")),
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = apiRequest("/api/sessions/s1", {
+      method: "PATCH",
+      body: "{}",
+    });
+    await vi.advanceTimersByTimeAsync(20_000);
+    const result = await pending;
+
+    expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("SERVICE_UNAVAILABLE");
+      expect(result.error.retryable).toBe(true);
+    }
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
   it("returns a retryable SERVICE_UNAVAILABLE failure on a non-JSON 500 (no throw)", async () => {
     vi.mocked(getAccessToken).mockResolvedValue("test-jwt");
     vi.stubGlobal(
@@ -129,6 +159,71 @@ describe("apiRequest", () => {
     );
     const result = await apiRequest("/api/routines/x", { method: "DELETE" });
     expect(result).toMatchObject({ ok: true, requestId: "req-123" });
+    vi.unstubAllGlobals();
+  });
+
+  it("refreshes the token and retries once when the server answers UNAUTHORIZED", async () => {
+    vi.mocked(getAccessToken)
+      .mockResolvedValueOnce("stale-jwt")
+      .mockResolvedValueOnce("fresh-jwt");
+    const unauthorized = {
+      ok: false,
+      requestId: "r1",
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+        retryable: false,
+      },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 401, json: async () => unauthorized })
+      .mockResolvedValueOnce({
+        status: 200,
+        json: async () => ({
+          ok: true,
+          data: { saved: true },
+          requestId: "r2",
+        }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiRequest("/api/sessions/s1/events/batch", {
+      method: "POST",
+      body: "{}",
+      headers: { "Idempotency-Key": "k1" },
+    });
+
+    expect(result.ok).toBe(true);
+    expect(getAccessToken).toHaveBeenNthCalledWith(2, { forceRefresh: true });
+    const retryHeaders = fetchMock.mock.calls[1][1].headers as Headers;
+    expect(retryHeaders.get("Authorization")).toBe("Bearer fresh-jwt");
+    expect(retryHeaders.get("Idempotency-Key")).toBe("k1");
+
+    vi.unstubAllGlobals();
+  });
+
+  it("returns UNAUTHORIZED after one refresh when the server still rejects the token", async () => {
+    vi.mocked(getAccessToken).mockResolvedValue("jwt");
+    const unauthorized = {
+      ok: false,
+      requestId: "r1",
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+        retryable: false,
+      },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ status: 401, json: async () => unauthorized });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiRequest("/api/sessions/active");
+
+    expect(result.ok).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
     vi.unstubAllGlobals();
   });
 });

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shapeOf, sharedStateKeys } from "../../../support/factory-shape";
+import { heatmapWindow } from "@lib/stats/sections/score-trend-window";
 
 const loadGameSection = vi.fn();
 
@@ -13,7 +14,6 @@ const { HEAT_PEAK_ALPHA } =
   await import("@modules/stats/sections/heatmap-density.module");
 
 const NOW = new Date("2026-10-01T10:00:00.000Z");
-const DAY = 86_400_000;
 
 function series(cells: [number, number, number][]) {
   return {
@@ -159,7 +159,7 @@ describe("gameHeatmapSection", () => {
     const { s } = section();
     await s.load(NOW);
     expect(loadGameSection.mock.calls[0][2].from).toBe(
-      new Date(NOW.getTime() - 30 * DAY).toISOString(),
+      heatmapWindow("30d", NOW).from,
     );
   });
 

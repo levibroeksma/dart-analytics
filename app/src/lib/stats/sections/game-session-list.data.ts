@@ -3,7 +3,7 @@ import { fetchGameSessions } from "@client/api/statistics";
 import { readSessionPage } from "@client/stats-cache/cache";
 import { CACHE_PLAYER_ID } from "@lib/stats/load-game-section";
 import { gameScopeKey } from "@modules/stats/routine-scope.module";
-import { heatmapWindow } from "@lib/stats/sections/score-trend-window";
+import { heatmapWindow, localTz } from "@lib/stats/sections/score-trend-window";
 import { variationParam } from "@lib/stats/variation";
 import { reloadOnPageFilters } from "@lib/stats/sections/period-section";
 import { sessionRow } from "@lib/stats/sections/score-summaries";
@@ -24,10 +24,6 @@ type WatchesRange = {
 };
 
 const PAGE_SIZE = 5;
-
-function localTz(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
 
 /**
  * The replay section of a game's `/statistics` layout: the completed sessions

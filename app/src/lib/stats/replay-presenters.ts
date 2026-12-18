@@ -2,6 +2,7 @@ import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
 import { knockoutResultLabel } from "@lib/game/knockout-seats";
+import { highAndLowResultLabel } from "@lib/game/high-and-low-seats";
 import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
 import { GOLF_DARTS_HOLES } from "@modules/game/golf-darts.engine.module";
@@ -71,7 +72,7 @@ import type {
   GotchaSeatState,
   OversSeatState,
   KnockoutSeatState,
-  KnockoutState,
+  HighAndLowSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -728,23 +729,45 @@ const OVERS = seatPresenter<OversSeatState>(
 );
 
 /**
- * Knockout, read off the play page: the shared target the visit faced
- * (`—` for the opening visit), how it went (`Set`, `Survived`, `Strike`) and
- * the strikes after it; the session line is each seat's strikes.
+ * A last-seat-standing game against one shared target, read off the play
+ * page: the target the visit faced (`—` for the opening visit), how it went
+ * and the seat's tally after it; the session line is each seat's tally.
  */
-const KNOCKOUT: ReplayPresenter = {
-  turn({ turn, before, after }) {
-    const seat = seatIn<KnockoutSeatState>(after, turn.participantRef);
-    const target = (before as KnockoutState | null)?.target ?? null;
-    return [
-      valueCell("Target", target ?? "—"),
-      valueCell("Result", knockoutResultLabel(seat.last)),
-      valueCell("Strikes", seat.strikes),
-    ];
-  },
-  session: (steps) =>
-    finalLine<KnockoutSeatState>(steps, "Strikes", (seat) => seat.strikes),
-};
+function sharedTargetPresenter<
+  TSeat extends SeatState & { last: string | null },
+>(
+  resultLabel: (last: TSeat["last"]) => string,
+  tallyLabel: string,
+  tally: (seat: TSeat) => number,
+): ReplayPresenter {
+  return {
+    turn({ turn, before, after }) {
+      const seat = seatIn<TSeat>(after, turn.participantRef);
+      const target =
+        (before as { target: number | null } | null)?.target ?? null;
+      return [
+        valueCell("Target", target ?? "—"),
+        valueCell("Result", resultLabel(seat.last)),
+        valueCell(tallyLabel, tally(seat)),
+      ];
+    },
+    session: (steps) => finalLine<TSeat>(steps, tallyLabel, tally),
+  };
+}
+
+/** Knockout: `Set`, `Survived` or `Strike`, then the strikes after it. */
+const KNOCKOUT = sharedTargetPresenter<KnockoutSeatState>(
+  knockoutResultLabel,
+  "Strikes",
+  (seat) => seat.strikes,
+);
+
+/** High and Low: `Set`, `Beat` or `Miss`, then the lives left after it. */
+const HIGH_AND_LOW = sharedTargetPresenter<HighAndLowSeatState>(
+  highAndLowResultLabel,
+  "Lives",
+  (seat) => seat.lives,
+);
 
 /**
  * Indy 500: `Bust`, `Pit` for a cleared pit stop (`Pit +40` with points
@@ -864,6 +887,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   GOTCHA,
   OVERS,
   KNOCKOUT,
+  HIGH_AND_LOW,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

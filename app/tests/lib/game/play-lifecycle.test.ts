@@ -72,6 +72,7 @@ import type {
   TurnFact,
 } from "@modules/types";
 import type { GameEngine, GameEngineFactory } from "@modules/interfaces";
+import { SessionApiError } from "@client/api/session-api-error";
 import type {
   BotDartThrower,
   BotFlight,
@@ -85,6 +86,8 @@ import type { SegmentTimer } from "@modules/ui/segment-timer.module";
 import { activeSeat } from "@modules/game/seat-rota.module";
 import { BOT_PACING } from "@lib/game/play-bot-seat";
 import { scoreTrainingEngineFactory } from "@modules/game/score-training.engine.module";
+import { singleSlotRecords } from "../../support/single-slot-records";
+import { gameStore } from "@stores/game.store";
 
 const SEATS = [
   {
@@ -230,6 +233,7 @@ function makeContext(overrides: Partial<Ctx> = {}): Ctx {
     engine: null,
     $store: {
       game: {
+        ...singleSlotRecords(),
         rulesetVersionKey: RULESET_VERSION_KEY,
         sessionId: "s1",
         templateRef: "tpl-1",
@@ -300,6 +304,43 @@ describe("playInit", () => {
     expect(context.hasActiveSession).toBe(true);
     expect(context.engine).not.toBeNull();
     expect(context.$store.game.recordFacts).toHaveBeenCalled();
+  });
+
+  it("resumes this game's record when another game's record is current", async () => {
+    const game = gameStore(
+      () => ((initial: unknown) => ({ as: () => initial })) as never,
+      null,
+    );
+    game.startSession({
+      gameTypeKey: GAME_TYPE_KEY,
+      rulesetVersionKey: RULESET_VERSION_KEY,
+      sessionId: "s1",
+      templateRef: "tpl-1",
+      configSnapshot: { label: "fake", seats: SEATS } as never,
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "DETAILED_DARTS",
+    });
+    game.startSession({
+      gameTypeKey: "OTHER_GAME",
+      rulesetVersionKey: RULESET_VERSION_KEY,
+      sessionId: "s2",
+      templateRef: null,
+      configSnapshot: { label: "other", seats: SEATS } as never,
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "DETAILED_DARTS",
+    });
+    vi.mocked(fetchActiveSessions).mockResolvedValue([
+      { ...ACTIVE_SESSION },
+      { ...ACTIVE_SESSION, sessionId: "s2", gameTypeKey: "OTHER_GAME" },
+    ]);
+    const context = makeContext();
+    context.$store.game = game as never;
+
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+
+    expect(context.hasActiveSession).toBe(true);
+    expect(game.sessionId).toBe("s1");
+    expect(game.holds("s2")).toBe(true);
   });
 
   it("leaves hasActiveSession false when there is no server session for this game", async () => {
@@ -1016,6 +1057,7 @@ function makeBotContext(
     engine,
     $store: {
       game: {
+        ...singleSlotRecords(),
         rulesetVersionKey: "BOBS27_V1",
         sessionId: "s1",
         templateRef: "tpl-1",
@@ -1779,6 +1821,62 @@ describe("playUploadAndCompleteSession", () => {
     expect(context.completionStatus).toBe("failed");
     expect(context.completionError).toBe(
       "Could not save your game. Check your connection and retry.",
+    );
+  });
+
+  it("names the server's error code and request ref when the upload is refused", async () => {
+    vi.mocked(appendBatch).mockRejectedValue(
+      new SessionApiError(
+        "UNAUTHORIZED",
+        "Authentication required",
+        "7f3a91c2-0000-4000-8000-000000000000",
+      ),
+    );
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+
+    await playUploadAndCompleteSession(context, (state) => ({
+      tally: state.tally,
+    }));
+
+    expect(context.completionStatus).toBe("failed");
+    expect(context.completionError).toBe(
+      "Could not save your game (UNAUTHORIZED, ref 7f3a91c2). Check your connection and retry.",
+    );
+  });
+
+  it("names the error code without a ref when the request never reached the server", async () => {
+    vi.mocked(appendBatch).mockRejectedValue(
+      new SessionApiError("SERVICE_UNAVAILABLE", "Service unavailable", ""),
+    );
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+
+    await playUploadAndCompleteSession(context, (state) => ({
+      tally: state.tally,
+    }));
+
+    expect(context.completionError).toBe(
+      "Could not save your game (SERVICE_UNAVAILABLE). Check your connection and retry.",
+    );
+  });
+
+  it("adds the auth library's own message when getting a login token fails", async () => {
+    vi.mocked(appendBatch).mockRejectedValue(
+      Object.assign(new Error("HTTP 502 Bad Gateway"), {
+        code: "unexpected_failure",
+        status: 502,
+      }),
+    );
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+
+    await playUploadAndCompleteSession(context, (state) => ({
+      tally: state.tally,
+    }));
+
+    expect(context.completionError).toBe(
+      "Could not save your game (unexpected_failure: HTTP 502 Bad Gateway). Check your connection and retry.",
     );
   });
 

@@ -199,3 +199,42 @@ export function otherSeatsComplete<TSeat extends SeatState>(
     .filter((seat) => seat.participantRef !== participantRef)
     .every(isComplete);
 }
+
+/**
+ * The next seat still in after `from` in seat order, and whether the walk
+ * wrapped to a new round (Knockout, High and Low). With no other seat in,
+ * `from` itself.
+ */
+export function nextSeatIn(
+  order: readonly string[],
+  from: string,
+  isIn: (ref: string) => boolean,
+): { ref: string; wrapped: boolean } {
+  const start = order.indexOf(from);
+  for (let step = 1; step <= order.length; step += 1) {
+    const index = (start + step) % order.length;
+    if (isIn(order[index]!)) {
+      return { ref: order[index]!, wrapped: start + step >= order.length };
+    }
+  }
+  return { ref: from, wrapped: false };
+}
+
+/**
+ * The outcome of a last-seat-standing game (Knockout, High and Low): one
+ * seat still in wins and is the active seat; otherwise `active` throws.
+ */
+export function lastStandingOutcome(
+  seats: readonly (Pick<SeatFact, "participantRef" | "sideKey"> & {
+    out: boolean;
+  })[],
+  active: string,
+) {
+  const standing = seats.filter((seat) => !seat.out);
+  const winner = standing.length === 1 ? standing[0]! : null;
+  return {
+    activeParticipantRef: winner?.participantRef ?? active,
+    status: winner ? ("COMPLETE" as const) : ("IN_PROGRESS" as const),
+    winningSideKey: winner?.sideKey ?? null,
+  };
+}

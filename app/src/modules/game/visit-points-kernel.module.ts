@@ -1,6 +1,11 @@
 import { boardScore } from "./board-progression.module";
 import { activeSeat } from "./seat-rota.module";
-import { completedByIndex, foldEachSeat } from "./seat-state.module";
+import {
+  completedByIndex,
+  foldEachSeat,
+  lastStandingOutcome,
+  nextSeatIn,
+} from "./seat-state.module";
 import { scoreCompareOutcome } from "./match-outcome.module";
 import { endedRefusal } from "./turn-log.module";
 import type { SeatFact } from "@lib/types";
@@ -8,6 +13,8 @@ import type {
   DartFact,
   DartObservation,
   EngineFacts,
+  LastStandingTally,
+  LastStandingWalk,
   PlayoffSeats,
   PlayoffStanding,
   SeatState,
@@ -101,6 +108,95 @@ export function visitTotalSeatFields(kernel: VisitPointsSeat): Pick<
     openTotal: kernel.openTotal,
     dartsInVisit: kernel.dartsInVisit,
   };
+}
+
+/**
+ * A last-seat-standing seat's shared fields (Knockout, High and Low): the
+ * kernel fields, last closed total, highest visit, how the last visit went,
+ * whether the seat is out and its place once out (last out is 2nd).
+ */
+export function placedVisitSeatFields<TTally extends LastStandingTally>(
+  seat: Pick<SeatFact, "participantRef" | "sideKey">,
+  tally: TTally,
+  order: readonly string[],
+  outOrder: readonly string[],
+) {
+  const outIndex = outOrder.indexOf(seat.participantRef);
+  return {
+    participantRef: seat.participantRef,
+    sideKey: seat.sideKey,
+    ...visitTotalSeatFields(tally.kernel),
+    lastVisitTotal: tally.kernel.lastVisitTotal,
+    highest: tally.highest,
+    last: tally.last as TTally["last"],
+    out: outIndex >= 0,
+    outPlace: outIndex >= 0 ? order.length - outIndex : null,
+  };
+}
+
+/** Passes the turn to the next seat still in after `from`, counting a new round on a wrap. */
+export function passToNextSeatIn(
+  walk: LastStandingWalk,
+  from: string,
+  order: readonly string[],
+) {
+  const next = nextSeatIn(order, from, (ref) => !walk.outOrder.includes(ref));
+  walk.active = next.ref;
+  if (next.wrapped) walk.round += 1;
+}
+
+/**
+ * Folds a last-seat-standing game (Knockout, High and Low) on one `SHARED`
+ * stage: every turn in write order through its thrower's visit-total tally;
+ * `step` judges each closed visit and moves the walk; an open turn keeps its
+ * thrower active. Returns the walk (without `active`), the placed seats with
+ * the game's `seatExtras`, and the outcome: one seat still in wins.
+ */
+export function foldLastStanding<
+  TTally extends LastStandingTally,
+  TWalk extends LastStandingWalk,
+  TExtra extends object,
+>(
+  facts: EngineFacts,
+  seats: readonly Pick<SeatFact, "participantRef" | "sideKey">[],
+  rules: {
+    freshTally(): TTally;
+    walk: Omit<TWalk, keyof LastStandingWalk>;
+    step(
+      walk: TWalk,
+      ref: string,
+      tally: TTally,
+      order: readonly string[],
+      tallies: ReadonlyMap<string, TTally>,
+    ): void;
+    seatExtras(tally: TTally): TExtra;
+  },
+) {
+  const order = seats.map((seat) => seat.participantRef);
+  const tallies = new Map(order.map((ref) => [ref, rules.freshTally()]));
+  const walk = {
+    target: null,
+    active: order[0]!,
+    round: 1,
+    outOrder: [],
+    ...rules.walk,
+  } as unknown as TWalk;
+  for (const turn of facts.turns) {
+    const tally = tallies.get(turn.participantRef);
+    if (!tally || !stepClosesVisit(tally, turn, VISIT_TOTAL_RULES)) continue;
+    rules.step(walk, turn.participantRef, tally, order, tallies);
+  }
+  const open = facts.turns.at(-1);
+  if (open?.completedAt === null) walk.active = open.participantRef;
+  const placed = seats.map((seat) => {
+    const tally = tallies.get(seat.participantRef)!;
+    return {
+      ...placedVisitSeatFields(seat, tally, order, walk.outOrder),
+      ...rules.seatExtras(tally),
+    };
+  });
+  const { active, ...rest } = walk;
+  return { ...lastStandingOutcome(placed, active), ...rest, seats: placed };
 }
 
 /** Folds one seat's turns, in write order, from the initial seat. */

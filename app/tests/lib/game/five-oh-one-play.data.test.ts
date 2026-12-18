@@ -80,6 +80,7 @@ import type {
 } from "@modules/types";
 import type { FiveOhOneSnapshot, Seated } from "@lib/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -192,6 +193,7 @@ type GameStub = FiveOhOnePlayContext["$store"]["game"];
 
 function gameStub(overrides: Partial<GameStub> = {}): GameStub {
   return {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

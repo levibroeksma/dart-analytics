@@ -39,7 +39,7 @@ describe("ALL /api/auth/[...path]", () => {
   it("forwards method, target path, and body to NEON_AUTH_BASE_URL", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response("{}", { status: 200 }));
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
 
     await ALL(
       requestFor("sign-in/email", {
@@ -57,15 +57,13 @@ describe("ALL /api/auth/[...path]", () => {
       "https://auth.example.com/neondb/auth/sign-in/email",
     );
     expect(init.method).toBe("POST");
-    expect(await (init.body as Blob).text()).toBe(
-      JSON.stringify({ email: "a@b.com" }),
-    );
+    expect(String(init.body)).toBe(JSON.stringify({ email: "a@b.com" }));
   });
 
   it("forwards no body for a GET request", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response("{}", { status: 200 }));
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
 
     await ALL(requestFor("get-session", { method: "GET" }) as never);
 
@@ -81,7 +79,9 @@ describe("ALL /api/auth/[...path]", () => {
           "better-auth.session_token=abc; Domain=auth.example.com; Path=/; SameSite=None; Secure",
       },
     });
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(upstream);
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      upstream.clone(),
+    );
 
     const response = await ALL(requestFor("get-session") as never);
 
@@ -99,7 +99,9 @@ describe("ALL /api/auth/[...path]", () => {
           "better-auth.session_token=abc; Path=/; SameSite=Strict; Secure",
       },
     });
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(upstream);
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      upstream.clone(),
+    );
 
     const response = await ALL(requestFor("get-session") as never);
 
@@ -115,7 +117,9 @@ describe("ALL /api/auth/[...path]", () => {
         "set-cookie": "better-auth.session_token=abc; Path=/; HttpOnly",
       },
     });
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(upstream);
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      upstream.clone(),
+    );
 
     const response = await ALL(requestFor("get-session") as never);
 
@@ -125,7 +129,7 @@ describe("ALL /api/auth/[...path]", () => {
   it("forwards the browser Origin header unchanged for the upstream CSRF check", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response("{}", { status: 200 }));
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
 
     await ALL(
       requestFor("sign-in/email", {
@@ -144,7 +148,7 @@ describe("ALL /api/auth/[...path]", () => {
   it("strips X-Forwarded-Host and Forwarded so Neon Auth does not reject the hostname", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response("{}", { status: 200 }));
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
 
     await ALL(
       requestFor("sign-in/email", {
@@ -178,8 +182,30 @@ describe("ALL /api/auth/[...path]", () => {
     expect(await response.json()).toEqual({ error: "invalid" });
   });
 
+  it("logs an upstream 5xx, so a failed login token can be traced in the Worker logs", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("{}", { status: 503, statusText: "Service Unavailable" }),
+    );
+
+    const response = await ALL(requestFor("get-session") as never);
+
+    expect(response.status).toBe(503);
+    expect(warn).toHaveBeenCalledWith(
+      "[neon-auth] Upstream HTTP error",
+      expect.objectContaining({ proxyPath: "get-session", status: 503 }),
+    );
+    warn.mockRestore();
+  });
+
   it("returns 502 when Neon Auth is unreachable", async () => {
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network down"));
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(
+      new TypeError("fetch failed", {
+        cause: Object.assign(new Error("connect ECONNREFUSED"), {
+          code: "ECONNREFUSED",
+        }),
+      }),
+    );
 
     const response = await ALL(requestFor("get-session") as never);
 
@@ -217,7 +243,7 @@ describe("ALL /api/auth/[...path]", () => {
   it("builds a well-formed target URL for the bare /api/auth path", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response("{}", { status: 200 }));
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
 
     await ALL({
       request: new Request("https://app.example.com/api/auth", {
@@ -240,7 +266,9 @@ describe("ALL /api/auth/[...path]", () => {
         "content-length": "39",
       },
     });
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(upstream);
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      upstream.clone(),
+    );
 
     const response = await ALL(requestFor("get-session") as never);
 
@@ -269,7 +297,7 @@ describe("ALL /api/auth/[...path]", () => {
   it("still forwards a normal path unaffected by the traversal check", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response("{}", { status: 200 }));
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
 
     const response = await ALL(requestFor("sign-in/email") as never);
 
@@ -281,7 +309,7 @@ describe("ALL /api/auth/[...path]", () => {
     authBaseUrlBox.value = "https://auth.example.com/neondb/auth/";
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response("{}", { status: 200 }));
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
 
     await ALL(requestFor("sign-in/email") as never);
 
@@ -289,5 +317,102 @@ describe("ALL /api/auth/[...path]", () => {
     expect(String(target)).toBe(
       "https://auth.example.com/neondb/auth/sign-in/email",
     );
+  });
+
+  it("strips Partitioned from Set-Cookie so the home-screen app keeps the session cookie", async () => {
+    const upstream = new Response("{}", {
+      status: 200,
+      headers: {
+        "set-cookie":
+          "__Secure-neon-auth.session_token=abc; Path=/; HttpOnly; Secure; SameSite=None; Partitioned",
+      },
+    });
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      upstream.clone(),
+    );
+
+    const response = await ALL(requestFor("sign-in/email") as never);
+
+    const cookies = response.headers.getSetCookie();
+    const session = cookies.find((c) =>
+      c.startsWith("__Secure-neon-auth.session_token="),
+    );
+    expect(session).toBeDefined();
+    expect(session).not.toMatch(/Partitioned/i);
+    expect(session).toMatch(/SameSite=Lax/i);
+    expect(session).toMatch(/Secure/i);
+  });
+
+  it("marks the upstream request as coming through the Neon Auth proxy", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
+
+    await ALL(requestFor("get-session") as never);
+
+    const [, init] = fetchSpy.mock.calls[0] as [string | URL, RequestInit];
+    expect(new Headers(init.headers).get("x-neon-auth-middleware")).toBe(
+      "true",
+    );
+  });
+
+  it("forwards only the Neon Auth cookies upstream", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response("{}", { status: 200 }));
+
+    await ALL(
+      requestFor("get-session", {
+        headers: {
+          cookie:
+            "__Secure-neon-auth.session_token=abc; unrelated=1; theme=dark",
+        },
+      }) as never,
+    );
+
+    const [, init] = fetchSpy.mock.calls[0] as [string | URL, RequestInit];
+    const cookie = new Headers(init.headers).get("cookie") ?? "";
+    expect(cookie).toContain("__Secure-neon-auth.session_token=abc");
+    expect(cookie).not.toContain("unrelated");
+    expect(cookie).not.toContain("theme");
+  });
+
+  it("passes the set-auth-jwt header through to the browser", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("{}", {
+        status: 200,
+        headers: { "set-auth-jwt": "header.payload.sig" },
+      }),
+    );
+
+    const response = await ALL(
+      requestFor("get-session", {
+        headers: { cookie: "theme=dark" },
+      }) as never,
+    );
+
+    expect(response.headers.get("set-auth-jwt")).toBe("header.payload.sig");
+  });
+
+  it("answers get-session from upstream with its JWT even when a session-data cookie is present", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () =>
+        new Response("{}", {
+          status: 200,
+          headers: { "set-auth-jwt": "header.payload.sig" },
+        }),
+    );
+
+    const response = await ALL(
+      requestFor("get-session", {
+        headers: {
+          cookie:
+            "__Secure-neon-auth.session_token=abc; __Secure-neon-auth.local.session_data=cached",
+        },
+      }) as never,
+    );
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(response.headers.get("set-auth-jwt")).toBe("header.payload.sig");
   });
 });

@@ -2,6 +2,7 @@ import { loadGameSection } from "@lib/stats/load-game-section";
 import {
   personalBestWindow,
   trendWindow,
+  localTz,
 } from "@lib/stats/sections/score-trend-window";
 import { variationParam } from "@lib/stats/variation";
 import { splitByBoundary } from "./periods";
@@ -24,10 +25,6 @@ const SECTION_NAMES = [
   "bust",
   "darts per leg",
 ] as const;
-
-function localTz(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
 
 function emptyPeriods<M>(): SplitPeriods<M> {
   return { current: [], previous: [] };

@@ -4,13 +4,29 @@ import { clearStatsCache } from "@client/stats-cache/cache";
 
 type AuthStatus = "checking" | "anonymous" | "authenticated";
 
-async function hasActiveSession(): Promise<boolean> {
+async function sessionExists(
+  options?: Parameters<typeof authClient.getSession>[0],
+): Promise<boolean> {
   try {
-    const result = await authClient.getSession();
+    const result = await authClient.getSession(options);
     return Boolean(result.data?.session);
   } catch {
     return false;
   }
+}
+
+/**
+ * Whether the browser holds a Neon Auth session. A miss is confirmed once
+ * past the client's in-memory session cache and request dedupe before it
+ * counts: a home-screen app resumed from the background can still hold an
+ * expired cached session or a request the OS suspended mid-flight.
+ */
+async function hasActiveSession(): Promise<boolean> {
+  if (await sessionExists()) return true;
+  return sessionExists({
+    query: { disableCookieCache: true },
+    fetchOptions: { headers: { "X-Force-Fetch": "true" } },
+  });
 }
 
 export function authStore() {

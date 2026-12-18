@@ -1,0 +1,16 @@
+---
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import LastStandingPlayScreen from "@components/layout/games/LastStandingPlayScreen.astro";
+---
+
+<LastStandingPlayScreen
+  tally={{ label: "Lives", key: "lives" }}
+  {...props}
+/>

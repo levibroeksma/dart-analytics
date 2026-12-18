@@ -21,6 +21,7 @@ import "@modules/game/dolf.engine.module";
 import "@modules/game/gotcha.engine.module";
 import "@modules/game/overs.engine.module";
 import "@modules/game/knockout.engine.module";
+import "@modules/game/high-and-low.engine.module";
 import "@modules/game/indy-500.engine.module";
 import "@modules/game/one-twenty-one.engine.module";
 import "@modules/game/prisoner.engine.module";

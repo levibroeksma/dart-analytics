@@ -1,4 +1,5 @@
 import { getAccessToken } from "@client/auth/client";
+import { timeoutSignal } from "@client/timeout";
 import type { ApiFailure, ApiResult } from "./types";
 
 const UNAUTHORIZED: ApiFailure = {
@@ -12,6 +13,13 @@ const UNAUTHORIZED: ApiFailure = {
 };
 
 const MAX_GET_RETRIES = 2;
+
+/**
+ * A request that has not answered by then fails as SERVICE_UNAVAILABLE. On
+ * iOS a request sent as the home-screen app resumes can stall forever; the
+ * caller would otherwise wait on it with its spinner up.
+ */
+const REQUEST_TIMEOUT_MS = 20_000;
 const RETRY_BASE_MS = 200;
 
 function serviceUnavailable(status?: number): ApiFailure {
@@ -37,7 +45,7 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Performs a single fetch attempt and normalizes any transport or parse
- * failure into a retryable SERVICE_UNAVAILABLE envelope instead of throwing.
+ * failure, a timeout included, into a retryable SERVICE_UNAVAILABLE envelope instead of throwing.
  */
 async function attempt<T>(
   path: string,
@@ -46,7 +54,11 @@ async function attempt<T>(
 ): Promise<ApiResult<T>> {
   let response: Response;
   try {
-    response = await fetch(path, { ...init, headers });
+    response = await fetch(path, {
+      ...init,
+      headers,
+      signal: init.signal ?? timeoutSignal(REQUEST_TIMEOUT_MS),
+    });
   } catch {
     return serviceUnavailable();
   }
@@ -67,25 +79,24 @@ async function attempt<T>(
   return body;
 }
 
-/**
- * Authenticated JSON request against the Worker API. Always resolves to an
- * ApiResult — transport/parse failures become a retryable SERVICE_UNAVAILABLE
- * failure. GET requests (idempotent) retry with backoff on retryable failures;
- * writes are never auto-retried (they own idempotency keys at the call site).
- */
-export async function apiRequest<T>(
-  path: string,
-  init: RequestInit = {},
-): Promise<ApiResult<T>> {
-  const token = await getAccessToken();
-  if (!token) return UNAUTHORIZED;
-
+function requestHeaders(init: RequestInit, token: string): Headers {
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
   if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+  return headers;
+}
 
+function isUnauthorized<T>(result: ApiResult<T>): boolean {
+  return !result.ok && result.error.code === "UNAUTHORIZED";
+}
+
+async function attemptWithBackoff<T>(
+  path: string,
+  init: RequestInit,
+  headers: Headers,
+): Promise<ApiResult<T>> {
   const method = (init.method ?? "GET").toUpperCase();
   const maxAttempts = method === "GET" ? MAX_GET_RETRIES + 1 : 1;
 
@@ -96,4 +107,32 @@ export async function apiRequest<T>(
     result = await attempt<T>(path, init, headers);
   }
   return result;
+}
+
+/**
+ * Authenticated JSON request against the Worker API. Always resolves to an
+ * ApiResult — transport/parse failures become a retryable SERVICE_UNAVAILABLE
+ * failure. GET requests (idempotent) retry with backoff on retryable failures;
+ * writes are never auto-retried (they own idempotency keys at the call site).
+ * A server UNAUTHORIZED is retried once, any method, with a force-refreshed
+ * token: the Worker rejected the request before running it, so nothing was
+ * written.
+ */
+export async function apiRequest<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<ApiResult<T>> {
+  const token = await getAccessToken();
+  if (!token) return UNAUTHORIZED;
+
+  const result = await attemptWithBackoff<T>(
+    path,
+    init,
+    requestHeaders(init, token),
+  );
+  if (!isUnauthorized(result)) return result;
+
+  const refreshed = await getAccessToken({ forceRefresh: true });
+  if (!refreshed) return result;
+  return attemptWithBackoff<T>(path, init, requestHeaders(init, refreshed));
 }

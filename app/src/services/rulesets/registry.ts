@@ -22,6 +22,7 @@ import { dolfValidator } from "./dolf/dolf.validator";
 import { gotchaValidator } from "./gotcha/gotcha.validator";
 import { oversValidator } from "./overs/overs.validator";
 import { knockoutValidator } from "./knockout/knockout.validator";
+import { highAndLowValidator } from "./high-and-low/high-and-low.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
 import { doublesTrainingValidator } from "./doubles-training/doubles-training.validator";
@@ -83,6 +84,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   GOTCHA_V1: gotchaValidator,
   OVERS_V1: oversValidator,
   KNOCKOUT_V1: knockoutValidator,
+  HIGH_AND_LOW_V1: highAndLowValidator,
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,
   PRISONER_V1: prisonerValidator,
 };

@@ -53,6 +53,7 @@ import {
 } from "@modules/game/gotcha.engine.module";
 import { foldOversState } from "@modules/game/overs.engine.module";
 import { foldKnockoutState } from "@modules/game/knockout.engine.module";
+import { foldHighAndLowState } from "@modules/game/high-and-low.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
 import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
@@ -112,6 +113,7 @@ import type {
   GotchaSnapshot,
   OversSnapshot,
   KnockoutSnapshot,
+  HighAndLowSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
   PrisonerSnapshot,
@@ -473,16 +475,31 @@ function overs(
   };
 }
 
-function knockout(
-  config: Seated<KnockoutSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
-  const state = foldKnockoutState(facts, config);
+/** A last-seat-standing game's progress: the round, seats still in, and the shared target. */
+function lastStandingProgress(state: {
+  round: number;
+  target: number | null;
+  seats: { out: boolean }[];
+}): SessionProgress {
   const left = state.seats.filter((seat) => !seat.out).length;
   return {
     detail: joinSubtitle([`Round ${state.round}`, `${left} left`]),
     big: big(state.target ?? undefined, "TARGET"),
   };
+}
+
+function knockout(
+  config: Seated<KnockoutSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  return lastStandingProgress(foldKnockoutState(facts, config));
+}
+
+function highAndLow(
+  config: Seated<HighAndLowSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  return lastStandingProgress(foldHighAndLowState(facts, config));
 }
 
 function followTheLeader(
@@ -619,6 +636,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   GOTCHA_V1: gotcha,
   OVERS_V1: overs,
   KNOCKOUT_V1: knockout,
+  HIGH_AND_LOW_V1: highAndLow,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,

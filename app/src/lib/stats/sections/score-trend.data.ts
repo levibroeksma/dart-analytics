@@ -11,6 +11,7 @@ import {
   trendChart,
   trendWindow,
   weekFallbackWindow,
+  localTz,
 } from "@lib/stats/sections/score-trend-window";
 import type {
   SeriesBucket,
@@ -50,10 +51,6 @@ function fetchPersonalBest(now: Date) {
     "session-result",
     personalBestWindow(now),
   );
-}
-
-function localTz(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 /** `scoreTrendSection`'s methods; each reads its instance through `this`. */

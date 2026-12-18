@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import HighAndLow from "@components/layout/games/interfaces/HighAndLow.astro";
+import HighAndLowResults from "@components/layout/games/result-modals/HighAndLowResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="High and Low — Play"
+  gameTitle="High and Low"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="highAndLowPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/high-and-low/setup">
+    {/* Gameplay view */}
+    <HighAndLow
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <HighAndLowResults />
+  </PlayPageShell>
+</GameLayout>
