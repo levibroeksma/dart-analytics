@@ -677,6 +677,25 @@ describe("rejectSeatRequest — SHOOT_OUT_V1", () => {
   });
 });
 
+describe("rejectSeatRequest — SCRAM_V1", () => {
+  const seat = (sideKey: string) => ({
+    participantTypeKey: "GUEST" as const,
+    sideKey,
+    displayName: `Seat ${sideKey}`,
+  });
+  const owner = { ...seat("A"), participantTypeKey: "PLAYER" as const };
+
+  it("takes exactly two seats", () => {
+    expect(rejectSeatRequest([owner], "SCRAM_V1")).toBe(
+      "SCRAM_V1 needs at least 2 seats.",
+    );
+    expect(rejectSeatRequest([owner, seat("B")], "SCRAM_V1")).toBeNull();
+    expect(
+      rejectSeatRequest([owner, seat("B"), seat("C")], "SCRAM_V1"),
+    ).not.toBeNull();
+  });
+});
+
 describe("rejectSeatRequest — STEEPLECHASE_V1", () => {
   const seat = (sideKey: string) => ({
     participantTypeKey: "GUEST" as const,

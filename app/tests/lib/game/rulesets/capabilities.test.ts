@@ -49,6 +49,7 @@ describe("RULESET_CAPABILITIES", () => {
       "OVERS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
+      "SCRAM_V1",
       "SHANGHAI_V1",
       "SHANGHAI_V2",
       "SHANGHAI_V3",
@@ -212,6 +213,7 @@ describe("capableRulesets", () => {
       "OVERS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
+      "SCRAM_V1",
       "SHANGHAI_V1",
       "SHANGHAI_V2",
       "SHANGHAI_V3",
@@ -627,6 +629,20 @@ describe("SHOOT_OUT_V1", () => {
   it("belongs to the SHOOT_OUT game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.SHOOT_OUT_V1).toBe("SHOOT_OUT");
     expect(STATS_TAGS.SHOOT_OUT_V1).toEqual(["board"]);
+  });
+});
+
+describe("SCRAM_V1", () => {
+  it("takes the per-dart pairs: tapped darts or the board, never visit totals", () => {
+    expect(RULESET_CAPABILITIES.SCRAM_V1).toEqual(
+      RULESET_CAPABILITIES.FIVES_V1,
+    );
+    expect(supportsMode("SCRAM_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(false);
+  });
+
+  it("belongs to the SCRAM game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.SCRAM_V1).toBe("SCRAM");
+    expect(STATS_TAGS.SCRAM_V1).toEqual(["board"]);
   });
 });
 

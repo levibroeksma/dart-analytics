@@ -200,6 +200,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { lives: 3 },
     script: UNIVERSAL_SCRIPT,
   },
+  SCRAM: {
+    rulesetVersionKey: "SCRAM_V1",
+    stageTypeKey: "LEG",
+    configuration: {},
+    script: UNIVERSAL_SCRIPT,
+  },
   STEEPLECHASE: {
     rulesetVersionKey: "STEEPLECHASE_V1",
     stageTypeKey: "LEG",

@@ -1,0 +1,14 @@
+---
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Scored", key: "total" },
+  { label: "Best", key: "best" },
+  { label: "Stop", key: "stopDarts" },
+] as const;
+---
+
+<ResultsModalShell overline="Scram · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

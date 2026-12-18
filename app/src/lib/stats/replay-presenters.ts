@@ -76,6 +76,7 @@ import type {
   KnockoutSeatState,
   HighAndLowSeatState,
   ShootOutSeatState,
+  ScramSeatState,
   SteeplechaseSeatState,
   MulliganSeatState,
   Indy500SeatState,
@@ -725,6 +726,21 @@ const SHOOT_OUT = seatPresenter<ShootOutSeatState>(
 );
 
 /**
+ * Scram: the role the thrower held for the visit, the points it scored (a
+ * Stopper's visit scores none) and the running total; the session line is
+ * each Scorer total.
+ */
+const SCRAM = seatPresenter<ScramSeatState>(
+  (prior, seat) => [
+    ["Role", prior.role === "STOPPER" ? "Stopper" : "Scorer"],
+    ["Points", seat.total - prior.total],
+    ["Total", seat.total],
+  ],
+  "Total",
+  (seat) => seat.total,
+);
+
+/**
  * Steeplechase: the segment the visit faced, whether it cleared it (`Clear`,
  * `Miss`, `Out` on the third blank) and the segments cleared after it; the
  * session line is each seat's segments cleared.
@@ -944,6 +960,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   KNOCKOUT,
   HIGH_AND_LOW,
   SHOOT_OUT,
+  SCRAM,
   STEEPLECHASE,
   MULLIGAN,
   INDY_500,

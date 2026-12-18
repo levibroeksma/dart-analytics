@@ -1,26 +1,46 @@
 ---
 /**
- * Shoot Out's numbers bar: `SharedTargetBar` with the `OPEN` count and the
- * visit's multiplier, over the numbers 1–20, each dimmed and struck once
- * closed; the numbers pulse as skeletons until the folded state exists.
+ * The shared open-targets bar: `SharedTargetBar` labelled `OPEN` with
+ * `valueExpr` and `captionExpr` (Shoot Out: the open count and the visit's
+ * multiplier; Scram: the open count and who stops and scores), over the
+ * numbers 1–20 and, with `withBull`, the bull — each dimmed and struck once
+ * `isOpen(target)` is false; the cells pulse as skeletons until the folded
+ * state exists.
  */
-import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+interface Props {
+  valueExpr?: string;
+  captionExpr?: string;
+  withBull?: boolean;
+}
 
-const NUMBERS = Array.from({ length: 20 }, (_, index) => index + 1);
+const {
+  valueExpr = "openCountLabel()",
+  captionExpr = "multiplierCaption()",
+  withBull = false,
+}: Props = Astro.props;
+
+import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+import { cn } from "@client/cn";
+
+const TARGETS = [
+  ...Array.from({ length: 20 }, (_, index) => index + 1),
+  ...(withBull ? [25] : []),
+];
+const gridClass = cn("grid gap-1", withBull ? "grid-cols-11" : "grid-cols-10");
 ---
 
 <SharedTargetBar
   label="Open"
-  valueExpr="openCountLabel()"
-  captionExpr="multiplierCaption()"
+  valueExpr={valueExpr}
+  captionExpr={captionExpr}
 >
-  <ol class="grid grid-cols-10 gap-1">
-    {NUMBERS.map((number) => (
+  <ol class={gridClass}>
+    {TARGETS.map((target) => (
       <li
         class="flex h-6 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity"
-        :class={`!state() ? 'animate-pulse bg-skeleton text-transparent' : isOpen(${number}) ? 'bg-accent/20 text-foreground' : 'text-muted opacity-35 line-through'`}
+        :class={`!state() ? 'animate-pulse bg-skeleton text-transparent' : isOpen(${target}) ? 'bg-accent/20 text-foreground' : 'text-muted opacity-35 line-through'`}
       >
-        {number}
+        {target === 25 ? "B" : target}
       </li>
     ))}
   </ol>

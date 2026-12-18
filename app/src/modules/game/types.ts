@@ -1254,6 +1254,33 @@ export type ShootOutState = MultiSeatState<ShootOutSeatState> & {
 };
 
 /**
+ * One Scram seat: its Scorer total, its best Scorer visit, the darts it took
+ * as Stopper to close the board (0 until its Stopper phase ends), and its
+ * role in the current phase (`DONE` once both phases are over).
+ */
+export type ScramSeatState = SeatState & {
+  total: number;
+  best: number;
+  stopDarts: number;
+  role: "STOPPER" | "SCORER" | "DONE";
+};
+
+/**
+ * Scram's folded state: the phase (1 or 2), the targets still open in it
+ * (1–20 ascending, 25 the bull), the open visit's points and dart count, and
+ * the outcome; equal Scorer totals at the end are a `TIE` with no winner.
+ */
+export type ScramState = MultiSeatState<ScramSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE" | "TIE";
+  winningSideKey: string | null;
+  phase: 1 | 2;
+  open: number[];
+  visitPoints: number;
+  dartsInVisit: number;
+  seats: ScramSeatState[];
+};
+
+/**
  * One Steeplechase seat: its course `position` (index of the segment it must
  * clear next) and that segment's board number (`target`, 25 the bull), the
  * segments `cleared` (21 once finished), blank visits in a row on the current

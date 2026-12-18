@@ -523,6 +523,7 @@ export const RESULT_DIRECTION: Readonly<Record<GameTypeKey, ResultDirection>> =
     KNOCKOUT: null,
     HIGH_AND_LOW: null,
     SHOOT_OUT: null,
+    SCRAM: null,
     STEEPLECHASE: null,
     MULLIGAN: null,
     INDY_500: null,

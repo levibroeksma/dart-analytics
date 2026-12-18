@@ -24,6 +24,7 @@ import type { OversEngine } from "@modules/game/overs.engine.module";
 import type { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import type { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
 import type { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
+import type { ScramEngine } from "@modules/game/scram.engine.module";
 import type { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
@@ -64,6 +65,7 @@ import type {
   KnockoutState,
   HighAndLowState,
   ShootOutState,
+  ScramState,
   SteeplechaseState,
   MulliganState,
   Indy500State,
@@ -119,6 +121,7 @@ import type {
   KnockoutSnapshot,
   HighAndLowSnapshot,
   ShootOutSnapshot,
+  ScramSnapshot,
   SteeplechaseSnapshot,
   MulliganSnapshot,
   Indy500Snapshot,
@@ -780,6 +783,9 @@ export type HighAndLowSetupContext = GotchaSetupContext;
 
 /** Shoot Out setup: every rule locked; Start needs one to three guests seated (two to four seats). */
 export type ShootOutSetupContext = GotchaSetupContext;
+
+/** Scram setup: every rule locked; Start needs a guest seated, and the seat that throws first is the first Stopper. */
+export type ScramSetupContext = GotchaSetupContext;
 
 /** Steeplechase setup: every rule locked; Start needs one to three guests seated (two to four seats). */
 export type SteeplechaseSetupContext = GotchaSetupContext;
@@ -1679,6 +1685,21 @@ export type ShootOutStanding = Standing<ShootOutSeatResult & { place: string }>;
 /** Stored final snapshot of a Shoot Out session; `winningSideKey` is the highest total, null on a tie. */
 export type ShootOutResultsSnapshot = SeatRaceResults<ShootOutSeatResult>;
 
+/** One seat's Scram result: its Scorer total, best Scorer visit, and the darts it took as Stopper to close the board. */
+export type ScramSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  total: number;
+  best: number;
+  stopDarts: number;
+};
+
+/** One standings row on the Scram results sheet: its place by Scorer total (equal totals share it). */
+export type ScramStanding = Standing<ScramSeatResult & { place: string }>;
+
+/** Stored final snapshot of a Scram session; `winningSideKey` is the higher Scorer total, null on a tie. */
+export type ScramResultsSnapshot = SeatRaceResults<ScramSeatResult>;
+
 /** One seat's Steeplechase result: the segment it reached, segments cleared, its status, when it fell (turn index) and visits taken. */
 export type SteeplechaseSeatResult = {
   participantRef: string;
@@ -2122,6 +2143,24 @@ export interface ShootOutPlayContext
   isOpen(this: ShootOutPlayContext, number: number): boolean;
   previewSegments(this: ShootOutPlayContext): GamePreviewSegment[];
   standings(this: ShootOutPlayContext): ShootOutStanding[];
+}
+
+/** Alpine context of the Scram play page: the phase and roles, the open targets, each seat's Scorer total, role and visit, and the standings. */
+export interface ScramPlayContext
+  extends
+    NumberBullMissRaceContext<
+      ScramPlayContext,
+      ScramSnapshot,
+      ScramEngine,
+      ScramResultsSnapshot,
+      ScramState
+    >,
+    SeatLabelReadouts<ScramPlayContext, "total" | "role" | "visit"> {
+  openCountLabel(this: ScramPlayContext): string;
+  rolesCaption(this: ScramPlayContext): string;
+  isOpen(this: ScramPlayContext, target: number): boolean;
+  previewSegments(this: ScramPlayContext): GamePreviewSegment[];
+  standings(this: ScramPlayContext): ScramStanding[];
 }
 
 /** Alpine context of the Steeplechase play page: the active seat's segment and course, each seat's segment, strikes and segments cleared. */

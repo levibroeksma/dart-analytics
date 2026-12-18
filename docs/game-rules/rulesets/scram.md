@@ -1,8 +1,9 @@
 # Scram
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-18)
+Game type: `SCRAM`
 Entry points: standalone
-Kernel: MARKS
+Kernel: HAND_WRITTEN
 
 ## Features
 
@@ -68,7 +69,7 @@ once; only Scorer points count.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 2 seats | Shown, locked |
-| First Stopper | Seat 1 (or seat 2) | Editable |
+| First Stopper | Whoever throws first | Starter step |
 | Targets | 1–20 and the bull | Shown, locked |
 | Marks to close | 1 | Shown, locked |
 | Phases | 2 | Shown, locked |
@@ -76,8 +77,9 @@ once; only Scorer points count.
 A new ruleset has no entry in `SEAT_CAPS` and defaults to one seat
 (`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`); Scram needs an entry of 2
 (`#MAX_SEATS` holds the global ceiling of 4, one seat per side). The source lets the
-player nearest the bull choose a role; V1 sets the first Stopper here instead,
-because the bull throw is deferred.
+player nearest the bull choose a role; V1 makes whoever throws first (the
+setup's starter step) the first Stopper instead, because the bull throw is
+deferred.
 
 ## How to play
 
@@ -117,8 +119,8 @@ lasts until the Stopper has closed everything.
 
 ### Result
 
-The winning seat, or a tie. Beside it: each seat's Scorer total, and for each
-phase the visits it took and the order the targets closed in.
+The winning seat, or a tie. Beside it: each seat's Scorer total, its best
+Scorer visit and the darts it threw as Stopper (how long its phase ran).
 
 **1v1:** the seat with the higher Scorer total wins. Equal totals are reported as a
 tie with no winner; V1 has no tiebreak.
@@ -157,7 +159,9 @@ tie with no winner; V1 has no tiebreak.
 
 ## Capture
 
-Scram is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-18). No rule kernel owns two seats with
+different roles over one shared board, so the engine is hand-written on the
+dart shell.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
   ANALYTICS + VISUAL_BOARD — a dart's number decides closing and its ring
@@ -172,8 +176,8 @@ Scram is unbuilt; this is the capture shape its V1 is designed for.
   Scorer's darts count, as 501's `SHARED` leg
   (`app/src/modules/game/five-oh-one.engine.module.ts:428`). A new `LEG` opens
   when a phase ends, so a game has two. One `turns` row per visit, one `darts`
-  row per dart. The first Stopper is configuration, copied into the
-  session's configuration snapshot.
+  row per dart. The first Stopper is the first seat, set by seat order at
+  setup; the configuration snapshot is empty.
 - **Derived, never stored:** which targets are closed, whether a dart scored,
   each seat's Scorer total, the phase end, the winner.
 
@@ -202,9 +206,9 @@ Scram is unbuilt; this is the capture shape its V1 is designed for.
   wins it? Its second, the closest dart to the bull (Scram Cricket page), needs
   a measurement. Which, if either, becomes the tiebreak, and should a tied game
   stay a tie?
-- Does the phase end mid-visit when the Stopper's dart closes the last target?
-  Proposed reading: yes, the remaining darts are not thrown ("The Scorer does
-  not throw again once the final number is closed" only covers the Scorer).
+- ~~Does the phase end mid-visit when the Stopper's dart closes the last
+  target?~~ Resolved 2026-12-18 by the owner: yes, the phase ends on the
+  closing dart and the rest of that visit is not thrown.
 - Multi-Mark Scram: two marks or three? The source says "two or three".
 - Three-Player Scram: how is "the highest single-round total across all
   rounds" decided if two Scorers tie, and is it one total per round or per
