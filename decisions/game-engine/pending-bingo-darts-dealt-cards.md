@@ -63,3 +63,10 @@ Long-Form, Sequential or Shared-Number Bingo is scheduled.
 ### Marks kernel
 * Good, because it owns marks games.
 * Bad, because its finish rules are a duel or all-seats-done, not a first-to-finish race.
+
+## Evidence / More Information
+Decided: 2026-12-18
+
+* Rules: `docs/game-rules/rulesets/bingo-darts.md` (Capture, Open questions).
+* Owner's choice in the project thread (2026-12-18): "No, every card is different".
+* Code: `app/src/modules/game/bingo-darts.engine.module.ts`, `app/src/lib/game/bingo-darts-seats.ts`, `app/src/lib/game/bingo-darts-play.data.ts`, `app/src/components/layout/games/MarksLadderBar.astro`.
