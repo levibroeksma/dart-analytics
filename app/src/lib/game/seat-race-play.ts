@@ -40,6 +40,17 @@ type SeatRaceState<TSeat extends SeatState> = MultiSeatState<TSeat> & {
   winningSideKey: string | null;
 };
 
+/** What `openTargetReadouts` reads: a folded state with its open targets. */
+type OpenTargetContext = {
+  state(): { open: readonly number[] } | null;
+};
+
+/** What `storedStandings` reads: the stored result rows and the seat names. */
+type StandingsContext<TRow> = {
+  resultsSnapshot: { seats: TRow[] } | null;
+  $store: { game: { seats: readonly { displayName: string }[] } };
+};
+
 type SeatRaceContext<TSeat extends SeatState, TRow> = PlayLifecycleContext<
   unknown,
   GameEngine<DartObservation, SeatRaceState<TSeat>>,
@@ -142,6 +153,37 @@ export function seatRaceResults<TSeat extends SeatState, TRow>(
         }),
       );
     },
+  };
+}
+
+/**
+ * The `OpenNumbersBar` readouts over a folded state's shared `open` list
+ * (Shoot Out, Scram): the open count, blank before the state folds, and
+ * whether a target is open, every target reading open until then.
+ */
+export const openTargetReadouts = {
+  openCountLabel(this: OpenTargetContext): string {
+    const state = this.state();
+    return state ? String(state.open.length) : "";
+  },
+
+  isOpen(this: OpenTargetContext, target: number): boolean {
+    return this.state()?.open.includes(target) ?? true;
+  },
+};
+
+/**
+ * A results sheet's `standings()`: the stored result rows ranked by `rank`
+ * with the seats' display names in stored order; empty before results.
+ */
+export function storedStandings<TRow, TStanding>(
+  rank: (rows: readonly TRow[], names: readonly string[]) => TStanding[],
+) {
+  return function standings(this: StandingsContext<TRow>): TStanding[] {
+    return rank(
+      this.resultsSnapshot?.seats ?? [],
+      this.$store.game.seats.map((seat) => seat.displayName),
+    );
   };
 }
 

@@ -17,6 +17,7 @@ import { OversEngine } from "@modules/game/overs.engine.module";
 import { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
 import { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
+import { ScramEngine } from "@modules/game/scram.engine.module";
 import { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
@@ -1556,6 +1557,55 @@ describe("REPLAY_PRESENTERS.SHOOT_OUT", () => {
       "—",
       "0",
       "0",
+    ]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.SCRAM", () => {
+  const config = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const on = (n: number | null) => ({
+    hitTargetNumber: n,
+    hitZoneKey: n === null ? ("MISS" as const) : ("OUTER_SINGLE" as const),
+    locationX: null,
+    locationY: null,
+  });
+
+  function closingCells(numbers: (number | null)[]) {
+    const engine = new ScramEngine(config);
+    for (const n of numbers.slice(0, -3)) engine.record(on(n));
+    const before = engine.state();
+    for (const n of numbers.slice(-3)) engine.record(on(n));
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.SCRAM.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the Stopper's visit as scoring nothing", () => {
+    expect(closingCells([20, 19, null])).toEqual(["Stopper", "0", "0"]);
+  });
+
+  it("shows the Scorer's points on open targets and the total", () => {
+    expect(closingCells([20, 19, null, 20, 18, 25])).toEqual([
+      "Scorer",
+      "43",
+      "43",
     ]);
   });
 });

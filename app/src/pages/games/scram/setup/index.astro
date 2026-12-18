@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import ScramSetupForm from "@components/layout/games/setup/ScramSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Scram"
+  x-data="scramSetup()"
+>
+  <ScramSetupForm />
+</GameSetupPage>

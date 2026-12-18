@@ -583,6 +583,11 @@ describe("statistics section registry", () => {
     expect(tagsForGameType("SHOOT_OUT")).toEqual(new Set(["board"]));
   });
 
+  it("gives Scram no result direction and only the board tag", () => {
+    expect(RESULT_DIRECTION.SCRAM).toBeNull();
+    expect(tagsForGameType("SCRAM")).toEqual(new Set(["board"]));
+  });
+
   it("gives Steeplechase no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.STEEPLECHASE).toBeNull();
     expect(tagsForGameType("STEEPLECHASE")).toEqual(new Set(["board"]));

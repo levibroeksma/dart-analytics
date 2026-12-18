@@ -4,6 +4,7 @@ import {
   lastStandingSeatLabels,
   placedSeatResult,
   placeOrdinal,
+  totalStandings,
 } from "@lib/game/last-standing-play";
 
 describe("placeOrdinal", () => {
@@ -12,6 +13,26 @@ describe("placeOrdinal", () => {
     expect(placeOrdinal(2)).toBe("2nd");
     expect(placeOrdinal(3)).toBe("3rd");
     expect(placeOrdinal(4)).toBe("4th");
+  });
+});
+
+describe("totalStandings", () => {
+  const row = (total: number) => ({ total });
+
+  it("ranks by total, names in stored order, the clear leader the winner", () => {
+    expect(totalStandings([row(10), row(30)], ["A", "B"])).toEqual([
+      { total: 30, name: "B", place: "1st", winner: true },
+      { total: 10, name: "A", place: "2nd", winner: false },
+    ]);
+  });
+
+  it("shares a place on equal totals, and a shared first has no winner", () => {
+    const places = totalStandings([row(5), row(9), row(9)], ["A", "B", "C"]);
+    expect(places.map((r) => [r.place, r.winner])).toEqual([
+      ["1st", false],
+      ["1st", false],
+      ["3rd", false],
+    ]);
   });
 });
 

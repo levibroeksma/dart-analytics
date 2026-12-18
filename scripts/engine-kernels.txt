@@ -12,6 +12,7 @@ app/src/modules/game/overs.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs
 app/src/modules/game/knockout.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/knockout.md |
 app/src/modules/game/high-and-low.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/high-and-low.md |
 app/src/modules/game/shoot-out.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/shoot-out.md |
+app/src/modules/game/scram.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/scram.md | two phases with Stopper and Scorer roles over one shared board; no kernel owns roles
 app/src/modules/game/steeplechase.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/rulesets/steeplechase.md |
 app/src/modules/game/mulligan.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/rulesets/mulligan.md |
 app/src/modules/game/indy-500.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/indy-500.md |

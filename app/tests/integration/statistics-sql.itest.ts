@@ -53,6 +53,7 @@ const GAME_KEYS = {
   KNOCKOUT: true,
   HIGH_AND_LOW: true,
   SHOOT_OUT: true,
+  SCRAM: true,
   STEEPLECHASE: true,
   MULLIGAN: true,
   INDY_500: true,

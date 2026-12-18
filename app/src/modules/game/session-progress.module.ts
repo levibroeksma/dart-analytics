@@ -55,6 +55,7 @@ import { foldOversState } from "@modules/game/overs.engine.module";
 import { foldKnockoutState } from "@modules/game/knockout.engine.module";
 import { foldHighAndLowState } from "@modules/game/high-and-low.engine.module";
 import { foldShootOutState } from "@modules/game/shoot-out.engine.module";
+import { foldScramState } from "@modules/game/scram.engine.module";
 import { foldSteeplechaseState } from "@modules/game/steeplechase.engine.module";
 import { foldMulliganState } from "@modules/game/mulligan.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
@@ -118,6 +119,7 @@ import type {
   KnockoutSnapshot,
   HighAndLowSnapshot,
   ShootOutSnapshot,
+  ScramSnapshot,
   SteeplechaseSnapshot,
   MulliganSnapshot,
   Indy500Snapshot,
@@ -450,6 +452,21 @@ function shootOut(
   };
 }
 
+function scram(
+  config: Seated<ScramSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldScramState(facts, config);
+  const scorer = state.seats.find((seat) => seat.role === "SCORER");
+  return {
+    detail: joinSubtitle([
+      `Phase ${state.phase} of 2`,
+      `${state.open.length} open`,
+    ]),
+    big: big(scorer?.total, "POINTS"),
+  };
+}
+
 function steeplechase(
   config: Seated<SteeplechaseSnapshot>,
   facts: EngineFacts,
@@ -690,6 +707,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   KNOCKOUT_V1: knockout,
   HIGH_AND_LOW_V1: highAndLow,
   SHOOT_OUT_V1: shootOut,
+  SCRAM_V1: scram,
   STEEPLECHASE_V1: steeplechase,
   MULLIGAN_V1: mulligan,
   INDY_500_V1: indy500,

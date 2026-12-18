@@ -59,6 +59,8 @@ import { highAndLowSetup } from "@lib/game/high-and-low-setup.data";
 import { highAndLowPlay } from "@lib/game/high-and-low-play.data";
 import { shootOutSetup } from "@lib/game/shoot-out-setup.data";
 import { shootOutPlay } from "@lib/game/shoot-out-play.data";
+import { scramSetup } from "@lib/game/scram-setup.data";
+import { scramPlay } from "@lib/game/scram-play.data";
 import { steeplechaseSetup } from "@lib/game/steeplechase-setup.data";
 import { steeplechasePlay } from "@lib/game/steeplechase-play.data";
 import { mulliganSetup } from "@lib/game/mulligan-setup.data";
@@ -116,6 +118,8 @@ describe("registerRouteData", () => {
     ["highAndLowPlay", highAndLowPlay],
     ["shootOutSetup", shootOutSetup],
     ["shootOutPlay", shootOutPlay],
+    ["scramSetup", scramSetup],
+    ["scramPlay", scramPlay],
     ["steeplechaseSetup", steeplechaseSetup],
     ["steeplechasePlay", steeplechasePlay],
     ["mulliganSetup", mulliganSetup],

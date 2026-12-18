@@ -127,4 +127,8 @@ describe("shootOutPlay readouts", () => {
     } as unknown as ShootOutResultsSnapshot);
     expect(ctx.resultsTitle()).toBe("It's a tie");
   });
+
+  it("has no standings before results", () => {
+    expect(contextAfter([]).standings()).toEqual([]);
+  });
 });

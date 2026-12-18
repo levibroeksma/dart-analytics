@@ -6,6 +6,7 @@ import { oversValidator } from "@services/rulesets/overs/overs.validator";
 import { knockoutValidator } from "@services/rulesets/knockout/knockout.validator";
 import { highAndLowValidator } from "@services/rulesets/high-and-low/high-and-low.validator";
 import { shootOutValidator } from "@services/rulesets/shoot-out/shoot-out.validator";
+import { scramValidator } from "@services/rulesets/scram/scram.validator";
 import { steeplechaseValidator } from "@services/rulesets/steeplechase/steeplechase.validator";
 import { mulliganValidator } from "@services/rulesets/mulligan/mulligan.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
@@ -93,6 +94,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the Shoot Out validator for SHOOT_OUT_V1", () => {
     expect(getRulesetValidator("SHOOT_OUT_V1")).toBe(shootOutValidator);
+  });
+
+  it("returns the Scram validator for SCRAM_V1", () => {
+    expect(getRulesetValidator("SCRAM_V1")).toBe(scramValidator);
   });
 
   it("returns the Steeplechase validator for STEEPLECHASE_V1", () => {

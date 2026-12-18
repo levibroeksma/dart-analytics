@@ -11,6 +11,7 @@ import {
   KnockoutConfig,
   HighAndLowConfig,
   ShootOutConfig,
+  ScramConfig,
   SteeplechaseConfig,
   MulliganConfig,
   Indy500Config,
@@ -1003,6 +1004,14 @@ describe("ShootOutConfig", () => {
     expect(RULESET_CONFIGS.SHOOT_OUT_V1).toBe(ShootOutConfig);
     expect(ShootOutConfig.safeParse({}).success).toBe(true);
     expect(ShootOutConfig.safeParse({ lives: 3 }).success).toBe(false);
+  });
+});
+
+describe("ScramConfig", () => {
+  it("is SCRAM_V1's strict locked schema: carries nothing", () => {
+    expect(RULESET_CONFIGS.SCRAM_V1).toBe(ScramConfig);
+    expect(ScramConfig.safeParse({}).success).toBe(true);
+    expect(ScramConfig.safeParse({ lives: 3 }).success).toBe(false);
   });
 });
 

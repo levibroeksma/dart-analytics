@@ -54,4 +54,31 @@ describe("Shoot Out seats", () => {
     ]);
     expect(shootOutStandings([], [])).toEqual([]);
   });
+
+  it("keeps each row's closed, visits and best beside its place", () => {
+    const [first] = shootOutStandings(
+      [
+        {
+          participantRef: "a",
+          sideKey: "a",
+          total: 9,
+          closed: 2,
+          visits: 3,
+          best: 6,
+        },
+      ],
+      ["You"],
+    );
+    expect(first).toEqual({
+      participantRef: "a",
+      sideKey: "a",
+      total: 9,
+      closed: 2,
+      visits: 3,
+      best: 6,
+      name: "You",
+      place: "1st",
+      winner: true,
+    });
+  });
 });

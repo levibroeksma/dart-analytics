@@ -463,6 +463,9 @@ export const HighAndLowConfig = z.object({ lives: z.literal(3) }).strict();
 /** Shoot Out V1 locks every rule (1–20 open, the bull out, N fixed per visit); the config carries nothing. */
 export const ShootOutConfig = z.object({}).strict();
 
+/** Scram V1 locks every rule (21 targets, one dart closes, two phases); the first Stopper is the seat that throws first, so the config carries nothing. */
+export const ScramConfig = z.object({}).strict();
+
 /** Steeplechase V1 locks every rule (course, fences, inner-single clears, three visits, inner-bull finish); the config carries nothing. */
 export const SteeplechaseConfig = z.object({}).strict();
 
@@ -666,7 +669,8 @@ export type RulesetVersionKey =
   | "HIGH_AND_LOW_V1"
   | "SHOOT_OUT_V1"
   | "STEEPLECHASE_V1"
-  | "MULLIGAN_V1";
+  | "MULLIGAN_V1"
+  | "SCRAM_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -705,7 +709,8 @@ export type GameTypeKey =
   | "HIGH_AND_LOW"
   | "SHOOT_OUT"
   | "STEEPLECHASE"
-  | "MULLIGAN";
+  | "MULLIGAN"
+  | "SCRAM";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -758,6 +763,7 @@ export const RULESET_CONFIGS: Record<
   KNOCKOUT_V1: KnockoutConfig,
   HIGH_AND_LOW_V1: HighAndLowConfig,
   SHOOT_OUT_V1: ShootOutConfig,
+  SCRAM_V1: ScramConfig,
   STEEPLECHASE_V1: SteeplechaseConfig,
   MULLIGAN_V1: MulliganConfig,
   INDY_500_V1: Indy500Config,
@@ -969,6 +975,9 @@ export type HighAndLowSnapshot = { lives: 3 };
 /** Shoot Out V1: every rule locked; nothing to carry. */
 export type ShootOutSnapshot = Record<string, never>;
 
+/** Scram V1: every rule locked; nothing to carry. */
+export type ScramSnapshot = Record<string, never>;
+
 /** Steeplechase V1: every rule locked; nothing to carry. */
 export type SteeplechaseSnapshot = Record<string, never>;
 
@@ -1111,7 +1120,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                       ? SteeplechaseSnapshot
                                                                                       : K extends "MULLIGAN_V1"
                                                                                         ? MulliganSnapshot
-                                                                                        : BaseballSnapshot;
+                                                                                        : K extends "SCRAM_V1"
+                                                                                          ? ScramSnapshot
+                                                                                          : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

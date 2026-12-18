@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Scram from "@components/layout/games/interfaces/Scram.astro";
+import ScramResults from "@components/layout/games/result-modals/ScramResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Scram — Play"
+  gameTitle="Scram"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="scramPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/scram/setup">
+    {/* Gameplay view */}
+    <Scram
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <ScramResults />
+  </PlayPageShell>
+</GameLayout>

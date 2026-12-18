@@ -111,6 +111,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Close any open number; each hit scores the numbers still open.",
   },
   {
+    rulesetVersionKey: "SCRAM_V1",
+    gameTypeKey: "SCRAM",
+    group: "MATCH_PLAY",
+    href: "/games/scram/setup",
+    title: "Scram",
+    caption: "One stops, one scores; then the roles swap on a fresh board.",
+  },
+  {
     rulesetVersionKey: "STEEPLECHASE_V1",
     gameTypeKey: "STEEPLECHASE",
     group: "MATCH_PLAY",

@@ -28,6 +28,8 @@ import { highAndLowPlay } from "@lib/game/high-and-low-play.data";
 import { highAndLowSetup } from "@lib/game/high-and-low-setup.data";
 import { shootOutPlay } from "@lib/game/shoot-out-play.data";
 import { shootOutSetup } from "@lib/game/shoot-out-setup.data";
+import { scramPlay } from "@lib/game/scram-play.data";
+import { scramSetup } from "@lib/game/scram-setup.data";
 import { steeplechasePlay } from "@lib/game/steeplechase-play.data";
 import { steeplechaseSetup } from "@lib/game/steeplechase-setup.data";
 import { mulliganPlay } from "@lib/game/mulligan-play.data";
@@ -105,6 +107,8 @@ export const FACTORIES: Record<string, () => object> = {
   highAndLowSetup,
   shootOutPlay,
   shootOutSetup,
+  scramPlay,
+  scramSetup,
   steeplechasePlay,
   steeplechaseSetup,
   mulliganPlay,
