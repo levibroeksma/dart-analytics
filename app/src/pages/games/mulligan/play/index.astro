@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Mulligan from "@components/layout/games/interfaces/Mulligan.astro";
+import MulliganResults from "@components/layout/games/result-modals/MulliganResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Mulligan — Play"
+  gameTitle="Mulligan"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="mulliganPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/mulligan/setup">
+    {/* Gameplay view */}
+    <Mulligan
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <MulliganResults />
+  </PlayPageShell>
+</GameLayout>

@@ -23,6 +23,7 @@ import { knockoutEngineFactory } from "@modules/game/knockout.engine.module";
 import { highAndLowEngineFactory } from "@modules/game/high-and-low.engine.module";
 import { shootOutEngineFactory } from "@modules/game/shoot-out.engine.module";
 import { steeplechaseEngineFactory } from "@modules/game/steeplechase.engine.module";
+import { mulliganEngineFactory } from "@modules/game/mulligan.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
@@ -955,6 +956,41 @@ describe("summarizeProgress — STEEPLECHASE_V1", () => {
     expect(summarizeProgress("STEEPLECHASE_V1", config, facts)).toEqual({
       detail: "2 players · On 1",
       big: { value: "1", label: "CLEARED" },
+    });
+  });
+});
+
+describe("summarizeProgress — MULLIGAN_V1", () => {
+  const config = {
+    numbers: [17, 14, 20, 9, 11, 3],
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const treble = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens on the first number with nothing closed", () => {
+    expect(summarizeProgress("MULLIGAN_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · On 17",
+      big: { value: "0", label: "CLOSED" },
+    });
+  });
+
+  it("reads the thrower's target and numbers closed", () => {
+    const facts = factsAfter(mulliganEngineFactory, config, [
+      treble(17),
+      treble(17),
+      treble(17),
+      treble(20),
+      treble(20),
+      treble(20),
+    ]);
+    expect(summarizeProgress("MULLIGAN_V1", config, facts)).toEqual({
+      detail: "2 players · On 14",
+      big: { value: "1", label: "CLOSED" },
     });
   });
 });

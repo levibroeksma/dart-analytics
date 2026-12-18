@@ -93,6 +93,24 @@ export function activeSeatState<TSeat extends SeatState>(
   return seatStateOf(state, state.activeParticipantRef);
 }
 
+/**
+ * `isVisitOpen` for a per-seat three-dart race whose seats count their open
+ * visit's darts (`dartsInVisit`): open while unstamped, short of
+ * `dartsPerVisit`, the active seat's, and that seat's visit still counting
+ * darts (Steeplechase, Mulligan).
+ */
+export function seatVisitOpen(dartsPerVisit: number) {
+  return <TSeat extends SeatState & { dartsInVisit: number }>(
+    turn: TurnFact,
+    state: MultiSeatState<TSeat>,
+  ): boolean => {
+    if (turn.completedAt !== null || turn.darts.length >= dartsPerVisit)
+      return false;
+    if (turn.participantRef !== state.activeParticipantRef) return false;
+    return activeSeatState(state).dartsInVisit > 0;
+  };
+}
+
 /** The folded seat of `participantRef`, which must be one of `state.seats` (a turn's thrower, the active seat). */
 export function seatStateOf<TSeat extends SeatState>(
   state: Pick<MultiSeatState<TSeat>, "seats">,

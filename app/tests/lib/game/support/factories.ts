@@ -30,6 +30,8 @@ import { shootOutPlay } from "@lib/game/shoot-out-play.data";
 import { shootOutSetup } from "@lib/game/shoot-out-setup.data";
 import { steeplechasePlay } from "@lib/game/steeplechase-play.data";
 import { steeplechaseSetup } from "@lib/game/steeplechase-setup.data";
+import { mulliganPlay } from "@lib/game/mulligan-play.data";
+import { mulliganSetup } from "@lib/game/mulligan-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { castlePlay } from "@lib/game/castle-play.data";
@@ -105,6 +107,8 @@ export const FACTORIES: Record<string, () => object> = {
   shootOutSetup,
   steeplechasePlay,
   steeplechaseSetup,
+  mulliganPlay,
+  mulliganSetup,
   indy500Play,
   indy500Setup,
   castlePlay,

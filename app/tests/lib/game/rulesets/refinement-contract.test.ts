@@ -66,6 +66,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("AroundTheClockV2Config");
   });
 
+  it("covers MulliganConfig's distinct-numbers refinement", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("MulliganConfig");
+  });
+
   for (const contract of REFINEMENT_CONTRACTS) {
     describe(contract.schemaName, () => {
       it("names a schema that types.ts actually exports under that name", () => {

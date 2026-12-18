@@ -12,6 +12,7 @@ import {
   HighAndLowConfig,
   ShootOutConfig,
   SteeplechaseConfig,
+  MulliganConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -1010,6 +1011,32 @@ describe("SteeplechaseConfig", () => {
     expect(RULESET_CONFIGS.STEEPLECHASE_V1).toBe(SteeplechaseConfig);
     expect(SteeplechaseConfig.safeParse({}).success).toBe(true);
     expect(SteeplechaseConfig.safeParse({ lives: 3 }).success).toBe(false);
+  });
+});
+
+describe("MulliganConfig", () => {
+  const numbers = [17, 14, 20, 9, 11, 3];
+
+  it("is MULLIGAN_V1's strict schema: six different numbers from 1–20", () => {
+    expect(RULESET_CONFIGS.MULLIGAN_V1).toBe(MulliganConfig);
+    expect(MulliganConfig.safeParse({ numbers }).success).toBe(true);
+    expect(MulliganConfig.safeParse({}).success).toBe(false);
+    expect(MulliganConfig.safeParse({ numbers, lives: 3 }).success).toBe(false);
+  });
+
+  it("refuses a list that is not six, repeats a number or leaves 1–20", () => {
+    expect(
+      MulliganConfig.safeParse({ numbers: numbers.slice(0, 5) }).success,
+    ).toBe(false);
+    expect(
+      MulliganConfig.safeParse({ numbers: [17, 17, 20, 9, 11, 3] }).success,
+    ).toBe(false);
+    expect(
+      MulliganConfig.safeParse({ numbers: [25, 14, 20, 9, 11, 3] }).success,
+    ).toBe(false);
+    expect(
+      MulliganConfig.safeParse({ numbers: [0, 14, 20, 9, 11, 3] }).success,
+    ).toBe(false);
   });
 });
 

@@ -25,6 +25,7 @@ import { knockoutValidator } from "./knockout/knockout.validator";
 import { highAndLowValidator } from "./high-and-low/high-and-low.validator";
 import { shootOutValidator } from "./shoot-out/shoot-out.validator";
 import { steeplechaseValidator } from "./steeplechase/steeplechase.validator";
+import { mulliganValidator } from "./mulligan/mulligan.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
 import { doublesTrainingValidator } from "./doubles-training/doubles-training.validator";
@@ -89,6 +90,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   HIGH_AND_LOW_V1: highAndLowValidator,
   SHOOT_OUT_V1: shootOutValidator,
   STEEPLECHASE_V1: steeplechaseValidator,
+  MULLIGAN_V1: mulliganValidator,
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,
   PRISONER_V1: prisonerValidator,
 };

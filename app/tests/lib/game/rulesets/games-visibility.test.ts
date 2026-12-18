@@ -35,6 +35,7 @@ describe("visibleGames", () => {
       "KNOCKOUT_V1",
       "HIGH_AND_LOW_V1",
       "SHOOT_OUT_V1",
+      "MULLIGAN_V1",
       "INDY_500_V1",
       "ACE_V1",
       "SCORE_TRAINING_V1",
@@ -98,6 +99,7 @@ describe("visibleGames", () => {
         "HIGH_AND_LOW_V1",
         "SHOOT_OUT_V1",
         "STEEPLECHASE_V1",
+        "MULLIGAN_V1",
         "INDY_500_V1",
         "ACE_V1",
         "TUOD_V1",
@@ -177,6 +179,62 @@ describe("Prisoner card", () => {
   });
 });
 
+/** Every carded game, grouped as the games list shows them. */
+const DESIGN_ORDER = [
+  [
+    "MATCH PLAY",
+    [
+      "501_V2",
+      "121_V1",
+      "CRICKET_V1",
+      "TACTICS_V1",
+      "MICKEY_MOUSE_V1",
+      "FIVES_V1",
+      "BULL_500_V1",
+      "GOTCHA_V1",
+      "OVERS_V1",
+      "KNOCKOUT_V1",
+      "HIGH_AND_LOW_V1",
+      "SHOOT_OUT_V1",
+      "STEEPLECHASE_V1",
+      "MULLIGAN_V1",
+      "INDY_500_V1",
+      "ACE_V1",
+    ],
+  ],
+  [
+    "TRAINING",
+    [
+      "SCORE_TRAINING_V1",
+      "SINGLES_V1",
+      "DOUBLES_TRAINING_V1",
+      "BOBS27_V1",
+      "TUOD_V1",
+    ],
+  ],
+  [
+    "CLASSICS",
+    [
+      "SHANGHAI_V1",
+      "AROUND_THE_CLOCK_V1",
+      "AROUND_THE_CLOCK_V3",
+      "BASEBALL_V1",
+      "KILLER_V1",
+      "FOLLOW_THE_LEADER_V1",
+      "CASTLE_V1",
+      "ENGLISH_CRICKET_V1",
+      "HARE_AND_HOUNDS_V1",
+      "FOOTBALL_DARTS_V1",
+      "WARFARE_V1",
+      "GOLD_HUNT_V1",
+      "GOLF_DARTS_V1",
+      "BOWLING_DARTS_V1",
+      "DOLF_V1",
+      "PRISONER_V1",
+    ],
+  ],
+];
+
 describe("groupedGames", () => {
   it("groups every card in design order", () => {
     expect(
@@ -184,59 +242,7 @@ describe("groupedGames", () => {
         group.title,
         group.games.map((game) => game.rulesetVersionKey),
       ]),
-    ).toEqual([
-      [
-        "MATCH PLAY",
-        [
-          "501_V2",
-          "121_V1",
-          "CRICKET_V1",
-          "TACTICS_V1",
-          "MICKEY_MOUSE_V1",
-          "FIVES_V1",
-          "BULL_500_V1",
-          "GOTCHA_V1",
-          "OVERS_V1",
-          "KNOCKOUT_V1",
-          "HIGH_AND_LOW_V1",
-          "SHOOT_OUT_V1",
-          "STEEPLECHASE_V1",
-          "INDY_500_V1",
-          "ACE_V1",
-        ],
-      ],
-      [
-        "TRAINING",
-        [
-          "SCORE_TRAINING_V1",
-          "SINGLES_V1",
-          "DOUBLES_TRAINING_V1",
-          "BOBS27_V1",
-          "TUOD_V1",
-        ],
-      ],
-      [
-        "CLASSICS",
-        [
-          "SHANGHAI_V1",
-          "AROUND_THE_CLOCK_V1",
-          "AROUND_THE_CLOCK_V3",
-          "BASEBALL_V1",
-          "KILLER_V1",
-          "FOLLOW_THE_LEADER_V1",
-          "CASTLE_V1",
-          "ENGLISH_CRICKET_V1",
-          "HARE_AND_HOUNDS_V1",
-          "FOOTBALL_DARTS_V1",
-          "WARFARE_V1",
-          "GOLD_HUNT_V1",
-          "GOLF_DARTS_V1",
-          "BOWLING_DARTS_V1",
-          "DOLF_V1",
-          "PRISONER_V1",
-        ],
-      ],
-    ]);
+    ).toEqual(DESIGN_ORDER);
   });
 
   it("drops a group with no cards", () => {

@@ -13,7 +13,11 @@ import {
   noPoints,
   pathTarget,
 } from "./track-policies";
-import { activeSeatState, nextSeatIn } from "./seat-state.module";
+import {
+  activeSeatState,
+  nextSeatIn,
+  seatVisitOpen,
+} from "./seat-state.module";
 import type { DartGameSpec, TrackRules } from "./interfaces";
 import type {
   BoardTarget,
@@ -224,17 +228,6 @@ export function foldSteeplechaseState(
   };
 }
 
-/** Open while unstamped, short of three darts, the active seat's, and that seat's visit still counts darts. */
-function isSteeplechaseVisitOpen(
-  turn: TurnFact,
-  state: SteeplechaseState,
-): boolean {
-  if (turn.completedAt !== null || turn.darts.length >= DARTS_PER_VISIT)
-    return false;
-  if (turn.participantRef !== state.activeParticipantRef) return false;
-  return activeSeatState(state).dartsInVisit > 0;
-}
-
 function toTrackSeat(seat: SteeplechaseSeatState): TrackSeat<SteeplechaseExt> {
   return {
     participantRef: seat.participantRef,
@@ -276,7 +269,7 @@ const steeplechaseSpec: DartGameSpec<
   fold: foldSteeplechaseState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
   intent: () => NO_INTENT,
-  isVisitOpen: isSteeplechaseVisitOpen,
+  isVisitOpen: seatVisitOpen(DARTS_PER_VISIT),
   wouldComplete: wouldCompleteSteeplechase,
 };
 

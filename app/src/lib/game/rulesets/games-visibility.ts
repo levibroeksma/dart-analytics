@@ -120,6 +120,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
       "Race round the board one segment a visit; stall three times and you are out.",
   },
   {
+    rulesetVersionKey: "MULLIGAN_V1",
+    gameTypeKey: "MULLIGAN",
+    group: "MATCH_PLAY",
+    href: "/games/mulligan/setup",
+    title: "Mulligan",
+    caption: "Three trebles on each of six numbers in order, then the bull.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",

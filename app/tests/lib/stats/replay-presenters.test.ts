@@ -18,6 +18,7 @@ import { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
 import { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
 import { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
+import { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -1601,6 +1602,56 @@ describe("REPLAY_PRESENTERS.STEEPLECHASE", () => {
     expect(
       lastVisitCells([[20], [null, null, null], [null, null, null]]),
     ).toEqual(["1", "Miss", "1"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.MULLIGAN", () => {
+  const config = {
+    numbers: [17, 14, 20, 9, 11, 3],
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const treble = (n: number | null) => ({
+    hitTargetNumber: n,
+    hitZoneKey: n === null ? ("MISS" as const) : ("TREBLE" as const),
+    locationX: null,
+    locationY: null,
+  });
+
+  function lastVisitCells(visits: (number | null)[][]) {
+    const engine = new MulliganEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const n of visit) engine.record(treble(n));
+    const before = engine.state();
+    for (const n of visits.at(-1)!) engine.record(treble(n));
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.MULLIGAN.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the target the visit started on, its marks and the numbers closed", () => {
+    expect(lastVisitCells([[17, null, 17]])).toEqual(["17", "2", "0"]);
+    expect(
+      lastVisitCells([
+        [17, 17, null],
+        [null, null, null],
+        [17, 14, null],
+      ]),
+    ).toEqual(["17", "2", "1"]);
   });
 });
 

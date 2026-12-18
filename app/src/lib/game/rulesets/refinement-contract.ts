@@ -3,6 +3,7 @@ import {
   AroundTheClockV2Config,
   DoublesTrainingConfig,
   FiveOhOneV2Config,
+  MulliganConfig,
   OneTwentyOneV2Config,
   ScoreTrainingConfig,
   ShanghaiV3Config,
@@ -684,6 +685,31 @@ const fiveOhOneV2Contract: SchemaRefinementContract<FiveOhOneV2Input> = {
   ],
 };
 
+type MulliganInput = z.input<typeof MulliganConfig>;
+
+/** `MulliganConfig` refuses a repeated number; the field-level bounds cannot see the other entries. */
+const mulliganContract: SchemaRefinementContract<MulliganInput> = {
+  schemaName: "MulliganConfig",
+  schema: MulliganConfig,
+  fields: [
+    {
+      field: "numbers",
+      accept: [
+        {
+          label: "six different numbers",
+          config: { numbers: [17, 14, 20, 9, 11, 3] },
+        },
+      ],
+      reject: [
+        {
+          label: "one number twice — load-bearing, every entry in bounds",
+          config: { numbers: [17, 14, 20, 9, 11, 17] },
+        },
+      ],
+    },
+  ],
+};
+
 export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   scoreTrainingContract,
   singlesTrainingContract,
@@ -695,4 +721,5 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   aroundTheClockV2Contract,
   fiveOhOneV2Contract,
   shanghaiV3Contract,
+  mulliganContract,
 ];

@@ -699,6 +699,28 @@ describe("rejectSeatRequest — STEEPLECHASE_V1", () => {
   });
 });
 
+describe("rejectSeatRequest — MULLIGAN_V1", () => {
+  const seat = (sideKey: string) => ({
+    participantTypeKey: "GUEST" as const,
+    sideKey,
+    displayName: `Seat ${sideKey}`,
+  });
+  const owner = { ...seat("A"), participantTypeKey: "PLAYER" as const };
+
+  it("needs at least two seats and takes up to four", () => {
+    expect(rejectSeatRequest([owner], "MULLIGAN_V1")).toBe(
+      "MULLIGAN_V1 needs at least 2 seats.",
+    );
+    expect(rejectSeatRequest([owner, seat("B")], "MULLIGAN_V1")).toBeNull();
+    expect(
+      rejectSeatRequest(
+        [owner, seat("B"), seat("C"), seat("D")],
+        "MULLIGAN_V1",
+      ),
+    ).toBeNull();
+  });
+});
+
 describe("rejectSeatRequest — INDY_500_V1", () => {
   const seat = (sideKey: string) => ({
     participantTypeKey: "GUEST" as const,

@@ -42,6 +42,8 @@ import { shootOutSetup } from "@lib/game/shoot-out-setup.data";
 import { shootOutPlay } from "@lib/game/shoot-out-play.data";
 import { steeplechaseSetup } from "@lib/game/steeplechase-setup.data";
 import { steeplechasePlay } from "@lib/game/steeplechase-play.data";
+import { mulliganSetup } from "@lib/game/mulligan-setup.data";
+import { mulliganPlay } from "@lib/game/mulligan-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { castleSetup } from "@lib/game/castle-setup.data";
@@ -150,6 +152,8 @@ function registerSeatedGameData(Alpine: Alpine) {
   Alpine.data("shootOutPlay", shootOutPlay);
   Alpine.data("steeplechaseSetup", steeplechaseSetup);
   Alpine.data("steeplechasePlay", steeplechasePlay);
+  Alpine.data("mulliganSetup", mulliganSetup);
+  Alpine.data("mulliganPlay", mulliganPlay);
   Alpine.data("indy500Setup", indy500Setup);
   Alpine.data("indy500Play", indy500Play);
   Alpine.data("castleSetup", castleSetup);
