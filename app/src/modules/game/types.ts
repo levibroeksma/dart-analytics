@@ -1331,6 +1331,19 @@ export type MulliganState = MultiSeatState<MulliganSeatState> & {
   seats: MulliganSeatState[];
 };
 
+/** One Bingo Darts seat: its marks on its own `card` (in card order, three closes a number), its dart tallies and the open visit's dart count. */
+export type BingoDartsSeatState = MarksSeatState & {
+  card: number[];
+  dartsInVisit: number;
+};
+
+/** Bingo Darts' folded state: every seat's card progress, and the first seat to close its card once `COMPLETE`. */
+export type BingoDartsState = MultiSeatState<BingoDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  seats: BingoDartsSeatState[];
+};
+
 /**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open

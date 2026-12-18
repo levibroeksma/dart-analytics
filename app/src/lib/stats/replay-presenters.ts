@@ -1,5 +1,6 @@
 import { steeplechaseReachedLabel } from "@lib/game/steeplechase-seats";
 import { mulliganReachedLabel } from "@lib/game/mulligan-seats";
+import { closedCount } from "@modules/game/bingo-darts.engine.module";
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
@@ -79,6 +80,7 @@ import type {
   ScramSeatState,
   SteeplechaseSeatState,
   MulliganSeatState,
+  BingoDartsSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -777,6 +779,19 @@ const MULLIGAN = seatPresenter<MulliganSeatState>(
 );
 
 /**
+ * Bingo Darts: the marks the visit put on the thrower's card and the numbers
+ * closed after it, of five; the session line is each seat's numbers closed.
+ */
+const BINGO_DARTS = seatPresenter<BingoDartsSeatState>(
+  (prior, seat) => [
+    ["Marks", effectiveMarks(seat) - effectiveMarks(prior)],
+    ["Closed", `${closedCount(seat)}/5`],
+  ],
+  "Closed",
+  (seat) => closedCount(seat),
+);
+
+/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -963,6 +978,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   SCRAM,
   STEEPLECHASE,
   MULLIGAN,
+  BINGO_DARTS,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

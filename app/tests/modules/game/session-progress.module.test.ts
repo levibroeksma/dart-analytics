@@ -25,6 +25,7 @@ import { shootOutEngineFactory } from "@modules/game/shoot-out.engine.module";
 import { scramEngineFactory } from "@modules/game/scram.engine.module";
 import { steeplechaseEngineFactory } from "@modules/game/steeplechase.engine.module";
 import { mulliganEngineFactory } from "@modules/game/mulligan.engine.module";
+import { bingoDartsEngineFactory } from "@modules/game/bingo-darts.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
@@ -1025,6 +1026,44 @@ describe("summarizeProgress — MULLIGAN_V1", () => {
     ]);
     expect(summarizeProgress("MULLIGAN_V1", config, facts)).toEqual({
       detail: "2 players · On 14",
+      big: { value: "1", label: "CLOSED" },
+    });
+  });
+});
+
+describe("summarizeProgress — BINGO_DARTS_V1", () => {
+  const config = {
+    cards: [
+      [3, 9, 11, 14, 17],
+      [1, 2, 4, 5, 6],
+    ],
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const treble = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens with the whole card to close", () => {
+    expect(summarizeProgress("BINGO_DARTS_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · 5 to close",
+      big: { value: "0", label: "CLOSED" },
+    });
+  });
+
+  it("reads the thrower's numbers closed and what is left", () => {
+    const facts = factsAfter(bingoDartsEngineFactory, config, [
+      treble(17),
+      treble(20),
+      treble(20),
+      treble(1),
+      treble(2),
+      treble(20),
+    ]);
+    expect(summarizeProgress("BINGO_DARTS_V1", config, facts)).toEqual({
+      detail: "2 players · 4 to close",
       big: { value: "1", label: "CLOSED" },
     });
   });

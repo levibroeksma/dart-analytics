@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import BingoDarts from "@components/layout/games/interfaces/BingoDarts.astro";
+import BingoDartsResults from "@components/layout/games/result-modals/BingoDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Bingo Darts — Play"
+  gameTitle="Bingo Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="bingoDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/bingo-darts/setup">
+    {/* Gameplay view */}
+    <BingoDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <BingoDartsResults />
+  </PlayPageShell>
+</GameLayout>

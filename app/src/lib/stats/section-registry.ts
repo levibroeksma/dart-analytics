@@ -526,6 +526,7 @@ export const RESULT_DIRECTION: Readonly<Record<GameTypeKey, ResultDirection>> =
     SCRAM: null,
     STEEPLECHASE: null,
     MULLIGAN: null,
+    BINGO_DARTS: null,
     INDY_500: null,
     CASTLE: null,
     ENGLISH_CRICKET: null,

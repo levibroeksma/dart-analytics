@@ -31,6 +31,7 @@ const SCORE_TRAINING_LAYOUT: ReadonlySet<string> = new Set([
 describe("HEATMAP_ONLY_LAYOUTS", () => {
   it("holds the plain-heatmap games, never a dedicated layout", () => {
     expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual([
+      "BINGO_DARTS_V1",
       "BOWLING_DARTS_V1",
       "BULL_500_V1",
       "CASTLE_V1",

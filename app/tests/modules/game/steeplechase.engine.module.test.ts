@@ -160,6 +160,13 @@ describe("SteeplechaseEngine", () => {
     expect(state.winningSideKey).toBe("A");
   });
 
+  it("refuses every dart once a seat has won", () => {
+    const engine = new SteeplechaseEngine({ ...config(), seats: [seat(1)] });
+    for (const observation of clearRun(21)) engine.record(observation);
+    expect(engine.state().status).toBe("COMPLETE");
+    expect(() => engine.record(miss)).toThrow(/ended/);
+  });
+
   it("is registered and folds the same from facts", () => {
     const engine = steeplechaseEngineFactory.create(config());
     engine.record(clear(20));

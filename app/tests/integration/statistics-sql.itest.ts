@@ -56,6 +56,7 @@ const GAME_KEYS = {
   SCRAM: true,
   STEEPLECHASE: true,
   MULLIGAN: true,
+  BINGO_DARTS: true,
   INDY_500: true,
   CASTLE: true,
   ENGLISH_CRICKET: true,

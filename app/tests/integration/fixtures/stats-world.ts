@@ -218,6 +218,19 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { numbers: [20, 19, 18, 17, 16, 15] },
     script: UNIVERSAL_SCRIPT,
   },
+  BINGO_DARTS: {
+    rulesetVersionKey: "BINGO_DARTS_V1",
+    stageTypeKey: "LEG",
+    configuration: {
+      cards: [
+        [1, 2, 3, 4, 5],
+        [6, 7, 8, 9, 10],
+        [11, 12, 13, 14, 15],
+        [16, 17, 18, 19, 20],
+      ],
+    },
+    script: UNIVERSAL_SCRIPT,
+  },
   INDY_500: {
     rulesetVersionKey: "INDY_500_V1",
     stageTypeKey: "EXERCISE_BLOCK",

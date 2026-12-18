@@ -13,6 +13,7 @@ import {
   seatStateOf,
   toObservation,
   seatVisitOpen,
+  perSeatRaceSpec,
 } from "@modules/game/seat-state.module";
 import type { SeatFact } from "@lib/types";
 import type {
@@ -450,5 +451,48 @@ describe("seatVisitOpen", () => {
     expect(open(turn(1, "2026-12-18T00:00:00Z"), state(1))).toBe(false);
     expect(open(turn(1, null, "p2"), state(1))).toBe(false);
     expect(open(turn(1), state(0))).toBe(false);
+  });
+});
+
+describe("perSeatRaceSpec", () => {
+  type RaceState = {
+    activeParticipantRef: string;
+    status: "IN_PROGRESS" | "COMPLETE";
+    seats: { participantRef: string; sideKey: string; dartsInVisit: number }[];
+  };
+  const state = (status: RaceState["status"]): RaceState => ({
+    activeParticipantRef: "p1",
+    status,
+    seats: [{ participantRef: "p1", sideKey: "A", dartsInVisit: 1 }],
+  });
+  const spec = perSeatRaceSpec<unknown, RaceState>({
+    rulesetVersionKey: "BINGO_DARTS_V1",
+    fold: () => state("IN_PROGRESS"),
+    wouldComplete: () => true,
+  });
+  const dart = {
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  };
+  const open = {
+    participantRef: "p1",
+    completedAt: null,
+    darts: [{}],
+  } as unknown as TurnFact;
+
+  it("plays per-seat stages with three-dart visits for the active seat", () => {
+    expect(spec.stageOwnership).toBe("PER_SEAT");
+    expect(spec.isVisitOpen(open, state("IN_PROGRESS"), null)).toBe(true);
+  });
+
+  it("refuses darts and asks no completion once the game has ended", () => {
+    expect(spec.refusal(state("IN_PROGRESS"), null)).toBeNull();
+    expect(spec.refusal(state("COMPLETE"), null)).toMatch(/ended/);
+    expect(spec.wouldComplete(state("IN_PROGRESS"), dart, null, null)).toBe(
+      true,
+    );
+    expect(spec.wouldComplete(state("COMPLETE"), dart, null, null)).toBe(false);
   });
 });

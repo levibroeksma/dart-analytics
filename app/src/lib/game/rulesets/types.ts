@@ -481,6 +481,26 @@ export const MulliganConfig = z
   })
   .strict();
 
+/** Bingo Darts V1: one card per seat in seat order, five different numbers 1–20 each, dealt at random at setup with no number on two cards; marks and the any-order close are locked. */
+export const BingoDartsConfig = z
+  .object({
+    cards: z
+      .array(
+        z
+          .array(z.number().int().min(1).max(20))
+          .length(5)
+          .refine((card) => new Set(card).size === card.length, {
+            message: "a card's numbers must all be different",
+          }),
+      )
+      .min(2)
+      .max(4)
+      .refine((cards) => new Set(cards.flat()).size === cards.flat().length, {
+        message: "no number may be on two cards",
+      }),
+  })
+  .strict();
+
 /** Indy 500 V1 locks its target at 500 and a pit stop every 100; the config only carries them. */
 export const Indy500Config = z
   .object({ target: z.literal(500), pit_interval: z.literal(100) })
@@ -670,7 +690,8 @@ export type RulesetVersionKey =
   | "SHOOT_OUT_V1"
   | "STEEPLECHASE_V1"
   | "MULLIGAN_V1"
-  | "SCRAM_V1";
+  | "SCRAM_V1"
+  | "BINGO_DARTS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -710,7 +731,8 @@ export type GameTypeKey =
   | "SHOOT_OUT"
   | "STEEPLECHASE"
   | "MULLIGAN"
-  | "SCRAM";
+  | "SCRAM"
+  | "BINGO_DARTS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -766,6 +788,7 @@ export const RULESET_CONFIGS: Record<
   SCRAM_V1: ScramConfig,
   STEEPLECHASE_V1: SteeplechaseConfig,
   MULLIGAN_V1: MulliganConfig,
+  BINGO_DARTS_V1: BingoDartsConfig,
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
@@ -984,6 +1007,9 @@ export type SteeplechaseSnapshot = Record<string, never>;
 /** Mulligan V1: the six numbers in the order they close. */
 export type MulliganSnapshot = { numbers: number[] };
 
+/** Bingo Darts V1: each seat's card, in seat order. */
+export type BingoDartsSnapshot = { cards: number[][] };
+
 /** Indy 500 V1: exactly 500, a pit stop at every 100, both locked. */
 export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 
@@ -1122,7 +1148,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                         ? MulliganSnapshot
                                                                                         : K extends "SCRAM_V1"
                                                                                           ? ScramSnapshot
-                                                                                          : BaseballSnapshot;
+                                                                                          : K extends "BINGO_DARTS_V1"
+                                                                                            ? BingoDartsSnapshot
+                                                                                            : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

@@ -136,6 +136,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Three trebles on each of six numbers in order, then the bull.",
   },
   {
+    rulesetVersionKey: "BINGO_DARTS_V1",
+    gameTypeKey: "BINGO_DARTS",
+    group: "MATCH_PLAY",
+    href: "/games/bingo-darts/setup",
+    title: "Bingo Darts",
+    caption: "Close the five numbers on your dealt card before anyone else.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",
