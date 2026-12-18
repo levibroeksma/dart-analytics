@@ -621,34 +621,53 @@ function splitRangeResponse<M>(
 }
 
 /**
- * The bucket a run's range request asks for: the read's own bucket, or for a
- * `none` read whole months, or days when the run starts mid-month (a month
- * bucket would floor to the month's start and take in darts before it).
- * Null for a `none` run that starts mid-day: any bucket would floor to before
- * its start, so its windows are fetched one by one.
+ * The API's bucket cap (`MAX_BUCKETS`, D367): a request's span over its
+ * nominal unit length, rounded up, plus one for the floor, at most 120.
  */
-function rangeBucketFor<M>(
+const MAX_RANGE_BUCKETS = 120;
+
+const NOMINAL_UNIT_MS: Record<"day" | "week" | "month", number> = {
+  day: 86_400_000,
+  week: 7 * 86_400_000,
+  month: 31 * 86_400_000,
+};
+
+/** The run cut into consecutive slices that each fit the API's bucket cap as one request. */
+function capSlices<M>(
   request: ChunkRequest<M>,
   windows: readonly ChunkWindowSpan[],
-): Bucket | null {
-  if (request.requestBucket !== "none") return request.requestBucket;
-  const from = windows[0]!.from;
-  if (isChunkStart(from, "month", request.tz)) return "month";
-  return isChunkStart(from, "day", request.tz) ? "day" : null;
+): ChunkWindowSpan[][] {
+  const bucket = rangeBucketOf(request);
+  const unitMs = NOMINAL_UNIT_MS[bucket as keyof typeof NOMINAL_UNIT_MS];
+  const fits = (from: string, to: string) =>
+    unitMs === undefined ||
+    Math.ceil((Date.parse(to) - Date.parse(from)) / unitMs) + 1 <=
+      MAX_RANGE_BUCKETS;
+  const slices: ChunkWindowSpan[][] = [];
+  for (const window of windows) {
+    const current = slices[slices.length - 1];
+    if (current && fits(current[0]!.from, window.to)) current.push(window);
+    else slices.push([window]);
+  }
+  return slices;
+}
+
+/** The bucket a range request asks for: the read's own, or months for a `none` read. */
+function rangeBucketOf<M>(request: ChunkRequest<M>): Bucket {
+  return request.requestBucket === "none" ? "month" : request.requestBucket;
 }
 
 /**
- * One request for the whole run, split into per-window chunks; closed ones
- * are stored. A run that cannot be read as one range, or whose response
- * skipped sessions (the count cannot be split by window), is fetched one
- * window at a time instead.
+ * One request for a slice of a run, split into per-window chunks; closed
+ * ones are stored. A `none` slice asks for month buckets (every window of
+ * it starts a month). A response that skipped sessions (the count cannot be
+ * split by window) is refetched one window at a time instead.
  */
 async function fetchRange<M>(
   request: ChunkRequest<M>,
   windows: readonly ChunkWindowSpan[],
 ): Promise<CachedSeries<M>[]> {
-  const bucket = rangeBucketFor(request, windows);
-  if (bucket === null) return fetchEachWindow(request, windows);
+  const bucket = rangeBucketOf(request);
   const response = await request.fetcher({
     from: windows[0]!.from,
     to: windows[windows.length - 1]!.to,
@@ -677,9 +696,24 @@ function fetchEachWindow<M>(
   );
 }
 
+/** A slice as one range request, or one request per window when it is over the fold cap. */
+async function fetchSlice<M>(
+  request: ChunkRequest<M>,
+  windows: readonly ChunkWindowSpan[],
+): Promise<CachedSeries<M>[]> {
+  try {
+    return await fetchRange(request, windows);
+  } catch (error) {
+    if (!isFoldCapError(error) || windows.length < 2) throw error;
+    return fetchEachWindow(request, windows);
+  }
+}
+
 /**
- * A run's chunks: one range request when the section is bucketable, falling
- * back to one request per window when the range is over the fold cap.
+ * A run's chunks. A bucketable run is read as range requests of at most
+ * requests that each fit the API's bucket cap. A `none` run whose first window does
+ * not start a month fetches that window on its own: any bucket would floor
+ * to before its start and take in darts outside the read.
  */
 async function fetchRun<M>(
   request: ChunkRequest<M>,
@@ -687,12 +721,17 @@ async function fetchRun<M>(
   bucketable: boolean,
 ): Promise<CachedSeries<M>[]> {
   if (!bucketable) return fetchEachWindow(request, windows);
-  try {
-    return await fetchRange(request, windows);
-  } catch (error) {
-    if (!isFoldCapError(error) || windows.length < 2) throw error;
-    return fetchEachWindow(request, windows);
-  }
+  const unaligned =
+    request.requestBucket === "none" &&
+    !isChunkStart(windows[0]!.from, "month", request.tz);
+  const head = unaligned ? windows.slice(0, 1) : [];
+  const rest = windows.slice(head.length);
+  const slices = capSlices(request, rest);
+  const parts = await Promise.all([
+    fetchEachWindow(request, head),
+    ...slices.map((slice) => fetchSlice(request, slice)),
+  ]);
+  return parts.flat();
 }
 
 /** The buckets of the whole range: one merged bucket for `none`, months regrouped for `year`, else every chunk's buckets in start order. */
