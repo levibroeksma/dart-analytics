@@ -63,3 +63,10 @@ Multi-Mark, Cricket-Numbers or Quick Scram, a tiebreak or more than two seats is
 ### Visit points kernel per seat
 * Good, because it books visit totals.
 * Bad, because the Stopper's visits score nothing and the phase end has to cut a visit short, so the kernel would mostly be bypassed.
+
+## Evidence / More Information
+Decided: 2026-12-18
+
+* Rules: `docs/game-rules/rulesets/scram.md` (How to play, Capture, Open questions).
+* Owner's choice in the project thread (2026-12-18): "Yes, end the phase at once".
+* Code: `app/src/modules/game/scram.engine.module.ts`, `app/src/lib/game/scram-seats.ts`, `app/src/lib/game/scram-play.data.ts`, `app/src/components/layout/games/OpenNumbersBar.astro`.
