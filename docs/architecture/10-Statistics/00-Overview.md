@@ -2,7 +2,7 @@
 status: canonical
 scope: architecture/statistics
 read-when: designing or building any detailed statistics page, insight section, statistics endpoint, or the statistics client cache
-updated: 2026-12-17
+updated: 2026-12-18
 -->
 
 # Statistics — Overview
@@ -316,11 +316,12 @@ behind one module; Alpine stores read through it.
   the bucket unit for `day`/`week`/`month`, calendar months in `tz` for
   `none`/`year`, in the browser's zone when the read has no `tz` — reads
   whatever chunks are already cached, and fetches each run of missing ones as
-  one range request (month buckets for `none`, day buckets when the run starts
-  mid-month, so nothing is floored to before the window), split back into
+  range requests that each fit the API's 120-bucket cap (month buckets for
+  `none`; a `none` run starting mid-month fetches its first chunk on its own,
+  so nothing is floored to before the window) <!-- 2026-12-18 -->, split back into
   chunks; the first chunk keeps the bucket the server floored to before its
-  start. A run over the fold cap, a run whose response skipped sessions (the
-  count cannot be split by chunk) and a `none` run starting mid-day fall back
+  start. A run over the fold cap and a run whose response skipped sessions (the
+  count cannot be split by chunk) fall back
   to one request per chunk, four in flight (D0610) <!-- 2026-12-17 -->. Results are merged
   with `mergeMetrics(sectionId, a, b)` (`lib/stats/merge-metrics.ts`): numeric
   leaves sum, `maxTarget` merges by `max` with `null` as the identity, and
