@@ -51,6 +51,7 @@ describe("RULESET_CAPABILITIES", () => {
       "SHANGHAI_V1",
       "SHANGHAI_V2",
       "SHANGHAI_V3",
+      "SHOOT_OUT_V1",
       "SINGLES_V1",
       "SINGLES_V2",
       "SINGLES_V3",
@@ -211,6 +212,7 @@ describe("capableRulesets", () => {
       "SHANGHAI_V1",
       "SHANGHAI_V2",
       "SHANGHAI_V3",
+      "SHOOT_OUT_V1",
       "SINGLES_V1",
       "SINGLES_V2",
       "SINGLES_V3",
@@ -605,6 +607,22 @@ describe("HIGH_AND_LOW_V1", () => {
   it("belongs to the HIGH_AND_LOW game type with the board and scoring tags", () => {
     expect(GAME_TYPE_BY_RULESET.HIGH_AND_LOW_V1).toBe("HIGH_AND_LOW");
     expect(STATS_TAGS.HIGH_AND_LOW_V1).toEqual(["board", "scoring"]);
+  });
+});
+
+describe("SHOOT_OUT_V1", () => {
+  it("takes the per-dart pairs: tapped darts or the board, never visit totals", () => {
+    expect(RULESET_CAPABILITIES.SHOOT_OUT_V1).toEqual(
+      RULESET_CAPABILITIES.FIVES_V1,
+    );
+    expect(supportsMode("SHOOT_OUT_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the SHOOT_OUT game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.SHOOT_OUT_V1).toBe("SHOOT_OUT");
+    expect(STATS_TAGS.SHOOT_OUT_V1).toEqual(["board"]);
   });
 });
 

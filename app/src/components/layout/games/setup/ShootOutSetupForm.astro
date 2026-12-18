@@ -1,0 +1,31 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One to three guests: `SHOOT_OUT_MIN_GUESTS`/`SHOOT_OUT_MAX_GUESTS` in
+// `shoot-out-seats.ts`, which this prerendered form cannot import (its
+// client imports run at build time).
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 3;
+const lockedRows = [
+  { label: "NUMBERS", value: "1–20, bull out" },
+  { label: "HIT", value: "Any ring of an open number" },
+  { label: "SCORE", value: "Hits × open at visit start" },
+];
+const infoSection = {
+  title: "Shoot Out rules",
+  description:
+    "Close the board together. Every number from 1 to 20 starts open. A dart in any ring of an open number is a hit and closes that number for everyone. A visit scores its hits times the numbers open when the visit started. The game ends when the last number closes; the highest total wins, and equal totals are a tie. Two to four players, in the order seated. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Shoot Out"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={MIN_GUESTS}
+  maxGuests={MAX_GUESTS}
+/>

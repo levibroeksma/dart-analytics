@@ -1,8 +1,9 @@
 ---
 /**
- * Play screen for the seated number/bull/miss games (Indy 500, Castle, English
- * Cricket, Golf Darts): seat shell, big value, stat tiles (the first is also the
+ * Seated number/bull/miss play screen (Indy 500, Castle, English Cricket, Golf
+ * Darts, Shoot Out): seat shell, big value, stat tiles (the first is also the
  * waiting seat's stat), `VisitPreview` and `NumberBullMissRecreationalInput`.
+ * @slot between Forwarded to `SeatedPlayScreen` (Shoot Out's numbers strip)
  * @param {string} bigKey State key the big value reads
  * @param {object[]} tiles `{ label, key }` per stat tile; non-empty
  * @slot boardActions Extra keys for the board's bottom row (Golf Darts' Stop)
@@ -24,7 +25,6 @@ import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
 import VisitPreview from "@components/layout/games/VisitPreview.astro";
 import NumberBullMissRecreationalInput from "@components/layout/games/NumberBullMissRecreationalInput.astro";
 
-// Tiles
 const toTile = ({ label, key }: { label: string; key: string }): Tile => ({
   label,
   value: (c) => c(key),
@@ -39,6 +39,10 @@ const padKey = await Astro.slots.render("padKey");
   tiles={[toTile(first), ...rest.map(toTile)]}
   {...props}
 >
+  <slot
+    name="between"
+    slot="between"
+  />
   {hasBoardActions && (
     <slot
       name="boardActions"

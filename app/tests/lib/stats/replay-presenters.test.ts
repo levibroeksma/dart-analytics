@@ -16,6 +16,7 @@ import { GotchaEngine } from "@modules/game/gotcha.engine.module";
 import { OversEngine } from "@modules/game/overs.engine.module";
 import { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
+import { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -1508,6 +1509,52 @@ describe("REPLAY_PRESENTERS.HIGH_AND_LOW", () => {
     expect(lastCells([60, 70])).toEqual(["60", "Beat", "3"]);
     expect(lastCells([60, 50])).toEqual(["60", "Miss", "2"]);
     expect(lastCells([60, 50, 40])).toEqual(["60", "Set", "2"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.SHOOT_OUT", () => {
+  const config = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const on = (n: number | null) => ({
+    hitTargetNumber: n,
+    hitZoneKey: n === null ? ("MISS" as const) : ("OUTER_SINGLE" as const),
+    locationX: null,
+    locationY: null,
+  });
+
+  function closingCells(numbers: (number | null)[]) {
+    const engine = new ShootOutEngine(config);
+    for (const n of numbers.slice(0, -3)) engine.record(on(n));
+    const before = engine.state();
+    for (const n of numbers.slice(-3)) engine.record(on(n));
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.SHOOT_OUT.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the numbers a visit closed, its points and the total", () => {
+    expect(closingCells([20, 19, null])).toEqual(["20 19", "40", "40"]);
+    expect(closingCells([20, 19, null, null, null, null])).toEqual([
+      "—",
+      "0",
+      "0",
+    ]);
   });
 });
 

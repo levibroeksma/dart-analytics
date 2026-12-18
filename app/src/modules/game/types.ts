@@ -1226,6 +1226,34 @@ export type HighAndLowState = MultiSeatState<HighAndLowSeatState> & {
 };
 
 /**
+ * One Shoot Out seat: its total over closed visits, closed visits, each
+ * closed visit's score in order, its best visit, the numbers it closed in
+ * order, and the open visit's points and dart count.
+ */
+export type ShootOutSeatState = SeatState & {
+  total: number;
+  visits: number;
+  visitScores: number[];
+  best: number;
+  closed: number[];
+  openPoints: number;
+  dartsInVisit: number;
+};
+
+/**
+ * Shoot Out's folded state: the numbers still open (ascending), the active
+ * visit's multiplier (the open count when it started), and the outcome;
+ * equal highest totals at the end are a `TIE` with no winner.
+ */
+export type ShootOutState = MultiSeatState<ShootOutSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE" | "TIE";
+  winningSideKey: string | null;
+  open: number[];
+  multiplier: number;
+  seats: ShootOutSeatState[];
+};
+
+/**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open
  * visit's darts) and was at the open visit's start (`owedAtVisitStart`), and

@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import ShootOutSetupForm from "@components/layout/games/setup/ShootOutSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Shoot Out"
+  x-data="shootOutSetup()"
+>
+  <ShootOutSetupForm />
+</GameSetupPage>

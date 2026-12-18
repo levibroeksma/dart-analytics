@@ -45,6 +45,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
       "INDY_500_V1",
       "KNOCKOUT_V1",
       "OVERS_V1",
+      "SHOOT_OUT_V1",
       "WARFARE_V1",
     ]);
     for (const key of HEATMAP_ONLY_LAYOUTS)

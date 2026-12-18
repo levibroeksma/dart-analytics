@@ -5,6 +5,7 @@ import { gotchaValidator } from "@services/rulesets/gotcha/gotcha.validator";
 import { oversValidator } from "@services/rulesets/overs/overs.validator";
 import { knockoutValidator } from "@services/rulesets/knockout/knockout.validator";
 import { highAndLowValidator } from "@services/rulesets/high-and-low/high-and-low.validator";
+import { shootOutValidator } from "@services/rulesets/shoot-out/shoot-out.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
 import { englishCricketValidator } from "@services/rulesets/english-cricket/english-cricket.validator";
@@ -86,6 +87,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the High and Low validator for HIGH_AND_LOW_V1", () => {
     expect(getRulesetValidator("HIGH_AND_LOW_V1")).toBe(highAndLowValidator);
+  });
+
+  it("returns the Shoot Out validator for SHOOT_OUT_V1", () => {
+    expect(getRulesetValidator("SHOOT_OUT_V1")).toBe(shootOutValidator);
   });
 
   it("returns the Bob's 27 validator for BOBS27_V1", () => {
