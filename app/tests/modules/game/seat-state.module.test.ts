@@ -12,6 +12,7 @@ import {
   seatedRefusal,
   seatStateOf,
   toObservation,
+  seatVisitOpen,
 } from "@modules/game/seat-state.module";
 import type { SeatFact } from "@lib/types";
 import type {
@@ -416,5 +417,38 @@ describe("lastStandingOutcome", () => {
       status: "COMPLETE",
       winningSideKey: "B",
     });
+  });
+});
+
+describe("seatVisitOpen", () => {
+  const open = seatVisitOpen(3);
+  const state = (dartsInVisit: number) => ({
+    activeParticipantRef: "p1",
+    seats: [
+      { participantRef: "p1", sideKey: "A", dartsInVisit },
+      { participantRef: "p2", sideKey: "B", dartsInVisit: 0 },
+    ],
+  });
+  const turn = (
+    darts: number,
+    completedAt: string | null = null,
+    participantRef = "p1",
+  ) =>
+    ({
+      participantRef,
+      completedAt,
+      darts: Array.from({ length: darts }, () => ({})),
+    }) as unknown as TurnFact;
+
+  it("keeps the active seat's unstamped visit open while it still counts darts", () => {
+    expect(open(turn(1), state(1))).toBe(true);
+    expect(open(turn(2), state(2))).toBe(true);
+  });
+
+  it("closes at the dart limit, on a stamp, for another seat, or once the seat's visit closed", () => {
+    expect(open(turn(3), state(3))).toBe(false);
+    expect(open(turn(1, "2026-12-18T00:00:00Z"), state(1))).toBe(false);
+    expect(open(turn(1, null, "p2"), state(1))).toBe(false);
+    expect(open(turn(1), state(0))).toBe(false);
   });
 });

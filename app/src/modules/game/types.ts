@@ -1279,6 +1279,32 @@ export type SteeplechaseState = MultiSeatState<SteeplechaseSeatState> & {
 };
 
 /**
+ * One Mulligan seat: its course `position` (0–5 the six numbers, 6 the bull)
+ * and that target's board number (`target`, 25 the bull), numbers `closed`,
+ * `marks` on the current number, every dart thrown (`darts`) and the marks
+ * among them (`hits`, the bull finish included), the open visit's dart count
+ * and its status.
+ */
+export type MulliganSeatState = SeatState & {
+  position: number;
+  target: number;
+  closed: number;
+  marks: number;
+  darts: number;
+  hits: number;
+  dartsInVisit: number;
+  status: "IN_PROGRESS" | "FINISHED";
+};
+
+/** Mulligan's folded state: the configured `numbers` in closing order, and the first seat to hit the bull once `COMPLETE`. */
+export type MulliganState = MultiSeatState<MulliganSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  numbers: number[];
+  seats: MulliganSeatState[];
+};
+
+/**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open
  * visit's darts) and was at the open visit's start (`owedAtVisitStart`), and

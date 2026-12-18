@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import MulliganSetupForm from "@components/layout/games/setup/MulliganSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Mulligan"
+  x-data="mulliganSetup()"
+>
+  <MulliganSetupForm />
+</GameSetupPage>

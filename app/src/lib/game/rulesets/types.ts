@@ -466,6 +466,18 @@ export const ShootOutConfig = z.object({}).strict();
 /** Steeplechase V1 locks every rule (course, fences, inner-single clears, three visits, inner-bull finish); the config carries nothing. */
 export const SteeplechaseConfig = z.object({}).strict();
 
+/** Mulligan V1: the six numbers (1–20, all different) in the order they close; marks, trebles and the bull finish are locked. */
+export const MulliganConfig = z
+  .object({
+    numbers: z
+      .array(z.number().int().min(1).max(20))
+      .length(6)
+      .refine((numbers) => new Set(numbers).size === numbers.length, {
+        message: "numbers must all be different",
+      }),
+  })
+  .strict();
+
 /** Indy 500 V1 locks its target at 500 and a pit stop every 100; the config only carries them. */
 export const Indy500Config = z
   .object({ target: z.literal(500), pit_interval: z.literal(100) })
@@ -653,7 +665,8 @@ export type RulesetVersionKey =
   | "KNOCKOUT_V1"
   | "HIGH_AND_LOW_V1"
   | "SHOOT_OUT_V1"
-  | "STEEPLECHASE_V1";
+  | "STEEPLECHASE_V1"
+  | "MULLIGAN_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -691,7 +704,8 @@ export type GameTypeKey =
   | "KNOCKOUT"
   | "HIGH_AND_LOW"
   | "SHOOT_OUT"
-  | "STEEPLECHASE";
+  | "STEEPLECHASE"
+  | "MULLIGAN";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -745,6 +759,7 @@ export const RULESET_CONFIGS: Record<
   HIGH_AND_LOW_V1: HighAndLowConfig,
   SHOOT_OUT_V1: ShootOutConfig,
   STEEPLECHASE_V1: SteeplechaseConfig,
+  MULLIGAN_V1: MulliganConfig,
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
@@ -957,6 +972,9 @@ export type ShootOutSnapshot = Record<string, never>;
 /** Steeplechase V1: every rule locked; nothing to carry. */
 export type SteeplechaseSnapshot = Record<string, never>;
 
+/** Mulligan V1: the six numbers in the order they close. */
+export type MulliganSnapshot = { numbers: number[] };
+
 /** Indy 500 V1: exactly 500, a pit stop at every 100, both locked. */
 export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 
@@ -1091,7 +1109,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                     ? ShootOutSnapshot
                                                                                     : K extends "STEEPLECHASE_V1"
                                                                                       ? SteeplechaseSnapshot
-                                                                                      : BaseballSnapshot;
+                                                                                      : K extends "MULLIGAN_V1"
+                                                                                        ? MulliganSnapshot
+                                                                                        : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

@@ -1,0 +1,60 @@
+---
+// Components
+import Select from "@components/forms/Select.astro";
+import LockedSetupForm from "./LockedSetupForm.astro";
+import SettingLabel from "./SettingLabel.astro";
+
+// Data
+const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+const lockedRows = [
+  { label: "MARK", value: "Treble of the current number" },
+  { label: "CLOSE", value: "3 marks, then the next number" },
+  { label: "FINISH", value: "Either bull, after all six" },
+];
+const numberOptions = Array.from({ length: 20 }, (_, i) => 20 - i).map(
+  (value) => ({ value, label: String(value) }),
+);
+const infoSection = {
+  title: "Mulligan rules",
+  description:
+    "Close six numbers in the order set below, then hit the bull. Only a treble of your current number is a mark; singles, doubles and other numbers count for nothing. Three marks close a number, and your next dart is already on the next one. Marks carry between visits. Once all six are closed, either bull wins at once. Two to four players, in the order seated, each on the same list. Tap the darts or use the visual board.",
+};
+---
+
+<LockedSetupForm
+  title="Mulligan"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={1}
+  maxGuests={3}
+>
+  <div
+    slot="notes"
+    class="flex flex-col gap-2"
+  >
+    <SettingLabel text="NUMBERS, IN ORDER" />
+    <ol class="grid grid-cols-3 gap-2">
+      {ORDINALS.map((ordinal, index) => (
+        <li class="flex flex-col gap-1">
+          <span class="font-mono text-eyebrow uppercase text-muted">
+            {ordinal}
+          </span>
+          <Select
+            options={numberOptions}
+            model={`numbers[${index}]`}
+            ariaLabel={`${ordinal} number`}
+          />
+        </li>
+      ))}
+    </ol>
+    <p
+      class="text-sm text-muted-foreground"
+      x-show="!numbersValid()"
+      x-cloak
+    >
+      Pick six different numbers to play Mulligan.
+    </p>
+  </div>
+</LockedSetupForm>

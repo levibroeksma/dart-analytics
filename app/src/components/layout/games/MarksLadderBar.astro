@@ -1,0 +1,43 @@
+---
+/**
+ * Mulligan's ladder bar: `SharedTargetBar` with the thrower's target and what
+ * marks it, over the six numbers and the bull in closing order, each cell lit
+ * closed, current or ahead with three mark pips; the cells pulse as skeletons
+ * until the folded state exists.
+ */
+import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+
+const PIPS = [0, 1, 2];
+const cellState =
+  "{ loading: 'animate-pulse bg-skeleton text-transparent', closed: 'text-muted opacity-35', current: 'bg-accent text-foreground font-semibold', ahead: 'bg-accent/20 text-foreground' }[cell.state]";
+---
+
+<SharedTargetBar
+  label="Number"
+  valueExpr="targetLabel()"
+  captionExpr="targetCaption()"
+>
+  <ol class="grid grid-cols-7 gap-1">
+    <template x-for="(cell, index) in ladder()">
+      <li
+        class="flex h-10 flex-col items-center justify-center gap-1 rounded-row font-mono text-xs tabular-nums transition-opacity"
+        :class={cellState}
+      >
+        <span x-text="cell.label || '00'"></span>
+        <span
+          class="flex gap-0.5"
+          x-show="cell.label !== 'B'"
+          x-cloak
+          aria-hidden="true"
+        >
+          {PIPS.map((pip) => (
+            <span
+              class="size-1 rounded-full"
+              :class={`cell.marks > ${pip} ? 'bg-current' : 'bg-current opacity-25'`}
+            />
+          ))}
+        </span>
+      </li>
+    </template>
+  </ol>
+</SharedTargetBar>

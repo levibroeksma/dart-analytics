@@ -1,8 +1,9 @@
 # Mulligan
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-18)
+Game type: `MULLIGAN`
 Entry points: standalone
-Kernel: MARKS
+Kernel: TRACK
 
 ## Features
 
@@ -63,7 +64,7 @@ four, so Mulligan has no single-player mode.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 2 seats (min 2, max 4) | Editable |
-| Target numbers | Six different numbers from 1–20, in the order they close | Editable |
+| Target numbers | Six different numbers from 1–20, in the order they close; prefilled 20 down to 15 | Editable |
 | Marks to close a number | 3 | Shown, locked |
 | Counts as a mark | Treble of the current target only | Shown, locked |
 | Last target | Bull (inner or outer) | Shown, locked |
@@ -149,7 +150,9 @@ thrown, and treble hit rate at the current target.
 
 ## Capture
 
-Mulligan is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-18), on the Track kernel rather than
+Marks: each seat walks its own fixed list of targets, which is a Track path,
+and a mark only counts toward the current target.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
   ANALYTICS + VISUAL_BOARD — a mark is read off the dart's number and ring, so
@@ -180,11 +183,9 @@ Mulligan is unbuilt; this is the capture shape its V1 is designed for.
 
 ## Open questions
 
-- Darts after a close in the same visit: V1 judges each dart against the
-  target current when thrown, so a close on dart 1 lets darts 2 and 3 count
-  toward the next number. The source's tip about the bull says darts after
-  closing the last number "won't count as marks", which could mean closing
-  ends the visit's progress. Which reading?
+- ~~Darts after a close in the same visit~~: resolved 2026-12-18 by the
+  owner: each dart is judged against the target current when thrown, so a
+  close on dart 1 lets darts 2 and 3 count toward the next number.
 - Duplicate numbers: the source describes six numbers from three picks each.
   V1 requires six different numbers. If two seats pick the same number, is
   the list shorter, or is a pick refused?

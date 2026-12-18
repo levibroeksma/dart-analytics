@@ -25,6 +25,7 @@ import type { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import type { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
 import type { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
 import type { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
+import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -64,6 +65,7 @@ import type {
   HighAndLowState,
   ShootOutState,
   SteeplechaseState,
+  MulliganState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -118,6 +120,7 @@ import type {
   HighAndLowSnapshot,
   ShootOutSnapshot,
   SteeplechaseSnapshot,
+  MulliganSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -780,6 +783,12 @@ export type ShootOutSetupContext = GotchaSetupContext;
 
 /** Steeplechase setup: every rule locked; Start needs one to three guests seated (two to four seats). */
 export type SteeplechaseSetupContext = GotchaSetupContext;
+
+/** Mulligan setup: the six numbers in closing order, all different; Start needs one to three guests seated (two to four seats). */
+export type MulliganSetupContext = GotchaSetupContext & {
+  numbers: number[];
+  numbersValid(): boolean;
+};
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1690,6 +1699,38 @@ export type SteeplechaseStanding = Standing<
 export type SteeplechaseResultsSnapshot =
   SeatRaceResults<SteeplechaseSeatResult>;
 
+/** One seat's Mulligan result: the target it was on (`Won` once finished), numbers closed, marks on the current number, darts thrown and marks among them. */
+export type MulliganSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  reached: string;
+  closed: number;
+  marks: number;
+  status: "IN_PROGRESS" | "FINISHED";
+  darts: number;
+  hits: number;
+};
+
+/** One standings row on the Mulligan results sheet: furthest first, with `closedLabel` (`4/6`), `marksLabel` (`2/3`) and the mark `rate`. */
+export type MulliganStanding = Standing<
+  MulliganSeatResult & {
+    place: string;
+    closedLabel: string;
+    marksLabel: string;
+    rate: string;
+  }
+>;
+
+/** Stored final snapshot of a Mulligan session; `winningSideKey` is the seat that hit the bull. */
+export type MulliganResultsSnapshot = SeatRaceResults<MulliganSeatResult>;
+
+/** One cell of the Mulligan ladder for the thrower: its label (`17`, `B`), state and marks on it. */
+export type MulliganLadderCell = {
+  label: string;
+  state: "loading" | "closed" | "current" | "ahead";
+  marks: number;
+};
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -2101,6 +2142,23 @@ export interface SteeplechasePlayContext
   courseCell(this: SteeplechasePlayContext, index: number): string;
   previewSegments(this: SteeplechasePlayContext): GamePreviewSegment[];
   standings(this: SteeplechasePlayContext): SteeplechaseStanding[];
+}
+
+/** Alpine context of the Mulligan play page: the thrower's target, what marks it, the ladder of the six numbers and the bull, and the standings. */
+export interface MulliganPlayContext
+  extends
+    NumberBullMissRaceContext<
+      MulliganPlayContext,
+      MulliganSnapshot,
+      MulliganEngine,
+      MulliganResultsSnapshot,
+      MulliganState
+    >,
+    SeatLabelReadouts<MulliganPlayContext, "target" | "marks" | "closed"> {
+  targetCaption(this: MulliganPlayContext): string;
+  ladder(this: MulliganPlayContext): MulliganLadderCell[];
+  previewSegments(this: MulliganPlayContext): GamePreviewSegment[];
+  standings(this: MulliganPlayContext): MulliganStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

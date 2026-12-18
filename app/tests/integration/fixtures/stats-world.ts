@@ -206,6 +206,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { lives: 3 },
     script: UNIVERSAL_SCRIPT,
   },
+  MULLIGAN: {
+    rulesetVersionKey: "MULLIGAN_V1",
+    stageTypeKey: "LEG",
+    configuration: { numbers: [20, 19, 18, 17, 16, 15] },
+    script: UNIVERSAL_SCRIPT,
+  },
   INDY_500: {
     rulesetVersionKey: "INDY_500_V1",
     stageTypeKey: "EXERCISE_BLOCK",

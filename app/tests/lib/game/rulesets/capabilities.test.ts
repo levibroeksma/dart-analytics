@@ -45,6 +45,7 @@ describe("RULESET_CAPABILITIES", () => {
       "KILLER_V1",
       "KNOCKOUT_V1",
       "MICKEY_MOUSE_V1",
+      "MULLIGAN_V1",
       "OVERS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
@@ -207,6 +208,7 @@ describe("capableRulesets", () => {
       "KILLER_V1",
       "KNOCKOUT_V1",
       "MICKEY_MOUSE_V1",
+      "MULLIGAN_V1",
       "OVERS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
@@ -641,6 +643,22 @@ describe("STEEPLECHASE_V1", () => {
   it("belongs to the STEEPLECHASE game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.STEEPLECHASE_V1).toBe("STEEPLECHASE");
     expect(STATS_TAGS.STEEPLECHASE_V1).toEqual(["board"]);
+  });
+});
+
+describe("MULLIGAN_V1", () => {
+  it("takes the per-dart pairs: a mark is read off the ring, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.MULLIGAN_V1).toEqual(
+      RULESET_CAPABILITIES.FIVES_V1,
+    );
+    expect(supportsMode("MULLIGAN_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the MULLIGAN game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.MULLIGAN_V1).toBe("MULLIGAN");
+    expect(STATS_TAGS.MULLIGAN_V1).toEqual(["board"]);
   });
 });
 

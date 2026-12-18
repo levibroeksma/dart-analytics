@@ -1,4 +1,5 @@
 import { steeplechaseReachedLabel } from "@lib/game/steeplechase-seats";
+import { mulliganReachedLabel } from "@lib/game/mulligan-seats";
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
@@ -76,6 +77,7 @@ import type {
   HighAndLowSeatState,
   ShootOutSeatState,
   SteeplechaseSeatState,
+  MulliganSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -745,6 +747,20 @@ const STEEPLECHASE = seatPresenter<SteeplechaseSeatState>(
 );
 
 /**
+ * Mulligan: the target the visit started on, the marks it made and the
+ * numbers closed after it; the session line is each seat's numbers closed.
+ */
+const MULLIGAN = seatPresenter<MulliganSeatState>(
+  (prior, seat) => [
+    ["Target", mulliganReachedLabel(prior)],
+    ["Marks", seat.hits - prior.hits],
+    ["Closed", seat.closed],
+  ],
+  "Closed",
+  (seat) => seat.closed,
+);
+
+/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -929,6 +945,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   HIGH_AND_LOW,
   SHOOT_OUT,
   STEEPLECHASE,
+  MULLIGAN,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,
