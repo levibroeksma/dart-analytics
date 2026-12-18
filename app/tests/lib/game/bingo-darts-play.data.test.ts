@@ -150,4 +150,13 @@ describe("bingoDartsPlay readouts", () => {
       ["3rd", "You", "3/5", false],
     ]);
   });
+
+  it("titles the result with the seat that cleared its card", () => {
+    const ctx = contextAfter([], {
+      status: "COMPLETE",
+      winningSideKey: "B",
+      seats: [],
+    } as unknown as BingoDartsResultsSnapshot);
+    expect(ctx.resultsTitle()).toBe("Sam wins!");
+  });
 });

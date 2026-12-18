@@ -125,6 +125,15 @@ describe("MulliganEngine", () => {
     expect(engine.state().seats[0].hits).toBe(0);
   });
 
+  it("asks no completion once a seat has won", () => {
+    const engine = new MulliganEngine({ ...config(), seats: [seat(1)] });
+    for (const number of NUMBERS)
+      visit(engine, [treble(number), treble(number), treble(number)]);
+    engine.record(dart(25, "INNER_BULL"));
+    expect(engine.state().status).toBe("COMPLETE");
+    expect(engine.wouldComplete(dart(25, "INNER_BULL"))).toBe(false);
+  });
+
   it("is registered and folds the same from facts", () => {
     const engine = mulliganEngineFactory.create(config());
     visit(engine, [treble(17), miss, miss]);

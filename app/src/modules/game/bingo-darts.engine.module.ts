@@ -1,6 +1,5 @@
 import type { BingoDartsSnapshot, Seated } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
-import { NO_INTENT, endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
@@ -16,9 +15,8 @@ import { activeSeat } from "./seat-rota.module";
 import {
   activeSeatState,
   foldSeatStates,
-  seatVisitOpen,
+  perSeatRaceSpec,
 } from "./seat-state.module";
-import type { DartGameSpec } from "./interfaces";
 import type {
   BingoDartsSeatState,
   BingoDartsState,
@@ -29,9 +27,6 @@ import type {
 
 /** Numbers on one card (Short-Form Bingo, `bingo-darts.md` §Config & presets). */
 export const BINGO_CARD_SIZE = 5;
-
-const DARTS_PER_VISIT = 3;
-const GAME_ENDED = endedRefusal("game has ended");
 
 /** The marks a dart puts on `card`: its ring's marks on the card's number, or nothing off the card (the bull never is on one). */
 export function bingoHit(
@@ -105,30 +100,14 @@ export function bingoMarkedDarts(
   return marked;
 }
 
-/** Whether the dart ends the game: it closes the last open number on the active seat's card. */
-function wouldCompleteBingo(
-  state: BingoDartsState,
-  observation: DartObservation,
-): boolean {
-  if (state.status !== "IN_PROGRESS") return false;
-  return (
-    applyBingoDart(activeSeatState(state), observation).status === "COMPLETE"
-  );
-}
-
 /** Bingo Darts' rules for the dart engine shell: per-seat stages, no stored intent (any card number is a fair aim). */
-const bingoDartsSpec: DartGameSpec<
-  Seated<BingoDartsSnapshot>,
-  BingoDartsState
-> = {
+const bingoDartsSpec = perSeatRaceSpec({
   rulesetVersionKey: "BINGO_DARTS_V1",
-  stageOwnership: "PER_SEAT",
   fold: foldBingoDartsState,
-  refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
-  intent: () => NO_INTENT,
-  isVisitOpen: seatVisitOpen(DARTS_PER_VISIT),
-  wouldComplete: wouldCompleteBingo,
-};
+  /** The dart that closes the last open number on the thrower's card ends the game. */
+  wouldComplete: (state, observation) =>
+    applyBingoDart(activeSeatState(state), observation).status === "COMPLETE",
+});
 
 /** Bingo Darts (Pattern 18), hand-written on the marks bookkeeping, built by the dart engine shell. */
 export class BingoDartsEngine extends dartGameEngineClass(bingoDartsSpec) {}

@@ -1,4 +1,6 @@
-import type { SeatFact } from "@lib/types";
+import type { RulesetVersionKey, SeatFact } from "@lib/types";
+import { endedRefusal } from "./turn-log.module";
+import type { DartGameSpec } from "./interfaces";
 import type {
   DartFact,
   DartObservation,
@@ -108,6 +110,35 @@ export function seatVisitOpen(dartsPerVisit: number) {
       return false;
     if (turn.participantRef !== state.activeParticipantRef) return false;
     return activeSeatState(state).dartsInVisit > 0;
+  };
+}
+
+/**
+ * The dart-shell spec of a per-seat race of three-dart visits that stores no
+ * intent (Steeplechase, Mulligan, Bingo Darts): `PER_SEAT` stages, every dart
+ * refused once the fold leaves `IN_PROGRESS`, `seatVisitOpen` visits, and
+ * `wouldComplete` asked only while the game is in progress.
+ */
+export function perSeatRaceSpec<
+  TConfig,
+  TState extends MultiSeatState<SeatState & { dartsInVisit: number }> & {
+    status: string;
+  },
+>(race: {
+  rulesetVersionKey: RulesetVersionKey;
+  fold: (facts: EngineFacts, config: TConfig) => TState;
+  wouldComplete: (state: TState, observation: DartObservation) => boolean;
+}): DartGameSpec<TConfig, TState> {
+  const ended = endedRefusal("game has ended");
+  return {
+    rulesetVersionKey: race.rulesetVersionKey,
+    stageOwnership: "PER_SEAT",
+    fold: race.fold,
+    refusal: (state) => (state.status === "IN_PROGRESS" ? null : ended),
+    isVisitOpen: seatVisitOpen(3),
+    wouldComplete: (state, input) =>
+      state.status === "IN_PROGRESS" &&
+      race.wouldComplete(state, input as DartObservation),
   };
 }
 

@@ -1,6 +1,6 @@
 import type { Seated, SteeplechaseSnapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
-import { NO_INTENT, endedRefusal } from "./turn-log.module";
+import { endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
@@ -16,9 +16,9 @@ import {
 import {
   activeSeatState,
   nextSeatIn,
-  seatVisitOpen,
+  perSeatRaceSpec,
 } from "./seat-state.module";
-import type { DartGameSpec, TrackRules } from "./interfaces";
+import type { TrackRules } from "./interfaces";
 import type {
   BoardTarget,
   DartObservation,
@@ -260,18 +260,11 @@ function wouldCompleteSteeplechase(
 }
 
 /** Steeplechase's rules for the dart engine shell: per-seat stages, no stored intent (the target is the seat's position). */
-const steeplechaseSpec: DartGameSpec<
-  Seated<SteeplechaseSnapshot>,
-  SteeplechaseState
-> = {
+const steeplechaseSpec = perSeatRaceSpec({
   rulesetVersionKey: "STEEPLECHASE_V1",
-  stageOwnership: "PER_SEAT",
   fold: foldSteeplechaseState,
-  refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
-  intent: () => NO_INTENT,
-  isVisitOpen: seatVisitOpen(DARTS_PER_VISIT),
   wouldComplete: wouldCompleteSteeplechase,
-};
+});
 
 /** Steeplechase (Pattern 18) on the Track kernel, built by the dart engine shell. */
 export class SteeplechaseEngine extends dartGameEngineClass(steeplechaseSpec) {}

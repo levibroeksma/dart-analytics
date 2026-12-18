@@ -111,15 +111,14 @@ const bingoDartsPlayReadouts = {
   standings: storedStandings(bingoDartsStandings),
 };
 
-export function bingoDartsPlay() {
-  return seatRaceBoardPlay(
-    {
-      gameTypeKey: "BINGO_DARTS",
-      rulesetVersionKey: "BINGO_DARTS_V1",
-      isEngine: (engine): engine is BingoDartsEngine =>
-        engine instanceof BingoDartsEngine,
-      seatResult: bingoDartsSeatResult,
-    },
-    bingoDartsPlayReadouts,
-  );
-}
+/** The play-page wiring: Bingo Darts' ruleset, engine and stored result rows. */
+const BINGO_DARTS_PLAY = {
+  gameTypeKey: "BINGO_DARTS",
+  rulesetVersionKey: "BINGO_DARTS_V1",
+  isEngine: (engine: unknown): engine is BingoDartsEngine =>
+    engine instanceof BingoDartsEngine,
+  seatResult: bingoDartsSeatResult,
+} as const;
+
+export const bingoDartsPlay = () =>
+  seatRaceBoardPlay(BINGO_DARTS_PLAY, bingoDartsPlayReadouts);

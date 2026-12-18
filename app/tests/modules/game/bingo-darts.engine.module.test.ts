@@ -96,6 +96,7 @@ describe("BingoDartsEngine", () => {
     expect(state.activeParticipantRef).toBe("p1");
     expect(engine.facts().turns.at(-1)?.darts).toHaveLength(2);
     expect(() => engine.record(miss)).toThrow();
+    expect(engine.wouldComplete(treble(20))).toBe(false);
   });
 
   it("is registered and folds the same from facts", () => {
