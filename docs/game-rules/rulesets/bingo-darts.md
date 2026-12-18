@@ -70,7 +70,7 @@ dart is the one that closes the last number.
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. Each seat's card is dealt at random when the game is set up and does
 not change. V1 deals without replacement across seats: no number is on two
-cards (see Open questions).
+cards (owner's ruling, 2026-12-18).
 
 ## How to play
 
@@ -167,9 +167,7 @@ rule kernel walks.
 
 ## Open questions
 
-- May two seats be dealt the same number? The source says each card is
-  "different" and a card is a "set" of numbers, but does not say whether
-  cards may overlap. V1 deals without replacement (asked 2026-12-18). Within one card, numbers do not
-  repeat. A deal without replacement across seats still fits Short-Form
-  (4 seats x 5 numbers = 20); it would limit Long-Form (V2+) cards.
+- ~~May two seats be dealt the same number?~~ Resolved 2026-12-18 by the
+  owner: no, every card is different; V1 deals without replacement across
+  seats (4 seats x 5 numbers = 20). It would limit Long-Form (V2+) cards.
 - Single-seat play: a solo race to clear a card is not in the source. Wanted?

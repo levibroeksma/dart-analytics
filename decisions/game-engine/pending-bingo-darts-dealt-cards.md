@@ -20,6 +20,7 @@ Bingo Darts (`docs/game-rules/rulesets/bingo-darts.md`) gives each of two to fou
 
 ## Decision Drivers
 * The deal is a fact of the game, not a fold over darts, so it has to be stored; nothing derived may be.
+* The owner ruled (2026-12-18): no number is on two cards.
 * Seat-indexed per-seat config already exists (Killer's and Castle's `seat_numbers`).
 * No dart affects another seat's card.
 * Design first: the screens are drawn and approved before the PR.
@@ -32,7 +33,7 @@ Bingo Darts (`docs/game-rules/rulesets/bingo-darts.md`) gives each of two to fou
 ## Decision Outcome
 Chosen option: "`cards` in the config, marks-close bookkeeping", because the cards are the game's own setup and read plainly in the snapshot, and the per-seat marks bookkeeping (cap at three, extra marks lost, close mid-visit) already exists.
 
-- `BingoDartsConfig` holds 2–4 cards of five different numbers 1–20; a refinement refuses a number on two cards (V1 deals without replacement; asked of the owner 2026-12-18). The preset carries a valid two-seat deal; `dealBingoCards` deals fresh cards for the seated count at Start and sends them as overrides.
+- `BingoDartsConfig` holds 2–4 cards of five different numbers 1–20; a refinement refuses a number on two cards (the owner's ruling, 2026-12-18: every card is different). The preset carries a valid two-seat deal; `dealBingoCards` deals fresh cards for the seated count at Start and sends them as overrides.
 - `foldBingoDartsState` folds each seat's own darts with `applyMarksDart` over `bingoHit` (the card number's ring marks; off-card, bull and miss mark nothing). The first seat to close its card wins; later darts are refused. `wouldComplete` is the closing dart.
 - The Marks kernel is not used: its two-seat path is a points duel and its many-seat path waits for every seat, while Bingo is a first-to-finish race. The engine is `HAND_WRITTEN`.
 - Play: `NumberBullMissPlayScreen` (four seats) with `MarksLadderBar`, now configurable, showing the thrower's card; results use `StandingsSummary` (Closed, Marks, Darts).
@@ -45,7 +46,7 @@ Chosen option: "`cards` in the config, marks-close bookkeeping", because the car
 High. Engine tests cover marks by ring, off-card darts, extra marks lost, the mid-visit win, refusal after it, rehydration and undo; setup tests check the dealt cards.
 
 ### Revisit When
-Long-Form, Sequential or Shared-Number Bingo is scheduled, or the owner allows overlapping cards.
+Long-Form, Sequential or Shared-Number Bingo is scheduled.
 
 ### Confirmation
 `app/tests/modules/game/bingo-darts.engine.module.test.ts`, `app/tests/lib/game/bingo-darts-seats.test.ts`, `app/tests/lib/game/bingo-darts-setup.data.test.ts`.
