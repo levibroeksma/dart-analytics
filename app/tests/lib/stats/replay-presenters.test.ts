@@ -20,6 +20,7 @@ import { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
 import { ScramEngine } from "@modules/game/scram.engine.module";
 import { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import { MulliganEngine } from "@modules/game/mulligan.engine.module";
+import { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -1702,6 +1703,59 @@ describe("REPLAY_PRESENTERS.MULLIGAN", () => {
         [17, 14, null],
       ]),
     ).toEqual(["17", "2", "1"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.BINGO_DARTS", () => {
+  const config = {
+    cards: [
+      [3, 9, 11, 14, 17],
+      [1, 2, 4, 5, 6],
+    ],
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const treble = (n: number | null) => ({
+    hitTargetNumber: n,
+    hitZoneKey: n === null ? ("MISS" as const) : ("TREBLE" as const),
+    locationX: null,
+    locationY: null,
+  });
+
+  function lastVisitCells(visits: (number | null)[][]) {
+    const engine = new BingoDartsEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const n of visit) engine.record(treble(n));
+    const before = engine.state();
+    for (const n of visits.at(-1)!) engine.record(treble(n));
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.BINGO_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the marks the visit added and the numbers closed after it", () => {
+    expect(lastVisitCells([[17, null, 20]])).toEqual(["3", "1/5"]);
+    expect(
+      lastVisitCells([
+        [17, 17, null],
+        [null, null, null],
+        [14, 9, 1],
+      ]),
+    ).toEqual(["6", "3/5"]);
   });
 });
 

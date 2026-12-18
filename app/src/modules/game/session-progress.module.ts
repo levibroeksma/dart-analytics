@@ -58,6 +58,11 @@ import { foldShootOutState } from "@modules/game/shoot-out.engine.module";
 import { foldScramState } from "@modules/game/scram.engine.module";
 import { foldSteeplechaseState } from "@modules/game/steeplechase.engine.module";
 import { foldMulliganState } from "@modules/game/mulligan.engine.module";
+import {
+  BINGO_CARD_SIZE,
+  closedCount,
+  foldBingoDartsState,
+} from "@modules/game/bingo-darts.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
 import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
@@ -122,6 +127,7 @@ import type {
   ScramSnapshot,
   SteeplechaseSnapshot,
   MulliganSnapshot,
+  BingoDartsSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
   PrisonerSnapshot,
@@ -499,6 +505,21 @@ function mulligan(
   };
 }
 
+function bingoDarts(
+  config: Seated<BingoDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldBingoDartsState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      seat ? `${BINGO_CARD_SIZE - closedCount(seat)} to close` : "",
+    ]),
+    big: big(seat ? closedCount(seat) : undefined, "CLOSED"),
+  };
+}
+
 function bull500(
   config: Seated<Bull500Snapshot>,
   facts: EngineFacts,
@@ -710,6 +731,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   SCRAM_V1: scram,
   STEEPLECHASE_V1: steeplechase,
   MULLIGAN_V1: mulligan,
+  BINGO_DARTS_V1: bingoDarts,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,

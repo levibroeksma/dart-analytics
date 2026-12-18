@@ -65,6 +65,8 @@ import { steeplechaseSetup } from "@lib/game/steeplechase-setup.data";
 import { steeplechasePlay } from "@lib/game/steeplechase-play.data";
 import { mulliganSetup } from "@lib/game/mulligan-setup.data";
 import { mulliganPlay } from "@lib/game/mulligan-play.data";
+import { bingoDartsSetup } from "@lib/game/bingo-darts-setup.data";
+import { bingoDartsPlay } from "@lib/game/bingo-darts-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { castleSetup } from "@lib/game/castle-setup.data";
@@ -124,6 +126,8 @@ describe("registerRouteData", () => {
     ["steeplechasePlay", steeplechasePlay],
     ["mulliganSetup", mulliganSetup],
     ["mulliganPlay", mulliganPlay],
+    ["bingoDartsSetup", bingoDartsSetup],
+    ["bingoDartsPlay", bingoDartsPlay],
     ["indy500Setup", indy500Setup],
     ["indy500Play", indy500Play],
     ["castleSetup", castleSetup],

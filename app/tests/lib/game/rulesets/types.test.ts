@@ -14,6 +14,7 @@ import {
   ScramConfig,
   SteeplechaseConfig,
   MulliganConfig,
+  BingoDartsConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -1045,6 +1046,39 @@ describe("MulliganConfig", () => {
     ).toBe(false);
     expect(
       MulliganConfig.safeParse({ numbers: [0, 14, 20, 9, 11, 3] }).success,
+    ).toBe(false);
+  });
+});
+
+describe("BingoDartsConfig", () => {
+  const cards = [
+    [17, 14, 20, 9, 11],
+    [3, 6, 12, 1, 19],
+  ];
+
+  it("is BINGO_DARTS_V1's strict schema: two to four cards of five numbers", () => {
+    expect(RULESET_CONFIGS.BINGO_DARTS_V1).toBe(BingoDartsConfig);
+    expect(BingoDartsConfig.safeParse({ cards }).success).toBe(true);
+    expect(BingoDartsConfig.safeParse({}).success).toBe(false);
+    expect(BingoDartsConfig.safeParse({ cards, lives: 3 }).success).toBe(false);
+    expect(BingoDartsConfig.safeParse({ cards: [cards[0]] }).success).toBe(
+      false,
+    );
+  });
+
+  it("refuses a card that is not five, leaves 1–20 or repeats a number", () => {
+    const withFirst = (card: number[]) => ({ cards: [card, cards[1]] });
+    expect(BingoDartsConfig.safeParse(withFirst([17, 14, 20, 9])).success).toBe(
+      false,
+    );
+    expect(
+      BingoDartsConfig.safeParse(withFirst([25, 14, 20, 9, 11])).success,
+    ).toBe(false);
+    expect(
+      BingoDartsConfig.safeParse(withFirst([17, 17, 20, 9, 11])).success,
+    ).toBe(false);
+    expect(
+      BingoDartsConfig.safeParse(withFirst([17, 14, 20, 9, 3])).success,
     ).toBe(false);
   });
 });

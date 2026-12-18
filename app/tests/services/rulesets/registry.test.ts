@@ -9,6 +9,7 @@ import { shootOutValidator } from "@services/rulesets/shoot-out/shoot-out.valida
 import { scramValidator } from "@services/rulesets/scram/scram.validator";
 import { steeplechaseValidator } from "@services/rulesets/steeplechase/steeplechase.validator";
 import { mulliganValidator } from "@services/rulesets/mulligan/mulligan.validator";
+import { bingoDartsValidator } from "@services/rulesets/bingo-darts/bingo-darts.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
 import { englishCricketValidator } from "@services/rulesets/english-cricket/english-cricket.validator";
@@ -106,6 +107,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the Mulligan validator for MULLIGAN_V1", () => {
     expect(getRulesetValidator("MULLIGAN_V1")).toBe(mulliganValidator);
+  });
+
+  it("returns the BingoDarts validator for BINGO_DARTS_V1", () => {
+    expect(getRulesetValidator("BINGO_DARTS_V1")).toBe(bingoDartsValidator);
   });
 
   it("returns the Bob's 27 validator for BOBS27_V1", () => {

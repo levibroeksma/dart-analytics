@@ -1,11 +1,28 @@
 ---
 /**
- * Mulligan's ladder bar: `SharedTargetBar` with the thrower's target and what
- * marks it, over the six numbers and the bull in closing order, each cell lit
- * closed, current or ahead with three mark pips; the cells pulse as skeletons
- * until the folded state exists.
+ * A marks ladder bar: `SharedTargetBar` (`label`, `valueExpr`, `captionExpr`)
+ * over the cells `cellsExpr` returns, lit closed, current or ahead with three
+ * mark pips (none on the bull), pulsing as skeletons until the state folds.
+ * Mulligan: six numbers and the bull; Bingo Darts: the thrower's card.
  */
+interface Props {
+  label?: string;
+  valueExpr?: string;
+  captionExpr?: string;
+  cellsExpr?: string;
+  columns?: 5 | 7;
+}
+
+const {
+  label = "Number",
+  valueExpr = "targetLabel()",
+  captionExpr = "targetCaption()",
+  cellsExpr = "ladder()",
+  columns = 7,
+}: Props = Astro.props;
+
 import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+import { cn } from "@client/cn";
 
 const PIPS = [0, 1, 2];
 const cellState =
@@ -13,12 +30,12 @@ const cellState =
 ---
 
 <SharedTargetBar
-  label="Number"
-  valueExpr="targetLabel()"
-  captionExpr="targetCaption()"
+  label={label}
+  valueExpr={valueExpr}
+  captionExpr={captionExpr}
 >
-  <ol class="grid grid-cols-7 gap-1">
-    <template x-for="(cell, index) in ladder()">
+  <ol class={cn("grid gap-1", columns === 5 ? "grid-cols-5" : "grid-cols-7")}>
+    <template x-for={`(cell, index) in ${cellsExpr}`}>
       <li
         class="flex h-10 flex-col items-center justify-center gap-1 rounded-row font-mono text-xs tabular-nums transition-opacity"
         :class={cellState}

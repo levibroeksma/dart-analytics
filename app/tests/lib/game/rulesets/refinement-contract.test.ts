@@ -72,6 +72,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("MulliganConfig");
   });
 
+  it("covers BingoDartsConfig's distinct-card refinements", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("BingoDartsConfig");
+  });
+
   for (const contract of REFINEMENT_CONTRACTS) {
     describe(contract.schemaName, () => {
       it("names a schema that types.ts actually exports under that name", () => {

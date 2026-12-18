@@ -4,6 +4,7 @@ import {
   DoublesTrainingConfig,
   FiveOhOneV2Config,
   MulliganConfig,
+  BingoDartsConfig,
   OneTwentyOneV2Config,
   ScoreTrainingConfig,
   ShanghaiV3Config,
@@ -710,6 +711,51 @@ const mulliganContract: SchemaRefinementContract<MulliganInput> = {
   ],
 };
 
+type BingoDartsInput = z.input<typeof BingoDartsConfig>;
+
+/** `BingoDartsConfig` refuses a number twice on one card and a number on two cards; the field-level bounds cannot see the other entries. */
+const bingoDartsContract: SchemaRefinementContract<BingoDartsInput> = {
+  schemaName: "BingoDartsConfig",
+  schema: BingoDartsConfig,
+  fields: [
+    {
+      field: "cards",
+      accept: [
+        {
+          label: "two cards of five different numbers",
+          config: {
+            cards: [
+              [17, 14, 20, 9, 11],
+              [3, 6, 12, 1, 19],
+            ],
+          },
+        },
+      ],
+      reject: [
+        {
+          label:
+            "one number twice on a card — load-bearing, every entry in bounds",
+          config: {
+            cards: [
+              [17, 14, 20, 9, 17],
+              [3, 6, 12, 1, 19],
+            ],
+          },
+        },
+        {
+          label: "one number on two cards — load-bearing, each card valid",
+          config: {
+            cards: [
+              [17, 14, 20, 9, 11],
+              [3, 6, 12, 1, 17],
+            ],
+          },
+        },
+      ],
+    },
+  ],
+};
+
 export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   scoreTrainingContract,
   singlesTrainingContract,
@@ -722,4 +768,5 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   fiveOhOneV2Contract,
   shanghaiV3Contract,
   mulliganContract,
+  bingoDartsContract,
 ];

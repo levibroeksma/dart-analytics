@@ -27,6 +27,7 @@ import type { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
 import type { ScramEngine } from "@modules/game/scram.engine.module";
 import type { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
+import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -68,6 +69,7 @@ import type {
   ScramState,
   SteeplechaseState,
   MulliganState,
+  BingoDartsState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -124,6 +126,7 @@ import type {
   ScramSnapshot,
   SteeplechaseSnapshot,
   MulliganSnapshot,
+  BingoDartsSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -795,6 +798,9 @@ export type MulliganSetupContext = GotchaSetupContext & {
   numbers: number[];
   numbersValid(): boolean;
 };
+
+/** Bingo Darts setup: Start needs one to three guests seated (two to four seats); the cards are dealt at Start. */
+export type BingoDartsSetupContext = GotchaSetupContext;
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1752,6 +1758,28 @@ export type MulliganLadderCell = {
   marks: number;
 };
 
+/** One seat's Bingo Darts result: numbers closed on its card, marks that counted (at most 15), darts thrown, and whether it cleared the card. */
+export type BingoDartsSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  closed: number;
+  marks: number;
+  darts: number;
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
+/** One standings row on the Bingo Darts results sheet: furthest first, with `closedLabel` (`4/5`) and `marksLabel` (`13/15`). */
+export type BingoDartsStanding = Standing<
+  BingoDartsSeatResult & {
+    place: string;
+    closedLabel: string;
+    marksLabel: string;
+  }
+>;
+
+/** Stored final snapshot of a Bingo Darts session; `winningSideKey` is the seat that cleared its card. */
+export type BingoDartsResultsSnapshot = SeatRaceResults<BingoDartsSeatResult>;
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -2198,6 +2226,24 @@ export interface MulliganPlayContext
   ladder(this: MulliganPlayContext): MulliganLadderCell[];
   previewSegments(this: MulliganPlayContext): GamePreviewSegment[];
   standings(this: MulliganPlayContext): MulliganStanding[];
+}
+
+/** Alpine context of the Bingo Darts play page: the thrower's card bar, per-seat closed/marks/darts readouts, the marks preview and standings. */
+export interface BingoDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      BingoDartsPlayContext,
+      BingoDartsSnapshot,
+      BingoDartsEngine,
+      BingoDartsResultsSnapshot,
+      BingoDartsState
+    >,
+    SeatLabelReadouts<BingoDartsPlayContext, "closed" | "marks" | "darts"> {
+  cardLabel(this: BingoDartsPlayContext): string;
+  cardCaption(this: BingoDartsPlayContext): string;
+  card(this: BingoDartsPlayContext): MulliganLadderCell[];
+  previewSegments(this: BingoDartsPlayContext): GamePreviewSegment[];
+  standings(this: BingoDartsPlayContext): BingoDartsStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

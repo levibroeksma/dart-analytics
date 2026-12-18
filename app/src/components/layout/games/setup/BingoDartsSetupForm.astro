@@ -1,0 +1,31 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One to three guests: `BINGO_DARTS_MIN_GUESTS`/`BINGO_DARTS_MAX_GUESTS` in
+// `bingo-darts-seats.ts`, which this prerendered form cannot import (its
+// client imports run at build time).
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 3;
+const lockedRows = [
+  { label: "CARD", value: "5 numbers each, dealt at Start" },
+  { label: "MARKS", value: "Single 1 · double 2 · treble 3" },
+  { label: "CLOSE", value: "3 marks, any order" },
+];
+const infoSection = {
+  title: "Bingo Darts rules",
+  description:
+    "Each player is dealt a card of five numbers from 1 to 20 when the game starts; no number is on two cards. Only darts on your own card count: a single is one mark, a double two, a treble three. Three marks close a number and extra marks are lost. Close the numbers in any order. The first player to close the whole card wins at once. Two to four players, in the order seated. Tap the darts or use the visual board.",
+};
+---
+
+<LockedSetupForm
+  title="Bingo Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={MIN_GUESTS}
+  maxGuests={MAX_GUESTS}
+/>

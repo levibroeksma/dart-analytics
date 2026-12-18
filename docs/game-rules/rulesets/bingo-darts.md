@@ -1,6 +1,7 @@
 # Bingo Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-18)
+Game type: `BINGO_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -68,7 +69,8 @@ dart is the one that closes the last number.
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. Each seat's card is dealt at random when the game is set up and does
-not change. Whether two cards may share a number is open (see Open questions).
+not change. V1 deals without replacement across seats: no number is on two
+cards (see Open questions).
 
 ## How to play
 
@@ -127,7 +129,9 @@ darts thrown.
 
 ## Capture
 
-Bingo Darts is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-18), hand-written on the marks-close
+bookkeeping (`marks-close.module.ts`): each seat marks its own card, which no
+rule kernel walks.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or ANALYTICS +
   VISUAL_BOARD — a mark is read off the dart's number and ring, so the visit
@@ -137,14 +141,13 @@ Bingo Darts is unbuilt; this is the capture shape its V1 is designed for.
   darts. Hit = number and ring where it landed; `score` = the dart's
   **board** score (S14 = 14, T14 = 42, outer bull = 25, miss = 0) — never the
   marks it earned.
-- **Seat cards** are setup configuration, to be copied into the session's
-  configuration snapshot with the seat list. A card is a new per-seat field
-  that `SeatFact` does not carry today; `composeSeatFacts`
-  (`app/src/services/session-seats.service.ts#SEAT_CAPS`) is where it would be
-  projected. The deal is a fact of the game, not a fold over darts.
-- **Stage type:** one shared stage for the game — the first seat to clear its
-  card ends it for everyone, as 501's `SHARED` leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:380`).
+- **Seat cards** are setup configuration: `cards`, one per seat in seat order
+  (as Killer's `seat_numbers`), dealt by the setup page at Start and copied
+  into the session's configuration snapshot. The deal is a fact of the game,
+  not a fold over darts.
+- **Stage type:** one `EXERCISE_BLOCK` per seat (`PER_SEAT`), as Mulligan:
+  no dart touches another seat's card; the first seat to clear its card ends
+  the game for everyone.
 - **Derived, never stored:** marks per number, closed numbers, numbers left,
   darts to close, the winner.
 
@@ -166,7 +169,7 @@ Bingo Darts is unbuilt; this is the capture shape its V1 is designed for.
 
 - May two seats be dealt the same number? The source says each card is
   "different" and a card is a "set" of numbers, but does not say whether
-  cards may overlap. No V1 default is set. Within one card, numbers do not
+  cards may overlap. V1 deals without replacement (asked 2026-12-18). Within one card, numbers do not
   repeat. A deal without replacement across seats still fits Short-Form
   (4 seats x 5 numbers = 20); it would limit Long-Form (V2+) cards.
 - Single-seat play: a solo race to clear a card is not in the source. Wanted?

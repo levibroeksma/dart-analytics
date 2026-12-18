@@ -23,6 +23,7 @@ describe("RULESET_CAPABILITIES", () => {
       "AROUND_THE_CLOCK_V2",
       "AROUND_THE_CLOCK_V3",
       "BASEBALL_V1",
+      "BINGO_DARTS_V1",
       "BOBS27_V1",
       "BOBS27_V2",
       "BOWLING_DARTS_V1",
@@ -187,6 +188,7 @@ describe("capableRulesets", () => {
       "AROUND_THE_CLOCK_V2",
       "AROUND_THE_CLOCK_V3",
       "BASEBALL_V1",
+      "BINGO_DARTS_V1",
       "BOBS27_V1",
       "BOBS27_V2",
       "BOWLING_DARTS_V1",
@@ -675,6 +677,22 @@ describe("MULLIGAN_V1", () => {
   it("belongs to the MULLIGAN game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.MULLIGAN_V1).toBe("MULLIGAN");
     expect(STATS_TAGS.MULLIGAN_V1).toEqual(["board"]);
+  });
+});
+
+describe("BINGO_DARTS_V1", () => {
+  it("takes the per-dart pairs: a mark is read off the ring, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.BINGO_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.FIVES_V1,
+    );
+    expect(supportsMode("BINGO_DARTS_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the BINGO_DARTS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.BINGO_DARTS_V1).toBe("BINGO_DARTS");
+    expect(STATS_TAGS.BINGO_DARTS_V1).toEqual(["board"]);
   });
 });
 
