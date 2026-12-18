@@ -51,6 +51,7 @@ const GAME_KEYS = {
   GOTCHA: true,
   OVERS: true,
   KNOCKOUT: true,
+  HIGH_AND_LOW: true,
   INDY_500: true,
   CASTLE: true,
   ENGLISH_CRICKET: true,

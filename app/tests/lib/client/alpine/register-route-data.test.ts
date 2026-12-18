@@ -55,6 +55,8 @@ import { oversSetup } from "@lib/game/overs-setup.data";
 import { oversPlay } from "@lib/game/overs-play.data";
 import { knockoutSetup } from "@lib/game/knockout-setup.data";
 import { knockoutPlay } from "@lib/game/knockout-play.data";
+import { highAndLowSetup } from "@lib/game/high-and-low-setup.data";
+import { highAndLowPlay } from "@lib/game/high-and-low-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { castleSetup } from "@lib/game/castle-setup.data";
@@ -104,6 +106,8 @@ describe("registerRouteData", () => {
     ["oversPlay", oversPlay],
     ["knockoutSetup", knockoutSetup],
     ["knockoutPlay", knockoutPlay],
+    ["highAndLowSetup", highAndLowSetup],
+    ["highAndLowPlay", highAndLowPlay],
     ["indy500Setup", indy500Setup],
     ["indy500Play", indy500Play],
     ["castleSetup", castleSetup],

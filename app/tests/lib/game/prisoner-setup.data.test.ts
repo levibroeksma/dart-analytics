@@ -4,6 +4,7 @@ import { prisonerSetup } from "@lib/game/prisoner-setup.data";
 import { variantsPlayAgain } from "@lib/game/play-lifecycle";
 import type { PrisonerSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@client/api/configuration-templates");
@@ -23,7 +24,12 @@ describe("prisonerSetup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store = {
-      game: { sessionId: null, reset: vi.fn(), startSession: vi.fn() },
+      game: {
+        ...singleSlotRecords(),
+        sessionId: null,
+        reset: vi.fn(),
+        startSession: vi.fn(),
+      },
       settings: {
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",

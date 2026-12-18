@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import HighAndLowSetupForm from "@components/layout/games/setup/HighAndLowSetupForm.astro";
+---
+
+<GameSetupPage
+  title="High and Low"
+  x-data="highAndLowSetup()"
+>
+  <HighAndLowSetupForm />
+</GameSetupPage>

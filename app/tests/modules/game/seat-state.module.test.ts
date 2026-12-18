@@ -6,6 +6,8 @@ import {
   foldEachSeat,
   foldSeatSteps,
   foldSeatStates,
+  lastStandingOutcome,
+  nextSeatIn,
   otherSeatsComplete,
   seatedRefusal,
   seatStateOf,
@@ -353,5 +355,66 @@ describe("foldEachSeat", () => {
       { participantRef: "p1", sideKey: "A", turns: 2 },
       { participantRef: "p2", sideKey: "B", turns: 1 },
     ]);
+  });
+});
+
+describe("nextSeatIn", () => {
+  const order = ["a", "b", "c"];
+
+  it("skips seats that are out and says when the walk wraps", () => {
+    expect(nextSeatIn(order, "a", () => true)).toEqual({
+      ref: "b",
+      wrapped: false,
+    });
+    expect(nextSeatIn(order, "a", (ref) => ref !== "b")).toEqual({
+      ref: "c",
+      wrapped: false,
+    });
+    expect(nextSeatIn(order, "c", () => true)).toEqual({
+      ref: "a",
+      wrapped: true,
+    });
+  });
+
+  it("stays on the thrower when no other seat is in", () => {
+    expect(nextSeatIn(order, "b", (ref) => ref === "b")).toEqual({
+      ref: "b",
+      wrapped: true,
+    });
+    expect(nextSeatIn(order, "b", () => false)).toEqual({
+      ref: "b",
+      wrapped: false,
+    });
+  });
+});
+
+describe("lastStandingOutcome", () => {
+  const seat = (participantRef: string, out: boolean) => ({
+    participantRef,
+    sideKey: participantRef.toUpperCase(),
+    out,
+  });
+
+  it("keeps the active seat throwing while two or more are in", () => {
+    expect(
+      lastStandingOutcome([seat("a", false), seat("b", false)], "b"),
+    ).toEqual({
+      activeParticipantRef: "b",
+      status: "IN_PROGRESS",
+      winningSideKey: null,
+    });
+  });
+
+  it("names the one seat still in as the winner", () => {
+    expect(
+      lastStandingOutcome(
+        [seat("a", true), seat("b", false), seat("c", true)],
+        "c",
+      ),
+    ).toEqual({
+      activeParticipantRef: "b",
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
   });
 });

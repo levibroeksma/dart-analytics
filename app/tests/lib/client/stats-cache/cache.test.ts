@@ -17,6 +17,46 @@ import {
 } from "@modules/stats/routine-scope.module";
 import type { GameTypeKey, RoutineSectionMeta, SectionMeta } from "@lib/types";
 import type { CachedSeries, CacheScope } from "@client/types";
+import { chunkWindows } from "@lib/stats/merge-metrics";
+
+type Span = { from: string; to: string; bucket?: string; tz?: string };
+
+/**
+ * A fetcher that answers like the server: a per-window or `none` request gets
+ * `build`'s one response, a bucketed range request gets one bucket per unit
+ * inside the range, each built as if that unit had been fetched alone.
+ */
+function serverLike<T extends { buckets: unknown[] }>(
+  build: (span: Span) => T | Promise<T>,
+) {
+  return async (span: Span) => {
+    if (span.bucket === undefined || span.bucket === "none") return build(span);
+    const units = chunkWindows(
+      span.from,
+      span.to,
+      span.bucket as "day" | "week" | "month",
+      span.tz ?? "UTC",
+    );
+    const parts = await Promise.all(
+      units.map((unit) => build({ ...span, from: unit.from, to: unit.to })),
+    );
+    return {
+      ...parts[0]!,
+      range: { from: span.from, to: span.to },
+      buckets: parts.flatMap((part) => part.buckets),
+    };
+  };
+}
+
+/** The fold-cap refusal the API client throws (`StatisticsApiError`). */
+function capError(): Error {
+  return Object.assign(
+    new Error(
+      "range holds 6000 darts; server sections fold at most 5000 — request a shorter range",
+    ),
+    { code: "VALIDATION_FAILED" },
+  );
+}
 
 /** A game page's scope for `gameTypeKey` (controller ruling R4). */
 function gameScope(gameTypeKey: string): CacheScope {
@@ -315,7 +355,7 @@ type CheckoutRateLike = Record<string, { chances: number; finished: number }>;
 describe("readSection (server)", () => {
   beforeEach(() => deleteStatsDb());
 
-  it("fetches every month chunk, then only the still-open one on a later read", async () => {
+  it("fetches a whole uncached range in one request, then only the still-open month on a later read", async () => {
     const query = {
       bucket: "month" as const,
       tz: "UTC",
@@ -327,10 +367,9 @@ describe("readSection (server)", () => {
     const fetcher = vi
       .fn()
       .mockImplementation(
-        (span: { from: string; to: string; bucket: string }) =>
-          Promise.resolve(
-            response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
-          ),
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
       );
 
     const first = await readSection(
@@ -341,11 +380,12 @@ describe("readSection (server)", () => {
       fetcher,
       new Date("2026-12-15T00:00:00.000Z"),
     );
-    expect(fetcher).toHaveBeenCalledTimes(12);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0]![0]).toEqual({
       from: "2026-01-01T00:00:00.000Z",
-      to: "2026-02-01T00:00:00.000Z",
+      to: "2027-01-01T00:00:00.000Z",
       bucket: "month",
+      tz: "UTC",
     });
     expect(first.buckets).toHaveLength(12);
 
@@ -363,41 +403,374 @@ describe("readSection (server)", () => {
       from: "2026-12-01T00:00:00.000Z",
       to: "2027-01-01T00:00:00.000Z",
       bucket: "month",
+      tz: "UTC",
     });
     expect(second.buckets).toHaveLength(12);
   });
 
-  it("merges bucket=none chunks into one aggregate bucket", async () => {
+  it("keeps the first bucket the server floored to before a mid-month start", async () => {
     const query = {
-      bucket: "none" as const,
+      bucket: "month" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-15T00:00:00.000Z",
+      to: "2026-04-01T00:00:00.000Z",
+    };
+    const months = [
+      "2026-01-01T00:00:00.000Z",
+      "2026-02-01T00:00:00.000Z",
+      "2026-03-01T00:00:00.000Z",
+      "2026-04-01T00:00:00.000Z",
+    ];
+    const fetcher = vi.fn().mockImplementation(async (span: Span) =>
+      response(
+        span.from,
+        span.to,
+        months
+          .slice(0, -1)
+          .map((start, i) => bucket(start, months[i + 1]!, true, 1)),
+      ),
+    );
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(result.buckets.map((b) => b.start)).toEqual(months.slice(0, -1));
+  });
+
+  it("refetches a run window by window when its range response skipped sessions", async () => {
+    const query = {
+      bucket: "month" as const,
+      tz: "UTC",
       context: "all" as const,
       inputMode: "VISUAL_BOARD",
       from: "2026-01-01T00:00:00.000Z",
       to: "2026-03-01T00:00:00.000Z",
     };
+    const fetcher = vi.fn().mockImplementation(async (span: Span) => {
+      const whole = await serverLike((unit) =>
+        response(unit.from, unit.to, [bucket(unit.from, unit.to, true, 1)]),
+      )(span);
+      const holdsFebruary = span.to > "2026-02-01T00:00:00.000Z";
+      return { ...whole, skippedSessions: holdsFebruary ? 1 : 0 };
+    });
+
+    const first = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(first.skippedSessions).toBe(1);
+
+    fetcher.mockClear();
+    const february = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      { ...query, from: "2026-02-01T00:00:00.000Z" },
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(february.skippedSessions).toBe(1);
+  });
+
+  it("reads an unbucketed run that starts mid-day window by window", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-15T12:00:00.000Z",
+      to: "2026-03-01T00:00:00.000Z",
+    };
     const fetcher = vi
       .fn()
-      .mockImplementation((span: { from: string; to: string }) =>
-        Promise.resolve({
-          sectionId: "checkout-rate",
-          sectionVersion: 1,
-          dataVersion: "v1:1:0",
-          bucket: "none" as const,
-          tz: null,
-          range: { from: span.from, to: span.to },
-          buckets: [
-            {
-              start: span.from,
-              end: span.to,
-              closed: true,
-              sampleSize: 1,
-              metrics: (span.from === "2026-01-01T00:00:00.000Z"
-                ? { "170": { chances: 1, finished: 1 } }
-                : { "170": { chances: 2, finished: 0 } }) as CheckoutRateLike,
-            },
-          ],
-        }),
+      .mockImplementation(async (span: Span) =>
+        response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
       );
+
+    await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-06-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map((call) => call[0].from)).toEqual(
+      expect.arrayContaining([
+        "2026-01-15T12:00:00.000Z",
+        "2026-02-01T00:00:00.000Z",
+      ]),
+    );
+  });
+
+  it("fetches an all-time unbucketed read in one month-bucketed request when within the cap", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2017-01-01T00:00:00.000Z",
+      to: "2026-12-01T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
+      );
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-12-15T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]![0]).toMatchObject({ bucket: "month" });
+    expect(result.buckets).toHaveLength(1);
+    expect(result.buckets[0]!.sampleSize).toBe(119);
+  });
+
+  it("reads a run that starts mid-month with its first window on its own, never floored to the month start", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-15T00:00:00.000Z",
+      to: "2026-04-01T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
+      );
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-05-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map((call) => call[0])).toEqual(
+      expect.arrayContaining([
+        {
+          from: "2026-01-15T00:00:00.000Z",
+          to: "2026-02-01T00:00:00.000Z",
+          bucket: "none",
+        },
+        {
+          from: "2026-02-01T00:00:00.000Z",
+          to: "2026-04-01T00:00:00.000Z",
+          bucket: "month",
+          tz: "UTC",
+        },
+      ]),
+    );
+    expect(result.buckets).toHaveLength(1);
+    expect(result.buckets[0]!.sampleSize).toBe(3);
+  });
+
+  it("reads a mid-month unbucketed year in requests the API's bucket cap accepts", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2024-12-18T00:00:00.000Z",
+      to: "2026-12-19T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
+      );
+
+    await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-12-18T15:00:00.000Z"),
+    );
+
+    for (const [span] of fetcher.mock.calls) {
+      expect(span.bucket).not.toBe("day");
+      if (span.bucket === "none") continue;
+      const days = (Date.parse(span.to) - Date.parse(span.from)) / 86_400_000;
+      expect(Math.ceil(days / 31) + 1).toBeLessThanOrEqual(120);
+    }
+  });
+
+  it("splits a day-bucketed run longer than the bucket cap into requests that fit it", async () => {
+    const query = {
+      bucket: "day" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-07-20T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
+      );
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-08-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    for (const [span] of fetcher.mock.calls) {
+      const days = (Date.parse(span.to) - Date.parse(span.from)) / 86_400_000;
+      expect(Math.ceil(days) + 1).toBeLessThanOrEqual(120);
+    }
+    expect(result.buckets).toHaveLength(200);
+  });
+
+  it("issues one request per run of missing windows", async () => {
+    const query = {
+      bucket: "month" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-06-01T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
+      );
+    const now = new Date("2026-07-01T00:00:00.000Z");
+    const seed = (from: string, to: string) =>
+      readSection(
+        "p1",
+        gameScope("501"),
+        serverMeta,
+        { ...query, from, to },
+        fetcher,
+        now,
+      );
+    await seed("2026-01-01T00:00:00.000Z", "2026-02-01T00:00:00.000Z");
+    await seed("2026-04-01T00:00:00.000Z", "2026-05-01T00:00:00.000Z");
+    fetcher.mockClear();
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      now,
+    );
+
+    expect(fetcher.mock.calls.map(([span]) => [span.from, span.to])).toEqual([
+      ["2026-02-01T00:00:00.000Z", "2026-04-01T00:00:00.000Z"],
+      ["2026-05-01T00:00:00.000Z", "2026-06-01T00:00:00.000Z"],
+    ]);
+    expect(result.buckets).toHaveLength(5);
+  });
+
+  it("splits a run over the fold cap into month requests and still merges every month", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-04-01T00:00:00.000Z",
+    };
+    const fetcher = vi.fn().mockImplementation(async (span: Span) => {
+      if (span.bucket === "month") throw capError();
+      return response(span.from, span.to, [
+        bucket(span.from, span.to, true, 2),
+      ]);
+    });
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-05-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(1 + 3);
+    expect(result.buckets[0]!.sampleSize).toBe(6);
+  });
+
+  it("merges bucket=none chunks into one aggregate bucket", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-03-01T00:00:00.000Z",
+    };
+    const fetcher = vi.fn().mockImplementation(
+      serverLike((span) => ({
+        sectionId: "checkout-rate",
+        sectionVersion: 1,
+        dataVersion: "v1:1:0",
+        bucket: "none" as const,
+        tz: null,
+        range: { from: span.from, to: span.to },
+        buckets: [
+          {
+            start: span.from,
+            end: span.to,
+            closed: true,
+            sampleSize: 1,
+            metrics: (span.from === "2026-01-01T00:00:00.000Z"
+              ? { "170": { chances: 1, finished: 1 } }
+              : { "170": { chances: 2, finished: 0 } }) as CheckoutRateLike,
+          },
+        ],
+      })),
+    );
 
     const result = await readSection(
       "p1",
@@ -408,7 +781,7 @@ describe("readSection (server)", () => {
       new Date("2026-04-01T00:00:00.000Z"),
     );
 
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(result.buckets).toHaveLength(1);
     expect(result.buckets[0]!.metrics).toEqual({
       "170": { chances: 3, finished: 1 },
@@ -429,30 +802,27 @@ describe("readSection (server)", () => {
       from: "2026-01-01T00:00:00.000Z",
       to: "2027-01-01T00:00:00.000Z",
     };
-    const fetcher = vi
-      .fn()
-      .mockImplementation(
-        (span: { from: string; to: string; bucket: string }) =>
-          Promise.resolve({
-            sectionId: "checkout-rate",
-            sectionVersion: 1,
-            dataVersion: "v1:1:0",
-            bucket: span.bucket,
-            tz: "UTC",
-            range: { from: span.from, to: span.to },
-            buckets: [
-              {
-                start: span.from,
-                end: span.to,
-                closed: true,
-                sampleSize: 1,
-                metrics: {
-                  "170": { chances: 1, finished: 1 },
-                } as CheckoutRateLike,
-              },
-            ],
-          }),
-      );
+    const fetcher = vi.fn().mockImplementation(
+      serverLike((span) => ({
+        sectionId: "checkout-rate",
+        sectionVersion: 1,
+        dataVersion: "v1:1:0",
+        bucket: span.bucket,
+        tz: "UTC",
+        range: { from: span.from, to: span.to },
+        buckets: [
+          {
+            start: span.from,
+            end: span.to,
+            closed: true,
+            sampleSize: 1,
+            metrics: {
+              "170": { chances: 1, finished: 1 },
+            } as CheckoutRateLike,
+          },
+        ],
+      })),
+    );
 
     const result = await readSection(
       "p1",
@@ -463,7 +833,7 @@ describe("readSection (server)", () => {
       new Date("2027-06-01T00:00:00.000Z"),
     );
 
-    expect(fetcher).toHaveBeenCalledTimes(12);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0]![0]).toMatchObject({ bucket: "month" });
     expect(result.buckets).toHaveLength(1);
     expect(result.buckets[0]!.start).toBe("2026-01-01T00:00:00.000Z");
@@ -473,7 +843,7 @@ describe("readSection (server)", () => {
     });
   });
 
-  it("sums skippedSessions across every fetched chunk", async () => {
+  it("sums skippedSessions across every per-window chunk", async () => {
     const query = {
       bucket: "month" as const,
       tz: "UTC",
@@ -496,7 +866,7 @@ describe("readSection (server)", () => {
     const result = await readSection(
       "p1",
       gameScope("501"),
-      serverMeta,
+      { ...serverMeta, bucketable: false },
       query,
       fetcher,
       new Date("2026-04-01T00:00:00.000Z"),
@@ -505,28 +875,16 @@ describe("readSection (server)", () => {
     expect(result.skippedSessions).toBe(3);
   });
 
-  it("propagates a fetcher rejection (VALIDATION_FAILED) without fetching further chunks", async () => {
+  it("fails the read when a single month alone is over the cap", async () => {
     const query = {
       bucket: "month" as const,
       tz: "UTC",
       context: "all" as const,
       inputMode: "VISUAL_BOARD",
       from: "2026-01-01T00:00:00.000Z",
-      to: "2026-04-01T00:00:00.000Z",
+      to: "2026-02-01T00:00:00.000Z",
     };
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(
-        response("2026-01-01T00:00:00.000Z", "2026-02-01T00:00:00.000Z", [
-          bucket(
-            "2026-01-01T00:00:00.000Z",
-            "2026-02-01T00:00:00.000Z",
-            true,
-            1,
-          ),
-        ]),
-      )
-      .mockRejectedValueOnce(new Error("VALIDATION_FAILED"));
+    const fetcher = vi.fn().mockRejectedValue(capError());
 
     await expect(
       readSection(
@@ -537,8 +895,32 @@ describe("readSection (server)", () => {
         fetcher,
         new Date("2026-05-01T00:00:00.000Z"),
       ),
-    ).rejects.toThrow("VALIDATION_FAILED");
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("propagates a non-cap rejection without falling back to month requests", async () => {
+    const query = {
+      bucket: "month" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-04-01T00:00:00.000Z",
+    };
+    const fetcher = vi.fn().mockRejectedValue(new Error("offline"));
+
+    await expect(
+      readSection(
+        "p1",
+        gameScope("501"),
+        serverMeta,
+        query,
+        fetcher,
+        new Date("2026-05-01T00:00:00.000Z"),
+      ),
+    ).rejects.toThrow("offline");
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -556,8 +938,8 @@ describe("readSection (site resolved per game, phase-4 decision 5)", () => {
     };
     const fetcher = vi
       .fn()
-      .mockImplementation((span: { from: string; to: string }) =>
-        Promise.resolve(
+      .mockImplementation(
+        serverLike((span) =>
           response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
         ),
       );
@@ -571,11 +953,12 @@ describe("readSection (site resolved per game, phase-4 decision 5)", () => {
       new Date("2026-04-01T00:00:00.000Z"),
     );
 
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0]![0]).toEqual({
       from: "2026-01-01T00:00:00.000Z",
-      to: "2026-02-01T00:00:00.000Z",
+      to: "2026-03-01T00:00:00.000Z",
       bucket: "month",
+      tz: "UTC",
     });
     expect(result.buckets).toHaveLength(2);
   });
@@ -968,6 +1351,7 @@ describe("readSection (server, step-result chunk merge, controller ruling R22)",
   it("merges step-result chunks with the exercise kind's own spec, proving a `max` metric does not sum", async () => {
     const query = {
       bucket: "none" as const,
+      tz: "UTC",
       context: "all" as const,
       inputMode: "VISUAL_BOARD",
       from: "2026-01-01T00:00:00.000Z",
@@ -978,41 +1362,39 @@ describe("readSection (server, step-result chunk merge, controller ruling R22)",
       gameTypeKey: null,
       exerciseKind: "TARGET_SCORING",
     };
-    const fetcher = vi
-      .fn()
-      .mockImplementation((span: { from: string; to: string }) =>
-        Promise.resolve({
-          sectionId: "step-result",
-          sectionVersion: 1,
-          dataVersion: "v1:1:0",
-          bucket: "none" as const,
-          tz: null,
-          range: { from: span.from, to: span.to },
-          buckets: [
-            {
-              start: span.from,
-              end: span.to,
-              closed: true,
-              sampleSize: 1,
-              metrics: (span.from === "2026-01-01T00:00:00.000Z"
-                ? {
-                    metrics: { bestChain: 10, darts: 9, hits: 3 },
-                    headlineMin: 10,
-                    headlineMax: 10,
-                    sessions: 1,
-                    skippedSessions: 0,
-                  }
-                : {
-                    metrics: { bestChain: 15, darts: 3, hits: 1 },
-                    headlineMin: 8,
-                    headlineMax: 12,
-                    sessions: 1,
-                    skippedSessions: 1,
-                  }) as StepResultLike,
-            },
-          ],
-        }),
-      );
+    const fetcher = vi.fn().mockImplementation(
+      serverLike((span) => ({
+        sectionId: "step-result",
+        sectionVersion: 1,
+        dataVersion: "v1:1:0",
+        bucket: "none" as const,
+        tz: null,
+        range: { from: span.from, to: span.to },
+        buckets: [
+          {
+            start: span.from,
+            end: span.to,
+            closed: true,
+            sampleSize: 1,
+            metrics: (span.from === "2026-01-01T00:00:00.000Z"
+              ? {
+                  metrics: { bestChain: 10, darts: 9, hits: 3 },
+                  headlineMin: 10,
+                  headlineMax: 10,
+                  sessions: 1,
+                  skippedSessions: 0,
+                }
+              : {
+                  metrics: { bestChain: 15, darts: 3, hits: 1 },
+                  headlineMin: 8,
+                  headlineMax: 12,
+                  sessions: 1,
+                  skippedSessions: 1,
+                }) as StepResultLike,
+          },
+        ],
+      })),
+    );
 
     const result = await readSection(
       "p1",
@@ -1023,7 +1405,7 @@ describe("readSection (server, step-result chunk merge, controller ruling R22)",
       new Date("2026-04-01T00:00:00.000Z"),
     );
 
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(result.buckets).toHaveLength(1);
     // bestChain is TARGET_SCORING's own "max" metric (STEP_METRIC_SPECS): the
     // merge takes 15 (the larger chunk), never 25 (10 + 15) — proof the
@@ -1040,6 +1422,7 @@ describe("readSection (server, step-result chunk merge, controller ruling R22)",
   it("merges a composite exercise kind's chunks under that kind's own spec", async () => {
     const query = {
       bucket: "none" as const,
+      tz: "UTC",
       context: "all" as const,
       inputMode: "VISUAL_BOARD",
       from: "2026-01-01T00:00:00.000Z",
@@ -1050,41 +1433,39 @@ describe("readSection (server, step-result chunk merge, controller ruling R22)",
       gameTypeKey: null,
       exerciseKind: "SWITCHING:CHAIN",
     };
-    const fetcher = vi
-      .fn()
-      .mockImplementation((span: { from: string; to: string }) =>
-        Promise.resolve({
-          sectionId: "step-result",
-          sectionVersion: 1,
-          dataVersion: "v1:1:0",
-          bucket: "none" as const,
-          tz: null,
-          range: { from: span.from, to: span.to },
-          buckets: [
-            {
-              start: span.from,
-              end: span.to,
-              closed: true,
-              sampleSize: 1,
-              metrics: (span.from === "2026-01-01T00:00:00.000Z"
-                ? {
-                    metrics: { bestChain: 10, sequences: 1, darts: 9, hits: 3 },
-                    headlineMin: 10,
-                    headlineMax: 10,
-                    sessions: 1,
-                    skippedSessions: 0,
-                  }
-                : {
-                    metrics: { bestChain: 6, sequences: 2, darts: 3, hits: 1 },
-                    headlineMin: 6,
-                    headlineMax: 6,
-                    sessions: 1,
-                    skippedSessions: 0,
-                  }) as StepResultLike,
-            },
-          ],
-        }),
-      );
+    const fetcher = vi.fn().mockImplementation(
+      serverLike((span) => ({
+        sectionId: "step-result",
+        sectionVersion: 1,
+        dataVersion: "v1:1:0",
+        bucket: "none" as const,
+        tz: null,
+        range: { from: span.from, to: span.to },
+        buckets: [
+          {
+            start: span.from,
+            end: span.to,
+            closed: true,
+            sampleSize: 1,
+            metrics: (span.from === "2026-01-01T00:00:00.000Z"
+              ? {
+                  metrics: { bestChain: 10, sequences: 1, darts: 9, hits: 3 },
+                  headlineMin: 10,
+                  headlineMax: 10,
+                  sessions: 1,
+                  skippedSessions: 0,
+                }
+              : {
+                  metrics: { bestChain: 6, sequences: 2, darts: 3, hits: 1 },
+                  headlineMin: 6,
+                  headlineMax: 6,
+                  sessions: 1,
+                  skippedSessions: 0,
+                }) as StepResultLike,
+          },
+        ],
+      })),
+    );
 
     const result = await readSection(
       "p1",

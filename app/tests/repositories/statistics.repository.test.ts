@@ -6,7 +6,6 @@ import {
   findGameDataVersion,
   findGameVariations,
   findBucketedSessionAggregates,
-  findBucketFloor,
   findIntentCells,
   findIntentLandings,
   findIntentMoments,
@@ -671,37 +670,6 @@ describe("findGameDataVersion", () => {
       count: 7,
       maxCompletedAt: "2026-01-01T00:00:00.000Z",
     });
-  });
-});
-
-describe("findBucketFloor", () => {
-  it("renders the widened date_trunc floor for the unit and tz", async () => {
-    const { db, statements } = renderingDb([
-      { floor: "2026-01-01T00:00:00.000Z" },
-    ]);
-    await findBucketFloor(
-      db,
-      "2026-01-15T00:00:00.000Z",
-      "month",
-      "Europe/Amsterdam",
-    );
-    const sql = onlyStatement(statements);
-    expect(sql).toMatch(/date_trunc\('month', .*AT TIME ZONE \$/);
-  });
-});
-
-describe("findBucketFloor (ISO text)", () => {
-  it("renders the floor as UTC ISO text", async () => {
-    const { db, statements } = renderingDb([
-      { floor: "2026-01-01T00:00:00.000Z" },
-    ]);
-    await findBucketFloor(
-      db,
-      "2026-01-15T00:00:00.000Z",
-      "month",
-      "Europe/Amsterdam",
-    );
-    expect(onlyStatement(statements)).toMatch(ISO_UTC_TEXT);
   });
 });
 

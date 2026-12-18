@@ -63,7 +63,7 @@ describe("settingsStore", () => {
       defaultInputModeKey: "VISUAL_BOARD",
     });
 
-    const store = settingsStore();
+    const store = settingsStore(() => "/games/501/setup");
     await store.init();
 
     expect(fetchSettings).toHaveBeenCalledTimes(1);
@@ -108,5 +108,13 @@ describe("settingsStore", () => {
     expect(store.captureModeKey).toBe("RECREATIONAL");
     expect(store.inputModeKey).toBe("QUICK_SCORE");
     expect(store.error).not.toBeNull();
+  });
+
+  it("does not load on a route that never reads it", async () => {
+    const store = settingsStore(() => "/");
+    await store.init();
+
+    expect(fetchSettings).not.toHaveBeenCalled();
+    expect(store.loaded).toBe(false);
   });
 });

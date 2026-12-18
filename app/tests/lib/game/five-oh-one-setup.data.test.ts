@@ -8,6 +8,7 @@ import type { FiveOhOneSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as presetsApi from "@client/api/configuration-templates";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@client/api/configuration-templates");
@@ -237,6 +238,7 @@ describe("fiveOhOneSetup", () => {
     vi.clearAllMocks();
     store = {
       game: {
+        ...singleSlotRecords(),
         sessionId: null,
         reset: vi.fn(),
         startSession: vi.fn(),

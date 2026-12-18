@@ -206,6 +206,38 @@ export function createGuestRequiredSetupController<
 }
 
 /**
+ * The setup controller for a game seated in setup order (Knockout, High and
+ * Low): the preset controller seating `minGuests` to `maxGuests` guests,
+ * with Start going straight to `start` (no starter step); a no-op while
+ * blocked.
+ */
+export function createSeatOrderSetupController<
+  Ctx extends PresetSetupContext & { canStart(): boolean },
+>(
+  options: PresetSetupControllerOptions<Ctx>,
+  guests: { min: number; max: number },
+) {
+  const base = createPresetSetupController<Ctx>(options);
+  return {
+    ...base,
+
+    canStart(this: Ctx) {
+      const seated = this.guests.length;
+      return seated >= guests.min && seated <= guests.max;
+    },
+
+    addGuest(this: Ctx) {
+      addTypedGuest(this, guests.max);
+    },
+
+    async beginStart(this: Ctx) {
+      if (!this.canStart()) return;
+      await base.start.call(this);
+    },
+  };
+}
+
+/**
  * The setup controller for a 1v1 game where each seat owns a board number
  * (Killer, Castle): the preset controller plus the two seats' numbers, sent
  * as `seat_numbers` with the starter's number first. Start needs exactly one

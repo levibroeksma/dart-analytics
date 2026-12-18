@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   KNOCKOUT_MAX_GUESTS,
   KNOCKOUT_MIN_GUESTS,
-  knockoutPlace,
   knockoutResultLabel,
   knockoutSeatResult,
 } from "@lib/game/knockout-seats";
@@ -36,15 +35,6 @@ describe("knockoutResultLabel", () => {
     expect(knockoutResultLabel("OPEN")).toBe("Set");
     expect(knockoutResultLabel("SURVIVE")).toBe("Survived");
     expect(knockoutResultLabel("STRIKE")).toBe("Strike");
-  });
-});
-
-describe("knockoutPlace", () => {
-  it("is 1st while in, else the place it went out at", () => {
-    expect(knockoutPlace(seat())).toBe("1st");
-    expect(knockoutPlace(seat({ out: true, outPlace: 2 }))).toBe("2nd");
-    expect(knockoutPlace(seat({ out: true, outPlace: 3 }))).toBe("3rd");
-    expect(knockoutPlace(seat({ out: true, outPlace: 4 }))).toBe("4th");
   });
 });
 

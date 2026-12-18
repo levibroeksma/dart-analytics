@@ -4,6 +4,7 @@ import { addMarksMetrics } from "@modules/stats/sections/marks.module";
 import type {
   Bucket,
   ChunkWindow,
+  CivilDate,
   ServerSectionId,
   ServerSectionMetrics,
 } from "./types";
@@ -11,9 +12,6 @@ import type {
   Bobs27SurvivalGroupMetrics,
   MissDirectionEntry,
 } from "@modules/types";
-
-/** A calendar date with no time-of-day or zone attached — the unit every chunk-window boundary is computed in. */
-type CivilDate = { year: number; month: number; day: number };
 
 /**
  * `instant`'s wall-clock date and time in `tz`, read through
@@ -55,7 +53,8 @@ function zonedParts(
   };
 }
 
-function civilOf(instant: Date, tz: string): CivilDate {
+/** `instant`'s calendar date in `tz`. */
+export function civilOf(instant: Date, tz: string): CivilDate {
   const parts = zonedParts(instant, tz);
   return { year: parts.year, month: parts.month, day: parts.day };
 }
@@ -64,29 +63,37 @@ function civilOf(instant: Date, tz: string): CivilDate {
  * The UTC instant of `civil`'s local midnight in `tz`. Two passes of
  * "format the guess, correct by the difference" converge even across a DST
  * jump, since the offset changes by at most a few hours and the first pass
- * already lands within one such jump of the target.
+ * already lands within one such jump of the target. Where a DST jump skips
+ * midnight itself (America/Santiago, America/Havana), the day starts at the
+ * first instant after the gap, as Postgres `date_trunc` has it.
  */
-function utcForZonedMidnight(civil: CivilDate, tz: string): Date {
+export function utcForZonedMidnight(civil: CivilDate, tz: string): Date {
   const desiredMs = Date.UTC(civil.year, civil.month - 1, civil.day);
   let guessMs = desiredMs;
   for (let pass = 0; pass < 2; pass += 1) {
-    const parts = zonedParts(new Date(guessMs), tz);
-    const actualMs = Date.UTC(
-      parts.year,
-      parts.month - 1,
-      parts.day,
-      parts.hour,
-      parts.minute,
-      parts.second,
-    );
-    const diff = desiredMs - actualMs;
+    const diff = desiredMs - localWallMs(new Date(guessMs), tz);
     if (diff === 0) break;
     guessMs += diff;
   }
-  return new Date(guessMs);
+  const short = desiredMs - localWallMs(new Date(guessMs), tz);
+  return new Date(short > 0 ? guessMs + short : guessMs);
 }
 
-function addDaysCivil(civil: CivilDate, days: number): CivilDate {
+/** `instant`'s local wall-clock time in `tz`, read as if it were UTC. */
+function localWallMs(instant: Date, tz: string): number {
+  const parts = zonedParts(instant, tz);
+  return Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+    parts.second,
+  );
+}
+
+/** `civil` moved by `days` calendar days. */
+export function addDaysCivil(civil: CivilDate, days: number): CivilDate {
   const ms =
     Date.UTC(civil.year, civil.month - 1, civil.day) + days * 86_400_000;
   const date = new Date(ms);
@@ -187,6 +194,31 @@ export function chunkWindows(
   }
 
   return windows;
+}
+
+/** The local-midnight start, in `tz`, of the day, Monday-started week, month or year holding `instant`. */
+export function zonedUnitStart(
+  instant: string,
+  unit: ChunkUnit | "year",
+  tz: string,
+): Date {
+  const civil = civilOf(new Date(instant), tz);
+  const start =
+    unit === "year"
+      ? { year: civil.year, month: 1, day: 1 }
+      : startOfUnitCivil(unit, civil);
+  return utcForZonedMidnight(start, tz);
+}
+
+/** Whether `instant` is the local-midnight start of its own `bucket` chunk unit in `tz`. */
+export function isChunkStart(
+  instant: string,
+  bucket: Bucket,
+  tz: string,
+): boolean {
+  return (
+    zonedUnitStart(instant, chunkUnitOf(bucket), tz).toISOString() === instant
+  );
 }
 
 /** The calendar-year window in `tz` containing `instant` — the year a `year`-bucket regroup keys its months by. */

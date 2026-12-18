@@ -1,9 +1,5 @@
 import type { SessionActiveData } from "@client/api/sessions";
-
-interface StoreLike {
-  gameTypeKey?: string | null;
-  reset(): void;
-}
+import type { DeviceSessionRecords } from "@lib/types";
 
 /**
  * Shared reconciliation decision table (identical on setup and play, and
@@ -12,24 +8,21 @@ interface StoreLike {
  * session belonging to another game is never matched here. It never ends a
  * session: only the player abandons one (D460).
  *
- * "match": server ACTIVE session's sessionId equals local; caller resumes
- *   (setup: Continue/Abandon modal; play: keep store, hasActiveSession = true).
- *   Store is left untouched.
- * "elsewhere": server ACTIVE session this device does not hold (another
- *   device, or a store since reused for another game). Store is left
- *   untouched; setup asks before abandoning it, play shows no session.
- * "no_active": no server ACTIVE session for this game type. A local session
- *   of this game that the server no longer holds has been reset by this
- *   function; a store holding another game's session is left untouched.
+ * "match": this device holds a record for the server's ACTIVE session of
+ *   this game type; that record is made current, whichever game was current.
+ * "elsewhere": server ACTIVE session this device holds no record for
+ *   (another device, or a record lost). Records are left untouched; setup
+ *   asks before abandoning it, play shows no session.
+ * "no_active": no server ACTIVE session for this game type. This game's
+ *   record, if any, is dropped; other games' records are kept.
  *
  * @param gameTypeKey - The game whose ACTIVE session this caller owns; server
  *   sessions for any other game type are ignored entirely.
  */
 export async function reconcileActiveSession(
   gameTypeKey: string,
-  localSessionId: string | null,
   serverSessions: SessionActiveData[],
-  store: StoreLike,
+  store: DeviceSessionRecords,
 ): Promise<{
   action: "match" | "elsewhere" | "no_active";
   activeSession: SessionActiveData | null;
@@ -40,11 +33,12 @@ export async function reconcileActiveSession(
 
   if (serverActive) {
     return {
-      action: serverActive.sessionId === localSessionId ? "match" : "elsewhere",
+      action: store.select(serverActive.sessionId) ? "match" : "elsewhere",
       activeSession: serverActive,
     };
   }
 
-  if (localSessionId && store.gameTypeKey === gameTypeKey) store.reset();
+  const stale = store.recordFor(gameTypeKey);
+  if (stale) store.drop(stale.sessionId);
   return { action: "no_active", activeSession: null };
 }
