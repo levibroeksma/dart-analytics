@@ -552,7 +552,7 @@ describe("readSection (server)", () => {
     expect(result.buckets[0]!.sampleSize).toBe(119);
   });
 
-  it("reads a run that starts mid-month as day buckets, never floored to the month start, and folds them per window", async () => {
+  it("reads a run that starts mid-month with its first window on its own, never floored to the month start", async () => {
     const query = {
       bucket: "none" as const,
       tz: "UTC",
@@ -578,15 +578,92 @@ describe("readSection (server)", () => {
       new Date("2026-05-01T00:00:00.000Z"),
     );
 
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(fetcher.mock.calls[0]![0]).toEqual({
-      from: "2026-01-15T00:00:00.000Z",
-      to: "2026-04-01T00:00:00.000Z",
-      bucket: "day",
-      tz: "UTC",
-    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map((call) => call[0])).toEqual(
+      expect.arrayContaining([
+        {
+          from: "2026-01-15T00:00:00.000Z",
+          to: "2026-02-01T00:00:00.000Z",
+          bucket: "none",
+        },
+        {
+          from: "2026-02-01T00:00:00.000Z",
+          to: "2026-04-01T00:00:00.000Z",
+          bucket: "month",
+          tz: "UTC",
+        },
+      ]),
+    );
     expect(result.buckets).toHaveLength(1);
-    expect(result.buckets[0]!.sampleSize).toBe(17 + 28 + 31);
+    expect(result.buckets[0]!.sampleSize).toBe(3);
+  });
+
+  it("reads a mid-month unbucketed year in requests the API's bucket cap accepts", async () => {
+    const query = {
+      bucket: "none" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2024-12-18T00:00:00.000Z",
+      to: "2026-12-19T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
+      );
+
+    await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-12-18T15:00:00.000Z"),
+    );
+
+    for (const [span] of fetcher.mock.calls) {
+      expect(span.bucket).not.toBe("day");
+      if (span.bucket === "none") continue;
+      const days = (Date.parse(span.to) - Date.parse(span.from)) / 86_400_000;
+      expect(Math.ceil(days / 31) + 1).toBeLessThanOrEqual(120);
+    }
+  });
+
+  it("splits a day-bucketed run longer than the bucket cap into requests that fit it", async () => {
+    const query = {
+      bucket: "day" as const,
+      tz: "UTC",
+      context: "all" as const,
+      inputMode: "VISUAL_BOARD",
+      from: "2026-01-01T00:00:00.000Z",
+      to: "2026-07-20T00:00:00.000Z",
+    };
+    const fetcher = vi
+      .fn()
+      .mockImplementation(
+        serverLike((span) =>
+          response(span.from, span.to, [bucket(span.from, span.to, true, 1)]),
+        ),
+      );
+
+    const result = await readSection(
+      "p1",
+      gameScope("501"),
+      serverMeta,
+      query,
+      fetcher,
+      new Date("2026-08-01T00:00:00.000Z"),
+    );
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    for (const [span] of fetcher.mock.calls) {
+      const days = (Date.parse(span.to) - Date.parse(span.from)) / 86_400_000;
+      expect(Math.ceil(days) + 1).toBeLessThanOrEqual(120);
+    }
+    expect(result.buckets).toHaveLength(200);
   });
 
   it("issues one request per run of missing windows", async () => {
