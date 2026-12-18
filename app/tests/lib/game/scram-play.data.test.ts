@@ -138,4 +138,14 @@ describe("scramPlay readouts", () => {
       ["2nd", "Levi", false],
     ]);
   });
+
+  it("has no standings before results and titles equal totals a tie", () => {
+    expect(contextAfter([]).standings()).toEqual([]);
+    const ctx = contextAfter([], {
+      status: "TIE",
+      winningSideKey: null,
+      seats: [],
+    } as unknown as ScramResultsSnapshot);
+    expect(ctx.resultsTitle()).toBe("It's a tie");
+  });
 });

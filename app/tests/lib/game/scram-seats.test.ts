@@ -51,4 +51,11 @@ describe("Scram seats", () => {
       ["1st", false],
     ]);
   });
+
+  it("keeps each row's best visit and Stopper darts beside its place", () => {
+    const [first] = scramStandings([row("A", 90)], ["Levi"]);
+    expect(first).toMatchObject({ name: "Levi", place: "1st", winner: true });
+    expect(first).toHaveProperty("stopDarts");
+    expect(scramStandings([], [])).toEqual([]);
+  });
 });

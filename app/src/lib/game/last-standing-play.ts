@@ -33,6 +33,26 @@ export function placeOrdinal(outPlace: number | null): string {
   return `${place}${["st", "nd", "rd"][place - 1] ?? "th"}`;
 }
 
+/**
+ * Stored result rows as standings, highest `total` first: equal totals share
+ * a place (`1st`, `1st`, `3rd`) and a shared first place has no winner;
+ * `names` follow the stored seat order (Shoot Out, Scram).
+ */
+export function totalStandings<R extends { total: number }>(
+  rows: readonly R[],
+  names: readonly string[],
+): Standing<R & { place: string }>[] {
+  const ranked = rows
+    .map((row, index) => ({ ...row, name: names[index] ?? "" }))
+    .sort((a, b) => b.total - a.total);
+  const top = ranked[0]?.total;
+  const tied = ranked.filter((row) => row.total === top).length > 1;
+  return ranked.map((row) => {
+    const place = ranked.findIndex((other) => other.total === row.total) + 1;
+    return { ...row, place: placeOrdinal(place), winner: place === 1 && !tied };
+  });
+}
+
 /** One folded seat's stored result row without the game's own tally. */
 export function placedSeatResult(seat: PlacedSeat): PlacedSeatResult {
   return {

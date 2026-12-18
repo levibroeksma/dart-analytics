@@ -2,7 +2,9 @@ import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
   numberBullMissBoardPlay,
   seatRaceResults,
+  openTargetReadouts,
   storeFoldedState,
+  storedStandings,
 } from "@lib/game/seat-race-play";
 import {
   shootOutSeatResult,
@@ -13,7 +15,6 @@ import type {
   GamePreviewSegment,
   ShootOutPlayContext,
   ShootOutResultsSnapshot,
-  ShootOutStanding,
 } from "./types";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import {
@@ -32,21 +33,12 @@ const shootOutPlayReadouts = {
     return state ? `${state.open.length} open` : "";
   },
 
-  /** The open count over the numbers strip; blank before the state folds. */
-  openCountLabel(this: ShootOutPlayContext): string {
-    const state = this.state();
-    return state ? String(state.open.length) : "";
-  },
+  ...openTargetReadouts,
 
   /** What a hit is worth this visit: `Each hit ×18`. */
   multiplierCaption(this: ShootOutPlayContext): string {
     const state = this.state();
     return state ? `Each hit ×${state.multiplier}` : "";
-  },
-
-  /** Whether `number` is still open (the strip dims closed ones). */
-  isOpen(this: ShootOutPlayContext, number: number): boolean {
-    return this.state()?.open.includes(number) ?? true;
   },
 
   /** Each seat's total, the open visit's points (`—` before a dart) and how many numbers it closed. */
@@ -70,12 +62,7 @@ const shootOutPlayReadouts = {
   },
 
   /** Final standings, highest total first; empty before results. */
-  standings(this: ShootOutPlayContext): ShootOutStanding[] {
-    return shootOutStandings(
-      this.resultsSnapshot?.seats ?? [],
-      this.$store.game.seats.map((seat) => seat.displayName),
-    );
-  },
+  standings: storedStandings(shootOutStandings),
 };
 
 export function shootOutPlay() {

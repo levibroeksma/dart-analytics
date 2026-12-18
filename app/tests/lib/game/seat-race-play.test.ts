@@ -16,6 +16,8 @@ vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
 
 import {
   numberBullMissBoardPlay,
+  openTargetReadouts,
+  storedStandings,
   seatRaceBoardPlay,
   seatRaceResults,
   storeFoldedState,
@@ -204,5 +206,49 @@ describe("seatRaceBoardPlay", () => {
       resultsSnapshot: { status: "COMPLETE", winningSideKey: null, seats: [] },
     } as never;
     expect(play.resultsTitle.call(ctx)).toBe("Draw");
+  });
+});
+
+describe("openTargetReadouts", () => {
+  const on = (open: number[] | null) => ({
+    ...openTargetReadouts,
+    state: () => (open ? { open } : null),
+  });
+
+  it("counts the open targets and reads each one's state", () => {
+    expect(on([20, 25]).openCountLabel()).toBe("2");
+    expect(on([20, 25]).isOpen(25)).toBe(true);
+    expect(on([20, 25]).isOpen(19)).toBe(false);
+  });
+
+  it("reads blank and every target open before the state folds", () => {
+    expect(on(null).openCountLabel()).toBe("");
+    expect(on(null).isOpen(1)).toBe(true);
+  });
+});
+
+describe("storedStandings", () => {
+  const standings = storedStandings(
+    (rows: readonly { total: number }[], names: readonly string[]) =>
+      rows.map((row, index) => `${names[index]}:${row.total}`),
+  );
+  const seats = [{ displayName: "Levi" }, { displayName: "Sam" }];
+
+  it("ranks the stored rows with the seat names in stored order", () => {
+    const context = {
+      resultsSnapshot: { seats: [{ total: 3 }, { total: 5 }] },
+      $store: { game: { seats } },
+      standings,
+    };
+    expect(context.standings()).toEqual(["Levi:3", "Sam:5"]);
+  });
+
+  it("is empty before results", () => {
+    const context = {
+      resultsSnapshot: null,
+      $store: { game: { seats } },
+      standings,
+    };
+    expect(context.standings()).toEqual([]);
   });
 });
