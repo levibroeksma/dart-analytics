@@ -1,6 +1,7 @@
 # Steeplechase
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-18)
+Game type: `STEEPLECHASE`
 Entry points: standalone
 Kernel: TRACK
 
@@ -97,8 +98,8 @@ is thrown at the seat's current segment.
 ### One advance per visit
 
 Clearing moves the seat on by one position, no more. The dart that clears ends
-the seat's progress for the visit: later darts in that visit, if thrown, do
-nothing, and the next segment is first attempted on the seat's next visit.
+the visit (owner's choice, 2026-12-18): no later darts are thrown, and the
+next segment is first attempted on the seat's next visit.
 
 ### Out
 
@@ -146,7 +147,7 @@ position, with equal positions tied.
 
 ## Capture
 
-Steeplechase is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-18).
 
 - **Capture / input mode:** ANALYTICS + VISUAL_BOARD, one dart row each. V1
   must tell the inner single from the outer single. Keypad capture records an
@@ -185,10 +186,8 @@ Steeplechase is unbuilt; this is the capture shape its V1 is designed for.
 
 ## Open questions
 
-- Darts after the clearing dart: the source says they are "wasted" yet its
-  tips have the player throw them. Are they thrown and recorded as plain
-  facts, or does the clearing dart end the visit? Play is identical either way;
-  the capture is not.
+- ~~Darts after the clearing dart~~: resolved 2026-12-18 by the owner: the
+  clearing dart ends the visit; no later darts are recorded.
 - A lone seat left after every other seat is out: V1 reads the source as
   letting it play on until it finishes or goes out. Or does it win at once?
 - Every seat out with no finisher: the source ranks by progress but names no

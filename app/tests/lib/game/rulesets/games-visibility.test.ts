@@ -97,6 +97,7 @@ describe("visibleGames", () => {
         "KNOCKOUT_V1",
         "HIGH_AND_LOW_V1",
         "SHOOT_OUT_V1",
+        "STEEPLECHASE_V1",
         "INDY_500_V1",
         "ACE_V1",
         "TUOD_V1",
@@ -128,7 +129,10 @@ describe("visibleGames", () => {
     );
     expect(keys).toEqual(
       GAME_CARDS.map((game) => game.rulesetVersionKey).filter(
-        (key) => key !== "PRISONER_V1" && key !== "BOWLING_DARTS_V1",
+        (key) =>
+          key !== "PRISONER_V1" &&
+          key !== "BOWLING_DARTS_V1" &&
+          key !== "STEEPLECHASE_V1",
       ),
     );
     const analytics = visibleGames("ANALYTICS", null).map(
@@ -196,6 +200,7 @@ describe("groupedGames", () => {
           "KNOCKOUT_V1",
           "HIGH_AND_LOW_V1",
           "SHOOT_OUT_V1",
+          "STEEPLECHASE_V1",
           "INDY_500_V1",
           "ACE_V1",
         ],

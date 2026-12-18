@@ -1,0 +1,203 @@
+import { describe, expect, it } from "vitest";
+import {
+  STEEPLECHASE_COURSE,
+  SteeplechaseEngine,
+  clearingZone,
+  foldSteeplechaseState,
+  isSteeplechaseClear,
+  rankSteeplechaseSeats,
+  steeplechaseEngineFactory,
+} from "@modules/game/steeplechase.engine.module";
+import type { DartObservation, DartZoneKey } from "@modules/types";
+
+const seat = (n: number) => ({
+  participantRef: `p${n}`,
+  displayName: `P${n}`,
+  sideKey: "ABCD"[n - 1],
+  participantTypeKey: n === 1 ? ("PLAYER" as const) : ("GUEST" as const),
+});
+const config = (count = 2) => ({
+  seats: Array.from({ length: count }, (_, i) => seat(i + 1)),
+});
+
+const dart = (number: number | null, zone: DartZoneKey): DartObservation => ({
+  hitTargetNumber: number,
+  hitZoneKey: zone,
+  locationX: null,
+  locationY: null,
+});
+const miss = dart(null, "MISS");
+const clear = (number: number) => dart(number, clearingZone(number));
+
+/** Darts that clear the first `count` course segments, one visit each, for the active seat. */
+function clearRun(count: number): DartObservation[] {
+  return STEEPLECHASE_COURSE.slice(0, count).map(clear);
+}
+
+describe("clearingZone", () => {
+  it("is the treble on the four fences, the inner bull on the bull, else the inner single", () => {
+    expect([13, 17, 8, 5].map(clearingZone)).toEqual([
+      "TREBLE",
+      "TREBLE",
+      "TREBLE",
+      "TREBLE",
+    ]);
+    expect(clearingZone(25)).toBe("INNER_BULL");
+    expect(clearingZone(20)).toBe("INNER_SINGLE");
+  });
+});
+
+describe("isSteeplechaseClear", () => {
+  it("clears a regular segment only with the inner single", () => {
+    const target = { kind: "NUMBER" as const, number: 20 };
+    expect(isSteeplechaseClear(target, dart(20, "INNER_SINGLE"))).toBe(true);
+    expect(isSteeplechaseClear(target, dart(20, "OUTER_SINGLE"))).toBe(false);
+    expect(isSteeplechaseClear(target, dart(20, "TREBLE"))).toBe(false);
+    expect(isSteeplechaseClear(target, dart(20, "DOUBLE"))).toBe(false);
+    expect(isSteeplechaseClear(target, dart(1, "INNER_SINGLE"))).toBe(false);
+  });
+
+  it("clears a fence only with its treble and the bull only with the inner bull", () => {
+    expect(
+      isSteeplechaseClear({ kind: "NUMBER", number: 13 }, dart(13, "TREBLE")),
+    ).toBe(true);
+    expect(
+      isSteeplechaseClear(
+        { kind: "NUMBER", number: 13 },
+        dart(13, "INNER_SINGLE"),
+      ),
+    ).toBe(false);
+    expect(isSteeplechaseClear({ kind: "BULL" }, dart(25, "INNER_BULL"))).toBe(
+      true,
+    );
+    expect(isSteeplechaseClear({ kind: "BULL" }, dart(25, "OUTER_BULL"))).toBe(
+      false,
+    );
+  });
+});
+
+describe("SteeplechaseEngine", () => {
+  it("starts every seat on 20 with seat 1 to throw", () => {
+    const state = new SteeplechaseEngine(config()).state();
+    expect(state.activeParticipantRef).toBe("p1");
+    expect(state.seats.map((s) => s.target)).toEqual([20, 20]);
+    expect(state.status).toBe("IN_PROGRESS");
+  });
+
+  it("ends the visit on the clearing dart and moves the seat on one", () => {
+    const engine = new SteeplechaseEngine(config());
+    engine.record(miss);
+    engine.record(clear(20));
+    const state = engine.state();
+    expect(state.activeParticipantRef).toBe("p2");
+    expect(state.seats[0]).toMatchObject({
+      target: 1,
+      cleared: 1,
+      stalls: 0,
+      visits: 1,
+    });
+    expect(engine.facts().turns[0].darts).toHaveLength(2);
+  });
+
+  it("puts a seat out after three blank visits and passes over it", () => {
+    const engine = new SteeplechaseEngine(config(3));
+    for (let visit = 0; visit < 3; visit += 1) {
+      for (let i = 0; i < 3; i += 1) engine.record(miss);
+      engine.record(clear(STEEPLECHASE_COURSE[visit]));
+      engine.record(clear(STEEPLECHASE_COURSE[visit]));
+    }
+    const state = engine.state();
+    expect(state.seats[0].status).toBe("OUT");
+    expect(state.seats[0].visits).toBe(3);
+    expect(state.activeParticipantRef).toBe("p2");
+    engine.record(clear(4));
+    engine.record(clear(4));
+    expect(engine.state().activeParticipantRef).toBe("p2");
+  });
+
+  it("restarts the stall count after a clear", () => {
+    const engine = new SteeplechaseEngine({ seats: [seat(1)] });
+    for (let i = 0; i < 6; i += 1) engine.record(miss);
+    engine.record(clear(20));
+    expect(engine.state().seats[0]).toMatchObject({ stalls: 0, target: 1 });
+  });
+
+  it("wins at once for the first seat to clear the inner bull", () => {
+    const engine = new SteeplechaseEngine(config());
+    const run = clearRun(STEEPLECHASE_COURSE.length);
+    for (const [index, d] of run.entries()) {
+      if (index === run.length - 1) expect(engine.wouldComplete(d)).toBe(true);
+      engine.record(d);
+      if (index < run.length - 1) engine.record(miss);
+      if (index < run.length - 1) engine.record(miss);
+      if (index < run.length - 1) engine.record(miss);
+    }
+    const state = engine.state();
+    expect(state.status).toBe("COMPLETE");
+    expect(state.winningSideKey).toBe("A");
+    expect(state.seats[0]).toMatchObject({ status: "FINISHED", cleared: 21 });
+    expect(() => engine.record(miss)).toThrow();
+  });
+
+  it("lets a lone seat play on, and gives the furthest the win when all fall", () => {
+    const engine = new SteeplechaseEngine(config());
+    engine.record(clear(20));
+    for (let visit = 0; visit < 3; visit += 1) {
+      for (let i = 0; i < 3; i += 1) engine.record(miss);
+      if (visit < 2) {
+        for (let i = 0; i < 3; i += 1) engine.record(miss);
+      }
+    }
+    expect(engine.state().seats[1].status).toBe("OUT");
+    expect(engine.state().status).toBe("IN_PROGRESS");
+    expect(engine.state().activeParticipantRef).toBe("p1");
+    engine.record(miss);
+    engine.record(miss);
+    expect(engine.wouldComplete(miss)).toBe(true);
+    engine.record(miss);
+    const state = engine.state();
+    expect(state.status).toBe("COMPLETE");
+    expect(state.winningSideKey).toBe("A");
+  });
+
+  it("is registered and folds the same from facts", () => {
+    const engine = steeplechaseEngineFactory.create(config());
+    engine.record(clear(20));
+    expect(foldSteeplechaseState(engine.facts(), config())).toEqual(
+      engine.state(),
+    );
+  });
+});
+
+describe("rankSteeplechaseSeats", () => {
+  const base = {
+    participantRef: "x",
+    sideKey: "A",
+    position: 0,
+    target: 20,
+    stalls: 0,
+    visits: 0,
+    dartsInVisit: 0,
+  };
+  it("puts the finisher first, then further, still-in before out, later out before earlier", () => {
+    const ranked = rankSteeplechaseSeats([
+      { ...base, sideKey: "A", cleared: 3, status: "OUT", outOrder: 4 },
+      { ...base, sideKey: "B", cleared: 3, status: "OUT", outOrder: 9 },
+      {
+        ...base,
+        sideKey: "C",
+        cleared: 3,
+        status: "IN_PROGRESS",
+        outOrder: null,
+      },
+      {
+        ...base,
+        sideKey: "D",
+        cleared: 21,
+        status: "FINISHED",
+        outOrder: null,
+      },
+    ]);
+    expect(ranked.map((s) => s.sideKey)).toEqual(["D", "C", "B", "A"]);
+  });
+});

@@ -1,0 +1,14 @@
+---
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Reached", key: "reached" },
+  { label: "Status", key: "state" },
+  { label: "Visits", key: "visits" },
+] as const;
+---
+
+<ResultsModalShell overline="Steeplechase · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

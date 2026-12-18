@@ -1,0 +1,31 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One to three guests: `STEEPLECHASE_MIN_GUESTS`/`STEEPLECHASE_MAX_GUESTS` in
+// `steeplechase-seats.ts`, which this prerendered form cannot import (its
+// client imports run at build time).
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 3;
+const lockedRows = [
+  { label: "COURSE", value: "Clockwise from 20, then bull" },
+  { label: "CLEAR", value: "Inner single; treble on 13, 17, 8, 5" },
+  { label: "OUT", value: "3 visits without a clear" },
+];
+const infoSection = {
+  title: "Steeplechase rules",
+  description:
+    "Race round the board clockwise from 20, then the inner bull. Clear one segment per visit: the inner single on most, the treble on the fences 13, 17, 8 and 5. The clearing dart ends the visit. Three visits in a row without a clear and you are out. The first to hit the inner bull wins at once; if everyone falls, the one who got furthest wins. Two to four players, in the order seated. Plays on the visual board. Locked rules.",
+};
+---
+
+<LockedSetupForm
+  title="Steeplechase"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={MIN_GUESTS}
+  maxGuests={MAX_GUESTS}
+/>

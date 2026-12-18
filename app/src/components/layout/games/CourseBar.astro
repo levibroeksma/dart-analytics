@@ -1,0 +1,37 @@
+---
+/**
+ * Steeplechase's course bar: `SharedTargetBar` with the thrower's segment and
+ * what clears it, over the 21-segment course (fences underlined), each cell
+ * lit as cleared, current or ahead for the thrower; the cells pulse as
+ * skeletons until the folded state exists.
+ */
+import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
+import { cn } from "@client/cn";
+
+const COURSE = [
+  20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5, 25,
+];
+const FENCES = new Set([13, 17, 8, 5]);
+const cellClass = (number: number) =>
+  cn(
+    "flex h-6 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity",
+    FENCES.has(number) && "underline decoration-2 underline-offset-2",
+  );
+---
+
+<SharedTargetBar
+  label="Segment"
+  valueExpr="targetLabel()"
+  captionExpr="targetCaption()"
+>
+  <ol class="grid grid-cols-11 gap-1">
+    {COURSE.map((number, index) => (
+      <li
+        class={cellClass(number)}
+        :class={`{ loading: 'animate-pulse bg-skeleton text-transparent', cleared: 'text-muted opacity-35', current: 'bg-accent text-foreground font-semibold', ahead: 'bg-accent/20 text-foreground' }[courseCell(${index})]`}
+      >
+        {number === 25 ? "B" : number}
+      </li>
+    ))}
+  </ol>
+</SharedTargetBar>

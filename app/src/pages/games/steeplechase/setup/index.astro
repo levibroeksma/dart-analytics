@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import SteeplechaseSetupForm from "@components/layout/games/setup/SteeplechaseSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Steeplechase"
+  x-data="steeplechaseSetup()"
+>
+  <SteeplechaseSetupForm />
+</GameSetupPage>

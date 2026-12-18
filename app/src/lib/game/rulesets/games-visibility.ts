@@ -111,6 +111,15 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Close any open number; each hit scores the numbers still open.",
   },
   {
+    rulesetVersionKey: "STEEPLECHASE_V1",
+    gameTypeKey: "STEEPLECHASE",
+    group: "MATCH_PLAY",
+    href: "/games/steeplechase/setup",
+    title: "Steeplechase",
+    caption:
+      "Race round the board one segment a visit; stall three times and you are out.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",

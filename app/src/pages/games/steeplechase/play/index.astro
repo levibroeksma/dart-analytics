@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Steeplechase from "@components/layout/games/interfaces/Steeplechase.astro";
+import SteeplechaseResults from "@components/layout/games/result-modals/SteeplechaseResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Steeplechase — Play"
+  gameTitle="Steeplechase"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="steeplechasePlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/steeplechase/setup">
+    {/* Gameplay view */}
+    <Steeplechase
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <SteeplechaseResults />
+  </PlayPageShell>
+</GameLayout>
