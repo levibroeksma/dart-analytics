@@ -1,3 +1,4 @@
+import { steeplechaseReachedLabel } from "@lib/game/steeplechase-seats";
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
@@ -74,6 +75,7 @@ import type {
   KnockoutSeatState,
   HighAndLowSeatState,
   ShootOutSeatState,
+  SteeplechaseSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -721,6 +723,28 @@ const SHOOT_OUT = seatPresenter<ShootOutSeatState>(
 );
 
 /**
+ * Steeplechase: the segment the visit faced, whether it cleared it (`Clear`,
+ * `Miss`, `Out` on the third blank) and the segments cleared after it; the
+ * session line is each seat's segments cleared.
+ */
+const STEEPLECHASE = seatPresenter<SteeplechaseSeatState>(
+  (prior, seat) => [
+    ["Segment", steeplechaseReachedLabel(prior)],
+    [
+      "Result",
+      seat.cleared > prior.cleared
+        ? "Clear"
+        : seat.status === "OUT"
+          ? "Out"
+          : "Miss",
+    ],
+    ["Cleared", seat.cleared],
+  ],
+  "Cleared",
+  (seat) => seat.cleared,
+);
+
+/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -904,6 +928,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   KNOCKOUT,
   HIGH_AND_LOW,
   SHOOT_OUT,
+  STEEPLECHASE,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

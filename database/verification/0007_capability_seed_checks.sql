@@ -45,7 +45,7 @@ CREATE TEMP TABLE verification_results (
 
 -- The one count a new ruleset edits: how many triples 0007 declares.
 CREATE TEMP TABLE expected_triples (n INTEGER NOT NULL) ON COMMIT DROP;
-INSERT INTO expected_triples VALUES (88);
+INSERT INTO expected_triples VALUES (89);
 
 -- ------------------------------------------------------------
 -- Step 1: the seed inserted a non-zero, exact row count.
@@ -180,7 +180,8 @@ FROM (
             ('HIGH_AND_LOW_V1', 'RECREATIONAL', 'QUICK_SCORE'),
             ('HIGH_AND_LOW_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('SHOOT_OUT_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHOOT_OUT_V1', 'ANALYTICS', 'VISUAL_BOARD')
+            ('SHOOT_OUT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('STEEPLECHASE_V1', 'ANALYTICS', 'VISUAL_BOARD')
     ) AS declared(ruleset_key, capture_key, input_key)
     LEFT JOIN ruleset_versions rv ON rv.implementation_key = declared.ruleset_key
     LEFT JOIN capture_modes cm ON cm.implementation_key = declared.capture_key
@@ -355,7 +356,8 @@ WHERE NOT EXISTS (
             ('HIGH_AND_LOW_V1', 'RECREATIONAL', 'QUICK_SCORE'),
             ('HIGH_AND_LOW_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('SHOOT_OUT_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHOOT_OUT_V1', 'ANALYTICS', 'VISUAL_BOARD')
+            ('SHOOT_OUT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('STEEPLECHASE_V1', 'ANALYTICS', 'VISUAL_BOARD')
             ) AS declared(ruleset_key, capture_key, input_key)
         WHERE declared.ruleset_key = rv.implementation_key
             AND declared.capture_key = cm.implementation_key

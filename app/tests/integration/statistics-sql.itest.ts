@@ -53,6 +53,7 @@ const GAME_KEYS = {
   KNOCKOUT: true,
   HIGH_AND_LOW: true,
   SHOOT_OUT: true,
+  STEEPLECHASE: true,
   INDY_500: true,
   CASTLE: true,
   ENGLISH_CRICKET: true,

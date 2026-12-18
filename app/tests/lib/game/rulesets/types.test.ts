@@ -11,6 +11,7 @@ import {
   KnockoutConfig,
   HighAndLowConfig,
   ShootOutConfig,
+  SteeplechaseConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -1001,6 +1002,14 @@ describe("ShootOutConfig", () => {
     expect(RULESET_CONFIGS.SHOOT_OUT_V1).toBe(ShootOutConfig);
     expect(ShootOutConfig.safeParse({}).success).toBe(true);
     expect(ShootOutConfig.safeParse({ lives: 3 }).success).toBe(false);
+  });
+});
+
+describe("SteeplechaseConfig", () => {
+  it("is STEEPLECHASE_V1's strict locked schema: carries nothing", () => {
+    expect(RULESET_CONFIGS.STEEPLECHASE_V1).toBe(SteeplechaseConfig);
+    expect(SteeplechaseConfig.safeParse({}).success).toBe(true);
+    expect(SteeplechaseConfig.safeParse({ lives: 3 }).success).toBe(false);
   });
 });
 

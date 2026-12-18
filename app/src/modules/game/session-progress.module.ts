@@ -55,6 +55,7 @@ import { foldOversState } from "@modules/game/overs.engine.module";
 import { foldKnockoutState } from "@modules/game/knockout.engine.module";
 import { foldHighAndLowState } from "@modules/game/high-and-low.engine.module";
 import { foldShootOutState } from "@modules/game/shoot-out.engine.module";
+import { foldSteeplechaseState } from "@modules/game/steeplechase.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
 import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
@@ -116,6 +117,7 @@ import type {
   KnockoutSnapshot,
   HighAndLowSnapshot,
   ShootOutSnapshot,
+  SteeplechaseSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
   PrisonerSnapshot,
@@ -446,6 +448,21 @@ function shootOut(
   };
 }
 
+function steeplechase(
+  config: Seated<SteeplechaseSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldSteeplechaseState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      seat?.target === 25 ? "On the bull" : `On ${seat?.target ?? 20}`,
+    ]),
+    big: big(seat?.cleared, "CLEARED"),
+  };
+}
+
 function bull500(
   config: Seated<Bull500Snapshot>,
   facts: EngineFacts,
@@ -654,6 +671,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   KNOCKOUT_V1: knockout,
   HIGH_AND_LOW_V1: highAndLow,
   SHOOT_OUT_V1: shootOut,
+  STEEPLECHASE_V1: steeplechase,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,

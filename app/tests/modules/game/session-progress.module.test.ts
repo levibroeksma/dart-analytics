@@ -22,6 +22,7 @@ import { oversEngineFactory } from "@modules/game/overs.engine.module";
 import { knockoutEngineFactory } from "@modules/game/knockout.engine.module";
 import { highAndLowEngineFactory } from "@modules/game/high-and-low.engine.module";
 import { shootOutEngineFactory } from "@modules/game/shoot-out.engine.module";
+import { steeplechaseEngineFactory } from "@modules/game/steeplechase.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
@@ -924,6 +925,37 @@ describe("summarizeProgress — SHOOT_OUT_V1", () => {
     expect(summarizeProgress("SHOOT_OUT_V1", config, facts)?.detail).toBe(
       "2 players · 18 open",
     );
+  });
+});
+
+describe("summarizeProgress — STEEPLECHASE_V1", () => {
+  const config = {
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const inner = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "INNER_SINGLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens on 20 with nothing cleared", () => {
+    expect(summarizeProgress("STEEPLECHASE_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · On 20",
+      big: { value: "0", label: "CLEARED" },
+    });
+  });
+
+  it("reads the thrower's segment and segments cleared", () => {
+    const facts = factsAfter(steeplechaseEngineFactory, config, [
+      inner(20),
+      inner(20),
+      inner(1),
+    ]);
+    expect(summarizeProgress("STEEPLECHASE_V1", config, facts)).toEqual({
+      detail: "2 players · On 1",
+      big: { value: "1", label: "CLEARED" },
+    });
   });
 });
 

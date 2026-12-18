@@ -24,6 +24,7 @@ import type { OversEngine } from "@modules/game/overs.engine.module";
 import type { KnockoutEngine } from "@modules/game/knockout.engine.module";
 import type { HighAndLowEngine } from "@modules/game/high-and-low.engine.module";
 import type { ShootOutEngine } from "@modules/game/shoot-out.engine.module";
+import type { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -62,6 +63,7 @@ import type {
   KnockoutState,
   HighAndLowState,
   ShootOutState,
+  SteeplechaseState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -115,6 +117,7 @@ import type {
   KnockoutSnapshot,
   HighAndLowSnapshot,
   ShootOutSnapshot,
+  SteeplechaseSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -774,6 +777,9 @@ export type HighAndLowSetupContext = GotchaSetupContext;
 
 /** Shoot Out setup: every rule locked; Start needs one to three guests seated (two to four seats). */
 export type ShootOutSetupContext = GotchaSetupContext;
+
+/** Steeplechase setup: every rule locked; Start needs one to three guests seated (two to four seats). */
+export type SteeplechaseSetupContext = GotchaSetupContext;
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1664,6 +1670,26 @@ export type ShootOutStanding = Standing<ShootOutSeatResult & { place: string }>;
 /** Stored final snapshot of a Shoot Out session; `winningSideKey` is the highest total, null on a tie. */
 export type ShootOutResultsSnapshot = SeatRaceResults<ShootOutSeatResult>;
 
+/** One seat's Steeplechase result: the segment it reached, segments cleared, its status, when it fell (turn index) and visits taken. */
+export type SteeplechaseSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  reached: string;
+  cleared: number;
+  status: "IN_PROGRESS" | "FINISHED" | "OUT";
+  outOrder: number | null;
+  visits: number;
+};
+
+/** One standings row on the Steeplechase results sheet: furthest first, `state` reads Won, Out or In. */
+export type SteeplechaseStanding = Standing<
+  SteeplechaseSeatResult & { place: string; state: string }
+>;
+
+/** Stored final snapshot of a Steeplechase session; `winningSideKey` is the highest total, null on a tie. */
+export type SteeplechaseResultsSnapshot =
+  SeatRaceResults<SteeplechaseSeatResult>;
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -2055,6 +2081,26 @@ export interface ShootOutPlayContext
   isOpen(this: ShootOutPlayContext, number: number): boolean;
   previewSegments(this: ShootOutPlayContext): GamePreviewSegment[];
   standings(this: ShootOutPlayContext): ShootOutStanding[];
+}
+
+/** Alpine context of the Steeplechase play page: the active seat's segment and course, each seat's segment, strikes and segments cleared. */
+export interface SteeplechasePlayContext
+  extends
+    NumberBullMissRaceContext<
+      SteeplechasePlayContext,
+      SteeplechaseSnapshot,
+      SteeplechaseEngine,
+      SteeplechaseResultsSnapshot,
+      SteeplechaseState
+    >,
+    SeatLabelReadouts<
+      SteeplechasePlayContext,
+      "target" | "strikes" | "cleared"
+    > {
+  targetCaption(this: SteeplechasePlayContext): string;
+  courseCell(this: SteeplechasePlayContext, index: number): string;
+  previewSegments(this: SteeplechasePlayContext): GamePreviewSegment[];
+  standings(this: SteeplechasePlayContext): SteeplechaseStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

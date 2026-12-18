@@ -55,6 +55,7 @@ describe("RULESET_CAPABILITIES", () => {
       "SINGLES_V1",
       "SINGLES_V2",
       "SINGLES_V3",
+      "STEEPLECHASE_V1",
       "TACTICS_V1",
       "TACTICS_V2",
       "TUOD_V1",
@@ -216,6 +217,7 @@ describe("capableRulesets", () => {
       "SINGLES_V1",
       "SINGLES_V2",
       "SINGLES_V3",
+      "STEEPLECHASE_V1",
       "TACTICS_V1",
       "TACTICS_V2",
       "TUOD_V1",
@@ -623,6 +625,22 @@ describe("SHOOT_OUT_V1", () => {
   it("belongs to the SHOOT_OUT game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.SHOOT_OUT_V1).toBe("SHOOT_OUT");
     expect(STATS_TAGS.SHOOT_OUT_V1).toEqual(["board"]);
+  });
+});
+
+describe("STEEPLECHASE_V1", () => {
+  it("takes Bowling Darts' board-only pair: the inner single band decides a clear", () => {
+    expect(RULESET_CAPABILITIES.STEEPLECHASE_V1).toEqual(
+      RULESET_CAPABILITIES.BOWLING_DARTS_V1,
+    );
+    expect(
+      supportsMode("STEEPLECHASE_V1", "RECREATIONAL", "DETAILED_DARTS"),
+    ).toBe(false);
+  });
+
+  it("belongs to the STEEPLECHASE game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.STEEPLECHASE_V1).toBe("STEEPLECHASE");
+    expect(STATS_TAGS.STEEPLECHASE_V1).toEqual(["board"]);
   });
 });
 

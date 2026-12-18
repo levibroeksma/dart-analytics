@@ -1254,6 +1254,31 @@ export type ShootOutState = MultiSeatState<ShootOutSeatState> & {
 };
 
 /**
+ * One Steeplechase seat: its course `position` (index of the segment it must
+ * clear next) and that segment's board number (`target`, 25 the bull), the
+ * segments `cleared` (21 once finished), blank visits in a row on the current
+ * segment (`stalls`), its closed visits, the open visit's dart count, its
+ * status, and for a seat that is out the turn index it fell on (`outOrder`).
+ */
+export type SteeplechaseSeatState = SeatState & {
+  position: number;
+  target: number;
+  cleared: number;
+  stalls: number;
+  visits: number;
+  dartsInVisit: number;
+  status: "IN_PROGRESS" | "FINISHED" | "OUT";
+  outOrder: number | null;
+};
+
+/** Steeplechase's folded state: always a winner once `COMPLETE` (the finisher, or the furthest when every seat fell). */
+export type SteeplechaseState = MultiSeatState<SteeplechaseSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  seats: SteeplechaseSeatState[];
+};
+
+/**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open
  * visit's darts) and was at the open visit's start (`owedAtVisitStart`), and
