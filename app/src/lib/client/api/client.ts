@@ -1,4 +1,5 @@
 import { getAccessToken } from "@client/auth/client";
+import { timeoutSignal } from "@client/timeout";
 import type { ApiFailure, ApiResult } from "./types";
 
 const UNAUTHORIZED: ApiFailure = {
@@ -12,6 +13,13 @@ const UNAUTHORIZED: ApiFailure = {
 };
 
 const MAX_GET_RETRIES = 2;
+
+/**
+ * A request that has not answered by then fails as SERVICE_UNAVAILABLE. On
+ * iOS a request sent as the home-screen app resumes can stall forever; the
+ * caller would otherwise wait on it with its spinner up.
+ */
+const REQUEST_TIMEOUT_MS = 20_000;
 const RETRY_BASE_MS = 200;
 
 function serviceUnavailable(status?: number): ApiFailure {
@@ -37,7 +45,7 @@ function sleep(ms: number): Promise<void> {
 
 /**
  * Performs a single fetch attempt and normalizes any transport or parse
- * failure into a retryable SERVICE_UNAVAILABLE envelope instead of throwing.
+ * failure, a timeout included, into a retryable SERVICE_UNAVAILABLE envelope instead of throwing.
  */
 async function attempt<T>(
   path: string,
@@ -46,7 +54,11 @@ async function attempt<T>(
 ): Promise<ApiResult<T>> {
   let response: Response;
   try {
-    response = await fetch(path, { ...init, headers });
+    response = await fetch(path, {
+      ...init,
+      headers,
+      signal: init.signal ?? timeoutSignal(REQUEST_TIMEOUT_MS),
+    });
   } catch {
     return serviceUnavailable();
   }

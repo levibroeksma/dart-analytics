@@ -2,7 +2,7 @@
 status: canonical
 scope: architecture/statistics
 read-when: designing or building any detailed statistics page, insight section, statistics endpoint, or the statistics client cache
-updated: 2026-11-26
+updated: 2026-12-18
 -->
 
 # Statistics — Overview
@@ -172,9 +172,10 @@ within a session) took ~128ms at the plan's original placeholder of 20,000
 darts — over the 50ms budget — and ~30ms at 5,000. The client keeps the cap
 from ever being hit in practice by fetching in **chunk windows** — the bucket
 unit for `day`/`week`/`month`, or calendar months in `tz` for `none`/`year` —
-so a server fold never runs over more than one chunk's sessions at a time; an
-all-time view costs one fold per month, once, since closed chunks are cached
-forever (§7) and every server metric is additive (§5.1).
+so a closed chunk is cached forever (§7) and every server metric is additive
+(§5.1). Missing chunks are read range-first: one request per run of missing
+chunks, split back into chunks client-side, and only a run over the cap is
+re-read one chunk at a time (D0610). <!-- 2026-12-17 -->
 
 ---
 
@@ -313,15 +314,22 @@ behind one module; Alpine stores read through it.
 - **Chunked reads for `server` sections (D369):** `readSection` splits a
   `computeSite: "server"` request into `chunkWindows(from, to, bucket, tz)` —
   the bucket unit for `day`/`week`/`month`, calendar months in `tz` for
-  `none`/`year` — reads whatever chunks are already cached, and fetches the
-  missing ones sequentially (one Worker fold at a time). Results are merged
+  `none`/`year`, in the browser's zone when the read has no `tz` — reads
+  whatever chunks are already cached, and fetches each run of missing ones as
+  range requests that each fit the API's 120-bucket cap (month buckets for
+  `none`; a `none` run starting mid-month fetches its first chunk on its own,
+  so nothing is floored to before the window) <!-- 2026-12-18 -->, split back into
+  chunks; the first chunk keeps the bucket the server floored to before its
+  start. A run over the fold cap and a run whose response skipped sessions (the
+  count cannot be split by chunk) fall back
+  to one request per chunk, four in flight (D0610) <!-- 2026-12-17 -->. Results are merged
   with `mergeMetrics(sectionId, a, b)` (`lib/stats/merge-metrics.ts`): numeric
   leaves sum, `maxTarget` merges by `max` with `null` as the identity, and
   record-keyed metrics merge by key — one exhaustive
   `Record<ServerSectionId, merger>`, so a new server section with no merger
   entry is a compile error. A `year` view is a client regroup of cached month
-  chunks. A `VALIDATION_FAILED` chunk shows the card error state and is never
-  auto-split further. A `step-result` chunk (D372) merges with
+  chunks. A single chunk that is still `VALIDATION_FAILED` shows the card error
+  state and is never auto-split further. A `step-result` chunk (D372) merges with
   `mergeStepResult` under its exercise kind's `STEP_METRIC_SPECS` entry, which
   the step scope carries; `mergeMetrics` stays game-only.
 - Every read and write is wrapped so a blocked or empty IndexedDB (private mode,

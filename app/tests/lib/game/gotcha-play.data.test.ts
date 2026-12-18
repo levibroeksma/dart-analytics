@@ -28,6 +28,7 @@ import type {
 } from "@modules/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
 import { located } from "../../modules/game/support/checkout-observations";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -69,6 +70,7 @@ type GameStub = GotchaPlayContext["$store"]["game"];
 
 function gameStub(overrides: Partial<GameStub> = {}): GameStub {
   return {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

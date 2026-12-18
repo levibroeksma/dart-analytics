@@ -1,17 +1,27 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const { getSession, token } = vi.hoisted(() => {
-  vi.stubGlobal("location", { origin: "https://app.example.com" });
-  return { getSession: vi.fn(), token: vi.fn() };
-});
+const { getSession, token, createAuthClient, BetterAuthVanillaAdapter } =
+  vi.hoisted(() => {
+    vi.stubGlobal("location", { origin: "https://app.example.com" });
+    const getSession = vi.fn();
+    const token = vi.fn();
+    return {
+      getSession,
+      token,
+      createAuthClient: vi.fn(() => ({ getSession, token })),
+      BetterAuthVanillaAdapter: vi.fn(() => "vanilla-adapter"),
+    };
+  });
 
-vi.mock("@neon/auth", () => ({
-  createAuthClient: () => ({ getSession, token }),
-}));
+vi.mock("@neon/auth", () => ({ createAuthClient }));
+vi.mock("@neon/auth/vanilla", () => ({ BetterAuthVanillaAdapter }));
 
 vi.unmock("@client/auth/client");
 
 import { getAccessToken } from "@client/auth/client";
+
+const adapterCalls = [...BetterAuthVanillaAdapter.mock.calls];
+const clientCalls = [...createAuthClient.mock.calls];
 
 function jwt(expSecondsFromNow: number): string {
   const encode = (value: object) =>
@@ -27,6 +37,17 @@ function sessionWith(tokenValue: string | null) {
     error: null,
   };
 }
+
+describe("authClient", () => {
+  it("never refetches the session on its own when the page regains focus", () => {
+    expect(adapterCalls).toEqual([
+      [{ sessionOptions: { refetchOnWindowFocus: false } }],
+    ]);
+    expect(clientCalls).toEqual([
+      ["https://app.example.com/api/auth", { adapter: "vanilla-adapter" }],
+    ]);
+  });
+});
 
 describe("getAccessToken", () => {
   beforeEach(() => {
@@ -117,6 +138,38 @@ describe("getAccessToken", () => {
       expect(getSession.mock.calls[1]![0]).toMatchObject({
         fetchOptions: { headers: { "X-Force-Fetch": "true" } },
       });
+    });
+
+    it("abandons a cached session read that never answers and refetches past every cache", async () => {
+      const fresh = jwt(600);
+      getSession
+        .mockReturnValueOnce(new Promise(() => {}))
+        .mockResolvedValueOnce(sessionWith(fresh));
+
+      const pending = getAccessToken();
+      await vi.runAllTimersAsync();
+
+      expect(await pending).toBe(fresh);
+      expect(getSession.mock.calls[1]![0]).toMatchObject({
+        fetchOptions: {
+          headers: { "X-Force-Fetch": "true" },
+          signal: expect.any(AbortSignal),
+        },
+      });
+    });
+
+    it("gives up on a refetch that never answers and tries again", async () => {
+      const fresh = jwt(600);
+      getSession
+        .mockResolvedValueOnce(sessionWith(jwt(-60)))
+        .mockReturnValueOnce(new Promise(() => {}))
+        .mockResolvedValueOnce(sessionWith(fresh));
+
+      const pending = getAccessToken();
+      await vi.runAllTimersAsync();
+
+      expect(await pending).toBe(fresh);
+      expect(getSession).toHaveBeenCalledTimes(3);
     });
 
     it("rethrows the last failure once every attempt has failed", async () => {

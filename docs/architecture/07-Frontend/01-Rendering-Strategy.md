@@ -2,7 +2,7 @@
 status: canonical
 scope: frontend/rendering
 read-when: new routes, prerender vs SSR decisions
-updated: 2026-10-05
+updated: 2026-12-17
 -->
 
 # Frontend Rendering Strategy
@@ -116,7 +116,7 @@ The public list is **extensible** (marketing pages later). When adding a public 
 | `/games` | Gameplay and session flows |
 | `/profile` | Player profile |
 | `/training` | Training routines — `/training`, `/training/quick-subtract`, and the data-driven `/training/routines/detail`, `/training/routines/edit`, `/training/routines/play` (routine id via `?routine=` query string, not a dynamic route segment); all five `prerender = true`, same shell + client auth gate as `/games`. The static `/training/balanced-training` and its `/play` page were retired 2026-09-19 in favour of the routine-id-keyed routes; `/training/routines/new` was retired 2026-09-21 — a routine is created in `RoutineFormModal` on `/training` itself <!-- 2026-09-17; corrected 2026-09-19; new/ retired 2026-09-21 --> |
-| `/statistics` | Shipped — the shell fetches `GET /api/statistics/overview` client-side after paint, via `stats.store.ts`. D63 deferred this endpoint post-v1; D258 is where it landed, composed from four views in the service layer <!-- 2026-09-17 -->. A session replay opens in place in a growing replay card on `/statistics` (no `/statistics/replay` route; D414 superseded D371 decision 9), its pages fetched client-side through `replay.store.ts` <!-- 2026-10-05 --> |
+| `/statistics` | Shipped — `GET /api/statistics/overview` (D63 deferred it post-v1; D258 is where it landed, composed from four views in the service layer) is read by Home only; the unused `stats.store.ts` that fetched it on every page was removed <!-- 2026-12-17 -->. A session replay opens in place in a growing replay card on `/statistics` (no `/statistics/replay` route; D414 superseded D371 decision 9), its pages fetched client-side through `replay.store.ts` <!-- 2026-10-05 --> |
 
 **Rule:** every new HTML route must be classified **public** or **protected** in this document and reflected in `middleware.ts`.
 

@@ -73,6 +73,7 @@ import type {
   OversSeatState,
   KnockoutSeatState,
   HighAndLowSeatState,
+  ShootOutSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -706,6 +707,20 @@ const ACE: ReplayPresenter = {
 };
 
 /**
+ * Shoot Out: the numbers the visit closed, the points it booked (hits times
+ * the open count) and the running total; the session line is each total.
+ */
+const SHOOT_OUT = seatPresenter<ShootOutSeatState>(
+  (prior, seat) => [
+    ["Closed", seat.closed.slice(prior.closed.length).join(" ") || "—"],
+    ["Points", seat.total - prior.total],
+    ["Total", seat.total],
+  ],
+  "Total",
+  (seat) => seat.total,
+);
+
+/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -888,6 +903,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   OVERS,
   KNOCKOUT,
   HIGH_AND_LOW,
+  SHOOT_OUT,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

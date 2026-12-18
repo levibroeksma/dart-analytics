@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import ShootOut from "@components/layout/games/interfaces/ShootOut.astro";
+import ShootOutResults from "@components/layout/games/result-modals/ShootOutResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Shoot Out — Play"
+  gameTitle="Shoot Out"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="shootOutPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/shoot-out/setup">
+    {/* Gameplay view */}
+    <ShootOut
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <ShootOutResults />
+  </PlayPageShell>
+</GameLayout>

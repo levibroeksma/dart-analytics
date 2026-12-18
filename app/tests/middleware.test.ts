@@ -6,6 +6,7 @@ vi.mock("@db/client", () => ({ getDb: vi.fn() }));
 import { verifyBearerToken } from "@lib/auth/verify-jwt";
 import { getDb } from "@db/client";
 import { onRequest } from "../src/middleware";
+import { clearPlayerIdCache } from "@lib/server/player-id-cache";
 
 function ctxFor(path: string) {
   return {
@@ -164,5 +165,43 @@ describe("middleware request timing", () => {
       next as never,
     )) as Response;
     expect(res.headers.get("Server-Timing")).toBeNull();
+  });
+});
+
+describe("middleware player lookup cache", () => {
+  const select = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearPlayerIdCache();
+    vi.mocked(verifyBearerToken).mockResolvedValue({
+      authUserId: "u1",
+    } as never);
+    vi.mocked(getDb).mockReturnValue({ select } as never);
+  });
+
+  const rows = (result: { id: string }[]) =>
+    select.mockReturnValue({
+      from: () => ({
+        where: () => ({ limit: () => Promise.resolve(result) }),
+      }),
+    });
+
+  it("looks the player up once per isolate for the same user", async () => {
+    rows([{ id: "p1" }]);
+    const next = vi.fn(() => new Response("{}"));
+    await onRequest(ctxFor("/api/sessions/active") as never, next as never);
+    const ctx = ctxFor("/api/sessions/active");
+    await onRequest(ctx as never, next as never);
+    expect(select).toHaveBeenCalledTimes(1);
+    expect(ctx.locals.auth).toEqual({ authUserId: "u1", playerId: "p1" });
+  });
+
+  it("does not remember a user with no player, so the next request queries again", async () => {
+    rows([]);
+    const next = vi.fn(() => new Response("{}"));
+    await onRequest(ctxFor("/api/sessions/active") as never, next as never);
+    await onRequest(ctxFor("/api/sessions/active") as never, next as never);
+    expect(select).toHaveBeenCalledTimes(2);
   });
 });

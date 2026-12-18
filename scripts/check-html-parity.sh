@@ -15,7 +15,7 @@
 # Nothing else is normalised: whitespace counts.
 #
 # WHAT THIS CANNOT CATCH: a component no page renders; markup a client script
-# builds at run time; a change in a hashed asset under dist/_astro/.
+# builds at run time; a change in a hashed asset under _astro/.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE="${PARITY_BASE:-$ROOT/app/.parity/base}"
@@ -24,7 +24,7 @@ DIST="${PARITY_DIST:-}"
 if [ -z "$DIST" ]; then
   (cd "$ROOT/app" && PUBLIC_NEON_AUTH_BASE_URL=https://example.invalid npm run build > /dev/null 2>&1) \
     || { echo "html parity: build failed" >&2; exit 1; }
-  DIST="$ROOT/app/dist"
+  DIST="$ROOT/app/.cloudflare/output/v1/workers/default/assets"
 fi
 
 MASK='s/(paused-play-[a-z]+)-[0-9a-f]{8}/\1-ID/g'

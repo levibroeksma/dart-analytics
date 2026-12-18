@@ -36,7 +36,7 @@ Per `00-Overview.md`, middleware verifies identity once per request and sets `lo
 | JWT signature verification                  | Yes                    | Never                   |
 | Required claims (`sub`, `exp`)              | Yes                    | Never                   |
 | `requestId` generation                      | Yes                    | Use from `locals`       |
-| Player lookup (`auth_user_id` → `playerId`) | Yes (per request)      | Never re-verify JWT     |
+| Player lookup (`auth_user_id` → `playerId`) | Yes (per request; successful lookups cached per isolate, `player-id-cache.ts`) <!-- 2026-12-17 --> | Never re-verify JWT     |
 | Route classification (public / auth proxy / protected / authenticated-unprovisioned) | Yes    | —                       |
 | Session ownership                           | No                     | Service layer           |
 | Business validation                         | No                     | Service layer           |
