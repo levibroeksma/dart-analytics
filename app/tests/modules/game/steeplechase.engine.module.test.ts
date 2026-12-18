@@ -34,6 +34,19 @@ function clearRun(count: number): DartObservation[] {
   return STEEPLECHASE_COURSE.slice(0, count).map(clear);
 }
 
+describe("clearingZone", () => {
+  it("is the treble on the four fences, the inner bull on the bull, else the inner single", () => {
+    expect([13, 17, 8, 5].map(clearingZone)).toEqual([
+      "TREBLE",
+      "TREBLE",
+      "TREBLE",
+      "TREBLE",
+    ]);
+    expect(clearingZone(25)).toBe("INNER_BULL");
+    expect(clearingZone(20)).toBe("INNER_SINGLE");
+  });
+});
+
 describe("isSteeplechaseClear", () => {
   it("clears a regular segment only with the inner single", () => {
     const target = { kind: "NUMBER" as const, number: 20 };

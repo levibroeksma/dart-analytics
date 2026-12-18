@@ -51,7 +51,7 @@ export const STEEPLECHASE_COURSE: readonly number[] = [
 ];
 
 /** The four fences, cleared only by their treble. */
-export const STEEPLECHASE_FENCES: ReadonlySet<number> = new Set([13, 17, 8, 5]);
+const STEEPLECHASE_FENCES: ReadonlySet<number> = new Set([13, 17, 8, 5]);
 
 /** Visits in a row without a clear that put a seat out. */
 export const STEEPLECHASE_STALL_LIMIT = 3;
