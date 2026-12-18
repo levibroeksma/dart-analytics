@@ -128,6 +128,8 @@ async function loadEngines(): Promise<void> {
   }
 }
 
+const WALK_TIMEOUT_MS = 20_000;
+
 function playRandom(key: RulesetVersionKey, seed: number) {
   const factory = getEngineFactory(key);
   if (!factory) throw new Error(`no engine registered for ${key}`);
@@ -172,6 +174,9 @@ describe("every registered engine's darts satisfy the API DartFact schema", asyn
           ).toBe(true);
         }
       },
+      // Three 600-step walks; the heaviest folds (Bowling Darts) take ~2s
+      // locally and pass the 5s default on a loaded CI runner.
+      WALK_TIMEOUT_MS,
     );
   }
 });
