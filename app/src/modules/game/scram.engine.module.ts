@@ -172,7 +172,7 @@ export function foldScramState(
  * Which darts of the log's last visit counted: a Stopper dart that closed an
  * open target, or a Scorer dart that scored on one. Empty with no turns.
  */
-export function lastVisitHits(
+export function scramVisitHits(
   facts: EngineFacts,
   config: Seated<ScramSnapshot>,
 ): boolean[] {

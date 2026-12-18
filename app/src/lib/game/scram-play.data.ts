@@ -16,7 +16,7 @@ import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import {
   ScramEngine,
   foldScramState,
-  lastVisitHits,
+  scramVisitHits,
 } from "@modules/game/scram.engine.module";
 
 const ROLE_LABEL = { STOPPER: "Stopper", SCORER: "Scorer", DONE: "Done" };
@@ -77,7 +77,7 @@ const scramPlayReadouts = {
   previewSegments(this: ScramPlayContext): GamePreviewSegment[] {
     const { turns, stages, configSnapshot } = this.$store.game;
     const hits = configSnapshot
-      ? lastVisitHits({ stages, turns }, configSnapshot)
+      ? scramVisitHits({ stages, turns }, configSnapshot)
       : [];
     return playPreviewSegments(turns, this.hiddenTurnKey, (_dart, index) =>
       hits[index] ? "hit" : "miss",
