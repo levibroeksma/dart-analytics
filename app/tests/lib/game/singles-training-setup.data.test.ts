@@ -3,6 +3,7 @@ import { singlesTrainingSetup } from "@lib/game/singles-training-setup.data";
 import type { SinglesTrainingSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as presetsApi from "@client/api/configuration-templates";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@client/api/configuration-templates");
@@ -29,6 +30,7 @@ describe("singlesTrainingSetup", () => {
     vi.clearAllMocks();
     store = {
       game: {
+        ...singleSlotRecords(),
         sessionId: null,
         reset: vi.fn(),
         startSession: vi.fn(),

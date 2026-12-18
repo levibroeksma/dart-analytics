@@ -1,3 +1,4 @@
+import { loadsOn } from "@lib/client/alpine/store-routes";
 import { fetchSettings, saveSettings } from "@client/api/settings";
 
 /**
@@ -7,9 +8,12 @@ import { fetchSettings, saveSettings } from "@client/api/settings";
  *
  * Registered through `Alpine.store("settings", settingsStore())`, so Alpine
  * calls `init()` once its interceptors resolve — that is the sanctioned
- * hydration hook, `x-init` being forbidden repo-wide.
+ * hydration hook, `x-init` being forbidden repo-wide. It loads only on the
+ * routes that read it (`loadsOn`); elsewhere `loaded` stays false.
  */
-export function settingsStore() {
+export function settingsStore(
+  currentPath: () => string = () => globalThis.location?.pathname ?? "",
+) {
   return {
     captureModeKey: "RECREATIONAL",
     inputModeKey: "QUICK_SCORE",
@@ -22,7 +26,7 @@ export function settingsStore() {
     error: null as string | null,
 
     async init() {
-      await this.load();
+      if (loadsOn(currentPath(), "settings")) await this.load();
     },
 
     async load() {

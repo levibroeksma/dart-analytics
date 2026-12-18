@@ -28,6 +28,7 @@ import type {
 import type { DartObservation, DartZoneKey, TurnFact } from "@modules/types";
 import { zoneCentroid } from "@lib/game/board/board-geometry.module";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -53,6 +54,7 @@ type GameStub = BowlingDartsPlayContext["$store"]["game"];
 
 function makeContext(overrides: Partial<GameStub> = {}) {
   const game = {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

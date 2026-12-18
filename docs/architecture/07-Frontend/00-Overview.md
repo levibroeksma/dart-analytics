@@ -2,7 +2,7 @@
 status: canonical
 scope: frontend/integration
 read-when: frontend API integration and state ownership
-updated: 2026-09-19
+updated: 2026-12-17
 -->
 
 # Frontend Overview
@@ -80,7 +80,7 @@ During an active session, the frontend owns:
 - in-progress dart entry before batch upload
 - Alpine.js component state
 
-Temporary state is held in Alpine stores using the `$persist` plugin (localStorage), keyed by `gameTypeKey`, so it survives page refreshes on the same device. Recovery is client-local via shared `session-recovery.ts` (D118): when local persisted state and `GET /api/sessions/active` agree on `sessionId` (`"match"`), the client resumes — setup may show a Continue/Abandon modal; play resumes silently. When local state is missing or `sessionId` mismatches, the client **automatically** `PATCH`es the server session to `ABANDONED` — no user prompt on either page. If that abandon fails (`"abandon_failed"`), session creation is blocked until retry succeeds. Client-side orphans are the client's responsibility; server-side DB orphan sweeps are deferred server responsibility. The server holds no mid-session gameplay; losing the device (or clearing storage) loses the in-progress session. <!-- 2026-07-17 -->
+Temporary state is held in the `game` store using the `$persist` plugin (localStorage): one record per open session this device holds, keyed by `sessionId`, at most one per game type, so it survives page refreshes and switching games on the same device (D0609). Recovery is client-local via shared `session-recovery.ts` (D118): when the device holds a record for the server's `ACTIVE` session of the page's game type (`"match"`), that record is selected and the client resumes — setup shows a Continue/Abandon modal; play resumes silently. Otherwise nothing is abandoned automatically (D460); setup offers to abandon it. The one exception is an empty session (a record here with no turns): setup of the same game replaces it without asking, and the active-sessions load abandons it once it is older than 12 hours (D0611). A successful `GET /api/sessions/active` drops the records of sessions the server no longer lists. The server holds no mid-session gameplay; losing the device (or clearing storage) loses the in-progress session. <!-- 2026-12-17 -->
 
 ## Persistent state (API-owned)
 

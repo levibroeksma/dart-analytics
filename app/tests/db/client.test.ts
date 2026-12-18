@@ -18,7 +18,9 @@ vi.mock("@lib/env", () => ({
   env: { postgres: { databaseUrlUnpooled: "postgres://test" } },
 }));
 
+import { neonConfig } from "@neondatabase/serverless";
 import { withTransaction } from "@db/client";
+import { timedFetch } from "@server/request-metrics";
 
 describe("withTransaction", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -36,5 +38,11 @@ describe("withTransaction", () => {
     });
     await expect(withTransaction(async () => "unused")).rejects.toThrow("boom");
     expect(mockEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Neon HTTP timing", () => {
+  it("routes every Neon HTTP call through the timed fetch", () => {
+    expect(neonConfig.fetchFunction).toBe(timedFetch);
   });
 });

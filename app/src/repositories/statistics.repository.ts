@@ -1259,27 +1259,6 @@ export async function findGameDataVersion(
   };
 }
 
-/**
- * The bucket-widening floor (D367 decision 2): a bucketed request's `from`
- * is floored to the start of its own bucket, so the range the service
- * echoes back exactly matches what `findBucketedSessionAggregates` queried.
- * No table — this is the same `date_trunc` expression evaluated once
- * against the literal `from`, not a column.
- */
-export async function findBucketFloor(
-  db: Db,
-  from: string,
-  unit: Exclude<Bucket, "none">,
-  tz: string,
-): Promise<string> {
-  const unitLiteral = sql.raw(`'${BUCKET_UNIT[unit]}'`);
-  const result = await db.execute(
-    sql`SELECT ${isoUtcText(sql`(date_trunc(${unitLiteral}, ${from}::timestamptz AT TIME ZONE ${tz}) AT TIME ZONE ${tz})`)} AS floor`,
-  );
-  const rows = executedRows<{ floor: string | null }>(result);
-  return nonNull(rows[0]?.floor ?? null, "floor");
-}
-
 const neverStartedExpr = sql<boolean>`(${vStatsSessionFacts.turnCount} = 0)`;
 const minSessionIdExpr = sql<string>`(array_agg(${vStatsSessionFacts.sessionId} order by ${vStatsSessionFacts.countedScore} asc, ${vStatsSessionFacts.completedAt} asc))[1]`;
 const maxSessionIdExpr = sql<string>`(array_agg(${vStatsSessionFacts.sessionId} order by ${vStatsSessionFacts.countedScore} desc, ${vStatsSessionFacts.completedAt} desc))[1]`;

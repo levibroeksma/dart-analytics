@@ -3,7 +3,7 @@
   "rows": {
     "health_score": {
       "dir": "min",
-      "now": 93.7,
+      "now": 93.8,
       "target": 95.0
     },
     "mi_average": {
@@ -19,7 +19,7 @@
     },
     "large_functions_src": {
       "dir": "max",
-      "now": 46,
+      "now": 45,
       "target": 20
     },
     "large_test_bodies": {
@@ -39,7 +39,7 @@
     },
     "dup_pct_semantic": {
       "dir": "max",
-      "now": 16.4,
+      "now": 16.3,
       "target": 12.0
     }
   }

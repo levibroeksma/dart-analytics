@@ -26,3 +26,15 @@ export type ItemRouteSpec<U> = {
   remove: (playerId: string, id: string) => Promise<ServiceResult<unknown>>;
   updateSchema: BodySchema<U>;
 };
+
+/**
+ * One API request's Neon HTTP calls: how many, their summed duration
+ * (`dbMs`, overlapping calls counted twice) and the time at least one was in
+ * flight (`dbWallMs`), both in ms. On Workers the clock only moves on I/O, so
+ * neither includes CPU time.
+ */
+export type RequestMetrics = {
+  dbCalls: number;
+  dbMs: number;
+  dbWallMs: number;
+};

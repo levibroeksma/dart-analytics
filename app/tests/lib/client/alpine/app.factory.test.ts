@@ -9,6 +9,9 @@ vi.mock("@lib/client/alpine/register-route-data", () => ({
 vi.mock("@lib/client/alpine/register-ui-data", () => ({
   registerUiData: vi.fn(),
 }));
+vi.mock("@client/dev-request-counter", () => ({
+  installDevRequestCounter: vi.fn(),
+}));
 
 import type { Alpine } from "alpinejs";
 import persist from "@alpinejs/persist";
@@ -18,6 +21,7 @@ import startAlpine from "@lib/client/alpine/app.factory";
 import { registerStores } from "@lib/client/alpine/register-stores";
 import { registerRouteData } from "@lib/client/alpine/register-route-data";
 import { registerUiData } from "@lib/client/alpine/register-ui-data";
+import { installDevRequestCounter } from "@client/dev-request-counter";
 
 function fakeAlpine() {
   const plugin = vi.fn();
@@ -49,5 +53,15 @@ describe("app.factory", () => {
     vi.mocked(registerStores).mockImplementation(() => void order.push("data"));
     startAlpine({ plugin } as unknown as Alpine);
     expect(order).toEqual(["plugin", "plugin", "plugin", "data"]);
+  });
+});
+
+describe("app.factory development counter", () => {
+  it("installs the request counter in development", () => {
+    const { alpine } = fakeAlpine();
+    startAlpine(alpine);
+    expect(installDevRequestCounter).toHaveBeenCalledTimes(
+      import.meta.env.DEV ? 1 : 0,
+    );
   });
 });

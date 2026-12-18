@@ -20,6 +20,7 @@ import {
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
+import { gameStore } from "@stores/game.store";
 
 const TUOD_CONFIGURATION = {
   starting_target: 41,
@@ -126,7 +127,7 @@ describe("gameAdapter", () => {
 
     adapter.open(ctx, resultStub(), 600);
 
-    expect(ctx.$store.game.reset).toHaveBeenCalledOnce();
+    expect(ctx.$store.game.reset).not.toHaveBeenCalled();
     expect(ctx.$store.game.startSession).toHaveBeenCalledWith(
       expect.objectContaining({
         gameTypeKey: "TUOD",
@@ -147,6 +148,30 @@ describe("gameAdapter", () => {
     );
     expect(ctx.startSessionClock).toHaveBeenCalledOnce();
     expect(ctx.game).not.toBeNull();
+  });
+
+  it("open() keeps an open single game's record and makes the step's record current", () => {
+    const game = gameStore(
+      () => ((initial: unknown) => ({ as: () => initial })) as never,
+      null,
+    );
+    game.startSession({
+      gameTypeKey: "X01",
+      rulesetVersionKey: "501_V2",
+      sessionId: "single-501",
+      templateRef: null,
+      configSnapshot: { seats: [] } as never,
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "QUICK_SCORE",
+    });
+    const ctx = makeContext();
+    (ctx.$store as { game: unknown }).game = game;
+
+    adapter.open(ctx, resultStub(), 600);
+
+    expect(game.holds("single-501")).toBe(true);
+    expect(game.sessionId).toBe("s1");
+    expect(game.gameTypeKey).toBe("TUOD");
   });
 
   it("open() wraps playFactory so the game's own completion advances the routine", async () => {

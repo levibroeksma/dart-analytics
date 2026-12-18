@@ -23,6 +23,7 @@ import { goldHuntSeatResult } from "@lib/game/gold-hunt-seats";
 import type { GoldHuntPlayContext, GoldHuntSnapshot, Seated } from "@lib/types";
 import type { DartObservation, DartZoneKey, TurnFact } from "@modules/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -50,6 +51,7 @@ type GameStub = GoldHuntPlayContext["$store"]["game"];
 
 function makeContext(overrides: Partial<GameStub> = {}) {
   const game = {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

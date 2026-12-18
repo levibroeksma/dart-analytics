@@ -37,6 +37,7 @@ import type {
 } from "@lib/types";
 import type { DartFact, StageFact, TurnFact } from "@modules/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 const SEATS = [
   {
@@ -119,6 +120,7 @@ type GameStub = SinglesTrainingPlayContext["$store"]["game"];
 
 function gameStub(overrides: Partial<GameStub> = {}): GameStub {
   return {
+    ...singleSlotRecords(),
     get seats() {
       return this.configSnapshot?.seats ?? [];
     },

@@ -3,6 +3,7 @@ import { createSetupSession } from "@lib/game/setup-session";
 import type { SetupSessionContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as recovery from "@lib/game/session-recovery";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@lib/game/session-recovery");
@@ -13,7 +14,12 @@ describe("createSetupSession", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store = {
-      game: { sessionId: "local-id", reset: vi.fn(), startSession: vi.fn() },
+      game: {
+        ...singleSlotRecords(),
+        sessionId: "local-id",
+        reset: vi.fn(),
+        startSession: vi.fn(),
+      },
       settings: { captureModeKey: "RECREATIONAL", inputModeKey: "QUICK_SCORE" },
     };
   });
@@ -81,7 +87,7 @@ describe("createSetupSession", () => {
   });
 
   describe("reconcile", () => {
-    it("passes the game key, local session id and store to recovery", async () => {
+    it("passes the game key and the store's records to recovery", async () => {
       vi.mocked(recovery.reconcileActiveSession).mockResolvedValue({
         action: "no_active",
       } as any);
@@ -90,7 +96,6 @@ describe("createSetupSession", () => {
       await s.reconcile(active);
       expect(recovery.reconcileActiveSession).toHaveBeenCalledWith(
         "TEST",
-        "local-id",
         active,
         store.game,
       );
@@ -121,6 +126,67 @@ describe("createSetupSession", () => {
       expect(s.activeSessionLocal).toBe(false);
       expect(s.showActiveSessionModal).toBe(true);
       expect(sessionsApi.completeSession).not.toHaveBeenCalled();
+    });
+
+    describe("an open session of this game with no dart thrown here", () => {
+      const active = {
+        sessionId: "local-id",
+        isRoutineStep: false,
+      } as any;
+
+      beforeEach(() => {
+        vi.mocked(recovery.reconcileActiveSession).mockResolvedValue({
+          action: "match",
+          activeSession: active,
+        } as any);
+      });
+
+      function withTurns(count: number) {
+        store.game.records = {
+          "local-id": {
+            sessionId: "local-id",
+            rulesetVersionKey: null,
+            configSnapshot: null,
+            stages: [],
+            turns: Array.from({ length: count }, () => ({}) as any),
+          },
+        };
+        store.game.drop = vi.fn();
+      }
+
+      it("is abandoned and dropped without the modal", async () => {
+        withTurns(0);
+        vi.mocked(sessionsApi.completeSession).mockResolvedValue({} as any);
+        const s = create();
+        await s.reconcile([active]);
+        expect(sessionsApi.completeSession).toHaveBeenCalledWith(
+          "local-id",
+          "ABANDONED",
+        );
+        expect(store.game.drop).toHaveBeenCalledWith("local-id");
+        expect(s.showActiveSessionModal).toBe(false);
+      });
+
+      it("asks as before when it has turns here", async () => {
+        withTurns(1);
+        const s = create();
+        await s.reconcile([active]);
+        expect(sessionsApi.completeSession).not.toHaveBeenCalled();
+        expect(s.showActiveSessionModal).toBe(true);
+        expect(s.activeSessionLocal).toBe(true);
+      });
+
+      it("asks as before and keeps the record when the abandon fails", async () => {
+        withTurns(0);
+        vi.mocked(sessionsApi.completeSession).mockRejectedValue(
+          new Error("offline"),
+        );
+        const s = create();
+        await s.reconcile([active]);
+        expect(store.game.drop).not.toHaveBeenCalled();
+        expect(s.showActiveSessionModal).toBe(true);
+        expect(s.activeSession).toBe(active);
+      });
     });
 
     it("closes the modal on no_active", async () => {

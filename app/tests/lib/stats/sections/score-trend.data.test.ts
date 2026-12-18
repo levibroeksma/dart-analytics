@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shapeOf, sharedStateKeys } from "../../../support/factory-shape";
+import { localTz, trendWindow } from "@lib/stats/sections/score-trend-window";
 
 const loadGameSection = vi.fn();
 
@@ -77,6 +78,8 @@ describe("scoreTrendSection", () => {
     expect(id).toBe("scoring-trend");
     expect(range.bucket).toBe("day");
     expect(range).not.toHaveProperty("boundary");
+    expect(range.tz).toBe(localTz());
+    expect(range.to).toBe(trendWindow("30d", new Date(), localTz()).to);
   });
 
   it("reloads when rangeKey changes", async () => {

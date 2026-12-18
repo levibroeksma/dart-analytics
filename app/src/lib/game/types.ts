@@ -174,9 +174,10 @@ export type SetupSessionContext = {
   starterOpen: boolean;
   starterIndex: 0 | 1;
   $store: {
-    game: {
+    game: DeviceSessionRecords & {
       sessionId: string | null;
       gameTypeKey?: string | null;
+      records?: Readonly<Record<string, LocalGame>>;
       startSession(input: unknown): void;
       reset(): void;
     };
@@ -396,7 +397,7 @@ export type CountdownConfig = {
  * disagree.
  */
 export type PlayStoreContext<TConfig> = {
-  game: {
+  game: DeviceSessionRecords & {
     rulesetVersionKey: RulesetVersionKey | null;
     sessionId: string | null;
     gameTypeKey?: string | null;
@@ -2780,7 +2781,20 @@ export type ActiveSessionsStore = {
   load(this: ActiveSessionsStore): Promise<void>;
 };
 
-/** The slice of the `game` store the resume deck overlays onto its server-fetched cards. */
+/** The `game` store's per-session record lookup that reconciliation drives. */
+export type DeviceSessionRecords = {
+  recordFor(gameTypeKey: string): { sessionId: string } | null;
+  select(sessionId: string): boolean;
+  drop(sessionId: string): void;
+};
+
+/** The `game` store's records as the active-sessions load reads and drops them. */
+export type DeviceRecordsAccess = {
+  records(): Readonly<Record<string, LocalGame>>;
+  drop(sessionId: string): void;
+};
+
+/** One `game` store record, as the resume deck overlays it onto its server-fetched cards. */
 export type LocalGame = {
   sessionId: string | null;
   rulesetVersionKey: string | null;
@@ -2801,7 +2815,10 @@ export type ResumeDeckContext = {
   from: number | null;
   direction: DeckDirection | null;
   animTimers: ReturnType<typeof setTimeout>[];
-  $store: { game: LocalGame; activeSessions: ActiveSessionsStore };
+  $store: {
+    game: { records: Readonly<Record<string, LocalGame>> };
+    activeSessions: ActiveSessionsStore;
+  };
   init(this: ResumeDeckContext): Promise<void>;
   top(this: ResumeDeckContext): ResumeCard | null;
   position(this: ResumeDeckContext): string;

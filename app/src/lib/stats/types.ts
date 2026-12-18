@@ -231,31 +231,11 @@ export type ServerSectionMetrics = {
   heatmap: HeatmapMetrics;
 };
 
+/** A calendar date with no time-of-day or zone attached — the unit every chunk-window boundary is computed in. */
+export type CivilDate = { year: number; month: number; day: number };
+
 /** One chunked request's span (`00-Overview.md` §4, phase-3 decision 2). */
 export type ChunkWindow = { from: string; to: string };
-
-export interface FormattedStatisticsOverview {
-  totalGamesPlayed: string;
-  totalPlayTimeSeconds: string;
-  favoriteGameTypeKey: string;
-  currentPlayStreakDays: string;
-  longestStreakHint: string;
-  totalDartsThrown: string;
-  hundredPlusCount: string;
-  oneTwentyPlusCount: string;
-  oneFortyPlusCount: string;
-  oneEightiesCount: string;
-  medianVisitScore: string;
-  highestGameAverage: string;
-  firstNineCareerAverage: string;
-  scoringAverageExcludingDoubles: string;
-  bestLegDarts: string;
-  averageDartsPerLeg: string;
-  checkoutPercentage: string;
-  highestCheckoutValue: string;
-  highestCheckoutHint: string;
-  highestCheckoutSessionId: string | null;
-}
 
 /**
  * A replay's decoded snapshot (`snapshotOf`), seated: a seatless snapshot of

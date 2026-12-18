@@ -1,3 +1,8 @@
+import {
+  addDaysCivil,
+  civilOf,
+  utcForZonedMidnight,
+} from "@lib/stats/merge-metrics";
 import { splitByBoundary } from "@lib/stats/x01/periods";
 import type {
   ChartSeries,
@@ -6,6 +11,7 @@ import type {
   SessionResultMetrics,
 } from "@modules/types";
 import type {
+  CivilDate,
   SeriesBucket,
   TrendAverages,
   TrendBucket,
@@ -32,55 +38,65 @@ const DAY_MS = 86_400_000;
 const ALL_TIME_MONTHS = 119;
 const MIN_MONTH_SPAN = 4;
 
-function daysBack(now: Date, days: number): string {
-  return new Date(now.getTime() - days * DAY_MS).toISOString();
+/** The browser's time zone, the zone every stats window is aligned to. */
+export function localTz(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-function monthsBack(now: Date, months: number): string {
-  const d = new Date(now);
-  d.setUTCMonth(d.getUTCMonth() - months);
-  return d.toISOString();
+/** Tomorrow's date in `tz`: every window ends at its local midnight. */
+function tomorrowOf(now: Date, tz: string): CivilDate {
+  return addDaysCivil(civilOf(now, tz), 1);
 }
 
-function upTo(now: Date): string {
-  return new Date(now.getTime() + 60_000).toISOString();
+/** Local midnight in `tz` of `civil`, as UTC ISO text. */
+function midnight(civil: CivilDate, tz: string): string {
+  return utcForZonedMidnight(civil, tz).toISOString();
 }
 
-/** The doubled request window per range (current + previous period), bucketed per the spec's range table. */
+/** `civil` moved back `months` calendar months, its day clamped to the month's length. */
+function monthsBackCivil(civil: CivilDate, months: number): CivilDate {
+  const total = civil.year * 12 + (civil.month - 1) - months;
+  const year = Math.floor(total / 12);
+  const month = total - year * 12 + 1;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return { year, month, day: Math.min(civil.day, lastDay) };
+}
+
+/** The all-time start: the first of the month `ALL_TIME_MONTHS` before `end`'s month. */
+function allTimeStart(end: CivilDate): CivilDate {
+  return { ...monthsBackCivil(end, ALL_TIME_MONTHS), day: 1 };
+}
+
+/**
+ * The doubled request window per range (current + previous period), bucketed
+ * per the spec's range table. Every edge is a local midnight in `tz` and `to`
+ * is tomorrow's, so the window and its cache keys hold for the whole day.
+ */
 export function trendWindow(
   key: TrendRangeKey,
   now: Date,
   tz: string,
 ): TrendWindow {
-  const to = upTo(now);
+  const end = tomorrowOf(now, tz);
+  const to = midnight(end, tz);
+  const days = (n: number) => midnight(addDaysCivil(end, -n), tz);
+  const months = (n: number) => midnight(monthsBackCivil(end, n), tz);
   switch (key) {
     case "30d":
-      return {
-        from: daysBack(now, 60),
-        to,
-        bucket: "day",
-        tz,
-        boundary: daysBack(now, 30),
-      };
+      return { from: days(60), to, bucket: "day", tz, boundary: days(30) };
     case "90d":
-      return {
-        from: daysBack(now, 182),
-        to,
-        bucket: "week",
-        tz,
-        boundary: daysBack(now, 91),
-      };
+      return { from: days(182), to, bucket: "week", tz, boundary: days(91) };
     case "1y":
       return {
-        from: monthsBack(now, 24),
+        from: months(24),
         to,
         bucket: "month",
         tz,
-        boundary: monthsBack(now, 12),
+        boundary: months(12),
       };
     case "all":
       return {
-        from: monthsBack(now, ALL_TIME_MONTHS),
+        from: midnight(allTimeStart(end), tz),
         to,
         bucket: "month",
         tz,
@@ -93,8 +109,9 @@ export function trendWindow(
 export function precedingWindow(
   key: TrendRangeKey,
   now: Date,
+  tz: string = localTz(),
 ): { from: string; to: string } | null {
-  const window = trendWindow(key, now, "UTC");
+  const window = trendWindow(key, now, tz);
   return window.boundary === null
     ? null
     : { from: window.from, to: window.boundary };
@@ -102,41 +119,33 @@ export function precedingWindow(
 
 /**
  * The heatmap's request window: the score trend's *current* period only —
- * from the range's boundary (its full span for all time) up to now. Not
- * bucketed; `heatmap` is not bucketable.
+ * from the range's boundary (its full span for all time) up to tomorrow's
+ * local midnight. Not bucketed; `heatmap` is not bucketable.
  */
 export function heatmapWindow(
   key: TrendRangeKey,
   now: Date,
+  tz: string = localTz(),
 ): { from: string; to: string } {
-  const to = upTo(now);
-  switch (key) {
-    case "30d":
-      return { from: daysBack(now, 30), to };
-    case "90d":
-      return { from: daysBack(now, 91), to };
-    case "1y":
-      return { from: monthsBack(now, 12), to };
-    case "all":
-      return { from: monthsBack(now, ALL_TIME_MONTHS), to };
-  }
+  const window = trendWindow(key, now, tz);
+  return { from: window.boundary ?? window.from, to: window.to };
 }
 
 /**
  * The personal-best request window: all time (the all-time trend request's
- * start) up to now, un-bucketed — one `session-result` row set whose
- * `bestAverage` picks the client reduces to a single maximum.
+ * start) up to tomorrow's local midnight, un-bucketed — one `session-result`
+ * row set whose `bestAverage` picks the client reduces to a single maximum.
  */
-export function personalBestWindow(now: Date): {
+export function personalBestWindow(
+  now: Date,
+  tz: string = localTz(),
+): {
   from: string;
   to: string;
   bucket: "none";
 } {
-  return {
-    from: monthsBack(now, ALL_TIME_MONTHS),
-    to: upTo(now),
-    bucket: "none",
-  };
+  const { from, to } = trendWindow("all", now, tz);
+  return { from, to, bucket: "none" };
 }
 
 const SHORT_MONTHS = [
@@ -194,7 +203,7 @@ export function weekFallbackWindow(
   if (span >= MIN_MONTH_SPAN) return null;
   return {
     from: first.start,
-    to: upTo(now),
+    to: midnight(tomorrowOf(now, tz), tz),
     bucket: "week",
     tz,
     boundary: null,

@@ -1,9 +1,11 @@
 import {
   chunkWindows,
+  isChunkStart,
   mergeMetrics,
   zonedYearWindow,
 } from "@lib/stats/merge-metrics";
 import { sectionSite } from "@lib/stats/section-registry";
+import { localTz } from "@lib/stats/sections/score-trend-window";
 import {
   mergeStepResult,
   STEP_METRIC_SPECS,
@@ -32,6 +34,9 @@ const COVERAGE = "coverage";
 const SESSION_LISTS = "sessionLists";
 const META = "meta";
 const REPLAY_PAGES = "replayPages";
+
+/** Chunk requests in flight at once when a run falls back to one request per window. */
+const CHUNK_CONCURRENCY = 4;
 
 type CoverageRecord = {
   coveredFrom: string;
@@ -475,32 +480,258 @@ function regroupMonthsIntoYears<M>(
     })) as CachedSeries<M>["buckets"];
 }
 
+type ChunkWindowSpan = { from: string; to: string };
+
+/** One run of consecutive uncached windows, fetched together when it can be. */
+type MissingRun = { start: number; windows: ChunkWindowSpan[] };
+
+/** What every chunk fetch of one section read shares. */
+type ChunkRequest<M> = {
+  db: IDBDatabase;
+  fetcher: SeriesFetcher<M>;
+  now: Date;
+  key: string;
+  requestBucket: Bucket;
+  tz: string;
+  merge: (a: unknown, b: unknown) => unknown;
+};
+
+/** Stores a chunk once its window has fully elapsed; an open window is never cached. */
+async function storeIfClosed<M>(
+  request: ChunkRequest<M>,
+  window: ChunkWindowSpan,
+  chunk: CachedSeries<M>,
+): Promise<void> {
+  if (Date.parse(window.to) > request.now.getTime()) return;
+  await putRecord(
+    request.db,
+    SECTION_RESULTS,
+    chunkKey(request.key, request.requestBucket, window.from),
+    chunk,
+  );
+}
+
 /** Fetches one chunk window from the server and stores it once the window has closed. */
 async function fetchChunk<M>(
-  db: IDBDatabase,
-  fetcher: SeriesFetcher<M>,
-  now: Date,
-  chunk: {
-    key: string;
-    requestBucket: Bucket;
-    window: { from: string; to: string };
-  },
+  request: ChunkRequest<M>,
+  window: ChunkWindowSpan,
 ): Promise<CachedSeries<M>> {
-  const { key, requestBucket, window } = chunk;
-  const response = await fetcher({
+  const response = await request.fetcher({
     from: window.from,
     to: window.to,
-    bucket: requestBucket,
+    bucket: request.requestBucket,
   });
-  if (Date.parse(window.to) <= now.getTime()) {
-    await putRecord(
-      db,
-      SECTION_RESULTS,
-      chunkKey(key, requestBucket, window.from),
-      response,
-    );
-  }
+  await storeIfClosed(request, window, response);
   return response;
+}
+
+/** `fn` over `items` with at most `limit` calls in flight, results in input order. */
+async function mapWithLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await fn(items[index]!);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  );
+  return results;
+}
+
+/** Consecutive uncached windows, grouped: `[hit, miss, miss, hit, miss]` is two runs. */
+function missingRuns<M>(
+  windows: readonly ChunkWindowSpan[],
+  cached: readonly (CachedSeries<M> | undefined)[],
+): MissingRun[] {
+  const runs: MissingRun[] = [];
+  windows.forEach((window, index) => {
+    if (cached[index] !== undefined) return;
+    const last = runs[runs.length - 1];
+    if (last && last.start + last.windows.length === index) {
+      last.windows.push(window);
+    } else {
+      runs.push({ start: index, windows: [window] });
+    }
+  });
+  return runs;
+}
+
+/** Whether `error` is the server's fold-cap refusal (`foldBoundMessage`). */
+function isFoldCapError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error as { code?: unknown }).code === "VALIDATION_FAILED" &&
+    error.message.includes("server sections fold at most")
+  );
+}
+
+/** A `none` window's buckets folded into its one bucket spanning the window; `[]` when none held data. */
+function foldIntoWindow<M>(
+  merge: (a: unknown, b: unknown) => unknown,
+  window: ChunkWindowSpan,
+  inside: CachedSeries<M>["buckets"],
+): CachedSeries<M>["buckets"] {
+  if (inside.length === 0) return [];
+  const folded = inside.slice(1).reduce(
+    (acc, b) => ({
+      ...acc,
+      closed: acc.closed && b.closed,
+      sampleSize: acc.sampleSize + b.sampleSize,
+      metrics: merge(acc.metrics, b.metrics) as M,
+    }),
+    inside[0]!,
+  );
+  return [{ ...folded, start: window.from, end: window.to }];
+}
+
+/**
+ * One range response split back into per-window chunks, each shaped as if
+ * its window had been fetched on its own: its own range and the buckets that
+ * start inside it, folded into one bucket for a `none` read. The first chunk
+ * also keeps a bucket the server floored to before its start, as a fetch of
+ * that window alone would. Only called when the response skipped no
+ * session, so no chunk carries a count that belongs to another.
+ */
+function splitRangeResponse<M>(
+  request: ChunkRequest<M>,
+  response: CachedSeries<M>,
+  windows: readonly ChunkWindowSpan[],
+): CachedSeries<M>[] {
+  return windows.map((window, index) => {
+    const inside = response.buckets.filter(
+      (b) => (index === 0 || b.start >= window.from) && b.start < window.to,
+    );
+    const none = request.requestBucket === "none";
+    return {
+      ...response,
+      bucket: request.requestBucket,
+      tz: none ? null : response.tz,
+      range: { from: window.from, to: window.to },
+      buckets: none ? foldIntoWindow(request.merge, window, inside) : inside,
+    };
+  });
+}
+
+/**
+ * The API's bucket cap (`MAX_BUCKETS`, D367): a request's span over its
+ * nominal unit length, rounded up, plus one for the floor, at most 120.
+ */
+const MAX_RANGE_BUCKETS = 120;
+
+const NOMINAL_UNIT_MS: Record<"day" | "week" | "month", number> = {
+  day: 86_400_000,
+  week: 7 * 86_400_000,
+  month: 31 * 86_400_000,
+};
+
+/** The run cut into consecutive slices that each fit the API's bucket cap as one request. */
+function capSlices<M>(
+  request: ChunkRequest<M>,
+  windows: readonly ChunkWindowSpan[],
+): ChunkWindowSpan[][] {
+  const bucket = rangeBucketOf(request);
+  const unitMs = NOMINAL_UNIT_MS[bucket as keyof typeof NOMINAL_UNIT_MS];
+  const fits = (from: string, to: string) =>
+    unitMs === undefined ||
+    Math.ceil((Date.parse(to) - Date.parse(from)) / unitMs) + 1 <=
+      MAX_RANGE_BUCKETS;
+  const slices: ChunkWindowSpan[][] = [];
+  for (const window of windows) {
+    const current = slices[slices.length - 1];
+    if (current && fits(current[0]!.from, window.to)) current.push(window);
+    else slices.push([window]);
+  }
+  return slices;
+}
+
+/** The bucket a range request asks for: the read's own, or months for a `none` read. */
+function rangeBucketOf<M>(request: ChunkRequest<M>): Bucket {
+  return request.requestBucket === "none" ? "month" : request.requestBucket;
+}
+
+/**
+ * One request for a slice of a run, split into per-window chunks; closed
+ * ones are stored. A `none` slice asks for month buckets (every window of
+ * it starts a month). A response that skipped sessions (the count cannot be
+ * split by window) is refetched one window at a time instead.
+ */
+async function fetchRange<M>(
+  request: ChunkRequest<M>,
+  windows: readonly ChunkWindowSpan[],
+): Promise<CachedSeries<M>[]> {
+  const bucket = rangeBucketOf(request);
+  const response = await request.fetcher({
+    from: windows[0]!.from,
+    to: windows[windows.length - 1]!.to,
+    bucket,
+    tz: request.tz,
+  });
+  if (windows.length > 1 && (response.skippedSessions ?? 0) > 0) {
+    return fetchEachWindow(request, windows);
+  }
+  const chunks = splitRangeResponse(request, response, windows);
+  await Promise.all(
+    chunks.map((chunk, index) =>
+      storeIfClosed(request, windows[index]!, chunk),
+    ),
+  );
+  return chunks;
+}
+
+/** Every window of a run on its own request, at most `CHUNK_CONCURRENCY` at once. */
+function fetchEachWindow<M>(
+  request: ChunkRequest<M>,
+  windows: readonly ChunkWindowSpan[],
+): Promise<CachedSeries<M>[]> {
+  return mapWithLimit(windows, CHUNK_CONCURRENCY, (window) =>
+    fetchChunk(request, window),
+  );
+}
+
+/** A slice as one range request, or one request per window when it is over the fold cap. */
+async function fetchSlice<M>(
+  request: ChunkRequest<M>,
+  windows: readonly ChunkWindowSpan[],
+): Promise<CachedSeries<M>[]> {
+  try {
+    return await fetchRange(request, windows);
+  } catch (error) {
+    if (!isFoldCapError(error) || windows.length < 2) throw error;
+    return fetchEachWindow(request, windows);
+  }
+}
+
+/**
+ * A run's chunks. A bucketable run is read as range requests of at most
+ * requests that each fit the API's bucket cap. A `none` run whose first window does
+ * not start a month fetches that window on its own: any bucket would floor
+ * to before its start and take in darts outside the read.
+ */
+async function fetchRun<M>(
+  request: ChunkRequest<M>,
+  windows: readonly ChunkWindowSpan[],
+  bucketable: boolean,
+): Promise<CachedSeries<M>[]> {
+  if (!bucketable) return fetchEachWindow(request, windows);
+  const unaligned =
+    request.requestBucket === "none" &&
+    !isChunkStart(windows[0]!.from, "month", request.tz);
+  const head = unaligned ? windows.slice(0, 1) : [];
+  const rest = windows.slice(head.length);
+  const slices = capSlices(request, rest);
+  const parts = await Promise.all([
+    fetchEachWindow(request, head),
+    ...slices.map((slice) => fetchSlice(request, slice)),
+  ]);
+  return parts.flat();
 }
 
 /** The buckets of the whole range: one merged bucket for `none`, months regrouped for `year`, else every chunk's buckets in start order. */
@@ -522,16 +753,16 @@ function rangeBuckets<M>(
 
 /**
  * `readSection`'s path for a server-computed section (`00-Overview.md` §4,
- * phase-3 decision 2): the request splits into `chunkWindows`, each chunk is
- * read from the cache or fetched on its own (never in parallel — one Worker
- * fold at a time), and a chunk whose window has fully elapsed is cached
- * forever, exactly like a closed bucket. A `year` view fetches its chunks at
- * `month` granularity and regroups them client-side; `none` merges every
- * chunk into the single requested bucket; `day`/`week`/`month` chunks equal
- * the requested bucket already, so their buckets are just concatenated. A
- * `VALIDATION_FAILED` from the fetcher (the dart cap, `00-Overview.md` §4)
- * propagates as a rejected promise — this never retries with a smaller
- * window.
+ * phase-3 decision 2): the request splits into `chunkWindows`, and a chunk
+ * whose window has fully elapsed is cached forever, exactly like a closed
+ * bucket. The windows not cached yet are fetched range-first: each run of
+ * consecutive missing windows is one request, split back into its windows,
+ * and only a run over the fold cap falls back to one request per window. A
+ * single window over the cap rejects with the server's `VALIDATION_FAILED`.
+ * A `year` view fetches at `month` granularity and regroups client-side;
+ * `none` merges every chunk into the single requested bucket;
+ * `day`/`week`/`month` chunks equal the requested bucket already, so their
+ * buckets are just concatenated.
  */
 async function readServerSection<M>(
   db: IDBDatabase,
@@ -542,9 +773,18 @@ async function readServerSection<M>(
   now: Date,
   merge: (a: unknown, b: unknown) => unknown,
 ): Promise<CachedSeries<M>> {
-  const tz = q.tz ?? "UTC";
+  const tz = q.tz ?? localTz();
   const windows = chunkWindows(q.from, q.to, q.bucket, tz);
   const requestBucket: Bucket = q.bucket === "year" ? "month" : q.bucket;
+  const request: ChunkRequest<M> = {
+    db,
+    fetcher,
+    now,
+    key,
+    requestBucket,
+    tz,
+    merge,
+  };
 
   const cached = await Promise.all(
     windows.map((window) =>
@@ -556,23 +796,15 @@ async function readServerSection<M>(
     ),
   );
 
-  const chunks: CachedSeries<M>[] = [];
-  let dataVersion = "";
-  for (let index = 0; index < windows.length; index += 1) {
-    const cachedChunk = cached[index];
-    if (cachedChunk !== undefined) {
-      chunks.push(cachedChunk);
-      dataVersion = cachedChunk.dataVersion;
-      continue;
-    }
-    const response = await fetchChunk(db, fetcher, now, {
-      key,
-      requestBucket,
-      window: windows[index]!,
+  const slots = [...cached];
+  for (const run of missingRuns(windows, cached)) {
+    const fetched = await fetchRun(request, run.windows, meta.bucketable);
+    fetched.forEach((chunk, offset) => {
+      slots[run.start + offset] = chunk;
     });
-    dataVersion = response.dataVersion;
-    chunks.push(response);
   }
+  const chunks = slots as CachedSeries<M>[];
+  const dataVersion = chunks[chunks.length - 1]?.dataVersion ?? "";
 
   const buckets = rangeBuckets(q.bucket, merge, windows, chunks, tz);
 

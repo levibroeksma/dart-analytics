@@ -5,6 +5,7 @@ import { AROUND_THE_CLOCK_DEFAULT_MINUTES } from "@lib/game/around-the-clock-dur
 import type { AroundTheClockSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as presetsApi from "@client/api/configuration-templates";
+import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@client/api/configuration-templates");
@@ -34,6 +35,7 @@ describe("aroundTheClockSetup", () => {
     vi.clearAllMocks();
     store = {
       game: {
+        ...singleSlotRecords(),
         sessionId: null,
         reset: vi.fn(),
         startSession: vi.fn(),
@@ -418,7 +420,12 @@ describe("aroundTheClockSetup Nine Lives", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store = {
-      game: { sessionId: null, reset: vi.fn(), startSession: vi.fn() },
+      game: {
+        ...singleSlotRecords(),
+        sessionId: null,
+        reset: vi.fn(),
+        startSession: vi.fn(),
+      },
       settings: {
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",
