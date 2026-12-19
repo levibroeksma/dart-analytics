@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { durationSetupData } from "@lib/game/duration-setup.data";
+import {
+  durationSetupController,
+  durationSetupData,
+} from "@lib/game/duration-setup.data";
 import { createSetupSession } from "@lib/game/setup-session";
 import type { DurationSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
@@ -223,5 +226,27 @@ describe("durationSetupData", () => {
       setup.forceRoundsIfGuested();
       expect(setup.durationType).toBe("MINUTES");
     });
+  });
+});
+
+describe("durationSetupController", () => {
+  it("joins the setup session, the duration picker and a clamping Start", async () => {
+    const clamp = vi.fn((_type: Mode, value: unknown) => ({
+      value: Number(value),
+    }));
+    const setup = {
+      ...durationSetupController<Mode>({
+        gameTypeKey: "TEST_GAME",
+        rulesetVersionKey: "TUOD_V1",
+        playHref: "/play",
+        fallback: FALLBACK,
+        clamp,
+      }),
+      presets: [],
+    } as unknown as DurationSetupContext<Mode> & { error: string | null };
+    expect(setup.durationType).toBe("ROUNDS");
+    await setup.start();
+    expect(setup.error).toBe("Could not find a preset for this mode.");
+    expect(clamp).not.toHaveBeenCalled();
   });
 });

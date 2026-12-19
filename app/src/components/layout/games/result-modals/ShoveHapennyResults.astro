@@ -1,0 +1,14 @@
+---
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Beds", key: "closedLabel" },
+  { label: "Gifted", key: "gifted" },
+  { label: "Darts", key: "darts" },
+] as const;
+---
+
+<ResultsModalShell overline="Shove Ha'penny · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

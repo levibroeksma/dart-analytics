@@ -501,6 +501,9 @@ export const BingoDartsConfig = z
   })
   .strict();
 
+/** Shove Ha'penny V1 locks every rule (beds 1–9, three marks a bed, gifting on, two seats); seat order comes from setup, so the config carries nothing. */
+export const ShoveHapennyConfig = z.object({}).strict();
+
 /** Blackjack Darts V1 locks every rule (target 21, one round, stick after any dart); seat order comes from setup, so the config carries nothing. */
 export const BlackjackDartsConfig = z.object({}).strict();
 
@@ -695,7 +698,8 @@ export type RulesetVersionKey =
   | "MULLIGAN_V1"
   | "SCRAM_V1"
   | "BINGO_DARTS_V1"
-  | "BLACKJACK_DARTS_V1";
+  | "BLACKJACK_DARTS_V1"
+  | "SHOVE_HAPENNY_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -737,7 +741,8 @@ export type GameTypeKey =
   | "MULLIGAN"
   | "SCRAM"
   | "BINGO_DARTS"
-  | "BLACKJACK_DARTS";
+  | "BLACKJACK_DARTS"
+  | "SHOVE_HAPENNY";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -794,6 +799,7 @@ export const RULESET_CONFIGS: Record<
   STEEPLECHASE_V1: SteeplechaseConfig,
   MULLIGAN_V1: MulliganConfig,
   BINGO_DARTS_V1: BingoDartsConfig,
+  SHOVE_HAPENNY_V1: ShoveHapennyConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
@@ -1016,6 +1022,9 @@ export type MulliganSnapshot = { numbers: number[] };
 /** Bingo Darts V1: each seat's card, in seat order. */
 export type BingoDartsSnapshot = { cards: number[][] };
 
+/** Shove Ha'penny V1 stores no config. */
+export type ShoveHapennySnapshot = Record<string, never>;
+
 /** Blackjack Darts V1 stores no config. */
 export type BlackjackDartsSnapshot = Record<string, never>;
 
@@ -1161,7 +1170,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                             ? BingoDartsSnapshot
                                                                                             : K extends "BLACKJACK_DARTS_V1"
                                                                                               ? BlackjackDartsSnapshot
-                                                                                              : BaseballSnapshot;
+                                                                                              : K extends "SHOVE_HAPENNY_V1"
+                                                                                                ? ShoveHapennySnapshot
+                                                                                                : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

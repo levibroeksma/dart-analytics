@@ -50,6 +50,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
       "OVERS_V1",
       "SCRAM_V1",
       "SHOOT_OUT_V1",
+      "SHOVE_HAPENNY_V1",
       "STEEPLECHASE_V1",
       "WARFARE_V1",
     ]);

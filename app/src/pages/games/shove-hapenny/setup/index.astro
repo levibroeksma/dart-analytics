@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import ShoveHapennySetupForm from "@components/layout/games/setup/ShoveHapennySetupForm.astro";
+---
+
+<GameSetupPage
+  title="Shove Ha'penny"
+  x-data="shoveHapennySetup()"
+>
+  <ShoveHapennySetupForm />
+</GameSetupPage>

@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import ShoveHapenny from "@components/layout/games/interfaces/ShoveHapenny.astro";
+import ShoveHapennyResults from "@components/layout/games/result-modals/ShoveHapennyResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Shove Ha'penny — Play"
+  gameTitle="Shove Ha'penny"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="shoveHapennyPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/shove-hapenny/setup">
+    {/* Gameplay view */}
+    <ShoveHapenny
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <ShoveHapennyResults />
+  </PlayPageShell>
+</GameLayout>

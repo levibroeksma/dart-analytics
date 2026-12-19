@@ -28,6 +28,7 @@ import type { ScramEngine } from "@modules/game/scram.engine.module";
 import type { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
+import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
@@ -71,6 +72,7 @@ import type {
   SteeplechaseState,
   MulliganState,
   BingoDartsState,
+  ShoveHapennyState,
   BlackjackDartsState,
   BlackjackRank,
   Indy500State,
@@ -130,6 +132,7 @@ import type {
   SteeplechaseSnapshot,
   MulliganSnapshot,
   BingoDartsSnapshot,
+  ShoveHapennySnapshot,
   BlackjackDartsSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
@@ -805,6 +808,9 @@ export type MulliganSetupContext = GotchaSetupContext & {
 
 /** Bingo Darts setup: Start needs one to three guests seated (two to four seats); the cards are dealt at Start. */
 export type BingoDartsSetupContext = GotchaSetupContext;
+
+/** Shove Ha'penny setup: Start needs exactly one guest seated (two seats), in setup order. */
+export type ShoveHapennySetupContext = GotchaSetupContext;
 
 /** Blackjack Darts setup: Start needs one to three guests seated (two to four seats). */
 export type BlackjackDartsSetupContext = GotchaSetupContext;
@@ -1787,6 +1793,30 @@ export type BingoDartsStanding = Standing<
 /** Stored final snapshot of a Bingo Darts session; `winningSideKey` is the seat that cleared its card. */
 export type BingoDartsResultsSnapshot = SeatRaceResults<BingoDartsSeatResult>;
 
+/** One seat's Shove Ha'penny result: beds closed (of nine), marks on its beds (at most 27), marks it gifted and lost, darts thrown. */
+export type ShoveHapennySeatResult = {
+  participantRef: string;
+  sideKey: string;
+  closed: number;
+  marks: number;
+  gifted: number;
+  lost: number;
+  darts: number;
+};
+
+/** One standings row on the Shove Ha'penny results sheet: furthest first, with `closedLabel` (`7/9`) and `marksLabel` (`24/27`). */
+export type ShoveHapennyStanding = Standing<
+  ShoveHapennySeatResult & {
+    place: string;
+    closedLabel: string;
+    marksLabel: string;
+  }
+>;
+
+/** Stored final snapshot of a Shove Ha'penny session; `winningSideKey` is the seat that closed all nine beds. */
+export type ShoveHapennyResultsSnapshot =
+  SeatRaceResults<ShoveHapennySeatResult>;
+
 /** One seat's Blackjack Darts result: its visit total, darts thrown and how the visit ranked. */
 export type BlackjackDartsSeatResult = {
   participantRef: string;
@@ -2269,6 +2299,24 @@ export interface BingoDartsPlayContext
   card(this: BingoDartsPlayContext): MulliganLadderCell[];
   previewSegments(this: BingoDartsPlayContext): GamePreviewSegment[];
   standings(this: BingoDartsPlayContext): BingoDartsStanding[];
+}
+
+/** Alpine context of the Shove Ha'penny play page: the thrower's nine-bed bar, per-seat closed/marks/gifted readouts, the marks preview and standings. */
+export interface ShoveHapennyPlayContext
+  extends
+    NumberBullMissRaceContext<
+      ShoveHapennyPlayContext,
+      ShoveHapennySnapshot,
+      ShoveHapennyEngine,
+      ShoveHapennyResultsSnapshot,
+      ShoveHapennyState
+    >,
+    SeatLabelReadouts<ShoveHapennyPlayContext, "closed" | "marks" | "gifted"> {
+  targetLabel(this: ShoveHapennyPlayContext): string;
+  targetCaption(this: ShoveHapennyPlayContext): string;
+  ladder(this: ShoveHapennyPlayContext): MulliganLadderCell[];
+  previewSegments(this: ShoveHapennyPlayContext): GamePreviewSegment[];
+  standings(this: ShoveHapennyPlayContext): ShoveHapennyStanding[];
 }
 
 /** Alpine context of the Blackjack Darts play page: per-seat total/darts/hand readouts, the Stick key and the standings. */

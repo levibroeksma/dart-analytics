@@ -1,8 +1,8 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
-  numberBullMissBoardPlay,
-  seatRaceResults,
+  seatRaceBoardPlay,
   storeFoldedState,
+  storedStandings,
 } from "@lib/game/seat-race-play";
 import {
   steeplechaseReachedLabel,
@@ -10,12 +10,7 @@ import {
   steeplechaseStandings,
 } from "@lib/game/steeplechase-seats";
 import type { SteeplechaseSeatState } from "@modules/types";
-import type {
-  GamePreviewSegment,
-  SteeplechasePlayContext,
-  SteeplechaseResultsSnapshot,
-  SteeplechaseStanding,
-} from "./types";
+import type { GamePreviewSegment, SteeplechasePlayContext } from "./types";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import { activeSeatState } from "@modules/game/seat-state.module";
 import {
@@ -96,25 +91,18 @@ const steeplechasePlayReadouts = {
   },
 
   /** Final standings, furthest first; empty before results. */
-  standings(this: SteeplechasePlayContext): SteeplechaseStanding[] {
-    return steeplechaseStandings(
-      this.resultsSnapshot?.seats ?? [],
-      this.$store.game.seats.map((seat) => seat.displayName),
-    );
-  },
+  standings: storedStandings(steeplechaseStandings),
 };
 
 export function steeplechasePlay() {
-  return {
-    ...numberBullMissBoardPlay<SteeplechaseEngine, SteeplechaseResultsSnapshot>(
-      {
-        gameTypeKey: "STEEPLECHASE",
-        rulesetVersionKey: "STEEPLECHASE_V1",
-        isEngine: (engine): engine is SteeplechaseEngine =>
-          engine instanceof SteeplechaseEngine,
-      },
-    ),
-    ...steeplechasePlayReadouts,
-    ...seatRaceResults(steeplechaseSeatResult),
-  };
+  return seatRaceBoardPlay(
+    {
+      gameTypeKey: "STEEPLECHASE",
+      rulesetVersionKey: "STEEPLECHASE_V1",
+      isEngine: (engine): engine is SteeplechaseEngine =>
+        engine instanceof SteeplechaseEngine,
+      seatResult: steeplechaseSeatResult,
+    },
+    steeplechasePlayReadouts,
+  );
 }

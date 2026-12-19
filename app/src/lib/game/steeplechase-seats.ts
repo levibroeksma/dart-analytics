@@ -1,4 +1,4 @@
-import { placeOrdinal } from "@lib/game/last-standing-play";
+import { rankedStandings } from "@lib/game/last-standing-play";
 import { rankSteeplechaseSeats } from "@modules/game/steeplechase.engine.module";
 import type { SteeplechaseSeatResult, SteeplechaseStanding } from "@lib/types";
 import type { SteeplechaseSeatState } from "@modules/types";
@@ -41,21 +41,14 @@ export function steeplechaseStandings(
   rows: readonly SteeplechaseSeatResult[],
   names: readonly string[],
 ): SteeplechaseStanding[] {
-  const ranked = rankSteeplechaseSeats(
-    rows.map((row, index) => ({ ...row, name: names[index] ?? "" })),
-  );
-  const sharesWith = (a: SteeplechaseSeatResult, b: SteeplechaseSeatResult) =>
-    a.status === "IN_PROGRESS" &&
-    b.status === "IN_PROGRESS" &&
-    a.cleared === b.cleared;
-  return ranked.map((row, index) => {
-    const place =
-      ranked.findIndex((other) => other === row || sharesWith(other, row)) + 1;
-    return {
-      ...row,
-      state: STATUS_LABEL[row.status],
-      place: placeOrdinal(place),
-      winner: index === 0,
-    };
-  });
+  return rankedStandings(
+    rows,
+    names,
+    rankSteeplechaseSeats,
+    (a, b) => a.cleared === b.cleared,
+  ).map((row, index) => ({
+    ...row,
+    state: STATUS_LABEL[row.status],
+    winner: index === 0,
+  }));
 }

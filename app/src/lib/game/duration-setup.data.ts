@@ -4,7 +4,10 @@ import {
 } from "@client/api/configuration-templates";
 import { fetchActiveSessions } from "@client/api/sessions";
 import { addBotOpponent, addTypedGuest } from "@lib/game/guest-list";
-import type { DurationSetupContext } from "./types";
+import { startPresetSession } from "@lib/game/setup-controller";
+import { createSetupSession } from "@lib/game/setup-session";
+import type { RulesetVersionKey } from "@lib/types";
+import type { DurationSetupContext, PresetSetupContext } from "./types";
 
 /**
  * Reads `duration_value` off a preset's `configuration`, which the API types
@@ -103,6 +106,42 @@ export function durationSetupData<TType extends string>(options: {
      */
     forceRoundsIfGuested(this: DurationSetupContext<TType>) {
       if (guested(this)) this.durationType = rounds;
+    },
+  };
+}
+
+/**
+ * The setup controller Score Training and TUOD share: the setup session, the
+ * duration picker (`durationSetupData`) and Start, which takes the preset for
+ * the picked mode, clamps the duration to its bounds and sends it as
+ * `duration_value`. Start is unreachable while the game has an ACTIVE
+ * session, held here or elsewhere: the setup modal hides the picker until the
+ * player continues or abandons it (single active session, D118; D460).
+ */
+export function durationSetupController<TType extends string>(options: {
+  gameTypeKey: string;
+  rulesetVersionKey: RulesetVersionKey;
+  playHref: string;
+  fallback: Record<TType, number>;
+  clamp: (type: TType, value: unknown) => { value: number };
+}) {
+  return {
+    ...createSetupSession(options),
+    ...durationSetupData<TType>(options),
+    async start(this: DurationSetupContext<TType> & PresetSetupContext) {
+      if (this.loading) return;
+      const preset = this.presetForMode(this.durationType);
+      if (!preset) {
+        this.error = "Could not find a preset for this mode.";
+        return;
+      }
+      const { value } = options.clamp(this.durationType, this.durationValue);
+      this.durationValue = value;
+      await startPresetSession(this, {
+        ...options,
+        preset,
+        overrides: { duration_value: value },
+      });
     },
   };
 }

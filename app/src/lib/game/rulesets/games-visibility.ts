@@ -141,7 +141,15 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     group: "MATCH_PLAY",
     href: "/games/bingo-darts/setup",
     title: "Bingo Darts",
-    caption: "Close the five numbers on your dealt card before anyone else.",
+    caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
+  },
+  {
+    rulesetVersionKey: "SHOVE_HAPENNY_V1",
+    gameTypeKey: "SHOVE_HAPENNY",
+    group: "MATCH_PLAY",
+    href: "/games/shove-hapenny/setup",
+    title: "Shove Ha'penny",
+    caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
   },
   {
     rulesetVersionKey: "BLACKJACK_DARTS_V1",

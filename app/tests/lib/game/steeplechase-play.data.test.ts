@@ -123,7 +123,7 @@ describe("steeplechasePlay readouts", () => {
     });
     const ctx = contextAfter([], {
       status: "COMPLETE",
-      winningSideKey: "p2",
+      winningSideKey: "B",
       seats: [
         row("p1", 3, "OUT"),
         row("p2", 21, "FINISHED"),
@@ -137,5 +137,6 @@ describe("steeplechasePlay readouts", () => {
       ["2nd", "Jo", "In", false],
       ["3rd", "You", "Out", false],
     ]);
+    expect(ctx.resultsTitle()).toBe("Sam wins!");
   });
 });

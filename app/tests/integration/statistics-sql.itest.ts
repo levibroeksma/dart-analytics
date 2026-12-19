@@ -57,6 +57,7 @@ const GAME_KEYS = {
   STEEPLECHASE: true,
   MULLIGAN: true,
   BINGO_DARTS: true,
+  SHOVE_HAPENNY: true,
   BLACKJACK_DARTS: true,
   INDY_500: true,
   CASTLE: true,
