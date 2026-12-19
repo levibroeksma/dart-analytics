@@ -41,9 +41,11 @@ import { FILTER_SHEET_GROUPS as groups } from "@lib/game/games-filter";
         @click="resetDraft()"
       />
     </div>
-    {groups.map((group) => (
-      <FilterOptionGroup {...group} />
-    ))}
+    <FilterOptionGroup group={groups[0]!} />
+    <FilterOptionGroup group={groups[1]!} />
+    <FilterOptionGroup group={groups[2]!} />
+    <FilterOptionGroup group={groups[3]!} />
+    <FilterOptionGroup group={groups[4]!} />
     <GamesFilterActions slot="footer" />
   </Modal>
 </div>
