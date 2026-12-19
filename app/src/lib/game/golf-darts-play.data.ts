@@ -1,13 +1,16 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
-import { seatRaceBoardPlay, storeFoldedState } from "@lib/game/seat-race-play";
+import {
+  seatRaceBoardPlay,
+  stopKeyActions,
+  storeFoldedState,
+} from "@lib/game/seat-race-play";
 import { golfDartsSeatResult } from "@lib/game/golf-darts-seats";
-import { playCommitDart } from "@lib/game/play-lifecycle";
 import { activeSeatState } from "@modules/game/seat-state.module";
 import type { RulesetVersionKey } from "@lib/types";
 import type {
-  DartObservation,
   GolfDartsAction,
   GolfDartsSeatState,
+  GolfDartsState,
 } from "@modules/types";
 import type { GolfDartsPlayContext } from "./types";
 import {
@@ -48,18 +51,11 @@ const golfDartsPlayReadouts = {
     last: (seat) => String(seat.holeStrokes.at(-1) ?? "—"),
   }),
 
-  /** Stop is open once the active seat's visit holds a dart. */
-  canStop(this: GolfDartsPlayContext): boolean {
-    const state = this.state();
-    if (this.finished || !state) return false;
-    return activeSeatState(state).dartsInVisit > 0;
-  },
-
-  /** Stops the open visit: its last dart decides the hole. The engine takes `STOP` through `record`, as a dart. */
-  async stop(this: GolfDartsPlayContext) {
-    if (!this.canStop()) return;
-    await playCommitDart(this, STOP as unknown as DartObservation);
-  },
+  /** The Stop key: open once the active seat's visit holds a dart; the engine takes `STOP` through `record`, as a dart. */
+  ...stopKeyActions<GolfDartsState>(
+    STOP,
+    (state) => activeSeatState(state).dartsInVisit > 0,
+  ),
 };
 
 export function golfDartsPlay() {

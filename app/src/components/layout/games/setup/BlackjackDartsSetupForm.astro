@@ -1,0 +1,31 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One to three guests: `BLACKJACK_DARTS_MIN_GUESTS`/`BLACKJACK_DARTS_MAX_GUESTS` in
+// `blackjack-darts-seats.ts`, which this prerendered form cannot import (its
+// client imports run at build time).
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 3;
+const lockedRows = [
+  { label: "TARGET", value: "21, one visit each" },
+  { label: "STICK", value: "After any dart" },
+  { label: "BUST", value: "Over 21 scores nothing" },
+];
+const infoSection = {
+  title: "Blackjack Darts rules",
+  description:
+    "Each player throws one visit of up to three darts, in the order seated. Add each dart's board score and stick after any dart to keep your total. Going over 21 is a bust. 21 within the first two darts is a Blackjack and beats a three-dart 21; then the higher total wins, and a bust ranks last. Equal best hands draw. Two to four players. Tap the darts or use the visual board.",
+};
+---
+
+<LockedSetupForm
+  title="Blackjack Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={MIN_GUESTS}
+  maxGuests={MAX_GUESTS}
+/>

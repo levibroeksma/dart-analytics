@@ -28,6 +28,7 @@ import type { ScramEngine } from "@modules/game/scram.engine.module";
 import type { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
+import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -70,6 +71,8 @@ import type {
   SteeplechaseState,
   MulliganState,
   BingoDartsState,
+  BlackjackDartsState,
+  BlackjackRank,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -127,6 +130,7 @@ import type {
   SteeplechaseSnapshot,
   MulliganSnapshot,
   BingoDartsSnapshot,
+  BlackjackDartsSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -801,6 +805,9 @@ export type MulliganSetupContext = GotchaSetupContext & {
 
 /** Bingo Darts setup: Start needs one to three guests seated (two to four seats); the cards are dealt at Start. */
 export type BingoDartsSetupContext = GotchaSetupContext;
+
+/** Blackjack Darts setup: Start needs one to three guests seated (two to four seats). */
+export type BlackjackDartsSetupContext = GotchaSetupContext;
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1780,6 +1787,24 @@ export type BingoDartsStanding = Standing<
 /** Stored final snapshot of a Bingo Darts session; `winningSideKey` is the seat that cleared its card. */
 export type BingoDartsResultsSnapshot = SeatRaceResults<BingoDartsSeatResult>;
 
+/** One seat's Blackjack Darts result: its visit total, darts thrown and how the visit ranked. */
+export type BlackjackDartsSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  total: number;
+  darts: number;
+  rank: BlackjackRank;
+};
+
+/** One standings row on the Blackjack Darts results sheet: best hand first, with `rankLabel` (`Blackjack`, `21`, `19`, `Bust`). */
+export type BlackjackDartsStanding = Standing<
+  BlackjackDartsSeatResult & { place: string; rankLabel: string }
+>;
+
+/** Stored final snapshot of a Blackjack Darts session; `winningSideKey` is the single best hand, null on a draw. */
+export type BlackjackDartsResultsSnapshot =
+  SeatRaceResults<BlackjackDartsSeatResult>;
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -2244,6 +2269,23 @@ export interface BingoDartsPlayContext
   card(this: BingoDartsPlayContext): MulliganLadderCell[];
   previewSegments(this: BingoDartsPlayContext): GamePreviewSegment[];
   standings(this: BingoDartsPlayContext): BingoDartsStanding[];
+}
+
+/** Alpine context of the Blackjack Darts play page: per-seat total/darts/hand readouts, the Stick key and the standings. */
+export interface BlackjackDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      BlackjackDartsPlayContext,
+      BlackjackDartsSnapshot,
+      BlackjackDartsEngine,
+      BlackjackDartsResultsSnapshot,
+      BlackjackDartsState
+    >,
+    SeatLabelReadouts<BlackjackDartsPlayContext, "total" | "darts" | "hand"> {
+  previewSegments(this: BlackjackDartsPlayContext): GamePreviewSegment[];
+  canStop(this: BlackjackDartsPlayContext): boolean;
+  stop(this: BlackjackDartsPlayContext): Promise<void>;
+  standings(this: BlackjackDartsPlayContext): BlackjackDartsStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

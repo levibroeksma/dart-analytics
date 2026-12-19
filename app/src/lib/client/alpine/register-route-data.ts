@@ -48,6 +48,8 @@ import { mulliganSetup } from "@lib/game/mulligan-setup.data";
 import { mulliganPlay } from "@lib/game/mulligan-play.data";
 import { bingoDartsSetup } from "@lib/game/bingo-darts-setup.data";
 import { bingoDartsPlay } from "@lib/game/bingo-darts-play.data";
+import { blackjackDartsSetup } from "@lib/game/blackjack-darts-setup.data";
+import { blackjackDartsPlay } from "@lib/game/blackjack-darts-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { castleSetup } from "@lib/game/castle-setup.data";
@@ -162,6 +164,8 @@ function registerSeatedGameData(Alpine: Alpine) {
   Alpine.data("mulliganPlay", mulliganPlay);
   Alpine.data("bingoDartsSetup", bingoDartsSetup);
   Alpine.data("bingoDartsPlay", bingoDartsPlay);
+  Alpine.data("blackjackDartsSetup", blackjackDartsSetup);
+  Alpine.data("blackjackDartsPlay", blackjackDartsPlay);
   Alpine.data("indy500Setup", indy500Setup);
   Alpine.data("indy500Play", indy500Play);
   Alpine.data("castleSetup", castleSetup);

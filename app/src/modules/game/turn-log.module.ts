@@ -2,11 +2,13 @@ import { newClientKey } from "./client-key.module";
 import { classify } from "@lib/game/board/board-geometry.module";
 import type { BoardHit } from "@lib/types";
 import { BULL_TARGET_NUMBER, boardScore } from "./board-progression.module";
+import type { DartGameVisitActions } from "./interfaces";
 import type {
   BoardTarget,
   DartFact,
   DartIntent,
   DartObservation,
+  ShellState,
   StageFact,
   TurnFact,
 } from "./types";
@@ -403,4 +405,30 @@ export function endedRefusal(noun: string): string {
  */
 export function refuseWhenEnded(ended: boolean, noun: string): void {
   if (ended) throw new Error(endedRefusal(noun));
+}
+
+/**
+ * The visit action of a game whose seat may end its visit before the third
+ * dart (Golf Darts' Stop, Blackjack Darts' Stick): any `{ kind }` input is
+ * the action; it is refused once the game is over, and `beforeDart` before
+ * the visit's first dart; it always closes the visit. `closedByAction` tells
+ * a stored turn the action closed from one its own darts closed.
+ */
+export function endVisitActions<
+  TConfig,
+  TState extends ShellState & { status: string },
+  TAction extends { kind: string },
+>(
+  beforeDart: string,
+  closedByAction: (turn: TurnFact) => boolean,
+): DartGameVisitActions<TConfig, TState, TAction> {
+  return {
+    isAction: (input): input is TAction => "kind" in input,
+    refusal(state, _action, _config, open) {
+      if (state.status !== "IN_PROGRESS") return endedRefusal("game has ended");
+      return (open?.darts.length ?? 0) > 0 ? null : beforeDart;
+    },
+    effect: () => "CLOSE_VISIT",
+    closedByAction,
+  };
 }

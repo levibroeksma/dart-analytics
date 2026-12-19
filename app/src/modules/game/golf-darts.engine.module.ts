@@ -4,13 +4,13 @@ import {
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
-import { endedRefusal } from "./turn-log.module";
+import { endVisitActions, endedRefusal } from "./turn-log.module";
 import {
   foldPlayoffGame,
   foldVisitPoints,
   playoffStanding,
 } from "./visit-points-kernel.module";
-import type { DartGameSpec, DartGameVisitActions } from "./interfaces";
+import type { DartGameSpec } from "./interfaces";
 import type {
   PlayoffStanding,
   DartFact,
@@ -141,19 +141,11 @@ function closingDarts(
   return after.length === DARTS_PER_VISIT ? after : null;
 }
 
-const visitActions: DartGameVisitActions<
+const visitActions = endVisitActions<
   Seated<GolfDartsSnapshot>,
   GolfDartsState,
   GolfDartsAction
-> = {
-  isAction,
-  refusal(state, _action, _config, open) {
-    if (!isLive(state)) return GAME_ENDED;
-    return (open?.darts.length ?? 0) > 0 ? null : STOP_REFUSED;
-  },
-  effect: () => "CLOSE_VISIT",
-  closedByAction: (turn) => turn.darts.length < DARTS_PER_VISIT,
-};
+>(STOP_REFUSED, (turn) => turn.darts.length < DARTS_PER_VISIT);
 
 /**
  * Golf Darts' rules for the dart engine shell, one `PER_SEAT` stage per seat

@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import BlackjackDarts from "@components/layout/games/interfaces/BlackjackDarts.astro";
+import BlackjackDartsResults from "@components/layout/games/result-modals/BlackjackDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Blackjack Darts — Play"
+  gameTitle="Blackjack Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="blackjackDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/blackjack-darts/setup">
+    {/* Gameplay view */}
+    <BlackjackDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <BlackjackDartsResults />
+  </PlayPageShell>
+</GameLayout>

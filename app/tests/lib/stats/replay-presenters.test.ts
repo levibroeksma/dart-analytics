@@ -21,6 +21,7 @@ import { ScramEngine } from "@modules/game/scram.engine.module";
 import { SteeplechaseEngine } from "@modules/game/steeplechase.engine.module";
 import { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
+import { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -1756,6 +1757,54 @@ describe("REPLAY_PRESENTERS.BINGO_DARTS", () => {
         [14, 9, 1],
       ]),
     ).toEqual(["6", "3/5"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.BLACKJACK_DARTS", () => {
+  const config = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const single = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "OUTER_SINGLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+  const STICK = { kind: "STICK" as const };
+
+  function lastVisitCells(
+    earlier: (ReturnType<typeof single> | typeof STICK)[],
+    last: (ReturnType<typeof single> | typeof STICK)[],
+  ) {
+    const engine = new BlackjackDartsEngine(config);
+    for (const input of earlier) engine.record(input);
+    const before = engine.state();
+    for (const input of last) engine.record(input);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.BLACKJACK_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the visit's total and its hand", () => {
+    expect(lastVisitCells([], [single(19), STICK])).toEqual(["19", "19"]);
+    expect(
+      lastVisitCells([single(19), STICK], [single(20), single(5)]),
+    ).toEqual(["25", "Bust"]);
   });
 });
 

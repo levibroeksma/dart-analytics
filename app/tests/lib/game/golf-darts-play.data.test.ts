@@ -202,6 +202,7 @@ describe("golfDartsPlay", () => {
     const ctx = await started();
     await throwAll(ctx, NINE);
     expect(ctx.finished).toBe(true);
+    expect(ctx.canStop()).toBe(false);
     expect(completeSession).toHaveBeenCalledWith("s1", "COMPLETED");
     expect(ctx.resultsSnapshot).toEqual({
       status: "COMPLETE",

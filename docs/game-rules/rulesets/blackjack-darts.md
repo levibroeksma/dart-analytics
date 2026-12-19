@@ -1,6 +1,7 @@
 # Blackjack Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-18)
+Game type: `BLACKJACK_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -145,7 +146,9 @@ seat busting). Shown beside the outcome: each seat's total, rank (Blackjack,
 
 ## Capture
 
-Blackjack Darts is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-18), hand-written on the dart engine shell
+(`blackjack-darts.engine.module.ts`): one visit per seat, ended by a stick
+(the `STICK` visit action, as Golf Darts' Stop), the third dart or a bust.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or ANALYTICS +
   VISUAL_BOARD — a visit's total alone cannot say whether 21 took two darts
