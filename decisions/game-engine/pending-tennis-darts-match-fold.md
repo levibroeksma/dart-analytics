@@ -39,7 +39,7 @@ Chosen option: "One `SHARED` stage for the whole match, a hand-written fold that
 
 ### Consequences
 * Good, because the match is one fact log and the shell's undo and refold work unchanged.
-* Good, because the play page is the shared seat-race page, with a new half bar in its `between` slot.
+* Good, because the play page is the shared seat-race page; the half sits in the thrower's seat card (`rows` slot) so the visual board keeps its full size, as Noughts and Crosses' grid does (D0622).
 * Bad, because per-game stages would show games in a session replay directly; here the replay rebuilds them from the fold.
 
 ### Confidence
@@ -68,4 +68,4 @@ Doubles (2v2) or the No-Ace variant is built.
 Decided: 2026-12-19
 
 * Rules: `docs/game-rules/rulesets/tennis-darts.md` (Open questions, proposed readings).
-* Code: `app/src/modules/game/tennis-darts.engine.module.ts`, `app/src/lib/game/tennis-darts-play.data.ts`, `app/src/components/layout/games/TennisHalfBar.astro`.
+* Code: `app/src/modules/game/tennis-darts.engine.module.ts`, `app/src/lib/game/tennis-darts-play.data.ts`, `app/src/components/layout/games/TennisSeatHalf.astro`.

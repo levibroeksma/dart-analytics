@@ -1,13 +1,11 @@
 ---
 /**
- * Seated number/bull/miss play screen (Indy 500, Castle, English Cricket, Golf
- * Darts, Shoot Out): seat shell, big value, stat tiles (the first is also the
- * waiting seat's stat), `VisitPreview` and `NumberBullMissRecreationalInput`.
- * @slot between Forwarded to `SeatedPlayScreen` (Shoot Out's numbers strip)
- * @param {string} bigKey State key the big value reads
- * @param {object[]} tiles `{ label, key }` per stat tile; non-empty
- * @slot boardActions Extra keys for the board's bottom row (Golf Darts' Stop)
- * @slot padKey A third key beside BULL and MISS on the tap pad
+ * Seated number/bull/miss play screen (Indy 500, Castle, Golf, Shoot Out,
+ * Tennis...): seat shell, big value, stat tiles (the first is also the waiting
+ * seat's stat), `VisitPreview` and `NumberBullMissRecreationalInput`.
+ * @slot between, rows Forwarded to `SeatedPlayScreen` (rows: Tennis' half)
+ * @param {string} bigKey State key the big value reads; tiles `{ label, key }`
+ * @slot boardActions, padKey Board-row keys (Golf's Stop); a third tap-pad key
  */
 interface Props {
   bigKey: string;
@@ -16,33 +14,35 @@ interface Props {
 }
 
 import type { Tile } from "@lib/interfaces";
-
-// Props
-const { bigKey, tiles, ...props }: Props = Astro.props;
-
-// Components
 import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
 import VisitPreview from "@components/layout/games/VisitPreview.astro";
 import NumberBullMissRecreationalInput from "@components/layout/games/NumberBullMissRecreationalInput.astro";
 
+const { bigKey, tiles, ...props }: Props = Astro.props;
 const toTile = ({ label, key }: { label: string; key: string }): Tile => ({
   label,
   value: (c) => c(key),
 });
-const [first, ...rest] = tiles;
 const hasBoardActions = Astro.slots.has("boardActions");
 const padKey = await Astro.slots.render("padKey");
+const rows = await Astro.slots.render("rows");
 ---
 
 <SeatedPlayScreen
   big={{ isTarget: false, value: (c) => c(bigKey) }}
-  tiles={[toTile(first), ...rest.map(toTile)]}
+  tiles={tiles.map(toTile) as [Tile, ...Tile[]]}
   {...props}
 >
   <slot
     name="between"
     slot="between"
   />
+  {rows && (
+    <Fragment
+      slot="rows"
+      set:html={rows}
+    />
+  )}
   {hasBoardActions && (
     <slot
       name="boardActions"

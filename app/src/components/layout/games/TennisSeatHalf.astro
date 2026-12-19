@@ -1,0 +1,30 @@
+---
+/**
+ * Tennis Darts' half inside the thrower's seat card (`rows` slot), so the
+ * visual board keeps its full size: the half in play as an eyebrow over its
+ * nine numbers from `halfNumbers()` (3×3, board order) and the thrower's
+ * caption from `pointCaption()` (the total to beat, or Serving, Deuce, Ad);
+ * pulse skeletons until the state folds.
+ */
+---
+
+<div class="flex min-w-0 flex-col gap-1">
+  <span
+    class="h-4 font-mono text-eyebrow-sm font-semibold uppercase text-muted"
+    x-text="halfLabel()"
+  ></span>
+  <ol class="grid grid-cols-3 gap-1">
+    <template x-for="number in halfNumbers()">
+      <li
+        class="flex h-8 items-center justify-center rounded-row font-mono text-sm tabular-nums"
+        :class="state() ? 'bg-accent/20 text-foreground' : 'animate-pulse bg-skeleton text-transparent'"
+        x-text="number"
+      ></li>
+    </template>
+  </ol>
+  <span
+    class="h-4 truncate font-mono text-micro uppercase text-muted"
+    :class="!state() && 'animate-pulse rounded-row bg-skeleton'"
+    x-text="pointCaption()"
+  ></span>
+</div>

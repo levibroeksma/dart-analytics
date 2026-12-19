@@ -30,12 +30,12 @@ function pointCall(state: TennisDartsState, at: number): string {
   return GAME_CALLS[own] ?? "40";
 }
 
-/** Deuce or Advantage <name> in a game past 40–40; blank otherwise and in a tiebreak. */
-function deuceNote(state: TennisDartsState, names: string[]): string {
+/** Deuce or Ad <name> in a game past 40–40; `Serving` otherwise and in a tiebreak. */
+function serveNote(state: TennisDartsState, names: string[]): string {
   const [first, second] = state.seats.map((seat) => seat.points);
-  if (state.tiebreak || first < 3 || second < 3) return "";
-  if (first === second) return " · Deuce";
-  return ` · Advantage ${names[first > second ? 0 : 1]}`;
+  if (state.tiebreak || first < 3 || second < 3) return "Serving";
+  if (first === second) return "Deuce";
+  return `Ad ${names[first > second ? 0 : 1]}`;
 }
 
 function seatNames(ctx: TennisDartsPlayContext, state: TennisDartsState) {
@@ -56,7 +56,7 @@ const tennisDartsPlayReadouts = {
     const state = this.state();
     if (!state) return "";
     const sets = state.seats.map((seat) => seat.sets).join("–");
-    if (state.status === "COMPLETE") return `Match · sets ${sets}`;
+    if (state.status === "COMPLETE") return `Match · Sets ${sets}`;
     const of = state.setsToWin > 1 ? ` of ${state.setsToWin * 2 - 1}` : "";
     const games = state.tiebreak
       ? "Tiebreak"
@@ -68,7 +68,7 @@ const tennisDartsPlayReadouts = {
   halfLabel(this: TennisDartsPlayContext): string {
     const state = this.state();
     if (!state) return "";
-    return state.half === "LEFT" ? "Left" : "Right";
+    return state.half === "LEFT" ? "Left half" : "Right half";
   },
 
   /** The numbers of the half in play, board order. */
@@ -76,14 +76,12 @@ const tennisDartsPlayReadouts = {
     return TENNIS_HALVES[this.state()?.half ?? "LEFT"];
   },
 
-  /** Half bar caption: who serves (with Deuce or Advantage), or the total the receiver has to beat. */
+  /** Thrower's caption under the half: the total to beat on return; Serving, Deuce or Ad <name> on serve. */
   pointCaption(this: TennisDartsPlayContext): string {
     const state = this.state();
     if (!state || state.status === "COMPLETE") return "";
-    const names = seatNames(this, state);
-    if (state.phase === "RETURN")
-      return `${names[1 - state.server]} to beat ${state.serverTotal ?? 0}`;
-    return `${names[state.server]} serves${deuceNote(state, names)}`;
+    if (state.phase === "RETURN") return `To beat ${state.serverTotal ?? 0}`;
+    return serveNote(state, seatNames(this, state));
   },
 
   /** The open (or last) visit's darts: a dart scoring in its half, or the server's one-dart Ace, is a hit. */

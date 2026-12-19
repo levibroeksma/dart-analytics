@@ -68,9 +68,9 @@ describe("tennisDartsPlay readouts", () => {
   it("shows the set, the half and who serves before a dart", () => {
     const ctx = contextAfter([]);
     expect(ctx.subtitle()).toBe("Set 1 of 3 · Games 0–0");
-    expect(ctx.halfLabel()).toBe("Left");
+    expect(ctx.halfLabel()).toBe("Left half");
     expect(ctx.halfNumbers()).toEqual([5, 12, 9, 14, 11, 8, 16, 7, 19]);
-    expect(ctx.pointCaption()).toBe("You serves");
+    expect(ctx.pointCaption()).toBe("Serving");
     expect(ctx.pointLabelFor("p1")).toBe("Love");
     expect(ctx.visitLabelFor("p1")).toBe("–");
   });
@@ -82,9 +82,9 @@ describe("tennisDartsPlay readouts", () => {
       dart(18, "SINGLE"),
       miss,
     ]);
-    expect(ctx.halfLabel()).toBe("Right");
+    expect(ctx.halfLabel()).toBe("Right half");
     expect(ctx.halfNumbers()).toContain(18);
-    expect(ctx.pointCaption()).toBe("Sam to beat 21");
+    expect(ctx.pointCaption()).toBe("To beat 21");
     expect(ctx.pointLabelFor("p1")).toBe("15");
     expect(ctx.pointLabelFor("p2")).toBe("Love");
     expect(ctx.visitLabelFor("p1")).toBe("21");
@@ -92,7 +92,7 @@ describe("tennisDartsPlay readouts", () => {
 
   it("calls deuce and advantage, then counts games and sets", () => {
     const deuce = contextAfter([ace, ace, ace, ...lost, ...lost, ...lost]);
-    expect(deuce.pointCaption()).toBe("You serves · Deuce");
+    expect(deuce.pointCaption()).toBe("Deuce");
     expect(deuce.pointLabelFor("p1")).toBe("40");
     const advantage = contextAfter([
       ace,
@@ -103,14 +103,14 @@ describe("tennisDartsPlay readouts", () => {
       ...lost,
       ace,
     ]);
-    expect(advantage.pointCaption()).toBe("You serves · Advantage You");
+    expect(advantage.pointCaption()).toBe("Ad You");
     expect(advantage.pointLabelFor("p1")).toBe("Ad");
     expect(advantage.pointLabelFor("p2")).toBe("40");
     const game = contextAfter([ace, ace, ace, ace]);
     expect(game.gamesLabelFor("p1")).toBe("1");
     expect(game.setsLabelFor("p1")).toBe("0");
     expect(game.subtitle()).toBe("Set 1 of 3 · Games 1–0");
-    expect(game.pointCaption()).toBe("Sam serves");
+    expect(game.pointCaption()).toBe("Serving");
   });
 
   it("counts tiebreak points as plain numbers", () => {
@@ -138,6 +138,14 @@ describe("tennisDartsPlay readouts", () => {
     expect(ctx.halfLabel()).toBe("");
     expect(ctx.pointCaption()).toBe("");
     expect(ctx.halfNumbers()).toHaveLength(9);
+  });
+
+  it("names the match score once a seat takes the deciding set", () => {
+    const twoGames = [ace, ace, ace, ace, ...lost, ...lost, ...lost, ...lost];
+    const won = contextAfter(Array(4).fill(twoGames).flat());
+    expect(won.state()?.status).toBe("COMPLETE");
+    expect(won.subtitle()).toBe("Match · Sets 2–0");
+    expect(won.pointCaption()).toBe("");
   });
 
   it("lists standings with the match winner on top", () => {
