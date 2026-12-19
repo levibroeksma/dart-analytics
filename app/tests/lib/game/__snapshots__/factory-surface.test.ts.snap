@@ -2792,8 +2792,6 @@ exports[`factory surface > noughtsAndCrossesPlay 1`] = `
   "error:string",
   "finished:boolean",
   "grid:function",
-  "gridCaption:function",
-  "gridLabel:function",
   "hasActiveSession:boolean",
   "hiddenTimer:object",
   "hiddenTurnKey:object",

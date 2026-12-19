@@ -71,4 +71,4 @@ Decided: 2026-12-19
 
 * The owner's ruling on the decision card, 2026-12-19.
 * Rules: `docs/game-rules/rulesets/noughts-and-crosses.md`.
-* Code: `app/src/modules/game/noughts-and-crosses.engine.module.ts`, `app/src/lib/game/noughts-and-crosses-play.data.ts`, `app/src/components/layout/games/NoughtsGridBar.astro`.
+* Code: `app/src/modules/game/noughts-and-crosses.engine.module.ts`, `app/src/lib/game/noughts-and-crosses-play.data.ts`, `app/src/components/layout/games/NoughtsSeatGrid.astro`.

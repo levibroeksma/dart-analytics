@@ -1875,7 +1875,7 @@ export type NoughtsAndCrossesSeatResult = {
 
 /** One standings row on the Noughts and Crosses results sheet: the line's maker first; a draw shares first place. */
 export type NoughtsAndCrossesStanding = Standing<
-  NoughtsAndCrossesSeatResult & { place: string }
+  Omit<NoughtsAndCrossesSeatResult, "mark"> & { mark: string; place: string }
 >;
 
 /** Stored final snapshot of a Noughts and Crosses session; `winningSideKey` is the side that made a line, null on a draw. */
@@ -2408,7 +2408,7 @@ export interface PokerDartsPlayContext
   standings(this: PokerDartsPlayContext): PokerDartsStanding[];
 }
 
-/** Alpine context of the Noughts and Crosses play page: the grid bar, per-seat claimed/mark/darts readouts and the standings. */
+/** Alpine context of the Noughts and Crosses play page: the seat-card grid, per-seat claimed/mark/darts readouts and the standings. */
 export interface NoughtsAndCrossesPlayContext
   extends
     NumberBullMissRaceContext<
@@ -2422,8 +2422,6 @@ export interface NoughtsAndCrossesPlayContext
       NoughtsAndCrossesPlayContext,
       "claimed" | "mark" | "darts"
     > {
-  gridLabel(this: NoughtsAndCrossesPlayContext): string;
-  gridCaption(this: NoughtsAndCrossesPlayContext): string;
   grid(this: NoughtsAndCrossesPlayContext): NoughtsGridCell[];
   standings(this: NoughtsAndCrossesPlayContext): NoughtsAndCrossesStanding[];
 }

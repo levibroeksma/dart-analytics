@@ -5,6 +5,7 @@ import {
   storedStandings,
 } from "@lib/game/seat-race-play";
 import {
+  markGlyph,
   noughtsAndCrossesSeatResult,
   noughtsAndCrossesStandings,
 } from "@lib/game/noughts-and-crosses-seats";
@@ -21,29 +22,20 @@ import type { NoughtsAndCrossesPlayContext, NoughtsGridCell } from "./types";
 const noughtsAndCrossesPlayReadouts = {
   state: storeFoldedState(foldNoughtsAndCrossesState),
 
-  /** Play-header subtitle: the win rule; blank before the state folds. */
+  /** Play-header subtitle: open squares and whose throw (`5 open · Sam throws ◯`), the outcome once over; blank before the state folds. */
   subtitle(this: NoughtsAndCrossesPlayContext): string {
-    return this.state() ? "Three in a row" : "";
-  },
-
-  /** Grid bar value: open squares left (`5 open`). */
-  gridLabel(this: NoughtsAndCrossesPlayContext): string {
-    const state = this.state();
-    if (!state) return "";
-    return `${state.owners.filter((owner) => owner === null).length} open`;
-  },
-
-  /** Grid bar caption: the thrower and their mark (`Sam throws O`). */
-  gridCaption(this: NoughtsAndCrossesPlayContext): string {
     const state = this.state();
     const seat = state?.seats.find(
       (each) => each.participantRef === state.activeParticipantRef,
     );
-    if (!seat) return "";
+    if (state?.status === "COMPLETE")
+      return state.winningSideKey ? "Three in a row" : "Draw";
+    if (!state || !seat) return "";
     const name = this.$store.game.seats.find(
       (each) => each.participantRef === seat.participantRef,
     )?.displayName;
-    return `${name ?? ""} throws ${seat.mark}`;
+    const open = state.owners.filter((owner) => owner === null).length;
+    return `${open} open · ${name ?? ""} throws ${markGlyph(seat.mark)}`;
   },
 
   /** The nine squares: each bed's label, its owner's mark, and whether it is open, claimed or on the winning line; skeletons before the state folds. */
@@ -56,7 +48,7 @@ const noughtsAndCrossesPlayReadouts = {
       const onLine = state?.winningLine?.includes(index) ?? false;
       return {
         label: square.label,
-        mark: owner?.mark ?? "",
+        mark: owner ? markGlyph(owner.mark) : "",
         state: !state
           ? "loading"
           : onLine
@@ -75,7 +67,7 @@ const noughtsAndCrossesPlayReadouts = {
     "claimed" | "mark" | "darts"
   >({
     claimed: (seat) => String(seat.claimed),
-    mark: (seat) => seat.mark,
+    mark: (seat) => markGlyph(seat.mark),
     darts: (seat) => String(seat.darts),
   }),
 

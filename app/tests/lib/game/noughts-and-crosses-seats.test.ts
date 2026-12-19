@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   NOUGHTS_AND_CROSSES_MAX_GUESTS,
   NOUGHTS_AND_CROSSES_MIN_GUESTS,
+  markGlyph,
   noughtsAndCrossesSeatResult,
   noughtsAndCrossesStandings,
 } from "@lib/game/noughts-and-crosses-seats";
@@ -35,6 +36,11 @@ describe("Noughts and Crosses seats", () => {
     });
   });
 
+  it("draws the nought as a ring and the cross as X", () => {
+    expect(markGlyph("O")).toBe("◯");
+    expect(markGlyph("X")).toBe("X");
+  });
+
   it("puts the winner first, whatever the squares claimed", () => {
     const standings = noughtsAndCrossesStandings(
       [
@@ -58,10 +64,10 @@ describe("Noughts and Crosses seats", () => {
       ["Ann", "Ben"],
     );
     expect(
-      standings.map((each) => [each.place, each.name, each.winner]),
+      standings.map((each) => [each.place, each.name, each.mark, each.winner]),
     ).toEqual([
-      ["1st", "Ben", true],
-      ["2nd", "Ann", false],
+      ["1st", "Ben", "◯", true],
+      ["2nd", "Ann", "X", false],
     ]);
   });
 });

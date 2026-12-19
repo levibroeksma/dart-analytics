@@ -71,9 +71,7 @@ function contextAfter(
 describe("noughtsAndCrossesPlay readouts", () => {
   it("shows the grid with each claimed square's mark once the visit passes", () => {
     const ctx = contextAfter([sq(0), sq(4), miss]);
-    expect(ctx.subtitle()).toBe("Three in a row");
-    expect(ctx.gridLabel()).toBe("7 open");
-    expect(ctx.gridCaption()).toBe("Sam throws O");
+    expect(ctx.subtitle()).toBe("7 open · Sam throws ◯");
     expect(ctx.grid().map((cell) => cell.label)).toEqual([
       "T9",
       "Small 14",
@@ -99,7 +97,7 @@ describe("noughtsAndCrossesPlay readouts", () => {
     expect(ctx.markLabelFor("p1")).toBe("X");
     expect(ctx.dartsLabelFor("p1")).toBe("3");
     expect(ctx.claimedLabelFor("p2")).toBe("1");
-    expect(ctx.markLabelFor("p2")).toBe("O");
+    expect(ctx.markLabelFor("p2")).toBe("◯");
   });
 
   it("previews a dart in a square's exact bed as a hit and lights the winning line", () => {
@@ -116,14 +114,26 @@ describe("noughtsAndCrossesPlay readouts", () => {
         .slice(0, 4)
         .map((cell) => cell.state),
     ).toEqual(["line", "line", "line", "open"]);
+    expect(won.subtitle()).toBe("Three in a row");
+    const full = contextAfter([
+      sq(0),
+      sq(2),
+      sq(3),
+      sq(1),
+      sq(4),
+      sq(5),
+      sq(7),
+      sq(8),
+      miss,
+      sq(6),
+    ]);
+    expect(full.subtitle()).toBe("Draw");
   });
 
   it("is blank, with loading squares, before the config loads", () => {
     const ctx = contextAfter([]);
     ctx.$store.game.configSnapshot = null;
     expect(ctx.subtitle()).toBe("");
-    expect(ctx.gridLabel()).toBe("");
-    expect(ctx.gridCaption()).toBe("");
     expect(ctx.grid()).toHaveLength(9);
     expect(ctx.grid()[0].state).toBe("loading");
   });
@@ -145,7 +155,7 @@ describe("noughtsAndCrossesPlay readouts", () => {
     expect(
       ctx.standings().map((s) => [s.place, s.name, s.mark, s.winner]),
     ).toEqual([
-      ["1st", "Sam", "O", true],
+      ["1st", "Sam", "◯", true],
       ["2nd", "You", "X", false],
     ]);
     const draw = contextAfter([], {
