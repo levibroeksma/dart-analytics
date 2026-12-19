@@ -17,6 +17,7 @@ import {
   BingoDartsConfig,
   ShoveHapennyConfig,
   NoughtsAndCrossesConfig,
+  TennisDartsConfig,
   BlackjackDartsConfig,
   PokerDartsConfig,
   Indy500Config,
@@ -1102,6 +1103,17 @@ describe("NoughtsAndCrossesConfig", () => {
     );
     expect(NoughtsAndCrossesConfig.safeParse({}).success).toBe(true);
     expect(NoughtsAndCrossesConfig.safeParse({ beds: 15 }).success).toBe(false);
+  });
+});
+
+describe("TennisDartsConfig", () => {
+  it("is TENNIS_DARTS_V1's strict schema: best of 1, 3 or 5 sets", () => {
+    expect(RULESET_CONFIGS.TENNIS_DARTS_V1).toBe(TennisDartsConfig);
+    expect(TennisDartsConfig.safeParse({ sets: 3 }).success).toBe(true);
+    expect(TennisDartsConfig.safeParse({ sets: 2 }).success).toBe(false);
+    expect(TennisDartsConfig.safeParse({ sets: 1, games: 6 }).success).toBe(
+      false,
+    );
   });
 });
 

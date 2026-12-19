@@ -1386,6 +1386,43 @@ export type NoughtsAndCrossesState =
     seats: NoughtsAndCrossesSeatState[];
   };
 
+/** A Tennis Darts half of the board (`tennis-darts.md` §The halves). */
+export type TennisHalf = "LEFT" | "RIGHT";
+
+/** One Tennis Darts seat: whether it took the match, sets won, games in the current set, points in the current game (or tiebreak), each finished set's games, match totals (games, points, aces, points won on serve and on return), darts thrown and the half-restricted total of its visit in the current point. */
+export type TennisDartsSeatState = SeatState & {
+  won: boolean;
+  sets: number;
+  games: number;
+  points: number;
+  setGames: number[];
+  gamesWon: number;
+  pointsWon: number;
+  aces: number;
+  servePointsWon: number;
+  returnPointsWon: number;
+  darts: number;
+  visitTotal: number | null;
+};
+
+/** Tennis Darts's folded state: who serves this point, whether the server or the receiver throws, the half in play (and the half the latest dart was thrown at), the server's posted total, the tiebreak flag, the open visit's dart count and the set number; `winningSideKey` once a seat takes the majority of sets. */
+export type TennisDartsState = MultiSeatState<TennisDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  server: number;
+  phase: "SERVE" | "RETURN";
+  half: TennisHalf;
+  visitHalf: TennisHalf;
+  serverTotal: number | null;
+  tiebreak: boolean;
+  gameServer: number;
+  pointInGame: number;
+  visitDarts: number;
+  setNumber: number;
+  setsToWin: number;
+  seats: TennisDartsSeatState[];
+};
+
 /** How a Blackjack Darts visit ranks (`blackjack-darts.md` §Ranking), best first: 21 in two darts or fewer, 21 in three, a total of 20 or less, over 21. */
 export type BlackjackRank = "BLACKJACK" | "TWENTY_ONE" | "TOTAL" | "BUST";
 

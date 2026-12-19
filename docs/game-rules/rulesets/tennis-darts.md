@@ -1,6 +1,7 @@
 # Tennis Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-19)
+Game type: `TENNIS_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -188,7 +189,10 @@ aces, and each seat's points won on serve and on return.
 
 ## Capture
 
-Tennis Darts is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-19), hand-written on the dart engine shell
+(`tennis-darts.engine.module.ts`) over one `SHARED` stage for the whole match,
+on the proposed readings in Open questions. The First server is the seat
+picked in setup's who-throws-first step, not a config field.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
   ANALYTICS + VISUAL_BOARD — an Ace is judged on the first dart's ring and a
