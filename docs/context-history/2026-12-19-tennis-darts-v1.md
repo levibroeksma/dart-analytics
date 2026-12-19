@@ -1,4 +1,4 @@
-Tennis Darts V1, from engine to screens in one PR ([pending:tennis-darts-match-fold]):
+Tennis Darts V1, from engine to screens in one PR (D0623):
 - `tennis-darts.engine.module.ts`, hand-written on the dart shell over one `SHARED` stage for the whole match:
   - Two seats; the seat picked to throw first serves the first game.
   - Each point the server's half total is posted and the receiver has to beat it; a tie goes to the server; a server's first-dart double is an Ace.
