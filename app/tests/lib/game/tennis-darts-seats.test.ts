@@ -51,6 +51,7 @@ describe("Tennis Darts seats", () => {
       aces: 3,
     });
     expect(result.setGames).not.toBe(setGames);
+    expect(result).not.toHaveProperty("visitTotal");
   });
 
   it("puts the match winner first", () => {

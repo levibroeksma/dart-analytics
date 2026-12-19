@@ -205,6 +205,19 @@ export function foldTennisDartsState(
   return state;
 }
 
+const inPlay = (state: TennisDartsState): boolean =>
+  state.status === "IN_PROGRESS";
+
+/** Whether `observation` is the dart that wins the deciding set. */
+function winsMatch(
+  state: TennisDartsState,
+  observation: DartObservation,
+): boolean {
+  const next = structuredClone(state);
+  applyDart(next, observation);
+  return next.status === "COMPLETE";
+}
+
 /**
  * Tennis Darts's rules for the dart engine shell over one `SHARED` stage
  * (`tennis-darts.md`): a visit is three darts, or one when the server's first
@@ -217,18 +230,12 @@ const tennisDartsSpec: DartGameSpec<
   rulesetVersionKey: "TENNIS_DARTS_V1",
   stageOwnership: "SHARED",
   fold: foldTennisDartsState,
-  refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
+  refusal: (state) => (inPlay(state) ? null : GAME_ENDED),
   intent: () => NO_INTENT,
   isVisitOpen: (turn, state) =>
-    state.status === "IN_PROGRESS" &&
-    turn.completedAt === null &&
-    state.visitDarts > 0,
-  wouldComplete: (state, observation) => {
-    if (state.status !== "IN_PROGRESS") return false;
-    const next = structuredClone(state);
-    applyDart(next, observation);
-    return next.status === "COMPLETE";
-  },
+    inPlay(state) && turn.completedAt === null && state.visitDarts > 0,
+  wouldComplete: (state, observation) =>
+    inPlay(state) && winsMatch(state, observation),
 };
 
 /** Tennis Darts engine (Pattern 18), hand-written on the dart engine shell. */

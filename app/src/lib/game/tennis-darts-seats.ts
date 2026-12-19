@@ -10,15 +10,18 @@ export const TENNIS_DARTS_MAX_GUESTS = 1;
 export function tennisDartsSeatResult(
   seat: TennisDartsSeatState,
 ): TennisDartsSeatResult {
+  const { participantRef, sideKey, won, sets, gamesWon, pointsWon, aces } =
+    seat;
+  const setGames = [...seat.setGames];
   return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    won: seat.won,
-    sets: seat.sets,
-    setGames: [...seat.setGames],
-    gamesWon: seat.gamesWon,
-    pointsWon: seat.pointsWon,
-    aces: seat.aces,
+    participantRef,
+    sideKey,
+    won,
+    sets,
+    setGames,
+    gamesWon,
+    pointsWon,
+    aces,
   };
 }
 

@@ -206,6 +206,8 @@ describe("TennisDartsEngine", () => {
     expect(engine.wouldComplete(miss)).toBe(false);
     engine.record(dart(1, "SINGLE"));
     expect(engine.wouldComplete(miss)).toBe(true);
+    expect(engine.state().status).toBe("IN_PROGRESS");
+    expect(engine.state().visitDarts).toBe(2);
     expect(engine.undo()).toBe(true);
     expect(engine.state().visitDarts).toBe(1);
   });
