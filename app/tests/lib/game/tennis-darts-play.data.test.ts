@@ -113,6 +113,13 @@ describe("tennisDartsPlay readouts", () => {
     expect(game.pointCaption()).toBe("Sam serves");
   });
 
+  it("counts tiebreak points as plain numbers", () => {
+    const tiebreak = contextAfter([...Array(24).fill(ace), ace]);
+    expect(tiebreak.subtitle()).toBe("Set 1 of 3 · Tiebreak");
+    expect(tiebreak.pointLabelFor("p1")).toBe("1");
+    expect(tiebreak.pointLabelFor("p2")).toBe("0");
+  });
+
   it("marks darts in the half and the server's Ace as hits", () => {
     const ctx = contextAfter([dart(5, "SINGLE"), dart(1, "SINGLE")]);
     expect(ctx.previewSegments().map((segment) => segment.status)).toEqual([

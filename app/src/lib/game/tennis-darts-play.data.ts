@@ -22,7 +22,7 @@ import type { GamePreviewSegment, TennisDartsPlayContext } from "./types";
 const GAME_CALLS = ["Love", "15", "30", "40"];
 
 /** A seat's call in the current game (`tennis-darts.md` §Game): Love to 40, Ad for the seat a point clear at deuce; in a tiebreak, plain points. */
-export function pointCall(state: TennisDartsState, at: number): string {
+function pointCall(state: TennisDartsState, at: number): string {
   const own = state.seats[at].points;
   if (state.tiebreak) return String(own);
   const other = state.seats[1 - at].points;
