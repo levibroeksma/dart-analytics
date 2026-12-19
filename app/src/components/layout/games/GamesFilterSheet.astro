@@ -1,0 +1,148 @@
+---
+/**
+ * The games-page filter sheet: Players, Opponent, Difficulty, Skill and Order
+ * over the `gamesIndex()` scope's `draft`, applied by "Show N games". Opens
+ * while `sheetOpen`. The result count waits for the mode and the catalog tags
+ * behind a skeleton of its own width.
+ */
+
+// Components
+import Modal from "@components/ui/Modal.astro";
+import SheetActions from "@components/ui/SheetActions.astro";
+import Button from "@components/forms/Button.astro";
+import FilterOptionGroup from "@components/layout/games/FilterOptionGroup.astro";
+
+// Lib
+import {
+  FILTER_LEVELS,
+  FILTER_OPPONENTS,
+  FILTER_ORDERS,
+  FILTER_SKILLS,
+  PLAYER_COUNTS,
+} from "@lib/game/games-filter";
+
+// Styles
+const quoted = (key: string) => `'${key}'`;
+const groups = [
+  {
+    label: "Players",
+    layout: "track" as const,
+    options: [
+      { value: "null", name: "Any" },
+      ...PLAYER_COUNTS.map((count) => ({
+        value: String(count),
+        name: String(count),
+        icon: count === 1 ? ("person" as const) : ("people" as const),
+        ariaLabel: count === 1 ? "1 player" : `${count} players`,
+      })),
+    ],
+    selectedExpr: "draft.players === $value",
+    selectExpr: "setDraftPlayers($value)",
+  },
+  {
+    label: "Opponent",
+    layout: "chips" as const,
+    options: FILTER_OPPONENTS.map((opponent) => ({
+      value: quoted(opponent.key),
+      name: opponent.name,
+      icon: opponent.key === "DARTBOT" ? ("bot" as const) : ("person" as const),
+    })),
+    selectedExpr: "draft.opponents.includes($value)",
+    selectExpr: "toggleDraftOpponent($value)",
+  },
+  {
+    label: "Difficulty",
+    layout: "chips" as const,
+    options: FILTER_LEVELS.map((level) => ({
+      value: String(level.level),
+      name: level.name,
+      level: level.level,
+    })),
+    selectedExpr: "draft.levels.includes($value)",
+    selectExpr: "toggleDraftLevel($value)",
+  },
+  {
+    label: "Skill",
+    layout: "chips" as const,
+    options: FILTER_SKILLS.map((skill) => ({
+      value: quoted(skill.key),
+      name: skill.name,
+    })),
+    selectedExpr: "draft.skills.includes($value)",
+    selectExpr: "toggleDraftSkill($value)",
+  },
+  {
+    label: "Order",
+    layout: "track" as const,
+    options: FILTER_ORDERS.map((order) => ({
+      value: quoted(order.key),
+      name: order.name,
+    })),
+    selectedExpr: "draft.order === $value",
+    selectExpr: "setDraftOrder($value)",
+  },
+];
+const countPending = "loading() || tagsLoading";
+---
+
+<div
+  x-show="sheetOpen"
+  x-cloak
+>
+  <Modal
+    titleId="games-filter-title"
+    onDismiss="closeSheet()"
+  >
+    <div
+      slot="header"
+      class="flex w-full items-center justify-between"
+    >
+      <h2
+        id="games-filter-title"
+        class="font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright"
+      >
+        Filter games
+      </h2>
+      <Button
+        variant="ghost"
+        title="Reset"
+        loadingExpr="false"
+        class="px-2 py-1 text-accent"
+        @click="resetDraft()"
+      />
+    </div>
+    {groups.map((group) => (
+      <FilterOptionGroup {...group} />
+    ))}
+    <SheetActions slot="footer">
+      <Button
+        variant="secondary"
+        size="md"
+        grow
+        title="Cancel"
+        loadingExpr="false"
+        @click="closeSheet()"
+      />
+      <Button
+        size="md"
+        grow
+        loadingExpr="false"
+        @click="applySheet()"
+      >
+        Show
+        <span
+          class="inline-block h-3.5 w-5 animate-pulse rounded-sm bg-black/15 align-middle"
+          aria-hidden="true"
+          x-show={countPending}
+          x-cloak
+        ></span>
+        <span
+          x-show={`!(${countPending})`}
+          x-cloak
+          x-text="draftCount()"
+        ></span>
+        games
+      </Button>
+    </SheetActions>
+  </Modal>
+</div>

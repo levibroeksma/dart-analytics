@@ -36,7 +36,6 @@ export function cardTags(
   if (kind === "game") {
     return [
       ...primarySkills,
-      ...byAxis(set.tags, "FORMAT"),
       ...shownPressure(set.tags),
       ...byAxis(set.tags, "FAMILY"),
     ];

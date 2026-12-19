@@ -1,0 +1,48 @@
+---
+/**
+ * A game's seat pills: the Players pill (one-person icon in outline when one
+ * seat is enough, two-person icon filled when two or more are needed) and a
+ * DartBot pill when a bot seat is offered. Static, so it renders with the page.
+ * @param {PlayerRange} range The seats the game's setup can create
+ * @param {string} label The Players pill text
+ */
+import type { PlayerRange } from "@lib/types";
+
+interface Props {
+  range: PlayerRange;
+  label: string;
+}
+
+// Props
+const { range, label }: Props = Astro.props;
+
+// Icons
+import PersonIcon from "@icons/person.svg";
+import PeopleIcon from "@icons/people.svg";
+import BotIcon from "@icons/bot.svg";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const group = range.min >= 2;
+const Icon = group ? PeopleIcon : PersonIcon;
+const playersClass = cn("tag tag-players", group && "tag-players-group");
+---
+
+<span class={playersClass}>
+  <Icon
+    class={group ? "size-3.5" : "size-3"}
+    aria-hidden="true"
+  />
+  {label}
+</span>
+{range.dartbot && (
+  <span class="tag tag-mechanic tag-dartbot">
+    <BotIcon
+      class="size-3"
+      aria-hidden="true"
+    />
+    DartBot
+  </span>
+)}

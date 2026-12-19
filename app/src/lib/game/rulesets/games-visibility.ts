@@ -1,6 +1,16 @@
 import type { RulesetVersionKey } from "@lib/types";
-import { GAME_TYPE_BY_RULESET, supportsCaptureMode } from "./capabilities";
-import type { GameCardDescriptor, GameGroupKey } from "./types";
+import {
+  GAME_TYPE_BY_RULESET,
+  supportsCaptureMode,
+  supportsDartbot,
+} from "./capabilities";
+import { SEAT_CAPS, SEAT_FLOORS } from "./seat-limits";
+import type {
+  GameCardDescriptor,
+  GameGroupKey,
+  GameSectionKey,
+  PlayerRange,
+} from "./types";
 
 /**
  * The games the page can offer, in display order (grouped as `GAME_GROUPS`),
@@ -16,23 +26,15 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "501_V2",
     gameTypeKey: "501",
-    group: "MATCH_PLAY",
+    group: "MATCH",
     href: "/games/501/setup",
     title: "501",
     caption: "Classic double-out darts.",
   },
   {
-    rulesetVersionKey: "121_V1",
-    gameTypeKey: "ONE_TWENTY_ONE",
-    group: "MATCH_PLAY",
-    href: "/games/121/setup",
-    title: "121",
-    caption: "Climb the checkout ladder.",
-  },
-  {
     rulesetVersionKey: "CRICKET_V1",
     gameTypeKey: "CRICKET",
-    group: "MATCH_PLAY",
+    group: "MATCH",
     href: "/games/cricket/setup",
     title: "Cricket",
     caption: "Close 20 to 15 and the bull.",
@@ -40,161 +42,39 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "TACTICS_V1",
     gameTypeKey: "TACTICS",
-    group: "MATCH_PLAY",
+    group: "MATCH",
     href: "/games/tactics/setup",
     title: "Tactics",
     caption: "Close 20 to 15, the bull, doubles and trebles.",
   },
   {
+    rulesetVersionKey: "121_V1",
+    gameTypeKey: "ONE_TWENTY_ONE",
+    group: "MATCH",
+    href: "/games/121/setup",
+    title: "121",
+    caption: "Climb the checkout ladder.",
+  },
+  {
     rulesetVersionKey: "MICKEY_MOUSE_V1",
     gameTypeKey: "MICKEY_MOUSE",
-    group: "MATCH_PLAY",
+    group: "MATCH",
     href: "/games/mickey-mouse/setup",
     title: "Mickey Mouse",
     caption: "Close 20 to 12, doubles, trebles and the bull.",
   },
   {
-    rulesetVersionKey: "FIVES_V1",
-    gameTypeKey: "FIVES",
-    group: "MATCH_PLAY",
-    href: "/games/fives/setup",
-    title: "Fives",
-    caption: "First to exactly 51. Only totals divisible by 5 score.",
-  },
-  {
     rulesetVersionKey: "BULL_500_V1",
     gameTypeKey: "BULL_500",
-    group: "MATCH_PLAY",
+    group: "MATCH",
     href: "/games/bull-500/setup",
     title: "Bull 500",
     caption: "Hit the bull, then score on the 20. First to 500.",
   },
   {
-    rulesetVersionKey: "GOTCHA_V1",
-    gameTypeKey: "GOTCHA",
-    group: "MATCH_PLAY",
-    href: "/games/gotcha/setup",
-    title: "Gotcha",
-    caption: "Count up to exactly 301. Land on a rival's total to reset them.",
-  },
-  {
-    rulesetVersionKey: "OVERS_V1",
-    gameTypeKey: "OVERS",
-    group: "MATCH_PLAY",
-    href: "/games/overs/setup",
-    title: "Overs",
-    caption: "Beat your own last visit or lose a life. Last one standing wins.",
-  },
-  {
-    rulesetVersionKey: "KNOCKOUT_V1",
-    gameTypeKey: "KNOCKOUT",
-    group: "MATCH_PLAY",
-    href: "/games/knockout/setup",
-    title: "Knockout",
-    caption:
-      "Match or beat the target or take a strike. Three or four players.",
-  },
-  {
-    rulesetVersionKey: "HIGH_AND_LOW_V1",
-    gameTypeKey: "HIGH_AND_LOW",
-    group: "MATCH_PLAY",
-    href: "/games/high-and-low/setup",
-    title: "High and Low",
-    caption: "Beat the last visit or lose a life and set a new target.",
-  },
-  {
-    rulesetVersionKey: "SHOOT_OUT_V1",
-    gameTypeKey: "SHOOT_OUT",
-    group: "MATCH_PLAY",
-    href: "/games/shoot-out/setup",
-    title: "Shoot Out",
-    caption: "Close any open number; each hit scores the numbers still open.",
-  },
-  {
-    rulesetVersionKey: "SCRAM_V1",
-    gameTypeKey: "SCRAM",
-    group: "MATCH_PLAY",
-    href: "/games/scram/setup",
-    title: "Scram",
-    caption: "One stops, one scores; then the roles swap on a fresh board.",
-  },
-  {
-    rulesetVersionKey: "STEEPLECHASE_V1",
-    gameTypeKey: "STEEPLECHASE",
-    group: "MATCH_PLAY",
-    href: "/games/steeplechase/setup",
-    title: "Steeplechase",
-    caption:
-      "Race round the board one segment a visit; stall three times and you are out.",
-  },
-  {
-    rulesetVersionKey: "MULLIGAN_V1",
-    gameTypeKey: "MULLIGAN",
-    group: "MATCH_PLAY",
-    href: "/games/mulligan/setup",
-    title: "Mulligan",
-    caption: "Three trebles on each of six numbers in order, then the bull.",
-  },
-  {
-    rulesetVersionKey: "BINGO_DARTS_V1",
-    gameTypeKey: "BINGO_DARTS",
-    group: "MATCH_PLAY",
-    href: "/games/bingo-darts/setup",
-    title: "Bingo Darts",
-    caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
-  },
-  {
-    rulesetVersionKey: "SHOVE_HAPENNY_V1",
-    gameTypeKey: "SHOVE_HAPENNY",
-    group: "MATCH_PLAY",
-    href: "/games/shove-hapenny/setup",
-    title: "Shove Ha'penny",
-    caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
-  },
-  {
-    rulesetVersionKey: "NOUGHTS_AND_CROSSES_V1",
-    gameTypeKey: "NOUGHTS_AND_CROSSES",
-    group: "MATCH_PLAY",
-    href: "/games/noughts-and-crosses/setup",
-    title: "Noughts and Crosses",
-    caption: "Claim squares by their exact bed; three in a row wins.",
-  },
-  {
-    rulesetVersionKey: "BLACKJACK_DARTS_V1",
-    gameTypeKey: "BLACKJACK_DARTS",
-    group: "MATCH_PLAY",
-    href: "/games/blackjack-darts/setup",
-    title: "Blackjack Darts",
-    caption: "Get closest to 21 in one visit, sticking after any dart.",
-  },
-  {
-    rulesetVersionKey: "POKER_DARTS_V1",
-    gameTypeKey: "POKER_DARTS",
-    group: "MATCH_PLAY",
-    href: "/games/poker-darts/setup",
-    title: "Poker Darts",
-    caption: "Get closest to 21 in one visit, sticking after any dart.",
-  },
-  {
-    rulesetVersionKey: "INDY_500_V1",
-    gameTypeKey: "INDY_500",
-    group: "MATCH_PLAY",
-    href: "/games/indy-500/setup",
-    title: "Indy 500",
-    caption: "Race to exactly 500. Hit a bull for a pit stop every hundred.",
-  },
-  {
-    rulesetVersionKey: "ACE_V1",
-    gameTypeKey: "ACE",
-    group: "MATCH_PLAY",
-    href: "/games/ace/setup",
-    title: "Ace",
-    caption: "Hit the round's drawn target. Highest total wins.",
-  },
-  {
     rulesetVersionKey: "SCORE_TRAINING_V1",
     gameTypeKey: "SCORE_TRAINING",
-    group: "TRAINING",
+    group: "PRACTICE",
     href: "/games/score-training/setup",
     title: "Score training",
     caption: "Exercise your scoring abilities.",
@@ -202,7 +82,7 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "SINGLES_V1",
     gameTypeKey: "SINGLES_TRAINING",
-    group: "TRAINING",
+    group: "PRACTICE",
     href: "/games/singles-training/setup",
     title: "Singles training",
     caption: "Section training, one target at a time.",
@@ -210,7 +90,7 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "DOUBLES_TRAINING_V1",
     gameTypeKey: "DOUBLES_TRAINING",
-    group: "TRAINING",
+    group: "PRACTICE",
     href: "/games/doubles-training/setup",
     title: "Doubles training",
     caption: "Trebles for show, doubles for dough!",
@@ -218,7 +98,7 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "BOBS27_V1",
     gameTypeKey: "BOBS27",
-    group: "TRAINING",
+    group: "PRACTICE",
     href: "/games/bobs27/setup",
     title: "Bob's 27",
     caption: "Running-score doubles training.",
@@ -226,18 +106,10 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "TUOD_V1",
     gameTypeKey: "TUOD",
-    group: "TRAINING",
+    group: "PRACTICE",
     href: "/games/tuod/setup",
     title: "Ten Up One Down",
     caption: "Climb the checkout ladder.",
-  },
-  {
-    rulesetVersionKey: "SHANGHAI_V1",
-    gameTypeKey: "SHANGHAI",
-    group: "CLASSICS",
-    href: "/games/shanghai/setup",
-    title: "Shanghai",
-    caption: "Single, double, treble, Shanghai!",
   },
   {
     rulesetVersionKey: "AROUND_THE_CLOCK_V1",
@@ -256,6 +128,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Three lives. Miss a whole visit and one goes.",
   },
   {
+    rulesetVersionKey: "SHANGHAI_V1",
+    gameTypeKey: "SHANGHAI",
+    group: "CLASSICS",
+    href: "/games/shanghai/setup",
+    title: "Shanghai",
+    caption: "Single, double, treble, Shanghai!",
+  },
+  {
     rulesetVersionKey: "BASEBALL_V1",
     gameTypeKey: "BASEBALL",
     group: "CLASSICS",
@@ -264,9 +144,90 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Nine innings, runs by the ring.",
   },
   {
+    rulesetVersionKey: "ACE_V1",
+    gameTypeKey: "ACE",
+    group: "SCORE_RACES",
+    href: "/games/ace/setup",
+    title: "Ace",
+    caption: "Hit the round's drawn target. Highest total wins.",
+  },
+  {
+    rulesetVersionKey: "FIVES_V1",
+    gameTypeKey: "FIVES",
+    group: "SCORE_RACES",
+    href: "/games/fives/setup",
+    title: "Fives",
+    caption: "First to exactly 51. Only totals divisible by 5 score.",
+  },
+  {
+    rulesetVersionKey: "GOTCHA_V1",
+    gameTypeKey: "GOTCHA",
+    group: "SCORE_RACES",
+    href: "/games/gotcha/setup",
+    title: "Gotcha",
+    caption: "Count up to exactly 301. Land on a rival's total to reset them.",
+  },
+  {
+    rulesetVersionKey: "GOLD_HUNT_V1",
+    gameTypeKey: "GOLD_HUNT",
+    group: "SCORE_RACES",
+    href: "/games/gold-hunt/setup",
+    title: "Gold Hunt",
+    caption: "Land on exactly 181 for gold. Overshoot and it wraps.",
+  },
+  {
+    rulesetVersionKey: "BLACKJACK_DARTS_V1",
+    gameTypeKey: "BLACKJACK_DARTS",
+    group: "SCORE_RACES",
+    href: "/games/blackjack-darts/setup",
+    title: "Blackjack Darts",
+    caption: "Get closest to 21 in one visit, sticking after any dart.",
+  },
+  {
+    rulesetVersionKey: "POKER_DARTS_V1",
+    gameTypeKey: "POKER_DARTS",
+    group: "SCORE_RACES",
+    href: "/games/poker-darts/setup",
+    title: "Poker Darts",
+    caption: "Get closest to 21 in one visit, sticking after any dart.",
+  },
+  {
+    rulesetVersionKey: "INDY_500_V1",
+    gameTypeKey: "INDY_500",
+    group: "SCORE_RACES",
+    href: "/games/indy-500/setup",
+    title: "Indy 500",
+    caption: "Race to exactly 500. Hit a bull for a pit stop every hundred.",
+  },
+  {
+    rulesetVersionKey: "OVERS_V1",
+    gameTypeKey: "OVERS",
+    group: "LAST_ONE_STANDING",
+    href: "/games/overs/setup",
+    title: "Overs",
+    caption: "Beat your own last visit or lose a life. Last one standing wins.",
+  },
+  {
+    rulesetVersionKey: "HIGH_AND_LOW_V1",
+    gameTypeKey: "HIGH_AND_LOW",
+    group: "LAST_ONE_STANDING",
+    href: "/games/high-and-low/setup",
+    title: "High and Low",
+    caption: "Beat the last visit or lose a life and set a new target.",
+  },
+  {
+    rulesetVersionKey: "KNOCKOUT_V1",
+    gameTypeKey: "KNOCKOUT",
+    group: "LAST_ONE_STANDING",
+    href: "/games/knockout/setup",
+    title: "Knockout",
+    caption:
+      "Match or beat the target or take a strike. Three or four players.",
+  },
+  {
     rulesetVersionKey: "KILLER_V1",
     gameTypeKey: "KILLER",
-    group: "CLASSICS",
+    group: "LAST_ONE_STANDING",
     href: "/games/killer/setup",
     title: "Killer",
     caption: "Hit your double, then hunt theirs.",
@@ -274,23 +235,96 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "FOLLOW_THE_LEADER_V1",
     gameTypeKey: "FOLLOW_THE_LEADER",
-    group: "CLASSICS",
+    group: "LAST_ONE_STANDING",
     href: "/games/follow-the-leader/setup",
     title: "Follow the Leader",
     caption: "Hit the bed they set, or lose a life.",
   },
   {
+    rulesetVersionKey: "STEEPLECHASE_V1",
+    gameTypeKey: "STEEPLECHASE",
+    group: "LAST_ONE_STANDING",
+    href: "/games/steeplechase/setup",
+    title: "Steeplechase",
+    caption:
+      "Race round the board one segment a visit; stall three times and you are out.",
+  },
+  {
+    rulesetVersionKey: "SHOOT_OUT_V1",
+    gameTypeKey: "SHOOT_OUT",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/shoot-out/setup",
+    title: "Shoot Out",
+    caption: "Close any open number; each hit scores the numbers still open.",
+  },
+  {
+    rulesetVersionKey: "BINGO_DARTS_V1",
+    gameTypeKey: "BINGO_DARTS",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/bingo-darts/setup",
+    title: "Bingo Darts",
+    caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
+  },
+  {
     rulesetVersionKey: "CASTLE_V1",
     gameTypeKey: "CASTLE",
-    group: "CLASSICS",
+    group: "CLAIM_THE_BOARD",
     href: "/games/castle/setup",
     title: "Castle",
     caption: "Build your castle to 15 bricks. Knock theirs down.",
   },
   {
+    rulesetVersionKey: "SCRAM_V1",
+    gameTypeKey: "SCRAM",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/scram/setup",
+    title: "Scram",
+    caption: "One stops, one scores; then the roles swap on a fresh board.",
+  },
+  {
+    rulesetVersionKey: "SHOVE_HAPENNY_V1",
+    gameTypeKey: "SHOVE_HAPENNY",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/shove-hapenny/setup",
+    title: "Shove Ha'penny",
+    caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
+  },
+  {
+    rulesetVersionKey: "NOUGHTS_AND_CROSSES_V1",
+    gameTypeKey: "NOUGHTS_AND_CROSSES",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/noughts-and-crosses/setup",
+    title: "Noughts and Crosses",
+    caption: "Claim squares by their exact bed; three in a row wins.",
+  },
+  {
+    rulesetVersionKey: "WARFARE_V1",
+    gameTypeKey: "WARFARE",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/warfare/setup",
+    title: "Warfare",
+    caption: "Two armies of ten numbers: take theirs, spare your own.",
+  },
+  {
+    rulesetVersionKey: "PRISONER_V1",
+    gameTypeKey: "PRISONER",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/prisoner/setup",
+    title: "Prisoner",
+    caption: "Hit your number. Lose darts to the prison.",
+  },
+  {
+    rulesetVersionKey: "MULLIGAN_V1",
+    gameTypeKey: "MULLIGAN",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/mulligan/setup",
+    title: "Mulligan",
+    caption: "Three trebles on each of six numbers in order, then the bull.",
+  },
+  {
     rulesetVersionKey: "ENGLISH_CRICKET_V1",
     gameTypeKey: "ENGLISH_CRICKET",
-    group: "CLASSICS",
+    group: "SPORTS_NIGHT",
     href: "/games/english-cricket/setup",
     title: "English Cricket",
     caption: "Bat for runs over 40, bowl at the bull for wickets.",
@@ -298,67 +332,43 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
     rulesetVersionKey: "HARE_AND_HOUNDS_V1",
     gameTypeKey: "HARE_AND_HOUNDS",
-    group: "CLASSICS",
+    group: "SPORTS_NIGHT",
     href: "/games/hare-and-hounds/setup",
     title: "Hare and Hounds",
     caption:
       "Chase round the board: lap it as the Hare, catch it as the Hound.",
   },
   {
-    rulesetVersionKey: "FOOTBALL_DARTS_V1",
-    gameTypeKey: "FOOTBALL_DARTS",
-    group: "CLASSICS",
-    href: "/games/football-darts/setup",
-    title: "Football Darts",
-    caption: "Win the ball with the bull, score with doubles; first to 10.",
-  },
-  {
-    rulesetVersionKey: "WARFARE_V1",
-    gameTypeKey: "WARFARE",
-    group: "CLASSICS",
-    href: "/games/warfare/setup",
-    title: "Warfare",
-    caption: "Two armies of ten numbers: take theirs, spare your own.",
-  },
-  {
-    rulesetVersionKey: "GOLD_HUNT_V1",
-    gameTypeKey: "GOLD_HUNT",
-    group: "CLASSICS",
-    href: "/games/gold-hunt/setup",
-    title: "Gold Hunt",
-    caption: "Land on exactly 181 for gold. Overshoot and it wraps.",
-  },
-  {
     rulesetVersionKey: "GOLF_DARTS_V1",
     gameTypeKey: "GOLF_DARTS",
-    group: "CLASSICS",
+    group: "SPORTS_NIGHT",
     href: "/games/golf-darts/setup",
     title: "Golf Darts",
     caption: "Nine holes, last dart counts. Lowest strokes wins.",
   },
   {
-    rulesetVersionKey: "BOWLING_DARTS_V1",
-    gameTypeKey: "BOWLING_DARTS",
-    group: "CLASSICS",
-    href: "/games/bowling-darts/setup",
-    title: "Bowling Darts",
-    caption: "Ten frames in one alley number. Strikes, spares, highest total.",
-  },
-  {
     rulesetVersionKey: "DOLF_V1",
     gameTypeKey: "DOLF",
-    group: "CLASSICS",
+    group: "SPORTS_NIGHT",
     href: "/games/dolf/setup",
     title: "DOLF",
     caption: "Twenty holes against par. Eagles, birdies, lowest total wins.",
   },
   {
-    rulesetVersionKey: "PRISONER_V1",
-    gameTypeKey: "PRISONER",
-    group: "CLASSICS",
-    href: "/games/prisoner/setup",
-    title: "Prisoner",
-    caption: "Hit your number. Lose darts to the prison.",
+    rulesetVersionKey: "BOWLING_DARTS_V1",
+    gameTypeKey: "BOWLING_DARTS",
+    group: "SPORTS_NIGHT",
+    href: "/games/bowling-darts/setup",
+    title: "Bowling Darts",
+    caption: "Ten frames in one alley number. Strikes, spares, highest total.",
+  },
+  {
+    rulesetVersionKey: "FOOTBALL_DARTS_V1",
+    gameTypeKey: "FOOTBALL_DARTS",
+    group: "SPORTS_NIGHT",
+    href: "/games/football-darts/setup",
+    title: "Football Darts",
+    caption: "Win the ball with the bull, score with doubles; first to 10.",
   },
 ];
 
@@ -395,21 +405,113 @@ export function visibleGames(
   );
 }
 
-/** The games page's sections, in display order. */
-export const GAME_GROUPS: readonly { key: GameGroupKey; title: string }[] = [
-  { key: "MATCH_PLAY", title: "MATCH PLAY" },
-  { key: "TRAINING", title: "TRAINING" },
-  { key: "CLASSICS", title: "CLASSICS" },
+/** The games page's two sections, in display order: who has to be at the board. */
+const GAME_SECTIONS: readonly {
+  key: GameSectionKey;
+  title: string;
+  caption: string;
+}[] = [
+  {
+    key: "SOLO_OR_VERSUS",
+    title: "Solo or versus",
+    caption: "Play alone, against a guest or DartBot",
+  },
+  {
+    key: "GROUP",
+    title: "2+ players",
+    caption: "Needs at least two people at the board",
+  },
+];
+
+/** The games page's groups, in display order, each under its section. */
+export const GAME_GROUPS: readonly {
+  key: GameGroupKey;
+  title: string;
+  section: GameSectionKey;
+}[] = [
+  { key: "MATCH", title: "MATCH", section: "SOLO_OR_VERSUS" },
+  { key: "PRACTICE", title: "PRACTICE", section: "SOLO_OR_VERSUS" },
+  { key: "CLASSICS", title: "CLASSICS", section: "SOLO_OR_VERSUS" },
+  { key: "SCORE_RACES", title: "SCORE RACES", section: "GROUP" },
+  { key: "LAST_ONE_STANDING", title: "LAST ONE STANDING", section: "GROUP" },
+  { key: "CLAIM_THE_BOARD", title: "CLAIM THE BOARD", section: "GROUP" },
+  { key: "SPORTS_NIGHT", title: "SPORTS NIGHT", section: "GROUP" },
 ];
 
 /** `cards` bucketed by `GAME_GROUPS` order, keeping card order; empty groups dropped. */
 export function groupedGames(
   cards: readonly GameCardDescriptor[] = GAME_CARDS,
-): { key: GameGroupKey; title: string; games: GameCardDescriptor[] }[] {
+): {
+  key: GameGroupKey;
+  title: string;
+  section: GameSectionKey;
+  games: GameCardDescriptor[];
+}[] {
   return GAME_GROUPS.map((group) => ({
     ...group,
     games: cards.filter((card) => card.group === group.key),
   })).filter((group) => group.games.length > 0);
+}
+
+/** `groupedGames(cards)` under `GAME_SECTIONS`; empty sections dropped. */
+export function sectionedGames(
+  cards: readonly GameCardDescriptor[] = GAME_CARDS,
+): {
+  key: GameSectionKey;
+  title: string;
+  caption: string;
+  groups: ReturnType<typeof groupedGames>;
+}[] {
+  const groups = groupedGames(cards);
+  return GAME_SECTIONS.map((section) => ({
+    ...section,
+    groups: groups.filter((group) => group.section === section.key),
+  })).filter((section) => section.groups.length > 0);
+}
+
+/**
+ * The ruleset versions a card's setup can start: its own, plus every version
+ * of its game type that no other card claims (Cricket's card is `CRICKET_V1`,
+ * and its setup starts `CRICKET_V2` once a guest or DartBot is seated).
+ */
+function cardRulesets(
+  card: GameCardDescriptor,
+  cards: readonly GameCardDescriptor[],
+): RulesetVersionKey[] {
+  const claimed = new Set(cards.map((other) => other.rulesetVersionKey));
+  const siblings = (
+    Object.keys(GAME_TYPE_BY_RULESET) as RulesetVersionKey[]
+  ).filter(
+    (key) =>
+      GAME_TYPE_BY_RULESET[key] ===
+        GAME_TYPE_BY_RULESET[card.rulesetVersionKey] && !claimed.has(key),
+  );
+  return [card.rulesetVersionKey, ...siblings];
+}
+
+/** How many seats a card's setup can create, from the session seat limits (`SEAT_FLOORS`/`SEAT_CAPS`), not the catalog Format tags. */
+export function cardPlayers(
+  card: GameCardDescriptor,
+  cards: readonly GameCardDescriptor[] = GAME_CARDS,
+): PlayerRange {
+  const keys = cardRulesets(card, cards);
+  return {
+    min: Math.min(...keys.map((key) => SEAT_FLOORS[key] ?? 1)),
+    max: Math.max(...keys.map((key) => SEAT_CAPS[key] ?? 1)),
+    dartbot: keys.some((key) => supportsDartbot(key)),
+  };
+}
+
+/** The Players pill text: "Solo only", "2 players", "1–4 players". */
+export function playersLabel(range: PlayerRange): string {
+  if (range.max === 1) return "Solo only";
+  if (range.min === range.max) return `${range.max} players`;
+  return `${range.min}–${range.max} players`;
+}
+
+/** The section a card belongs in: one seat is enough, or two or more are needed. */
+export function sectionOf(range: PlayerRange): GameSectionKey {
+  return range.min === 1 ? "SOLO_OR_VERSUS" : "GROUP";
 }
 
 /** The first card of each game type: a preset card of an existing game (Nine Lives) is not a game of its own for pickers and titles. */

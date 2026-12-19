@@ -1682,6 +1682,39 @@
     --tag-h: var(--tag-pressure-h);
   }
 
+  .tag-players {
+    --tag-h: var(--tag-format-h);
+    gap: 5px;
+    padding-left: 7px;
+  }
+
+  .tag-players-group {
+    background: oklch(65% 0.14 var(--tag-format-h) / 0.22);
+    border-color: oklch(78% 0.12 var(--tag-format-h) / 0.75);
+    color: oklch(90% 0.08 var(--tag-format-h));
+  }
+
+  .tag-dartbot {
+    gap: 5px;
+    padding-left: 7px;
+  }
+
+  .filter-chip {
+    @apply glass-button inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-150;
+  }
+
+  .filter-track-option {
+    @apply flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-semibold text-muted-foreground transition-colors duration-150;
+  }
+
+  .filter-chip[aria-pressed="true"],
+  .filter-track-option[aria-pressed="true"] {
+    background: var(--gradient-blue-glass);
+    box-shadow: var(--shadow-accent-glow);
+    border-color: transparent;
+    color: var(--foreground);
+  }
+
   .tag-family {
     --tag-h: var(--tag-family-h);
   }
@@ -1769,6 +1802,14 @@
 
   .catalog-rows > .catalog-row:not([style*="display: none"]) ~ .catalog-row {
     border-top: 1px solid oklch(100% 0 0 / 0.08);
+  }
+
+  .catalog-rows.catalog-rows-sorted > .catalog-row {
+    border-top: 1px solid oklch(100% 0 0 / 0.08);
+  }
+
+  .catalog-rows.catalog-rows-sorted > .catalog-row.catalog-row-lead {
+    border-top: 0;
   }
 
   .card-dart {

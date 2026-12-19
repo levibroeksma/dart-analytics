@@ -1,0 +1,71 @@
+---
+/**
+ * One game on the games page: a `CatalogRow` with the difficulty meter, the
+ * Players pill (seat range from code, so it renders with the page), a DartBot
+ * pill where a bot seat is offered, and the catalog tags once they load.
+ * Visibility and placement come from the enclosing `gamesIndex()` scope.
+ * Leftover attributes go on the row.
+ * @param {GameCardDescriptor} game The card
+ */
+import type { GameCardDescriptor } from "@lib/types";
+
+interface Props {
+  game: GameCardDescriptor;
+  [key: string]: unknown;
+}
+
+// Props
+const { game, ...props }: Props = Astro.props;
+
+// Components
+import CatalogRow from "@components/ui/CatalogRow.astro";
+import CatalogCardPlaceholder from "@components/ui/CatalogCardPlaceholder.astro";
+import Tag from "@components/ui/Tag.astro";
+import DifficultyMeter from "@components/ui/DifficultyMeter.astro";
+import SeatTags from "@components/ui/SeatTags.astro";
+
+// Lib
+import { cardPlayers, playersLabel } from "@lib/game/rulesets/games-visibility";
+
+// Styles
+const range = cardPlayers(game);
+const args = `'${game.gameTypeKey}', '${game.rulesetVersionKey}'`;
+---
+
+<CatalogRow
+  href={game.href}
+  {...props}
+>
+  <Fragment slot="title">{game.title}</Fragment>
+  <CatalogCardPlaceholder
+    slot="meter"
+    part="meter"
+    showExpr="tagsLoading"
+  />
+  <DifficultyMeter
+    slot="meter"
+    levelExpr={`gameLevel(${args})`}
+  />
+  <Fragment slot="caption">{game.caption}</Fragment>
+  <SeatTags
+    slot="tags"
+    range={range}
+    label={playersLabel(range)}
+  />
+  <CatalogCardPlaceholder
+    slot="tags"
+    part="tags"
+    showExpr="tagsLoading"
+  />
+  <template
+    slot="tags"
+    x-for={`tag in gameTags(${args})`}
+    {...{ ":key": "tag.key" }}
+  >
+    <Tag
+      nameExpr="tag.name"
+      axisExpr="tag.axis"
+      primaryExpr="tag.primary"
+    />
+  </template>
+</CatalogRow>

@@ -2,13 +2,19 @@
 export const prerender = true;
 
 import AppLayout from "@layouts/AppLayout.astro";
-import CatalogRow from "@components/ui/CatalogRow.astro";
-import CatalogCardPlaceholder from "@components/ui/CatalogCardPlaceholder.astro";
-import Tag from "@components/ui/Tag.astro";
-import DifficultyMeter from "@components/ui/DifficultyMeter.astro";
 import DifficultyLegend from "@components/ui/DifficultyLegend.astro";
+import Button from "@components/forms/Button.astro";
 import ResumeSessionCompact from "@components/layout/sessions/ResumeSessionCompact.astro";
-import { groupedGames } from "@lib/game/rulesets/games-visibility";
+import GameCatalogRow from "@components/layout/games/GameCatalogRow.astro";
+import GamesFilterSheet from "@components/layout/games/GamesFilterSheet.astro";
+import SlidersIcon from "@icons/sliders.svg";
+import CrossIcon from "@icons/cross.svg";
+import PersonIcon from "@icons/person.svg";
+import PeopleIcon from "@icons/people.svg";
+import {
+  GAME_CARDS,
+  sectionedGames,
+} from "@lib/game/rulesets/games-visibility";
 ---
 
 <AppLayout title="Games">
@@ -16,72 +22,177 @@ import { groupedGames } from "@lib/game/rulesets/games-visibility";
     class="flex flex-col gap-2 px-4 pt-2"
     x-data="gamesIndex()"
   >
-    <div class="flex items-center justify-between px-1 pt-5 pb-3">
+    <div class="flex items-center justify-between gap-2 px-1 pt-5 pb-3">
       <h1 class="font-display text-title">Games</h1>
-      <span
-        class="mode-pill"
-        x-show="analyticsMode()"
-        x-cloak
-      >
-        ANALYTICS
-      </span>
+      <div class="flex items-center gap-2">
+        <span
+          class="mode-pill"
+          x-show="analyticsMode()"
+          x-cloak
+        >
+          ANALYTICS
+        </span>
+        <Button
+          variant="sheet-raised"
+          loadingExpr="false"
+          class="h-10 rounded-lg px-3.5"
+          @click="openSheet()"
+        >
+          <SlidersIcon
+            slot="iconBefore"
+            class="size-4"
+            aria-hidden="true"
+          />
+          Filter
+          <span
+            slot="iconAfter"
+            class="min-w-4.5 rounded-full bg-accent px-1.5 font-mono text-xs font-semibold text-foreground"
+            x-show="filterCount() > 0"
+            x-cloak
+            x-text="filterCount()"
+          ></span>
+        </Button>
+      </div>
     </div>
 
     <ResumeSessionCompact />
 
     <div
-      x-show="!noneVisible()"
+      class="flex flex-col gap-2"
+      x-show="filterCount() > 0"
+      x-cloak
+    >
+      <div class="flex flex-wrap items-center gap-1.5">
+        <template
+          x-for="chip in filterChips()"
+          :key="chip.key"
+        >
+          <button
+            type="button"
+            class="filter-chip h-7.5 px-3 text-xs"
+            aria-pressed="true"
+            :aria-label="'Remove filter ' + chip.label"
+            @click="removeChip(chip.key)"
+          >
+            <span x-text="chip.label"></span>
+            <CrossIcon
+              class="size-3"
+              aria-hidden="true"
+            />
+          </button>
+        </template>
+        <Button
+          variant="ghost"
+          title="Clear all"
+          loadingExpr="false"
+          class="px-2 py-1 text-xs text-accent"
+          @click="clearFilter()"
+        />
+      </div>
+      <span class="flex h-4.5 items-center px-1 text-xs text-muted-foreground">
+        <span
+          class="h-3 w-24 animate-pulse rounded-sm bg-white/12"
+          aria-hidden="true"
+          x-show="loading() || tagsLoading"
+          x-cloak
+        ></span>
+        <span
+          x-show="!(loading() || tagsLoading)"
+          x-cloak
+          x-text="`${shownCount()} of ${visibleCount()} games`"
+        ></span>
+      </span>
+    </div>
+
+    <div
+      x-show="!noneVisible() && filterCount() === 0"
       x-cloak
     >
       <DifficultyLegend inlay />
     </div>
 
-    {groupedGames().map((group) => (
-      <div
-        class="flex flex-col gap-2 pt-2.5"
-        x-show={`groupVisible('${group.key}')`}
-        x-cloak
-      >
-        <span class="section-eyebrow">{group.title}</span>
-        <div class="catalog-rows">
-          {group.games.map((game) => (
-            <CatalogRow
-              href={game.href}
-              x-show={`isVisible('${game.rulesetVersionKey}')`}
+    <div
+      class="flex flex-col gap-2"
+      x-show="!sorted()"
+      x-cloak
+    >
+      {sectionedGames().map((section) => (
+        <div
+          class="flex flex-col gap-2"
+          x-show={`sectionVisible('${section.key}')`}
+          x-cloak
+        >
+          <div class="flex flex-col gap-0.5 px-1 pt-3.5">
+            <h2 class="flex items-center gap-2 font-display text-lg">
+              {section.key === "GROUP" ? (
+                <PeopleIcon
+                  class="size-4"
+                  aria-hidden="true"
+                />
+              ) : (
+                <PersonIcon
+                  class="size-3.5"
+                  aria-hidden="true"
+                />
+              )}
+              {section.title}
+            </h2>
+            <span class="text-xs text-muted-foreground">{section.caption}</span>
+          </div>
+          {section.groups.map((group) => (
+            <div
+              class="flex flex-col gap-2 pt-2.5"
+              x-show={`groupVisible('${group.key}')`}
               x-cloak
             >
-              <Fragment slot="title">{game.title}</Fragment>
-              <CatalogCardPlaceholder
-                slot="meter"
-                part="meter"
-                showExpr="tagsLoading"
-              />
-              <DifficultyMeter
-                slot="meter"
-                levelExpr={`gameLevel('${game.gameTypeKey}', '${game.rulesetVersionKey}')`}
-              />
-              <Fragment slot="caption">{game.caption}</Fragment>
-              <CatalogCardPlaceholder
-                slot="tags"
-                part="tags"
-                showExpr="tagsLoading"
-              />
-              <template
-                slot="tags"
-                x-for={`tag in gameTags('${game.gameTypeKey}', '${game.rulesetVersionKey}')`}
-                {...{ ":key": "tag.key" }}
-              >
-                <Tag
-                  nameExpr="tag.name"
-                  axisExpr="tag.axis"
-                  primaryExpr="tag.primary"
-                />
-              </template>
-            </CatalogRow>
+              <span class="section-eyebrow">{group.title}</span>
+              <div class="catalog-rows">
+                {group.games.map((game) => (
+                  <GameCatalogRow
+                    game={game}
+                    x-show={`isShown('${game.rulesetVersionKey}')`}
+                    x-cloak
+                  />
+                ))}
+              </div>
+            </div>
           ))}
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
+
+    <div
+      class="catalog-rows catalog-rows-sorted mt-2.5"
+      x-show="sorted() && shownCount() > 0"
+      x-cloak
+    >
+      {GAME_CARDS.map((game) => (
+        <GameCatalogRow
+          game={game}
+          x-show={`sorted() && isShown('${game.rulesetVersionKey}')`}
+          x-cloak
+          {...{
+            ":style": `rankStyle('${game.rulesetVersionKey}')`,
+            ":class": `leadRow('${game.rulesetVersionKey}') ? 'catalog-row-lead' : ''`,
+          }}
+        />
+      ))}
+    </div>
+
+    <div
+      class="alert rounded-md border border-border px-4 py-3 space-y-2"
+      x-show="noMatches()"
+      x-cloak
+    >
+      <p class="text-sm text-muted-foreground">No game matches every filter.</p>
+      <Button
+        variant="ghost"
+        title="Clear filters"
+        loadingExpr="false"
+        class="px-0 py-0 text-sm text-accent"
+        @click="clearFilter()"
+      />
+    </div>
 
     <div
       class="alert rounded-md border border-border px-4 py-3 space-y-2"
@@ -99,5 +210,7 @@ import { groupedGames } from "@lib/game/rulesets/games-visibility";
         Change your app mode on your profile
       </a>
     </div>
+
+    <GamesFilterSheet />
   </div>
 </AppLayout>

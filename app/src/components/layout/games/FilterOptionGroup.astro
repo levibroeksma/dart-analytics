@@ -1,0 +1,91 @@
+---
+/**
+ * One labelled facet of a filter sheet: pressable options laid out as a
+ * segmented track or as wrapping chips. Each option's state and action are
+ * Alpine expressions built from `selectedExpr`/`selectExpr` with `$value`
+ * replaced by the option's `value` literal.
+ * @param {string} label Section label, also the group's accessible name
+ * @param {"track"|"chips"} layout Segmented track or wrapping chips
+ * @param {FilterOption[]} options `value` is a JS literal (`null`, `2`, `'GUEST'`)
+ * @param {string} selectedExpr e.g. `draft.skills.includes($value)`
+ * @param {string} selectExpr e.g. `toggleDraftSkill($value)`
+ */
+import type { DifficultyLevel } from "@lib/types";
+
+interface FilterOption {
+  value: string;
+  name: string;
+  icon?: "person" | "people" | "bot";
+  level?: DifficultyLevel;
+  ariaLabel?: string;
+}
+
+interface Props {
+  label: string;
+  layout: "track" | "chips";
+  options: readonly FilterOption[];
+  selectedExpr: string;
+  selectExpr: string;
+}
+
+// Props
+const { label, layout, options, selectedExpr, selectExpr }: Props = Astro.props;
+
+// Components
+import DifficultyMeter from "@components/ui/DifficultyMeter.astro";
+
+// Icons
+import PersonIcon from "@icons/person.svg";
+import PeopleIcon from "@icons/people.svg";
+import BotIcon from "@icons/bot.svg";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const icons = { person: PersonIcon, people: PeopleIcon, bot: BotIcon };
+const iconSize = { person: "size-3", people: "size-3.5", bot: "size-3.5" };
+const columns: Record<number, string> = { 3: "grid-cols-3", 5: "grid-cols-5" };
+const listClass =
+  layout === "track"
+    ? cn("inset-well grid gap-1 rounded-full p-1", columns[options.length])
+    : "flex flex-wrap gap-2";
+const optionClass = layout === "track" ? "filter-track-option" : "filter-chip";
+const bind = (template: string, value: string) =>
+  template.replaceAll("$value", value);
+---
+
+<section class="flex flex-col gap-2">
+  <span class="px-1 font-mono text-eyebrow font-semibold uppercase tracking-widest text-muted-foreground">
+    {label}
+  </span>
+  <div
+    class={listClass}
+    role="group"
+    aria-label={label}
+  >
+    {options.map((option) => {
+      const Icon = option.icon && icons[option.icon];
+      return (
+        <button
+          type="button"
+          class={optionClass}
+          aria-label={option.ariaLabel}
+          {...{
+            ":aria-pressed": bind(selectedExpr, option.value),
+            "@click": bind(selectExpr, option.value),
+          }}
+        >
+          {Icon && option.icon && (
+            <Icon
+              class={iconSize[option.icon]}
+              aria-hidden="true"
+            />
+          )}
+          {option.level && <DifficultyMeter level={option.level} />}
+          {option.name}
+        </button>
+      );
+    })}
+  </div>
+</section>

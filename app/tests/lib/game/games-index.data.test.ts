@@ -163,10 +163,137 @@ describe("gamesIndex", () => {
       isVisible: (key: string) => key !== "501_V2",
     });
 
-    expect(page.groupVisible("MATCH_PLAY")).toBe(true);
+    expect(page.groupVisible("MATCH")).toBe(true);
 
     const none = createPage({ isVisible: () => false });
     expect(none.groupVisible("CLASSICS")).toBe(false);
+  });
+
+  it("shows a card only when the mode shows it and it passes the applied filter", async () => {
+    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
+    const page = createPage();
+    await page.init();
+
+    page.filter = { ...page.filter, players: 1 };
+    expect(page.isShown("501_V2")).toBe(true);
+    expect(page.isShown("KILLER_V1")).toBe(false);
+    expect(page.isVisible("KILLER_V1")).toBe(true);
+    expect(page.sectionVisible("SOLO_OR_VERSUS")).toBe(true);
+    expect(page.sectionVisible("GROUP")).toBe(false);
+    expect(page.groupVisible("SPORTS_NIGHT")).toBe(false);
+  });
+
+  it("counts shown and mode-visible cards, and reports when a filter leaves none", async () => {
+    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
+    store.settings.captureModeKey = "ANALYTICS";
+    const page = createPage();
+    await page.init();
+
+    expect(page.shownCount()).toBe(page.visibleCount());
+    page.filter = { ...page.filter, players: 3 };
+    expect(page.shownCount()).toBe(15);
+    page.filter = { ...page.filter, opponents: ["DARTBOT"] };
+    expect(page.shownCount()).toBe(1);
+    page.filter = { ...page.filter, players: 1, levels: [3] };
+    expect(page.shownCount()).toBe(1);
+    expect(page.noMatches()).toBe(false);
+    page.filter = { ...page.filter, skills: ["BULL"] };
+    expect(page.shownCount()).toBe(0);
+    expect(page.noMatches()).toBe(true);
+  });
+
+  it("reads difficulty and every skill from the card's catalog tags", async () => {
+    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
+    const page = createPage();
+    await page.init();
+
+    expect(page.facts("CRICKET_V1")).toEqual({
+      title: "Cricket",
+      range: { min: 1, max: 2, dartbot: true },
+      level: 3,
+      skills: ["SKILL_P", "SKILL_S"],
+    });
+    expect(page.facts("TACTICS_V1").level).toBeNull();
+  });
+
+  it("edits a draft in the sheet and applies it only on apply", () => {
+    const page = createPage();
+    page.openSheet();
+    expect(page.sheetOpen).toBe(true);
+    page.setDraftPlayers(2);
+    page.toggleDraftOpponent("GUEST");
+    page.toggleDraftLevel(2);
+    page.toggleDraftSkill("DOUBLES");
+    page.setDraftOrder("A_Z");
+    expect(page.filter.players).toBeNull();
+
+    page.closeSheet();
+    page.openSheet();
+    expect(page.draft.players).toBeNull();
+
+    page.setDraftPlayers(2);
+    page.toggleDraftSkill("DOUBLES");
+    page.setDraftOrder("A_Z");
+    page.applySheet();
+    expect(page.sheetOpen).toBe(false);
+    expect(page.filter).toMatchObject({
+      players: 2,
+      skills: ["DOUBLES"],
+      order: "A_Z",
+    });
+    expect(page.filterCount()).toBe(2);
+    expect(page.sorted()).toBe(true);
+
+    page.openSheet();
+    page.resetDraft();
+    expect(page.draft.players).toBeNull();
+    expect(page.filter.players).toBe(2);
+  });
+
+  it("removes one chip, and clears every filter but keeps the order", () => {
+    const page = createPage();
+    page.filter = {
+      players: 2,
+      opponents: ["GUEST"],
+      levels: [],
+      skills: ["BULL"],
+      order: "EASIEST",
+    };
+    expect(page.filterChips().map((chip) => chip.key)).toEqual([
+      "players",
+      "opponent:GUEST",
+      "skill:BULL",
+    ]);
+    page.removeChip("opponent:GUEST");
+    expect(page.filter.opponents).toEqual([]);
+    page.clearFilter();
+    expect(page.filterCount()).toBe(0);
+    expect(page.filter.order).toBe("EASIEST");
+  });
+
+  it("orders the flat list and marks its first shown row", async () => {
+    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
+    const page = createPage();
+    await page.init();
+    page.filter = { ...page.filter, order: "A_Z" };
+
+    expect(page.rankStyle("121_V1")).toEqual({ order: "0" });
+    expect(page.leadRow("121_V1")).toBe(true);
+    page.filter = { ...page.filter, players: 3 };
+    expect(page.leadRow("121_V1")).toBe(false);
+    expect(page.leadRow("501_V2")).toBe(true);
+  });
+
+  it("counts the draft's matches for the sheet's apply button", async () => {
+    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
+    const page = createPage();
+    await page.init();
+    page.openSheet();
+    page.setDraftPlayers(1);
+    page.toggleDraftOpponent("DARTBOT");
+
+    expect(page.draftCount()).toBe(10);
+    expect(page.shownCount()).toBe(page.visibleCount());
   });
 
   it("falls back to no active session when the fetch fails", async () => {
