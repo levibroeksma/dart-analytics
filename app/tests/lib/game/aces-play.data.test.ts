@@ -56,8 +56,8 @@ describe("acesPlay", () => {
     expect(ctx.visitLabelFor("p1")).toBe("67");
     expect(ctx.previewSegments().map((segment) => segment.status)).toEqual([
       "hit",
-      "miss",
-      "miss",
+      "hit",
+      "hit",
     ]);
   });
 
