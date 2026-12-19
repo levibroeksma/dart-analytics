@@ -1,0 +1,51 @@
+---
+/**
+ * The games filter sheet's footer: Cancel, and "Show N games" applying the
+ * draft. The count waits for the mode and the catalog tags behind a skeleton
+ * of its own width. Leftover attributes (e.g. `slot`) go on the row.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import SheetActions from "@components/ui/SheetActions.astro";
+import Button from "@components/forms/Button.astro";
+
+// Styles
+const countPending = "loading() || tagsLoading";
+---
+
+<SheetActions {...props}>
+  <Button
+    variant="secondary"
+    size="md"
+    grow
+    title="Cancel"
+    loadingExpr="false"
+    @click="closeSheet()"
+  />
+  <Button
+    size="md"
+    grow
+    loadingExpr="false"
+    @click="applySheet()"
+  >
+    Show
+    <span
+      class="inline-block h-3.5 w-5 animate-pulse rounded-sm bg-black/15 align-middle"
+      aria-hidden="true"
+      x-show={countPending}
+      x-cloak
+    ></span>
+    <span
+      x-show={`!(${countPending})`}
+      x-cloak
+      x-text="draftCount()"
+    ></span>
+    games
+  </Button>
+</SheetActions>

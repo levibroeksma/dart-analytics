@@ -3,6 +3,7 @@ import {
   composeSeatFacts,
   rejectSeatRequest,
 } from "@services/session-seats.service";
+import { SEAT_CAPS, SEAT_FLOORS } from "@lib/game/rulesets/seat-limits";
 
 const player = { participantTypeKey: "PLAYER" as const, sideKey: "A" };
 const guest = {
@@ -16,6 +17,26 @@ const bot = {
 };
 
 describe("rejectSeatRequest", () => {
+  it("enforces the shared seat limits the games page reads its Players pill from", () => {
+    const guests = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        ...guest,
+        sideKey: `G${index}`,
+      }));
+    for (const [key, cap] of Object.entries(SEAT_CAPS)) {
+      const floor = SEAT_FLOORS[key] ?? 1;
+      expect([
+        key,
+        rejectSeatRequest([player, ...guests(floor - 1)], key),
+      ]).toEqual([key, null]);
+      if (cap < 4) {
+        expect(rejectSeatRequest([player, ...guests(cap)], key)).toBe(
+          `${key} supports at most ${cap} seat${cap === 1 ? "" : "s"}.`,
+        );
+      }
+    }
+  });
+
   it("refuses an omitted seat list for a ruleset with a two-seat floor", () => {
     expect(rejectSeatRequest(undefined, "KILLER_V1")).toBe(
       "KILLER_V1 needs at least 2 seats.",

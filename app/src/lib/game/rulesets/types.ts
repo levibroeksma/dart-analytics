@@ -1313,8 +1313,21 @@ export type SessionModePair = {
 };
 
 /** One game card on the games page, with the ruleset version that gates it. */
-/** The section a game card sits under on the games page. */
-export type GameGroupKey = "MATCH_PLAY" | "TRAINING" | "CLASSICS";
+/** The group a game card sits under on the games page. */
+export type GameGroupKey =
+  | "MATCH"
+  | "PRACTICE"
+  | "CLASSICS"
+  | "SCORE_RACES"
+  | "LAST_ONE_STANDING"
+  | "CLAIM_THE_BOARD"
+  | "SPORTS_NIGHT";
+
+/** The games page's two sections: games one player can start, and games that need two or more. */
+export type GameSectionKey = "SOLO_OR_VERSUS" | "GROUP";
+
+/** How many seats a game card's setup can create, and whether one may be DartBot. */
+export type PlayerRange = { min: number; max: number; dartbot: boolean };
 
 export type GameCardDescriptor = {
   rulesetVersionKey: RulesetVersionKey;

@@ -5,8 +5,12 @@ import {
   GAME_CARDS,
   GAME_GROUPS,
   cardForRuleset,
+  cardPlayers,
   groupedGames,
+  playersLabel,
   primaryCards,
+  sectionOf,
+  sectionedGames,
   visibleGames,
 } from "@lib/game/rulesets/games-visibility";
 
@@ -24,46 +28,46 @@ describe("visibleGames", () => {
     );
     expect(keys).toEqual([
       "501_V2",
-      "121_V1",
       "CRICKET_V1",
       "TACTICS_V1",
+      "121_V1",
       "MICKEY_MOUSE_V1",
-      "FIVES_V1",
       "BULL_500_V1",
-      "GOTCHA_V1",
-      "OVERS_V1",
-      "KNOCKOUT_V1",
-      "HIGH_AND_LOW_V1",
-      "SHOOT_OUT_V1",
-      "SCRAM_V1",
-      "MULLIGAN_V1",
-      "BINGO_DARTS_V1",
-      "SHOVE_HAPENNY_V1",
-      "TENNIS_DARTS_V1",
-      "ACES_V1",
-      "BLACKJACK_DARTS_V1",
-      "POKER_DARTS_V1",
-      "INDY_500_V1",
-      "ACE_V1",
       "SCORE_TRAINING_V1",
       "SINGLES_V1",
       "DOUBLES_TRAINING_V1",
       "BOBS27_V1",
       "TUOD_V1",
-      "SHANGHAI_V1",
       "AROUND_THE_CLOCK_V1",
       "AROUND_THE_CLOCK_V3",
+      "SHANGHAI_V1",
       "BASEBALL_V1",
+      "ACE_V1",
+      "FIVES_V1",
+      "GOTCHA_V1",
+      "GOLD_HUNT_V1",
+      "BLACKJACK_DARTS_V1",
+      "POKER_DARTS_V1",
+      "INDY_500_V1",
+      "OVERS_V1",
+      "HIGH_AND_LOW_V1",
+      "KNOCKOUT_V1",
       "KILLER_V1",
       "FOLLOW_THE_LEADER_V1",
+      "SHOOT_OUT_V1",
+      "BINGO_DARTS_V1",
       "CASTLE_V1",
+      "SCRAM_V1",
+      "SHOVE_HAPENNY_V1",
+      "WARFARE_V1",
+      "MULLIGAN_V1",
       "ENGLISH_CRICKET_V1",
       "HARE_AND_HOUNDS_V1",
-      "FOOTBALL_DARTS_V1",
-      "WARFARE_V1",
-      "GOLD_HUNT_V1",
       "GOLF_DARTS_V1",
       "DOLF_V1",
+      "FOOTBALL_DARTS_V1",
+      "TENNIS_DARTS_V1",
+      "ACES_V1",
     ]);
   });
 
@@ -170,10 +174,12 @@ describe("visibleGames", () => {
 });
 
 describe("Prisoner card", () => {
-  it("is a Classics card for the setup route, ordered last", () => {
-    expect(GAME_CARDS[GAME_CARDS.length - 1]).toMatchObject({
+  it("is a Claim the board card for the setup route", () => {
+    expect(
+      GAME_CARDS.find((game) => game.rulesetVersionKey === "PRISONER_V1"),
+    ).toMatchObject({
       rulesetVersionKey: "PRISONER_V1",
-      group: "CLASSICS",
+      group: "CLAIM_THE_BOARD",
       href: "/games/prisoner/setup",
       title: "Prisoner",
       caption: "Hit your number. Lose darts to the prison.",
@@ -198,36 +204,18 @@ describe("Prisoner card", () => {
 /** Every carded game, grouped as the games list shows them. */
 const DESIGN_ORDER = [
   [
-    "MATCH PLAY",
+    "MATCH",
     [
       "501_V2",
-      "121_V1",
       "CRICKET_V1",
       "TACTICS_V1",
+      "121_V1",
       "MICKEY_MOUSE_V1",
-      "FIVES_V1",
       "BULL_500_V1",
-      "GOTCHA_V1",
-      "OVERS_V1",
-      "KNOCKOUT_V1",
-      "HIGH_AND_LOW_V1",
-      "SHOOT_OUT_V1",
-      "SCRAM_V1",
-      "STEEPLECHASE_V1",
-      "MULLIGAN_V1",
-      "BINGO_DARTS_V1",
-      "SHOVE_HAPENNY_V1",
-      "NOUGHTS_AND_CROSSES_V1",
-      "TENNIS_DARTS_V1",
-      "ACES_V1",
-      "BLACKJACK_DARTS_V1",
-      "POKER_DARTS_V1",
-      "INDY_500_V1",
-      "ACE_V1",
     ],
   ],
   [
-    "TRAINING",
+    "PRACTICE",
     [
       "SCORE_TRAINING_V1",
       "SINGLES_V1",
@@ -239,22 +227,60 @@ const DESIGN_ORDER = [
   [
     "CLASSICS",
     [
-      "SHANGHAI_V1",
       "AROUND_THE_CLOCK_V1",
       "AROUND_THE_CLOCK_V3",
+      "SHANGHAI_V1",
       "BASEBALL_V1",
+    ],
+  ],
+  [
+    "SCORE RACES",
+    [
+      "ACE_V1",
+      "FIVES_V1",
+      "GOTCHA_V1",
+      "GOLD_HUNT_V1",
+      "BLACKJACK_DARTS_V1",
+      "POKER_DARTS_V1",
+      "INDY_500_V1",
+    ],
+  ],
+  [
+    "LAST ONE STANDING",
+    [
+      "OVERS_V1",
+      "HIGH_AND_LOW_V1",
+      "KNOCKOUT_V1",
       "KILLER_V1",
       "FOLLOW_THE_LEADER_V1",
+      "STEEPLECHASE_V1",
+    ],
+  ],
+  [
+    "CLAIM THE BOARD",
+    [
+      "SHOOT_OUT_V1",
+      "BINGO_DARTS_V1",
       "CASTLE_V1",
+      "SCRAM_V1",
+      "SHOVE_HAPENNY_V1",
+      "NOUGHTS_AND_CROSSES_V1",
+      "WARFARE_V1",
+      "PRISONER_V1",
+      "MULLIGAN_V1",
+    ],
+  ],
+  [
+    "SPORTS NIGHT",
+    [
       "ENGLISH_CRICKET_V1",
       "HARE_AND_HOUNDS_V1",
-      "FOOTBALL_DARTS_V1",
-      "WARFARE_V1",
-      "GOLD_HUNT_V1",
       "GOLF_DARTS_V1",
-      "BOWLING_DARTS_V1",
       "DOLF_V1",
-      "PRISONER_V1",
+      "BOWLING_DARTS_V1",
+      "FOOTBALL_DARTS_V1",
+      "TENNIS_DARTS_V1",
+      "ACES_V1",
     ],
   ],
 ];
@@ -273,9 +299,7 @@ describe("groupedGames", () => {
     const only501 = GAME_CARDS.filter(
       (game) => game.rulesetVersionKey === "501_V2",
     );
-    expect(groupedGames(only501).map((group) => group.key)).toEqual([
-      "MATCH_PLAY",
-    ]);
+    expect(groupedGames(only501).map((group) => group.key)).toEqual(["MATCH"]);
   });
 
   it("puts every card in a known group", () => {
@@ -374,14 +398,14 @@ describe("the Nine Lives card", () => {
 });
 
 describe("the Follow the Leader card", () => {
-  it("is in CLASSICS with its title, caption and setup href", () => {
+  it("is in LAST_ONE_STANDING with its title, caption and setup href", () => {
     expect(
       GAME_CARDS.find(
         (game) => game.rulesetVersionKey === "FOLLOW_THE_LEADER_V1",
       ),
     ).toMatchObject({
       gameTypeKey: "FOLLOW_THE_LEADER",
-      group: "CLASSICS",
+      group: "LAST_ONE_STANDING",
       title: "Follow the Leader",
       caption: "Hit the bed they set, or lose a life.",
       href: "/games/follow-the-leader/setup",
@@ -423,5 +447,129 @@ describe("cardForRuleset — Tactics 1v1", () => {
     const card = cardForRuleset(GAME_CARDS, "TACTICS_V2");
     expect(card?.gameTypeKey).toBe("TACTICS");
     expect(card?.rulesetVersionKey).toBe("TACTICS_V1");
+  });
+});
+
+/** Each card's seat range as the session seat limits allow it: [label, DartBot]. */
+const PLAYERS: Record<string, [string, boolean]> = {
+  "501_V2": ["1–4 players", true],
+  CRICKET_V1: ["1–2 players", true],
+  TACTICS_V1: ["1–2 players", false],
+  "121_V1": ["1–2 players", true],
+  MICKEY_MOUSE_V1: ["Solo only", false],
+  BULL_500_V1: ["Solo only", false],
+  SCORE_TRAINING_V1: ["1–2 players", true],
+  SINGLES_V1: ["1–2 players", true],
+  DOUBLES_TRAINING_V1: ["1–2 players", true],
+  BOBS27_V1: ["1–2 players", true],
+  TUOD_V1: ["1–2 players", true],
+  AROUND_THE_CLOCK_V1: ["1–2 players", true],
+  AROUND_THE_CLOCK_V3: ["1–2 players", false],
+  SHANGHAI_V1: ["1–2 players", true],
+  BASEBALL_V1: ["1–2 players", false],
+  ACE_V1: ["2–4 players", false],
+  FIVES_V1: ["2–4 players", false],
+  GOTCHA_V1: ["2–4 players", false],
+  GOLD_HUNT_V1: ["2 players", false],
+  BLACKJACK_DARTS_V1: ["2–4 players", false],
+  POKER_DARTS_V1: ["2–4 players", false],
+  INDY_500_V1: ["2–4 players", false],
+  OVERS_V1: ["2–4 players", false],
+  HIGH_AND_LOW_V1: ["2–4 players", false],
+  KNOCKOUT_V1: ["3–4 players", false],
+  KILLER_V1: ["2 players", false],
+  FOLLOW_THE_LEADER_V1: ["2 players", false],
+  STEEPLECHASE_V1: ["2–4 players", false],
+  SHOOT_OUT_V1: ["2–4 players", false],
+  BINGO_DARTS_V1: ["2–4 players", false],
+  CASTLE_V1: ["2–4 players", false],
+  SCRAM_V1: ["2 players", false],
+  SHOVE_HAPENNY_V1: ["2 players", false],
+  NOUGHTS_AND_CROSSES_V1: ["2 players", false],
+  WARFARE_V1: ["2 players", false],
+  PRISONER_V1: ["2 players", false],
+  MULLIGAN_V1: ["2–4 players", false],
+  ENGLISH_CRICKET_V1: ["2 players", false],
+  HARE_AND_HOUNDS_V1: ["2 players", false],
+  GOLF_DARTS_V1: ["2 players", false],
+  DOLF_V1: ["2 players", false],
+  BOWLING_DARTS_V1: ["2 players", false],
+  FOOTBALL_DARTS_V1: ["2 players", false],
+  TENNIS_DARTS_V1: ["2 players", false],
+  ACES_V1: ["2 players", false],
+};
+
+describe("cardPlayers", () => {
+  it("gives every card the seat range its setup can create", () => {
+    const actual = Object.fromEntries(
+      GAME_CARDS.map((card) => {
+        const range = cardPlayers(card);
+        return [card.rulesetVersionKey, [playersLabel(range), range.dartbot]];
+      }),
+    );
+    expect(actual).toEqual(PLAYERS);
+  });
+
+  it("widens a card to an unclaimed version of its game type (Cricket's guest version)", () => {
+    const cricket = GAME_CARDS.find(
+      (card) => card.rulesetVersionKey === "CRICKET_V1",
+    )!;
+    expect(cardPlayers(cricket)).toEqual({ min: 1, max: 2, dartbot: true });
+    expect(cardPlayers(cricket, [cricket])).toEqual({
+      min: 1,
+      max: 2,
+      dartbot: true,
+    });
+  });
+
+  it("keeps a preset card to its own version (Nine Lives has no DartBot)", () => {
+    const nineLives = GAME_CARDS.find(
+      (card) => card.rulesetVersionKey === "AROUND_THE_CLOCK_V3",
+    )!;
+    expect(cardPlayers(nineLives).dartbot).toBe(false);
+  });
+});
+
+describe("playersLabel", () => {
+  it("names one seat, a fixed count and a range", () => {
+    expect(playersLabel({ min: 1, max: 1, dartbot: false })).toBe("Solo only");
+    expect(playersLabel({ min: 2, max: 2, dartbot: false })).toBe("2 players");
+    expect(playersLabel({ min: 1, max: 4, dartbot: true })).toBe("1–4 players");
+  });
+});
+
+describe("sections", () => {
+  it("files every card under the section its seat floor puts it in", () => {
+    for (const card of GAME_CARDS) {
+      const group = GAME_GROUPS.find((g) => g.key === card.group)!;
+      expect([card.rulesetVersionKey, group.section]).toEqual([
+        card.rulesetVersionKey,
+        sectionOf(cardPlayers(card)),
+      ]);
+    }
+  });
+
+  it("lists solo-or-versus before 2+ players, each with its groups", () => {
+    expect(
+      sectionedGames().map((section) => [
+        section.title,
+        section.groups.map((group) => group.title),
+      ]),
+    ).toEqual([
+      ["Solo or versus", ["MATCH", "PRACTICE", "CLASSICS"]],
+      [
+        "2+ players",
+        ["SCORE RACES", "LAST ONE STANDING", "CLAIM THE BOARD", "SPORTS NIGHT"],
+      ],
+    ]);
+  });
+
+  it("drops a section with no cards", () => {
+    const onlyKiller = GAME_CARDS.filter(
+      (card) => card.rulesetVersionKey === "KILLER_V1",
+    );
+    expect(sectionedGames(onlyKiller).map((section) => section.key)).toEqual([
+      "GROUP",
+    ]);
   });
 });

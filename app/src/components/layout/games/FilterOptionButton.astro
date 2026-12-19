@@ -1,0 +1,51 @@
+---
+/**
+ * One pressable filter-sheet option: a track segment or a chip, `aria-pressed`
+ * while `selectedExpr` holds, with an optional icon or difficulty meter.
+ * @param {FilterOption} option The option
+ * @param {"track"|"chips"} layout Segmented track or chip
+ * @param {string} selectedExpr Alpine expression, true while selected
+ * @param {string} selectExpr Alpine expression run on click
+ */
+import type { FilterOption } from "@lib/types";
+
+interface Props {
+  option: FilterOption;
+  layout: "track" | "chips";
+  selectedExpr: string;
+  selectExpr: string;
+}
+
+// Props
+const { option, layout, selectedExpr, selectExpr }: Props = Astro.props;
+
+// Components
+import DifficultyMeter from "@components/ui/DifficultyMeter.astro";
+
+// Icons
+import PersonIcon from "@icons/person.svg";
+import PeopleIcon from "@icons/people.svg";
+import BotIcon from "@icons/bot.svg";
+
+// Styles
+const Icon = option.icon
+  ? { person: PersonIcon, people: PeopleIcon, bot: BotIcon }[option.icon]
+  : null;
+const iconClass = option.icon === "person" ? "size-3" : "size-3.5";
+---
+
+<button
+  type="button"
+  class={layout === "track" ? "filter-track-option" : "filter-chip"}
+  aria-label={option.ariaLabel}
+  {...{ ":aria-pressed": selectedExpr, "@click": selectExpr }}
+>
+  {Icon && (
+    <Icon
+      class={iconClass}
+      aria-hidden="true"
+    />
+  )}
+  {option.level && <DifficultyMeter level={option.level} />}
+  {option.name}
+</button>

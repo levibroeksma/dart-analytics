@@ -45,7 +45,7 @@ describe("cardTags", () => {
     expect(keys(result)).toEqual(["SCORING", "DOUBLES"]);
   });
 
-  it("hides secondary skills on a game and orders format, pressure, family", () => {
+  it("hides secondary skills and format on a game, ordering pressure then family", () => {
     const result = cardTags(
       set(
         tag("FAMILY", "X01"),
@@ -59,13 +59,7 @@ describe("cardTags", () => {
       ),
       "game",
     );
-    expect(keys(result)).toEqual([
-      "SCORING",
-      "SOLO",
-      "ONE_V_ONE",
-      "RESET",
-      "X01",
-    ]);
+    expect(keys(result)).toEqual(["SCORING", "RESET", "X01"]);
   });
 
   it("shows session roles last on an exercise and hides format and family", () => {
