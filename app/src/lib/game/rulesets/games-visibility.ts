@@ -168,6 +168,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Serve a total, beat it on return; games, sets and tiebreaks.",
   },
   {
+    rulesetVersionKey: "ACES_V1",
+    gameTypeKey: "ACES",
+    group: "MATCH_PLAY",
+    href: "/games/aces/setup",
+    title: "Aces",
+    caption: "Ace on a double or bull, reach the half, every dart counts.",
+  },
+  {
     rulesetVersionKey: "BLACKJACK_DARTS_V1",
     gameTypeKey: "BLACKJACK_DARTS",
     group: "MATCH_PLAY",

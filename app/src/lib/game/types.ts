@@ -31,6 +31,7 @@ import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import type { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
 import type { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
+import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
 import type { PokerDartsEngine } from "@modules/game/poker-darts.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
@@ -2454,13 +2455,13 @@ export interface NoughtsAndCrossesPlayContext
   standings(this: NoughtsAndCrossesPlayContext): NoughtsAndCrossesStanding[];
 }
 
-/** Alpine context of the Tennis Darts play page: the half bar, per-seat point/games/sets/visit readouts and the standings. */
+/** Alpine context of the Tennis Darts and Aces play pages: the thrower's half, per-seat point/games/sets/visit readouts and the standings. */
 export interface TennisDartsPlayContext
   extends
     NumberBullMissRaceContext<
       TennisDartsPlayContext,
       TennisDartsSnapshot,
-      TennisDartsEngine,
+      TennisDartsEngine | AcesEngine,
       TennisDartsResultsSnapshot,
       TennisDartsState
     >,

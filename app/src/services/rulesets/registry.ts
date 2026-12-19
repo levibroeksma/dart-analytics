@@ -31,6 +31,7 @@ import { bingoDartsValidator } from "./bingo-darts/bingo-darts.validator";
 import { shoveHapennyValidator } from "./shove-hapenny/shove-hapenny.validator";
 import { noughtsAndCrossesValidator } from "./noughts-and-crosses/noughts-and-crosses.validator";
 import { tennisDartsValidator } from "./tennis-darts/tennis-darts.validator";
+import { acesValidator } from "./aces/aces.validator";
 import { blackjackDartsValidator } from "./blackjack-darts/blackjack-darts.validator";
 import { pokerDartsValidator } from "./poker-darts/poker-darts.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
@@ -103,6 +104,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SHOVE_HAPENNY_V1: shoveHapennyValidator,
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrossesValidator,
   TENNIS_DARTS_V1: tennisDartsValidator,
+  ACES_V1: acesValidator,
   BLACKJACK_DARTS_V1: blackjackDartsValidator,
   POKER_DARTS_V1: pokerDartsValidator,
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,

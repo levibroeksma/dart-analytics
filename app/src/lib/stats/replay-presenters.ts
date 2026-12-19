@@ -855,7 +855,7 @@ const NOUGHTS_AND_CROSSES = seatPresenter<NoughtsAndCrossesSeatState>(
 );
 
 /**
- * Tennis Darts: the thrower's half total for the visit and its points won
+ * Tennis Darts and Aces: the thrower's visit total (half-only in Tennis Darts) and its points won
  * after it; the session line is each side's sets.
  */
 const TENNIS_DARTS = seatPresenter<TennisDartsSeatState>(
@@ -1060,6 +1060,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   POKER_DARTS,
   NOUGHTS_AND_CROSSES,
   TENNIS_DARTS,
+  ACES: TENNIS_DARTS,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

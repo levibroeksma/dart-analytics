@@ -18,6 +18,7 @@ import {
   ShoveHapennyConfig,
   NoughtsAndCrossesConfig,
   TennisDartsConfig,
+  AcesConfig,
   BlackjackDartsConfig,
   PokerDartsConfig,
   Indy500Config,
@@ -1114,6 +1115,15 @@ describe("TennisDartsConfig", () => {
     expect(TennisDartsConfig.safeParse({ sets: 1, games: 6 }).success).toBe(
       false,
     );
+  });
+});
+
+describe("AcesConfig", () => {
+  it("is ACES_V1's strict schema: best of 1, 3 or 5 sets", () => {
+    expect(RULESET_CONFIGS.ACES_V1).toBe(AcesConfig);
+    expect(AcesConfig.safeParse({ sets: 3 }).success).toBe(true);
+    expect(AcesConfig.safeParse({ sets: 2 }).success).toBe(false);
+    expect(AcesConfig.safeParse({ sets: 1, games: 6 }).success).toBe(false);
   });
 });
 

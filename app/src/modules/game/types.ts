@@ -1417,11 +1417,16 @@ export type TennisDartsState = MultiSeatState<TennisDartsSeatState> & {
   tiebreak: boolean;
   gameServer: number;
   pointInGame: number;
+  /** Aces only: whether the server has landed a dart in the half this visit (Tennis Darts leaves it false). */
+  serverReachedHalf: boolean;
   visitDarts: number;
   setNumber: number;
   setsToWin: number;
   seats: TennisDartsSeatState[];
 };
+
+/** Aces's folded state: the Tennis Darts match state; `visitTotal` and `serverTotal` count every dart, bulls as 2. */
+export type AcesState = TennisDartsState;
 
 /** How a Blackjack Darts visit ranks (`blackjack-darts.md` §Ranking), best first: 21 in two darts or fewer, 21 in three, a total of 20 or less, over 21. */
 export type BlackjackRank = "BLACKJACK" | "TWENTY_ONE" | "TOTAL" | "BUST";

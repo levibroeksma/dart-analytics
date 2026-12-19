@@ -60,6 +60,7 @@ const GAME_KEYS = {
   SHOVE_HAPENNY: true,
   NOUGHTS_AND_CROSSES: true,
   TENNIS_DARTS: true,
+  ACES: true,
   BLACKJACK_DARTS: true,
   POKER_DARTS: true,
   INDY_500: true,

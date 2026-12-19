@@ -18,6 +18,7 @@ describe("RULESET_CAPABILITIES", () => {
       "121_V2",
       "501_V1",
       "501_V2",
+      "ACES_V1",
       "ACE_V1",
       "AROUND_THE_CLOCK_V1",
       "AROUND_THE_CLOCK_V2",
@@ -188,6 +189,7 @@ describe("capableRulesets", () => {
       "121_V2",
       "501_V1",
       "501_V2",
+      "ACES_V1",
       "ACE_V1",
       "AROUND_THE_CLOCK_V1",
       "AROUND_THE_CLOCK_V2",
@@ -753,6 +755,20 @@ describe("TENNIS_DARTS_V1", () => {
   it("belongs to the TENNIS_DARTS game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.TENNIS_DARTS_V1).toBe("TENNIS_DARTS");
     expect(STATS_TAGS.TENNIS_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("ACES_V1", () => {
+  it("takes the per-dart pairs: an Ace and the half are read off each dart, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.ACES_V1).toEqual(
+      RULESET_CAPABILITIES.POKER_DARTS_V1,
+    );
+    expect(supportsMode("ACES_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(false);
+  });
+
+  it("belongs to the ACES game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.ACES_V1).toBe("ACES");
+    expect(STATS_TAGS.ACES_V1).toEqual(["board"]);
   });
 });
 

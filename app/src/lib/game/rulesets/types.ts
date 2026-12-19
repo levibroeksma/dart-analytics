@@ -517,6 +517,9 @@ export const TennisDartsConfig = z
   })
   .strict();
 
+/** Aces V1: the Tennis Darts match config (best of 1, 3 or 5 sets, `aces.md` §Config & presets); games to 4, the 3–3 tiebreak, the Ace, bull value and halves are locked. */
+export const AcesConfig = TennisDartsConfig;
+
 /** Blackjack Darts V1 locks every rule (target 21, one round, stick after any dart); seat order comes from setup, so the config carries nothing. */
 export const BlackjackDartsConfig = z.object({}).strict();
 
@@ -729,7 +732,8 @@ export type RulesetVersionKey =
   | "SHOVE_HAPENNY_V1"
   | "POKER_DARTS_V1"
   | "NOUGHTS_AND_CROSSES_V1"
-  | "TENNIS_DARTS_V1";
+  | "TENNIS_DARTS_V1"
+  | "ACES_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -775,7 +779,8 @@ export type GameTypeKey =
   | "SHOVE_HAPENNY"
   | "POKER_DARTS"
   | "NOUGHTS_AND_CROSSES"
-  | "TENNIS_DARTS";
+  | "TENNIS_DARTS"
+  | "ACES";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -835,6 +840,7 @@ export const RULESET_CONFIGS: Record<
   SHOVE_HAPENNY_V1: ShoveHapennyConfig,
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesConfig,
   TENNIS_DARTS_V1: TennisDartsConfig,
+  ACES_V1: AcesConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
   POKER_DARTS_V1: PokerDartsConfig,
   INDY_500_V1: Indy500Config,
@@ -1067,6 +1073,9 @@ export type NoughtsAndCrossesSnapshot = Record<string, never>;
 /** Tennis Darts V1: the match length in sets (best of 1, 3 or 5). */
 export type TennisDartsSnapshot = { sets: 1 | 3 | 5 };
 
+/** Aces V1: the match length in sets (best of 1, 3 or 5), as Tennis Darts. */
+export type AcesSnapshot = TennisDartsSnapshot;
+
 /** Blackjack Darts V1 stores no config. */
 export type BlackjackDartsSnapshot = Record<string, never>;
 
@@ -1221,9 +1230,11 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                                   ? NoughtsAndCrossesSnapshot
                                                                                                   : K extends "TENNIS_DARTS_V1"
                                                                                                     ? TennisDartsSnapshot
-                                                                                                    : K extends "POKER_DARTS_V1"
-                                                                                                      ? PokerDartsSnapshot
-                                                                                                      : BaseballSnapshot;
+                                                                                                    : K extends "ACES_V1"
+                                                                                                      ? AcesSnapshot
+                                                                                                      : K extends "POKER_DARTS_V1"
+                                                                                                        ? PokerDartsSnapshot
+                                                                                                        : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

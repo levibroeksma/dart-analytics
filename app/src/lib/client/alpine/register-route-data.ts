@@ -54,6 +54,8 @@ import { noughtsAndCrossesSetup } from "@lib/game/noughts-and-crosses-setup.data
 import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
 import { tennisDartsSetup } from "@lib/game/tennis-darts-setup.data";
 import { tennisDartsPlay } from "@lib/game/tennis-darts-play.data";
+import { acesSetup } from "@lib/game/aces-setup.data";
+import { acesPlay } from "@lib/game/aces-play.data";
 import { blackjackDartsSetup } from "@lib/game/blackjack-darts-setup.data";
 import { blackjackDartsPlay } from "@lib/game/blackjack-darts-play.data";
 import { pokerDartsSetup } from "@lib/game/poker-darts-setup.data";
@@ -162,6 +164,8 @@ function registerHandWrittenGameData(Alpine: Alpine) {
   Alpine.data("noughtsAndCrossesPlay", noughtsAndCrossesPlay);
   Alpine.data("tennisDartsSetup", tennisDartsSetup);
   Alpine.data("tennisDartsPlay", tennisDartsPlay);
+  Alpine.data("acesSetup", acesSetup);
+  Alpine.data("acesPlay", acesPlay);
   Alpine.data("blackjackDartsSetup", blackjackDartsSetup);
   Alpine.data("blackjackDartsPlay", blackjackDartsPlay);
   Alpine.data("pokerDartsSetup", pokerDartsSetup);

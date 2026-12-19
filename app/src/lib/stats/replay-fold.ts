@@ -30,6 +30,7 @@ import "@modules/game/bingo-darts.engine.module";
 import "@modules/game/shove-hapenny.engine.module";
 import "@modules/game/noughts-and-crosses.engine.module";
 import "@modules/game/tennis-darts.engine.module";
+import "@modules/game/aces.engine.module";
 import "@modules/game/blackjack-darts.engine.module";
 import "@modules/game/poker-darts.engine.module";
 import "@modules/game/indy-500.engine.module";
