@@ -160,6 +160,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Claim squares by their exact bed; three in a row wins.",
   },
   {
+    rulesetVersionKey: "TENNIS_DARTS_V1",
+    gameTypeKey: "TENNIS_DARTS",
+    group: "MATCH_PLAY",
+    href: "/games/tennis-darts/setup",
+    title: "Tennis Darts",
+    caption: "Serve a total, beat it on return; games, sets and tiebreaks.",
+  },
+  {
     rulesetVersionKey: "BLACKJACK_DARTS_V1",
     gameTypeKey: "BLACKJACK_DARTS",
     group: "MATCH_PLAY",

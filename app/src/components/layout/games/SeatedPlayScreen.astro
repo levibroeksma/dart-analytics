@@ -70,7 +70,7 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import { seatCall, seatRef, soloCall } from "@lib/game/play-screen-expr";
 
 // Data
-const hasRows = Astro.slots.has("rows");
+const hasRows = Boolean((await Astro.slots.render("rows"))?.trim());
 const hasBoardActions = Astro.slots.has("boardActions");
 const rowsRefOf = (index: number) =>
   `{ get rowsRef() { return ${seatRef(index)} } }`;

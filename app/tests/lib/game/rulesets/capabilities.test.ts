@@ -65,6 +65,7 @@ describe("RULESET_CAPABILITIES", () => {
       "STEEPLECHASE_V1",
       "TACTICS_V1",
       "TACTICS_V2",
+      "TENNIS_DARTS_V1",
       "TUOD_V1",
       "WARFARE_V1",
     ]);
@@ -234,6 +235,7 @@ describe("capableRulesets", () => {
       "STEEPLECHASE_V1",
       "TACTICS_V1",
       "TACTICS_V2",
+      "TENNIS_DARTS_V1",
       "TUOD_V1",
       "WARFARE_V1",
     ]);
@@ -735,6 +737,22 @@ describe("NOUGHTS_AND_CROSSES_V1", () => {
       "NOUGHTS_AND_CROSSES",
     );
     expect(STATS_TAGS.NOUGHTS_AND_CROSSES_V1).toEqual(["board"]);
+  });
+});
+
+describe("TENNIS_DARTS_V1", () => {
+  it("takes the per-dart pairs: an Ace and the half are read off each dart, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.TENNIS_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.POKER_DARTS_V1,
+    );
+    expect(supportsMode("TENNIS_DARTS_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the TENNIS_DARTS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.TENNIS_DARTS_V1).toBe("TENNIS_DARTS");
+    expect(STATS_TAGS.TENNIS_DARTS_V1).toEqual(["board"]);
   });
 });
 

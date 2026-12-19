@@ -1,0 +1,14 @@
+---
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Sets", key: "sets" },
+  { label: "Games", key: "gamesWon" },
+  { label: "Aces", key: "aces" },
+] as const;
+---
+
+<ResultsModalShell overline="Tennis Darts · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>
