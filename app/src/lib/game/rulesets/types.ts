@@ -507,6 +507,20 @@ export const ShoveHapennyConfig = z.object({}).strict();
 /** Blackjack Darts V1 locks every rule (target 21, one round, stick after any dart); seat order comes from setup, so the config carries nothing. */
 export const BlackjackDartsConfig = z.object({}).strict();
 
+export const POKER_DARTS_ROUNDS_MIN = 1;
+export const POKER_DARTS_ROUNDS_MAX = 20;
+
+/** Poker Darts V1: the round count (1–20) is chosen at setup; Stud format (three darts, no re-throw) and points play are locked. */
+export const PokerDartsConfig = z
+  .object({
+    rounds: z
+      .number()
+      .int()
+      .min(POKER_DARTS_ROUNDS_MIN)
+      .max(POKER_DARTS_ROUNDS_MAX),
+  })
+  .strict();
+
 /** Indy 500 V1 locks its target at 500 and a pit stop every 100; the config only carries them. */
 export const Indy500Config = z
   .object({ target: z.literal(500), pit_interval: z.literal(100) })
@@ -699,7 +713,8 @@ export type RulesetVersionKey =
   | "SCRAM_V1"
   | "BINGO_DARTS_V1"
   | "BLACKJACK_DARTS_V1"
-  | "SHOVE_HAPENNY_V1";
+  | "SHOVE_HAPENNY_V1"
+  | "POKER_DARTS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -742,7 +757,8 @@ export type GameTypeKey =
   | "SCRAM"
   | "BINGO_DARTS"
   | "BLACKJACK_DARTS"
-  | "SHOVE_HAPENNY";
+  | "SHOVE_HAPENNY"
+  | "POKER_DARTS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -801,6 +817,7 @@ export const RULESET_CONFIGS: Record<
   BINGO_DARTS_V1: BingoDartsConfig,
   SHOVE_HAPENNY_V1: ShoveHapennyConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
+  POKER_DARTS_V1: PokerDartsConfig,
   INDY_500_V1: Indy500Config,
   CASTLE_V1: CastleConfig,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
@@ -1028,6 +1045,9 @@ export type ShoveHapennySnapshot = Record<string, never>;
 /** Blackjack Darts V1 stores no config. */
 export type BlackjackDartsSnapshot = Record<string, never>;
 
+/** Poker Darts V1: the rounds before any sudden-death. */
+export type PokerDartsSnapshot = { rounds: number };
+
 /** Indy 500 V1: exactly 500, a pit stop at every 100, both locked. */
 export type Indy500Snapshot = { target: 500; pitInterval: 100 };
 
@@ -1172,7 +1192,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                               ? BlackjackDartsSnapshot
                                                                                               : K extends "SHOVE_HAPENNY_V1"
                                                                                                 ? ShoveHapennySnapshot
-                                                                                                : BaseballSnapshot;
+                                                                                                : K extends "POKER_DARTS_V1"
+                                                                                                  ? PokerDartsSnapshot
+                                                                                                  : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

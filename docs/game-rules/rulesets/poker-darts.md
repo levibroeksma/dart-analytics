@@ -1,6 +1,7 @@
 # Poker Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-19)
+Game type: `POKER_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -190,7 +191,10 @@ and the number of drawn rounds.
 
 ## Capture
 
-Poker Darts is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-19), hand-written on the dart engine shell
+(`poker-darts.engine.module.ts`): each visit's darts make the seat's hand,
+and the round closes once every seat still in has thrown, on the V1 readings
+below.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart)
   or ANALYTICS + VISUAL_BOARD. Number and ring decide every card, so

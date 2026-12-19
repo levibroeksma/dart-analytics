@@ -30,6 +30,7 @@ import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
+import type { PokerDartsEngine } from "@modules/game/poker-darts.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import type { CastleEngine } from "@modules/game/castle.engine.module";
 import type { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -75,6 +76,7 @@ import type {
   ShoveHapennyState,
   BlackjackDartsState,
   BlackjackRank,
+  PokerDartsState,
   Indy500State,
   CastleState,
   EnglishCricketState,
@@ -134,6 +136,7 @@ import type {
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
   BlackjackDartsSnapshot,
+  PokerDartsSnapshot,
   Indy500Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
@@ -814,6 +817,11 @@ export type ShoveHapennySetupContext = GotchaSetupContext;
 
 /** Blackjack Darts setup: Start needs one to three guests seated (two to four seats). */
 export type BlackjackDartsSetupContext = GotchaSetupContext;
+
+/** Poker Darts setup: Start needs one to three guests seated (two to four seats) and a round count (1–20). */
+export type PokerDartsSetupContext = GotchaSetupContext & {
+  rounds: number;
+};
 
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
@@ -1835,6 +1843,23 @@ export type BlackjackDartsStanding = Standing<
 export type BlackjackDartsResultsSnapshot =
   SeatRaceResults<BlackjackDartsSeatResult>;
 
+/** One seat's Poker Darts result: points (rounds won), its best round-winning hand as shown (`Full house · 3`, `—` with none) and darts thrown. */
+export type PokerDartsSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  points: number;
+  bestWin: string;
+  darts: number;
+};
+
+/** One standings row on the Poker Darts results sheet: most points first. */
+export type PokerDartsStanding = Standing<
+  PokerDartsSeatResult & { place: string }
+>;
+
+/** Stored final snapshot of a Poker Darts session; `winningSideKey` is the seat with the most points after any sudden-death. */
+export type PokerDartsResultsSnapshot = SeatRaceResults<PokerDartsSeatResult>;
+
 /** A seat's last closed visit: its dart total, the fives points it booked and how it scored. */
 export type FivesLastVisit = {
   total: number;
@@ -2334,6 +2359,21 @@ export interface BlackjackDartsPlayContext
   canStop(this: BlackjackDartsPlayContext): boolean;
   stop(this: BlackjackDartsPlayContext): Promise<void>;
   standings(this: BlackjackDartsPlayContext): BlackjackDartsStanding[];
+}
+
+/** Alpine context of the Poker Darts play page: per-seat points, hand and best-win readouts, the live-dart preview and the standings. */
+export interface PokerDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      PokerDartsPlayContext,
+      PokerDartsSnapshot,
+      PokerDartsEngine,
+      PokerDartsResultsSnapshot,
+      PokerDartsState
+    >,
+    SeatLabelReadouts<PokerDartsPlayContext, "points" | "hand" | "best"> {
+  previewSegments(this: PokerDartsPlayContext): GamePreviewSegment[];
+  standings(this: PokerDartsPlayContext): PokerDartsStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

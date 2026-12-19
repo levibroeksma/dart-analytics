@@ -69,6 +69,7 @@ import {
   foldShoveHapennyState,
 } from "@modules/game/shove-hapenny.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
+import { foldPokerDartsState } from "@modules/game/poker-darts.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
 import { foldFootballDartsState } from "@modules/game/football-darts.engine.module";
@@ -136,6 +137,7 @@ import type {
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
   BlackjackDartsSnapshot,
+  PokerDartsSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
   PrisonerSnapshot,
@@ -559,6 +561,23 @@ function blackjackDarts(
   };
 }
 
+function pokerDarts(
+  config: Seated<PokerDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldPokerDartsState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      state.suddenDeath
+        ? "Sudden death"
+        : `Round ${Math.min(state.round, config.rounds)} of ${config.rounds}`,
+    ]),
+    big: big(seat?.points, "POINTS"),
+  };
+}
+
 function bull500(
   config: Seated<Bull500Snapshot>,
   facts: EngineFacts,
@@ -773,6 +792,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   BINGO_DARTS_V1: bingoDarts,
   SHOVE_HAPENNY_V1: shoveHapenny,
   BLACKJACK_DARTS_V1: blackjackDarts,
+  POKER_DARTS_V1: pokerDarts,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,

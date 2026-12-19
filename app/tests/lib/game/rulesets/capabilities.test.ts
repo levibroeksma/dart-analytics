@@ -49,6 +49,7 @@ describe("RULESET_CAPABILITIES", () => {
       "MICKEY_MOUSE_V1",
       "MULLIGAN_V1",
       "OVERS_V1",
+      "POKER_DARTS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
       "SCRAM_V1",
@@ -216,6 +217,7 @@ describe("capableRulesets", () => {
       "MICKEY_MOUSE_V1",
       "MULLIGAN_V1",
       "OVERS_V1",
+      "POKER_DARTS_V1",
       "PRISONER_V1",
       "SCORE_TRAINING_V1",
       "SCRAM_V1",
@@ -729,6 +731,22 @@ describe("BLACKJACK_DARTS_V1", () => {
   it("belongs to the BLACKJACK_DARTS game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.BLACKJACK_DARTS_V1).toBe("BLACKJACK_DARTS");
     expect(STATS_TAGS.BLACKJACK_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("POKER_DARTS_V1", () => {
+  it("takes the per-dart pairs: a stick is read off the darts thrown, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.POKER_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.FIVES_V1,
+    );
+    expect(supportsMode("POKER_DARTS_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the POKER_DARTS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.POKER_DARTS_V1).toBe("POKER_DARTS");
+    expect(STATS_TAGS.POKER_DARTS_V1).toEqual(["board"]);
   });
 });
 

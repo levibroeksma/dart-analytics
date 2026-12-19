@@ -23,6 +23,7 @@ import { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
+import { PokerDartsEngine } from "@modules/game/poker-darts.engine.module";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
 import { CastleEngine } from "@modules/game/castle.engine.module";
 import { EnglishCricketEngine } from "@modules/game/english-cricket.engine.module";
@@ -1855,6 +1856,60 @@ describe("REPLAY_PRESENTERS.BLACKJACK_DARTS", () => {
     expect(
       lastVisitCells([single(19), STICK], [single(20), single(5)]),
     ).toEqual(["25", "Bust"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.POKER_DARTS", () => {
+  const config = {
+    rounds: 3,
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const single = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "OUTER_SINGLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+
+  function lastVisitCells(
+    earlier: ReturnType<typeof single>[],
+    last: ReturnType<typeof single>[],
+  ) {
+    const engine = new PokerDartsEngine(config);
+    for (const input of earlier) engine.record(input);
+    const before = engine.state();
+    for (const input of last) engine.record(input);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.POKER_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the seat's points and its hand, cleared once the round is scored", () => {
+    expect(lastVisitCells([], [single(19), single(19), single(4)])).toEqual([
+      "0",
+      "Flush · 19",
+    ]);
+    expect(
+      lastVisitCells(
+        [single(19), single(19), single(4)],
+        [single(20), single(5), single(9)],
+      ),
+    ).toEqual(["1", "—"]);
   });
 });
 

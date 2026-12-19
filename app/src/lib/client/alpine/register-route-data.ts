@@ -52,6 +52,8 @@ import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
 import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
 import { blackjackDartsSetup } from "@lib/game/blackjack-darts-setup.data";
 import { blackjackDartsPlay } from "@lib/game/blackjack-darts-play.data";
+import { pokerDartsSetup } from "@lib/game/poker-darts-setup.data";
+import { pokerDartsPlay } from "@lib/game/poker-darts-play.data";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { castleSetup } from "@lib/game/castle-setup.data";
@@ -170,6 +172,8 @@ function registerSeatedGameData(Alpine: Alpine) {
   Alpine.data("shoveHapennyPlay", shoveHapennyPlay);
   Alpine.data("blackjackDartsSetup", blackjackDartsSetup);
   Alpine.data("blackjackDartsPlay", blackjackDartsPlay);
+  Alpine.data("pokerDartsSetup", pokerDartsSetup);
+  Alpine.data("pokerDartsPlay", pokerDartsPlay);
   Alpine.data("indy500Setup", indy500Setup);
   Alpine.data("indy500Play", indy500Play);
   Alpine.data("castleSetup", castleSetup);
