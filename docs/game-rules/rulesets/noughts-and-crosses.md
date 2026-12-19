@@ -1,6 +1,7 @@
 # Noughts and Crosses
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-19)
+Game type: `NOUGHTS_AND_CROSSES`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -114,8 +115,8 @@ Winner or draw, the final grid, and each side's darts thrown.
 
 ## Capture
 
-Noughts and Crosses is unbuilt; this is the capture shape its V1 is designed
-for.
+V1 is built on this shape (2026-12-19), hand-written on the dart engine shell
+(`noughts-and-crosses.engine.module.ts`), on the V1 readings below.
 
 - **Capture / input mode:** ANALYTICS + VISUAL_BOARD only. The preset grid
   names single beds by band; a board tap is banded into `INNER_SINGLE` or
@@ -148,9 +149,9 @@ for.
 
 ## Open questions
 
-- "Small 14" and "Large 6": inner single (bull to treble) or outer single
-  (treble to double)? The source does not say; the preset grid cannot lock
-  until this is settled.
+- Settled (owner, 2026-12-19): "Large" is the inner single (bull to treble)
+  and "Small" the outer single (treble to double), so V1 is board capture
+  only.
 - A solo mode — fewest darts to a line — is not in the source. Wanted?
 - Does the game end on the dart that completes a line, or is the visit
   finished? The result is the same either way.

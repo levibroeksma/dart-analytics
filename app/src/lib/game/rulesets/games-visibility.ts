@@ -152,6 +152,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
   },
   {
+    rulesetVersionKey: "NOUGHTS_AND_CROSSES_V1",
+    gameTypeKey: "NOUGHTS_AND_CROSSES",
+    group: "MATCH_PLAY",
+    href: "/games/noughts-and-crosses/setup",
+    title: "Noughts and Crosses",
+    caption: "Claim squares by their exact bed; three in a row wins.",
+  },
+  {
     rulesetVersionKey: "BLACKJACK_DARTS_V1",
     gameTypeKey: "BLACKJACK_DARTS",
     group: "MATCH_PLAY",

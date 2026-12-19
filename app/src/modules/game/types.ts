@@ -1360,6 +1360,32 @@ export type ShoveHapennyState = MultiSeatState<ShoveHapennySeatState> & {
   seats: ShoveHapennySeatState[];
 };
 
+/** One Noughts and Crosses grid square: the exact bed that claims it (`noughts-and-crosses.md` §Config & presets). */
+export type NoughtsAndCrossesSquare = {
+  number: number;
+  zone: DartZoneKey;
+  label: string;
+};
+
+/** One Noughts and Crosses seat: its mark (seat 1 crosses, seat 2 noughts), whether it made the winning line, squares claimed, darts thrown and the open visit's dart count. */
+export type NoughtsAndCrossesSeatState = SeatState & {
+  mark: "X" | "O";
+  won: boolean;
+  claimed: number;
+  darts: number;
+  dartsInVisit: number;
+};
+
+/** Noughts and Crosses's folded state: each square's owner (side key) or null, the winning line once won; `COMPLETE` with no `winningSideKey` is a draw. */
+export type NoughtsAndCrossesState =
+  MultiSeatState<NoughtsAndCrossesSeatState> & {
+    status: "IN_PROGRESS" | "COMPLETE";
+    winningSideKey: string | null;
+    owners: (string | null)[];
+    winningLine: readonly number[] | null;
+    seats: NoughtsAndCrossesSeatState[];
+  };
+
 /** How a Blackjack Darts visit ranks (`blackjack-darts.md` §Ranking), best first: 21 in two darts or fewer, 21 in three, a total of 20 or less, over 21. */
 export type BlackjackRank = "BLACKJACK" | "TWENTY_ONE" | "TOTAL" | "BUST";
 

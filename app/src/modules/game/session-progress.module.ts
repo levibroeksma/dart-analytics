@@ -68,6 +68,7 @@ import {
   closedBeds,
   foldShoveHapennyState,
 } from "@modules/game/shove-hapenny.engine.module";
+import { foldNoughtsAndCrossesState } from "@modules/game/noughts-and-crosses.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
 import { foldPokerDartsState } from "@modules/game/poker-darts.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
@@ -136,6 +137,7 @@ import type {
   MulliganSnapshot,
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
+  NoughtsAndCrossesSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
   Indy500Snapshot,
@@ -545,6 +547,21 @@ function shoveHapenny(
   };
 }
 
+function noughtsAndCrosses(
+  config: Seated<NoughtsAndCrossesSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldNoughtsAndCrossesState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      `${state.owners.filter((owner) => owner === null).length} open`,
+    ]),
+    big: big(seat?.claimed, "SQUARES"),
+  };
+}
+
 function blackjackDarts(
   config: Seated<BlackjackDartsSnapshot>,
   facts: EngineFacts,
@@ -791,6 +808,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   MULLIGAN_V1: mulligan,
   BINGO_DARTS_V1: bingoDarts,
   SHOVE_HAPENNY_V1: shoveHapenny,
+  NOUGHTS_AND_CROSSES_V1: noughtsAndCrosses,
   BLACKJACK_DARTS_V1: blackjackDarts,
   POKER_DARTS_V1: pokerDarts,
   INDY_500_V1: indy500,

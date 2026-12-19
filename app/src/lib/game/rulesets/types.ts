@@ -504,6 +504,9 @@ export const BingoDartsConfig = z
 /** Shove Ha'penny V1 locks every rule (beds 1–9, three marks a bed, gifting on, two seats); seat order comes from setup, so the config carries nothing. */
 export const ShoveHapennyConfig = z.object({}).strict();
 
+/** Noughts and Crosses V1 locks every rule (the preset grid, exact-bed claims, two seats); seat order comes from setup, so the config carries nothing. */
+export const NoughtsAndCrossesConfig = z.object({}).strict();
+
 /** Blackjack Darts V1 locks every rule (target 21, one round, stick after any dart); seat order comes from setup, so the config carries nothing. */
 export const BlackjackDartsConfig = z.object({}).strict();
 
@@ -714,7 +717,8 @@ export type RulesetVersionKey =
   | "BINGO_DARTS_V1"
   | "BLACKJACK_DARTS_V1"
   | "SHOVE_HAPENNY_V1"
-  | "POKER_DARTS_V1";
+  | "POKER_DARTS_V1"
+  | "NOUGHTS_AND_CROSSES_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -758,7 +762,8 @@ export type GameTypeKey =
   | "BINGO_DARTS"
   | "BLACKJACK_DARTS"
   | "SHOVE_HAPENNY"
-  | "POKER_DARTS";
+  | "POKER_DARTS"
+  | "NOUGHTS_AND_CROSSES";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -816,6 +821,7 @@ export const RULESET_CONFIGS: Record<
   MULLIGAN_V1: MulliganConfig,
   BINGO_DARTS_V1: BingoDartsConfig,
   SHOVE_HAPENNY_V1: ShoveHapennyConfig,
+  NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
   POKER_DARTS_V1: PokerDartsConfig,
   INDY_500_V1: Indy500Config,
@@ -1042,6 +1048,9 @@ export type BingoDartsSnapshot = { cards: number[][] };
 /** Shove Ha'penny V1 stores no config. */
 export type ShoveHapennySnapshot = Record<string, never>;
 
+/** Noughts and Crosses V1 stores no config. */
+export type NoughtsAndCrossesSnapshot = Record<string, never>;
+
 /** Blackjack Darts V1 stores no config. */
 export type BlackjackDartsSnapshot = Record<string, never>;
 
@@ -1192,9 +1201,11 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                               ? BlackjackDartsSnapshot
                                                                                               : K extends "SHOVE_HAPENNY_V1"
                                                                                                 ? ShoveHapennySnapshot
-                                                                                                : K extends "POKER_DARTS_V1"
-                                                                                                  ? PokerDartsSnapshot
-                                                                                                  : BaseballSnapshot;
+                                                                                                : K extends "NOUGHTS_AND_CROSSES_V1"
+                                                                                                  ? NoughtsAndCrossesSnapshot
+                                                                                                  : K extends "POKER_DARTS_V1"
+                                                                                                    ? PokerDartsSnapshot
+                                                                                                    : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

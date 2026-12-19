@@ -38,6 +38,8 @@ import { bingoDartsPlay } from "@lib/game/bingo-darts-play.data";
 import { bingoDartsSetup } from "@lib/game/bingo-darts-setup.data";
 import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
 import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
+import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
+import { noughtsAndCrossesSetup } from "@lib/game/noughts-and-crosses-setup.data";
 import { blackjackDartsPlay } from "@lib/game/blackjack-darts-play.data";
 import { blackjackDartsSetup } from "@lib/game/blackjack-darts-setup.data";
 import { pokerDartsPlay } from "@lib/game/poker-darts-play.data";
@@ -125,6 +127,8 @@ export const FACTORIES: Record<string, () => object> = {
   bingoDartsSetup,
   shoveHapennyPlay,
   shoveHapennySetup,
+  noughtsAndCrossesPlay,
+  noughtsAndCrossesSetup,
   blackjackDartsPlay,
   blackjackDartsSetup,
   pokerDartsPlay,

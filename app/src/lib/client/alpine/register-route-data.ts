@@ -50,6 +50,8 @@ import { bingoDartsSetup } from "@lib/game/bingo-darts-setup.data";
 import { bingoDartsPlay } from "@lib/game/bingo-darts-play.data";
 import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
 import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
+import { noughtsAndCrossesSetup } from "@lib/game/noughts-and-crosses-setup.data";
+import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
 import { blackjackDartsSetup } from "@lib/game/blackjack-darts-setup.data";
 import { blackjackDartsPlay } from "@lib/game/blackjack-darts-play.data";
 import { pokerDartsSetup } from "@lib/game/poker-darts-setup.data";
@@ -142,6 +144,26 @@ function registerStatisticsData(Alpine: Alpine) {
   Alpine.data("setupCardSection", setupCardSection);
 }
 
+/** The hand-written seat games' setup and play pages (Scram onward). */
+function registerHandWrittenGameData(Alpine: Alpine) {
+  Alpine.data("scramSetup", scramSetup);
+  Alpine.data("scramPlay", scramPlay);
+  Alpine.data("steeplechaseSetup", steeplechaseSetup);
+  Alpine.data("steeplechasePlay", steeplechasePlay);
+  Alpine.data("mulliganSetup", mulliganSetup);
+  Alpine.data("mulliganPlay", mulliganPlay);
+  Alpine.data("bingoDartsSetup", bingoDartsSetup);
+  Alpine.data("bingoDartsPlay", bingoDartsPlay);
+  Alpine.data("shoveHapennySetup", shoveHapennySetup);
+  Alpine.data("shoveHapennyPlay", shoveHapennyPlay);
+  Alpine.data("noughtsAndCrossesSetup", noughtsAndCrossesSetup);
+  Alpine.data("noughtsAndCrossesPlay", noughtsAndCrossesPlay);
+  Alpine.data("blackjackDartsSetup", blackjackDartsSetup);
+  Alpine.data("blackjackDartsPlay", blackjackDartsPlay);
+  Alpine.data("pokerDartsSetup", pokerDartsSetup);
+  Alpine.data("pokerDartsPlay", pokerDartsPlay);
+}
+
 /** The seated board games' setup and play pages (Killer through TUOD). */
 function registerSeatedGameData(Alpine: Alpine) {
   Alpine.data("killerSetup", killerSetup);
@@ -160,20 +182,6 @@ function registerSeatedGameData(Alpine: Alpine) {
   Alpine.data("highAndLowPlay", highAndLowPlay);
   Alpine.data("shootOutSetup", shootOutSetup);
   Alpine.data("shootOutPlay", shootOutPlay);
-  Alpine.data("scramSetup", scramSetup);
-  Alpine.data("scramPlay", scramPlay);
-  Alpine.data("steeplechaseSetup", steeplechaseSetup);
-  Alpine.data("steeplechasePlay", steeplechasePlay);
-  Alpine.data("mulliganSetup", mulliganSetup);
-  Alpine.data("mulliganPlay", mulliganPlay);
-  Alpine.data("bingoDartsSetup", bingoDartsSetup);
-  Alpine.data("bingoDartsPlay", bingoDartsPlay);
-  Alpine.data("shoveHapennySetup", shoveHapennySetup);
-  Alpine.data("shoveHapennyPlay", shoveHapennyPlay);
-  Alpine.data("blackjackDartsSetup", blackjackDartsSetup);
-  Alpine.data("blackjackDartsPlay", blackjackDartsPlay);
-  Alpine.data("pokerDartsSetup", pokerDartsSetup);
-  Alpine.data("pokerDartsPlay", pokerDartsPlay);
   Alpine.data("indy500Setup", indy500Setup);
   Alpine.data("indy500Play", indy500Play);
   Alpine.data("castleSetup", castleSetup);
@@ -207,6 +215,7 @@ function registerSeatedGameData(Alpine: Alpine) {
 export function registerRouteData(Alpine: Alpine) {
   registerStatisticsData(Alpine);
   registerSeatedGameData(Alpine);
+  registerHandWrittenGameData(Alpine);
   Alpine.data("loginForm", loginForm);
   Alpine.data("gamesIndex", gamesIndex);
   Alpine.data("resumeDeck", resumeDeck);

@@ -48,6 +48,7 @@ describe("RULESET_CAPABILITIES", () => {
       "KNOCKOUT_V1",
       "MICKEY_MOUSE_V1",
       "MULLIGAN_V1",
+      "NOUGHTS_AND_CROSSES_V1",
       "OVERS_V1",
       "POKER_DARTS_V1",
       "PRISONER_V1",
@@ -216,6 +217,7 @@ describe("capableRulesets", () => {
       "KNOCKOUT_V1",
       "MICKEY_MOUSE_V1",
       "MULLIGAN_V1",
+      "NOUGHTS_AND_CROSSES_V1",
       "OVERS_V1",
       "POKER_DARTS_V1",
       "PRISONER_V1",
@@ -715,6 +717,24 @@ describe("SHOVE_HAPENNY_V1", () => {
   it("belongs to the SHOVE_HAPENNY game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.SHOVE_HAPENNY_V1).toBe("SHOVE_HAPENNY");
     expect(STATS_TAGS.SHOVE_HAPENNY_V1).toEqual(["board"]);
+  });
+});
+
+describe("NOUGHTS_AND_CROSSES_V1", () => {
+  it("takes the visual board only (Small and Large are the single bands)", () => {
+    expect(RULESET_CAPABILITIES.NOUGHTS_AND_CROSSES_V1).toEqual(
+      RULESET_CAPABILITIES.PRISONER_V1,
+    );
+    expect(
+      supportsMode("NOUGHTS_AND_CROSSES_V1", "RECREATIONAL", "DETAILED_DARTS"),
+    ).toBe(false);
+  });
+
+  it("belongs to the NOUGHTS_AND_CROSSES game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.NOUGHTS_AND_CROSSES_V1).toBe(
+      "NOUGHTS_AND_CROSSES",
+    );
+    expect(STATS_TAGS.NOUGHTS_AND_CROSSES_V1).toEqual(["board"]);
   });
 });
 

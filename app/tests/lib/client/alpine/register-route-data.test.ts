@@ -69,6 +69,8 @@ import { bingoDartsSetup } from "@lib/game/bingo-darts-setup.data";
 import { bingoDartsPlay } from "@lib/game/bingo-darts-play.data";
 import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
 import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
+import { noughtsAndCrossesSetup } from "@lib/game/noughts-and-crosses-setup.data";
+import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
 import { blackjackDartsSetup } from "@lib/game/blackjack-darts-setup.data";
 import { blackjackDartsPlay } from "@lib/game/blackjack-darts-play.data";
 import { pokerDartsSetup } from "@lib/game/poker-darts-setup.data";
@@ -136,6 +138,8 @@ describe("registerRouteData", () => {
     ["bingoDartsPlay", bingoDartsPlay],
     ["shoveHapennySetup", shoveHapennySetup],
     ["shoveHapennyPlay", shoveHapennyPlay],
+    ["noughtsAndCrossesSetup", noughtsAndCrossesSetup],
+    ["noughtsAndCrossesPlay", noughtsAndCrossesPlay],
     ["blackjackDartsSetup", blackjackDartsSetup],
     ["blackjackDartsPlay", blackjackDartsPlay],
     ["pokerDartsSetup", pokerDartsSetup],
@@ -170,6 +174,13 @@ describe("registerRouteData", () => {
     const data = vi.fn();
     registerRouteData({ data } as unknown as Alpine);
     expect(data).toHaveBeenCalledWith(name, factory);
+  });
+
+  it("registers every page factory name exactly once across its groups", () => {
+    const data = vi.fn();
+    registerRouteData({ data } as unknown as Alpine);
+    const names = data.mock.calls.map(([name]) => name as string);
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it("registers quickSubtractPlay as an Alpine data factory", () => {

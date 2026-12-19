@@ -1,0 +1,29 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One guest, as `noughts-and-crosses-seats.ts` (a prerendered form cannot
+// import that client module).
+const lockedRows = [
+  {
+    label: "GRID",
+    value: "T9 · Small 14 · D2 / T5 · Bull · Small 17 / Large 6 · T7 · D1",
+  },
+  { label: "CLAIM", value: "The square's exact bed" },
+  { label: "WIN", value: "Three in a row; nine claimed is a draw" },
+];
+const infoSection = {
+  title: "Noughts and Crosses rules",
+  description:
+    "Tic-tac-toe on the board. Each of the nine squares is one bed: T9, Small 14, D2 across the top; T5, the inner bull, Small 17 in the middle; Large 6, T7, D1 along the bottom. Large is the wide inner single, between the bull and the treble; Small is the thin outer single, between the treble and the double. Hit a square's exact bed to claim it with your mark; a claimed square stays yours. One visit of up to three darts may claim several squares. Three in a row, a column or a diagonal wins at once; all nine claimed with no line is a draw. You are X and throw first; your guest is O. Visual board only.",
+};
+---
+
+<LockedSetupForm
+  title="Noughts and Crosses"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

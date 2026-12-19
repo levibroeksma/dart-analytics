@@ -16,6 +16,7 @@ import {
   MulliganConfig,
   BingoDartsConfig,
   ShoveHapennyConfig,
+  NoughtsAndCrossesConfig,
   BlackjackDartsConfig,
   PokerDartsConfig,
   Indy500Config,
@@ -1091,6 +1092,16 @@ describe("ShoveHapennyConfig", () => {
     expect(RULESET_CONFIGS.SHOVE_HAPENNY_V1).toBe(ShoveHapennyConfig);
     expect(ShoveHapennyConfig.safeParse({}).success).toBe(true);
     expect(ShoveHapennyConfig.safeParse({ beds: 15 }).success).toBe(false);
+  });
+});
+
+describe("NoughtsAndCrossesConfig", () => {
+  it("is NOUGHTS_AND_CROSSES_V1's strict locked schema: carries nothing", () => {
+    expect(RULESET_CONFIGS.NOUGHTS_AND_CROSSES_V1).toBe(
+      NoughtsAndCrossesConfig,
+    );
+    expect(NoughtsAndCrossesConfig.safeParse({}).success).toBe(true);
+    expect(NoughtsAndCrossesConfig.safeParse({ beds: 15 }).success).toBe(false);
   });
 });
 
