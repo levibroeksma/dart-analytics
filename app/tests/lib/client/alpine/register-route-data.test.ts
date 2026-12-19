@@ -176,6 +176,13 @@ describe("registerRouteData", () => {
     expect(data).toHaveBeenCalledWith(name, factory);
   });
 
+  it("registers every page factory name exactly once across its groups", () => {
+    const data = vi.fn();
+    registerRouteData({ data } as unknown as Alpine);
+    const names = data.mock.calls.map(([name]) => name as string);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it("registers quickSubtractPlay as an Alpine data factory", () => {
     const data = vi.fn();
     registerRouteData({ data } as unknown as Alpine);
