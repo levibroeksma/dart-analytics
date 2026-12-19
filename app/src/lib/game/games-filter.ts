@@ -10,16 +10,16 @@ import type {
 } from "@lib/types";
 
 /** The player counts the filter sheet offers. */
-export const PLAYER_COUNTS: readonly PlayerCount[] = [1, 2, 3, 4];
+const PLAYER_COUNTS: readonly PlayerCount[] = [1, 2, 3, 4];
 
 /** The opponents the filter sheet offers, with their labels. */
-export const FILTER_OPPONENTS: readonly { key: OpponentKey; name: string }[] = [
+const FILTER_OPPONENTS: readonly { key: OpponentKey; name: string }[] = [
   { key: "GUEST", name: "Guest" },
   { key: "DARTBOT", name: "DartBot" },
 ];
 
 /** The difficulty levels the filter sheet offers, with their labels. */
-export const FILTER_LEVELS: readonly {
+const FILTER_LEVELS: readonly {
   level: DifficultyLevel;
   name: string;
 }[] = [
@@ -30,7 +30,7 @@ export const FILTER_LEVELS: readonly {
 ];
 
 /** The skills the filter sheet offers: catalog `SKILL` tag keys with their names. */
-export const FILTER_SKILLS: readonly { key: string; name: string }[] = [
+const FILTER_SKILLS: readonly { key: string; name: string }[] = [
   { key: "SCORING", name: "Scoring" },
   { key: "DOUBLES", name: "Doubles" },
   { key: "CHECKOUT", name: "Checkout" },
@@ -40,7 +40,7 @@ export const FILTER_SKILLS: readonly { key: string; name: string }[] = [
 ];
 
 /** The orders the filter sheet offers, with their labels. */
-export const FILTER_ORDERS: readonly { key: GamesOrder; name: string }[] = [
+const FILTER_ORDERS: readonly { key: GamesOrder; name: string }[] = [
   { key: "SUGGESTED", name: "Suggested" },
   { key: "A_Z", name: "A–Z" },
   { key: "EASIEST", name: "Easiest" },

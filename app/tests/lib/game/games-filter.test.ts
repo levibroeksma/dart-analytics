@@ -204,6 +204,12 @@ describe("FILTER_SHEET_GROUPS and bindOption", () => {
     ]);
   });
 
+  it("names each player count for screen readers, and Any by its text", () => {
+    expect(
+      FILTER_SHEET_GROUPS[0]!.options.map((option) => option.ariaLabel),
+    ).toEqual([undefined, "1 player", "2 players", "3 players", "4 players"]);
+  });
+
   it("binds each option's literal into its facet's expressions", () => {
     const [players, opponent] = FILTER_SHEET_GROUPS;
     expect(bindOption(players!.selectExpr, players!.options[0]!.value)).toBe(
