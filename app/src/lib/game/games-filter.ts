@@ -1,5 +1,6 @@
 import type {
   DifficultyLevel,
+  FilterSheetGroup,
   GameCardFacts,
   GamesFilter,
   GamesFilterChip,
@@ -184,4 +185,72 @@ export function orderRanks<T>(
         ? [...cards].sort(byLevel)
         : [...cards];
   return new Map(sorted.map((card, index) => [keyOf(card), index]));
+}
+
+const quoted = (key: string) => `'${key}'`;
+
+/** The filter sheet's facets, in sheet order, bound to `gamesIndex()`'s draft setters. */
+export const FILTER_SHEET_GROUPS: readonly FilterSheetGroup[] = [
+  {
+    label: "Players",
+    layout: "track",
+    options: [
+      { value: "null", name: "Any" },
+      ...PLAYER_COUNTS.map((count) => ({
+        value: String(count),
+        name: String(count),
+        icon: count === 1 ? ("person" as const) : ("people" as const),
+        ariaLabel: count === 1 ? "1 player" : `${count} players`,
+      })),
+    ],
+    selectedExpr: "draft.players === $value",
+    selectExpr: "setDraftPlayers($value)",
+  },
+  {
+    label: "Opponent",
+    layout: "chips",
+    options: FILTER_OPPONENTS.map((opponent) => ({
+      value: quoted(opponent.key),
+      name: opponent.name,
+      icon: opponent.key === "DARTBOT" ? ("bot" as const) : ("person" as const),
+    })),
+    selectedExpr: "draft.opponents.includes($value)",
+    selectExpr: "toggleDraftOpponent($value)",
+  },
+  {
+    label: "Difficulty",
+    layout: "chips",
+    options: FILTER_LEVELS.map((level) => ({
+      value: String(level.level),
+      name: level.name,
+      level: level.level,
+    })),
+    selectedExpr: "draft.levels.includes($value)",
+    selectExpr: "toggleDraftLevel($value)",
+  },
+  {
+    label: "Skill",
+    layout: "chips",
+    options: FILTER_SKILLS.map((skill) => ({
+      value: quoted(skill.key),
+      name: skill.name,
+    })),
+    selectedExpr: "draft.skills.includes($value)",
+    selectExpr: "toggleDraftSkill($value)",
+  },
+  {
+    label: "Order",
+    layout: "track",
+    options: FILTER_ORDERS.map((order) => ({
+      value: quoted(order.key),
+      name: order.name,
+    })),
+    selectedExpr: "draft.order === $value",
+    selectExpr: "setDraftOrder($value)",
+  },
+];
+
+/** An option's Alpine expression: `template` with `$value` replaced by the option's literal. */
+export function bindOption(template: string, value: string): string {
+  return template.replaceAll("$value", value);
 }

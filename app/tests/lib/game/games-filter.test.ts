@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  FILTER_SHEET_GROUPS,
   activeFilterCount,
+  bindOption,
   copyFilter,
   emptyFilter,
   filterChips,
@@ -174,5 +176,41 @@ describe("orderRanks", () => {
       "Cricket",
       "Bull 500",
     ]);
+  });
+});
+
+describe("FILTER_SHEET_GROUPS and bindOption", () => {
+  it("lists the sheet's facets in order with their option names", () => {
+    expect(
+      FILTER_SHEET_GROUPS.map((group) => [
+        group.label,
+        group.layout,
+        group.options.map((option) => option.name),
+      ]),
+    ).toEqual([
+      ["Players", "track", ["Any", "1", "2", "3", "4"]],
+      ["Opponent", "chips", ["Guest", "DartBot"]],
+      [
+        "Difficulty",
+        "chips",
+        ["Beginner", "Intermediate", "Advanced", "Expert"],
+      ],
+      [
+        "Skill",
+        "chips",
+        ["Scoring", "Doubles", "Checkout", "Accuracy", "Bull", "Control"],
+      ],
+      ["Order", "track", ["Suggested", "A–Z", "Easiest"]],
+    ]);
+  });
+
+  it("binds each option's literal into its facet's expressions", () => {
+    const [players, opponent] = FILTER_SHEET_GROUPS;
+    expect(bindOption(players!.selectExpr, players!.options[0]!.value)).toBe(
+      "setDraftPlayers(null)",
+    );
+    expect(
+      bindOption(opponent!.selectedExpr, opponent!.options[1]!.value),
+    ).toBe("draft.opponents.includes('DARTBOT')");
   });
 });

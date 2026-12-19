@@ -3098,6 +3098,24 @@ export type GameCardFacts = {
   skills: string[];
 };
 
+/** One pressable option of a filter-sheet facet; `value` is a JS literal (`null`, `2`, `'GUEST'`). */
+export type FilterOption = {
+  value: string;
+  name: string;
+  icon?: "person" | "people" | "bot";
+  level?: DifficultyLevel;
+  ariaLabel?: string;
+};
+
+/** One filter-sheet facet; `$value` in the expressions stands for an option's `value`. */
+export type FilterSheetGroup = {
+  label: string;
+  layout: "track" | "chips";
+  options: FilterOption[];
+  selectedExpr: string;
+  selectExpr: string;
+};
+
 /** One applied-filter chip: `key` names the facet value it removes. */
 export type GamesFilterChip = { key: string; label: string };
 
