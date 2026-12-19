@@ -17,10 +17,9 @@ app/src/modules/game/steeplechase.engine.module.ts | TRACK | KERNEL_BOUND | docs
 app/src/modules/game/mulligan.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/rulesets/mulligan.md |
 app/src/modules/game/bingo-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/bingo-darts.md | two seats mark beds 1-9 and gift surplus marks to the opponent's bed; no kernel walks a dart that changes both seats
 app/src/modules/game/shove-hapenny.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/shove-hapenny.md | two seats mark beds 1-9 and gift surplus marks to the opponent's bed; no kernel walks a dart that changes both seats
-app/src/modules/game/bingo-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/bingo-darts.md | two seats mark beds 1-9 and gift surplus marks to the opponent's bed; no kernel walks a dart that changes both seats
-app/src/modules/game/noughts-and-crosses.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/noughts-and-crosses.md | exact-bed claims on a shared 3x3 grid, line or full-grid draw; no kernel claims squares
 app/src/modules/game/blackjack-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/blackjack-darts.md | one visit per seat ranked by hand (stick, bust, two-dart 21); no kernel walks a ranked hand
 app/src/modules/game/poker-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/poker-darts.md | rounds of one three-dart visit per seat ranked as poker hands, sudden death among tied leaders; no kernel ranks a hand
+app/src/modules/game/noughts-and-crosses.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/noughts-and-crosses.md | exact-bed claims on a shared 3x3 grid, line or full-grid draw; no kernel claims squares
 app/src/modules/game/indy-500.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/indy-500.md |
 app/src/modules/game/castle.engine.module.ts | ELIMINATION | KERNEL_BOUND | docs/game-rules/rulesets/castle.md |
 app/src/modules/game/english-cricket.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/english-cricket.md |
