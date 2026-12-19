@@ -1,4 +1,4 @@
-Noughts and Crosses V1, from engine to screens in one PR ([pending:noughts-and-crosses-grid-claims]):
+Noughts and Crosses V1, from engine to screens in one PR (D0622):
 - `noughts-and-crosses.engine.module.ts`, hand-written on the dart shell over one `SHARED` stage:
   - Two seats, X and O.
   - A dart in a grid square's exact bed claims it, and claims are kept.
