@@ -1,16 +1,15 @@
 ---
 /**
  * A marks ladder bar: `SharedTargetBar` (`label`, `valueExpr`, `captionExpr`)
- * over the cells `cellsExpr` returns, lit closed, current or ahead with three
- * mark pips (none on the bull), pulsing as skeletons until the state folds.
- * Mulligan: six numbers and the bull; Bingo Darts: the thrower's card.
+ * over `cellsExpr`'s cells (closed/current/ahead, three pips, none on the bull;
+ * skeletons until the state folds): Mulligan, Bingo card, Shove Ha'penny beds.
  */
 interface Props {
   label?: string;
   valueExpr?: string;
   captionExpr?: string;
   cellsExpr?: string;
-  columns?: 5 | 7;
+  columns?: 5 | 7 | 9;
 }
 
 const {
@@ -25,6 +24,7 @@ import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
 import { cn } from "@client/cn";
 
 const PIPS = [0, 1, 2];
+const GRID_COLUMNS = { 5: "grid-cols-5", 7: "grid-cols-7", 9: "grid-cols-9" };
 const cellState =
   "{ loading: 'animate-pulse bg-skeleton text-transparent', closed: 'text-muted opacity-35', current: 'bg-accent text-foreground font-semibold', ahead: 'bg-accent/20 text-foreground' }[cell.state]";
 ---
@@ -34,7 +34,7 @@ const cellState =
   valueExpr={valueExpr}
   captionExpr={captionExpr}
 >
-  <ol class={cn("grid gap-1", columns === 5 ? "grid-cols-5" : "grid-cols-7")}>
+  <ol class={cn("grid gap-1", GRID_COLUMNS[columns])}>
     <template x-for={`(cell, index) in ${cellsExpr}`}>
       <li
         class="flex h-10 flex-col items-center justify-center gap-1 rounded-row font-mono text-xs tabular-nums transition-opacity"

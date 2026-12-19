@@ -22,6 +22,7 @@ import {
   seatRaceBoardPlay,
   seatRaceResults,
   stopKeyActions,
+  throwerMarksBar,
   storeFoldedState,
 } from "@lib/game/seat-race-play";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
@@ -280,5 +281,42 @@ describe("stopKeyActions", () => {
     const open = context({ darts: 2 });
     await open.stop.call(open as never);
     expect(playCommitDart).toHaveBeenCalledWith(open, STICK);
+  });
+});
+
+describe("throwerMarksBar", () => {
+  const seat = { participantRef: "p2", sideKey: "B", marks: [3, 1, 0] };
+  const bar = throwerMarksBar<typeof seat>({
+    size: 3,
+    what: "beds",
+    closed: (each) => each.marks.filter((marks) => marks >= 3).length,
+    cellLabel: (_each, index) => String(index + 1),
+  });
+  const context = (folded: boolean) => ({
+    state: () =>
+      folded ? { activeParticipantRef: "p2", seats: [seat] } : null,
+    $store: { game: { seats: [{ participantRef: "p2", displayName: "Sam" }] } },
+  });
+
+  it("reads the thrower's closed slots, caption and cells", () => {
+    const ctx = context(true);
+    expect(bar.targetLabel.call(ctx)).toBe("1/3");
+    expect(bar.targetCaption.call(ctx)).toBe("Sam's beds · 2 to close");
+    expect(bar.ladder.call(ctx).map((cell) => cell.state)).toEqual([
+      "closed",
+      "current",
+      "ahead",
+    ]);
+  });
+
+  it("is blank, with loading cells, before the state folds", () => {
+    const ctx = context(false);
+    expect(bar.targetLabel.call(ctx)).toBe("");
+    expect(bar.targetCaption.call(ctx)).toBe("");
+    expect(bar.ladder.call(ctx).map((cell) => cell.state)).toEqual([
+      "loading",
+      "loading",
+      "loading",
+    ]);
   });
 });

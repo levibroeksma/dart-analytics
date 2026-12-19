@@ -1,4 +1,4 @@
-import { placeOrdinal } from "@lib/game/last-standing-play";
+import { rankedStandings } from "@lib/game/last-standing-play";
 import { rankMulliganSeats } from "@modules/game/mulligan.engine.module";
 import type { MulliganSeatResult, MulliganStanding } from "@lib/types";
 import type { MulliganSeatState } from "@modules/types";
@@ -59,19 +59,13 @@ export function mulliganStandings(
   rows: readonly MulliganSeatResult[],
   names: readonly string[],
 ): MulliganStanding[] {
-  const ranked = rankMulliganSeats(
-    rows.map((row, index) => ({ ...row, name: names[index] ?? "" })),
-  );
-  const sharesWith = (a: MulliganSeatResult, b: MulliganSeatResult) =>
-    a.status === "IN_PROGRESS" &&
-    b.status === "IN_PROGRESS" &&
-    a.closed === b.closed &&
-    a.marks === b.marks;
-  return ranked.map((row, index) => ({
+  return rankedStandings(
+    rows,
+    names,
+    rankMulliganSeats,
+    (a, b) => a.closed === b.closed && a.marks === b.marks,
+  ).map((row, index) => ({
     ...row,
-    place: placeOrdinal(
-      ranked.findIndex((other) => other === row || sharesWith(other, row)) + 1,
-    ),
     closedLabel: `${row.closed}/6`,
     marksLabel: row.status === "FINISHED" ? "Bull" : `${row.marks}/3`,
     rate: mulliganMarkRate(row.hits, row.darts),

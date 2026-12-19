@@ -3,19 +3,15 @@ import {
   seatRaceBoardPlay,
   storeFoldedState,
   storedStandings,
+  throwerMarksBar,
 } from "@lib/game/seat-race-play";
 import {
   bingoDartsSeatResult,
   bingoDartsStandings,
 } from "@lib/game/bingo-darts-seats";
 import type { BingoDartsSeatState } from "@modules/types";
-import type {
-  BingoDartsPlayContext,
-  GamePreviewSegment,
-  MulliganLadderCell,
-} from "./types";
+import type { BingoDartsPlayContext, GamePreviewSegment } from "./types";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
-import { activeSeatState } from "@modules/game/seat-state.module";
 import { effectiveMarks } from "@modules/game/marks-close.module";
 import {
   BINGO_CARD_SIZE,
@@ -25,23 +21,12 @@ import {
   foldBingoDartsState,
 } from "@modules/game/bingo-darts.engine.module";
 
-function throwerOf(context: BingoDartsPlayContext): BingoDartsSeatState | null {
-  const state = context.state();
-  return state ? activeSeatState(state) : null;
-}
-
-/** One card cell: closed at three marks, otherwise open with the marks it has. */
-function cardCell(
-  seat: BingoDartsSeatState,
-  index: number,
-): MulliganLadderCell {
-  const marks = seat.marks[index];
-  return {
-    label: String(seat.card[index]),
-    state: marks === 3 ? "closed" : marks > 0 ? "current" : "ahead",
-    marks,
-  };
-}
+const cardBar = throwerMarksBar<BingoDartsSeatState>({
+  size: BINGO_CARD_SIZE,
+  what: "card",
+  closed: closedCount,
+  cellLabel: (seat, index) => String(seat.card[index]),
+});
 
 /** `bingoDartsPlay`'s readouts; each reads its instance through `this`. */
 const bingoDartsPlayReadouts = {
@@ -53,31 +38,13 @@ const bingoDartsPlayReadouts = {
   },
 
   /** The thrower's numbers closed of five over the card bar; blank before the state folds. */
-  cardLabel(this: BingoDartsPlayContext): string {
-    const seat = throwerOf(this);
-    return seat ? `${closedCount(seat)}/${BINGO_CARD_SIZE}` : "";
-  },
+  cardLabel: cardBar.targetLabel,
 
   /** Whose card the bar shows and what is left: `Sam's card · 3 to close`. */
-  cardCaption(this: BingoDartsPlayContext): string {
-    const seat = throwerOf(this);
-    if (!seat) return "";
-    const name =
-      this.$store.game.seats.find(
-        (each) => each.participantRef === seat.participantRef,
-      )?.displayName ?? "";
-    return `${name}'s card · ${BINGO_CARD_SIZE - closedCount(seat)} to close`;
-  },
+  cardCaption: cardBar.targetCaption,
 
   /** The thrower's five numbers, each closed, marked or untouched with its mark pips; five loading cells before the state folds. */
-  card(this: BingoDartsPlayContext): MulliganLadderCell[] {
-    const seat = throwerOf(this);
-    return Array.from({ length: BINGO_CARD_SIZE }, (_, index) =>
-      seat
-        ? cardCell(seat, index)
-        : { label: "", state: "loading" as const, marks: 0 },
-    );
-  },
+  card: cardBar.ladder,
 
   /** Each seat's numbers closed (`2/5`), marks that counted (`8/15`) and darts thrown. */
   ...seatLabelReadouts<

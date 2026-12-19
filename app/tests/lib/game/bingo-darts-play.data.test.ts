@@ -82,6 +82,16 @@ describe("bingoDartsPlay readouts", () => {
     ]);
   });
 
+  it("counts down the thrower's numbers left on the caption", () => {
+    const ctx = contextAfter([
+      treble(3),
+      miss,
+      miss,
+      ...Array.from({ length: 6 }, () => miss),
+    ]);
+    expect(ctx.cardCaption()).toBe("You's card · 4 to close");
+  });
+
   it("reads each seat's numbers closed, marks and darts", () => {
     const ctx = contextAfter([treble(3), dart(9, "DOUBLE"), miss]);
     expect(ctx.closedLabelFor("p1")).toBe("1/5");

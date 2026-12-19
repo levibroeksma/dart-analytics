@@ -1344,6 +1344,22 @@ export type BingoDartsState = MultiSeatState<BingoDartsSeatState> & {
   seats: BingoDartsSeatState[];
 };
 
+/** One Shove Ha'penny seat: its marks on beds 1 to 9 (three close a bed), the marks it gifted to and lost past the opponent, darts thrown and the open visit's dart count. */
+export type ShoveHapennySeatState = SeatState & {
+  marks: number[];
+  gifted: number;
+  lost: number;
+  darts: number;
+  dartsInVisit: number;
+};
+
+/** Shove Ha'penny's folded state: both seats' beds; `winningSideKey` is the seat that closed all nine once `COMPLETE`. */
+export type ShoveHapennyState = MultiSeatState<ShoveHapennySeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  seats: ShoveHapennySeatState[];
+};
+
 /** How a Blackjack Darts visit ranks (`blackjack-darts.md` §Ranking), best first: 21 in two darts or fewer, 21 in three, a total of 20 or less, over 21. */
 export type BlackjackRank = "BLACKJACK" | "TWENTY_ONE" | "TOTAL" | "BUST";
 

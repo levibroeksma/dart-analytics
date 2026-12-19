@@ -1,6 +1,7 @@
 # Shove Ha'penny
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-19)
+Game type: `SHOVE_HAPENNY`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -131,7 +132,9 @@ thrown.
 
 ## Capture
 
-Shove Ha'penny is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-19), hand-written on the dart engine shell
+(`shove-hapenny.engine.module.ts`): each dart fills the thrower's bed and
+gifts its surplus on the shared stage, on the V1 readings below.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS and
   ANALYTICS + VISUAL_BOARD. Which bed and ring each dart hit decides the

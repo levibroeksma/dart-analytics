@@ -56,6 +56,7 @@ describe("RULESET_CAPABILITIES", () => {
       "SHANGHAI_V2",
       "SHANGHAI_V3",
       "SHOOT_OUT_V1",
+      "SHOVE_HAPENNY_V1",
       "SINGLES_V1",
       "SINGLES_V2",
       "SINGLES_V3",
@@ -222,6 +223,7 @@ describe("capableRulesets", () => {
       "SHANGHAI_V2",
       "SHANGHAI_V3",
       "SHOOT_OUT_V1",
+      "SHOVE_HAPENNY_V1",
       "SINGLES_V1",
       "SINGLES_V2",
       "SINGLES_V3",
@@ -695,6 +697,22 @@ describe("BINGO_DARTS_V1", () => {
   it("belongs to the BINGO_DARTS game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.BINGO_DARTS_V1).toBe("BINGO_DARTS");
     expect(STATS_TAGS.BINGO_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("SHOVE_HAPENNY_V1", () => {
+  it("takes the per-dart pairs: a mark is read off the ring, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.SHOVE_HAPENNY_V1).toEqual(
+      RULESET_CAPABILITIES.FIVES_V1,
+    );
+    expect(
+      supportsMode("SHOVE_HAPENNY_V1", "RECREATIONAL", "QUICK_SCORE"),
+    ).toBe(false);
+  });
+
+  it("belongs to the SHOVE_HAPENNY game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.SHOVE_HAPENNY_V1).toBe("SHOVE_HAPENNY");
+    expect(STATS_TAGS.SHOVE_HAPENNY_V1).toEqual(["board"]);
   });
 });
 

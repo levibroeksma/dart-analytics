@@ -26,6 +26,7 @@ import { scramEngineFactory } from "@modules/game/scram.engine.module";
 import { steeplechaseEngineFactory } from "@modules/game/steeplechase.engine.module";
 import { mulliganEngineFactory } from "@modules/game/mulligan.engine.module";
 import { bingoDartsEngineFactory } from "@modules/game/bingo-darts.engine.module";
+import { shoveHapennyEngineFactory } from "@modules/game/shove-hapenny.engine.module";
 import { blackjackDartsEngineFactory } from "@modules/game/blackjack-darts.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
@@ -1065,6 +1066,40 @@ describe("summarizeProgress — BINGO_DARTS_V1", () => {
     ]);
     expect(summarizeProgress("BINGO_DARTS_V1", config, facts)).toEqual({
       detail: "2 players · 4 to close",
+      big: { value: "1", label: "CLOSED" },
+    });
+  });
+});
+
+describe("summarizeProgress — SHOVE_HAPENNY_V1", () => {
+  const config = {
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const treble = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens with all nine beds to close", () => {
+    expect(summarizeProgress("SHOVE_HAPENNY_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · 9 beds to close",
+      big: { value: "0", label: "CLOSED" },
+    });
+  });
+
+  it("reads the next thrower's beds closed and what is left", () => {
+    const facts = factsAfter(shoveHapennyEngineFactory, config, [
+      treble(1),
+      treble(20),
+      treble(20),
+      treble(1),
+      treble(2),
+      treble(20),
+    ]);
+    expect(summarizeProgress("SHOVE_HAPENNY_V1", config, facts)).toEqual({
+      detail: "2 players · 8 beds to close",
       big: { value: "1", label: "CLOSED" },
     });
   });

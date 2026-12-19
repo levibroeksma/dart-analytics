@@ -81,5 +81,6 @@ describe("Steeplechase seats", () => {
       ["4th", "Ann", "Out", false],
     ]);
     expect(steeplechaseStandings([], [])).toEqual([]);
+    expect(steeplechaseStandings([], ["Levi"])).toHaveLength(0);
   });
 });

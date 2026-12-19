@@ -762,6 +762,27 @@ describe("rejectSeatRequest — BINGO_DARTS_V1", () => {
   });
 });
 
+describe("rejectSeatRequest — SHOVE_HAPENNY_V1", () => {
+  const seat = (sideKey: string) => ({
+    participantTypeKey: "GUEST" as const,
+    sideKey,
+    displayName: `Seat ${sideKey}`,
+  });
+  const owner = { ...seat("A"), participantTypeKey: "PLAYER" as const };
+
+  it("needs exactly two seats", () => {
+    expect(rejectSeatRequest([owner], "SHOVE_HAPENNY_V1")).toBe(
+      "SHOVE_HAPENNY_V1 needs at least 2 seats.",
+    );
+    expect(
+      rejectSeatRequest([owner, seat("B")], "SHOVE_HAPENNY_V1"),
+    ).toBeNull();
+    expect(
+      rejectSeatRequest([owner, seat("B"), seat("C")], "SHOVE_HAPENNY_V1"),
+    ).toBe("SHOVE_HAPENNY_V1 supports at most 2 seats.");
+  });
+});
+
 describe("rejectSeatRequest — BLACKJACK_DARTS_V1", () => {
   const seat = (sideKey: string) => ({
     participantTypeKey: "GUEST" as const,

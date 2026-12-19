@@ -1,8 +1,8 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
-  numberBullMissBoardPlay,
-  seatRaceResults,
+  seatRaceBoardPlay,
   storeFoldedState,
+  storedStandings,
 } from "@lib/game/seat-race-play";
 import {
   mulliganReachedLabel,
@@ -14,8 +14,6 @@ import type {
   GamePreviewSegment,
   MulliganLadderCell,
   MulliganPlayContext,
-  MulliganResultsSnapshot,
-  MulliganStanding,
 } from "./types";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import { activeSeatState } from "@modules/game/seat-state.module";
@@ -111,23 +109,18 @@ const mulliganPlayReadouts = {
   },
 
   /** Final standings, furthest first; empty before results. */
-  standings(this: MulliganPlayContext): MulliganStanding[] {
-    return mulliganStandings(
-      this.resultsSnapshot?.seats ?? [],
-      this.$store.game.seats.map((seat) => seat.displayName),
-    );
-  },
+  standings: storedStandings(mulliganStandings),
 };
 
 export function mulliganPlay() {
-  return {
-    ...numberBullMissBoardPlay<MulliganEngine, MulliganResultsSnapshot>({
+  return seatRaceBoardPlay(
+    {
       gameTypeKey: "MULLIGAN",
       rulesetVersionKey: "MULLIGAN_V1",
       isEngine: (engine): engine is MulliganEngine =>
         engine instanceof MulliganEngine,
-    }),
-    ...mulliganPlayReadouts,
-    ...seatRaceResults(mulliganSeatResult),
-  };
+      seatResult: mulliganSeatResult,
+    },
+    mulliganPlayReadouts,
+  );
 }

@@ -15,6 +15,7 @@ import {
   SteeplechaseConfig,
   MulliganConfig,
   BingoDartsConfig,
+  ShoveHapennyConfig,
   BlackjackDartsConfig,
   Indy500Config,
   CastleConfig,
@@ -1081,6 +1082,14 @@ describe("BingoDartsConfig", () => {
     expect(
       BingoDartsConfig.safeParse(withFirst([17, 14, 20, 9, 3])).success,
     ).toBe(false);
+  });
+});
+
+describe("ShoveHapennyConfig", () => {
+  it("is SHOVE_HAPENNY_V1's strict locked schema: carries nothing", () => {
+    expect(RULESET_CONFIGS.SHOVE_HAPENNY_V1).toBe(ShoveHapennyConfig);
+    expect(ShoveHapennyConfig.safeParse({}).success).toBe(true);
+    expect(ShoveHapennyConfig.safeParse({ beds: 15 }).success).toBe(false);
   });
 });
 

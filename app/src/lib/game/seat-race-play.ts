@@ -22,9 +22,11 @@ import type {
   MultiSeatState,
   SeatState,
 } from "@modules/types";
+import { activeSeatState } from "@modules/game/seat-state.module";
 import type {
   GamePreviewSegment,
   MarksRing,
+  MulliganLadderCell,
   PlayLifecycleContext,
   SeatRaceResults,
 } from "./types";
@@ -262,6 +264,65 @@ export function stopKeyActions<TState>(
     async stop(this: StopKeyContext<TState>): Promise<void> {
       if (!this.canStop()) return;
       await playCommitDart(this, action as unknown as DartObservation);
+    },
+  };
+}
+
+/** A page context a thrower's marks bar reads: the folded state and the seated names. */
+type MarksBarContext<TSeat extends SeatState> = {
+  state(): MultiSeatState<TSeat> | null;
+  $store: {
+    game: {
+      seats: readonly { participantRef: string; displayName: string }[];
+    };
+  };
+};
+
+/**
+ * `MarksLadderBar`'s readouts over the thrower's `size` slots (Bingo Darts'
+ * card, Shove Ha'penny's beds), under the bar's default names: `targetLabel`
+ * (`closed/size`), `targetCaption` (`<name>'s <what> · <left> to close`) and
+ * `ladder`, each cell closed at three
+ * marks, current once marked, else ahead; blank and loading cells before
+ * the state folds.
+ */
+export function throwerMarksBar<
+  TSeat extends SeatState & { marks: readonly number[] },
+>(bar: {
+  size: number;
+  what: string;
+  closed: (seat: TSeat) => number;
+  cellLabel: (seat: TSeat, index: number) => string;
+}) {
+  const thrower = (context: MarksBarContext<TSeat>): TSeat | null => {
+    const state = context.state();
+    return state ? activeSeatState(state) : null;
+  };
+  return {
+    targetLabel(this: MarksBarContext<TSeat>): string {
+      const seat = thrower(this);
+      return seat ? `${bar.closed(seat)}/${bar.size}` : "";
+    },
+    targetCaption(this: MarksBarContext<TSeat>): string {
+      const seat = thrower(this);
+      if (!seat) return "";
+      const name =
+        this.$store.game.seats.find(
+          (each) => each.participantRef === seat.participantRef,
+        )?.displayName ?? "";
+      return `${name}'s ${bar.what} · ${bar.size - bar.closed(seat)} to close`;
+    },
+    ladder(this: MarksBarContext<TSeat>): MulliganLadderCell[] {
+      const seat = thrower(this);
+      return Array.from(
+        { length: bar.size },
+        (_, index): MulliganLadderCell => {
+          if (!seat) return { label: "", state: "loading", marks: 0 };
+          const marks = seat.marks[index];
+          const state = marks >= 3 ? "closed" : marks > 0 ? "current" : "ahead";
+          return { label: bar.cellLabel(seat, index), state, marks };
+        },
+      );
     },
   };
 }

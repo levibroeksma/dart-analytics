@@ -10,6 +10,7 @@ import { scramValidator } from "@services/rulesets/scram/scram.validator";
 import { steeplechaseValidator } from "@services/rulesets/steeplechase/steeplechase.validator";
 import { mulliganValidator } from "@services/rulesets/mulligan/mulligan.validator";
 import { bingoDartsValidator } from "@services/rulesets/bingo-darts/bingo-darts.validator";
+import { shoveHapennyValidator } from "@services/rulesets/shove-hapenny/shove-hapenny.validator";
 import { blackjackDartsValidator } from "@services/rulesets/blackjack-darts/blackjack-darts.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
@@ -112,6 +113,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the BingoDarts validator for BINGO_DARTS_V1", () => {
     expect(getRulesetValidator("BINGO_DARTS_V1")).toBe(bingoDartsValidator);
+  });
+
+  it("returns the ShoveHapenny validator for SHOVE_HAPENNY_V1", () => {
+    expect(getRulesetValidator("SHOVE_HAPENNY_V1")).toBe(shoveHapennyValidator);
   });
 
   it("returns the BlackjackDarts validator for BLACKJACK_DARTS_V1", () => {

@@ -4,6 +4,7 @@ import {
   lastStandingSeatLabels,
   placedSeatResult,
   placeOrdinal,
+  rankedStandings,
   scoredStandings,
   totalStandings,
 } from "@lib/game/last-standing-play";
@@ -14,6 +15,29 @@ describe("placeOrdinal", () => {
     expect(placeOrdinal(2)).toBe("2nd");
     expect(placeOrdinal(3)).toBe("3rd");
     expect(placeOrdinal(4)).toBe("4th");
+  });
+});
+
+describe("rankedStandings", () => {
+  it("places rows in rank order, sharing a place only between equal seats still in", () => {
+    const rows = [
+      { status: "IN_PROGRESS", at: 3 },
+      { status: "FINISHED", at: 9 },
+      { status: "IN_PROGRESS", at: 3 },
+      { status: "OUT", at: 3 },
+    ];
+    const standings = rankedStandings(
+      rows,
+      ["A", "B", "C", "D"],
+      (named) => [...named].sort((a, b) => b.at - a.at),
+      (a, b) => a.at === b.at,
+    );
+    expect(standings.map((row) => [row.name, row.place])).toEqual([
+      ["B", "1st"],
+      ["A", "2nd"],
+      ["C", "2nd"],
+      ["D", "4th"],
+    ]);
   });
 });
 

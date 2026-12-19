@@ -34,6 +34,30 @@ export function placeOrdinal(outPlace: number | null): string {
 }
 
 /**
+ * Stored result rows named and placed in `rank`'s order (Mulligan,
+ * Steeplechase): only seats still in that `level` calls equal share a place;
+ * `names` follow the stored seat order. The caller decides the winner.
+ */
+export function rankedStandings<R extends { status: string }>(
+  rows: readonly R[],
+  names: readonly string[],
+  rank: (named: (R & { name: string })[]) => (R & { name: string })[],
+  level: (a: R, b: R) => boolean,
+): (R & { name: string; place: string })[] {
+  const ranked = rank(
+    rows.map((row, index) => ({ ...row, name: names[index] ?? "" })),
+  );
+  const shares = (a: R, b: R) =>
+    a.status === "IN_PROGRESS" && b.status === "IN_PROGRESS" && level(a, b);
+  return ranked.map((row) => ({
+    ...row,
+    place: placeOrdinal(
+      ranked.findIndex((other) => other === row || shares(other, row)) + 1,
+    ),
+  }));
+}
+
+/**
  * Stored result rows as standings, highest `score` first: equal scores share
  * a place (`1st`, `1st`, `3rd`) and a shared first place has no winner;
  * `names` follow the stored seat order (Blackjack Darts, Bingo Darts).

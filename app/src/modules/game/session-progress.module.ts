@@ -63,6 +63,11 @@ import {
   closedCount,
   foldBingoDartsState,
 } from "@modules/game/bingo-darts.engine.module";
+import {
+  SHOVE_HAPENNY_BEDS,
+  closedBeds,
+  foldShoveHapennyState,
+} from "@modules/game/shove-hapenny.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
 import { foldEnglishCricketState } from "@modules/game/english-cricket.engine.module";
 import { foldHareAndHoundsState } from "@modules/game/hare-and-hounds.engine.module";
@@ -129,6 +134,7 @@ import type {
   SteeplechaseSnapshot,
   MulliganSnapshot,
   BingoDartsSnapshot,
+  ShoveHapennySnapshot,
   BlackjackDartsSnapshot,
   Indy500Snapshot,
   KillerSnapshot,
@@ -522,6 +528,21 @@ function bingoDarts(
   };
 }
 
+function shoveHapenny(
+  config: Seated<ShoveHapennySnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldShoveHapennyState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      seat ? `${SHOVE_HAPENNY_BEDS - closedBeds(seat)} beds to close` : "",
+    ]),
+    big: big(seat ? closedBeds(seat) : undefined, "CLOSED"),
+  };
+}
+
 function blackjackDarts(
   config: Seated<BlackjackDartsSnapshot>,
   facts: EngineFacts,
@@ -750,6 +771,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   STEEPLECHASE_V1: steeplechase,
   MULLIGAN_V1: mulligan,
   BINGO_DARTS_V1: bingoDarts,
+  SHOVE_HAPENNY_V1: shoveHapenny,
   BLACKJACK_DARTS_V1: blackjackDarts,
   INDY_500_V1: indy500,
   CASTLE_V1: castle,

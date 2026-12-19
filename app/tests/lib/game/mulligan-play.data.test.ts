@@ -149,7 +149,7 @@ describe("mulliganPlay readouts", () => {
     });
     const ctx = contextAfter([], {
       status: "COMPLETE",
-      winningSideKey: "p2",
+      winningSideKey: "B",
       seats: [
         row("p1", 3, 1, "IN_PROGRESS"),
         row("p2", 6, 0, "FINISHED"),
@@ -163,5 +163,6 @@ describe("mulliganPlay readouts", () => {
       ["2nd", "Jo", "4/6", false],
       ["3rd", "You", "3/6", false],
     ]);
+    expect(ctx.resultsTitle()).toBe("Sam wins!");
   });
 });

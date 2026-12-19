@@ -100,4 +100,15 @@ describe("Mulligan seats", () => {
     });
     expect(standings[1].marksLabel).toBe("1/3");
   });
+
+  it("names no winner while no seat has finished", () => {
+    const standings = mulliganStandings(
+      [row("A", 4, 2), row("B", 3, 1)],
+      ["Levi", "Jo"],
+    );
+    expect(standings.map((s) => [s.name, s.place, s.winner])).toEqual([
+      ["Levi", "1st", false],
+      ["Jo", "2nd", false],
+    ]);
+  });
 });

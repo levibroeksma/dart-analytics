@@ -1,0 +1,31 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One guest: `SHOVE_HAPENNY_MIN_GUESTS`/`SHOVE_HAPENNY_MAX_GUESTS` in
+// `shove-hapenny-seats.ts`, which this prerendered form cannot import (its
+// client imports run at build time).
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 1;
+const lockedRows = [
+  { label: "BEDS", value: "1 to 9, three marks each" },
+  { label: "MARKS", value: "Single 1 · double 2 · treble 3" },
+  { label: "GIFTING", value: "Surplus marks go to your opponent" },
+];
+const infoSection = {
+  title: "Shove Ha'penny rules",
+  description:
+    "Two players close beds 1 to 9. A single is one mark, a double two, a treble three; three marks close a bed. Marks past what your bed needs are gifted to your opponent's same bed, and marks past their three are lost. Darts outside 1 to 9 score nothing. The first player to close all nine beds wins at once; a gift can close your opponent's last bed and win them the game. If one dart closes both last beds, the thrower wins. Players throw in the order seated. Tap the darts or use the visual board.",
+};
+---
+
+<LockedSetupForm
+  title="Shove Ha'penny"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={MIN_GUESTS}
+  maxGuests={MAX_GUESTS}
+/>

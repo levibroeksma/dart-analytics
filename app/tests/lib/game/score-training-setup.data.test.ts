@@ -500,6 +500,7 @@ describe("scoreTrainingSetup", () => {
       await setup.start();
       expect(sessionsApi.createSession).not.toHaveBeenCalled();
       expect(setup.error).toBe("Could not find a preset for this mode.");
+      expect(setup.loading).toBe(false);
     });
 
     it("rejects a preset whose configuration is missing required fields, before creating a session", async () => {

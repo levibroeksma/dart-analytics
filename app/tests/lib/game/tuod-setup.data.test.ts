@@ -278,6 +278,7 @@ describe("tuodSetup", () => {
 
       expect(sessionsApi.createSession).not.toHaveBeenCalled();
       expect(setup.error).toBe("Could not find a preset for this mode.");
+      expect(setup.loading).toBe(false);
     });
 
     it("ignores a second start call while the first is in flight", async () => {

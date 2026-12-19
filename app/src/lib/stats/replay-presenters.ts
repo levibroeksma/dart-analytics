@@ -1,6 +1,8 @@
 import { steeplechaseReachedLabel } from "@lib/game/steeplechase-seats";
 import { mulliganReachedLabel } from "@lib/game/mulligan-seats";
 import { closedCount } from "@modules/game/bingo-darts.engine.module";
+import { closedBeds } from "@modules/game/shove-hapenny.engine.module";
+import { bedMarks } from "@lib/game/shove-hapenny-seats";
 import { blackjackRankLabel } from "@lib/game/blackjack-darts-seats";
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
@@ -82,6 +84,7 @@ import type {
   SteeplechaseSeatState,
   MulliganSeatState,
   BingoDartsSeatState,
+  ShoveHapennySeatState,
   BlackjackDartsSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -794,6 +797,21 @@ const BINGO_DARTS = seatPresenter<BingoDartsSeatState>(
 );
 
 /**
+ * Shove Ha'penny: the marks the visit put on the thrower's beds, the marks it
+ * gifted, and the beds closed after it, of nine; the session line is each
+ * seat's beds closed.
+ */
+const SHOVE_HAPENNY = seatPresenter<ShoveHapennySeatState>(
+  (prior, seat) => [
+    ["Marks", bedMarks(seat) - bedMarks(prior)],
+    ["Gifted", seat.gifted - prior.gifted],
+    ["Closed", `${closedBeds(seat)}/9`],
+  ],
+  "Closed",
+  (seat) => closedBeds(seat),
+);
+
+/**
  * Blackjack Darts: the seat's visit total and its hand once the visit is
  * over (`Blackjack`, `21`, `Bust`); the session line is each seat's total.
  */
@@ -994,6 +1012,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   STEEPLECHASE,
   MULLIGAN,
   BINGO_DARTS,
+  SHOVE_HAPENNY,
   BLACKJACK_DARTS,
   INDY_500,
   CASTLE,

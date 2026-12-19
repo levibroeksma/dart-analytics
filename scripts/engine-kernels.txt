@@ -15,7 +15,8 @@ app/src/modules/game/shoot-out.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | 
 app/src/modules/game/scram.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/scram.md | two phases with Stopper and Scorer roles over one shared board; no kernel owns roles
 app/src/modules/game/steeplechase.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/rulesets/steeplechase.md |
 app/src/modules/game/mulligan.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/rulesets/mulligan.md |
-app/src/modules/game/bingo-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/bingo-darts.md | each seat marks its own dealt card in any order; marks-close bookkeeping, no kernel walk
+app/src/modules/game/bingo-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/bingo-darts.md | two seats mark beds 1-9 and gift surplus marks to the opponent's bed; no kernel walks a dart that changes both seats
+app/src/modules/game/shove-hapenny.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/shove-hapenny.md | two seats mark beds 1-9 and gift surplus marks to the opponent's bed; no kernel walks a dart that changes both seats
 app/src/modules/game/blackjack-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/blackjack-darts.md | one visit per seat ranked by hand (stick, bust, two-dart 21); no kernel walks a ranked hand
 app/src/modules/game/indy-500.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/indy-500.md |
 app/src/modules/game/castle.engine.module.ts | ELIMINATION | KERNEL_BOUND | docs/game-rules/rulesets/castle.md |
