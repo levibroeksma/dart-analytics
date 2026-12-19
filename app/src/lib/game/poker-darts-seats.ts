@@ -10,26 +10,27 @@ import type {
 export const POKER_DARTS_MIN_GUESTS = 1;
 export const POKER_DARTS_MAX_GUESTS = 3;
 
-const CATEGORY_LABEL: Record<PokerCategory, string> = {
-  FIVE_PLUS: "Five of a kind",
-  STRAIGHT_FLUSH: "Straight flush",
-  FOUR: "Four of a kind",
-  FULL_HOUSE: "Full house",
-  FLUSH: "Flush",
-  STRAIGHT: "Straight",
-  THREE: "Three of a kind",
-  TWO_PAIR: "Two pair",
-  PAIR: "Pair",
-  HIGH: "High card",
-  NONE: "No hand",
+/** Each category's short name; `true` adds the main group's number (`Four 19`). Short enough for a compact seat tile and a results cell. */
+const CATEGORY_LABEL: Record<PokerCategory, [string, boolean]> = {
+  FIVE_PLUS: ["Five+", true],
+  STRAIGHT_FLUSH: ["Str. flush", false],
+  FOUR: ["Four", true],
+  FULL_HOUSE: ["Full house", false],
+  FLUSH: ["Flush", false],
+  STRAIGHT: ["Straight", false],
+  THREE: ["Three", true],
+  TWO_PAIR: ["Two pair", false],
+  PAIR: ["Pair", true],
+  HIGH: ["High", true],
+  NONE: ["No hand", false],
 };
 
-/** A hand as shown: its category and its main group's number (`Full house · 3`); `No hand` without a live dart, `—` for none. */
+/** A hand as shown: its short category, with the main group's number where it names the hand (`Four 19`, `Flush`); `—` for none. */
 export function pokerHandLabel(hand: PokerHand | null): string {
   if (!hand) return "—";
+  const [label, withNumber] = CATEGORY_LABEL[hand.category];
   const main = hand.groups[0];
-  const label = CATEGORY_LABEL[hand.category];
-  return main ? `${label} · ${main.number}` : label;
+  return withNumber && main ? `${label} ${main.number}` : label;
 }
 
 /** Projects one folded Poker Darts seat to its stored result row. */

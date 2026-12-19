@@ -1902,7 +1902,7 @@ describe("REPLAY_PRESENTERS.POKER_DARTS", () => {
   it("shows the seat's points and its hand, cleared once the round is scored", () => {
     expect(lastVisitCells([], [single(19), single(19), single(4)])).toEqual([
       "0",
-      "Flush · 19",
+      "Flush",
     ]);
     expect(
       lastVisitCells(

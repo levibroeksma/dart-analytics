@@ -21,7 +21,10 @@ describe("Poker Darts seats", () => {
     expect([POKER_DARTS_MIN_GUESTS, POKER_DARTS_MAX_GUESTS]).toEqual([1, 3]);
   });
 
-  it("labels a hand by its category and main group", () => {
+  it("labels a hand by its short category, naming the main group where it counts", () => {
+    expect(
+      pokerHandLabel({ category: "FOUR", groups: [{ number: 19, count: 4 }] }),
+    ).toBe("Four 19");
     expect(pokerHandLabel(null)).toBe("—");
     expect(
       pokerHandLabel({
@@ -31,7 +34,7 @@ describe("Poker Darts seats", () => {
           { number: 11, count: 2 },
         ],
       }),
-    ).toBe("Full house · 3");
+    ).toBe("Full house");
     expect(pokerHandLabel({ category: "NONE", groups: [] })).toBe("No hand");
   });
 
@@ -52,7 +55,7 @@ describe("Poker Darts seats", () => {
       participantRef: "p1",
       sideKey: "A",
       points: 2,
-      bestWin: "Pair · 20",
+      bestWin: "Pair 20",
       darts: 9,
     });
   });

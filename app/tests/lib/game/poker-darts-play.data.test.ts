@@ -145,9 +145,9 @@ describe("pokerDartsPlay", () => {
     const ctx = await started();
     expect(ctx.handLabelFor("p1")).toBe("—");
     await throwAll(ctx, [t1(7)]);
-    expect(ctx.handLabelFor("p1")).toBe("Three of a kind · 7");
+    expect(ctx.handLabelFor("p1")).toBe("Three 7");
     await throwAll(ctx, [s1(7), miss]);
-    expect(ctx.handLabelFor("p1")).toBe("Four of a kind · 7");
+    expect(ctx.handLabelFor("p1")).toBe("Four 7");
     expect(ctx.pointsLabelFor("p1")).toBe("0");
     expect(ctx.bestLabelFor("p1")).toBe("—");
     expect(ctx.pointsLabelFor("nobody")).toBe("");
@@ -180,7 +180,7 @@ describe("pokerDartsPlay", () => {
         .standings()
         .map((row) => [row.place, row.name, row.points, row.bestWin]),
     ).toEqual([
-      ["1st", "You", 1, "Three of a kind · 7"],
+      ["1st", "You", 1, "Three 7"],
       ["2nd", "Guest", 0, "—"],
     ]);
   });
