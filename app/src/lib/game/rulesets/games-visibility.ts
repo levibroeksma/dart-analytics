@@ -370,6 +370,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     title: "Football Darts",
     caption: "Win the ball with the bull, score with doubles; first to 10.",
   },
+  {
+    rulesetVersionKey: "TENNIS_DARTS_V1",
+    gameTypeKey: "TENNIS_DARTS",
+    group: "SPORTS_NIGHT",
+    href: "/games/tennis-darts/setup",
+    title: "Tennis Darts",
+    caption: "Serve a total, beat it on return; games, sets and tiebreaks.",
+  },
 ];
 
 /**

@@ -507,6 +507,16 @@ export const ShoveHapennyConfig = z.object({}).strict();
 /** Noughts and Crosses V1 locks every rule (the preset grid, exact-bed claims, two seats); seat order comes from setup, so the config carries nothing. */
 export const NoughtsAndCrossesConfig = z.object({}).strict();
 
+/** The match lengths Tennis Darts offers, in sets (`tennis-darts.md` §Config & presets). */
+export const TENNIS_DARTS_SET_OPTIONS = [1, 3, 5] as const;
+
+/** Tennis Darts V1: the match length (best of 1, 3 or 5 sets) is chosen at setup; games to 4, the 3–3 tiebreak, the Ace and the halves are locked. */
+export const TennisDartsConfig = z
+  .object({
+    sets: z.union([z.literal(1), z.literal(3), z.literal(5)]),
+  })
+  .strict();
+
 /** Blackjack Darts V1 locks every rule (target 21, one round, stick after any dart); seat order comes from setup, so the config carries nothing. */
 export const BlackjackDartsConfig = z.object({}).strict();
 
@@ -718,7 +728,8 @@ export type RulesetVersionKey =
   | "BLACKJACK_DARTS_V1"
   | "SHOVE_HAPENNY_V1"
   | "POKER_DARTS_V1"
-  | "NOUGHTS_AND_CROSSES_V1";
+  | "NOUGHTS_AND_CROSSES_V1"
+  | "TENNIS_DARTS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -763,7 +774,8 @@ export type GameTypeKey =
   | "BLACKJACK_DARTS"
   | "SHOVE_HAPENNY"
   | "POKER_DARTS"
-  | "NOUGHTS_AND_CROSSES";
+  | "NOUGHTS_AND_CROSSES"
+  | "TENNIS_DARTS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -822,6 +834,7 @@ export const RULESET_CONFIGS: Record<
   BINGO_DARTS_V1: BingoDartsConfig,
   SHOVE_HAPENNY_V1: ShoveHapennyConfig,
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesConfig,
+  TENNIS_DARTS_V1: TennisDartsConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
   POKER_DARTS_V1: PokerDartsConfig,
   INDY_500_V1: Indy500Config,
@@ -1051,6 +1064,9 @@ export type ShoveHapennySnapshot = Record<string, never>;
 /** Noughts and Crosses V1 stores no config. */
 export type NoughtsAndCrossesSnapshot = Record<string, never>;
 
+/** Tennis Darts V1: the match length in sets (best of 1, 3 or 5). */
+export type TennisDartsSnapshot = { sets: 1 | 3 | 5 };
+
 /** Blackjack Darts V1 stores no config. */
 export type BlackjackDartsSnapshot = Record<string, never>;
 
@@ -1203,9 +1219,11 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                                 ? ShoveHapennySnapshot
                                                                                                 : K extends "NOUGHTS_AND_CROSSES_V1"
                                                                                                   ? NoughtsAndCrossesSnapshot
-                                                                                                  : K extends "POKER_DARTS_V1"
-                                                                                                    ? PokerDartsSnapshot
-                                                                                                    : BaseballSnapshot;
+                                                                                                  : K extends "TENNIS_DARTS_V1"
+                                                                                                    ? TennisDartsSnapshot
+                                                                                                    : K extends "POKER_DARTS_V1"
+                                                                                                      ? PokerDartsSnapshot
+                                                                                                      : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

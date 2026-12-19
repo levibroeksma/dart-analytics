@@ -1,0 +1,27 @@
+---
+/**
+ * Tennis Darts play interface: two seats, each with its call in the game as
+ * the big value; the half and the thrower's caption sit in the thrower's seat
+ * card (`TennisSeatHalf` in the `rows` slot) so the visual board keeps its
+ * full size; the waiting seat shows its games.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
+import TennisSeatHalf from "@components/layout/games/TennisSeatHalf.astro";
+---
+
+<NumberBullMissPlayScreen
+  bigKey="pointLabel"
+  tiles={[{ label: "Games", key: "gamesLabel" }]}
+  seatCount={2}
+  {...props}
+>
+  <TennisSeatHalf slot="rows" />
+</NumberBullMissPlayScreen>

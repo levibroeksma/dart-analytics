@@ -1,0 +1,46 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+import SettingLabel from "./SettingLabel.astro";
+import Toggle from "./Toggle.astro";
+
+// Data
+// One guest; the seat picked to throw first serves the first game.
+const lockedRows = [
+  { label: "POINT", value: "Serve a total, the receiver must beat it" },
+  { label: "ACE", value: "Server's first dart in a double" },
+  { label: "HALVES", value: "Left or right, switching every point" },
+  { label: "SET", value: "First to 4 games, tiebreak at 3–3" },
+];
+const setOptions = [
+  { value: "1", label: "1 set" },
+  { value: "3", label: "Best of 3" },
+  { value: "5", label: "Best of 5" },
+];
+const infoSection = {
+  title: "Tennis Darts rules",
+  description:
+    "Each point the server throws three darts at the current half of the board, then the receiver throws three at the same half and has to beat the server's total; a tie goes to the server. Left is 5, 12, 9, 14, 11, 8, 16, 7, 19; Right is 1, 18, 4, 13, 6, 10, 15, 2, 17; 20, 3 and the bull score nothing. The half switches every point, starting Left each game. A server whose first dart lands in any double wins the point at once: an Ace. Games go Love, 15, 30, 40, Game, two clear from deuce; the serve passes after each game. First to four games takes the set, with a tiebreak at 3–3 (first to 7, two clear, serves alternate every point). Whoever throws first serves first. 1v1 against a guest.",
+};
+---
+
+<LockedSetupForm
+  title="Tennis Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+>
+  <div
+    slot="notes"
+    class="flex flex-col gap-2"
+  >
+    <SettingLabel text="MATCH" />
+    <Toggle
+      orientation="horizontal"
+      options={setOptions}
+      x-model="sets"
+      class="w-full"
+    />
+  </div>
+</LockedSetupForm>

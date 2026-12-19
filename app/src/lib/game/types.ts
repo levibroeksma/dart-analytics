@@ -30,6 +30,7 @@ import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import type { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
+import type { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
 import type { PokerDartsEngine } from "@modules/game/poker-darts.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
@@ -76,6 +77,7 @@ import type {
   BingoDartsState,
   ShoveHapennyState,
   NoughtsAndCrossesState,
+  TennisDartsState,
   BlackjackDartsState,
   BlackjackRank,
   PokerDartsState,
@@ -140,6 +142,7 @@ import type {
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
   NoughtsAndCrossesSnapshot,
+  TennisDartsSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
   Indy500Snapshot,
@@ -822,6 +825,11 @@ export type ShoveHapennySetupContext = GotchaSetupContext;
 
 /** Noughts and Crosses setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type NoughtsAndCrossesSetupContext = GotchaSetupContext;
+
+/** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
+export type TennisDartsSetupContext = GotchaSetupContext & {
+  sets: string;
+};
 
 /** Blackjack Darts setup: Start needs one to three guests seated (two to four seats). */
 export type BlackjackDartsSetupContext = GotchaSetupContext;
@@ -1891,6 +1899,26 @@ export type NoughtsGridCell = {
   state: "loading" | "open" | "claimed" | "line";
 };
 
+/** One seat's Tennis Darts result: whether it won the match, sets won, each set's games, and its games, points and aces over the match. */
+export type TennisDartsSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  won: boolean;
+  sets: number;
+  setGames: number[];
+  gamesWon: number;
+  pointsWon: number;
+  aces: number;
+};
+
+/** One standings row on the Tennis Darts results sheet: the match winner first. */
+export type TennisDartsStanding = Standing<
+  TennisDartsSeatResult & { place: string }
+>;
+
+/** Stored final snapshot of a Tennis Darts session; `winningSideKey` is the side that took the majority of sets. */
+export type TennisDartsResultsSnapshot = SeatRaceResults<TennisDartsSeatResult>;
+
 /** Stored final snapshot of a Poker Darts session; `winningSideKey` is the seat with the most points after any sudden-death. */
 export type PokerDartsResultsSnapshot = SeatRaceResults<PokerDartsSeatResult>;
 
@@ -2426,6 +2454,26 @@ export interface NoughtsAndCrossesPlayContext
     > {
   grid(this: NoughtsAndCrossesPlayContext): NoughtsGridCell[];
   standings(this: NoughtsAndCrossesPlayContext): NoughtsAndCrossesStanding[];
+}
+
+/** Alpine context of the Tennis Darts play page: the half bar, per-seat point/games/sets/visit readouts and the standings. */
+export interface TennisDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      TennisDartsPlayContext,
+      TennisDartsSnapshot,
+      TennisDartsEngine,
+      TennisDartsResultsSnapshot,
+      TennisDartsState
+    >,
+    SeatLabelReadouts<
+      TennisDartsPlayContext,
+      "point" | "games" | "sets" | "visit"
+    > {
+  halfLabel(this: TennisDartsPlayContext): string;
+  halfNumbers(this: TennisDartsPlayContext): readonly number[];
+  pointCaption(this: TennisDartsPlayContext): string;
+  standings(this: TennisDartsPlayContext): TennisDartsStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */

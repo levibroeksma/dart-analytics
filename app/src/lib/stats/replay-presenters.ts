@@ -87,6 +87,7 @@ import type {
   BingoDartsSeatState,
   ShoveHapennySeatState,
   NoughtsAndCrossesSeatState,
+  TennisDartsSeatState,
   BlackjackDartsSeatState,
   PokerDartsSeatState,
   Indy500SeatState,
@@ -854,6 +855,19 @@ const NOUGHTS_AND_CROSSES = seatPresenter<NoughtsAndCrossesSeatState>(
 );
 
 /**
+ * Tennis Darts: the thrower's half total for the visit and its points won
+ * after it; the session line is each side's sets.
+ */
+const TENNIS_DARTS = seatPresenter<TennisDartsSeatState>(
+  (_prior, seat) => [
+    ["Visit", seat.visitTotal ?? 0],
+    ["Points", seat.pointsWon],
+  ],
+  "Sets",
+  (seat) => seat.sets,
+);
+
+/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -1045,6 +1059,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   BLACKJACK_DARTS,
   POKER_DARTS,
   NOUGHTS_AND_CROSSES,
+  TENNIS_DARTS,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,
