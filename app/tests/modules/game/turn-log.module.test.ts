@@ -7,6 +7,7 @@ import {
   cloneTurns,
   dartsThrownBy,
   doubleTargetIntent,
+  endVisitActions,
   endedRefusal,
   exerciseBlockStage,
   isDartObservationInput,
@@ -485,6 +486,47 @@ describe("undoStagedTurn across a set boundary", () => {
     const turns = [visit("set-1-leg-1", 1)];
     undoStagedTurn(turns, stages);
     expect(stages.map((s) => s.clientKey)).toEqual(["set-1", "set-1-leg-1"]);
+  });
+});
+
+describe("endVisitActions", () => {
+  const actions = endVisitActions<
+    unknown,
+    { activeParticipantRef: string; status: string },
+    { kind: "STOP" }
+  >("Throw a dart first", (turn) => turn.darts.length < 3);
+  const live = { activeParticipantRef: "p1", status: "IN_PROGRESS" };
+  const open = (darts: number) =>
+    ({ darts: Array.from({ length: darts }, () => ({})) }) as never;
+
+  it("takes any { kind } input as the action and always closes the visit", () => {
+    expect(actions.isAction({ kind: "STOP" })).toBe(true);
+    expect(
+      actions.isAction({
+        hitTargetNumber: 20,
+        hitZoneKey: "TREBLE",
+        locationX: null,
+        locationY: null,
+      }),
+    ).toBe(false);
+    expect(actions.effect({ kind: "STOP" })).toBe("CLOSE_VISIT");
+    expect(actions.closedByAction(open(2), live, null)).toBe(true);
+    expect(actions.closedByAction(open(3), live, null)).toBe(false);
+  });
+
+  it("refuses the action before a dart and once the game is over", () => {
+    expect(actions.refusal(live, { kind: "STOP" }, null, null)).toBe(
+      "Throw a dart first",
+    );
+    expect(actions.refusal(live, { kind: "STOP" }, null, open(1))).toBeNull();
+    expect(
+      actions.refusal(
+        { ...live, status: "COMPLETE" },
+        { kind: "STOP" },
+        null,
+        open(1),
+      ),
+    ).toBe(endedRefusal("game has ended"));
   });
 });
 

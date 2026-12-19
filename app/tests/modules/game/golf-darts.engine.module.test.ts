@@ -182,6 +182,7 @@ describe("GolfDartsEngine", () => {
       playoff: false,
     });
     expect(engine.state().seats.map((seat) => seat.strokes)).toEqual([9, 27]);
+    expect(() => engine.record(STOP)).toThrow(/game has ended/);
   });
 
   it("plays a tie off on hole 1 until one seat posts the lower count", () => {

@@ -164,8 +164,8 @@ describe("BlackjackDartsEngine", () => {
     const engine = new BlackjackDartsEngine(config());
     play(engine, [t(7), STICK, t(20)]);
     expect(engine.wouldComplete(s(1))).toBe(false);
-    expect(() => engine.record(s(1))).toThrow();
-    expect(() => engine.record(STICK)).toThrow();
+    expect(() => engine.record(s(1))).toThrow(/game has ended/);
+    expect(() => engine.record(STICK)).toThrow(/game has ended/);
   });
 
   it("refolds its own facts to the same state", () => {

@@ -6,8 +6,8 @@ import {
 import { registerEngineFactory } from "./engine.registry";
 import { boardScore } from "./board-progression.module";
 import { scoreCompareOutcome } from "./match-outcome.module";
-import { NO_INTENT, endedRefusal } from "./turn-log.module";
-import type { DartGameSpec, DartGameVisitActions } from "./interfaces";
+import { NO_INTENT, endVisitActions, endedRefusal } from "./turn-log.module";
+import type { DartGameSpec } from "./interfaces";
 import type {
   BlackjackDartsAction,
   BlackjackDartsSeatState,
@@ -113,9 +113,11 @@ export function foldBlackjackDartsState(
 const isLive = (state: BlackjackDartsState): boolean =>
   state.status === "IN_PROGRESS";
 
-const isAction = (
-  input: DartObservation | BlackjackDartsAction,
-): input is BlackjackDartsAction => "kind" in input;
+const visitActions = endVisitActions<
+  Seated<BlackjackDartsSnapshot>,
+  BlackjackDartsState,
+  BlackjackDartsAction
+>(STICK_REFUSED, (turn) => !endsByDarts(turn.darts));
 
 /** Whether `input` ends the active seat's visit: a stick after a dart, or a dart that makes three or busts. */
 function closesVisit(
@@ -123,23 +125,9 @@ function closesVisit(
   open: TurnFact | null,
 ): boolean {
   const darts: readonly ScoredDart[] = open?.darts ?? [];
-  if (isAction(input)) return darts.length > 0;
+  if (visitActions.isAction(input)) return darts.length > 0;
   return endsByDarts([...darts, input]);
 }
-
-const visitActions: DartGameVisitActions<
-  Seated<BlackjackDartsSnapshot>,
-  BlackjackDartsState,
-  BlackjackDartsAction
-> = {
-  isAction,
-  refusal(state, _action, _config, open) {
-    if (!isLive(state)) return GAME_ENDED;
-    return (open?.darts.length ?? 0) > 0 ? null : STICK_REFUSED;
-  },
-  effect: () => "CLOSE_VISIT",
-  closedByAction: (turn) => !endsByDarts(turn.darts),
-};
 
 /**
  * Blackjack Darts' rules for the dart engine shell over one `SHARED` stage
