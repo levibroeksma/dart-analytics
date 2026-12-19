@@ -26,6 +26,7 @@ import { scramEngineFactory } from "@modules/game/scram.engine.module";
 import { steeplechaseEngineFactory } from "@modules/game/steeplechase.engine.module";
 import { mulliganEngineFactory } from "@modules/game/mulligan.engine.module";
 import { bingoDartsEngineFactory } from "@modules/game/bingo-darts.engine.module";
+import { blackjackDartsEngineFactory } from "@modules/game/blackjack-darts.engine.module";
 import { indy500EngineFactory } from "@modules/game/indy-500.engine.module";
 import { castleEngineFactory } from "@modules/game/castle.engine.module";
 import { englishCricketEngineFactory } from "@modules/game/english-cricket.engine.module";
@@ -1065,6 +1066,39 @@ describe("summarizeProgress — BINGO_DARTS_V1", () => {
     expect(summarizeProgress("BINGO_DARTS_V1", config, facts)).toEqual({
       detail: "2 players · 4 to close",
       big: { value: "1", label: "CLOSED" },
+    });
+  });
+});
+
+describe("summarizeProgress — BLACKJACK_DARTS_V1", () => {
+  const config = {
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const single = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "OUTER_SINGLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens with every seat to throw", () => {
+    expect(
+      summarizeProgress("BLACKJACK_DARTS_V1", config, EMPTY_FACTS),
+    ).toEqual({
+      detail: "2 players · 2 to throw",
+      big: { value: "0", label: "TOTAL" },
+    });
+  });
+
+  it("reads the thrower's running total and the seats still to throw", () => {
+    const facts = factsAfter(blackjackDartsEngineFactory, config, [
+      single(20),
+      single(5),
+      single(8),
+    ]);
+    expect(summarizeProgress("BLACKJACK_DARTS_V1", config, facts)).toEqual({
+      detail: "2 players · 1 to throw",
+      big: { value: "8", label: "TOTAL" },
     });
   });
 });

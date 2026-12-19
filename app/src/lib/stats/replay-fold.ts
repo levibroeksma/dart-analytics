@@ -27,6 +27,7 @@ import "@modules/game/scram.engine.module";
 import "@modules/game/steeplechase.engine.module";
 import "@modules/game/mulligan.engine.module";
 import "@modules/game/bingo-darts.engine.module";
+import "@modules/game/blackjack-darts.engine.module";
 import "@modules/game/indy-500.engine.module";
 import "@modules/game/one-twenty-one.engine.module";
 import "@modules/game/prisoner.engine.module";

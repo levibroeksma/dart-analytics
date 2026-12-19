@@ -4,6 +4,7 @@ vi.mock("@client/api/sessions");
 vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   runPlayAgain: vi.fn(),
+  playCommitDart: vi.fn(),
   playUploadAndCompleteSession: vi.fn(
     async (
       ctx: { resultsSnapshot: unknown; engine: { state(): unknown } },
@@ -20,10 +21,11 @@ import {
   storedStandings,
   seatRaceBoardPlay,
   seatRaceResults,
+  stopKeyActions,
   storeFoldedState,
 } from "@lib/game/seat-race-play";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
-import { runPlayAgain } from "@lib/game/play-lifecycle";
+import { playCommitDart, runPlayAgain } from "@lib/game/play-lifecycle";
 
 const SEATS = [
   { participantRef: "p1", sideKey: "A", displayName: "You" },
@@ -250,5 +252,33 @@ describe("storedStandings", () => {
       standings,
     };
     expect(context.standings()).toEqual([]);
+  });
+});
+
+describe("stopKeyActions", () => {
+  const STICK = { kind: "STICK" };
+  function context(state: { darts: number } | null, finished = false) {
+    return {
+      ...stopKeyActions<{ darts: number }>(STICK, (each) => each.darts > 0),
+      state: () => state,
+      finished,
+    } as unknown as { canStop(): boolean; stop(): Promise<void> };
+  }
+
+  it("opens once the folded state holds a dart, never when finished or unfolded", () => {
+    expect(context({ darts: 1 }).canStop()).toBe(true);
+    expect(context({ darts: 0 }).canStop()).toBe(false);
+    expect(context({ darts: 1 }, true).canStop()).toBe(false);
+    expect(context(null).canStop()).toBe(false);
+  });
+
+  it("records the action through the engine only while open", async () => {
+    vi.mocked(playCommitDart).mockClear();
+    const closed = context({ darts: 0 });
+    await closed.stop.call(closed as never);
+    expect(playCommitDart).not.toHaveBeenCalled();
+    const open = context({ darts: 2 });
+    await open.stop.call(open as never);
+    expect(playCommitDart).toHaveBeenCalledWith(open, STICK);
   });
 });

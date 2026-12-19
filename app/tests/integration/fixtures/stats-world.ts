@@ -231,6 +231,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     },
     script: UNIVERSAL_SCRIPT,
   },
+  BLACKJACK_DARTS: {
+    rulesetVersionKey: "BLACKJACK_DARTS_V1",
+    stageTypeKey: "LEG",
+    configuration: {},
+    script: UNIVERSAL_SCRIPT,
+  },
   INDY_500: {
     rulesetVersionKey: "INDY_500_V1",
     stageTypeKey: "EXERCISE_BLOCK",

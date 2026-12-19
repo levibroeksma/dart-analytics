@@ -7,6 +7,7 @@ import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { matchWinnerName } from "@lib/game/match-result-text";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
+  playCommitDart,
   playPreviewSegments,
   playUploadAndCompleteSession,
   resumeGameEngine,
@@ -49,6 +50,16 @@ type OpenTargetContext = {
 type StandingsContext<TRow> = {
   resultsSnapshot: { seats: TRow[] } | null;
   $store: { game: { seats: readonly { displayName: string }[] } };
+};
+
+/** What `stopKeyActions` reads: the play lifecycle and its folded state. */
+type StopKeyContext<TState> = PlayLifecycleContext<
+  unknown,
+  GameEngine<DartObservation, unknown>,
+  unknown
+> & {
+  state(): TState | null;
+  canStop(): boolean;
 };
 
 type SeatRaceContext<TSeat extends SeatState, TRow> = PlayLifecycleContext<
@@ -229,5 +240,28 @@ export function seatRaceBoardPlay<
     ...numberBullMissBoardPlay<TEngine, SeatRaceResults<TRow>, TConfig>(spec),
     ...readouts,
     ...seatRaceResults(spec.seatResult, spec.noWinner),
+  };
+}
+
+/**
+ * The `StopKey` methods of a game whose visit can end before its third dart
+ * (Golf Darts' Stop, Blackjack Darts' Stick): `canStop()` once the folded
+ * state says the open visit holds a dart, and `stop()` records `action`
+ * through the engine as a dart.
+ */
+export function stopKeyActions<TState>(
+  action: { kind: string },
+  hasDart: (state: TState) => boolean,
+) {
+  return {
+    canStop(this: StopKeyContext<TState>): boolean {
+      const state = this.state();
+      return !this.finished && state !== null && hasDart(state);
+    },
+
+    async stop(this: StopKeyContext<TState>): Promise<void> {
+      if (!this.canStop()) return;
+      await playCommitDart(this, action as unknown as DartObservation);
+    },
   };
 }

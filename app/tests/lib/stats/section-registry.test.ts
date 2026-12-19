@@ -603,6 +603,11 @@ describe("statistics section registry", () => {
     expect(tagsForGameType("BINGO_DARTS")).toEqual(new Set(["board"]));
   });
 
+  it("gives BlackjackDarts no result direction and only the board tag", () => {
+    expect(RESULT_DIRECTION.BLACKJACK_DARTS).toBeNull();
+    expect(tagsForGameType("BLACKJACK_DARTS")).toEqual(new Set(["board"]));
+  });
+
   it("gives Fives no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.FIVES).toBeNull();
     expect(tagsForGameType("FIVES")).toEqual(new Set(["board"]));

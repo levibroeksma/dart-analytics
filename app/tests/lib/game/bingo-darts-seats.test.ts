@@ -92,4 +92,15 @@ describe("Bingo Darts seats", () => {
     ]);
     expect(bingoDartsStandings([], [])).toEqual([]);
   });
+
+  it("names only the seat that cleared its card the winner, even when it leads alone", () => {
+    const standings = bingoDartsStandings(
+      [row("A", 4, 13), row("B", 2, 9)],
+      ["Ann", "Ben"],
+    );
+    expect(standings.map((each) => [each.place, each.winner])).toEqual([
+      ["1st", false],
+      ["2nd", false],
+    ]);
+  });
 });

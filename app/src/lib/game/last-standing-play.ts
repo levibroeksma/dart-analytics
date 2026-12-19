@@ -34,23 +34,32 @@ export function placeOrdinal(outPlace: number | null): string {
 }
 
 /**
- * Stored result rows as standings, highest `total` first: equal totals share
+ * Stored result rows as standings, highest `score` first: equal scores share
  * a place (`1st`, `1st`, `3rd`) and a shared first place has no winner;
- * `names` follow the stored seat order (Shoot Out, Scram).
+ * `names` follow the stored seat order (Blackjack Darts, Bingo Darts).
  */
+export function scoredStandings<R>(
+  rows: readonly R[],
+  names: readonly string[],
+  score: (row: R) => number,
+): Standing<R & { place: string }>[] {
+  const ranked = rows
+    .map((row, index) => ({ ...row, name: names[index] ?? "" }))
+    .sort((a, b) => score(b) - score(a));
+  const top = ranked.length > 0 ? score(ranked[0]) : null;
+  const tied = ranked.filter((row) => score(row) === top).length > 1;
+  return ranked.map((row) => {
+    const place = ranked.findIndex((other) => score(other) === score(row)) + 1;
+    return { ...row, place: placeOrdinal(place), winner: place === 1 && !tied };
+  });
+}
+
+/** `scoredStandings` by each row's `total` (Shoot Out, Scram). */
 export function totalStandings<R extends { total: number }>(
   rows: readonly R[],
   names: readonly string[],
 ): Standing<R & { place: string }>[] {
-  const ranked = rows
-    .map((row, index) => ({ ...row, name: names[index] ?? "" }))
-    .sort((a, b) => b.total - a.total);
-  const top = ranked[0]?.total;
-  const tied = ranked.filter((row) => row.total === top).length > 1;
-  return ranked.map((row) => {
-    const place = ranked.findIndex((other) => other.total === row.total) + 1;
-    return { ...row, place: placeOrdinal(place), winner: place === 1 && !tied };
-  });
+  return scoredStandings(rows, names, (row) => row.total);
 }
 
 /** One folded seat's stored result row without the game's own tally. */

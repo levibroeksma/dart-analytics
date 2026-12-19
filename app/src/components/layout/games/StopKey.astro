@@ -1,18 +1,22 @@
 ---
 /**
- * The Stop key that ends a visit early (Follow the Leader, Golf Darts):
- * an accent `InputButton` calling `stop()`, disabled once the game is
- * finished or while `canStop()` is false. Reads both from the play scope.
+ * The Stop key that ends a visit early (Follow the Leader, Golf Darts,
+ * Blackjack Darts' Stick): an accent `InputButton` calling `stop()`, disabled
+ * once the game is finished or while `canStop()` is false. Reads both from
+ * the play scope.
  * @param {string} [class] Key classes; the board row's control style by default
+ * @param {string} [label] Key text, `Stop` by default
  */
 interface Props {
   class?: string;
+  label?: string;
   [key: string]: unknown;
 }
 
 // Props
 const {
   class: className = "font-sans text-control font-medium uppercase text-accent",
+  label = "Stop",
   ...props
 }: Props = Astro.props;
 
@@ -22,10 +26,10 @@ import InputButton from "@components/layout/games/InputButton.astro";
 
 <InputButton
   class={className}
-  aria-label="Stop throwing this visit"
+  aria-label={`${label}: end this visit`}
   :disabled="finished || !canStop()"
   @click="stop()"
   {...props}
 >
-  Stop
+  {label}
 </InputButton>

@@ -1,6 +1,7 @@
 import { steeplechaseReachedLabel } from "@lib/game/steeplechase-seats";
 import { mulliganReachedLabel } from "@lib/game/mulligan-seats";
 import { closedCount } from "@modules/game/bingo-darts.engine.module";
+import { blackjackRankLabel } from "@lib/game/blackjack-darts-seats";
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
@@ -81,6 +82,7 @@ import type {
   SteeplechaseSeatState,
   MulliganSeatState,
   BingoDartsSeatState,
+  BlackjackDartsSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -792,6 +794,19 @@ const BINGO_DARTS = seatPresenter<BingoDartsSeatState>(
 );
 
 /**
+ * Blackjack Darts: the seat's visit total and its hand once the visit is
+ * over (`Blackjack`, `21`, `Bust`); the session line is each seat's total.
+ */
+const BLACKJACK_DARTS = seatPresenter<BlackjackDartsSeatState>(
+  (_prior, seat) => [
+    ["Total", seat.total],
+    ["Hand", seat.rank ? blackjackRankLabel(seat.rank, seat.total) : "—"],
+  ],
+  "Total",
+  (seat) => seat.total,
+);
+
+/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -979,6 +994,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   STEEPLECHASE,
   MULLIGAN,
   BINGO_DARTS,
+  BLACKJACK_DARTS,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,

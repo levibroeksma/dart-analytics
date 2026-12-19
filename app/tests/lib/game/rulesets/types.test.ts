@@ -15,6 +15,7 @@ import {
   SteeplechaseConfig,
   MulliganConfig,
   BingoDartsConfig,
+  BlackjackDartsConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -1080,6 +1081,14 @@ describe("BingoDartsConfig", () => {
     expect(
       BingoDartsConfig.safeParse(withFirst([17, 14, 20, 9, 3])).success,
     ).toBe(false);
+  });
+});
+
+describe("BlackjackDartsConfig", () => {
+  it("is BLACKJACK_DARTS_V1's strict locked schema: carries nothing", () => {
+    expect(RULESET_CONFIGS.BLACKJACK_DARTS_V1).toBe(BlackjackDartsConfig);
+    expect(BlackjackDartsConfig.safeParse({}).success).toBe(true);
+    expect(BlackjackDartsConfig.safeParse({ target: 21 }).success).toBe(false);
   });
 });
 

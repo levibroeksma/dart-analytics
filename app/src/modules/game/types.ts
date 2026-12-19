@@ -1344,6 +1344,27 @@ export type BingoDartsState = MultiSeatState<BingoDartsSeatState> & {
   seats: BingoDartsSeatState[];
 };
 
+/** How a Blackjack Darts visit ranks (`blackjack-darts.md` §Ranking), best first: 21 in two darts or fewer, 21 in three, a total of 20 or less, over 21. */
+export type BlackjackRank = "BLACKJACK" | "TWENTY_ONE" | "TOTAL" | "BUST";
+
+/** One Blackjack Darts seat: its single visit's running board-score `total`, the darts thrown, and once the visit is over (`done`) its `rank`. */
+export type BlackjackDartsSeatState = SeatState & {
+  total: number;
+  darts: number;
+  done: boolean;
+  rank: BlackjackRank | null;
+};
+
+/** Blackjack Darts' folded state: every seat's visit in seat order; `winningSideKey` is the single best-ranked seat once every seat has thrown, `TIE` when the best is shared. */
+export type BlackjackDartsState = MultiSeatState<BlackjackDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE" | "TIE";
+  winningSideKey: string | null;
+  seats: BlackjackDartsSeatState[];
+};
+
+/** Blackjack Darts' only visit action: stop throwing and keep the visit's total. */
+export type BlackjackDartsAction = { kind: "STICK" };
+
 /**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open

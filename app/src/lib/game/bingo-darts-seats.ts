@@ -1,4 +1,4 @@
-import { placeOrdinal } from "@lib/game/last-standing-play";
+import { scoredStandings } from "@lib/game/last-standing-play";
 import {
   BINGO_CARD_SIZE,
   closedCount,
@@ -63,14 +63,8 @@ export function bingoDartsStandings(
   rows: readonly BingoDartsSeatResult[],
   names: readonly string[],
 ): BingoDartsStanding[] {
-  const ranked = rows
-    .map((row, index) => ({ ...row, name: names[index] ?? "" }))
-    .sort((a, b) => progress(b) - progress(a));
-  return ranked.map((row) => ({
+  return scoredStandings(rows, names, progress).map((row) => ({
     ...row,
-    place: placeOrdinal(
-      ranked.findIndex((other) => progress(other) === progress(row)) + 1,
-    ),
     closedLabel: `${row.closed}/${BINGO_CARD_SIZE}`,
     marksLabel: `${row.marks}/${CARD_MARKS}`,
     winner: row.status === "COMPLETE",

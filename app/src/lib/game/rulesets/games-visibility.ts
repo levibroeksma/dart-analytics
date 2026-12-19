@@ -144,6 +144,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Close the five numbers on your dealt card before anyone else.",
   },
   {
+    rulesetVersionKey: "BLACKJACK_DARTS_V1",
+    gameTypeKey: "BLACKJACK_DARTS",
+    group: "MATCH_PLAY",
+    href: "/games/blackjack-darts/setup",
+    title: "Blackjack Darts",
+    caption: "Get closest to 21 in one visit, sticking after any dart.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",
