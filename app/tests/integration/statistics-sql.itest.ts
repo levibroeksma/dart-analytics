@@ -58,6 +58,7 @@ const GAME_KEYS = {
   MULLIGAN: true,
   BINGO_DARTS: true,
   SHOVE_HAPENNY: true,
+  NOUGHTS_AND_CROSSES: true,
   BLACKJACK_DARTS: true,
   POKER_DARTS: true,
   INDY_500: true,

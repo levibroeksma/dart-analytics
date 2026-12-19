@@ -303,6 +303,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: { alley_number: 20 },
     script: UNIVERSAL_SCRIPT,
   },
+  NOUGHTS_AND_CROSSES: {
+    rulesetVersionKey: "NOUGHTS_AND_CROSSES_V1",
+    stageTypeKey: "LEG",
+    configuration: {},
+    script: UNIVERSAL_SCRIPT,
+  },
   DOLF: {
     rulesetVersionKey: "DOLF_V1",
     stageTypeKey: "EXERCISE_BLOCK",

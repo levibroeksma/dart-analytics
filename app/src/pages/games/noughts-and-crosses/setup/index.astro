@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import NoughtsAndCrossesSetupForm from "@components/layout/games/setup/NoughtsAndCrossesSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Noughts and Crosses"
+  x-data="noughtsAndCrossesSetup()"
+>
+  <NoughtsAndCrossesSetupForm />
+</GameSetupPage>

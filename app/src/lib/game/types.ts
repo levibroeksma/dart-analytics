@@ -29,6 +29,7 @@ import type { SteeplechaseEngine } from "@modules/game/steeplechase.engine.modul
 import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
+import type { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
 import type { PokerDartsEngine } from "@modules/game/poker-darts.engine.module";
 import type { Indy500Engine } from "@modules/game/indy-500.engine.module";
@@ -74,6 +75,7 @@ import type {
   MulliganState,
   BingoDartsState,
   ShoveHapennyState,
+  NoughtsAndCrossesState,
   BlackjackDartsState,
   BlackjackRank,
   PokerDartsState,
@@ -135,6 +137,7 @@ import type {
   MulliganSnapshot,
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
+  NoughtsAndCrossesSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
   Indy500Snapshot,
@@ -814,6 +817,9 @@ export type BingoDartsSetupContext = GotchaSetupContext;
 
 /** Shove Ha'penny setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type ShoveHapennySetupContext = GotchaSetupContext;
+
+/** Noughts and Crosses setup: Start needs exactly one guest seated (two seats), in setup order. */
+export type NoughtsAndCrossesSetupContext = GotchaSetupContext;
 
 /** Blackjack Darts setup: Start needs one to three guests seated (two to four seats). */
 export type BlackjackDartsSetupContext = GotchaSetupContext;
@@ -1857,6 +1863,32 @@ export type PokerDartsStanding = Standing<
   PokerDartsSeatResult & { place: string }
 >;
 
+/** One seat's Noughts and Crosses result: its mark, whether it made the winning line, squares claimed and darts thrown. */
+export type NoughtsAndCrossesSeatResult = {
+  participantRef: string;
+  sideKey: string;
+  mark: "X" | "O";
+  won: boolean;
+  claimed: number;
+  darts: number;
+};
+
+/** One standings row on the Noughts and Crosses results sheet: the line's maker first; a draw shares first place. */
+export type NoughtsAndCrossesStanding = Standing<
+  NoughtsAndCrossesSeatResult & { place: string }
+>;
+
+/** Stored final snapshot of a Noughts and Crosses session; `winningSideKey` is the side that made a line, null on a draw. */
+export type NoughtsAndCrossesResultsSnapshot =
+  SeatRaceResults<NoughtsAndCrossesSeatResult>;
+
+/** One square on the Noughts and Crosses grid bar: its bed, the owner's mark (blank while open) and its state. */
+export type NoughtsGridCell = {
+  label: string;
+  mark: string;
+  state: "loading" | "open" | "claimed" | "line";
+};
+
 /** Stored final snapshot of a Poker Darts session; `winningSideKey` is the seat with the most points after any sudden-death. */
 export type PokerDartsResultsSnapshot = SeatRaceResults<PokerDartsSeatResult>;
 
@@ -2374,6 +2406,26 @@ export interface PokerDartsPlayContext
     SeatLabelReadouts<PokerDartsPlayContext, "points" | "hand" | "best"> {
   previewSegments(this: PokerDartsPlayContext): GamePreviewSegment[];
   standings(this: PokerDartsPlayContext): PokerDartsStanding[];
+}
+
+/** Alpine context of the Noughts and Crosses play page: the grid bar, per-seat claimed/mark/darts readouts and the standings. */
+export interface NoughtsAndCrossesPlayContext
+  extends
+    NumberBullMissRaceContext<
+      NoughtsAndCrossesPlayContext,
+      NoughtsAndCrossesSnapshot,
+      NoughtsAndCrossesEngine,
+      NoughtsAndCrossesResultsSnapshot,
+      NoughtsAndCrossesState
+    >,
+    SeatLabelReadouts<
+      NoughtsAndCrossesPlayContext,
+      "claimed" | "mark" | "darts"
+    > {
+  gridLabel(this: NoughtsAndCrossesPlayContext): string;
+  gridCaption(this: NoughtsAndCrossesPlayContext): string;
+  grid(this: NoughtsAndCrossesPlayContext): NoughtsGridCell[];
+  standings(this: NoughtsAndCrossesPlayContext): NoughtsAndCrossesStanding[];
 }
 
 /** The seated board-game methods plus the number/bull/miss taps, a header subtitle and the visit preview (Indy 500, Castle). */
