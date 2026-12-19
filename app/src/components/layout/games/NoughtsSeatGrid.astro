@@ -1,0 +1,34 @@
+---
+/**
+ * Noughts and Crosses' grid inside the thrower's seat card (`rows` slot of
+ * `SeatedPlayScreen`), so the visual board keeps its full size: a `GRID`
+ * eyebrow over the 3×3 squares from `grid()`, each with its owner's mark
+ * above its bed label; open squares tinted, the winning line lit, pulse
+ * skeletons until the state folds.
+ */
+const cellState =
+  "{ loading: 'animate-pulse bg-skeleton text-transparent', open: 'bg-accent/20 text-foreground', claimed: 'bg-surface-raised text-muted', line: 'bg-accent text-foreground' }[cell.state]";
+---
+
+<div class="flex min-w-0 flex-col gap-1">
+  <span class="font-mono text-eyebrow-sm font-semibold uppercase text-muted">
+    Grid
+  </span>
+  <ol class="grid grid-cols-3 gap-1">
+    <template x-for="cell in grid()">
+      <li
+        class="flex h-9 flex-col items-center justify-center rounded-row"
+        :class={cellState}
+      >
+        <span
+          class="h-4 font-mono text-sm leading-4 text-foreground"
+          x-text="cell.mark"
+        ></span>
+        <span
+          class="font-mono text-micro whitespace-nowrap"
+          x-text="cell.label"
+        ></span>
+      </li>
+    </template>
+  </ol>
+</div>

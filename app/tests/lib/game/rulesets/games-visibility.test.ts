@@ -108,6 +108,7 @@ describe("visibleGames", () => {
         "MULLIGAN_V1",
         "BINGO_DARTS_V1",
         "SHOVE_HAPENNY_V1",
+        "NOUGHTS_AND_CROSSES_V1",
         "BLACKJACK_DARTS_V1",
         "POKER_DARTS_V1",
         "INDY_500_V1",
@@ -143,6 +144,7 @@ describe("visibleGames", () => {
       GAME_CARDS.map((game) => game.rulesetVersionKey).filter(
         (key) =>
           key !== "PRISONER_V1" &&
+          key !== "NOUGHTS_AND_CROSSES_V1" &&
           key !== "BOWLING_DARTS_V1" &&
           key !== "STEEPLECHASE_V1",
       ),
@@ -211,6 +213,7 @@ const DESIGN_ORDER = [
       "MULLIGAN_V1",
       "BINGO_DARTS_V1",
       "SHOVE_HAPENNY_V1",
+      "NOUGHTS_AND_CROSSES_V1",
       "BLACKJACK_DARTS_V1",
       "POKER_DARTS_V1",
       "INDY_500_V1",

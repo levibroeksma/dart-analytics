@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import NoughtsAndCrosses from "@components/layout/games/interfaces/NoughtsAndCrosses.astro";
+import NoughtsAndCrossesResults from "@components/layout/games/result-modals/NoughtsAndCrossesResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Noughts and Crosses — Play"
+  gameTitle="Noughts and Crosses"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="noughtsAndCrossesPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/noughts-and-crosses/setup">
+    {/* Gameplay view */}
+    <NoughtsAndCrosses
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <NoughtsAndCrossesResults />
+  </PlayPageShell>
+</GameLayout>

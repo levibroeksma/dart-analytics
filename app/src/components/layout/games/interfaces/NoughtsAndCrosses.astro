@@ -1,0 +1,27 @@
+---
+/**
+ * Noughts and Crosses play interface: two seats, the grid in the thrower's
+ * seat card (`NoughtsSeatGrid` in the `rows` slot) so the visual board keeps
+ * its full size; the waiting seat shows its mark.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
+import VisitPreview from "@components/layout/games/VisitPreview.astro";
+import NoughtsSeatGrid from "@components/layout/games/NoughtsSeatGrid.astro";
+---
+
+<SeatedPlayScreen
+  big={{ isTarget: false, value: (c) => c("claimedLabel") }}
+  tiles={[{ label: "Mark", value: (c) => c("markLabel") }]}
+  {...props}
+>
+  <NoughtsSeatGrid slot="rows" />
+  <VisitPreview />
+</SeatedPlayScreen>
