@@ -24,7 +24,7 @@ const GAME_ENDED = endedRefusal("game has ended");
 type Dart = Pick<DartObservation, "hitTargetNumber" | "hitZoneKey">;
 
 /** Categories from best to worst (`poker-darts.md` §Hands). */
-export const POKER_CATEGORIES: readonly PokerCategory[] = [
+const POKER_CATEGORIES: readonly PokerCategory[] = [
   "FIVE_PLUS",
   "STRAIGHT_FLUSH",
   "FOUR",
@@ -63,26 +63,37 @@ function isStraight(live: { number: number }[]): boolean {
   return b === a + 1 && c === b + 1;
 }
 
-/** The category a hand qualifies for at best (`poker-darts.md` §Hands). */
+/** What a hand's category is judged on: its group counts, largest first, and whether its darts make a straight or a flush. */
+type HandShape = { counts: number[]; straight: boolean; flush: boolean };
+
+/** Each category's test, best first; the first that holds is the hand's (`poker-darts.md` §Hands). */
+const CATEGORY_TESTS: readonly [PokerCategory, (hand: HandShape) => boolean][] =
+  [
+    ["FIVE_PLUS", ({ counts }) => counts[0] >= 5],
+    ["STRAIGHT_FLUSH", ({ straight, flush }) => straight && flush],
+    ["FOUR", ({ counts }) => counts[0] === 4],
+    ["FULL_HOUSE", ({ counts }) => counts[0] === 3 && (counts[1] ?? 0) >= 2],
+    ["FLUSH", ({ flush }) => flush],
+    ["STRAIGHT", ({ straight }) => straight],
+    ["THREE", ({ counts }) => counts[0] === 3],
+    ["TWO_PAIR", ({ counts }) => counts[0] === 2 && counts[1] === 2],
+    ["PAIR", ({ counts }) => counts[0] === 2],
+  ];
+
+/** The category a hand qualifies for at best; `NONE` without a live dart, `HIGH` when no test holds. */
 function categoryOf(
   live: { number: number; cards: number }[],
   groups: PokerGroup[],
 ): PokerCategory {
   if (live.length === 0) return "NONE";
-  const counts = groups.map((group) => group.count);
-  const straight = isStraight(live);
-  const flush =
-    live.length === DARTS_PER_VISIT &&
-    live.every((each) => each.cards === live[0].cards);
-  if (counts[0] >= 5) return "FIVE_PLUS";
-  if (straight && flush) return "STRAIGHT_FLUSH";
-  if (counts[0] === 4) return "FOUR";
-  if (counts[0] === 3 && (counts[1] ?? 0) >= 2) return "FULL_HOUSE";
-  if (flush) return "FLUSH";
-  if (straight) return "STRAIGHT";
-  if (counts[0] === 3) return "THREE";
-  if (counts[0] === 2) return counts[1] === 2 ? "TWO_PAIR" : "PAIR";
-  return "HIGH";
+  const shape: HandShape = {
+    counts: groups.map((group) => group.count),
+    straight: isStraight(live),
+    flush:
+      live.length === DARTS_PER_VISIT &&
+      live.every((each) => each.cards === live[0].cards),
+  };
+  return CATEGORY_TESTS.find(([, test]) => test(shape))?.[0] ?? "HIGH";
 }
 
 /** Judges a visit's darts as a poker hand: its best category and its groups. */
@@ -125,41 +136,55 @@ function leaders(state: PokerDartsState): string[] {
     .map((seat) => seat.participantRef);
 }
 
-/**
- * Scores a round once every seat in it has thrown (`poker-darts.md` §Scoring
- * a round, §Ends when): a single best hand takes a point, a shared one is a
- * draw. After the last configured round a single points leader wins, a tie
- * goes to sudden-death among the leaders; a sudden-death round with a single
- * best hand ends the game, a shared one is replayed by the same seats.
- */
-function scoreRound(state: PokerDartsState, configuredRounds: number): void {
+/** Records a round's result: a single best hand takes a point (and may become the seat's best win), a shared one is a draw. Returns the winner, or null. */
+function awardRound(state: PokerDartsState): string | null {
   const seatOf = (ref: string) =>
     state.seats.find((seat) => seat.participantRef === ref)!;
-  const hands = state.contenders.map(
-    (ref) => [ref, seatOf(ref).hand!] as [string, PokerHand],
+  const best = bestOf(
+    state.contenders.map(
+      (ref) => [ref, seatOf(ref).hand!] as [string, PokerHand],
+    ),
   );
-  const best = bestOf(hands);
-  const winnerRef = best.length === 1 ? best[0][0] : null;
+  const [winnerRef, hand] = best.length === 1 ? best[0] : [null, null];
   if (winnerRef !== null) {
     const winner = seatOf(winnerRef);
     winner.points += 1;
-    if (!winner.bestWin || comparePokerHands(best[0][1], winner.bestWin) > 0)
-      winner.bestWin = best[0][1];
+    if (!winner.bestWin || comparePokerHands(hand!, winner.bestWin) > 0)
+      winner.bestWin = hand;
   }
   state.rounds.push({
     round: state.round,
     suddenDeath: state.suddenDeath,
     winnerRef,
-    hand: winnerRef === null ? null : best[0][1],
+    hand,
   });
-  const decided = state.suddenDeath
-    ? winnerRef
-    : state.round >= configuredRounds && leaders(state).length === 1
-      ? leaders(state)[0]
-      : null;
-  if (decided !== null) {
+  return winnerRef;
+}
+
+/** The game's winner once decided: a sudden-death round's single best hand, or the single points leader after the last configured round. */
+function decidedWinner(
+  state: PokerDartsState,
+  roundWinner: string | null,
+  configuredRounds: number,
+): string | null {
+  if (state.suddenDeath) return roundWinner;
+  const top = leaders(state);
+  return state.round >= configuredRounds && top.length === 1 ? top[0] : null;
+}
+
+/**
+ * Scores a round once every seat in it has thrown (`poker-darts.md` §Scoring
+ * a round, §Ends when). Ends the game once a winner is decided; after the
+ * last configured round a points tie goes to sudden-death among the leaders,
+ * and a shared sudden-death round is replayed by the same seats.
+ */
+function scoreRound(state: PokerDartsState, configuredRounds: number): void {
+  const winner = decidedWinner(state, awardRound(state), configuredRounds);
+  if (winner !== null) {
     state.status = "COMPLETE";
-    state.winningSideKey = seatOf(decided).sideKey;
+    state.winningSideKey =
+      state.seats.find((seat) => seat.participantRef === winner)?.sideKey ??
+      null;
     return;
   }
   if (state.round >= configuredRounds && !state.suddenDeath) {

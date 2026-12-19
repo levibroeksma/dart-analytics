@@ -60,6 +60,15 @@ describe("pokerHand", () => {
     expect(category(s(19), d(20), s(1))).toBe("PAIR");
   });
 
+  it("takes the best category that holds, high card when none does", () => {
+    expect(category(t(20), t(19), t(18))).toBe("STRAIGHT_FLUSH");
+    expect(category(d(4), d(4), s(4))).toBe("FIVE_PLUS");
+    expect(category(d(2), s(9), bull)).toBe("PAIR");
+    expect(category(s(2), d(9), bull)).toBe("PAIR");
+    expect(category(s(2), s(9), d(14))).toBe("PAIR");
+    expect(category(s(2), bull, miss)).toBe("HIGH");
+  });
+
   it("orders groups by count, then number", () => {
     expect(pokerHand([t(3), d(11), s(2)]).groups).toEqual([
       { number: 3, count: 3 },

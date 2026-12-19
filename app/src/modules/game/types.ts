@@ -1411,7 +1411,7 @@ export type PokerDartsSeatState = SeatState & {
 };
 
 /** One played Poker Darts round: its number, whether it was sudden-death, and the single best hand's seat and hand, or none on a draw. */
-export type PokerRoundResult = {
+type PokerRoundResult = {
   round: number;
   suddenDeath: boolean;
   winnerRef: string | null;
