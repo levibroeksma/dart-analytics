@@ -302,7 +302,7 @@ export function capableRulesets(
  * `SEAT_CAPS` exactly as D259 wired Shanghai V2. `121_V2` is solo-only for
  * its own reason — it never gains a bot seat, only `121_V1` does. Absent
  * keys read as unsupported, exactly like `SEAT_CAPS`'s own "no entry"
- * default in `session-seats.service.ts`.
+ * default in `seat-limits.ts`.
  */
 export const RULESET_DARTBOT: Readonly<
   Partial<Record<RulesetVersionKey, boolean>>

@@ -115,6 +115,8 @@ import type { SegmentTimer } from "@modules/ui/segment-timer.module";
 import type { GameEngine } from "@modules/interfaces";
 import type {
   GameGroupKey,
+  GameSectionKey,
+  PlayerRange,
   SessionModePair,
   RulesetVersionKey,
   ScoreTrainingSnapshot,
@@ -3118,6 +3120,53 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
   abandonAndExit(this: AroundTheClockPlayContext): Promise<void>;
 };
 
+/** How many people the games-page filter seats. */
+export type PlayerCount = 1 | 2 | 3 | 4;
+
+/** An opponent the games-page filter asks a game to seat. */
+export type OpponentKey = "GUEST" | "DARTBOT";
+
+/** How the games page orders its cards: grouped by section, or one flat list. */
+export type GamesOrder = "SUGGESTED" | "A_Z" | "EASIEST";
+
+/** The games-page filter: every set facet must hold; within a facet, any value does. */
+export type GamesFilter = {
+  players: PlayerCount | null;
+  opponents: OpponentKey[];
+  levels: DifficultyLevel[];
+  skills: string[];
+  order: GamesOrder;
+};
+
+/** What the filter reads about one card: seat range from code, difficulty and skills from the catalog tags. */
+export type GameCardFacts = {
+  title: string;
+  range: PlayerRange;
+  level: DifficultyLevel | null;
+  skills: string[];
+};
+
+/** One pressable option of a filter-sheet facet; `value` is a JS literal (`null`, `2`, `'GUEST'`). */
+export type FilterOption = {
+  value: string;
+  name: string;
+  icon?: "person" | "people" | "bot";
+  level?: DifficultyLevel;
+  ariaLabel?: string;
+};
+
+/** One filter-sheet facet; `$value` in the expressions stands for an option's `value`. */
+export type FilterSheetGroup = {
+  label: string;
+  layout: "track" | "chips";
+  options: FilterOption[];
+  selectedExpr: string;
+  selectExpr: string;
+};
+
+/** One applied-filter chip: `key` names the facet value it removes. */
+export type GamesFilterChip = { key: string; label: string };
+
 /**
  * Games-page state. `activeRulesetKeys` holds every ACTIVE session's ruleset,
  * not one: the single-active-session index keys on `(player_id, game_type_id)`,
@@ -3125,6 +3174,9 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
  */
 export type GamesIndexContext = {
   activeRulesetKeys: string[];
+  filter: GamesFilter;
+  draft: GamesFilter;
+  sheetOpen: boolean;
   sessionsLoading: boolean;
   catalogTags: CatalogTagsResponse | null;
   tagsLoading: boolean;
@@ -3155,6 +3207,35 @@ export type GamesIndexContext = {
   analyticsMode(this: GamesIndexContext): boolean;
   groupVisible(this: GamesIndexContext, groupKey: GameGroupKey): boolean;
   noneVisible(this: GamesIndexContext): boolean;
+  facts(this: GamesIndexContext, rulesetVersionKey: string): GameCardFacts;
+  isShown(
+    this: GamesIndexContext,
+    rulesetVersionKey: RulesetVersionKey,
+  ): boolean;
+  sectionVisible(this: GamesIndexContext, sectionKey: GameSectionKey): boolean;
+  sorted(this: GamesIndexContext): boolean;
+  rankStyle(
+    this: GamesIndexContext,
+    rulesetVersionKey: string,
+  ): { order: string };
+  leadRow(this: GamesIndexContext, rulesetVersionKey: string): boolean;
+  shownCount(this: GamesIndexContext): number;
+  visibleCount(this: GamesIndexContext): number;
+  noMatches(this: GamesIndexContext): boolean;
+  filterCount(this: GamesIndexContext): number;
+  filterChips(this: GamesIndexContext): GamesFilterChip[];
+  removeChip(this: GamesIndexContext, key: string): void;
+  clearFilter(this: GamesIndexContext): void;
+  openSheet(this: GamesIndexContext): void;
+  closeSheet(this: GamesIndexContext): void;
+  applySheet(this: GamesIndexContext): void;
+  resetDraft(this: GamesIndexContext): void;
+  setDraftPlayers(this: GamesIndexContext, players: PlayerCount | null): void;
+  toggleDraftOpponent(this: GamesIndexContext, opponent: OpponentKey): void;
+  toggleDraftLevel(this: GamesIndexContext, level: DifficultyLevel): void;
+  toggleDraftSkill(this: GamesIndexContext, skill: string): void;
+  setDraftOrder(this: GamesIndexContext, order: GamesOrder): void;
+  draftCount(this: GamesIndexContext): number;
 };
 
 /** One card of the home resume deck: a session's title, setup route and progress; `local` is true when this device holds the session and can resume it. */
