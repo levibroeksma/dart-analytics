@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import PokerDarts from "@components/layout/games/interfaces/PokerDarts.astro";
+import PokerDartsResults from "@components/layout/games/result-modals/PokerDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Poker Darts — Play"
+  gameTitle="Poker Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="pokerDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/poker-darts/setup">
+    {/* Gameplay view */}
+    <PokerDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <PokerDartsResults />
+  </PlayPageShell>
+</GameLayout>

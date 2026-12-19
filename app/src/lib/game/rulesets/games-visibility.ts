@@ -160,6 +160,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Get closest to 21 in one visit, sticking after any dart.",
   },
   {
+    rulesetVersionKey: "POKER_DARTS_V1",
+    gameTypeKey: "POKER_DARTS",
+    group: "MATCH_PLAY",
+    href: "/games/poker-darts/setup",
+    title: "Poker Darts",
+    caption: "Get closest to 21 in one visit, sticking after any dart.",
+  },
+  {
     rulesetVersionKey: "INDY_500_V1",
     gameTypeKey: "INDY_500",
     group: "MATCH_PLAY",

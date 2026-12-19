@@ -1381,6 +1381,54 @@ export type BlackjackDartsState = MultiSeatState<BlackjackDartsSeatState> & {
 /** Blackjack Darts' only visit action: stop throwing and keep the visit's total. */
 export type BlackjackDartsAction = { kind: "STICK" };
 
+/** A Poker Darts hand category (`poker-darts.md` §Hands), best first; `NONE` is a hand with no live dart. */
+export type PokerCategory =
+  | "FIVE_PLUS"
+  | "STRAIGHT_FLUSH"
+  | "FOUR"
+  | "FULL_HOUSE"
+  | "FLUSH"
+  | "STRAIGHT"
+  | "THREE"
+  | "TWO_PAIR"
+  | "PAIR"
+  | "HIGH"
+  | "NONE";
+
+/** The cards of one number in a hand: the number and how many cards it has. */
+export type PokerGroup = { number: number; count: number };
+
+/** A judged three-dart hand: its category and its groups, larger count first, then higher number. */
+export type PokerHand = { category: PokerCategory; groups: PokerGroup[] };
+
+/** One Poker Darts seat: points won, its best round-winning hand, the hand it threw this round (null until its visit closes), the open visit's darts and darts thrown. */
+export type PokerDartsSeatState = SeatState & {
+  points: number;
+  bestWin: PokerHand | null;
+  hand: PokerHand | null;
+  visitDarts: Pick<DartObservation, "hitTargetNumber" | "hitZoneKey">[];
+  darts: number;
+};
+
+/** One played Poker Darts round: its number, whether it was sudden-death, and the single best hand's seat and hand, or none on a draw. */
+type PokerRoundResult = {
+  round: number;
+  suddenDeath: boolean;
+  winnerRef: string | null;
+  hand: PokerHand | null;
+};
+
+/** Poker Darts' folded state: the round in play, the seats in it (`contenders`, every seat outside sudden-death), the rounds played, and once decided the winner. */
+export type PokerDartsState = MultiSeatState<PokerDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  round: number;
+  suddenDeath: boolean;
+  contenders: string[];
+  rounds: PokerRoundResult[];
+  seats: PokerDartsSeatState[];
+};
+
 /**
  * One Indy 500 seat: its running total toward 500 over closed visits, pit
  * stops cleared, busts, whether a pit stop is owed now (`owed`, after the open

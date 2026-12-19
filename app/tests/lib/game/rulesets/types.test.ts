@@ -17,6 +17,7 @@ import {
   BingoDartsConfig,
   ShoveHapennyConfig,
   BlackjackDartsConfig,
+  PokerDartsConfig,
   Indy500Config,
   CastleConfig,
   EnglishCricketConfig,
@@ -1098,6 +1099,18 @@ describe("BlackjackDartsConfig", () => {
     expect(RULESET_CONFIGS.BLACKJACK_DARTS_V1).toBe(BlackjackDartsConfig);
     expect(BlackjackDartsConfig.safeParse({}).success).toBe(true);
     expect(BlackjackDartsConfig.safeParse({ target: 21 }).success).toBe(false);
+  });
+});
+
+describe("PokerDartsConfig", () => {
+  it("is POKER_DARTS_V1's strict schema: a whole round count, 1–20", () => {
+    expect(RULESET_CONFIGS.POKER_DARTS_V1).toBe(PokerDartsConfig);
+    expect(PokerDartsConfig.safeParse({ rounds: 5 }).success).toBe(true);
+    expect(PokerDartsConfig.safeParse({}).success).toBe(false);
+    expect(PokerDartsConfig.safeParse({ rounds: 21 }).success).toBe(false);
+    expect(PokerDartsConfig.safeParse({ rounds: 5, chips: 20 }).success).toBe(
+      false,
+    );
   });
 });
 

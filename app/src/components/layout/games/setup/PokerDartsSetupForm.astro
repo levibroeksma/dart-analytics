@@ -1,0 +1,50 @@
+---
+// Components
+import Stepper from "@components/forms/Stepper.astro";
+import LockedSetupForm from "./LockedSetupForm.astro";
+import SettingLabel from "./SettingLabel.astro";
+
+// Lib
+import {
+  POKER_DARTS_ROUNDS_MAX,
+  POKER_DARTS_ROUNDS_MIN,
+} from "@lib/game/rulesets/types";
+
+// Data
+// One to three guests, as `poker-darts-seats.ts` (a prerendered form cannot
+// import that client module).
+const lockedRows = [
+  { label: "FORMAT", value: "Stud, 3 darts a round" },
+  { label: "CARDS", value: "Single 1 · double 2 · treble 3" },
+  { label: "HANDS", value: "Best hand takes the point" },
+];
+const infoSection = {
+  title: "Poker Darts rules",
+  description:
+    "Each round every player throws three darts, in the order seated. A dart in 1–20 gives that number once for a single, twice for a double and three times for a treble; a bull or a miss is a dead card. The cards make a poker hand: five of a kind, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card. Straights and flushes are judged on the three darts. The best hand scores a point; equal best hands draw. Most points after the last round wins; tied leaders play sudden-death rounds. Two to four players.",
+};
+---
+
+<LockedSetupForm
+  title="Poker Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+  minGuests={1}
+  maxGuests={3}
+>
+  <div
+    slot="notes"
+    class="flex flex-col gap-2"
+  >
+    <SettingLabel text="ROUNDS" />
+    <Stepper
+      min={POKER_DARTS_ROUNDS_MIN}
+      max={POKER_DARTS_ROUNDS_MAX}
+      ariaLabel="Rounds"
+      x-model="rounds"
+      class="self-start"
+    />
+  </div>
+</LockedSetupForm>

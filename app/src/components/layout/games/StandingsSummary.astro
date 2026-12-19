@@ -2,16 +2,16 @@
 /**
  * Results ledger for 3–4 seats in finishing order: `rowsExpr` rows carry
  * `place`, `name`, `winner` (tinted) and each `columns` key; one same-height
- * pulse row per seat until results are saved.
+ * pulse row per seat until results are saved; a `wide` column fits a label.
  */
 interface Props {
-  columns: readonly { label: string; key: string }[];
+  columns: readonly { label: string; key: string; wide?: boolean }[];
   rowsExpr?: string;
 }
 
 const { columns, rowsExpr = "standings()" }: Props = Astro.props;
 const rowsData = `{ get rows() { return completionStatus === 'succeeded' ? ${rowsExpr} : $store.game.seats.map(() => ({ skeleton: true })); } }`;
-const gridStyle = `grid-template-columns: 2.25rem minmax(0, 1fr) repeat(${columns.length}, 3.5rem)`;
+const gridStyle = `grid-template-columns: 2.25rem minmax(0, 1fr) ${columns.map((c) => (c.wide ? "6.5rem" : "3.5rem")).join(" ")}`;
 ---
 
 <dl class="inset-well flex w-full flex-col rounded-2xl px-4 py-1">
@@ -49,7 +49,7 @@ const gridStyle = `grid-template-columns: 2.25rem minmax(0, 1fr) repeat(${column
           ></span>
           {columns.map((column) => (
             <span
-              class="text-right"
+              class="truncate text-right"
               x-text={`row.${column.key}`}
             />
           ))}

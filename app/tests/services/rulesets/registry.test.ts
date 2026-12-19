@@ -12,6 +12,7 @@ import { mulliganValidator } from "@services/rulesets/mulligan/mulligan.validato
 import { bingoDartsValidator } from "@services/rulesets/bingo-darts/bingo-darts.validator";
 import { shoveHapennyValidator } from "@services/rulesets/shove-hapenny/shove-hapenny.validator";
 import { blackjackDartsValidator } from "@services/rulesets/blackjack-darts/blackjack-darts.validator";
+import { pokerDartsValidator } from "@services/rulesets/poker-darts/poker-darts.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
 import { englishCricketValidator } from "@services/rulesets/english-cricket/english-cricket.validator";
@@ -123,6 +124,10 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("BLACKJACK_DARTS_V1")).toBe(
       blackjackDartsValidator,
     );
+  });
+
+  it("returns the PokerDarts validator for POKER_DARTS_V1", () => {
+    expect(getRulesetValidator("POKER_DARTS_V1")).toBe(pokerDartsValidator);
   });
 
   it("returns the Bob's 27 validator for BOBS27_V1", () => {

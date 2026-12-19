@@ -4,6 +4,7 @@ import { closedCount } from "@modules/game/bingo-darts.engine.module";
 import { closedBeds } from "@modules/game/shove-hapenny.engine.module";
 import { bedMarks } from "@lib/game/shove-hapenny-seats";
 import { blackjackRankLabel } from "@lib/game/blackjack-darts-seats";
+import { pokerHandLabel } from "@lib/game/poker-darts-seats";
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
@@ -86,6 +87,7 @@ import type {
   BingoDartsSeatState,
   ShoveHapennySeatState,
   BlackjackDartsSeatState,
+  PokerDartsSeatState,
   Indy500SeatState,
   KillerSeatState,
   MultiSeatState,
@@ -825,6 +827,19 @@ const BLACKJACK_DARTS = seatPresenter<BlackjackDartsSeatState>(
 );
 
 /**
+ * Poker Darts: the seat's points (rounds won) and its hand once the visit is
+ * over (`Full house · 3`); the session line is each seat's points.
+ */
+const POKER_DARTS = seatPresenter<PokerDartsSeatState>(
+  (_prior, seat) => [
+    ["Points", seat.points],
+    ["Hand", pokerHandLabel(seat.hand)],
+  ],
+  "Points",
+  (seat) => seat.points,
+);
+
+/**
  * Gotcha: `Bust` for an overshoot, `Kill` when the visit reset an opponent
  * (`Kill ×2` for two), else the points it booked; the total is the thrower's.
  */
@@ -1014,6 +1029,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   BINGO_DARTS,
   SHOVE_HAPENNY,
   BLACKJACK_DARTS,
+  POKER_DARTS,
   INDY_500,
   CASTLE,
   ENGLISH_CRICKET,
