@@ -1,0 +1,23 @@
+---
+/** Aces setup form: the tennis match form with Aces' rows and rules (`aces.md` §Config & presets). */
+import TennisDartsSetupForm from "./TennisDartsSetupForm.astro";
+
+// One guest; the opening throw's winner, picked to throw first, serves first.
+const lockedRows = [
+  { label: "POINT", value: "Reach the half, the receiver must beat you" },
+  { label: "ACE", value: "Server's first dart in a double or bull" },
+  { label: "BULL", value: "Counts 2 in a total" },
+  { label: "SET", value: "First to 4 games, tiebreak at 3–3" },
+];
+const rules = {
+  title: "Aces rules",
+  description:
+    "Each point the server throws first. A first dart in any double or either bull is an Ace and wins the point at once. Otherwise one of the server's first two darts must land in the current half, or the receiver takes the point without throwing. Left is 5, 12, 9, 14, 11, 8, 16, 7, 19; Right is 1, 18, 4, 13, 6, 10, 15, 2, 17. Every dart counts at board value, any bull 2, and the server's total is the target. The receiver throws three darts anywhere and wins the point with a higher total, loses it with a lower one; equal totals replay the point from the serve. The half switches every decided point, starting Left each game. Games go Love, 15, 30, 40, Game, two clear from deuce; the serve passes after each game. First to four games takes the set, with a tiebreak at 3–3 (first to 7, two clear, serves alternate every point). Whoever won the opening throw at the bull throws first and serves first. 1v1 against a guest.",
+};
+---
+
+<TennisDartsSetupForm
+  title="Aces"
+  lockedRows={lockedRows}
+  rules={rules}
+/>

@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  TENNIS_HALVES,
   TennisDartsEngine,
   halfValue,
   isAce,
   tennisDartsEngineFactory,
-  throwerOf,
 } from "@modules/game/tennis-darts.engine.module";
+import { TENNIS_HALVES, throwerOf } from "@modules/game/tennis-match.module";
 import type { DartObservation, DartZoneKey } from "@modules/types";
 
 const seat = (n: number) => ({

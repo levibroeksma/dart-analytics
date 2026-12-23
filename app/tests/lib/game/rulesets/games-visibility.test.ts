@@ -67,6 +67,7 @@ describe("visibleGames", () => {
       "DOLF_V1",
       "FOOTBALL_DARTS_V1",
       "TENNIS_DARTS_V1",
+      "ACES_V1",
     ]);
   });
 
@@ -115,6 +116,7 @@ describe("visibleGames", () => {
         "SHOVE_HAPENNY_V1",
         "NOUGHTS_AND_CROSSES_V1",
         "TENNIS_DARTS_V1",
+        "ACES_V1",
         "BLACKJACK_DARTS_V1",
         "POKER_DARTS_V1",
         "INDY_500_V1",
@@ -278,6 +280,7 @@ const DESIGN_ORDER = [
       "BOWLING_DARTS_V1",
       "FOOTBALL_DARTS_V1",
       "TENNIS_DARTS_V1",
+      "ACES_V1",
     ],
   ],
 ];
@@ -493,6 +496,7 @@ const PLAYERS: Record<string, [string, boolean]> = {
   BOWLING_DARTS_V1: ["2 players", false],
   FOOTBALL_DARTS_V1: ["2 players", false],
   TENNIS_DARTS_V1: ["2 players", false],
+  ACES_V1: ["2 players", false],
 };
 
 describe("cardPlayers", () => {

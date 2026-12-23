@@ -1,6 +1,7 @@
 # Aces
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-19)
+Game type: `ACES`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -198,7 +199,13 @@ again.
 
 ## Capture
 
-Aces is unbuilt; this is the capture shape its V1 is designed for.
+V1 is built on this shape (2026-12-19), hand-written on the dart engine shell
+(`aces.engine.module.ts`) over one `SHARED` stage for the whole match, on the
+proposed readings in Open questions. The match itself (points, games,
+tiebreak, sets) is the one Tennis Darts plays (`tennis-match.module.ts`); only
+a point's rules are Aces' own. The First server is the seat picked in setup's
+who-throws-first step, not a config field. The play and result screens are
+Tennis Darts'.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
   ANALYTICS + VISUAL_BOARD — an Ace is judged on the first dart's ring, the

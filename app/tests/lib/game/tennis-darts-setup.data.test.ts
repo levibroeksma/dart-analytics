@@ -3,6 +3,7 @@ import {
   tennisDartsSetup,
   tennisSetsOf,
 } from "@lib/game/tennis-darts-setup.data";
+import { acesSetup } from "@lib/game/aces-setup.data";
 import type { TennisDartsSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import { singleSlotRecords } from "../../support/single-slot-records";
@@ -22,7 +23,10 @@ const PRESET = {
 const guests = (count: number) =>
   Array.from({ length: count }, (_, index) => ({ displayName: `G${index}` }));
 
-describe("tennisDartsSetup", () => {
+describe.each([
+  { setup: tennisDartsSetup, game: "TENNIS_DARTS", slug: "tennis-darts" },
+  { setup: acesSetup, game: "ACES", slug: "aces" },
+])("$game setup", ({ setup: gameSetup, game, slug }) => {
   let store: TennisDartsSetupContext["$store"];
 
   beforeEach(() => {
@@ -44,7 +48,7 @@ describe("tennisDartsSetup", () => {
 
   function createSetup(guestCount: number): TennisDartsSetupContext {
     return {
-      ...tennisDartsSetup(),
+      ...gameSetup(),
       $store: store,
       presets: [PRESET],
       guests: guests(guestCount),
@@ -70,7 +74,8 @@ describe("tennisDartsSetup", () => {
       rulesetVersionKey: string;
       config: { overrides?: unknown };
     };
-    expect(call.rulesetVersionKey).toBe("TENNIS_DARTS_V1");
+    expect(call.rulesetVersionKey).toBe(`${game}_V1`);
+    expect(vi.mocked(location).href).toBe(`/games/${slug}/play`);
     expect(call.config.overrides).toEqual({ sets: 3 });
   });
 

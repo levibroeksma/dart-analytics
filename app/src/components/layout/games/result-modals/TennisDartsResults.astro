@@ -1,4 +1,15 @@
 ---
+/**
+ * Tennis match results (Tennis Darts, Aces): standings with Sets, Games and
+ * Aces under the game's overline.
+ * @param {string} [title="Tennis Darts"] The game named in the overline
+ */
+interface Props {
+  title?: string;
+}
+
+const { title = "Tennis Darts" }: Props = Astro.props;
+
 import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
 import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
 
@@ -9,6 +20,6 @@ const COLUMNS = [
 ] as const;
 ---
 
-<ResultsModalShell overline="Tennis Darts · Standings">
+<ResultsModalShell overline={`${title} · Standings`}>
   <StandingsSummary columns={COLUMNS} />
 </ResultsModalShell>

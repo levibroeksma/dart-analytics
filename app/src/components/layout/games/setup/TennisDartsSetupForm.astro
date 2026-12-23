@@ -1,4 +1,11 @@
 ---
+/** Tennis match setup form (Tennis Darts; Aces passes its title, rows, rules): locked rows, rules card, MATCH toggle on `sets`. */
+interface Props {
+  title?: string;
+  lockedRows?: { label: string; value: string }[];
+  rules?: { title: string; description: string };
+}
+
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
 import SettingLabel from "./SettingLabel.astro";
@@ -6,7 +13,7 @@ import Toggle from "./Toggle.astro";
 
 // Data
 // One guest; the seat picked to throw first serves the first game.
-const lockedRows = [
+const tennisRows = [
   { label: "POINT", value: "Serve a total, the receiver must beat it" },
   { label: "ACE", value: "Server's first dart in a double" },
   { label: "HALVES", value: "Left or right, switching every point" },
@@ -17,16 +24,21 @@ const setOptions = [
   { value: "3", label: "Best of 3" },
   { value: "5", label: "Best of 5" },
 ];
-const infoSection = {
+const tennisRules = {
   title: "Tennis Darts rules",
   description:
     "Each point the server throws three darts at the current half of the board, then the receiver throws three at the same half and has to beat the server's total; a tie goes to the server. Left is 5, 12, 9, 14, 11, 8, 16, 7, 19; Right is 1, 18, 4, 13, 6, 10, 15, 2, 17; 20, 3 and the bull score nothing. The half switches every point, starting Left each game. A server whose first dart lands in any double wins the point at once: an Ace. Games go Love, 15, 30, 40, Game, two clear from deuce; the serve passes after each game. First to four games takes the set, with a tiebreak at 3–3 (first to 7, two clear, serves alternate every point). Whoever throws first serves first. 1v1 against a guest.",
 };
+const {
+  title = "Tennis Darts",
+  lockedRows = tennisRows,
+  rules = tennisRules,
+}: Props = Astro.props;
 ---
 
 <LockedSetupForm
-  title="Tennis Darts"
-  rules={infoSection}
+  title={title}
+  rules={rules}
   lockedRows={lockedRows}
   allowGuests
   guestRequired

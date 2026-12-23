@@ -378,6 +378,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     title: "Tennis Darts",
     caption: "Serve a total, beat it on return; games, sets and tiebreaks.",
   },
+  {
+    rulesetVersionKey: "ACES_V1",
+    gameTypeKey: "ACES",
+    group: "SPORTS_NIGHT",
+    href: "/games/aces/setup",
+    title: "Aces",
+    caption: "Ace on a double or bull, reach the half, every dart counts.",
+  },
 ];
 
 /**

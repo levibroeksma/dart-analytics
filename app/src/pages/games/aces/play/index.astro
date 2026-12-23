@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import TennisDarts from "@components/layout/games/interfaces/TennisDarts.astro";
+import TennisDartsResults from "@components/layout/games/result-modals/TennisDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Aces — Play"
+  gameTitle="Aces"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="acesPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/aces/setup">
+    {/* Gameplay view: the Tennis Darts screens over the Aces engine */}
+    <TennisDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <TennisDartsResults title="Aces" />
+  </PlayPageShell>
+</GameLayout>

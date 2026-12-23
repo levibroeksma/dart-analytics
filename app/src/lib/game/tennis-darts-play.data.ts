@@ -10,13 +10,21 @@ import {
   tennisDartsStandings,
 } from "@lib/game/tennis-darts-seats";
 import {
-  TENNIS_HALVES,
   TennisDartsEngine,
   foldTennisDartsState,
   halfValue,
   isAce,
 } from "@modules/game/tennis-darts.engine.module";
-import type { TennisDartsSeatState, TennisDartsState } from "@modules/types";
+import { TENNIS_HALVES } from "@modules/game/tennis-match.module";
+import type { AcesEngine } from "@modules/game/aces.engine.module";
+import type {
+  DartObservation,
+  TennisDartsSeatState,
+  TennisDartsState,
+  TennisHalf,
+} from "@modules/types";
+
+type Dart = Pick<DartObservation, "hitTargetNumber" | "hitZoneKey">;
 import type { GamePreviewSegment, TennisDartsPlayContext } from "./types";
 
 const GAME_CALLS = ["Love", "15", "30", "40"];
@@ -47,10 +55,8 @@ function seatNames(ctx: TennisDartsPlayContext, state: TennisDartsState) {
   );
 }
 
-/** `tennisDartsPlay`'s readouts; each reads its instance through `this`. */
-const tennisDartsPlayReadouts = {
-  state: storeFoldedState(foldTennisDartsState),
-
+/** The tennis match readouts both games share; each reads its instance through `this`. */
+const tennisMatchReadouts = {
   /** Play-header subtitle: the set (of how many) and its games, or the tiebreak; the match result once over; blank before the state folds. */
   subtitle(this: TennisDartsPlayContext): string {
     const state = this.state();
@@ -84,19 +90,6 @@ const tennisDartsPlayReadouts = {
     return serveNote(state, seatNames(this, state));
   },
 
-  /** The open (or last) visit's darts: a dart scoring in its half, or the server's one-dart Ace, is a hit. */
-  previewSegments(this: TennisDartsPlayContext): GamePreviewSegment[] {
-    const half = this.state()?.visitHalf ?? "LEFT";
-    const turn = this.$store.game.turns.at(-1);
-    const aced = turn?.darts.length === 1 && turn.completedAt !== null;
-    return playPreviewSegments(
-      this.$store.game.turns,
-      this.hiddenTurnKey,
-      (dart) =>
-        halfValue(dart, half) > 0 || (aced && isAce(dart)) ? "hit" : "miss",
-    );
-  },
-
   /** Each seat's call in the game, games and sets won, and its visit total in the current point. */
   ...seatLabelReadouts<
     TennisDartsPlayContext,
@@ -121,16 +114,56 @@ const tennisDartsPlayReadouts = {
   standings: storedStandings(tennisDartsStandings),
 };
 
-/** Tennis Darts play page. */
-export function tennisDartsPlay() {
+/** How a tennis game marks a dart in the visit preview: `aced` when the turn was the server's one-dart Ace. */
+type PreviewHit = (dart: Dart, half: TennisHalf, aced: boolean) => boolean;
+
+/**
+ * A tennis match play page (Tennis Darts, Aces): the shared readouts over the
+ * game's engine and fold; `previewHit` decides which of the visit's darts the
+ * preview lights.
+ */
+export function tennisMatchPlay(
+  game: {
+    gameTypeKey: "TENNIS_DARTS" | "ACES";
+    engineClass: typeof TennisDartsEngine | typeof AcesEngine;
+    fold: typeof foldTennisDartsState;
+  },
+  previewHit: PreviewHit,
+) {
   return seatRaceBoardPlay(
     {
-      gameTypeKey: "TENNIS_DARTS",
-      rulesetVersionKey: "TENNIS_DARTS_V1",
-      isEngine: (engine): engine is TennisDartsEngine =>
-        engine instanceof TennisDartsEngine,
+      gameTypeKey: game.gameTypeKey,
+      rulesetVersionKey: `${game.gameTypeKey}_V1`,
+      isEngine: (engine): engine is TennisDartsEngine | AcesEngine =>
+        engine instanceof game.engineClass,
       seatResult: tennisDartsSeatResult,
     },
-    tennisDartsPlayReadouts,
+    {
+      ...tennisMatchReadouts,
+      state: storeFoldedState(game.fold),
+      /** The open (or last) visit's darts, lit by the game's `previewHit`. */
+      previewSegments(this: TennisDartsPlayContext): GamePreviewSegment[] {
+        const half = this.state()?.visitHalf ?? "LEFT";
+        const turn = this.$store.game.turns.at(-1);
+        const aced = turn?.darts.length === 1 && turn.completedAt !== null;
+        return playPreviewSegments(
+          this.$store.game.turns,
+          this.hiddenTurnKey,
+          (dart) => (previewHit(dart, half, aced) ? "hit" : "miss"),
+        );
+      },
+    },
+  );
+}
+
+/** Tennis Darts play page: a dart scoring in its half, or the server's one-dart Ace, is a hit. */
+export function tennisDartsPlay() {
+  return tennisMatchPlay(
+    {
+      gameTypeKey: "TENNIS_DARTS",
+      engineClass: TennisDartsEngine,
+      fold: foldTennisDartsState,
+    },
+    (dart, half, aced) => halfValue(dart, half) > 0 || (aced && isAce(dart)),
   );
 }
