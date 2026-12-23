@@ -78,12 +78,14 @@ describe("bowlsDartsPlay readouts", () => {
     const ctx = contextAfter([]);
     expect(ctx.subtitle()).toBe("End 1 · First to 21");
     expect(ctx.jackLabel()).toBe("Jack");
-    expect(ctx.endCaption()).toBe("You throws the jack");
+    expect(ctx.endCaption()).toBe("You to throw");
     expect(
-      ctx.endRows().map((row) => [row.name, row.chips.map((c) => c.state)]),
+      ctx
+        .endRows()
+        .map((row) => [row.name, row.initial, row.chips.map((c) => c.state)]),
     ).toEqual([
-      ["You", ["open", "open", "open"]],
-      ["Sam", ["open", "open", "open"]],
+      ["You", "Y", ["open", "open", "open"]],
+      ["Sam", "S", ["open", "open", "open"]],
     ]);
   });
 
@@ -95,7 +97,7 @@ describe("bowlsDartsPlay readouts", () => {
       { label: "–", state: "dead" },
       { label: "17", state: "live" },
     ]);
-    expect(ctx.endCaption()).toBe("Sam holds 2");
+    expect(ctx.endCaption()).toBe("Holding · Sam +2");
     const level = contextAfter([dart(14), dart(13), miss, miss, dart(15)]);
     expect(level.endCaption()).toBe("Level");
   });
@@ -106,7 +108,7 @@ describe("bowlsDartsPlay readouts", () => {
     expect(ctx.scoreLabelFor("p1")).toBe("2");
     expect(ctx.endsLabelFor("p1")).toBe("1");
     expect(ctx.scoreLabelFor("p2")).toBe("0");
-    expect(ctx.endCaption()).toBe("Sam throws the jack");
+    expect(ctx.endCaption()).toBe("Sam to throw");
   });
 
   it("previews a dart in a segment as a hit, a bull or a miss as dead", () => {

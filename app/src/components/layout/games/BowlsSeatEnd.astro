@@ -4,7 +4,7 @@
  * visual board keeps its full size: the jack as an eyebrow from
  * `jackLabel()`, each seat's darts this end from `endRows()` (a name, then
  * three chips: live number, `–` dead, or still to throw) and the caption
- * from `endCaption()` (who throws the jack, or who holds the end); pulse
+ * from `endCaption()` (who throws the jack, or who holds the end and by how many); pulse
  * skeletons until the state folds.
  */
 const chipClass =
@@ -19,9 +19,10 @@ const chipClass =
   <template x-for="row in endRows()">
     <div class="flex items-center gap-1">
       <span
-        class="h-4 min-w-0 flex-1 truncate text-micro text-muted"
+        class="h-4 w-4 shrink-0 text-center font-mono text-micro text-muted"
         :class="!state() && 'animate-pulse rounded-row bg-skeleton'"
-        x-text="row.name"
+        :title="row.name"
+        x-text="row.initial"
       ></span>
       <template x-for="chip in row.chips">
         <span

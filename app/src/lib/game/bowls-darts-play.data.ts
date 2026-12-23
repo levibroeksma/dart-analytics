@@ -79,25 +79,27 @@ const bowlsDartsPlayReadouts = {
   /** Both seats' darts this end, seat order; open chips while the jack is still to throw, and skeleton rows before the state folds. */
   endRows(this: BowlsDartsPlayContext): BowlsEndRow[] {
     const state = this.state();
-    if (!state) return [0, 1].map(() => ({ name: "", chips: endChips([]) }));
+    if (!state)
+      return [0, 1].map(() => ({ name: "", initial: "", chips: endChips([]) }));
     return state.seats.map((seat) => ({
       name: nameOf(this, seat),
+      initial: nameOf(this, seat).charAt(0).toUpperCase(),
       chips: endChips(inEnd(state) ? seat.endHits : []),
     }));
   },
 
-  /** End panel caption: who throws the jack, or who holds the end so far and by how many (`Levi holds 2`, `Level`). */
+  /** End panel caption: who throws the jack (`Sam to throw`), or who holds the end so far and by how many (`Holding · Sam +2`, `Level`). */
   endCaption(this: BowlsDartsPlayContext): string {
     const state = this.state();
     if (!state || state.status === "COMPLETE") return "";
     if (!inEnd(state))
-      return `${nameOf(this, state.seats[bowlsThrowerOf(state)])} throws the jack`;
+      return `${nameOf(this, state.seats[bowlsThrowerOf(state)])} to throw`;
     const holding = scoreEnd(
       state.jack ?? 0,
       state.seats.map((seat) => seat.endHits),
     );
     if (!holding) return "Level";
-    return `${nameOf(this, state.seats[holding.seat])} holds ${holding.points}`;
+    return `Holding · ${nameOf(this, state.seats[holding.seat])} +${holding.points}`;
   },
 };
 

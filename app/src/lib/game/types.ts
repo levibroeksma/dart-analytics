@@ -2484,7 +2484,11 @@ export interface NoughtsAndCrossesPlayContext
 export type BowlsEndChip = { label: string; state: "live" | "dead" | "open" };
 
 /** One seat's row of the Bowls Darts end panel. */
-export type BowlsEndRow = { name: string; chips: BowlsEndChip[] };
+export type BowlsEndRow = {
+  name: string;
+  initial: string;
+  chips: BowlsEndChip[];
+};
 
 /** Alpine context of the Bowls Darts play page: the end panel (jack, both seats' darts, who holds), per-seat score/ends readouts and the standings. */
 export interface BowlsDartsPlayContext
