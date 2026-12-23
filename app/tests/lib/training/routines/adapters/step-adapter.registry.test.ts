@@ -34,6 +34,7 @@ describe("step adapter registry", () => {
         "DOUBLES_SNAKES_LADDERS",
         "VISIT_PATH",
         "DOUBLES_COUNTDOWN",
+        "MARKS_TO_CLOSE",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -183,6 +184,7 @@ describe("STEP_ADAPTERS titles", () => {
         "GAME:TUOD_V1": "Ten Up One Down",
         "HALVE_IT": "Halve-It",
         "HIT_COUNT": "Hit Count",
+        "MARKS_TO_CLOSE": "A1 Routine",
         "RANDOM_CHECKOUT": "Random Checkout",
         "SCORE_THRESHOLD": "65 or More",
         "SWITCHBLADE": "SwitchBlade",

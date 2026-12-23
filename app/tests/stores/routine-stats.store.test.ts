@@ -669,6 +669,12 @@ describe("routineStatsStore getters", () => {
     }
   });
 
+  it("labels A1 Routine's marks and closed metrics", () => {
+    const store = routineStatsStore();
+    expect(store.metricLabel("marks")).toBe("Marks");
+    expect(store.metricLabel("closed")).toBe("Closed");
+  });
+
   it("labels 420's final remaining metric", () => {
     expect(routineStatsStore().metricLabel("finalRemaining")).toBe(
       "Final remaining",
@@ -696,6 +702,12 @@ describe("routineStatsStore getters", () => {
     expect(store.metricLabel("highestLevel")).toBe("Highest level");
     expect(store.metricLabel("rounds")).toBe("Rounds");
     expect(store.metricLabel("finishes")).toBe("Finishes");
+  });
+
+  it("reads any other metric key as its words in sentence case", () => {
+    const store = routineStatsStore();
+    expect(store.metricLabel("bestChain")).toBe("Best chain");
+    expect(store.metricLabel("points")).toBe("Points");
   });
 
   it("labels Catch 40's attempts metric", () => {

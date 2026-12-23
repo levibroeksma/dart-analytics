@@ -1027,6 +1027,24 @@ One visit of three darts per round at the round's double (the bullseye in round 
 
 ---
 
+## A1 Routine
+
+Configuration:
+
+```text
+duration: 20m
+
+targets (fixed): 20, 19, 18, 17, 16, 15, 14, 13, bull
+marks to close (fixed): 5
+hit threshold (fixed): 2 of 3 darts
+```
+
+Each round is one visit of three darts at every open target, from 20 down to the bull; any bed counts, and either bull. A visit with two or more darts on target adds one mark per hit; five marks close a target, which later rounds skip. The run ends when all nine are closed. Rules: `docs/game-rules/training/exercises/a1-routine.md`.
+
+**Implemented** (`MARKS_TO_CLOSE_V1`, `app/src/modules/training/exercises/marks-to-close.engine.module.ts`, seed `0095`): empty configuration; a hand-written `DartExerciseSpec` on the dart-exercise shell, since no kernel walks a rotating set of open targets ([pending:marks-to-close-exercise]). Darts store no intent (any bed counts), so the target is derived from the dart order. Marks cap at five per target. One turn per visit. State carries the round, marks per target, marks, closed targets, hits and darts; `ends` finishes the run and the step completes on that dart through `COMPLETES_ON_DART`; a finished run's round is its step headline (`finishRounds`). Routine step only in V1 (2026-12-23).
+
+---
+
 ## Game Exercise
 
 Configuration:

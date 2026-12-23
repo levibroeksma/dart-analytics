@@ -94,6 +94,11 @@ import { HALVE_IT_PATH } from "@modules/training/exercises/halve-it.engine.modul
 import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-ladders.engine.module";
 import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
 import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
+import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-close.engine.module";
+import {
+  MARKS_TO_CLOSE,
+  MARKS_TO_CLOSE_TARGETS,
+} from "@modules/training/exercises/marks-to-close.engine.module";
 import {
   DOUBLES_COUNTDOWN_PATH,
   DOUBLES_COUNTDOWN_START,
@@ -138,6 +143,7 @@ const DART_ENGINE_RECORDERS = [
   ["snakesLaddersEngine", "recordSnakesLaddersDart"],
   ["visitPathEngine", "recordVisitPathDart"],
   ["doublesCountdownEngine", "recordDoublesCountdownDart"],
+  ["marksToCloseEngine", "recordMarksToCloseDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -145,11 +151,12 @@ const DART_ENGINE_RECORDERS = [
 
 type DartRecorderName = (typeof DART_ENGINE_RECORDERS)[number][1];
 
-/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21). */
+/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close). */
 const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutSequenceEngine",
   "snakesLaddersEngine",
   "doublesCountdownEngine",
+  "marksToCloseEngine",
 ]);
 
 function recordInto(
@@ -196,6 +203,33 @@ function routeChipsOf(path: readonly TrackTarget[], index: number): string {
 /** The chip at `index` within `routeChipsOf()`'s page. */
 function routeChipIndexOf(path: readonly TrackTarget[], index: number): number {
   return chipPage(path.map(chipLabel), index).index;
+}
+
+/** A path exercise's `<prefix>Route()` and `<prefix>ChipIndex()` readouts. */
+type PathChipReadouts<P extends string> = Record<
+  `${P}Route`,
+  (this: RoutinePlayContext) => string
+> &
+  Record<`${P}ChipIndex`, (this: RoutinePlayContext) => number>;
+
+/**
+ * A path exercise's two chip readouts: the path paged around the current
+ * entry (`routeChipsOf`) and that entry's chip (`routeChipIndexOf`), both
+ * read at `indexOf(this)`.
+ */
+function pathChipReadouts<P extends string>(
+  prefix: P,
+  path: readonly TrackTarget[],
+  indexOf: (ctx: RoutinePlayContext) => number,
+): PathChipReadouts<P> {
+  return {
+    [`${prefix}Route`](this: RoutinePlayContext) {
+      return routeChipsOf(path, indexOf(this));
+    },
+    [`${prefix}ChipIndex`](this: RoutinePlayContext) {
+      return routeChipIndexOf(path, indexOf(this));
+    },
+  } as PathChipReadouts<P>;
 }
 
 /** Hits over darts as a percentage display; zero while no engine is open. */
@@ -268,6 +302,7 @@ const routinePlayMethods = {
     | SnakesLaddersEngine
     | VisitPathEngine
     | DoublesCountdownEngine
+    | MarksToCloseEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1107,22 +1142,6 @@ const routinePlayMethods = {
     return this.halveItEngine?.state().total ?? 0;
   },
 
-  /** Halve-It's list as chips, paged around the current round (`chipPage`); a zone keeps its words with a no-break space. */
-  halveItRoute(this: RoutinePlayContext): string {
-    return routeChipsOf(
-      HALVE_IT_PATH,
-      this.halveItEngine?.state().targetIndex ?? 0,
-    );
-  },
-
-  /** The current round's chip within `halveItRoute()`'s page. */
-  halveItChipIndex(this: RoutinePlayContext): number {
-    return routeChipIndexOf(
-      HALVE_IT_PATH,
-      this.halveItEngine?.state().targetIndex ?? 0,
-    );
-  },
-
   halveItRound(this: RoutinePlayContext): number {
     return this.halveItEngine?.state().round ?? 1;
   },
@@ -1142,22 +1161,6 @@ const routinePlayMethods = {
 
   snakesLaddersTargetLabel(this: RoutinePlayContext): string {
     return targetLabelOf(this.snakesLaddersEngine?.state().currentLevel);
-  },
-
-  /** The ladder as chips, paged around the current level (`chipPage`). */
-  snakesLaddersRoute(this: RoutinePlayContext): string {
-    return routeChipsOf(
-      SNAKES_LADDERS_PATH,
-      this.snakesLaddersEngine?.state().levelIndex ?? 0,
-    );
-  },
-
-  /** The current level's chip within `snakesLaddersRoute()`'s page. */
-  snakesLaddersChipIndex(this: RoutinePlayContext): number {
-    return routeChipIndexOf(
-      SNAKES_LADDERS_PATH,
-      this.snakesLaddersEngine?.state().levelIndex ?? 0,
-    );
   },
 
   snakesLaddersHighest(this: RoutinePlayContext): string {
@@ -1208,22 +1211,6 @@ const routinePlayMethods = {
     );
   },
 
-  /** The countdown's path as chips, paged around the current round (`chipPage`). */
-  doublesCountdownRoute(this: RoutinePlayContext): string {
-    return routeChipsOf(
-      DOUBLES_COUNTDOWN_PATH,
-      this.doublesCountdownEngine?.state().targetIndex ?? 0,
-    );
-  },
-
-  /** The current round's chip within `doublesCountdownRoute()`'s page. */
-  doublesCountdownChipIndex(this: RoutinePlayContext): number {
-    return routeChipIndexOf(
-      DOUBLES_COUNTDOWN_PATH,
-      this.doublesCountdownEngine?.state().targetIndex ?? 0,
-    );
-  },
-
   /** The round in play out of the path's 21, as "7/21". */
   doublesCountdownRound(this: RoutinePlayContext): string {
     const state = this.doublesCountdownEngine?.state();
@@ -1241,6 +1228,49 @@ const routinePlayMethods = {
   doublesCountdownRate(this: RoutinePlayContext): string {
     return hitRateOf(this.doublesCountdownEngine?.state());
   },
+
+  marksToCloseMarks(this: RoutinePlayContext): number {
+    return this.marksToCloseEngine?.state().marks ?? 0;
+  },
+
+  marksToCloseRound(this: RoutinePlayContext): number {
+    return this.marksToCloseEngine?.state().round ?? 1;
+  },
+
+  /** The current target's marks out of five, as "3/5". */
+  marksToCloseTargetMarks(this: RoutinePlayContext): string {
+    const state = this.marksToCloseEngine?.state();
+    const marks = state?.marksPerTarget[state.targetIndex] ?? 0;
+    return `${marks}/${MARKS_TO_CLOSE}`;
+  },
+
+  /** Closed targets out of nine, as "4/9". */
+  marksToCloseClosed(this: RoutinePlayContext): string {
+    const closed = this.marksToCloseEngine?.state().closed ?? 0;
+    return `${closed}/${MARKS_TO_CLOSE_TARGETS.length}`;
+  },
+
+  /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
+  ...pathChipReadouts(
+    "halveIt",
+    HALVE_IT_PATH,
+    (ctx) => ctx.halveItEngine?.state().targetIndex ?? 0,
+  ),
+  ...pathChipReadouts(
+    "snakesLadders",
+    SNAKES_LADDERS_PATH,
+    (ctx) => ctx.snakesLaddersEngine?.state().levelIndex ?? 0,
+  ),
+  ...pathChipReadouts(
+    "doublesCountdown",
+    DOUBLES_COUNTDOWN_PATH,
+    (ctx) => ctx.doublesCountdownEngine?.state().targetIndex ?? 0,
+  ),
+  ...pathChipReadouts(
+    "marksToClose",
+    MARKS_TO_CLOSE_TARGETS,
+    (ctx) => ctx.marksToCloseEngine?.state().targetIndex ?? 0,
+  ),
 
   dartsThrown(this: RoutinePlayContext): number {
     return this.activeDartEngine()?.state().dartsThrown ?? 0;
@@ -1393,6 +1423,7 @@ function emptyEngineSlots() {
     snakesLaddersEngine: null,
     visitPathEngine: null,
     doublesCountdownEngine: null,
+    marksToCloseEngine: null,
   };
 }
 

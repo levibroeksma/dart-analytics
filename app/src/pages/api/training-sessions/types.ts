@@ -22,6 +22,7 @@ const ExerciseTypeKey = z.enum([
   "DOUBLES_SNAKES_LADDERS",
   "VISIT_PATH",
   "DOUBLES_COUNTDOWN",
+  "MARKS_TO_CLOSE",
   "GAME",
 ]);
 

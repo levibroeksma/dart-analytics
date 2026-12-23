@@ -26,6 +26,7 @@ export type StepAdapterKey =
   | "DOUBLES_SNAKES_LADDERS"
   | "VISIT_PATH"
   | "DOUBLES_COUNTDOWN"
+  | "MARKS_TO_CLOSE"
   | `GAME:${string}`;
 
 /** The play page's own `x-if` switch — one template block per panel. */
@@ -47,6 +48,7 @@ export type StepPanel =
   | "doubles-snakes-ladders"
   | "visit-path"
   | "doubles-countdown"
+  | "marks-to-close"
   | "tuod"
   | "score-training"
   | "one-twenty-one"

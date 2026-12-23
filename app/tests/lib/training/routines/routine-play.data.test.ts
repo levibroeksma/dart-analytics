@@ -4427,6 +4427,98 @@ describe("routinePlay — 420 play", () => {
   });
 });
 
+const A1_STEP = {
+  ...SNAKES_LADDERS_STEP,
+  exerciseTypeKey: "MARKS_TO_CLOSE",
+  exerciseRulesetVersionKey: "MARKS_TO_CLOSE_V1",
+};
+const A1_ROUTE = "20 19 18 17 16 15";
+
+describe("routinePlay — A1 Routine play", () => {
+  const S20 = {
+    hitTargetNumber: 20,
+    hitZoneKey: "SINGLE" as const,
+    locationX: 0,
+    locationY: -130,
+  };
+  const MISS = {
+    hitTargetNumber: null,
+    hitZoneKey: "MISS" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    Object.defineProperty(globalThis, "location", {
+      value: { href: "" },
+      writable: true,
+      configurable: true,
+    });
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [A1_STEP] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("builds the engine on 20 with nothing marked", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    expect(store.activeDartEngine()).toBe(store.marksToCloseEngine);
+    expect(store.marksToCloseMarks()).toBe(0);
+    expect(store.marksToCloseRoute()).toBe(A1_ROUTE);
+    expect(store.marksToCloseChipIndex()).toBe(0);
+    expect(store.marksToCloseTargetMarks()).toBe("0/5");
+    expect(store.marksToCloseClosed()).toBe("0/9");
+    expect(store.marksToCloseRound()).toBe(1);
+  });
+
+  it("two hits mark the target, then the run moves to 19", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    [S20, S20, MISS].forEach((d) => store.recordMarksToCloseDart(d));
+    expect(store.marksToCloseMarks()).toBe(2);
+    expect(store.marksToCloseChipIndex()).toBe(1);
+    expect(store.marksToCloseTargetMarks()).toBe("0/5");
+  });
+
+  it("completes the step once all nine targets are closed", async () => {
+    const sessionApi = await import("@client/api/sessions");
+    vi.mocked(sessionApi.appendBatch).mockResolvedValue(undefined as never);
+    vi.mocked(sessionApi.completeSession).mockResolvedValue(undefined as never);
+    vi.mocked(trainingApi.completeTraining).mockResolvedValue({
+      activityId: "act-1",
+      completedAt: "2026-12-23T12:00:00.000Z",
+    });
+    const store = makeStore();
+    await startRoutine(store);
+
+    const hitOn = (n: number) => ({
+      ...S20,
+      hitTargetNumber: n,
+      hitZoneKey: n === 25 ? ("OUTER_BULL" as const) : ("SINGLE" as const),
+    });
+    for (let round = 0; round < 2; round += 1)
+      for (const n of [20, 19, 18, 17, 16, 15, 14, 13, 25])
+        [0, 1, 2].forEach(() => store.recordMarksToCloseDart(hitOn(n)));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(sessionApi.appendBatch).toHaveBeenCalledTimes(1);
+    expect(store.stepSummaries[0]).toMatchObject({ stepKey: "MARKS_TO_CLOSE" });
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

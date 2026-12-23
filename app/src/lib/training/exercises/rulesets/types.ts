@@ -24,7 +24,8 @@ export type ExerciseRulesetVersionKey =
   | "HALVE_IT_V1"
   | "DOUBLES_SNAKES_LADDERS_V1"
   | "VISIT_PATH_V1"
-  | "DOUBLES_COUNTDOWN_V1";
+  | "DOUBLES_COUNTDOWN_V1"
+  | "MARKS_TO_CLOSE_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -355,6 +356,15 @@ export type DoublesCountdownConfigData = z.infer<
   typeof DoublesCountdownV1Config
 >;
 
+/**
+ * Marks to Close v1 ("A1 Routine"): nothing to configure; the targets (20
+ * down to 13, then the bull), five marks to close and the two-hit threshold
+ * are fixed (`docs/game-rules/training/exercises/a1-routine.md`).
+ */
+export const MarksToCloseV1Config = EmptyV1Config;
+
+export type MarksToCloseConfigData = z.infer<typeof MarksToCloseV1Config>;
+
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
   z.ZodType
@@ -376,4 +386,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   DOUBLES_SNAKES_LADDERS_V1: SnakesLaddersV1Config,
   VISIT_PATH_V1: VisitPathV1Config,
   DOUBLES_COUNTDOWN_V1: DoublesCountdownV1Config,
+  MARKS_TO_CLOSE_V1: MarksToCloseV1Config,
 };

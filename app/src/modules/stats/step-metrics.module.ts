@@ -6,6 +6,36 @@ import type {
 } from "./types";
 
 /**
+ * A run that can finish on its own (Snakes & Ladders, 420, A1 Routine): its
+ * headline is the lowest finished-run value, then `extra`, finishes, darts
+ * and hits, rated hits over darts.
+ */
+function finishRunSpec(
+  headline: string,
+  extra: StepMetricSpec["metrics"],
+): StepMetricSpec {
+  return {
+    metrics: {
+      [headline]: "min",
+      ...extra,
+      finishes: "sum",
+      darts: "sum",
+      hits: "sum",
+    },
+    headline,
+    direction: "lower",
+    rates: [["hits", "darts"]],
+  };
+}
+
+/** A finishing run's state fields: `extra`, then finishes, darts and hits. */
+function finishRunFields(
+  extra: Record<string, string>,
+): Record<string, string> {
+  return { ...extra, finishes: "finishes", darts: "dartsThrown", hits: "hits" };
+}
+
+/**
  * Each dart exercise kind's step-metric contract (D372 decision 7), read
  * from the same engine state `routine-summary.module.ts`'s `summarise*`
  * functions read, so the routine summary modal and the `/statistics`
@@ -100,19 +130,11 @@ export const STEP_METRIC_SPECS: Readonly<
     direction: "higher",
     rates: [["hits", "darts"]],
   },
-  DOUBLES_SNAKES_LADDERS: {
-    metrics: {
-      finishRounds: "min",
-      highestLevel: "max",
-      rounds: "sum",
-      finishes: "sum",
-      darts: "sum",
-      hits: "sum",
-    },
-    headline: "finishRounds",
-    direction: "lower",
-    rates: [["hits", "darts"]],
-  },
+  DOUBLES_SNAKES_LADDERS: finishRunSpec("finishRounds", {
+    highestLevel: "max",
+    rounds: "sum",
+  }),
+
   VISIT_PATH: {
     metrics: {
       checkouts: "sum",
@@ -129,18 +151,12 @@ export const STEP_METRIC_SPECS: Readonly<
       ["twoOfThree", "attempts"],
     ],
   },
-  DOUBLES_COUNTDOWN: {
-    metrics: {
-      finalRemaining: "min",
-      rounds: "sum",
-      finishes: "sum",
-      darts: "sum",
-      hits: "sum",
-    },
-    headline: "finalRemaining",
-    direction: "lower",
-    rates: [["hits", "darts"]],
-  },
+  DOUBLES_COUNTDOWN: finishRunSpec("finalRemaining", { rounds: "sum" }),
+
+  MARKS_TO_CLOSE: finishRunSpec("finishRounds", {
+    marks: "max",
+    closed: "max",
+  }),
 };
 
 /**
@@ -240,13 +256,11 @@ const STATE_FIELDS: Readonly<
     darts: "dartsThrown",
     hits: "hits",
   },
-  DOUBLES_SNAKES_LADDERS: {
+  DOUBLES_SNAKES_LADDERS: finishRunFields({
     highestLevel: "highestLevelNumber",
     rounds: "rounds",
-    finishes: "finishes",
-    darts: "dartsThrown",
-    hits: "hits",
-  },
+  }),
+
   VISIT_PATH: {
     checkouts: "checkouts",
     attempts: "attempts",
@@ -255,12 +269,9 @@ const STATE_FIELDS: Readonly<
     bullseyes: "bullseyes",
     darts: "dartsThrown",
   },
-  DOUBLES_COUNTDOWN: {
-    rounds: "rounds",
-    finishes: "finishes",
-    darts: "dartsThrown",
-    hits: "hits",
-  },
+  DOUBLES_COUNTDOWN: finishRunFields({ rounds: "rounds" }),
+
+  MARKS_TO_CLOSE: finishRunFields({ marks: "marks", closed: "closed" }),
 };
 
 /**
@@ -272,6 +283,7 @@ const FINISHED_ONLY: Readonly<
 > = {
   DOUBLES_SNAKES_LADDERS: { finishRounds: "rounds" },
   DOUBLES_COUNTDOWN: { finalRemaining: "remaining" },
+  MARKS_TO_CLOSE: { finishRounds: "round" },
 };
 
 function finishedOnlyMetrics(

@@ -42,6 +42,7 @@ const ENGINE_FAMILIES: readonly [
   ["snakesLaddersEngine", "hitCount"],
   ["visitPathEngine", "hitCount"],
   ["doublesCountdownEngine", "hitCount"],
+  ["marksToCloseEngine", "hitCount"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
