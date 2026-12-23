@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 import json
+import os
 import re
 import subprocess
 import sys
 
 
-def current_branch():
+def branch_of(folder):
     try:
         out = subprocess.run(
             ["git", "rev-parse", "--abbrev-ref", "HEAD"],
             capture_output=True,
             text=True,
             check=True,
+            cwd=folder,
         )
         return out.stdout.strip()
     except Exception:
@@ -41,15 +43,38 @@ command = payload.get("tool_input", {}).get("command", "")
 if not command:
     sys.exit(0)
 
-branch = current_branch()
-on_main = branch in ("main", "master")
-
 # Anchored to a command boundary (string start, a shell separator, a newline
 # or an opening parenthesis) so the hook reads actual git invocations, not
 # prose mentioning "git commit" or "git push" inside a quoted message. GIT
 # allows global options between `git` and the subcommand (`git -C . commit`).
 BOUNDARY = r"(?:\A|[;&|\n(]\s*)"
 GIT = r"git(?:\s+-[cC]\s+\S+)*\s+"
+PATH = r"(\"[^\"]*\"|'[^']*'|[^\s;&|)]+)"
+
+
+def folders(command, start):
+    """The session's folder plus every folder a `cd` or `git -C` moves to."""
+    seen = [start]
+    here = start
+    moves = BOUNDARY + r"cd\s+" + PATH + r"|\bgit(?:\s+-c\s+\S+)*\s+-C\s+" + PATH
+    for move in re.finditer(moves, command):
+        target = os.path.expanduser((move.group(1) or move.group(2)).strip("\"'"))
+        folder = os.path.normpath(os.path.join(here, target))
+        seen.append(folder)
+        if move.group(1):
+            here = folder
+    return seen
+
+
+# The hook process can start in the main checkout while the session works in a
+# linked worktree, so the payload's `cwd` decides, not the process folder. One
+# folder on main is enough to block.
+session = payload.get("cwd") or ""
+start = session if os.path.isdir(session) else os.getcwd()
+branches = [branch_of(folder) for folder in folders(command, start)]
+branch = next((b for b in branches if b in ("main", "master")), "")
+on_main = branch != ""
+
 is_commit = re.search(BOUNDARY + GIT + r"commit\b", command) is not None
 is_merge = re.search(BOUNDARY + GIT + r"merge\b", command) is not None
 is_push = re.search(BOUNDARY + GIT + r"push\b", command) is not None
