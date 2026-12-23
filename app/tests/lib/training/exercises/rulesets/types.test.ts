@@ -12,6 +12,7 @@ import {
   SnakesLaddersV1Config,
   VisitPathV1Config,
   DoublesCountdownV1Config,
+  MarksToCloseV1Config,
   SwitchbladeV1Config,
   DoublesLockV1Config,
   SwitchingChainV1Config,
@@ -463,6 +464,19 @@ describe("DoublesCountdownV1Config", () => {
   it("is registered under DOUBLES_COUNTDOWN_V1", () => {
     expect(EXERCISE_RULESET_CONFIGS.DOUBLES_COUNTDOWN_V1).toBe(
       DoublesCountdownV1Config,
+    );
+  });
+});
+
+describe("MarksToCloseV1Config", () => {
+  it("is the empty config; targets, marks and threshold are fixed", () => {
+    expect(MarksToCloseV1Config).toBe(EmptyV1Config);
+    expect(MarksToCloseV1Config.safeParse({ marks: 3 }).success).toBe(false);
+  });
+
+  it("is registered under MARKS_TO_CLOSE_V1", () => {
+    expect(EXERCISE_RULESET_CONFIGS.MARKS_TO_CLOSE_V1).toBe(
+      MarksToCloseV1Config,
     );
   });
 });

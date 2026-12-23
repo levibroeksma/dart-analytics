@@ -112,6 +112,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "A missed round is gone. Settle and start the next one fresh.",
     "The bullseye in round 21 counts 50. Finish strong.",
   ],
+  MARKS_TO_CLOSE: [
+    "Group your darts. A single hit in a visit scores no mark.",
+    "Any bed counts. Aim for the fattest part of the number.",
+    "Closed numbers drop out. Reset your stance for each new target.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

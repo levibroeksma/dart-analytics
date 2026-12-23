@@ -217,3 +217,15 @@ describe("Doubles Countdown (420) validator", () => {
     expect(exerciseRulesetWritesDarts("DOUBLES_COUNTDOWN_V1")).toBe(true);
   });
 });
+
+describe("Marks to Close (A1 Routine) validator", () => {
+  it("resolves MARKS_TO_CLOSE_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("MARKS_TO_CLOSE_V1");
+    expect(validator?.validateConfig({ config: {} })).toEqual({
+      ok: true,
+      config: {},
+    });
+    expect(validator?.validateConfig({ config: { marks: 3 } }).ok).toBe(false);
+    expect(exerciseRulesetWritesDarts("MARKS_TO_CLOSE_V1")).toBe(true);
+  });
+});

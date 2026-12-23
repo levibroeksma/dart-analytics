@@ -165,6 +165,29 @@ export type DoublesCountdownState = Record<
   status: "IN_PROGRESS" | "COMPLETE";
 };
 
+/**
+ * Marks to Close ("A1 Routine") state, derived by replaying `facts()`
+ * (`foldMarksToCloseState`). `round` is the round in play (the finishing
+ * round once `finishes` is 1); `marks` sums `marksPerTarget`, each capped at
+ * five; `visitHits` and `dartsInVisit` describe the open visit.
+ */
+export type MarksToCloseState = Record<
+  | "targetIndex"
+  | "round"
+  | "visits"
+  | "marks"
+  | "closed"
+  | "finishes"
+  | "hits"
+  | "dartsThrown"
+  | "dartsInVisit"
+  | "visitHits",
+  number
+> & {
+  marksPerTarget: number[];
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";
 

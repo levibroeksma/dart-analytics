@@ -23,6 +23,7 @@ import type {
   SnakesLaddersState,
   VisitPathState,
   DoublesCountdownState,
+  MarksToCloseState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -533,6 +534,22 @@ export function summariseDoublesCountdown(
     rows: [
       { label: "Remaining", value: String(state.remaining) },
       ...finishRunRows(stepMetrics("DOUBLES_COUNTDOWN", state, NO_FACTS)),
+    ],
+  };
+}
+
+/** A1 Routine's result: the round reached, marks and closed targets, whether all nine closed, darts and hit rate. */
+export function summariseMarksToClose(
+  state: MarksToCloseState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("MARKS_TO_CLOSE", state, NO_FACTS);
+  return {
+    stepKey: "MARKS_TO_CLOSE",
+    label: "A1 Routine",
+    rows: [
+      { label: "Marks", value: `${metrics.marks}/45` },
+      { label: "Closed", value: `${metrics.closed}/9` },
+      ...finishRunRows({ ...metrics, rounds: state.round }),
     ],
   };
 }

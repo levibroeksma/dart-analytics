@@ -84,31 +84,21 @@ const ROUTINE_CACHE_PARAMS = {
 /** One step session page, matching the Games tab's own page size. */
 const STEP_SESSION_LIMIT = 25;
 
-/** Display names for every `STEP_METRIC_SPECS` metric key; an unknown key shows as itself. */
+/**
+ * Metric keys whose display name is not their own words in sentence case;
+ * every other `STEP_METRIC_SPECS` key reads as itself (`bestChain` →
+ * "Best chain").
+ */
 const STEP_METRIC_LABELS: Readonly<Record<string, string>> = {
-  points: "Points",
-  darts: "Darts",
-  hits: "Hits",
-  bestChain: "Best chain",
-  sequences: "Sequences",
-  beats: "Beats",
-  visits: "Visits",
-  checkouts: "Checkouts",
-  throws: "Throws",
-  bullseyes: "Bullseyes",
-  bulls: "Bulls",
-  attempts: "Attempts",
-  bonus: "Bonus",
-  locks: "Locks",
-  halvings: "Halvings",
-  highestLevel: "Highest level",
-  rounds: "Rounds",
-  finishes: "Finishes",
   finishRounds: "Rounds to finish",
   twoOfThree: "2 of 3",
-  trebles: "Trebles",
-  finalRemaining: "Final remaining",
 };
+
+/** A camelCase metric key as sentence-case words. */
+function sentenceCaseKey(key: string): string {
+  const words = key.replace(/([A-Z])/g, " $1").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 type SeriesView = CachedSeries<unknown> | null;
 type StatsRange = RoutineSectionParams & { bucket: Bucket };
@@ -556,7 +546,7 @@ export function routineStatsStore() {
     },
 
     metricLabel(key: string): string {
-      return STEP_METRIC_LABELS[key] ?? key;
+      return STEP_METRIC_LABELS[key] ?? sentenceCaseKey(key);
     },
 
     get routineVolumeTotals() {

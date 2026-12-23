@@ -304,6 +304,26 @@ describe("StartTrainingResponse", () => {
       }).success,
     ).toBe(true);
   });
+  it("accepts a MARKS_TO_CLOSE step", () => {
+    expect(
+      StartTrainingResponse.safeParse({
+        activityId: "act-1",
+        routineTemplateId: "rt-1",
+        routineName: "Custom",
+        steps: [
+          {
+            sequenceNumber: 1,
+            exerciseTypeKey: "MARKS_TO_CLOSE",
+            exerciseRulesetVersionKey: "MARKS_TO_CLOSE_V1",
+            gameTypeKey: null,
+            gameRulesetVersionKey: null,
+            durationSeconds: 600,
+            configuration: {},
+          },
+        ],
+      }).success,
+    ).toBe(true);
+  });
 
   it("accepts a BULL_UP step", () => {
     expect(

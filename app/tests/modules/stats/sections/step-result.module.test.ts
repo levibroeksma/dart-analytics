@@ -655,6 +655,46 @@ describe("foldStepResult 170 Practice", () => {
   });
 });
 
+describe("foldStepResult A1 Routine", () => {
+  const visit = (
+    sessionId: string,
+    turn: number,
+    target: number,
+    hits: number,
+  ) =>
+    [0, 1, 2].map((i) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "MARKS_TO_CLOSE_V1",
+        configuration: {},
+        turnSequence: turn,
+        dartNumber: i + 1,
+        intendedTargetNumber: null,
+        intendedZoneKey: null,
+        hitTargetNumber: i < hits ? target : null,
+        hitZoneKey: i < hits ? "SINGLE" : "MISS",
+        score: 0,
+      }),
+    );
+
+  it("replays marks, closed targets, darts and hits; an unfinished run has no finish rounds", () => {
+    const result = foldStepResult("MARKS_TO_CLOSE", [
+      ...visit("a", 1, 20, 3),
+      ...visit("a", 2, 19, 1),
+      ...visit("b", 1, 20, 2),
+    ]);
+    expect(result.metrics).toEqual({
+      marks: 3,
+      closed: 0,
+      finishes: 0,
+      darts: 9,
+      hits: 6,
+    });
+    expect(result.headlineMin).toBeNull();
+    expect(result.sessions).toBe(2);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

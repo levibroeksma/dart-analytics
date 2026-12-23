@@ -16,6 +16,7 @@ import {
   summariseSnakesLadders,
   summariseVisitPath,
   summariseDoublesCountdown,
+  summariseMarksToClose,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -30,6 +31,7 @@ import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.eng
 import { switchbladeEngineFactory } from "@modules/training/exercises/switchblade.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
+import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -550,6 +552,34 @@ describe("summariseDoublesCountdown", () => {
     expect(summary.rows).toEqual(COUNTDOWN_ROWS);
   });
 });
+
+describe("summariseMarksToClose", () => {
+  it("reads marks, closed targets, round, finish, darts and rate", () => {
+    const engine = marksToCloseEngineFactory.create({});
+    [
+      dart(20, "SINGLE"),
+      dart(20, "TREBLE"),
+      dart(null, "MISS"),
+      dart(19, "SINGLE"),
+      dart(null, "MISS"),
+      dart(null, "MISS"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseMarksToClose(engine.state());
+    expect(summary.stepKey).toBe("MARKS_TO_CLOSE");
+    expect(summary.label).toBe("A1 Routine");
+    expect(summary.rows).toEqual(MARKS_ROWS);
+  });
+});
+
+const MARKS_ROWS = [
+  { label: "Marks", value: "2/45" },
+  { label: "Closed", value: "0/9" },
+  { label: "Rounds", value: "1" },
+  { label: "Finished", value: "No" },
+  { label: "Darts", value: "6" },
+  { label: "Hit rate", value: "50.00%" },
+];
 
 const COUNTDOWN_ROWS = [
   { label: "Remaining", value: "412" },

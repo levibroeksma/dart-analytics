@@ -1543,6 +1543,19 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'HIT_COUNT'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise MARKS_TO_CLOSE
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 6, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 18, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 22, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'MARKS_TO_CLOSE'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise RANDOM_CHECKOUT
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES

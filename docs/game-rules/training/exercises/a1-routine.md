@@ -1,8 +1,8 @@
 # A1 Routine
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
 Entry points: routine step
-Kernel: MARKS
+Kernel: HAND_WRITTEN
 
 ## Features
 
@@ -147,6 +147,9 @@ defaults. The 20-minute preset is a draft value, not sourced.
 - Sources differ. dolfdarts.com: in a 2+ hit visit, **each hit** is a mark,
   and targets rotate every round. GoDartsPro (via its A1 summary): a 2+ hit
   visit is **one** mark, and each number is finished before the next. This
-  file follows dolfdarts.com; which is the original?
+  file follows dolfdarts.com; which is the original? **V1 reading
+  (2026-12-23):** dolfdarts.com — each hit of a 2+ hit visit is a mark, and
+  targets rotate every round.
 - A target with four marks hit three times: closed with seven, or do extra
-  marks matter? (No effect on rounds; only on a marks readout.)
+  marks matter? (No effect on rounds; only on a marks readout.) **V1
+  reading (2026-12-23):** marks cap at five, so the full set reads 45.

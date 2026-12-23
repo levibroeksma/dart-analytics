@@ -30,6 +30,7 @@ import type { HalveItEngine } from "@modules/training/exercises/halve-it.engine.
 import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-ladders.engine.module";
 import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
 import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
+import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-close.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -59,7 +60,8 @@ export type ExercisePreviewFamily =
   | "hitCount"
   | "switchblade"
   | "doublesLock"
-  | "halveIt";
+  | "halveIt"
+  | "marks";
 
 /** The engine slots `exerciseFamily()` reads. */
 export type ExerciseEngineSlots = Pick<
@@ -79,6 +81,7 @@ export type ExerciseEngineSlots = Pick<
   | "snakesLaddersEngine"
   | "visitPathEngine"
   | "doublesCountdownEngine"
+  | "marksToCloseEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -160,6 +163,7 @@ export type RoutinePlayContext = {
   snakesLaddersEngine: SnakesLaddersEngine | null;
   visitPathEngine: VisitPathEngine | null;
   doublesCountdownEngine: DoublesCountdownEngine | null;
+  marksToCloseEngine: MarksToCloseEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -349,6 +353,14 @@ export type RoutinePlayContext = {
   doublesCountdownHits: Readout<number>;
   doublesCountdownRate: Readout<string>;
   recordDoublesCountdownDart: DartRecorder;
+  marksToCloseMarks: Readout<number>;
+  marksToCloseRoute: Readout<string>;
+  marksToCloseChipIndex: Readout<number>;
+  marksToCloseRound: Readout<number>;
+  marksToCloseTargetLabel: Readout<string>;
+  marksToCloseTargetMarks: Readout<string>;
+  marksToCloseClosed: Readout<string>;
+  recordMarksToCloseDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -369,6 +381,7 @@ export type RoutinePlayContext = {
     | SnakesLaddersEngine
     | VisitPathEngine
     | DoublesCountdownEngine
+    | MarksToCloseEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

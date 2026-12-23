@@ -17,6 +17,7 @@ import { randomCheckoutEngineFactory } from "@modules/training/exercises/random-
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
+import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -214,6 +215,16 @@ function fixtures(): Fixture[] {
     dart(null, "MISS"),
   ].forEach((d) => countdown.record(d));
 
+  const marksToClose = marksToCloseEngineFactory.create({});
+  [
+    dart(20, "SINGLE"),
+    dart(20, "TREBLE"),
+    dart(null, "MISS"),
+    dart(19, "SINGLE"),
+    dart(null, "MISS"),
+    dart(null, "MISS"),
+  ].forEach((d) => marksToClose.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -317,6 +328,12 @@ function fixtures(): Fixture[] {
       state: countdown.state(),
       facts: countdown.facts(),
       expected: { rounds: 2, finishes: 0, darts: 6, hits: 3 },
+    },
+    {
+      kind: "MARKS_TO_CLOSE",
+      state: marksToClose.state(),
+      facts: marksToClose.facts(),
+      expected: { marks: 2, closed: 0, finishes: 0, darts: 6, hits: 3 },
     },
   ];
 }
