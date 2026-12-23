@@ -1,4 +1,4 @@
-Bowls Darts V1, from engine to screens in one PR ([pending:bowls-darts-ends]):
+Bowls Darts V1, from engine to screens in one PR (D0626):
 - `bowls-darts.engine.module.ts`, hand-written on the dart shell over one `SHARED` stage:
   - Two seats; seat 1 throws the first jack and the jack passes every end.
   - A jack dart is a one-dart turn, re-thrown on a bull or a miss; then the other seat's three darts, then the jack thrower's.
