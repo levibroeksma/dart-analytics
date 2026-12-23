@@ -1,0 +1,27 @@
+---
+/**
+ * Snooker Darts play interface: two seats, each with its snooker total as the
+ * big value; the reds, the colour chips (tap to call) and the caption sit in
+ * the thrower's seat card (`SnookerSeatTable` in the `rows` slot) so the
+ * visual board keeps its full size; the waiting seat shows its best break.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
+import SnookerSeatTable from "@components/layout/games/SnookerSeatTable.astro";
+---
+
+<NumberBullMissPlayScreen
+  bigKey="scoreLabel"
+  tiles={[{ label: "Best", key: "bestLabel" }]}
+  seatCount={2}
+  {...props}
+>
+  <SnookerSeatTable slot="rows" />
+</NumberBullMissPlayScreen>

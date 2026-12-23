@@ -1,6 +1,7 @@
 # Snooker Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
+Game type: `SNOOKER_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -163,7 +164,7 @@ highest break (snooker points).
 
 ## Capture
 
-Snooker Darts is unbuilt; this is the capture shape its V1 is designed for.
+V1 ships this capture shape (`app/src/modules/game/snooker-darts.engine.module.ts`): a turn is a break, closed by the miss that ends it. The call is tapped on the colour chips before the dart.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
   ANALYTICS + VISUAL_BOARD — a pot is read off the dart's number, and the
@@ -174,10 +175,9 @@ Snooker Darts is unbuilt; this is the capture shape its V1 is designed for.
   colour's number as the dart's intended target, because a missed dart cannot
   say what was called and the foul depends on it. No ring is stored with it,
   since any ring pots the colour, so a target number would sit with no intended
-  zone — and `chk_dart_target_consistency`
-  (`database/migrations/0007_constraints.sql:86-92`) rejects a dart that has a
-  target number but no zone. As written, this capture cannot be stored today
-  (see Open questions, **Blocked**). Hit = number and ring where it landed. `score` = the dart's **board** score (S16 = 16, T20 = 60, outer
+  zone. Migration `0056` dropped `chk_dart_target_consistency`, which had
+  rejected that shape (owner's choice, 2026-12-23). In the final colours the
+  fixed target is stored the same way. Hit = number and ring where it landed. `score` = the dart's **board** score (S16 = 16, T20 = 60, outer
   bull = 25, miss = 0), never the snooker points.
 - **Stage type:** one shared stage for the frame — a miss changes the
   opponent's total, and the reds are one pool for both seats — as 501's
@@ -215,15 +215,6 @@ Snooker Darts is unbuilt; this is the capture shape its V1 is designed for.
   while potting. V1 reads a turn as a break, ending only on a miss.
 - Colour after the last red: if it is missed, the opponent starts the final
   colours at yellow, as V1 reads it. Confirm.
-- **Blocked (V1 capture):** the called colour must be recorded, because a
-  missed colour's foul (4, 5, 6 or 7) depends on it. The only place for it is
-  the dart's intended target number, and a target number with no intended zone
-  is rejected by `chk_dart_target_consistency`
-  (`database/migrations/0007_constraints.sql:86-92`). Needs a decision before
-  V1 capture can be specified: a called-colour fact stored another way, or the
-  constraint relaxed for this case. Same blocker as Singles Training's (see
-  `singles-training.md` §Open questions). A UI to record the call is also
-  needed.
 - Is a call needed in the final colours? The source states a call only after a
   red ("After potting a red, you must nominate (call) your colour") and says the
   six colours "must now be potted in ascending order", so the target is fixed

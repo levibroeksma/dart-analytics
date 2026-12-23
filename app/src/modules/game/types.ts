@@ -636,6 +636,8 @@ export type DartObservation = {
   hitZoneKey: DartZoneKey;
   locationX: number | null;
   locationY: number | null;
+  /** The aim the thrower declared before this dart, when the game asks for one (Snooker Darts' called colour); it wins over the engine's own intent. */
+  intent?: DartIntent;
 };
 
 /** Score Training accepts a visit total under QUICK_SCORE, one dart under VISUAL_BOARD. */
@@ -1428,6 +1430,33 @@ export type LawnDartsState = MultiSeatState<LawnDartsSeatState> & {
   thrower: number;
   visitDarts: number;
   seats: LawnDartsSeatState[];
+};
+
+/** One Snooker Darts seat: its snooker points, reds and colours potted, fouls it conceded, its current and highest break (points), darts thrown, and whether it won. */
+export type SnookerDartsSeatState = SeatState & {
+  score: number;
+  won: boolean;
+  reds: number;
+  colours: number;
+  fouls: number;
+  breakPoints: number;
+  bestBreak: number;
+  darts: number;
+};
+
+/** What the thrower must pot next (`snooker-darts.md` §Turn and break): any red, the colour it calls, or the fixed final colour. */
+export type SnookerPhase = "RED" | "COLOUR" | "FINAL";
+
+/** Snooker Darts's folded state: the reds still on (1–15), the phase, the final colour's index (yellow 0 to black 5), the seat at the table, and `visitDarts` 1 while its break runs (a miss closes the turn); `winningSideKey` once the black is potted, null on a tie. */
+export type SnookerDartsState = MultiSeatState<SnookerDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  redsLeft: number[];
+  phase: SnookerPhase;
+  finalIndex: number;
+  thrower: number;
+  visitDarts: number;
+  seats: SnookerDartsSeatState[];
 };
 
 /** A Tennis Darts half of the board (`tennis-darts.md` §The halves). */

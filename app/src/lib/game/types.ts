@@ -32,6 +32,7 @@ import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.modu
 import type { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
 import type { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import type { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
+import type { SnookerDartsEngine } from "@modules/game/snooker-darts.engine.module";
 import type { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -84,6 +85,8 @@ import type {
   BowlsDartsState,
   LawnDartsSeatState,
   LawnDartsState,
+  SnookerDartsSeatState,
+  SnookerDartsState,
   TennisDartsState,
   BlackjackDartsState,
   BlackjackRank,
@@ -151,6 +154,7 @@ import type {
   NoughtsAndCrossesSnapshot,
   BowlsDartsSnapshot,
   LawnDartsSnapshot,
+  SnookerDartsSnapshot,
   TennisDartsSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
@@ -842,6 +846,9 @@ export type BowlsDartsSetupContext = GotchaSetupContext & {
 
 /** Lawn Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
 export type LawnDartsSetupContext = GotchaSetupContext;
+
+/** Snooker Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
+export type SnookerDartsSetupContext = GotchaSetupContext;
 
 /** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type TennisDartsSetupContext = GotchaSetupContext & {
@@ -1964,6 +1971,28 @@ export type LawnDartsStanding = Standing<
 /** Stored final snapshot of a Lawn Darts session; `winningSideKey` is the side on exactly 21. */
 export type LawnDartsResultsSnapshot = SeatRaceResults<LawnDartsSeatResult>;
 
+/** One seat's Snooker Darts result: whether it won, its snooker total, reds and colours potted, fouls conceded and its highest break. */
+export type SnookerDartsSeatResult = Pick<
+  SnookerDartsSeatState,
+  | "participantRef"
+  | "sideKey"
+  | "won"
+  | "score"
+  | "reds"
+  | "colours"
+  | "fouls"
+  | "bestBreak"
+>;
+
+/** One standings row on the Snooker Darts results sheet: the winner first. */
+export type SnookerDartsStanding = Standing<
+  SnookerDartsSeatResult & { place: string }
+>;
+
+/** Stored final snapshot of a Snooker Darts session; `winningSideKey` is the higher total, null on a tie. */
+export type SnookerDartsResultsSnapshot =
+  SeatRaceResults<SnookerDartsSeatResult>;
+
 /** Stored final snapshot of a Poker Darts session; `winningSideKey` is the seat with the most points after any sudden-death. */
 export type PokerDartsResultsSnapshot = SeatRaceResults<PokerDartsSeatResult>;
 
@@ -2526,6 +2555,34 @@ export interface BowlsDartsPlayContext
   endRows(this: BowlsDartsPlayContext): BowlsEndRow[];
   endCaption(this: BowlsDartsPlayContext): string;
   standings(this: BowlsDartsPlayContext): BowlsDartsStanding[];
+}
+
+/** One colour chip in Snooker Darts' table panel: its number, label, value and whether it is the ball on, called, potted (final colours) or idle. */
+export type SnookerColourChip = {
+  number: number;
+  label: string;
+  value: number;
+  state: "on" | "called" | "potted" | "idle";
+};
+
+/** Alpine context of the Snooker Darts play page: per-seat score and best-break readouts, the table panel (reds left, colour chips, caption), the pending call and the standings. */
+export interface SnookerDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      SnookerDartsPlayContext,
+      SnookerDartsSnapshot,
+      SnookerDartsEngine,
+      SnookerDartsResultsSnapshot,
+      SnookerDartsState
+    >,
+    SeatLabelReadouts<SnookerDartsPlayContext, "score" | "best"> {
+  call: number | null;
+  hiddenTurnKey: string | null;
+  callColour(this: SnookerDartsPlayContext, number: number): void;
+  tableLabel(this: SnookerDartsPlayContext): string;
+  colourChips(this: SnookerDartsPlayContext): SnookerColourChip[];
+  tableCaption(this: SnookerDartsPlayContext): string;
+  standings(this: SnookerDartsPlayContext): SnookerDartsStanding[];
 }
 
 /** Alpine context of the Lawn Darts play page: per-seat score, round ringers and total ringers readouts, and the standings. */

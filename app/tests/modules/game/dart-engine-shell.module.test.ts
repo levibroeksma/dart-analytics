@@ -369,6 +369,18 @@ describe("dartGameEngineClass — specs without the hooks", () => {
       intendedZoneKey: null,
     });
   });
+
+  it("records the thrower's declared intent over the spec's own", () => {
+    const engine = new (dartGameEngineClass(spec))({ limit: 10 });
+    engine.record({
+      ...T20,
+      intent: { intendedTargetNumber: 19, intendedZoneKey: null },
+    });
+    expect(engine.facts().turns[0].darts[0]).toMatchObject({
+      intendedTargetNumber: 19,
+      intendedZoneKey: null,
+    });
+  });
 });
 
 describe("dartGameEngineClass — coordinate capture", () => {

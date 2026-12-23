@@ -1,0 +1,47 @@
+---
+/**
+ * Snooker Darts' table inside the thrower's seat card (`rows` slot), so the
+ * visual board keeps its full size: `tableLabel()` as the eyebrow (reds left
+ * or final colours), the 15 reds (struck once potted), the six colour chips
+ * from `colourChips()` (tap one to call it while a colour is on) and the
+ * caption from `tableCaption()`; pulse skeletons until the state folds.
+ */
+const REDS = Array.from({ length: 15 }, (_, index) => index + 1);
+const chipClass =
+  "!state() ? 'animate-pulse bg-skeleton text-transparent' : { on: 'bg-accent/20 text-foreground', called: 'bg-accent text-accent-foreground', potted: 'text-muted opacity-35 line-through', idle: 'bg-surface-raised text-muted' }[chip.state]";
+---
+
+<div class="flex min-w-0 flex-col gap-1.5">
+  <span
+    class="h-4 font-mono text-eyebrow-sm font-semibold uppercase text-muted"
+    x-text="tableLabel()"
+  ></span>
+  <ol class="grid grid-cols-5 gap-1">
+    {REDS.map((red) => (
+      <li
+        class="flex h-5 items-center justify-center rounded-row font-mono text-micro tabular-nums"
+        :class={`!state() ? 'animate-pulse bg-skeleton text-transparent' : state().redsLeft.includes(${red}) ? 'bg-accent/20 text-foreground' : 'text-muted opacity-35 line-through'`}
+      >
+        {red}
+      </li>
+    ))}
+  </ol>
+  <div class="grid grid-cols-3 gap-1">
+    <template x-for="chip in colourChips()">
+      <button
+        type="button"
+        class="flex h-8 items-center justify-center rounded-row font-mono text-sm tabular-nums"
+        :class={chipClass}
+        :aria-label="'Call ' + chip.label"
+        :aria-pressed="chip.state === 'called'"
+        @click="callColour(chip.number)"
+        x-text="chip.label"
+      ></button>
+    </template>
+  </div>
+  <span
+    class="h-4 truncate font-mono text-micro uppercase text-muted"
+    :class="!state() && 'animate-pulse rounded-row bg-skeleton'"
+    x-text="tableCaption()"
+  ></span>
+</div>

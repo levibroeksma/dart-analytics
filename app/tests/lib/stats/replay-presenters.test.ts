@@ -25,6 +25,7 @@ import { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
 import { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
+import { SnookerDartsEngine } from "@modules/game/snooker-darts.engine.module";
 import { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import { AcesEngine } from "@modules/game/aces.engine.module";
 import { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -1960,6 +1961,55 @@ describe("REPLAY_PRESENTERS.LAWN_DARTS", () => {
         [true, false],
       ]),
     ).toEqual(["1", "3"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.SNOOKER_DARTS", () => {
+  const config = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const single = (hitTargetNumber: number | null, call?: number) => ({
+    hitTargetNumber,
+    hitZoneKey:
+      hitTargetNumber === null ? ("MISS" as const) : ("INNER_SINGLE" as const),
+    locationX: null,
+    locationY: null,
+    ...(call !== undefined && {
+      intent: { intendedTargetNumber: call, intendedZoneKey: null },
+    }),
+  });
+
+  function lastBreakCells(breaks: ReturnType<typeof single>[][]) {
+    const engine = new SnookerDartsEngine(config);
+    for (const visit of breaks.slice(0, -1))
+      for (const dart of visit) engine.record(dart);
+    const before = engine.state();
+    for (const dart of breaks.at(-1)!) engine.record(dart);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.SNOOKER_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the break's pots and the points it scored", () => {
+    // A red, the pink, then a miss: two pots, 7 points.
+    expect(lastBreakCells([[single(4), single(20, 20), single(null)]])).toEqual(
+      ["2", "7"],
+    );
   });
 });
 

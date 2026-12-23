@@ -1,0 +1,15 @@
+---
+/** Snooker Darts results: standings with the snooker total, highest break and fouls conceded; equal totals are a tie. */
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Score", key: "score" },
+  { label: "Break", key: "bestBreak" },
+  { label: "Fouls", key: "fouls" },
+] as const;
+---
+
+<ResultsModalShell overline="Snooker Darts · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

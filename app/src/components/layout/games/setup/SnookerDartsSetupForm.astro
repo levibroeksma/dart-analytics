@@ -1,0 +1,27 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One guest, as `snooker-darts-seats.ts` (a prerendered form cannot import
+// that client module).
+const lockedRows = [
+  { label: "REDS", value: "1 to 15, 1 point each" },
+  { label: "COLOURS", value: "16 to 20 and bull, 2 to 7" },
+  { label: "BREAK", value: "Red, then a called colour" },
+  { label: "FOUL", value: "A miss pays 4 or the colour" },
+];
+const infoSection = {
+  title: "Snooker Darts rules",
+  description:
+    "A frame of snooker on the board, you at the table first. Numbers 1 to 15 are the reds: a dart in any ring of a red still on pots it for 1 point, and that red is gone. Then call a colour before your dart: 16 yellow 2, 17 green 3, 18 brown 4, 19 blue 5, 20 pink 6, bull black 7. Pot it for its value; it stays on, and you go back to a red. You keep throwing while you pot. Anything else is a foul: your opponent gets 4 points, or the called colour's value if higher, and takes the table. Once the reds are gone, the colours go yellow to black in order. Potting the black ends the frame; the higher total wins. 1v1 against a guest.",
+};
+---
+
+<LockedSetupForm
+  title="Snooker Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

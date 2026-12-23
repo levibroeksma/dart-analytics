@@ -4,7 +4,7 @@
 -- Runs assertions against a live database for
 -- migrations/0056_dart_intent_number_without_zone.sql (D193):
 --
---   1. chk_dart_target_consistency is gone from darts.
+--   1. darts no longer has chk_dart_target_consistency.
 --   2. chk_intended_target still bounds intended_target_number.
 --
 -- Reads the catalog only; nothing is written. The transaction
@@ -30,7 +30,7 @@ CREATE TEMP TABLE verification_results (
 -- ------------------------------------------------------------
 INSERT INTO verification_results
 SELECT '1',
-    'chk_dart_target_consistency is dropped from darts',
+    'chk_dart_target_consistency is dropped on darts',
     CASE
         WHEN count(*) = 0 THEN 'PASS'
         ELSE 'FAIL'

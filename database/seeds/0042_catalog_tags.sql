@@ -1199,6 +1199,30 @@ SELECT * FROM (VALUES
   ((SELECT id FROM game_types WHERE implementation_key = 'SINGLES_TRAINING'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 32, FALSE, now())
 ) AS v (game_type_id, tag_context_id, tag_id, is_primary, created_at)
 WHERE v.game_type_id IS NOT NULL;
+-- game SNOOKER_DARTS
+INSERT INTO game_type_tags (game_type_id, tag_context_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 2, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 6, TRUE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 12, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 14, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 18, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 27, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 33, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'), 40, FALSE, now())
+) AS v (game_type_id, tag_context_id, tag_id, is_primary, created_at)
+WHERE v.game_type_id IS NOT NULL;
+INSERT INTO game_type_tags (game_type_id, tag_context_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 2, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 6, TRUE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 12, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 14, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 18, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 27, FALSE, now()),
+  ((SELECT id FROM game_types WHERE implementation_key = 'SNOOKER_DARTS'), (SELECT id FROM tag_contexts WHERE implementation_key = 'ROUTINE_STEP'), 33, FALSE, now())
+) AS v (game_type_id, tag_context_id, tag_id, is_primary, created_at)
+WHERE v.game_type_id IS NOT NULL;
 -- game STEEPLECHASE
 INSERT INTO game_type_tags (game_type_id, tag_context_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES
