@@ -3,8 +3,7 @@
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
-import SettingLabel from "./SettingLabel.astro";
-import Toggle from "./Toggle.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 import UserSection from "./UserSection.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
 import { SHANGHAI_RANGES } from "@lib/game/shanghai-ranges.data";
@@ -73,16 +72,7 @@ const settings = [
   />
   <SettingSectionShell>
     {settings.map((setting) => (
-      <div class="flex flex-col gap-2">
-        <SettingLabel text={setting.label} />
-        <Toggle
-          orientation="horizontal"
-          options={setting.options}
-          x-model={setting.model}
-          hint={setting.hint}
-          class="w-full"
-        />
-      </div>
+      <ToggleSetting {...setting} />
     ))}
   </SettingSectionShell>
 </SetupShell>

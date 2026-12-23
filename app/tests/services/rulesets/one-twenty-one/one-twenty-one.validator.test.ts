@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   oneTwentyOneValidator,
   oneTwentyOneV2Validator,
+  oneTwentyOneV3Validator,
 } from "@services/rulesets/one-twenty-one/one-twenty-one.validator";
 import type { DartFactInput } from "@routes/types";
 
@@ -271,5 +272,31 @@ describe("createOneTwentyOneValidator builder", () => {
         inputModeKey: "QUICK_SCORE",
       }).valid,
     ).toBe(true);
+  });
+});
+
+describe("oneTwentyOneV3Validator", () => {
+  const config = {
+    duration_type: "TARGET",
+    dart_budget: 3,
+    fail_rule: "EXTREME",
+    safehouse: true,
+  };
+  const quickScore = {
+    captureModeKey: "RECREATIONAL",
+    inputModeKey: "QUICK_SCORE",
+  };
+
+  it("accepts a full config and refuses one without its fail rule", () => {
+    const { fail_rule: _failRule, ...withoutFailRule } = config;
+    expect(
+      oneTwentyOneV3Validator.validateConfig({ config, ...quickScore }).valid,
+    ).toBe(true);
+    expect(
+      oneTwentyOneV3Validator.validateConfig({
+        config: withoutFailRule,
+        ...quickScore,
+      }).valid,
+    ).toBe(false);
   });
 });

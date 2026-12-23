@@ -4,49 +4,49 @@ import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import UserSection from "./UserSection.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 import DurationSoloFields from "./DurationSoloFields.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
 import { oneTwentyOneDurationBounds } from "@lib/game/one-twenty-one-duration";
-
-const formatOpts = [
-  { value: "TARGET", label: "170" },
-  { value: "ROUNDS", label: "Rounds" },
-  { value: "MINUTES", label: "Time" },
-];
-const rounds = oneTwentyOneDurationBounds("ROUNDS");
-const minutes = oneTwentyOneDurationBounds("MINUTES");
-const soloHint =
-  "Rounds and Time are solo only — with a guest or bot, check out 170 to win.";
-
-const infoSection = {
-  title: "121 rules",
-  description:
-    "Start at 121 and check out to exactly zero on a double, using up to 3 visits (9 darts). Check out and the target climbs by one — 122, 123, and so on. Miss all 3 visits and you try the same target again. Check out 170 to win, or stop after your chosen number of rounds or minutes.",
-};
+import {
+  ONE_TWENTY_ONE_FORMATS,
+  ONE_TWENTY_ONE_INFO,
+  ONE_TWENTY_ONE_LADDER_SETTINGS,
+  ONE_TWENTY_ONE_SOLO_HINT,
+} from "@lib/game/one-twenty-one-options.data";
 ---
 
 <SetupShell title="121">
   <UserSection
     allowGuests
-    allowDartbot={supportsDartbot("121_V1")}
+    allowDartbot={supportsDartbot("121_V3")}
   />
   <InfoSection
-    title={infoSection.title}
-    description={infoSection.description}
+    title={ONE_TWENTY_ONE_INFO.title}
+    description={ONE_TWENTY_ONE_INFO.description}
   />
   <SettingSectionShell>
     <template x-if="guests.length === 0 && !bot">
       <DurationSoloFields
-        formatOptions={formatOpts}
-        rounds={rounds}
-        minutes={minutes}
-        soloHint={soloHint}
+        formatOptions={ONE_TWENTY_ONE_FORMATS}
+        rounds={oneTwentyOneDurationBounds("ROUNDS")}
+        minutes={oneTwentyOneDurationBounds("MINUTES")}
+        soloHint={ONE_TWENTY_ONE_SOLO_HINT}
       />
     </template>
     <template x-if="guests.length > 0 || bot">
       <p class="px-0.5 text-xs text-muted">
         Check out 170 to win — Rounds and Time modes are solo only.
       </p>
+    </template>
+    {ONE_TWENTY_ONE_LADDER_SETTINGS.map((setting) => (
+      <ToggleSetting {...setting} />
+    ))}
+    <template x-if="failRule !== 'EASY'">
+      <Switch
+        label="Safehouse"
+        x-model="safehouse"
+      />
     </template>
     <Switch
       label="Show checkout hints"

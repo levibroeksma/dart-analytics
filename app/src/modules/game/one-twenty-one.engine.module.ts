@@ -1,6 +1,7 @@
 import type {
   OneTwentyOneSnapshot,
   OneTwentyOneV2Snapshot,
+  OneTwentyOneV3Snapshot,
   Seated,
 } from "@lib/types";
 import { checkoutDartsRejection } from "./checkout-darts.module";
@@ -11,12 +12,7 @@ import {
   foldCheckoutSeats,
   initialCheckoutSeat,
 } from "./checkout-kernel.module";
-import {
-  ladderTarget,
-  untilWon,
-  walkTotalJudge,
-  winAtCap,
-} from "./checkout-policies";
+import { walkTotalJudge, winAtCap } from "./checkout-policies";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
@@ -51,20 +47,55 @@ import type {
 
 const START_TARGET = 121;
 const CAP_TARGET = 170;
-const VISITS_PER_ATTEMPT = 3;
 const DARTS_PER_VISIT = 3;
 const MAX_VISIT_SCORE = 180;
 
 /**
- * Both ruleset versions' seated config, unioned. `121_V1`'s carries no
+ * Every ruleset version's seated config, unioned. `121_V1`'s carries no
  * duration fields at all (its schema is `{}`); `121_V2`'s always carries
- * `durationType`, and `durationValue` when the mode needs one.
+ * `durationType`, and `durationValue` when the mode needs one; `121_V3`'s
+ * adds the dart budget, the fail rule and the safehouse.
  */
 type OneTwentyOneEngineConfig =
-  Seated<OneTwentyOneSnapshot> | Seated<OneTwentyOneV2Snapshot>;
+  | Seated<OneTwentyOneSnapshot>
+  | Seated<OneTwentyOneV2Snapshot>
+  | Seated<OneTwentyOneV3Snapshot>;
+
+/** The ladder rules a session plays under, resolved from its config. */
+type LadderSettings = {
+  visitsPerAttempt: number;
+  failRule: OneTwentyOneV3Snapshot["failRule"];
+  safehouse: boolean;
+};
+
+/** A seat's ladder bookkeeping: the target a fail never drops below, and the highest target it has played. */
+type LadderMarks = { floor: number; highest: number };
+
+/** `121_V1` and `121_V2`: 9 darts per target, a fail keeps the target. */
+const CLASSIC_SETTINGS: LadderSettings = {
+  visitsPerAttempt: 3,
+  failRule: "EASY",
+  safehouse: false,
+};
+
+function settingsOf(config: OneTwentyOneEngineConfig): LadderSettings {
+  if (!("dartBudget" in config)) return CLASSIC_SETTINGS;
+  return {
+    visitsPerAttempt: config.dartBudget / DARTS_PER_VISIT,
+    failRule: config.failRule,
+    safehouse: config.safehouse,
+  };
+}
+
+/** Visits one attempt at a target allows: the dart budget in 3-dart visits. */
+export function oneTwentyOneVisitsPerAttempt(
+  config: OneTwentyOneEngineConfig,
+): number {
+  return settingsOf(config).visitsPerAttempt;
+}
 
 /**
- * Normalizes either ruleset version's config into one shape. `"durationType"
+ * Normalizes any ruleset version's config into one shape. `"durationType"
  * in config` is false for every `121_V1` config (an empty `{seats}` — the
  * key is genuinely absent, not merely `undefined`), so a `121_V1`-created
  * engine always reads `TARGET` here regardless of what config it is handed —
@@ -106,23 +137,64 @@ function isPlayableVisitScore(scoreAttempted: number): boolean {
   );
 }
 
-/** The ladder on the Checkout kernel: 3 visits per attempt, +1 on a pass up to the cap, which wins. */
-function rules(): CheckoutRules<null> {
+function nextUp(target: number): number {
+  return Math.min(CAP_TARGET, target + 1);
+}
+
+/** The target a failed attempt leads to under each fail rule. */
+function targetAfterFail(
+  target: number,
+  floor: number,
+  failRule: LadderSettings["failRule"],
+): number {
+  if (failRule === "HARD") return Math.max(floor, target - 1);
+  return failRule === "EXTREME" ? floor : target;
+}
+
+/** The marks after a passed attempt; under the safehouse a first-visit checkout raises the floor to its target. */
+function marksAfterPass(
+  seat: CheckoutSeat<LadderMarks>,
+  safehouse: boolean,
+): LadderMarks {
+  const { floor, highest } = seat.ext;
   return {
-    visitsPerAttempt: VISITS_PER_ATTEMPT,
-    judge: walkTotalJudge,
-    onAttemptClose: winAtCap(CAP_TARGET),
-    nextTarget: untilWon(ladderTarget(1, 0, START_TARGET, CAP_TARGET)),
+    floor:
+      safehouse && seat.visitIndex === 0 ? Math.max(floor, seat.target) : floor,
+    highest: Math.max(highest, nextUp(seat.target)),
   };
 }
 
-function initialSeat(): CheckoutSeat<null> {
-  return initialCheckoutSeat(START_TARGET, null);
+/** The ladder on the Checkout kernel: +1 on a pass up to the cap, which wins; `failRule` places a miss. */
+function rules(settings: LadderSettings): CheckoutRules<LadderMarks> {
+  const { visitsPerAttempt, failRule, safehouse } = settings;
+  const capped = winAtCap(CAP_TARGET);
+  return {
+    visitsPerAttempt,
+    judge: walkTotalJudge,
+    onAttemptClose: (seat, passed) =>
+      capped(
+        passed ? { ...seat, ext: marksAfterPass(seat, safehouse) } : seat,
+        passed,
+      ),
+    nextTarget: (seat, passed) => {
+      if (seat.status === "WON") return null;
+      return passed
+        ? nextUp(seat.target)
+        : targetAfterFail(seat.target, seat.ext.floor, failRule);
+    },
+  };
+}
+
+function initialSeat(): CheckoutSeat<LadderMarks> {
+  return initialCheckoutSeat(START_TARGET, {
+    floor: START_TARGET,
+    highest: START_TARGET,
+  });
 }
 
 /** Projects a kernel seat onto `OneTwentyOneSeatState`; a `WON` seat has 0 remaining. */
 function seatState(
-  seat: CheckoutSeat<null>,
+  seat: CheckoutSeat<LadderMarks>,
   identity: SeatState,
 ): OneTwentyOneSeatState {
   const won = seat.status === "WON";
@@ -134,11 +206,15 @@ function seatState(
     visitsThisAttempt: seat.visitIndex,
     status: won ? "WON" : "IN_PROGRESS",
     attemptsCompleted: seat.attempts,
+    floorTarget: seat.ext.floor,
+    highestTarget: seat.ext.highest,
   };
 }
 
 /** The kernel seat a `OneTwentyOneSeatState` stands for, with its visit starting from `remainingInAttempt`. */
-function seatFromState(state: OneTwentyOneSeatState): CheckoutSeat<null> {
+function seatFromState(
+  state: OneTwentyOneSeatState,
+): CheckoutSeat<LadderMarks> {
   return {
     ...initialSeat(),
     target: state.currentTarget,
@@ -147,6 +223,7 @@ function seatFromState(state: OneTwentyOneSeatState): CheckoutSeat<null> {
     visitIndex: state.visitsThisAttempt,
     attemptIndex: state.attemptsCompleted,
     attempts: state.attemptsCompleted,
+    ext: { floor: state.floorTarget, highest: state.highestTarget },
   };
 }
 
@@ -230,17 +307,17 @@ function checkoutDartsRejectionFor(
 }
 
 /**
- * Whether the attempt's final (3rd) visit can no longer reach a double-out
- * finish with the darts still in hand; visits 1 and 2 never close this way.
+ * Whether the attempt's final visit can no longer reach a double-out finish
+ * with the darts still in hand; an earlier visit never closes this way.
  * `dartsThrown` is the visit's dart count so far.
  */
 function finalVisitHasNoFinishLeft(
-  visitIndex: number,
+  isFinalVisit: boolean,
   remainingAfter: number,
   dartsThrown: number,
 ): boolean {
   return (
-    visitIndex === VISITS_PER_ATTEMPT - 1 &&
+    isFinalVisit &&
     !isCheckoutReachable(remainingAfter, DARTS_PER_VISIT - dartsThrown)
   );
 }
@@ -249,9 +326,10 @@ function finalVisitHasNoFinishLeft(
  * Folds one FINISHED visit onto one seat's `OneTwentyOneSeatState`, as one
  * Checkout kernel step on the visit's stored total. A checkout at the cap
  * target (170) wins that seat's own race; any other checkout climbs the
- * target by one and opens a fresh 3-visit budget. A visit that neither checks
- * out nor is the attempt's 3rd carries its remaining score to the next visit;
- * the 3rd non-checkout visit stays on the same target with a fresh budget.
+ * target by one and opens a fresh budget. A visit that neither checks out nor
+ * is the budget's last carries its remaining score to the next visit; the
+ * budget's last non-checkout visit moves the target as the fail rule says.
+ * Without `settings` the seat plays 9 darts per target and keeps it on a fail.
  * @throws when `scoreAttempted` is not a whole number within `0..180`, when
  *   the reported dart counts cannot finish the visit, or when the seat is
  *   already complete; the caller's state is left untouched.
@@ -259,6 +337,7 @@ function finalVisitHasNoFinishLeft(
 export function applyOneTwentyOneVisit(
   state: OneTwentyOneSeatState,
   input: OneTwentyOneVisitInput,
+  settings: LadderSettings = CLASSIC_SETTINGS,
 ): OneTwentyOneSeatState {
   if (!isPlayableVisitScore(input.scoreAttempted)) {
     throw new Error(`Enter a score between 0 and ${MAX_VISIT_SCORE}.`);
@@ -277,7 +356,11 @@ export function applyOneTwentyOneVisit(
     input,
   ).scored;
   return seatState(
-    applyCheckoutVisit(seatFromState(state), storedVisit(scored), rules()),
+    applyCheckoutVisit(
+      seatFromState(state),
+      storedVisit(scored),
+      rules(settings),
+    ),
     state,
   );
 }
@@ -307,7 +390,7 @@ export function foldOneTwentyOneState(
     facts.turns,
     config.seats,
     initialSeat(),
-    rules(),
+    rules(settingsOf(config)),
   ).map((seat, index) => seatState(seat, config.seats[index]));
 
   const winningSideKey =
@@ -344,7 +427,7 @@ function ownSeat(
  */
 function resolveDartVisit(
   start: number,
-  visitIndex: number,
+  isFinalVisit: boolean,
   darts: readonly DartFact[],
 ): { resolved: boolean; total: number } {
   const thrown = sumDartScores(darts);
@@ -360,7 +443,7 @@ function resolveDartVisit(
       outcome.checkedOut ||
       darts.length === DARTS_PER_VISIT ||
       finalVisitHasNoFinishLeft(
-        visitIndex,
+        isFinalVisit,
         outcome.remainingAfter,
         darts.length,
       ),
@@ -368,17 +451,26 @@ function resolveDartVisit(
   };
 }
 
+/** Whether the visit `seat` plays next, or has open, is its budget's last. */
+function isFinalVisitOf(
+  seat: OneTwentyOneSeatState,
+  config: OneTwentyOneEngineConfig,
+): boolean {
+  return seat.visitsThisAttempt === oneTwentyOneVisitsPerAttempt(config) - 1;
+}
+
 /** Whether a board visit still takes darts; `state` shows its seat's live remainder. */
 function isOneTwentyOneVisitOpen(
   turn: TurnFact,
   state: OneTwentyOneState,
+  config: OneTwentyOneEngineConfig,
 ): boolean {
   if (turn.completedAt !== null) return false;
   if (turn.darts.length === 0) return true;
   const seat = ownSeat(state, turn.participantRef);
   return !resolveDartVisit(
     seat.remainingInAttempt + sumDartScores(turn.darts),
-    seat.visitsThisAttempt,
+    isFinalVisitOf(seat, config),
     turn.darts,
   ).resolved;
 }
@@ -389,11 +481,12 @@ function settledTotal(
   _closed: OneTwentyOneState,
   participantRef: string,
   turn: TurnFact,
+  config: OneTwentyOneEngineConfig,
 ): number {
   const seat = ownSeat(opened, participantRef);
   return resolveDartVisit(
     seat.remainingInAttempt,
-    seat.visitsThisAttempt,
+    isFinalVisitOf(seat, config),
     turn.darts,
   ).total;
 }
@@ -454,7 +547,7 @@ function wouldCompleteDart(
 /**
  * Whether recording `input` closes the active seat's attempt with a checkout
  * (climb or cap) that also completes the session. Only a checkout is
- * predicted; a 3rd-visit fail that ends the session completes silently.
+ * predicted; a failed attempt that ends the session completes silently.
  */
 function wouldCompleteSession(
   state: OneTwentyOneState,
@@ -467,7 +560,7 @@ function wouldCompleteSession(
     return wouldCompleteDart(seat, input, config, state.timerExpired);
   if (!isPlayableVisitScore(input.scoreAttempted)) return false;
   if (checkoutDartsRejectionFor(seat, input) !== null) return false;
-  const after = applyOneTwentyOneVisit(seat, input);
+  const after = applyOneTwentyOneVisit(seat, input, settingsOf(config));
   if (after.status === "WON") return true;
   if (!resolveOneTwentyOneVisit(seat.remainingInAttempt, input).checkedOut)
     return false;
@@ -478,9 +571,9 @@ function wouldCompleteSession(
  * A cap checkout ends the session in every `durationType`. `ROUNDS` also
  * ends it once the sole seat's `attemptsCompleted` reaches `durationValue`;
  * `MINUTES` once the clock has run out and an attempt has closed since
- * (`expiredAt`). Reads seat 0: `121_V2`, the only version with
- * `ROUNDS`/`MINUTES`, has no `SEAT_CAPS` entry, so `rejectSeatRequest` caps
- * it at one seat (`session-seats.service.ts`).
+ * (`expiredAt`). Reads seat 0: `ROUNDS` and `MINUTES` are solo modes.
+ * `rejectSeatRequest` caps `121_V2` at one seat, and the setup form offers
+ * a `121_V3` opponent under `TARGET` only.
  */
 function isOneTwentyOneComplete(
   state: OneTwentyOneState,
@@ -517,7 +610,7 @@ const oneTwentyOneSpec: DartGameSpec<
   OneTwentyOneVisitInput
 > = {
   rulesetVersionKey: "121_V1",
-  rulesetVersionKeys: ["121_V2"],
+  rulesetVersionKeys: ["121_V2", "121_V3"],
   stageOwnership: "PER_SEAT",
   fold: foldOneTwentyOneState,
   refusal: (state) =>
@@ -543,8 +636,9 @@ const oneTwentyOneSpec: DartGameSpec<
 };
 
 /**
- * 121: a checkout ladder from 121 to 170, each target attempted in up to 3
- * visits (9 darts) and won by a visit whose final dart lands in a double.
+ * 121: a checkout ladder from 121 to 170, each target attempted within the
+ * dart budget (9 darts before `121_V3`) and won by a visit whose final dart
+ * lands in a double.
  * Race-to-finish: the first seat to check out at the cap target (170) wins
  * the match immediately — the trailing seat never gets another turn. Under
  * QUICK_SCORE a visit total is one dartless turn; under VISUAL_BOARD the
@@ -567,3 +661,11 @@ export const oneTwentyOneV2EngineFactory: GameEngineFactory<
 > = dartGameEngineFactory(oneTwentyOneSpec, OneTwentyOneEngine, "121_V2");
 
 registerEngineFactory(oneTwentyOneV2EngineFactory);
+
+export const oneTwentyOneV3EngineFactory: GameEngineFactory<
+  Seated<OneTwentyOneV3Snapshot>,
+  OneTwentyOneInput,
+  OneTwentyOneState
+> = dartGameEngineFactory(oneTwentyOneSpec, OneTwentyOneEngine, "121_V3");
+
+registerEngineFactory(oneTwentyOneV3EngineFactory);
