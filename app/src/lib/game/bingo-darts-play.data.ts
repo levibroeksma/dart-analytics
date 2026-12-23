@@ -1,5 +1,6 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
+  seatJudgedPreview,
   seatRaceBoardPlay,
   storeFoldedState,
   storedStandings,
@@ -10,8 +11,7 @@ import {
   bingoDartsStandings,
 } from "@lib/game/bingo-darts-seats";
 import type { BingoDartsSeatState } from "@modules/types";
-import type { BingoDartsPlayContext, GamePreviewSegment } from "./types";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import type { BingoDartsPlayContext } from "./types";
 import { effectiveMarks } from "@modules/game/marks-close.module";
 import {
   BINGO_CARD_SIZE,
@@ -58,21 +58,7 @@ const bingoDartsPlayReadouts = {
   }),
 
   /** The open (or last) visit's darts: a dart that added marks is a hit, judged from the thrower's card before the visit. */
-  previewSegments(this: BingoDartsPlayContext): GamePreviewSegment[] {
-    const { turns, stages, configSnapshot } = this.$store.game;
-    const last = turns.at(-1);
-    const before =
-      last && configSnapshot
-        ? foldBingoDartsState(
-            { stages, turns: turns.slice(0, -1) },
-            configSnapshot,
-          ).seats.find((seat) => seat.participantRef === last.participantRef)
-        : undefined;
-    const marked = before && last ? bingoMarkedDarts(before, last.darts) : [];
-    return playPreviewSegments(turns, this.hiddenTurnKey, (_dart, index) =>
-      marked[index] ? "hit" : "miss",
-    );
-  },
+  previewSegments: seatJudgedPreview(foldBingoDartsState, bingoMarkedDarts),
 
   /** Final standings, furthest first; empty before results. */
   standings: storedStandings(bingoDartsStandings),

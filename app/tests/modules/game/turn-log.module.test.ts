@@ -175,6 +175,24 @@ describe("appendObservedDart", () => {
     expect(open.totalScore).toBe(60);
   });
 
+  it("stores a declared result only when the observation carries one", () => {
+    const declared = appendObservedDart(turn(), {
+      ...observation,
+      declaredResultKey: "SUNK_CRUISER",
+    });
+    expect(declared.declaredResultKey).toBe("SUNK_CRUISER");
+    expect("declaredResultKey" in appendObservedDart(turn(), observation)).toBe(
+      false,
+    );
+  });
+
+  it("stores picks only when the observation carries them", () => {
+    expect(
+      appendObservedDart(turn(), { ...observation, picks: [5, 1] }).picks,
+    ).toEqual([5, 1]);
+    expect("picks" in appendObservedDart(turn(), observation)).toBe(false);
+  });
+
   it("carries the intention it is given and keeps the total in step", () => {
     const open = turn({ darts: [dart({ score: 20 })], totalScore: 20 });
     const appended = appendObservedDart(

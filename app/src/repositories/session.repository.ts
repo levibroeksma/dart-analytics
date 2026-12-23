@@ -4,6 +4,8 @@ import {
   activityConfigurations,
   captureModes,
   configurationTemplates,
+  dartDeclarations,
+  dartPicks,
   dartZones,
   darts,
   exerciseConfigurations,
@@ -128,18 +130,31 @@ export async function findParticipantTypeId(
   return row?.id;
 }
 
-export async function findStageTypeIdMap(db: Db): Promise<Map<string, number>> {
-  const rows = await db
-    .select({ id: stageTypes.id, key: stageTypes.implementationKey })
-    .from(stageTypes);
+/** A seeded lookup with an implementation key. */
+type KeyedLookup =
+  typeof stageTypes | typeof dartZones | typeof dartDeclarations;
+
+async function implementationKeyIdMap(
+  db: Db,
+  table: KeyedLookup,
+): Promise<Map<string, number>> {
+  const rows: { id: number; key: string }[] = await db
+    .select({ id: table.id, key: table.implementationKey })
+    .from(table);
   return new Map(rows.map((r) => [r.key, r.id]));
 }
 
-export async function findDartZoneIdMap(db: Db): Promise<Map<string, number>> {
-  const rows = await db
-    .select({ id: dartZones.id, key: dartZones.implementationKey })
-    .from(dartZones);
-  return new Map(rows.map((r) => [r.key, r.id]));
+export function findStageTypeIdMap(db: Db): Promise<Map<string, number>> {
+  return implementationKeyIdMap(db, stageTypes);
+}
+
+export function findDartZoneIdMap(db: Db): Promise<Map<string, number>> {
+  return implementationKeyIdMap(db, dartZones);
+}
+
+/** The declared-result lookup (`dart_declarations`, migration `0057`) by implementation key. */
+export function findDartDeclarationIdMap(db: Db): Promise<Map<string, number>> {
+  return implementationKeyIdMap(db, dartDeclarations);
 }
 
 export async function findPlayerDisplayName(
@@ -496,8 +511,24 @@ function batchDartRows(input: BatchInsertInput, now: string) {
       score: dart.score,
       locationX: toNumericString(dart.locationX),
       locationY: toNumericString(dart.locationY),
+      declaredResultId: dart.declaredResultId ?? null,
       createdAt: now,
     })),
+  );
+}
+
+/** The `dart_picks` rows of a batch, every dart's picks in pick order. */
+function batchPickRows(input: BatchInsertInput, now: string) {
+  return input.turns.flatMap((turn) =>
+    turn.darts.flatMap((dart) =>
+      (dart.picks ?? []).map((pick) => ({
+        id: pick.id,
+        dartId: dart.id,
+        pickNumber: pick.pickNumber,
+        targetNumber: pick.targetNumber,
+        createdAt: now,
+      })),
+    ),
   );
 }
 
@@ -509,6 +540,7 @@ export async function insertBatchRecords(
     const stageRows = batchStageRows(input, now);
     const turnRows = batchTurnRows(input, now);
     const dartRows = batchDartRows(input, now);
+    const pickRows = batchPickRows(input, now);
     const created = {
       stages: stageRows.length,
       turns: turnRows.length,
@@ -523,6 +555,9 @@ export async function insertBatchRecords(
     }
     if (dartRows.length > 0) {
       await tx.insert(darts).values(dartRows);
+    }
+    if (pickRows.length > 0) {
+      await tx.insert(dartPicks).values(pickRows);
     }
 
     await tx.insert(sessionWriteIdempotency).values({

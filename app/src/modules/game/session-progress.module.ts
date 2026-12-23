@@ -75,6 +75,15 @@ import {
   foldSnookerDartsState,
   snookerTableLabel,
 } from "@modules/game/snooker-darts.engine.module";
+import {
+  BATTLESHIP_SHIPS,
+  foldBattleshipDartsState,
+} from "@modules/game/battleship-darts.engine.module";
+import {
+  NEIGHBOURS_TARGETS,
+  foldNeighboursState,
+  targetsMarked,
+} from "@modules/game/neighbours.engine.module";
 import { foldTennisDartsState } from "@modules/game/tennis-darts.engine.module";
 import { foldAcesState } from "@modules/game/aces.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
@@ -141,10 +150,6 @@ import type {
   HighAndLowSnapshot,
   ShootOutSnapshot,
   ScramSnapshot,
-  SteeplechaseSnapshot,
-  MulliganSnapshot,
-  BingoDartsSnapshot,
-  ShoveHapennySnapshot,
   NoughtsAndCrossesSnapshot,
   BowlsDartsSnapshot,
   LawnDartsSnapshot,
@@ -191,6 +196,32 @@ function big(
   return value === null || value === undefined
     ? null
     : { value: String(value), label };
+}
+
+/**
+ * A seat game's summary: the seat count (`Solo` for one), a line read off the
+ * folded state and the thrower's seat, and one count off the thrower's seat.
+ */
+function seatedProgress<
+  TConfig extends Seated<object>,
+  TSeat extends SeatState,
+>(
+  fold: (facts: EngineFacts, config: TConfig) => MultiSeatState<TSeat>,
+  line: (seat: TSeat | undefined, config: TConfig) => string,
+  count: (seat: TSeat) => number | undefined,
+  label: string,
+) {
+  return (config: TConfig, facts: EngineFacts): SessionProgress => {
+    const seat = activeOf(fold(facts, config));
+    const seats = config.seats.length;
+    return {
+      detail: joinSubtitle([
+        seats === 1 ? "Solo" : `${seats} players`,
+        line(seat, config),
+      ]),
+      big: big(seat && count(seat), label),
+    };
+  };
 }
 
 /** The owning player's seat: the first PLAYER seat, else the first seat. */
@@ -495,68 +526,6 @@ function scram(
       `${state.open.length} open`,
     ]),
     big: big(scorer?.total, "POINTS"),
-  };
-}
-
-function steeplechase(
-  config: Seated<SteeplechaseSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
-  const state = foldSteeplechaseState(facts, config);
-  const seat = activeOf(state);
-  return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      seat?.target === 25 ? "On the bull" : `On ${seat?.target ?? 20}`,
-    ]),
-    big: big(seat?.cleared, "CLEARED"),
-  };
-}
-
-function mulligan(
-  config: Seated<MulliganSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
-  const state = foldMulliganState(facts, config);
-  const seat = activeOf(state);
-  return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      seat?.target === 25
-        ? "On the bull"
-        : `On ${seat?.target ?? config.numbers[0]}`,
-    ]),
-    big: big(seat?.closed, "CLOSED"),
-  };
-}
-
-function bingoDarts(
-  config: Seated<BingoDartsSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
-  const state = foldBingoDartsState(facts, config);
-  const seat = activeOf(state);
-  return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      seat ? `${BINGO_CARD_SIZE - closedCount(seat)} to close` : "",
-    ]),
-    big: big(seat ? closedCount(seat) : undefined, "CLOSED"),
-  };
-}
-
-function shoveHapenny(
-  config: Seated<ShoveHapennySnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
-  const state = foldShoveHapennyState(facts, config);
-  const seat = activeOf(state);
-  return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      seat ? `${SHOVE_HAPENNY_BEDS - closedBeds(seat)} beds to close` : "",
-    ]),
-    big: big(seat ? closedBeds(seat) : undefined, "CLOSED"),
   };
 }
 
@@ -892,14 +861,51 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   HIGH_AND_LOW_V1: highAndLow,
   SHOOT_OUT_V1: shootOut,
   SCRAM_V1: scram,
-  STEEPLECHASE_V1: steeplechase,
-  MULLIGAN_V1: mulligan,
-  BINGO_DARTS_V1: bingoDarts,
-  SHOVE_HAPENNY_V1: shoveHapenny,
+  STEEPLECHASE_V1: seatedProgress(
+    foldSteeplechaseState,
+    (seat) =>
+      seat?.target === 25 ? "On the bull" : `On ${seat?.target ?? 20}`,
+    (seat) => seat.cleared,
+    "CLEARED",
+  ),
+  MULLIGAN_V1: seatedProgress(
+    foldMulliganState,
+    (seat, config) =>
+      seat?.target === 25
+        ? "On the bull"
+        : `On ${seat?.target ?? config.numbers[0]}`,
+    (seat) => seat.closed,
+    "CLOSED",
+  ),
+  BINGO_DARTS_V1: seatedProgress(
+    foldBingoDartsState,
+    (seat) => (seat ? `${BINGO_CARD_SIZE - closedCount(seat)} to close` : ""),
+    closedCount,
+    "CLOSED",
+  ),
+  SHOVE_HAPENNY_V1: seatedProgress(
+    foldShoveHapennyState,
+    (seat) =>
+      seat ? `${SHOVE_HAPENNY_BEDS - closedBeds(seat)} beds to close` : "",
+    closedBeds,
+    "CLOSED",
+  ),
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrosses,
   BOWLS_DARTS_V1: bowlsDarts,
   LAWN_DARTS_V1: lawnDarts,
   SNOOKER_DARTS_V1: snookerDarts,
+  BATTLESHIP_DARTS_V1: seatedProgress(
+    foldBattleshipDartsState,
+    () => `First to sink ${BATTLESHIP_SHIPS}`,
+    (seat) => seat.sunk,
+    "SUNK",
+  ),
+  NEIGHBOURS_V1: seatedProgress(
+    foldNeighboursState,
+    () => `${NEIGHBOURS_TARGETS} targets`,
+    targetsMarked,
+    "MARKED",
+  ),
   TENNIS_DARTS_V1: tennisDarts,
   ACES_V1: aces,
   BLACKJACK_DARTS_V1: blackjackDarts,

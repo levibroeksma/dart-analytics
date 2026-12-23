@@ -479,6 +479,7 @@ describe("insertBatchRecords", () => {
     expect(dartsCall?.rows[0]).toMatchObject({
       locationX: "0",
       locationY: "-102",
+      declaredResultId: null,
     });
   });
 

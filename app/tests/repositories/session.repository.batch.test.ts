@@ -58,9 +58,40 @@ describe("insertBatchRecords rendered SQL", () => {
     expect(rendered.statements.map((statement) => statement.sql)).toEqual([
       'insert into "exercise_stages" ("id", "exercise_session_id", "parent_stage_id", "stage_type_id", "sequence_number", "created_at") values ($1, $2, $3, $4, $5, $6)',
       'insert into "turns" ("id", "exercise_stage_id", "participant_id", "sequence_number", "total_score", "completed_at", "created_at", "kept") values ($1, $2, $3, $4, $5, $6, $7, $8)',
-      'insert into "darts" ("id", "turn_id", "dart_number", "intended_target_number", "intended_zone_id", "hit_target_number", "hit_zone_id", "score", "created_at", "location_x", "location_y") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)',
+      'insert into "darts" ("id", "turn_id", "dart_number", "intended_target_number", "intended_zone_id", "hit_target_number", "hit_zone_id", "score", "created_at", "location_x", "location_y", "declared_result_id") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)',
       'insert into "session_write_idempotency" ("id", "session_id", "idempotency_key", "normalized_payload_hash", "result", "created_at") values ($1, $2, $3, $4, $5, $6)',
     ]);
+  });
+
+  it("writes a dart's picks after the darts, one row per pick", async () => {
+    const { insertBatchRecords } =
+      await import("@repositories/session.repository");
+    const before = rendered.statements.length;
+    const [turn] = BATCH.turns;
+    const picks = [
+      { id: "pk1", pickNumber: 1, targetNumber: 5 },
+      { id: "pk2", pickNumber: 2, targetNumber: 1 },
+    ];
+    await insertBatchRecords({
+      ...BATCH,
+      turns: [{ ...turn, darts: [{ ...turn.darts[0], picks }] }],
+    } as never);
+
+    const written = rendered.statements.slice(before);
+    expect(
+      written.map(
+        (statement) => /^insert into "(\w+)"/.exec(statement.sql)?.[1],
+      ),
+    ).toEqual([
+      "exercise_stages",
+      "turns",
+      "darts",
+      "dart_picks",
+      "session_write_idempotency",
+    ]);
+    expect(written[3].params).toEqual(
+      expect.arrayContaining(["pk1", "d1", 1, 5, "pk2", 2, 1]),
+    );
   });
 
   it("writes only the idempotency record for a batch with no stages and no turns", async () => {

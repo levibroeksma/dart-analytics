@@ -1,0 +1,15 @@
+---
+/** Battleship Darts results: standings with ships sunk, hits declared and darts thrown. */
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Sunk", key: "sunk" },
+  { label: "Hits", key: "hits" },
+  { label: "Darts", key: "darts" },
+] as const;
+---
+
+<ResultsModalShell overline="Battleship Darts · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

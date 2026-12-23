@@ -26,6 +26,7 @@ vi.mock("@repositories/session.repository", async (importOriginal) => {
     findIdempotencyRecord: vi.fn(),
     findStageTypeIdMap: vi.fn(),
     findDartZoneIdMap: vi.fn(),
+    findDartDeclarationIdMap: vi.fn(),
     insertBatchRecords: vi.fn(),
     findActiveSessions: vi.fn(),
     findActiveSessionForGameType: vi.fn(),
@@ -1023,6 +1024,104 @@ describe("appendBatch", () => {
         ],
       }),
     );
+  });
+
+  describe("a dart's declared result", () => {
+    const declaredBatch = (declaredResultKey: string) => ({
+      stages: [
+        {
+          clientKey: "s1",
+          stageTypeKey: "EXERCISE_BLOCK",
+          parentClientKey: null,
+          sequence: 1,
+          turns: [
+            {
+              clientKey: "t1",
+              participantRef: "participant-1",
+              sequence: 1,
+              totalScore: 60,
+              kept: false,
+              completedAt: null,
+              darts: [
+                {
+                  sequence: 1,
+                  intendedTargetNumber: null,
+                  intendedZoneKey: null,
+                  hitTargetNumber: 20,
+                  hitZoneKey: "TREBLE",
+                  score: 60,
+                  locationX: 0,
+                  locationY: -102,
+                  declaredResultKey,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    beforeEach(() => {
+      vi.mocked(repo.findSessionRow).mockResolvedValue({
+        id: "session-1",
+        playerId: "player-1",
+        statusId: 1,
+        rulesetVersionKey: "SCORE_TRAINING_V1",
+        exerciseRulesetVersionKey: null,
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      });
+      vi.mocked(repo.findDartZoneIdMap).mockResolvedValue(
+        new Map([["TREBLE", 9]]),
+      );
+      vi.mocked(repo.findDartDeclarationIdMap).mockResolvedValue(
+        new Map([["HIT_CRUISER", 6]]),
+      );
+    });
+
+    it("numbers a dart's picks into their own rows", async () => {
+      const batch = declaredBatch("HIT_CRUISER");
+      Object.assign(batch.stages[0]!.turns[0]!.darts[0]!, { picks: [5, 1] });
+      await appendBatch("player-1", "session-1", "idem-1", batch);
+      const [records] = vi.mocked(repo.insertBatchRecords).mock.calls[0]!;
+      expect(records.turns[0]!.darts[0]!.picks).toEqual([
+        { id: expect.any(String), pickNumber: 1, targetNumber: 5 },
+        { id: expect.any(String), pickNumber: 2, targetNumber: 1 },
+      ]);
+    });
+
+    it("stores the declaration's lookup id on the dart row", async () => {
+      const result = await appendBatch(
+        "player-1",
+        "session-1",
+        "idem-1",
+        declaredBatch("HIT_CRUISER"),
+      );
+      expect(result).toMatchObject({ ok: true });
+      expect(vi.mocked(repo.insertBatchRecords)).toHaveBeenCalledWith(
+        expect.objectContaining({
+          turns: [
+            expect.objectContaining({
+              darts: [expect.objectContaining({ declaredResultId: 6 })],
+            }),
+          ],
+        }),
+      );
+    });
+
+    it("refuses a declaration key the lookup does not hold", async () => {
+      const result = await appendBatch(
+        "player-1",
+        "session-1",
+        "idem-1",
+        declaredBatch("HIT_YACHT"),
+      );
+      expect(result).toMatchObject({
+        ok: false,
+        code: "VALIDATION_FAILED",
+        details: { reason: "unknown declared result key: HIT_YACHT" },
+      });
+    });
   });
 
   it("persists a DETAILED_DARTS turn attributed to a DARTBOT participant, exactly like a human's", async () => {

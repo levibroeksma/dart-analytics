@@ -1,6 +1,7 @@
 # Battleship Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
+Game type: `BATTLESHIP_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -142,27 +143,26 @@ seat's hit rate (hits out of darts).
 
 ## Capture
 
-Battleship Darts is unbuilt; this is the capture shape its V1 is designed for.
+As built for V1 (D0631):
 
 - **Capture / input mode:** ANALYTICS + VISUAL_BOARD. The key pad records only
   an unbanded `SINGLE` (`database/seeds/0006_single_band_dart_zones.sql:9`);
   the large and small singles are the distinct `OUTER_SINGLE` and
-  `INNER_SINGLE` zones (`:23`, `:30`), and the fleet tells them apart.
+  `INNER_SINGLE` zones (`:23`, `:30`), and the fleet tells them apart, so the
+  validator refuses an unbanded `SINGLE`.
 - **One dart's fact:** intended = **nothing stored** (free aim). Hit = number
   and zone where it landed. `score` = the dart's **board** score; no game
   value is stored.
 - **Declared result:** miss, hit or hit and sunk, with the ship type, is the
-  defender's announcement, not a board fact and not derivable from the darts
-  without the fleet. `darts` has no column for it
-  (`database/migrations/0006_runtime_events.sql:43-65`), so a build would add
-  one or carry it in the snapshot (a schema change needs a new numbered
-  migration and a spec update). The spec must settle this before
-  implementation.
-- **Stage type:** one shared `LEG` for the game — a dart resolves against the
-  other seat's fleet, as 501's `SHARED` leg
-  (`app/src/modules/game/five-oh-one.engine.module.ts:428`). The `LEG` opens at
-  the first visit and no second one opens; it closes when the eighth ship
-  sinks. One `turns` row per visit, one `darts` row per dart.
+  defender's announcement, stored on the dart as `darts.declared_result_id`
+  (migration `0057`, lookup `dart_declarations` seeded by `0090`;
+  D0630). The thrower taps the ship before the dart
+  (once for a hit, twice for sunk); no ship is a miss, and a bull or a dart off
+  the board is stored as a miss whatever was tapped.
+- **Stage type:** one `SHARED` stage for the game, through the shared dart
+  walk (`app/src/modules/game/dart-walk.module.ts`), as Bowls, Lawn and Snooker
+  Darts. It closes when the eighth ship sinks. One `turns` row per visit, one
+  `darts` row per dart.
 - **Derived, never stored:** ships sunk and left per seat, hits per ship, hit
   rate, shot map from the dart log, the winner.
 

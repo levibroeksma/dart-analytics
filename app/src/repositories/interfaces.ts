@@ -116,6 +116,9 @@ interface BatchInsertDart {
   score: number;
   locationX: number | null;
   locationY: number | null;
+  declaredResultId?: number | null;
+  /** `dart_picks` rows, in pick order. */
+  picks?: { id: string; pickNumber: number; targetNumber: number }[];
 }
 
 interface BatchInsertTurn {

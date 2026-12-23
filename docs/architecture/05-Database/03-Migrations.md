@@ -1221,6 +1221,18 @@ Contains:
 
 `migrate:down` restores `0007`'s check verbatim and fails while a number-only intent row exists. `database/verification/0056_dart_intent_number_without_zone_checks.sql` (2 catalog checks); no `DATABASE_URL` in the authoring session, so CI runs it. <!-- 2026-12-23 -->
 
+## 0057_dart_declared_results.sql
+
+Adds the `dart_declarations` lookup (SMALLINT ids seeded by `seeds/0090_dart_declarations.sql`: `MISS`, and `HIT_`/`SUNK_` for each Battleship Darts ship) and a nullable `darts.declared_result_id` with `fk_darts_declared_result`, so a dart can store the result another seat declares for it, which the board cannot tell (D0630). Every existing row and every other game stores NULL. `v_game_replay` gains `declared_result_key` last, through a `LEFT JOIN` to the lookup by primary key: no fan-out, row count unchanged. <!-- 2026-12-23 -->
+
+`migrate:down` drops the view and recreates `0053`'s definition verbatim, then drops the foreign key, the column and the lookup. `database/verification/0057_dart_declared_results_checks.sql` (3 checks); no `DATABASE_URL` in the authoring session, so CI runs it. <!-- 2026-12-23 -->
+
+## 0058_dart_picks.sql
+
+Adds `dart_picks`: one row per board number a player picks for a dart (`pick_number` 1–2, `target_number` 1–20), keyed by a UUIDv7 from the service, `fk_dart_picks_dart` with `ON DELETE CASCADE`, `uq_dart_picks_dart_pick` and two checks. Neighbours stores a Double's chosen neighbour and the bulls' chosen numbers there (D0632); every other game writes no rows. `v_game_replay` gains `picked_numbers` last, the dart's picks in order as a `SMALLINT[]` from a correlated `ARRAY(...)` subquery: no fan-out, row count unchanged. <!-- 2026-12-23 -->
+
+`migrate:down` recreates `0057`'s view verbatim, then drops the table. `database/verification/0058_dart_picks_checks.sql` (2 checks); no `DATABASE_URL` in the authoring session, so CI runs it. <!-- 2026-12-23 -->
+
 # Schema Changes
 
 

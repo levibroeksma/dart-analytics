@@ -357,6 +357,33 @@ Zones make multipliers derivable instead of stored. A dart references the zone i
 
 ---
 
+# dart_declarations
+
+## Purpose
+
+Defines the results another seat may declare for a dart, which the board cannot tell (`0057`). <!-- 2026-12-23 -->
+
+Seeded values (`seeds/0090_dart_declarations.sql`):
+
+- MISS
+- HIT_ and SUNK_ for each Battleship Darts ship: AIRCRAFT_CARRIER, FRIGATE, CRUISER, DESTROYER, SUBMARINE
+
+## Primary Key
+
+SMALLINT
+
+## Relationships
+
+Referenced by:
+
+- darts (declared_result_id, nullable)
+
+## Design Rationale
+
+In Battleship Darts the defender keeps the fleet on paper and calls each dart. The call is a fact nothing else in the log reproduces, so it is stored, and a lookup keeps it to a closed set rather than free text (D0630). <!-- 2026-12-23 -->
+
+---
+
 # participant_types
 
 ## Purpose
@@ -553,14 +580,14 @@ drift-gated) writes every table below; never hand-edit it. <!-- 2026-10-19 -->
 
 ## Tables
 
-| Table | Primary key | Key columns |
-| ----- | ----------- | ----------- |
-| `tag_axes` | `id SMALLINT` (seeded) | `implementation_key` (`uq_tag_axes_implementation_key`): `SKILL`, `SESSION_ROLE`, `FORMAT`, `DIFFICULTY`, `MECHANIC`, `PRESSURE`, `FAMILY`; `name` |
-| `tag_contexts` | `id SMALLINT` (seeded) | `implementation_key` (`uq_tag_contexts_implementation_key`): `STANDALONE` = 1, `ROUTINE_STEP` = 2; `name` |
-| `tags` | `id SMALLINT` (seeded) | `tag_axis_id` → `tag_axes` (`fk_tags_tag_axis`, RESTRICT); `implementation_key`, unique per axis (`uq_tags_axis_implementation_key`); `name`; `sort_order` (TAGS.md row order within the axis, unique per axis: `uq_tags_axis_sort_order`); `uq_tags_id_axis` on (`id`, `tag_axis_id`) is the target of the composite difficulty-tag FK (`0050`) |
-| `game_type_tags` | (`game_type_id`, `tag_context_id`, `tag_id`) | `game_type_id` → `game_types` (CASCADE); `tag_context_id` → `tag_contexts`, `tag_id` → `tags` (RESTRICT); `is_primary BOOLEAN NOT NULL DEFAULT FALSE` |
-| `ruleset_version_tags` | (`ruleset_version_id`, `tag_id`) | `ruleset_version_id` → `ruleset_versions` (CASCADE); `tag_id` → `tags` (RESTRICT); `is_primary BOOLEAN NOT NULL DEFAULT FALSE` (`0049`, 2026-10-22) |
-| `exercise_type_tags` | (`exercise_type_id`, `tag_id`) | `exercise_type_id` → `exercise_types` (CASCADE); `tag_id` → `tags` (RESTRICT); `is_primary BOOLEAN NOT NULL DEFAULT FALSE` |
+| Table                  | Primary key                                  | Key columns                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tag_axes`             | `id SMALLINT` (seeded)                       | `implementation_key` (`uq_tag_axes_implementation_key`): `SKILL`, `SESSION_ROLE`, `FORMAT`, `DIFFICULTY`, `MECHANIC`, `PRESSURE`, `FAMILY`; `name`                                                                                                                                                                                               |
+| `tag_contexts`         | `id SMALLINT` (seeded)                       | `implementation_key` (`uq_tag_contexts_implementation_key`): `STANDALONE` = 1, `ROUTINE_STEP` = 2; `name`                                                                                                                                                                                                                                        |
+| `tags`                 | `id SMALLINT` (seeded)                       | `tag_axis_id` → `tag_axes` (`fk_tags_tag_axis`, RESTRICT); `implementation_key`, unique per axis (`uq_tags_axis_implementation_key`); `name`; `sort_order` (TAGS.md row order within the axis, unique per axis: `uq_tags_axis_sort_order`); `uq_tags_id_axis` on (`id`, `tag_axis_id`) is the target of the composite difficulty-tag FK (`0050`) |
+| `game_type_tags`       | (`game_type_id`, `tag_context_id`, `tag_id`) | `game_type_id` → `game_types` (CASCADE); `tag_context_id` → `tag_contexts`, `tag_id` → `tags` (RESTRICT); `is_primary BOOLEAN NOT NULL DEFAULT FALSE`                                                                                                                                                                                            |
+| `ruleset_version_tags` | (`ruleset_version_id`, `tag_id`)             | `ruleset_version_id` → `ruleset_versions` (CASCADE); `tag_id` → `tags` (RESTRICT); `is_primary BOOLEAN NOT NULL DEFAULT FALSE` (`0049`, 2026-10-22)                                                                                                                                                                                              |
+| `exercise_type_tags`   | (`exercise_type_id`, `tag_id`)               | `exercise_type_id` → `exercise_types` (CASCADE); `tag_id` → `tags` (RESTRICT); `is_primary BOOLEAN NOT NULL DEFAULT FALSE`                                                                                                                                                                                                                       |
 
 ## Constraints
 
@@ -600,4 +627,3 @@ These entities are:
 The remaining layers build upon these controlled definitions.
 
 ---
-

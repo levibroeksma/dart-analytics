@@ -1,8 +1,9 @@
 # Neighbours
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
+Game type: `NEIGHBOURS`
 Entry points: standalone
-Kernel: MARKS
+Kernel: HAND_WRITTEN
 
 ## Features
 
@@ -70,9 +71,7 @@ Bull, Green Bull and Triple 20.
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. Every seat keeps its own scorecard; nothing one seat throws changes
-another's. No ruleset of this game is in the seat-cap table yet, so until it is
-added (`app/src/services/session-seats.service.ts#SEAT_CAPS`; unlisted default `#SEAT_CAPS ?? 1`)
-a session seats one.
+another's. V1 seats one to four (`app/src/lib/game/rulesets/seat-limits.ts#SEAT_CAPS`).
 
 ## How to play
 
@@ -153,32 +152,29 @@ Winner (2+) or darts thrown (Single), beside each seat's targets marked.
 
 ## Capture
 
-Neighbours is unbuilt; this is the capture shape its V1 is designed for.
+As built for V1 (D0633):
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart,
-  including extra throws). The game needs the ring of each hit (Single, Double,
-  Triple, outer bull, inner bull); inner versus outer single is irrelevant, so
-  keypad capture is enough. ANALYTICS + VISUAL_BOARD records the same darts
-  with coordinates.
+  including extra throws) and ANALYTICS + VISUAL_BOARD. The game needs only
+  each hit's number and ring; inner versus outer single is irrelevant.
 - **One dart's fact:** intended = **nothing stored**: any open number is a
-  valid aim, so recording one would invent an intent. Hit = the number and
-  ring that landed; `score` = the dart's **board** score (S19 = 19, T14 = 42,
-  outer bull = 25, inner bull = 50, miss = 0), never a game mark.
-- **Stage type:** one `EXERCISE_BLOCK` per seat for the whole game; stage
-  ownership `PER_SEAT`, as Around the Clock's
-  (`app/src/modules/game/around-the-clock.engine.module.ts:322`). A card is
-  per seat, so nothing is shared.
+  valid aim. Hit = the number and ring that landed; `score` = the dart's
+  **board** score, never a game mark.
+- **Picks:** a Double's neighbour and a bull's numbers are the player's
+  choices, stored per dart in `dart_picks`, one row per picked number in pick
+  order (migration `0058`; D0632). When the dart offers no more
+  numbers than it picks, the app records all of them without asking; when it
+  offers more, the play page holds the dart until the player taps the picks on
+  the scorecard.
+- **Stage type:** one `SHARED` stage for the game, through the shared dart
+  walk (`app/src/modules/game/dart-walk.module.ts`), as Bowls, Lawn, Snooker
+  and Battleship Darts, rather than the `PER_SEAT` blocks first designed: one
+  seat's darts never touch another's card, so a per-seat stage adds nothing
+  the fold needs. One `turns` row per visit (three throws plus bull extras),
+  one `darts` row per dart.
 - **Derived, never stored:** which targets are marked, darts thrown, the
-  throws left in a visit, and the winner, all folded from the darts in order.
-- **The unstored choice:** a Double's neighbour pick and both bulls' number
-  picks are player decisions, and no dart or turn row holds one: a dart row
-  carries only its intended and hit target, zone and score
-  (`database/migrations/0006_runtime_events.sql:43-57`) and a turn row only its
-  sequence and total (`:24-33`). A pick cannot be folded from the darts. A Triple's
-  marks and a Double with one open neighbour can; a Double with two open
-  neighbours and any bull pick with more open numbers than picks cannot. V1
-  is not playable until the spec names where a pick lives (see Open
-  questions).
+  throws left in a visit, and the winner, all folded from the darts and their
+  picks in order.
 
 ## Glossary
 
@@ -197,9 +193,8 @@ Neighbours is unbuilt; this is the capture shape its V1 is designed for.
 
 ## Open questions
 
-- **Where does a pick live?** A Double's neighbour choice and the bulls'
-  number picks have no `darts` or `turns` column (see Capture). The spec must
-  name a home, or V1 cannot persist a card.
+- **Where does a pick live?** Answered for V1: in `dart_picks`, one row per
+  picked number (owner's choice, 2026-12-23).
 - **Does a bull pay when its target is already marked?** The source's table
   gives the bulls no "already marked" outcome; V1 reads it as paying every time
   (extra throws and picks), since the picks are the bulls' main use.

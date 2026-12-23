@@ -1,0 +1,28 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// Up to three guests: `NEIGHBOURS_MAX_GUESTS` in `neighbours-seats.ts`, which
+// this prerendered form cannot import (its client imports run at build time).
+const MAX_GUESTS = 3;
+const lockedRows = [
+  { label: "CARD", value: "1–20, Red Bull, Green Bull, Triple 20" },
+  { label: "BONUS", value: "Double +1 neighbour · treble +2" },
+  { label: "BULLS", value: "Red +2 throws · green +1, pick numbers" },
+  { label: "WIN", value: "All 23 targets first" },
+];
+const infoSection = {
+  title: "Neighbours rules",
+  description:
+    "Mark all 23 targets on your card: the numbers 1 to 20, the Red Bull, the Green Bull and Triple 20, in any order. A single marks its number. A double on an open number also marks one open neighbour of your choice, and a treble marks both open neighbours. A hit on a marked number gives nothing. Any Triple 20 marks the Triple 20 target. The Red Bull gives two extra throws and lets you pick two open numbers; the Green Bull gives one extra throw and one pick. Three darts a visit, plus bull throws. Play alone for the fewest darts, or with up to three guests: the first card full wins. Tap the darts or use the visual board.",
+};
+---
+
+<LockedSetupForm
+  title="Neighbours"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  maxGuests={MAX_GUESTS}
+/>

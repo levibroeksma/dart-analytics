@@ -77,6 +77,10 @@ import { lawnDartsSetup } from "@lib/game/lawn-darts-setup.data";
 import { lawnDartsPlay } from "@lib/game/lawn-darts-play.data";
 import { snookerDartsSetup } from "@lib/game/snooker-darts-setup.data";
 import { snookerDartsPlay } from "@lib/game/snooker-darts-play.data";
+import { battleshipDartsSetup } from "@lib/game/battleship-darts-setup.data";
+import { battleshipDartsPlay } from "@lib/game/battleship-darts-play.data";
+import { neighboursSetup } from "@lib/game/neighbours-setup.data";
+import { neighboursPlay } from "@lib/game/neighbours-play.data";
 import { tennisDartsSetup } from "@lib/game/tennis-darts-setup.data";
 import { tennisDartsPlay } from "@lib/game/tennis-darts-play.data";
 import { acesSetup } from "@lib/game/aces-setup.data";
@@ -156,6 +160,10 @@ describe("registerRouteData", () => {
     ["lawnDartsPlay", lawnDartsPlay],
     ["snookerDartsSetup", snookerDartsSetup],
     ["snookerDartsPlay", snookerDartsPlay],
+    ["battleshipDartsSetup", battleshipDartsSetup],
+    ["battleshipDartsPlay", battleshipDartsPlay],
+    ["neighboursSetup", neighboursSetup],
+    ["neighboursPlay", neighboursPlay],
     ["tennisDartsSetup", tennisDartsSetup],
     ["tennisDartsPlay", tennisDartsPlay],
     ["acesSetup", acesSetup],

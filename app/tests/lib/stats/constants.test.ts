@@ -32,6 +32,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
   it("holds the plain-heatmap games, never a dedicated layout", () => {
     expect([...HEATMAP_ONLY_LAYOUTS].sort()).toEqual([
       "ACES_V1",
+      "BATTLESHIP_DARTS_V1",
       "BINGO_DARTS_V1",
       "BLACKJACK_DARTS_V1",
       "BOWLING_DARTS_V1",
@@ -50,6 +51,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
       "KNOCKOUT_V1",
       "LAWN_DARTS_V1",
       "MULLIGAN_V1",
+      "NEIGHBOURS_V1",
       "NOUGHTS_AND_CROSSES_V1",
       "OVERS_V1",
       "POKER_DARTS_V1",

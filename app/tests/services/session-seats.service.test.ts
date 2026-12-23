@@ -887,6 +887,45 @@ describe("rejectSeatRequest — SNOOKER_DARTS_V1", () => {
   });
 });
 
+describe("rejectSeatRequest — BATTLESHIP_DARTS_V1", () => {
+  const seat = (sideKey: string) => ({
+    participantTypeKey: "GUEST" as const,
+    sideKey,
+    displayName: `Seat ${sideKey}`,
+  });
+  const owner = { ...seat("A"), participantTypeKey: "PLAYER" as const };
+
+  it("needs exactly two seats", () => {
+    expect(rejectSeatRequest([owner], "BATTLESHIP_DARTS_V1")).toBe(
+      "BATTLESHIP_DARTS_V1 needs at least 2 seats.",
+    );
+    expect(
+      rejectSeatRequest([owner, seat("B")], "BATTLESHIP_DARTS_V1"),
+    ).toBeNull();
+    expect(
+      rejectSeatRequest([owner, seat("B"), seat("C")], "BATTLESHIP_DARTS_V1"),
+    ).toBe("BATTLESHIP_DARTS_V1 supports at most 2 seats.");
+  });
+});
+
+describe("rejectSeatRequest — NEIGHBOURS_V1", () => {
+  const seat = (sideKey: string) => ({
+    participantTypeKey: "GUEST" as const,
+    sideKey,
+    displayName: `Seat ${sideKey}`,
+  });
+  const owner = { ...seat("A"), participantTypeKey: "PLAYER" as const };
+
+  it("seats one to four", () => {
+    expect(rejectSeatRequest([owner], "NEIGHBOURS_V1")).toBeNull();
+    const four = [owner, seat("B"), seat("C"), seat("D")];
+    expect(rejectSeatRequest(four, "NEIGHBOURS_V1")).toBeNull();
+    expect(rejectSeatRequest([...four, seat("E")], "NEIGHBOURS_V1")).toBe(
+      "A session needs between 1 and 4 seats.",
+    );
+  });
+});
+
 describe("rejectSeatRequest — TENNIS_DARTS_V1", () => {
   const seat = (sideKey: string) => ({
     participantTypeKey: "GUEST" as const,

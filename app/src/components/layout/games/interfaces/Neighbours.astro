@@ -1,0 +1,28 @@
+---
+/**
+ * Neighbours play interface: one to four seats, each with its targets marked
+ * as the big value; the thrower's scorecard (23 cells, tappable while a dart
+ * waits for its pick, and the caption) sits in its seat card (`NeighboursCard`
+ * in the `rows` slot) so the visual board keeps its full size; a waiting
+ * seat shows its darts thrown.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
+import NeighboursCard from "@components/layout/games/NeighboursCard.astro";
+---
+
+<NumberBullMissPlayScreen
+  bigKey="targetsLabel"
+  tiles={[{ label: "Darts", key: "dartsLabel" }]}
+  seatCount={4}
+  {...props}
+>
+  <NeighboursCard slot="rows" />
+</NumberBullMissPlayScreen>

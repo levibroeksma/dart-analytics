@@ -15,6 +15,8 @@ import { noughtsAndCrossesValidator } from "@services/rulesets/noughts-and-cross
 import { bowlsDartsValidator } from "@services/rulesets/bowls-darts/bowls-darts.validator";
 import { lawnDartsValidator } from "@services/rulesets/lawn-darts/lawn-darts.validator";
 import { snookerDartsValidator } from "@services/rulesets/snooker-darts/snooker-darts.validator";
+import { battleshipDartsValidator } from "@services/rulesets/battleship-darts/battleship-darts.validator";
+import { neighboursValidator } from "@services/rulesets/neighbours/neighbours.validator";
 import { tennisDartsValidator } from "@services/rulesets/tennis-darts/tennis-darts.validator";
 import { acesValidator } from "@services/rulesets/aces/aces.validator";
 import { blackjackDartsValidator } from "@services/rulesets/blackjack-darts/blackjack-darts.validator";
@@ -142,6 +144,16 @@ describe("getRulesetValidator", () => {
 
   it("returns the SnookerDarts validator for SNOOKER_DARTS_V1", () => {
     expect(getRulesetValidator("SNOOKER_DARTS_V1")).toBe(snookerDartsValidator);
+  });
+
+  it("returns the BattleshipDarts validator for BATTLESHIP_DARTS_V1", () => {
+    expect(getRulesetValidator("BATTLESHIP_DARTS_V1")).toBe(
+      battleshipDartsValidator,
+    );
+  });
+
+  it("returns the Neighbours validator for NEIGHBOURS_V1", () => {
+    expect(getRulesetValidator("NEIGHBOURS_V1")).toBe(neighboursValidator);
   });
 
   it("returns the TennisDarts validator for TENNIS_DARTS_V1", () => {

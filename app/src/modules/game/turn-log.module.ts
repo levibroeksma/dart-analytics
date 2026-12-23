@@ -129,6 +129,18 @@ export function exerciseBlockStage(): StageFact {
   };
 }
 
+/** The facts a game adds to a dart beyond the board: a declared result and the numbers picked with it, each only when present. */
+function observedExtras(
+  observation: DartObservation,
+): Pick<DartFact, "declaredResultKey" | "picks"> {
+  return {
+    ...(observation.declaredResultKey && {
+      declaredResultKey: observation.declaredResultKey,
+    }),
+    ...(observation.picks?.length && { picks: [...observation.picks] }),
+  };
+}
+
 /**
  * Appends one observed dart to `turn` and recomputes the visit's total from
  * the darts it now holds. `score` is always the board score of what was hit,
@@ -150,6 +162,7 @@ export function appendObservedDart(
     score: boardScore(observation.hitTargetNumber, observation.hitZoneKey),
     locationX: observation.locationX,
     locationY: observation.locationY,
+    ...observedExtras(observation),
   };
 
   turn.darts.push(dart);
@@ -252,6 +265,7 @@ export function appendResolvedDart(
     score: resolved.score,
     locationX: observation.locationX,
     locationY: observation.locationY,
+    ...observedExtras(observation),
   };
   turn.darts.push(dart);
   return dart;

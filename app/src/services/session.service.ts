@@ -20,6 +20,7 @@ import {
   findCaptureModeId,
   findConfigurationPresets,
   findConfigurationTemplate,
+  findDartDeclarationIdMap,
   findDartZoneIdMap,
   findExerciseTypeId,
   findGameStatusId,
@@ -525,6 +526,15 @@ function collectDartZoneKeys(batch: EventsBatchRequestInput): string[] {
   return [...keys];
 }
 
+function collectDeclaredResultKeys(batch: EventsBatchRequestInput): string[] {
+  const keys = new Set<string>();
+  for (const stage of batch.stages)
+    for (const turn of stage.turns)
+      for (const dart of turn.darts)
+        if (dart.declaredResultKey) keys.add(dart.declaredResultKey);
+  return [...keys];
+}
+
 /**
  * Validates that every stage's parentClientKey and every turn's participantRef
  * resolve to something present in the batch/session.
@@ -596,7 +606,7 @@ function resolveBatchStructure(
   return { ok: true, data: stageIds };
 }
 
-/** Resolves stage-type and dart-zone keys referenced by a batch to their lookup ids. */
+/** Resolves stage-type, dart-zone and declared-result keys referenced by a batch to their lookup ids. */
 async function resolveBatchIdMaps(
   db: ReturnType<typeof getDb>,
   batch: EventsBatchRequestInput,
@@ -604,6 +614,7 @@ async function resolveBatchIdMaps(
   ServiceResult<{
     stageTypeIdMap: Map<string, number>;
     zoneIdMap: Map<string, number>;
+    declarationIdMap: Map<string, number>;
   }>
 > {
   const stageTypeIdMap = await findStageTypeIdMap(db);
@@ -621,6 +632,24 @@ async function resolveBatchIdMaps(
     };
   }
 
+  const declaredKeys = collectDeclaredResultKeys(batch);
+  const declarationIdMap =
+    declaredKeys.length > 0
+      ? await findDartDeclarationIdMap(db)
+      : new Map<string, number>();
+  const unresolvedDeclaredKey = declaredKeys.find(
+    (k) => !declarationIdMap.has(k),
+  );
+  if (unresolvedDeclaredKey) {
+    return {
+      ok: false,
+      code: "VALIDATION_FAILED",
+      details: {
+        reason: `unknown declared result key: ${unresolvedDeclaredKey}`,
+      },
+    };
+  }
+
   const unresolvedStageTypeKey = batch.stages.find(
     (stage) => !stageTypeIdMap.has(stage.stageTypeKey),
   )?.stageTypeKey;
@@ -632,7 +661,7 @@ async function resolveBatchIdMaps(
     };
   }
 
-  return { ok: true, data: { stageTypeIdMap, zoneIdMap } };
+  return { ok: true, data: { stageTypeIdMap, zoneIdMap, declarationIdMap } };
 }
 
 /** Assembles the stage/turn/dart insert-payload arrays from a batch and its resolved id maps. */
@@ -641,6 +670,7 @@ function buildBatchInsertPayload(
   stageIds: Map<string, string>,
   stageTypeIdMap: Map<string, number>,
   zoneIdMap: Map<string, number>,
+  declarationIdMap: Map<string, number>,
 ) {
   const insertStages = batch.stages.map((stage) => ({
     id: stageIds.get(stage.clientKey)!,
@@ -672,6 +702,14 @@ function buildBatchInsertPayload(
         score: dart.score,
         locationX: dart.locationX,
         locationY: dart.locationY,
+        declaredResultId: dart.declaredResultKey
+          ? declarationIdMap.get(dart.declaredResultKey)!
+          : null,
+        picks: dart.picks?.map((targetNumber, index) => ({
+          id: generateId(),
+          pickNumber: index + 1,
+          targetNumber,
+        })),
       })),
     })),
   );
@@ -787,13 +825,14 @@ export async function appendBatch(
 
   const idMaps = await resolveBatchIdMaps(db, batch);
   if (!idMaps.ok) return idMaps;
-  const { stageTypeIdMap, zoneIdMap } = idMaps.data;
+  const { stageTypeIdMap, zoneIdMap, declarationIdMap } = idMaps.data;
 
   const { insertStages, insertTurns } = buildBatchInsertPayload(
     batch,
     stageIds,
     stageTypeIdMap,
     zoneIdMap,
+    declarationIdMap,
   );
 
   const result = await insertBatchRecords({

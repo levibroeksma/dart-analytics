@@ -499,6 +499,14 @@ export type TuodState = MultiSeatState<TuodSeatState> & {
  * coordinate and therefore cannot know its band; coordinate capture always
  * resolves to `INNER_SINGLE` or `OUTER_SINGLE`.
  */
+/** A ship of the Battleship Darts fleet (`battleship-darts.md` §The fleet). */
+export type BattleshipShipKey =
+  "AIRCRAFT_CARRIER" | "FRIGATE" | "CRUISER" | "DESTROYER" | "SUBMARINE";
+
+/** A `dart_declarations` key (seed `0090`): a miss, or a hit or a hit-and-sunk on one ship. */
+export type DartDeclarationKey =
+  "MISS" | `HIT_${BattleshipShipKey}` | `SUNK_${BattleshipShipKey}`;
+
 export type DartZoneKey =
   | "SINGLE"
   | "INNER_SINGLE"
@@ -638,6 +646,10 @@ export type DartObservation = {
   locationY: number | null;
   /** The aim the thrower declared before this dart, when the game asks for one (Snooker Darts' called colour); it wins over the engine's own intent. */
   intent?: DartIntent;
+  /** The result another seat declared for this dart, when the game asks for one (Battleship Darts' defender call); stored as the fact's `declaredResultKey`. */
+  declaredResultKey?: DartDeclarationKey | null;
+  /** Numbers the player picked after this dart landed, in pick order (Neighbours' Double neighbour, a bull's open numbers); stored as the fact's `picks`. */
+  picks?: number[];
 };
 
 /** Score Training accepts a visit total under QUICK_SCORE, one dart under VISUAL_BOARD. */
@@ -657,6 +669,10 @@ export type DartFact = {
   score: number;
   locationX: number | null;
   locationY: number | null;
+  /** The declared result (`darts.declared_result_id`, migration `0057`); absent or null when the game declares none. */
+  declaredResultKey?: DartDeclarationKey | null;
+  /** The numbers picked with the dart, in pick order (`dart_picks`, migration `0058`); absent when the game picks none. */
+  picks?: number[];
 };
 
 /**
@@ -1457,6 +1473,49 @@ export type SnookerDartsState = MultiSeatState<SnookerDartsSeatState> & {
   thrower: number;
   visitDarts: number;
   seats: SnookerDartsSeatState[];
+};
+
+/** One Battleship Darts seat, as the attacker: ships it has sunk (by type and in all), hits declared against the other fleet, and darts thrown. */
+export type BattleshipDartsSeatState = {
+  participantRef: string;
+  sideKey: string;
+  won: boolean;
+  sunk: number;
+  sunkByShip: Record<BattleshipShipKey, number>;
+  hits: number;
+  darts: number;
+};
+
+/** Battleship Darts's folded state: the seat throwing and its visit's darts so far (three a visit); `winningSideKey` once a seat sinks the eighth ship. */
+export type BattleshipDartsState = MultiSeatState<BattleshipDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  thrower: number;
+  visitDarts: number;
+  seats: BattleshipDartsSeatState[];
+};
+
+/** A Neighbours target beyond the numbers 1-20: the two bulls and Triple 20 (`neighbours.md` §Objective). */
+export type NeighboursSpecialTarget = "RED_BULL" | "GREEN_BULL" | "TRIPLE_20";
+
+/** One Neighbours seat's scorecard: the numbers 1-20 it has marked, the special targets it has marked, and darts thrown. */
+export type NeighboursSeatState = {
+  participantRef: string;
+  sideKey: string;
+  won: boolean;
+  numbers: number[];
+  specials: NeighboursSpecialTarget[];
+  darts: number;
+};
+
+/** Neighbours's folded state: the seat throwing, its visit's darts so far and the throws the visit allows (three, plus bull extras); `winningSideKey` once a seat marks its 23rd target. */
+export type NeighboursState = MultiSeatState<NeighboursSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  thrower: number;
+  visitDarts: number;
+  visitThrows: number;
+  seats: NeighboursSeatState[];
 };
 
 /** A Tennis Darts half of the board (`tennis-darts.md` §The halves). */

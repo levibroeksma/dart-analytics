@@ -808,6 +808,8 @@ const ReplayDart = z.object({
   score: z.number().int(),
   locationX: z.number().nullable(),
   locationY: z.number().nullable(),
+  picks: z.array(z.number().int()).optional(),
+  declaredResultKey: z.string().nullable().optional(),
 });
 
 /** Mirrors `ReplayTurn` (`@modules/types`, D371 decision 3). */

@@ -32,6 +32,7 @@ import type { Bucket, ContextFilter, GameTypeKey } from "@lib/types";
 import type {
   DartFoldRow,
   DartScope,
+  DartDeclarationKey,
   DartZoneKey,
   HeatmapCellRow,
   HomeScope,
@@ -1741,7 +1742,13 @@ type ReplayDbRow = {
   location_x: string | number | null;
   location_y: string | number | null;
   kept: boolean | null;
+  declared_result_key: string | null;
+  picked_numbers: number[] | null;
 };
+
+/** A replay row's picks (`picked_numbers`, migration `0058`), only when the dart has any. */
+const pickedOf = (picked: number[] | null): { picks?: number[] } =>
+  picked?.length ? { picks: picked } : {};
 
 function mapReplayRow(row: ReplayDbRow): ReplayRow {
   return {
@@ -1763,6 +1770,8 @@ function mapReplayRow(row: ReplayDbRow): ReplayRow {
     locationX: row.location_x === null ? null : Number(row.location_x),
     locationY: row.location_y === null ? null : Number(row.location_y),
     kept: nonNull(row.kept, "kept"),
+    declaredResultKey: row.declared_result_key as DartDeclarationKey | null,
+    ...pickedOf(row.picked_numbers),
   };
 }
 
@@ -1797,7 +1806,8 @@ export async function findReplayTurnPage(
   const statement = sql`
     SELECT stage_id, turn_sequence, participant_id, participant_name, participant_type_key,
       turn_total_score, dart_number, intended_target_number, intended_zone_key,
-      hit_target_number, hit_zone_key, score, location_x, location_y, kept
+      hit_target_number, hit_zone_key, score, location_x, location_y, kept,
+      declared_result_key, picked_numbers
     FROM (
       SELECT *,
         ${posExpr} AS pos,
@@ -2357,6 +2367,8 @@ const REPLAY_TURN_COLUMNS = {
   locationX: vGameReplay.locationX,
   locationY: vGameReplay.locationY,
   kept: vGameReplay.kept,
+  declaredResultKey: vGameReplay.declaredResultKey,
+  pickedNumbers: vGameReplay.pickedNumbers,
 };
 
 /** `REPLAY_TURN_COLUMNS` with the session id, keyed as `StagedReplayRow`. */
@@ -2385,6 +2397,8 @@ type ReplayFoldColumns = {
   locationX: string | number | null;
   locationY: string | number | null;
   kept: boolean | null;
+  declaredResultKey: string | null;
+  pickedNumbers: number[] | null;
   bucketStart: string | null;
   bucketEnd: string | null;
 };
@@ -2413,6 +2427,8 @@ function mapReplayFoldColumns(
     locationX: row.locationX === null ? null : Number(row.locationX),
     locationY: row.locationY === null ? null : Number(row.locationY),
     kept: nonNull(row.kept, "kept"),
+    declaredResultKey: row.declaredResultKey as DartDeclarationKey | null,
+    ...pickedOf(row.pickedNumbers),
     bucketStart: nonNull(row.bucketStart, "bucket_start"),
     bucketEnd: nonNull(row.bucketEnd, "bucket_end"),
   };

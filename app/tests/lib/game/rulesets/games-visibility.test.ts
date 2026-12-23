@@ -40,6 +40,7 @@ describe("visibleGames", () => {
       "TUOD_V1",
       "AROUND_THE_CLOCK_V1",
       "AROUND_THE_CLOCK_V3",
+      "NEIGHBOURS_V1",
       "SHANGHAI_V1",
       "BASEBALL_V1",
       "ACE_V1",
@@ -115,6 +116,8 @@ describe("visibleGames", () => {
         "SCRAM_V1",
         "STEEPLECHASE_V1",
         "MULLIGAN_V1",
+        "BATTLESHIP_DARTS_V1",
+        "NEIGHBOURS_V1",
         "BINGO_DARTS_V1",
         "SHOVE_HAPENNY_V1",
         "NOUGHTS_AND_CROSSES_V1",
@@ -160,7 +163,8 @@ describe("visibleGames", () => {
           key !== "PRISONER_V1" &&
           key !== "NOUGHTS_AND_CROSSES_V1" &&
           key !== "BOWLING_DARTS_V1" &&
-          key !== "STEEPLECHASE_V1",
+          key !== "STEEPLECHASE_V1" &&
+          key !== "BATTLESHIP_DARTS_V1",
       ),
     );
     const analytics = visibleGames("ANALYTICS", null).map(
@@ -235,6 +239,7 @@ const DESIGN_ORDER = [
     [
       "AROUND_THE_CLOCK_V1",
       "AROUND_THE_CLOCK_V3",
+      "NEIGHBOURS_V1",
       "SHANGHAI_V1",
       "BASEBALL_V1",
     ],
@@ -274,6 +279,7 @@ const DESIGN_ORDER = [
       "WARFARE_V1",
       "PRISONER_V1",
       "MULLIGAN_V1",
+      "BATTLESHIP_DARTS_V1",
     ],
   ],
   [
@@ -509,6 +515,8 @@ const PLAYERS: Record<string, [string, boolean]> = {
   BOWLS_DARTS_V1: ["2 players", false],
   LAWN_DARTS_V1: ["2 players", false],
   SNOOKER_DARTS_V1: ["2 players", false],
+  BATTLESHIP_DARTS_V1: ["2 players", false],
+  NEIGHBOURS_V1: ["1–4 players", false],
 };
 
 describe("cardPlayers", () => {

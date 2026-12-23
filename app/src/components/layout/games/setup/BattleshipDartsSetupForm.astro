@@ -1,0 +1,27 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One guest, as `battleship-darts-seats.ts` (a prerendered form cannot import
+// that client module).
+const lockedRows = [
+  { label: "FLEET", value: "Eight ships, on paper" },
+  { label: "VISIT", value: "3 darts, then the calls" },
+  { label: "CALL", value: "Miss, hit or sunk, by ship" },
+  { label: "WIN", value: "Sink all eight first" },
+];
+const infoSection = {
+  title: "Battleship Darts rules",
+  description:
+    "Each player draws a fleet on paper over the board's segments (1 to 20: double, large single, treble, small single; no bulls): an Aircraft Carrier on the large singles of five neighbouring numbers, a Frigate on all four segments of one number, a Cruiser on the trebles of three neighbouring numbers, two Destroyers on the doubles of two neighbouring numbers, and three Submarines on one small single each. Take turns throwing three darts. Your opponent checks their fleet and calls each dart: miss, hit, or hit and sunk, naming the ship. Record each call by tapping the ship (once for a hit, twice for sunk) before tapping where the dart landed; no ship is a miss. A segment already hit, a bull or a dart off the board is a miss. Sink all eight ships first to win. 1v1 against a guest.",
+};
+---
+
+<LockedSetupForm
+  title="Battleship Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

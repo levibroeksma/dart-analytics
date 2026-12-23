@@ -14,6 +14,10 @@ import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
 import { GOLF_DARTS_HOLES } from "@modules/game/golf-darts.engine.module";
 import { BOWLING_DARTS_FRAMES } from "@modules/game/bowling-darts.engine.module";
+import {
+  NEIGHBOURS_TARGETS,
+  targetsMarked,
+} from "@modules/game/neighbours.engine.module";
 import { dolfParLabel } from "@lib/game/dolf-seats";
 import { doublesPathTargetLabel } from "@lib/game/doubles-path-play";
 import { dartExerciseKindOf } from "@lib/stats/section-registry";
@@ -90,6 +94,8 @@ import type {
   BowlsDartsSeatState,
   LawnDartsSeatState,
   SnookerDartsSeatState,
+  BattleshipDartsSeatState,
+  NeighboursSeatState,
   TennisDartsSeatState,
   BlackjackDartsSeatState,
   PokerDartsSeatState,
@@ -898,6 +904,32 @@ const SNOOKER_DARTS = seatPresenter<SnookerDartsSeatState>(
 );
 
 /**
+ * Battleship Darts: each visit's declared hits and the ships they sank; the
+ * session line is each side's ships sunk.
+ */
+const BATTLESHIP_DARTS = seatPresenter<BattleshipDartsSeatState>(
+  (prior, seat) => [
+    ["Hits", seat.hits - prior.hits],
+    ["Sunk", seat.sunk - prior.sunk],
+  ],
+  "Sunk",
+  (seat) => seat.sunk,
+);
+
+/**
+ * Neighbours: the targets each visit marked and the thrower's card after it;
+ * the session line is each seat's targets marked of 23.
+ */
+const NEIGHBOURS = seatPresenter<NeighboursSeatState>(
+  (prior, seat) => [
+    ["Marked", targetsMarked(seat) - targetsMarked(prior)],
+    ["Card", `${targetsMarked(seat)}/${NEIGHBOURS_TARGETS}`],
+  ],
+  "Targets",
+  targetsMarked,
+);
+
+/**
  * Tennis Darts and Aces: the thrower's visit total (half-only in Tennis Darts) and its points won
  * after it; the session line is each side's sets.
  */
@@ -1105,6 +1137,8 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   BOWLS_DARTS,
   LAWN_DARTS,
   SNOOKER_DARTS,
+  BATTLESHIP_DARTS,
+  NEIGHBOURS,
   TENNIS_DARTS,
   ACES: TENNIS_DARTS,
   INDY_500,
