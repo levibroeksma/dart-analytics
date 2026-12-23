@@ -2,7 +2,7 @@
 status: canonical
 scope: repository-wide decision ledger routing
 read-when: "why was X decided?" before touching any history — routes to the domain file, doesn't hold the decisions itself
-updated: 2026-11-22
+updated: 2026-12-23
 -->
 
 # Architectural Decision Ledger
@@ -52,11 +52,19 @@ Durable facts — schemas, contracts, inventories, what a system *is* — belong
 2. Copy `decisions/TEMPLATE.md` to `decisions/<domain>/pending-<slug>.md`. The slug is the title in lower case, at most 6 words, joined by hyphens.
 3. Fill the template. Leave `id: pending`. Set `status`, `date`, `tags`. The chosen option and the `Decided:` date in Evidence are fixed once written.
 4. Cite the record as `[pending:<slug>]` (or `[pending:<domain>/<slug>]` when two domains share a slug) in every doc, comment or plan that names it. Never invent an id.
-5. For a reversal, set `supersedes: D<4-digit id>` (for example `supersedes: D0184`) in the new record only. When it numbers the record, the bot sets `superseded-by`, `status: superseded` and the new date on the old one.
-6. Run `bash scripts/check-decision-ids.sh`. It checks frontmatter, unique ids, file names and the `supersedes`/`superseded-by` pairs.
-7. Open the PR. Nothing else is needed: the required `quality / decision-ledger` check runs `scripts/check-decision-ids.sh` and `scripts/check-decision-pending.sh`, and the latter fails while any `pending-*.md` file or `[pending:...]` citation remains. When every other PR workflow has finished and every other Actions check is green, `.github/workflows/decision-ids.yml` (a `workflow_run` on every PR workflow: `checks`, `pr-gates`, `integration`, `db-rehearsal`, `graph`, `dependency-review`) runs `scripts/number-decisions.sh`: it takes the next id from `origin/main`, renames each pending file, sets `id`, rewrites `[pending:<slug>]` citations in the files the PR changed, and commits through the API.
-8. The bot commits with the decision bot GitHub App's token (`vars.DECISIONS_APP_CLIENT_ID`, `secrets.DECISIONS_APP_PRIVATE_KEY`), so CI on its commit starts by itself and `quality / decision-ledger` turns green. If those are not set, it falls back to `GITHUB_TOKEN`; GitHub then holds CI on the commit until the owner clicks **Approve workflows to run**. App setup: create a GitHub App on the owner's account with repository permission Contents: Read and write, no webhook, install it on this repository only, store its Client ID as the Actions variable `DECISIONS_APP_CLIENT_ID` and a generated private key as the Actions secret `DECISIONS_APP_PRIVATE_KEY`.
-9. After a race between 2 PRs ends in an equal id, update the branch that fails the uniqueness check from `main`; when CI on the merge commit is otherwise green, the bot renumbers its own ids. To number at once without waiting on CI, add the `ready-to-merge` label (manual fallback; the bot removes it). A PR that changes `decision-ids.yml` itself also needs the label, because `workflow_run` uses the file on `main`.
+5. For a reversal, set `supersedes: D<4-digit id>` (for example `supersedes: D0184`) in the new record only. When the record is numbered, the bot sets `superseded-by`, `status: superseded` and the new date on the old one.
+6. Never put a `[pending:...]` citation in `database/migrations/`, `database/seeds/` or `.github/workflows/`: the bot may not rewrite those. Name the record's slug there, without brackets; the file name keeps the slug after numbering.
+7. Run `bash scripts/check-decision-ids.sh` (frontmatter, unique ids, file names, the `supersedes`/`superseded-by` pairs) and `bash scripts/check-decision-pending.sh` (a dry run of the numbering). Both run in the required `quality / decision-ledger` check.
+8. Open the PR and merge it with the record still pending. `.github/workflows/decision-ids.yml` runs on every push to `main`: `scripts/number-decisions.sh` gives each pending file the next id, renames it, sets `id` and rewrites every citation, and the bot commits that to `main` (decision `decision-ids-assigned-on-main`). If a run fails, the records stay pending and the next push to `main`, or a manual run of the workflow, numbers them.
+9. A branch stacked on a PR that has landed updates with `bash scripts/merge-main.sh`, not a plain `git merge origin/main`: it merges the base PR's squash commit first, so the numbering commit after it applies without conflicts.
+
+### Decision bot setup
+
+The bot is a GitHub App, because `main`'s ruleset admits only bypass actors:
+
+1. Create a GitHub App on the owner's account with repository permission Contents: Read and write and no webhook, and install it on this repository only.
+2. Store its Client ID as the Actions variable `DECISIONS_APP_CLIENT_ID` and a generated private key as the Actions secret `DECISIONS_APP_PRIVATE_KEY`.
+3. Add the App to the bypass list of the `Main branch protection` ruleset, with bypass mode Always.
 
 A record's chosen option and `Decided:` date never change. Context, drivers, options, evidence, `status` and `superseded-by` may be filled in later. `decisions/context-system/D0564-decision-records-are-madr-files.md` is the rule.
 

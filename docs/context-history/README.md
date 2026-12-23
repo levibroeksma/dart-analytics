@@ -14,7 +14,7 @@ renamed or deleted; nothing here is authority.
   other entry of that date uses.
 - Content: one paragraph, as the old version entries read: what changed, the
   files and docs touched, and the decision it carries (its `D` id, or
-  `[pending:<slug>]` until the bot numbers it, which rewrites the citation
+  `[pending:<slug>]` until the bot numbers it on `main`, which rewrites the citation
   here too).
 - No version number, no front matter. Order is the file name: date, then slug.
 

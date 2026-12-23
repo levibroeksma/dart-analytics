@@ -1,7 +1,7 @@
 ---
 id: D0575
-status: accepted
-date: 2026-12-08
+status: superseded
+date: 2026-12-23
 origin: contemporaneous
 original-date:
 tags: [ci, decisions, github-actions]
@@ -10,7 +10,7 @@ decision-makers: [owner]
 consulted: []
 informed: []
 supersedes:
-superseded-by:
+superseded-by: D0638
 ---
 
 # Decision numbering starts once the rest of CI is green, and commits as a GitHub App
