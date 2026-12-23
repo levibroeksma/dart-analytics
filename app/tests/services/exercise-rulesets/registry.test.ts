@@ -189,3 +189,17 @@ describe("Snakes & Ladders validator", () => {
     expect(exerciseRulesetWritesDarts("DOUBLES_SNAKES_LADDERS_V1")).toBe(true);
   });
 });
+
+describe("Visit Path validator", () => {
+  it("resolves VISIT_PATH_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("VISIT_PATH_V1");
+    expect(validator?.validateConfig({ config: {} })).toEqual({
+      ok: true,
+      config: {},
+    });
+    expect(validator?.validateConfig({ config: { path: "167" } }).ok).toBe(
+      false,
+    );
+    expect(exerciseRulesetWritesDarts("VISIT_PATH_V1")).toBe(true);
+  });
+});

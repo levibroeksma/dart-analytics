@@ -21,6 +21,7 @@ import type {
   DoublesLockState,
   HalveItState,
   SnakesLaddersState,
+  VisitPathState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -488,6 +489,34 @@ export function summariseAroundTheClock(
       },
       { label: "Reached", value: seat.targetAtEnd ?? NO_VALUE },
       { label: "Accuracy", value: seat.accuracy },
+    ],
+  };
+}
+
+/**
+ * 170 Practice's result is its checkouts out of judged attempts, the
+ * attempts with two of three on target, then the treble and bullseye rates
+ * and darts. An attempt still open at expiry is not judged.
+ */
+export function summariseVisitPath(state: VisitPathState): RoutineStepSummary {
+  const { checkouts, attempts, twoOfThree, darts } = stepMetrics(
+    "VISIT_PATH",
+    state,
+    NO_FACTS,
+  );
+  const rate = (hits: number, of: number) =>
+    of === 0 ? NO_VALUE : accuracyDisplay(hits, of);
+  return {
+    stepKey: "VISIT_PATH",
+    label: "170 Practice",
+    rows: [
+      { label: "Checkouts", value: String(checkouts) },
+      { label: "Attempts", value: String(attempts) },
+      { label: "Checkout rate", value: rate(checkouts, attempts) },
+      { label: "2 of 3", value: rate(twoOfThree, attempts) },
+      { label: "T20 rate", value: rate(state.trebleHits, state.trebleDarts) },
+      { label: "Bull rate", value: rate(state.bullseyes, state.bullDarts) },
+      { label: "Darts", value: String(darts) },
     ],
   };
 }

@@ -92,6 +92,7 @@ import type { DoublesLockEngine } from "@modules/training/exercises/doubles-lock
 import type { HalveItEngine } from "@modules/training/exercises/halve-it.engine.module";
 import { HALVE_IT_PATH } from "@modules/training/exercises/halve-it.engine.module";
 import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-ladders.engine.module";
+import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
 import { SNAKES_LADDERS_PATH } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { checkoutPercentageDisplay } from "@lib/game/play-visit-stats";
@@ -130,6 +131,7 @@ const DART_ENGINE_RECORDERS = [
   ["doublesLockEngine", "recordDoublesLockDart"],
   ["halveItEngine", "recordHalveItDart"],
   ["snakesLaddersEngine", "recordSnakesLaddersDart"],
+  ["visitPathEngine", "recordVisitPathDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -257,6 +259,7 @@ const routinePlayMethods = {
     | DoublesLockEngine
     | HalveItEngine
     | SnakesLaddersEngine
+    | VisitPathEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1161,6 +1164,36 @@ const routinePlayMethods = {
     return hitRateOf(this.snakesLaddersEngine?.state());
   },
 
+  visitPathCheckouts(this: RoutinePlayContext): number {
+    return this.visitPathEngine?.state().checkouts ?? 0;
+  },
+
+  visitPathAttempts(this: RoutinePlayContext): number {
+    return this.visitPathEngine?.state().attempts ?? 0;
+  },
+
+  /** The last judged attempt's darts on target, as "2/3"; "—" before the first. */
+  visitPathLastResult(this: RoutinePlayContext): string {
+    const last = this.visitPathEngine?.state().lastAttempt;
+    return last === undefined || last === null ? "—" : `${last}/3`;
+  },
+
+  visitPathTrebleRate(this: RoutinePlayContext): string {
+    const state = this.visitPathEngine?.state();
+    return checkoutPercentageDisplay(
+      state?.trebleHits ?? 0,
+      state?.trebleDarts ?? 0,
+    );
+  },
+
+  visitPathBullRate(this: RoutinePlayContext): string {
+    const state = this.visitPathEngine?.state();
+    return checkoutPercentageDisplay(
+      state?.bullseyes ?? 0,
+      state?.bullDarts ?? 0,
+    );
+  },
+
   dartsThrown(this: RoutinePlayContext): number {
     return this.activeDartEngine()?.state().dartsThrown ?? 0;
   },
@@ -1310,6 +1343,7 @@ function emptyEngineSlots() {
     doublesLockEngine: null,
     halveItEngine: null,
     snakesLaddersEngine: null,
+    visitPathEngine: null,
   };
 }
 

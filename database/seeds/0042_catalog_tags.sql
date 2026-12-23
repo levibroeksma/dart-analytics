@@ -1592,6 +1592,21 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'TARGET_SCORING'), 35, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise VISIT_PATH
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 1, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 4, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 5, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 10, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 20, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'VISIT_PATH'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise WARM_UP
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES

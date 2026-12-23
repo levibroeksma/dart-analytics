@@ -24,6 +24,7 @@ export type StepAdapterKey =
   | "DOUBLES_LOCK"
   | "HALVE_IT"
   | "DOUBLES_SNAKES_LADDERS"
+  | "VISIT_PATH"
   | `GAME:${string}`;
 
 /** The play page's own `x-if` switch — one template block per panel. */
@@ -43,6 +44,7 @@ export type StepPanel =
   | "doubles-lock"
   | "halve-it"
   | "doubles-snakes-ladders"
+  | "visit-path"
   | "tuod"
   | "score-training"
   | "one-twenty-one"

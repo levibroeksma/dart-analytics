@@ -669,6 +669,12 @@ describe("routineStatsStore getters", () => {
     }
   });
 
+  it("labels 170 Practice's 2 of 3 and trebles metrics", () => {
+    const store = routineStatsStore();
+    expect(store.metricLabel("twoOfThree")).toBe("2 of 3");
+    expect(store.metricLabel("trebles")).toBe("Trebles");
+  });
+
   it("labels Doubles Lock's bonus and locks metrics", () => {
     const store = routineStatsStore();
     expect(store.metricLabel("bonus")).toBe("Bonus");

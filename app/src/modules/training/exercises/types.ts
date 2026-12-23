@@ -125,6 +125,32 @@ export type BullseyeCheckoutState = {
   status: "IN_PROGRESS" | "COMPLETE";
 };
 
+/**
+ * Visit Path ("170 Practice") state, derived by replaying `facts()`
+ * (`foldVisitPathState`). Every visit is one attempt at the fixed path and is
+ * judged on its third dart: `checkouts` counts attempts with all three darts
+ * on their own target, `twoOfThree` those with at least two. The treble and
+ * bull counts cover judged attempts only. `lastAttempt` is the last judged
+ * attempt's darts on target (0–3), `null` before the first; `slotHits` is the
+ * open visit's darts so far, on target or not.
+ */
+export type VisitPathState = Record<
+  | "attempts"
+  | "checkouts"
+  | "twoOfThree"
+  | "trebleHits"
+  | "trebleDarts"
+  | "bullseyes"
+  | "bullDarts"
+  | "dartsInVisit"
+  | "dartsThrown",
+  number
+> & {
+  lastAttempt: number | null;
+  slotHits: boolean[];
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";
 

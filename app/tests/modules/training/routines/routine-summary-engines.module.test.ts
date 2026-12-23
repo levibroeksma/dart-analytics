@@ -14,6 +14,7 @@ import {
   summariseDoublesLock,
   summariseHalveIt,
   summariseSnakesLadders,
+  summariseVisitPath,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -28,6 +29,7 @@ import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.eng
 import { switchbladeEngineFactory } from "@modules/training/exercises/switchblade.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
+import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
 import type { DartObservation } from "@modules/types";
 
@@ -501,6 +503,43 @@ describe("summarise* over a real engine run", () => {
     ]);
   });
 });
+
+describe("summariseVisitPath", () => {
+  it("reads checkouts, attempts, the 2 of 3 rate and the path's rates", () => {
+    const engine = visitPathEngineFactory.create({});
+    [
+      dart(20, "TREBLE"),
+      dart(20, "TREBLE"),
+      dart(25, "INNER_BULL"),
+      dart(20, "TREBLE"),
+      dart(null, "MISS"),
+      dart(25, "OUTER_BULL"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseVisitPath(engine.state());
+    expect(summary.stepKey).toBe("VISIT_PATH");
+    expect(summary.label).toBe("170 Practice");
+    expect(summary.rows).toEqual(VISIT_PATH_ROWS);
+  });
+
+  it("shows no rates before the first attempt", () => {
+    const summary = summariseVisitPath(
+      visitPathEngineFactory.create({}).state(),
+    );
+    expect(summary.rows.map((r) => r.value)).toEqual(EMPTY_VISIT_PATH);
+  });
+});
+
+const VISIT_PATH_ROWS = [
+  { label: "Checkouts", value: "1" },
+  { label: "Attempts", value: "2" },
+  { label: "Checkout rate", value: "50.00%" },
+  { label: "2 of 3", value: "50.00%" },
+  { label: "T20 rate", value: "75.00%" },
+  { label: "Bull rate", value: "50.00%" },
+  { label: "Darts", value: "6" },
+];
+const EMPTY_VISIT_PATH = ["0", "0", "—", "—", "—", "—", "0"];
 
 describe("multi-pass closing rows (passRows)", () => {
   const closing = [

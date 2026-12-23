@@ -615,6 +615,46 @@ describe("stepResultBuckets", () => {
   });
 });
 
+describe("foldStepResult 170 Practice", () => {
+  const PATH = [
+    { number: 20, zone: "TREBLE" },
+    { number: 20, zone: "TREBLE" },
+    { number: 25, zone: "INNER_BULL" },
+  ] as const;
+  const visit = (sessionId: string, turn: number, hits: boolean[]) =>
+    hits.map((hit, i) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "VISIT_PATH_V1",
+        configuration: {},
+        turnSequence: turn,
+        dartNumber: i + 1,
+        intendedTargetNumber: PATH[i].number,
+        intendedZoneKey: PATH[i].zone,
+        hitTargetNumber: hit ? PATH[i].number : null,
+        hitZoneKey: hit ? PATH[i].zone : "MISS",
+        score: 0,
+      }),
+    );
+
+  it("replays checkouts, attempts and the path's hits across sessions", () => {
+    const result = foldStepResult("VISIT_PATH", [
+      ...visit("a", 1, [true, true, true]),
+      ...visit("a", 2, [true, false, true]),
+      ...visit("b", 1, [false, false, false]),
+    ]);
+    expect(result.metrics).toEqual({
+      checkouts: 1,
+      attempts: 3,
+      twoOfThree: 2,
+      trebles: 3,
+      bullseyes: 2,
+      darts: 9,
+    });
+    expect(result.sessions).toBe(2);
+  });
+});
+
 describe("foldStepResult Snakes & Ladders finish rounds", () => {
   const cut = (sessionId: string) =>
     Array.from({ length: 3 }, (_, i) =>

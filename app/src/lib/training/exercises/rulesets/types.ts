@@ -22,7 +22,8 @@ export type ExerciseRulesetVersionKey =
   | "SWITCHBLADE_V1"
   | "DOUBLES_LOCK_V1"
   | "HALVE_IT_V1"
-  | "DOUBLES_SNAKES_LADDERS_V1";
+  | "DOUBLES_SNAKES_LADDERS_V1"
+  | "VISIT_PATH_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -334,6 +335,14 @@ export const SnakesLaddersV1Config = EmptyV1Config;
 
 export type SnakesLaddersConfigData = z.infer<typeof SnakesLaddersV1Config>;
 
+/**
+ * Visit Path v1 ("170 Practice"): nothing to configure; the path is fixed at
+ * T20, T20, bullseye (`docs/game-rules/training/exercises/170-practice.md`).
+ */
+export const VisitPathV1Config = EmptyV1Config;
+
+export type VisitPathConfigData = z.infer<typeof VisitPathV1Config>;
+
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
   z.ZodType
@@ -353,4 +362,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   DOUBLES_LOCK_V1: DoublesLockV1Config,
   HALVE_IT_V1: HalveItV1Config,
   DOUBLES_SNAKES_LADDERS_V1: SnakesLaddersV1Config,
+  VISIT_PATH_V1: VisitPathV1Config,
 };

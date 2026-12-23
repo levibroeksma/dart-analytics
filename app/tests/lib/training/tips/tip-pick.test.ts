@@ -58,6 +58,7 @@ describe("tip copy", () => {
       "DOUBLES_LOCK",
       "HALVE_IT",
       "DOUBLES_SNAKES_LADDERS",
+      "VISIT_PATH",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

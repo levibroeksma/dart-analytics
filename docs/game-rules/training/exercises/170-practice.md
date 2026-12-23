@@ -1,8 +1,8 @@
 # 170 Practice
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
 Entry points: routine step
-Kernel: CHECKOUT
+Kernel: HAND_WRITTEN
 
 ## Features
 
@@ -168,8 +168,9 @@ questions.
 - Default duration: 10 minutes is a draft guess for one 30-dart block.
 - High-checkout rotation: which dart path does 167 and 164 use? The source
   names only the totals.
-- Inside a routine, does the run stop at the block's end or keep starting new
-  blocks until time runs out?
+- ~~Inside a routine, does the run stop at the block's end or keep starting new
+  blocks until time runs out?~~ **Resolved (2026-12-23, user):** it keeps
+  starting attempts until the step's time runs out; V1 has no block stop.
 - 167 path: the 167 source gives its dart path (T20, T19, bullseye), which the
   High-checkout rotation note above says no source provides. Its page also lists
   164 as T20, T18, bullseye; 164 is not recorded as a variant here. The rotation

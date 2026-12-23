@@ -112,4 +112,9 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Every double gets its turn. Treat each one the same.",
     "On the last level only the bullseye counts. Aim small.",
   ],
+  VISIT_PATH: [
+    "Throw all three darts every visit, even after a miss.",
+    "Reset fully between the second treble and the bullseye.",
+    "Same rhythm on every dart. The checkout comes from repetition.",
+  ],
 };

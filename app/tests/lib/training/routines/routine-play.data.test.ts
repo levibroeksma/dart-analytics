@@ -4263,6 +4263,81 @@ describe("routinePlay — Doubles Snakes & Ladders play", () => {
   });
 });
 
+const VISIT_PATH_STEP = {
+  ...SNAKES_LADDERS_STEP,
+  exerciseTypeKey: "VISIT_PATH",
+  exerciseRulesetVersionKey: "VISIT_PATH_V1",
+};
+
+describe("routinePlay — 170 Practice play", () => {
+  const T20 = {
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: 0,
+    locationY: -103,
+  };
+  const MISS = {
+    hitTargetNumber: null,
+    hitZoneKey: "MISS" as const,
+    locationX: null,
+    locationY: null,
+  };
+  const BULLSEYE = {
+    hitTargetNumber: 25,
+    hitZoneKey: "INNER_BULL" as const,
+    locationX: 0,
+    locationY: 0,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    Object.defineProperty(globalThis, "location", {
+      value: { href: "" },
+      writable: true,
+      configurable: true,
+    });
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [VISIT_PATH_STEP] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("builds the engine and starts with blank readouts", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    expect(store.activeDartEngine()).toBe(store.visitPathEngine);
+    expect(store.visitPathCheckouts()).toBe(0);
+    expect(store.visitPathAttempts()).toBe(0);
+    expect(store.visitPathLastResult()).toBe("—");
+    expect(store.visitPathTrebleRate()).toBe("—");
+    expect(store.visitPathBullRate()).toBe("—");
+  });
+
+  it("the readouts follow a checkout and a two-of-three", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    [T20, T20, BULLSEYE, T20, MISS, BULLSEYE].forEach((d) =>
+      store.recordVisitPathDart(d),
+    );
+    expect(store.visitPathCheckouts()).toBe(1);
+    expect(store.visitPathAttempts()).toBe(2);
+    expect(store.visitPathLastResult()).toBe("2/3");
+    expect(store.visitPathTrebleRate()).toBe("75.00%");
+    expect(store.visitPathBullRate()).toBe("100.00%");
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();
