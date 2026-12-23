@@ -21,6 +21,7 @@ import {
   storedStandings,
   seatRaceBoardPlay,
   seatRaceResults,
+  seatJudgedPreview,
   stopKeyActions,
   throwerMarksBar,
   storeFoldedState,
@@ -206,6 +207,50 @@ describe("storeFoldedState", () => {
       }) as never;
     expect(state.call(ctx({ n: 3 }))).toBe(6);
     expect(state.call(ctx(null))).toBeNull();
+  });
+});
+
+describe("seatJudgedPreview", () => {
+  const dart = { hitZoneKey: "INNER_SINGLE" } as never;
+  const turn = (participantRef: string, clientKey: string) =>
+    ({ participantRef, clientKey, darts: [dart, dart] }) as never;
+  const fold = vi.fn((facts: { turns: unknown[] }) => ({
+    seats: [{ participantRef: "p1", seen: facts.turns.length }],
+  }));
+
+  it("judges the last visit's darts against its thrower's seat before it", () => {
+    const judge = vi.fn(() => [true, false]);
+    const previewSegments = seatJudgedPreview(fold, judge);
+    const segments = previewSegments.call({
+      hiddenTurnKey: null,
+      $store: {
+        game: {
+          configSnapshot: {},
+          stages: [],
+          turns: [turn("p2", "a"), turn("p1", "b")],
+        },
+      },
+    });
+    expect(judge).toHaveBeenCalledWith({ participantRef: "p1", seen: 1 }, [
+      dart,
+      dart,
+    ]);
+    expect(segments.map((each) => each.status)).toEqual([
+      "hit",
+      "miss",
+      "empty",
+    ]);
+  });
+
+  it("judges nothing before the config loads", () => {
+    const judge = vi.fn(() => [true]);
+    seatJudgedPreview(fold, judge).call({
+      hiddenTurnKey: null,
+      $store: {
+        game: { configSnapshot: null, stages: [], turns: [turn("p1", "b")] },
+      },
+    });
+    expect(judge).not.toHaveBeenCalled();
   });
 });
 

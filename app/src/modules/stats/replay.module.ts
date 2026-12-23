@@ -187,6 +187,7 @@ function replayDartOf(
     locationX: row.locationX,
     locationY: row.locationY,
     ...(row.declaredResultKey && { declaredResultKey: row.declaredResultKey }),
+    ...(row.picks?.length && { picks: row.picks }),
   };
 }
 
@@ -219,6 +220,7 @@ type ReplayFactsDart = {
   locationX: number | null;
   locationY: number | null;
   declaredResultKey?: string | null;
+  picks?: number[];
 };
 
 /** One turn as `replayFacts` accepts it — see `ReplayFactsDart`. */
@@ -244,6 +246,7 @@ function dartFactOf(dart: ReplayFactsDart): DartFact {
     ...(dart.declaredResultKey && {
       declaredResultKey: dart.declaredResultKey as DartDeclarationKey,
     }),
+    ...(dart.picks?.length && { picks: dart.picks }),
   };
 }
 

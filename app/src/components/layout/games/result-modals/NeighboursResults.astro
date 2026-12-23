@@ -1,0 +1,14 @@
+---
+/** Neighbours results: standings with targets marked of 23 and darts thrown. */
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Targets", key: "targets" },
+  { label: "Darts", key: "darts" },
+] as const;
+---
+
+<ResultsModalShell overline="Neighbours · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

@@ -103,6 +103,8 @@ export const DartFact = z
     locationY: z.number().nullable(),
     /** The result another seat declared for the dart (`dart_declarations`, migration `0057`); null when the game declares none. */
     declaredResultKey: z.string().nullable().optional(),
+    /** Numbers picked with the dart, in pick order (`dart_picks`, migration `0058`: one or two numbers 1-20); absent when the game picks none. */
+    picks: z.array(z.number().int().min(1).max(20)).min(1).max(2).optional(),
   })
   .refine((dart) => (dart.locationX === null) === (dart.locationY === null), {
     message: "locationX and locationY must both be set or both be null",

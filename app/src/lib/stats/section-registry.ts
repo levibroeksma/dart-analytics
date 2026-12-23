@@ -533,6 +533,7 @@ export const RESULT_DIRECTION: Readonly<Record<GameTypeKey, ResultDirection>> =
     LAWN_DARTS: null,
     SNOOKER_DARTS: null,
     BATTLESHIP_DARTS: null,
+    NEIGHBOURS: null,
     TENNIS_DARTS: null,
     ACES: null,
     BLACKJACK_DARTS: null,

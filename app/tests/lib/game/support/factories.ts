@@ -48,6 +48,8 @@ import { snookerDartsPlay } from "@lib/game/snooker-darts-play.data";
 import { snookerDartsSetup } from "@lib/game/snooker-darts-setup.data";
 import { battleshipDartsPlay } from "@lib/game/battleship-darts-play.data";
 import { battleshipDartsSetup } from "@lib/game/battleship-darts-setup.data";
+import { neighboursPlay } from "@lib/game/neighbours-play.data";
+import { neighboursSetup } from "@lib/game/neighbours-setup.data";
 import { tennisDartsPlay } from "@lib/game/tennis-darts-play.data";
 import { tennisDartsSetup } from "@lib/game/tennis-darts-setup.data";
 import { acesPlay } from "@lib/game/aces-play.data";
@@ -149,6 +151,8 @@ export const FACTORIES: Record<string, () => object> = {
   snookerDartsSetup,
   battleshipDartsPlay,
   battleshipDartsSetup,
+  neighboursPlay,
+  neighboursSetup,
   tennisDartsPlay,
   tennisDartsSetup,
   acesPlay,

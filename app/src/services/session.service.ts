@@ -705,6 +705,11 @@ function buildBatchInsertPayload(
         declaredResultId: dart.declaredResultKey
           ? declarationIdMap.get(dart.declaredResultKey)!
           : null,
+        picks: dart.picks?.map((targetNumber, index) => ({
+          id: generateId(),
+          pickNumber: index + 1,
+          targetNumber,
+        })),
       })),
     })),
   );

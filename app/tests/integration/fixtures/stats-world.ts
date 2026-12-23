@@ -333,6 +333,12 @@ const GAME_FIXTURES: Record<GameTypeKey, GameFixture> = {
     configuration: {},
     script: UNIVERSAL_SCRIPT,
   },
+  NEIGHBOURS: {
+    rulesetVersionKey: "NEIGHBOURS_V1",
+    stageTypeKey: "LEG",
+    configuration: {},
+    script: UNIVERSAL_SCRIPT,
+  },
   TENNIS_DARTS: {
     rulesetVersionKey: "TENNIS_DARTS_V1",
     stageTypeKey: "LEG",

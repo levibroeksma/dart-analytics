@@ -32,6 +32,7 @@ import { bowlsDartsEngineFactory } from "@modules/game/bowls-darts.engine.module
 import { lawnDartsEngineFactory } from "@modules/game/lawn-darts.engine.module";
 import { snookerDartsEngineFactory } from "@modules/game/snooker-darts.engine.module";
 import { battleshipDartsEngineFactory } from "@modules/game/battleship-darts.engine.module";
+import { neighboursEngineFactory } from "@modules/game/neighbours.engine.module";
 import { tennisDartsEngineFactory } from "@modules/game/tennis-darts.engine.module";
 import { acesEngineFactory } from "@modules/game/aces.engine.module";
 import { blackjackDartsEngineFactory } from "@modules/game/blackjack-darts.engine.module";
@@ -1284,6 +1285,37 @@ describe("summarizeProgress — BATTLESHIP_DARTS_V1", () => {
       detail: "2 players · First to sink 8",
       big: { value: "1", label: "SUNK" },
     });
+  });
+});
+
+describe("summarizeProgress — NEIGHBOURS_V1", () => {
+  const config = {
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+
+  it("reads the card size and the thrower's targets marked", () => {
+    expect(summarizeProgress("NEIGHBOURS_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · 23 targets",
+      big: { value: "0", label: "MARKED" },
+    });
+    const facts = factsAfter(neighboursEngineFactory, config, [
+      {
+        hitTargetNumber: 6,
+        hitZoneKey: "TREBLE",
+        locationX: null,
+        locationY: null,
+      },
+    ]);
+    expect(summarizeProgress("NEIGHBOURS_V1", config, facts)).toEqual({
+      detail: "2 players · 23 targets",
+      big: { value: "3", label: "MARKED" },
+    });
+  });
+
+  it("names a one-seat game solo", () => {
+    expect(
+      summarizeProgress("NEIGHBOURS_V1", { seats: [YOU] }, EMPTY_FACTS)?.detail,
+    ).toBe("Solo · 23 targets");
   });
 });
 

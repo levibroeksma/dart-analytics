@@ -128,6 +128,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Three lives. Miss a whole visit and one goes.",
   },
   {
+    rulesetVersionKey: "NEIGHBOURS_V1",
+    gameTypeKey: "NEIGHBOURS",
+    group: "CLASSICS",
+    href: "/games/neighbours/setup",
+    title: "Neighbours",
+    caption: "Clear the board in any order; doubles spill over.",
+  },
+  {
     rulesetVersionKey: "SHANGHAI_V1",
     gameTypeKey: "SHANGHAI",
     group: "CLASSICS",

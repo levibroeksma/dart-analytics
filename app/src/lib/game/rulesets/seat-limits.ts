@@ -41,6 +41,7 @@ export const SEAT_CAPS: Record<string, number> = {
   LAWN_DARTS_V1: 2,
   SNOOKER_DARTS_V1: 2,
   BATTLESHIP_DARTS_V1: 2,
+  NEIGHBOURS_V1: 4,
   BLACKJACK_DARTS_V1: 4,
   POKER_DARTS_V1: 4,
   INDY_500_V1: 4,

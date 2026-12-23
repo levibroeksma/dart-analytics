@@ -27,6 +27,7 @@ import { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
 import { SnookerDartsEngine } from "@modules/game/snooker-darts.engine.module";
 import { BattleshipDartsEngine } from "@modules/game/battleship-darts.engine.module";
+import { NeighboursEngine } from "@modules/game/neighbours.engine.module";
 import { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import { AcesEngine } from "@modules/game/aces.engine.module";
 import { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -2058,6 +2059,62 @@ describe("REPLAY_PRESENTERS.BATTLESHIP_DARTS", () => {
         [dart("HIT_CRUISER"), dart("SUNK_SUBMARINE"), dart("MISS")],
       ]),
     ).toEqual(["2", "1"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.NEIGHBOURS", () => {
+  const config = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const dart = (hitTargetNumber: number, hitZoneKey: DartZoneKey) => ({
+    hitTargetNumber,
+    hitZoneKey,
+    locationX: null,
+    locationY: null,
+  });
+
+  function lastVisitCells(visits: ReturnType<typeof dart>[][]) {
+    const engine = new NeighboursEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const each of visit) engine.record(each);
+    const before = engine.state();
+    for (const each of visits.at(-1)!) engine.record(each);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.NEIGHBOURS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the targets the visit marked and the thrower's card", () => {
+    expect(
+      lastVisitCells([
+        [
+          dart(1, "INNER_SINGLE"),
+          dart(2, "INNER_SINGLE"),
+          dart(3, "INNER_SINGLE"),
+        ],
+        [
+          dart(4, "INNER_SINGLE"),
+          dart(5, "INNER_SINGLE"),
+          dart(6, "INNER_SINGLE"),
+        ],
+        [dart(6, "TREBLE"), dart(1, "INNER_SINGLE"), dart(20, "TREBLE")],
+      ]),
+    ).toEqual(["6", "9/23"]);
   });
 });
 

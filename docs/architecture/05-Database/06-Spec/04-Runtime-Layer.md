@@ -650,6 +650,8 @@ A target number may stand without a zone where any ring counts: Snooker Darts st
 
 `declared_result_id` (`0057`) stores a result another seat declares for the dart, which the board cannot tell: in Battleship Darts the defender calls each dart a miss, a hit or a hit and sunk, naming the ship, against a fleet kept on paper. It references the seeded `dart_declarations` lookup and is NULL for every other game. The call is a fact, not a derived value: nothing in the dart log can reproduce it ([pending:dart-declared-result]). <!-- 2026-12-23 -->
 
+`dart_picks` (`0058`) holds the board numbers a player picks for a dart after it lands, one row per pick (`pick_number` 1–2, `target_number` 1–20), keyed by a service UUIDv7 and cascading with its dart: in Neighbours a Double's chosen neighbour and the bulls' chosen numbers. Every other game writes no rows. The pick is a fact the board cannot tell; the marks it makes are derived on read. <!-- 2026-12-23 -->
+
 Capture depth follows the session's capture mode:
 
 - RECREATIONAL + QUICK_SCORE — dart rows omitted entirely (turn totals only)

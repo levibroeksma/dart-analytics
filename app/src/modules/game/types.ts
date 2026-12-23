@@ -648,6 +648,8 @@ export type DartObservation = {
   intent?: DartIntent;
   /** The result another seat declared for this dart, when the game asks for one (Battleship Darts' defender call); stored as the fact's `declaredResultKey`. */
   declaredResultKey?: DartDeclarationKey | null;
+  /** Numbers the player picked after this dart landed, in pick order (Neighbours' Double neighbour, a bull's open numbers); stored as the fact's `picks`. */
+  picks?: number[];
 };
 
 /** Score Training accepts a visit total under QUICK_SCORE, one dart under VISUAL_BOARD. */
@@ -669,6 +671,8 @@ export type DartFact = {
   locationY: number | null;
   /** The declared result (`darts.declared_result_id`, migration `0057`); absent or null when the game declares none. */
   declaredResultKey?: DartDeclarationKey | null;
+  /** The numbers picked with the dart, in pick order (`dart_picks`, migration `0058`); absent when the game picks none. */
+  picks?: number[];
 };
 
 /**
@@ -1489,6 +1493,29 @@ export type BattleshipDartsState = MultiSeatState<BattleshipDartsSeatState> & {
   thrower: number;
   visitDarts: number;
   seats: BattleshipDartsSeatState[];
+};
+
+/** A Neighbours target beyond the numbers 1-20: the two bulls and Triple 20 (`neighbours.md` §Objective). */
+export type NeighboursSpecialTarget = "RED_BULL" | "GREEN_BULL" | "TRIPLE_20";
+
+/** One Neighbours seat's scorecard: the numbers 1-20 it has marked, the special targets it has marked, and darts thrown. */
+export type NeighboursSeatState = {
+  participantRef: string;
+  sideKey: string;
+  won: boolean;
+  numbers: number[];
+  specials: NeighboursSpecialTarget[];
+  darts: number;
+};
+
+/** Neighbours's folded state: the seat throwing, its visit's darts so far and the throws the visit allows (three, plus bull extras); `winningSideKey` once a seat marks its 23rd target. */
+export type NeighboursState = MultiSeatState<NeighboursSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  thrower: number;
+  visitDarts: number;
+  visitThrows: number;
+  seats: NeighboursSeatState[];
 };
 
 /** A Tennis Darts half of the board (`tennis-darts.md` §The halves). */
