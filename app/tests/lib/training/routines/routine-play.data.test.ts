@@ -4491,6 +4491,16 @@ describe("routinePlay — A1 Routine play", () => {
     expect(store.marksToCloseMarks()).toBe(2);
     expect(store.marksToCloseChipIndex()).toBe(1);
     expect(store.marksToCloseTargetMarks()).toBe("0/5");
+    expect(store.marksToCloseTargetLabel()).toBe("19");
+  });
+
+  it("judges a dart on the target's number and captions the slots with it", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    store.recordMarksToCloseDart(S20);
+    expect(store.marksToCloseTargetLabel()).toBe("20");
+    expect(store.previewSegments()[0]).toMatchObject({ status: "hit" });
   });
 
   it("completes the step once all nine targets are closed", async () => {

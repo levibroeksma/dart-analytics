@@ -60,7 +60,8 @@ export type ExercisePreviewFamily =
   | "hitCount"
   | "switchblade"
   | "doublesLock"
-  | "halveIt";
+  | "halveIt"
+  | "marks";
 
 /** The engine slots `exerciseFamily()` reads. */
 export type ExerciseEngineSlots = Pick<
@@ -356,6 +357,7 @@ export type RoutinePlayContext = {
   marksToCloseRoute: Readout<string>;
   marksToCloseChipIndex: Readout<number>;
   marksToCloseRound: Readout<number>;
+  marksToCloseTargetLabel: Readout<string>;
   marksToCloseTargetMarks: Readout<string>;
   marksToCloseClosed: Readout<string>;
   recordMarksToCloseDart: DartRecorder;

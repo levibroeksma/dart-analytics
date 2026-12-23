@@ -204,6 +204,7 @@ exports[`routinePlay shape > keeps its keys, in order 1`] = `
   "doublesCountdownRate()",
   "marksToCloseMarks()",
   "marksToCloseRound()",
+  "marksToCloseTargetLabel()",
   "marksToCloseTargetMarks()",
   "marksToCloseClosed()",
   "halveItRoute()",

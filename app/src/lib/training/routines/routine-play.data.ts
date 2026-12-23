@@ -244,6 +244,7 @@ const TARGET_LABEL_GETTERS = [
   "hitCountTargetLabel",
   "doublesLockTargetLabel",
   "snakesLaddersTargetLabel",
+  "marksToCloseTargetLabel",
 ] as const;
 
 /** A path target's label, or "" while no engine is open. */
@@ -1238,6 +1239,14 @@ const routinePlayMethods = {
   },
 
   /** The current target's marks out of five, as "3/5". */
+  /** The current target's label (`20`, `25`), or "" while no engine is open. */
+  marksToCloseTargetLabel(this: RoutinePlayContext): string {
+    const index = this.marksToCloseEngine?.state().targetIndex;
+    return targetLabelOf(
+      index === undefined ? undefined : MARKS_TO_CLOSE_TARGETS[index],
+    );
+  },
+
   marksToCloseTargetMarks(this: RoutinePlayContext): string {
     const state = this.marksToCloseEngine?.state();
     const marks = state?.marksPerTarget[state.targetIndex] ?? 0;

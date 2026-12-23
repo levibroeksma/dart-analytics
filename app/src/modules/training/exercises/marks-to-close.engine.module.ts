@@ -3,6 +3,7 @@ import { MarksToCloseV1Config } from "@lib/training/exercises/rulesets/types";
 import type { BoardTarget, DartFact, EngineFacts } from "@modules/types";
 import type { DartExerciseSpec } from "@modules/interfaces";
 import {
+  BULL_TARGET_NUMBER,
   isEitherBull,
   numbersPath,
 } from "@modules/game/board-progression.module";
@@ -25,8 +26,22 @@ export const MARKS_TO_CLOSE = 5;
 /** Darts on target a visit needs before its hits count as marks. */
 export const MARKS_HIT_THRESHOLD = 2;
 
-/** Any dart is aimed: no one ring is intended, so the dart stores no intent. */
-const NO_INTENT = { intendedTargetNumber: null, intendedZoneKey: null };
+/**
+ * A dart's intent: the current target's number (25 for the bull) and no
+ * zone, since any bed of it counts (migration 0056 lets a dart carry a
+ * number without a ring).
+ */
+function targetIntent(state: MarksToCloseState): {
+  intendedTargetNumber: number;
+  intendedZoneKey: null;
+} {
+  const target = MARKS_TO_CLOSE_TARGETS[state.targetIndex];
+  return {
+    intendedTargetNumber:
+      target.kind === "NUMBER" ? target.number : BULL_TARGET_NUMBER,
+    intendedZoneKey: null,
+  };
+}
 
 type Progress = Omit<MarksToCloseState, "status">;
 
@@ -128,7 +143,7 @@ const marksToCloseSpec: DartExerciseSpec<
   exerciseRulesetVersionKey: "MARKS_TO_CLOSE_V1",
   parse: (config) => MarksToCloseV1Config.parse(config),
   fold: foldMarksToCloseState,
-  intent: () => NO_INTENT,
+  intent: targetIntent,
   isVisitOpen: (turn) => turn.darts.length < DARTS_PER_VISIT,
   ends: (state) => state.finishes === 1,
 };

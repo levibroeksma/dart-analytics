@@ -330,9 +330,9 @@ describe("exerciseFamily", () => {
     );
   });
 
-  it("maps the open A1 Routine engine to the hitCount family", () => {
+  it("maps the open A1 Routine engine to the marks family", () => {
     expect(exerciseFamily({ ...none, marksToCloseEngine: {} as never })).toBe(
-      "hitCount",
+      "marks",
     );
   });
 
@@ -366,6 +366,34 @@ describe("judgeDart", () => {
     expect(judgeDart("switching", dart({ intendedTargetNumber: 19 }))).toBe(
       "miss",
     );
+  });
+
+  it("marks: any bed of the intended number is a hit, either bull on 25", () => {
+    expect(judgeDart("marks", dart({ intendedTargetNumber: 20 }))).toBe("hit");
+    expect(
+      judgeDart(
+        "marks",
+        dart({
+          intendedTargetNumber: 25,
+          hitTargetNumber: 25,
+          hitZoneKey: "INNER_BULL",
+        }),
+      ),
+    ).toBe("hit");
+    expect(judgeDart("marks", dart({ intendedTargetNumber: 19 }))).toBe("miss");
+  });
+
+  it("marks: captions every slot with the current target", () => {
+    expect(
+      visitLabelsFor("marks", {
+        config: null,
+        visitIndex: 0,
+        currentTargetNumber: undefined,
+        currentTargetLabel: "25",
+        targetIndex: 8,
+        dartsInOpenVisit: 0,
+      }),
+    ).toEqual(["25", "25", "25"]);
   });
 
   it("doublePattern: only the intended double is a hit", () => {

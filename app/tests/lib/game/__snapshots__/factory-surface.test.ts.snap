@@ -3945,6 +3945,7 @@ exports[`factory surface > routinePlay 1`] = `
   "marksToCloseMarks:function",
   "marksToCloseRound:function",
   "marksToCloseRoute:function",
+  "marksToCloseTargetLabel:function",
   "marksToCloseTargetMarks:function",
   "onPointerCancel:function",
   "onPointerDown:function",

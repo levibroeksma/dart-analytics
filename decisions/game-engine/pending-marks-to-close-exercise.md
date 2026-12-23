@@ -30,7 +30,7 @@ A1 Routine (`docs/game-rules/training/exercises/a1-routine.md`) closes 20 down t
 * Bind it to the Track or Marks kernel.
 
 ## Decision Outcome
-Chosen option: "dolfdarts.com, capped at five, hand-written", because it is the rules file's own reading (the coordinator passed on the recommended option after a card was raised), the rounds count only means something when targets rotate, and neither kernel walks a rotating set that skips closed targets. Darts store no intent, as Singles Training does; the target is derived from the dart order.
+Chosen option: "dolfdarts.com, capped at five, hand-written", because it is the rules file's own reading (the coordinator passed on the recommended option after a card was raised), the rounds count only means something when targets rotate, and neither kernel walks a rotating set that skips closed targets. Each dart stores the current target's number (25 for the bull) as intent with no zone, as Snooker Darts does since migration 0056, so the visit preview can judge it; the engine still derives the target from the dart order.
 
 ### Consequences
 * Good, because the fold stays small and pure, and refolds from facts alone.
@@ -45,7 +45,7 @@ Medium — the owner did not pick a source in person; the coordinator relayed th
 The owner prefers the GoDartsPro rule, or the Beginner (three marks) or Custom targets variants need configuration.
 
 ### Confirmation
-`app/tests/modules/training/exercises/marks-to-close.engine.module.test.ts` (threshold, any bed and either bull, cap, skip, finish, no intent, refold), `scripts/check-engine-kernels.sh`.
+`app/tests/modules/training/exercises/marks-to-close.engine.module.test.ts` (threshold, any bed and either bull, cap, skip, finish, number-only intent, refold), `scripts/check-engine-kernels.sh`.
 
 ## Pros and Cons of the Options
 ### dolfdarts.com

@@ -88,10 +88,15 @@ describe("MarksToCloseEngine (A1 Routine)", () => {
     expect(() => engine.record(MISS)).toThrow();
   });
 
-  it("stores no intent: any bed counts", () => {
+  it("stores the target's number as intent, with no zone: any bed counts", () => {
     const facts = play(visit(20, 2)).facts();
-    expect(facts.turns[0].darts[0].intendedTargetNumber).toBeNull();
+    expect(facts.turns[0].darts[0].intendedTargetNumber).toBe(20);
     expect(facts.turns[0].darts[0].intendedZoneKey).toBeNull();
+  });
+
+  it("aims at 25 once the bull is the target", () => {
+    const facts = play(ORDER.flatMap((target) => visit(target, 0))).facts();
+    expect(facts.turns[8].darts[0].intendedTargetNumber).toBe(25);
   });
 
   it("refolds the same state from its facts", () => {
