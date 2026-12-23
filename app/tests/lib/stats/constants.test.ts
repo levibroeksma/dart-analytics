@@ -48,6 +48,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
       "HIGH_AND_LOW_V1",
       "INDY_500_V1",
       "KNOCKOUT_V1",
+      "LAWN_DARTS_V1",
       "MULLIGAN_V1",
       "NOUGHTS_AND_CROSSES_V1",
       "OVERS_V1",

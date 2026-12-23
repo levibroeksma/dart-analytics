@@ -1410,6 +1410,26 @@ export type BowlsDartsState = MultiSeatState<BowlsDartsSeatState> & {
   seats: BowlsDartsSeatState[];
 };
 
+/** One Lawn Darts seat: its total, whether it stands on 21, ringers thrown over the game, this round's ringers, busted rounds and darts thrown. */
+export type LawnDartsSeatState = SeatState & {
+  score: number;
+  won: boolean;
+  ringers: number;
+  roundRingers: number;
+  busts: number;
+  darts: number;
+};
+
+/** Lawn Darts's folded state (`lawn-darts-indoor.md` §Round): the round number, the seat throwing (seat 1 first every round), the open visit's dart count; `winningSideKey` once a seat stands on exactly 21. */
+export type LawnDartsState = MultiSeatState<LawnDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  round: number;
+  thrower: number;
+  visitDarts: number;
+  seats: LawnDartsSeatState[];
+};
+
 /** A Tennis Darts half of the board (`tennis-darts.md` §The halves). */
 export type TennisHalf = "LEFT" | "RIGHT";
 

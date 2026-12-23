@@ -31,6 +31,7 @@ import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import type { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
 import type { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
+import type { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
 import type { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -81,6 +82,8 @@ import type {
   NoughtsAndCrossesState,
   BowlsDartsSeatState,
   BowlsDartsState,
+  LawnDartsSeatState,
+  LawnDartsState,
   TennisDartsState,
   BlackjackDartsState,
   BlackjackRank,
@@ -147,6 +150,7 @@ import type {
   ShoveHapennySnapshot,
   NoughtsAndCrossesSnapshot,
   BowlsDartsSnapshot,
+  LawnDartsSnapshot,
   TennisDartsSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
@@ -835,6 +839,9 @@ export type NoughtsAndCrossesSetupContext = GotchaSetupContext;
 export type BowlsDartsSetupContext = GotchaSetupContext & {
   target: number;
 };
+
+/** Lawn Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
+export type LawnDartsSetupContext = GotchaSetupContext;
 
 /** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type TennisDartsSetupContext = GotchaSetupContext & {
@@ -1943,6 +1950,20 @@ export type BowlsDartsStanding = Standing<
 /** Stored final snapshot of a Bowls Darts session; `winningSideKey` is the side that reached the target. */
 export type BowlsDartsResultsSnapshot = SeatRaceResults<BowlsDartsSeatResult>;
 
+/** One seat's Lawn Darts result: whether it stood on 21, its final total, ringers thrown and busted rounds. */
+export type LawnDartsSeatResult = Pick<
+  LawnDartsSeatState,
+  "participantRef" | "sideKey" | "won" | "score" | "ringers" | "busts"
+>;
+
+/** One standings row on the Lawn Darts results sheet: the winner first. */
+export type LawnDartsStanding = Standing<
+  LawnDartsSeatResult & { place: string }
+>;
+
+/** Stored final snapshot of a Lawn Darts session; `winningSideKey` is the side on exactly 21. */
+export type LawnDartsResultsSnapshot = SeatRaceResults<LawnDartsSeatResult>;
+
 /** Stored final snapshot of a Poker Darts session; `winningSideKey` is the seat with the most points after any sudden-death. */
 export type PokerDartsResultsSnapshot = SeatRaceResults<PokerDartsSeatResult>;
 
@@ -2505,6 +2526,20 @@ export interface BowlsDartsPlayContext
   endRows(this: BowlsDartsPlayContext): BowlsEndRow[];
   endCaption(this: BowlsDartsPlayContext): string;
   standings(this: BowlsDartsPlayContext): BowlsDartsStanding[];
+}
+
+/** Alpine context of the Lawn Darts play page: per-seat score, round ringers and total ringers readouts, and the standings. */
+export interface LawnDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      LawnDartsPlayContext,
+      LawnDartsSnapshot,
+      LawnDartsEngine,
+      LawnDartsResultsSnapshot,
+      LawnDartsState
+    >,
+    SeatLabelReadouts<LawnDartsPlayContext, "score" | "round" | "ringers"> {
+  standings(this: LawnDartsPlayContext): LawnDartsStanding[];
 }
 
 /** Alpine context of the Tennis Darts and Aces play pages: the thrower's half, per-seat point/games/sets/visit readouts and the standings. */

@@ -1,0 +1,27 @@
+---
+/**
+ * Lawn Darts play interface: two seats, each with its total as the big
+ * value; tiles show the seat's ringers this round (settled once both have
+ * thrown) and over the game. The bull is the only target, so the board keeps
+ * its full size with no bar.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
+---
+
+<NumberBullMissPlayScreen
+  bigKey="scoreLabel"
+  tiles={[
+    { label: "Round", key: "roundLabel" },
+    { label: "Ringers", key: "ringersLabel" },
+  ]}
+  seatCount={2}
+  {...props}
+/>

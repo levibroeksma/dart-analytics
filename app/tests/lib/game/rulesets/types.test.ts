@@ -18,6 +18,7 @@ import {
   ShoveHapennyConfig,
   NoughtsAndCrossesConfig,
   BowlsDartsConfig,
+  LawnDartsConfig,
   TennisDartsConfig,
   AcesConfig,
   BlackjackDartsConfig,
@@ -1121,6 +1122,14 @@ describe("BowlsDartsConfig", () => {
     expect(BowlsDartsConfig.safeParse({ target: 21, ends: 10 }).success).toBe(
       false,
     );
+  });
+});
+
+describe("LawnDartsConfig", () => {
+  it("is LAWN_DARTS_V1's strict empty schema: nothing to set", () => {
+    expect(RULESET_CONFIGS.LAWN_DARTS_V1).toBe(LawnDartsConfig);
+    expect(LawnDartsConfig.safeParse({}).success).toBe(true);
+    expect(LawnDartsConfig.safeParse({ target: 21 }).success).toBe(false);
   });
 });
 

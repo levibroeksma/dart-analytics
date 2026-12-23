@@ -11,66 +11,131 @@ import {
   GAME_TYPE_BY_RULESET,
 } from "@lib/game/rulesets/capabilities";
 
+/** Every ruleset version with declared capture pairs, sorted. */
+const EVERY_RULESET = [
+  "121_V1",
+  "121_V2",
+  "501_V1",
+  "501_V2",
+  "ACES_V1",
+  "ACE_V1",
+  "AROUND_THE_CLOCK_V1",
+  "AROUND_THE_CLOCK_V2",
+  "AROUND_THE_CLOCK_V3",
+  "BASEBALL_V1",
+  "BINGO_DARTS_V1",
+  "BLACKJACK_DARTS_V1",
+  "BOBS27_V1",
+  "BOBS27_V2",
+  "BOWLING_DARTS_V1",
+  "BOWLS_DARTS_V1",
+  "BULL_500_V1",
+  "CASTLE_V1",
+  "CRICKET_V1",
+  "CRICKET_V2",
+  "DOLF_V1",
+  "DOUBLES_TRAINING_V1",
+  "ENGLISH_CRICKET_V1",
+  "FIVES_V1",
+  "FOLLOW_THE_LEADER_V1",
+  "FOOTBALL_DARTS_V1",
+  "GOLD_HUNT_V1",
+  "GOLF_DARTS_V1",
+  "GOTCHA_V1",
+  "HARE_AND_HOUNDS_V1",
+  "HIGH_AND_LOW_V1",
+  "INDY_500_V1",
+  "KILLER_V1",
+  "KNOCKOUT_V1",
+  "LAWN_DARTS_V1",
+  "MICKEY_MOUSE_V1",
+  "MULLIGAN_V1",
+  "NOUGHTS_AND_CROSSES_V1",
+  "OVERS_V1",
+  "POKER_DARTS_V1",
+  "PRISONER_V1",
+  "SCORE_TRAINING_V1",
+  "SCRAM_V1",
+  "SHANGHAI_V1",
+  "SHANGHAI_V2",
+  "SHANGHAI_V3",
+  "SHOOT_OUT_V1",
+  "SHOVE_HAPENNY_V1",
+  "SINGLES_V1",
+  "SINGLES_V2",
+  "SINGLES_V3",
+  "STEEPLECHASE_V1",
+  "TACTICS_V1",
+  "TACTICS_V2",
+  "TENNIS_DARTS_V1",
+  "TUOD_V1",
+  "WARFARE_V1",
+];
+
+/** Every ruleset version playable on the visual board, sorted. */
+const VISUAL_RULESETS = [
+  "121_V1",
+  "121_V2",
+  "501_V1",
+  "501_V2",
+  "ACES_V1",
+  "ACE_V1",
+  "AROUND_THE_CLOCK_V1",
+  "AROUND_THE_CLOCK_V2",
+  "AROUND_THE_CLOCK_V3",
+  "BASEBALL_V1",
+  "BINGO_DARTS_V1",
+  "BLACKJACK_DARTS_V1",
+  "BOBS27_V1",
+  "BOBS27_V2",
+  "BOWLING_DARTS_V1",
+  "BOWLS_DARTS_V1",
+  "BULL_500_V1",
+  "CASTLE_V1",
+  "CRICKET_V1",
+  "CRICKET_V2",
+  "DOLF_V1",
+  "DOUBLES_TRAINING_V1",
+  "ENGLISH_CRICKET_V1",
+  "FIVES_V1",
+  "FOLLOW_THE_LEADER_V1",
+  "FOOTBALL_DARTS_V1",
+  "GOLD_HUNT_V1",
+  "GOLF_DARTS_V1",
+  "GOTCHA_V1",
+  "HARE_AND_HOUNDS_V1",
+  "HIGH_AND_LOW_V1",
+  "INDY_500_V1",
+  "KILLER_V1",
+  "KNOCKOUT_V1",
+  "LAWN_DARTS_V1",
+  "MICKEY_MOUSE_V1",
+  "MULLIGAN_V1",
+  "NOUGHTS_AND_CROSSES_V1",
+  "OVERS_V1",
+  "POKER_DARTS_V1",
+  "PRISONER_V1",
+  "SCORE_TRAINING_V1",
+  "SCRAM_V1",
+  "SHANGHAI_V1",
+  "SHANGHAI_V2",
+  "SHANGHAI_V3",
+  "SHOOT_OUT_V1",
+  "SHOVE_HAPENNY_V1",
+  "SINGLES_V1",
+  "SINGLES_V2",
+  "SINGLES_V3",
+  "STEEPLECHASE_V1",
+  "TACTICS_V1",
+  "TACTICS_V2",
+  "TENNIS_DARTS_V1",
+  "TUOD_V1",
+  "WARFARE_V1",
+];
+
 describe("RULESET_CAPABILITIES", () => {
   it("declares a pair for every ruleset version", () => {
-    expect(Object.keys(RULESET_CAPABILITIES).sort()).toEqual([
-      "121_V1",
-      "121_V2",
-      "501_V1",
-      "501_V2",
-      "ACES_V1",
-      "ACE_V1",
-      "AROUND_THE_CLOCK_V1",
-      "AROUND_THE_CLOCK_V2",
-      "AROUND_THE_CLOCK_V3",
-      "BASEBALL_V1",
-      "BINGO_DARTS_V1",
-      "BLACKJACK_DARTS_V1",
-      "BOBS27_V1",
-      "BOBS27_V2",
-      "BOWLING_DARTS_V1",
-      "BOWLS_DARTS_V1",
-      "BULL_500_V1",
-      "CASTLE_V1",
-      "CRICKET_V1",
-      "CRICKET_V2",
-      "DOLF_V1",
-      "DOUBLES_TRAINING_V1",
-      "ENGLISH_CRICKET_V1",
-      "FIVES_V1",
-      "FOLLOW_THE_LEADER_V1",
-      "FOOTBALL_DARTS_V1",
-      "GOLD_HUNT_V1",
-      "GOLF_DARTS_V1",
-      "GOTCHA_V1",
-      "HARE_AND_HOUNDS_V1",
-      "HIGH_AND_LOW_V1",
-      "INDY_500_V1",
-      "KILLER_V1",
-      "KNOCKOUT_V1",
-      "MICKEY_MOUSE_V1",
-      "MULLIGAN_V1",
-      "NOUGHTS_AND_CROSSES_V1",
-      "OVERS_V1",
-      "POKER_DARTS_V1",
-      "PRISONER_V1",
-      "SCORE_TRAINING_V1",
-      "SCRAM_V1",
-      "SHANGHAI_V1",
-      "SHANGHAI_V2",
-      "SHANGHAI_V3",
-      "SHOOT_OUT_V1",
-      "SHOVE_HAPENNY_V1",
-      "SINGLES_V1",
-      "SINGLES_V2",
-      "SINGLES_V3",
-      "STEEPLECHASE_V1",
-      "TACTICS_V1",
-      "TACTICS_V2",
-      "TENNIS_DARTS_V1",
-      "TUOD_V1",
-      "WARFARE_V1",
-    ]);
+    expect(Object.keys(RULESET_CAPABILITIES).sort()).toEqual(EVERY_RULESET);
   });
 
   it("gives every ruleset at least one supported pair", () => {
@@ -185,64 +250,9 @@ describe("supportsCaptureMode", () => {
 
 describe("capableRulesets", () => {
   it("lists every visual-capable ruleset", () => {
-    expect([...capableRulesets("ANALYTICS", "VISUAL_BOARD")].sort()).toEqual([
-      "121_V1",
-      "121_V2",
-      "501_V1",
-      "501_V2",
-      "ACES_V1",
-      "ACE_V1",
-      "AROUND_THE_CLOCK_V1",
-      "AROUND_THE_CLOCK_V2",
-      "AROUND_THE_CLOCK_V3",
-      "BASEBALL_V1",
-      "BINGO_DARTS_V1",
-      "BLACKJACK_DARTS_V1",
-      "BOBS27_V1",
-      "BOBS27_V2",
-      "BOWLING_DARTS_V1",
-      "BOWLS_DARTS_V1",
-      "BULL_500_V1",
-      "CASTLE_V1",
-      "CRICKET_V1",
-      "CRICKET_V2",
-      "DOLF_V1",
-      "DOUBLES_TRAINING_V1",
-      "ENGLISH_CRICKET_V1",
-      "FIVES_V1",
-      "FOLLOW_THE_LEADER_V1",
-      "FOOTBALL_DARTS_V1",
-      "GOLD_HUNT_V1",
-      "GOLF_DARTS_V1",
-      "GOTCHA_V1",
-      "HARE_AND_HOUNDS_V1",
-      "HIGH_AND_LOW_V1",
-      "INDY_500_V1",
-      "KILLER_V1",
-      "KNOCKOUT_V1",
-      "MICKEY_MOUSE_V1",
-      "MULLIGAN_V1",
-      "NOUGHTS_AND_CROSSES_V1",
-      "OVERS_V1",
-      "POKER_DARTS_V1",
-      "PRISONER_V1",
-      "SCORE_TRAINING_V1",
-      "SCRAM_V1",
-      "SHANGHAI_V1",
-      "SHANGHAI_V2",
-      "SHANGHAI_V3",
-      "SHOOT_OUT_V1",
-      "SHOVE_HAPENNY_V1",
-      "SINGLES_V1",
-      "SINGLES_V2",
-      "SINGLES_V3",
-      "STEEPLECHASE_V1",
-      "TACTICS_V1",
-      "TACTICS_V2",
-      "TENNIS_DARTS_V1",
-      "TUOD_V1",
-      "WARFARE_V1",
-    ]);
+    expect([...capableRulesets("ANALYTICS", "VISUAL_BOARD")].sort()).toEqual(
+      VISUAL_RULESETS,
+    );
   });
 
   it("lists every quick-score ruleset", () => {
@@ -745,7 +755,7 @@ describe("NOUGHTS_AND_CROSSES_V1", () => {
 });
 
 describe("BOWLS_DARTS_V1", () => {
-  it("takes the per-dart pairs: a dart's number is its distance from the jack, never a visit total", () => {
+  it("takes the per-dart pairs: a ringer is read off the dart, never a visit total", () => {
     expect(RULESET_CAPABILITIES.BOWLS_DARTS_V1).toEqual(
       RULESET_CAPABILITIES.POKER_DARTS_V1,
     );
@@ -757,6 +767,22 @@ describe("BOWLS_DARTS_V1", () => {
   it("belongs to the BOWLS_DARTS game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.BOWLS_DARTS_V1).toBe("BOWLS_DARTS");
     expect(STATS_TAGS.BOWLS_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("LAWN_DARTS_V1", () => {
+  it("takes the per-dart pairs: a ringer is read off the dart, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.LAWN_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.POKER_DARTS_V1,
+    );
+    expect(supportsMode("LAWN_DARTS_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the LAWN_DARTS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.LAWN_DARTS_V1).toBe("LAWN_DARTS");
+    expect(STATS_TAGS.LAWN_DARTS_V1).toEqual(["board"]);
   });
 });
 

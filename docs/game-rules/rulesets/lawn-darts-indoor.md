@@ -1,6 +1,7 @@
 # Lawn Darts (Indoor)
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
+Game type: `LAWN_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -61,7 +62,7 @@ range is 2–4 as 1v1 or 2v2; V1 plays the 1v1 half.
 | Ringer value | 3 points | Shown, locked |
 | Winning total | Exactly 21 | Shown, locked |
 
-Seat order is fixed at setup; seat 1 throws first in every round. Nothing is
+Seat order is fixed at setup; seat 1 throws first in every round (owner, 2026-12-23). Nothing is
 editable in V1: the source fixes each of these, and the only choice it offers
 (Handly Cup) is deferred. Handly Cup becomes the Scoring rules choice when it
 ships.
@@ -130,8 +131,8 @@ thrown.
 
 ## Capture
 
-Lawn Darts (Indoor) is unbuilt; this is the capture shape its V1 is designed
-for.
+V1 ships this capture shape (`app/src/modules/game/lawn-darts.engine.module.ts`):
+each seat's two darts are one turn, seat 1's then seat 2's every round.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart) or
   ANALYTICS + VISUAL_BOARD, as other dart-row games
@@ -167,5 +168,3 @@ for.
   against an opponent's ringer (3 against 1, net 2). Which holds?
 - Handly Cup: closeness is judged by eye. Is the winning dart picked on
   screen, and what if two darts are level?
-- Seat 1 throws first every round. The source gives no order beyond a bull
-  throw at the start; does the order change between rounds?

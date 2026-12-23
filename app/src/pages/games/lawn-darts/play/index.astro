@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import LawnDarts from "@components/layout/games/interfaces/LawnDarts.astro";
+import LawnDartsResults from "@components/layout/games/result-modals/LawnDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Lawn Darts — Play"
+  gameTitle="Lawn Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="lawnDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/lawn-darts/setup">
+    {/* Gameplay view */}
+    <LawnDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <LawnDartsResults />
+  </PlayPageShell>
+</GameLayout>

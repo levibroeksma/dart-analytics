@@ -125,6 +125,28 @@ describe("numberBullMissBoardPlay previewHit", () => {
     play.previewSegments!.call(ctx as never);
     expect(seen).toEqual([1]);
   });
+
+  it("narrows the strip to previewDarts for a shorter visit", () => {
+    const play = numberBullMissBoardPlay({
+      gameTypeKey: "X",
+      rulesetVersionKey: "LAWN_DARTS_V1",
+      isEngine: (_candidate: unknown): _candidate is never => false,
+      previewHit: () => true,
+      previewDarts: 2,
+    });
+    const ctx = {
+      hiddenTurnKey: null,
+      $store: {
+        game: {
+          configSnapshot: null,
+          turns: [{ clientKey: "t1", darts: [{ hitTargetNumber: 25 }] }],
+        },
+      },
+    };
+    expect(
+      play.previewSegments!.call(ctx as never).map((seg) => seg.status),
+    ).toEqual(["hit", "empty"]);
+  });
 });
 
 describe("seatRaceResults", () => {

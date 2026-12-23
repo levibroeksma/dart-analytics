@@ -77,7 +77,8 @@ type SeatRaceContext<TSeat extends SeatState, TRow> = PlayLifecycleContext<
  * Play Again, which resends `wire(prior config)` as overrides when given
  * (a setup choice such as Gold Hunt's rounds) and otherwise the plain preset.
  * With `previewHit`, the visit preview marks each dart a hit or a miss by it,
- * given the thrower's visit index (Golf Darts' hole).
+ * given the thrower's visit index (Golf Darts' hole); `previewDarts` narrows
+ * the strip for a shorter visit (Lawn Darts' 2).
  */
 export function numberBullMissBoardPlay<
   TEngine extends GameEngine<DartObservation, MultiSeatState>,
@@ -89,8 +90,9 @@ export function numberBullMissBoardPlay<
   isEngine: (candidate: unknown) => candidate is TEngine;
   wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
   previewHit?: PreviewHit<TConfig>;
+  previewDarts?: number;
 }) {
-  const { wire, previewHit } = spec;
+  const { wire, previewHit, previewDarts } = spec;
   return {
     ...playScreenState<TEngine, TResults>(),
     ...playAgainStarterData(),
@@ -124,8 +126,12 @@ export function numberBullMissBoardPlay<
         const thrower = turns.at(-1)?.participantRef;
         const visitIndex =
           turns.filter((turn) => turn.participantRef === thrower).length - 1;
-        return playPreviewSegments(turns, this.hiddenTurnKey, (dart) =>
-          previewHit(dart, configSnapshot, visitIndex) ? "hit" : "miss",
+        return playPreviewSegments(
+          turns,
+          this.hiddenTurnKey,
+          (dart) =>
+            previewHit(dart, configSnapshot, visitIndex) ? "hit" : "miss",
+          previewDarts,
         );
       },
     }),
@@ -235,6 +241,7 @@ export function seatRaceBoardPlay<
     noWinner?: string;
     wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
     previewHit?: PreviewHit<TConfig>;
+    previewDarts?: number;
   },
   readouts: TReadouts,
 ) {

@@ -618,6 +618,11 @@ describe("statistics section registry", () => {
     expect(tagsForGameType("BOWLS_DARTS")).toEqual(new Set(["board"]));
   });
 
+  it("gives LawnDarts no result direction and only the board tag", () => {
+    expect(RESULT_DIRECTION.LAWN_DARTS).toBeNull();
+    expect(tagsForGameType("LAWN_DARTS")).toEqual(new Set(["board"]));
+  });
+
   it("gives TennisDarts no result direction and only the board tag", () => {
     expect(RESULT_DIRECTION.TENNIS_DARTS).toBeNull();
     expect(tagsForGameType("TENNIS_DARTS")).toEqual(new Set(["board"]));

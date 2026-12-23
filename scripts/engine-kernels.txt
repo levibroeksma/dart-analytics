@@ -23,6 +23,7 @@ app/src/modules/game/noughts-and-crosses.engine.module.ts | HAND_WRITTEN | HAND_
 app/src/modules/game/tennis-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/tennis-darts.md | serve a visit total in a half, the receiver beats it; points, games, tiebreaks and sets; no kernel scores a rally
 app/src/modules/game/aces.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/aces.md | Ace on any double or bull, reach the half in two darts, every dart counts; the tennis match comes from tennis-match.module.ts
 app/src/modules/game/bowls-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/bowls-darts.md | jack dart then a visit a seat; ends scored by bowls counting on number distance, the closer seat only; no kernel scores across seats
+app/src/modules/game/lawn-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/lawn-darts-indoor.md | two darts a seat at the bull a round; ringers cancel across seats and the round settles on seat 2's last dart; no kernel scores across seats
 app/src/modules/game/indy-500.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/indy-500.md |
 app/src/modules/game/castle.engine.module.ts | ELIMINATION | KERNEL_BOUND | docs/game-rules/rulesets/castle.md |
 app/src/modules/game/english-cricket.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/english-cricket.md |

@@ -1,0 +1,27 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+
+// Data
+// One guest, as `lawn-darts-seats.ts` (a prerendered form cannot import
+// that client module).
+const lockedRows = [
+  { label: "ROUND", value: "2 darts each at the bull" },
+  { label: "RINGER", value: "Inner bull, 3 points" },
+  { label: "SCORING", value: "Only the round's lead counts" },
+  { label: "WIN", value: "Exactly 21; past it is a bust" },
+];
+const infoSection = {
+  title: "Lawn Darts rules",
+  description:
+    "Every round both players throw two darts at the bull, you first. A dart in the inner bull is a ringer, worth 3 points; an outer bull, any other bed or a miss scores nothing. Once both have thrown, ringers cancel: the player with more ringers gains the difference times 3, and equal ringers gain nothing. A gain that would take you past 21 is a bust and does not count. The first to stand on exactly 21 wins. 1v1 against a guest.",
+};
+---
+
+<LockedSetupForm
+  title="Lawn Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+/>

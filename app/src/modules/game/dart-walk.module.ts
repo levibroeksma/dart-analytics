@@ -1,7 +1,12 @@
 import type { RulesetVersionKey } from "@lib/types";
 import { NO_INTENT, endedRefusal } from "./turn-log.module";
 import type { DartGameSpec } from "./interfaces";
-import type { DartObservation, EngineFacts, ShellState } from "./types";
+import type {
+  DartIntent,
+  DartObservation,
+  EngineFacts,
+  ShellState,
+} from "./types";
 
 /**
  * A hand-written game that walks every dart in throw order over one `SHARED`
@@ -40,17 +45,20 @@ export function dartWalkSpec<C, S extends ShellState & { visitDarts: number }>({
   rulesetVersionKey,
   fold,
   applyDart,
+  intent = NO_INTENT,
 }: {
   rulesetVersionKey: RulesetVersionKey;
   fold: (facts: EngineFacts, config: C) => S;
   applyDart: (state: S, dart: DartObservation) => void;
+  /** The ring every dart aims at, when the game has one (Lawn Darts' inner bull). */
+  intent?: DartIntent;
 }): DartGameSpec<C, S> {
   return {
     rulesetVersionKey,
     stageOwnership: "SHARED",
     fold,
     refusal: (state) => (inPlay(state) ? null : GAME_ENDED),
-    intent: () => NO_INTENT,
+    intent: () => intent,
     isVisitOpen: (turn, state) =>
       inPlay(state) && turn.completedAt === null && state.visitDarts > 0,
     wouldComplete: (state, observation) => {

@@ -2463,6 +2463,18 @@ describe("playPreviewSegments", () => {
     ]);
   });
 
+  it("is as wide as the game's visit when given fewer slots", () => {
+    expect(playPreviewSegments([], null, () => "hit", 2)).toEqual([
+      { status: "empty" },
+      { status: "empty" },
+    ]);
+    const turns = [turnWithDarts("t1", [DART, DART])];
+    expect(playPreviewSegments(turns, null, () => "miss", 2)).toEqual([
+      { status: "miss" },
+      { status: "miss" },
+    ]);
+  });
+
   it("classifies each thrown dart and pads the remaining slots empty", () => {
     const turns = [turnWithDarts("t1", [DART, DART])];
     const classify = vi.fn((dart: typeof DART) =>
