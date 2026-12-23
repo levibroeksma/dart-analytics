@@ -174,6 +174,19 @@ export const STEP_METRIC_SPECS: Readonly<
       ["bullseyes", "darts"],
     ],
   },
+
+  CHECKOUT_PYRAMID: {
+    metrics: {
+      highestLevel: "max",
+      checkouts: "sum",
+      attempts: "sum",
+      finishes: "sum",
+      darts: "sum",
+    },
+    headline: "highestLevel",
+    direction: "higher",
+    rates: [["checkouts", "attempts"]],
+  },
 };
 
 /**
@@ -295,6 +308,14 @@ const STATE_FIELDS: Readonly<
     resets: "resets",
     bullseyes: "bullseyes",
   }),
+
+  CHECKOUT_PYRAMID: {
+    highestLevel: "highestLevel",
+    checkouts: "checkouts",
+    attempts: "attempts",
+    finishes: "finishes",
+    darts: "dartsThrown",
+  },
 };
 
 /**

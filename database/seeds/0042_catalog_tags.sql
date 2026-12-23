@@ -1455,6 +1455,20 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_UP'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise CHECKOUT_PYRAMID
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 3, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 4, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 10, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 21, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 29, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_PYRAMID'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise CHECKOUT_SEQUENCE
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES

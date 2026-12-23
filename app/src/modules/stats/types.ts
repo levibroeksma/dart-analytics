@@ -437,7 +437,8 @@ export type DartExerciseKind =
   | "VISIT_PATH"
   | "DOUBLES_COUNTDOWN"
   | "MARKS_TO_CLOSE"
-  | "BULL_RUN";
+  | "BULL_RUN"
+  | "CHECKOUT_PYRAMID";
 
 /**
  * One dart exercise kind's step-metric contract (D372 decision 7):

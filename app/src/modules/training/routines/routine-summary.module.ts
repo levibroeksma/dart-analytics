@@ -25,6 +25,7 @@ import type {
   DoublesCountdownState,
   MarksToCloseState,
   BullRunState,
+  CheckoutPyramidState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -569,6 +570,25 @@ export function summariseBullRun(state: BullRunState): RoutineStepSummary {
       { label: "Darts", value: String(metrics.darts) },
       { label: "Bull rate", value: rate(metrics.hits) },
       { label: "Bullseye rate", value: rate(metrics.bullseyes) },
+    ],
+  };
+}
+
+/** Finishing Pyramid's result: the highest level checked out, whether it reached the summit, then the checkout rows. */
+export function summariseCheckoutPyramid(
+  state: CheckoutPyramidState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CHECKOUT_PYRAMID", state, NO_FACTS);
+  return {
+    stepKey: "CHECKOUT_PYRAMID",
+    label: "Finishing Pyramid",
+    rows: [
+      {
+        label: "Highest level",
+        value: String(metrics.highestLevel || NO_VALUE),
+      },
+      { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+      ...checkoutRows(metrics.checkouts, metrics.attempts, metrics.darts),
     ],
   };
 }

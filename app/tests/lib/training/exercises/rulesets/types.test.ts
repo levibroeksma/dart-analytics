@@ -14,6 +14,7 @@ import {
   DoublesCountdownV1Config,
   MarksToCloseV1Config,
   BullRunV1Config,
+  CheckoutPyramidV1Config,
   SwitchbladeV1Config,
   DoublesLockV1Config,
   SwitchingChainV1Config,
@@ -490,6 +491,21 @@ describe("BullRunV1Config", () => {
 
   it("is registered under BULL_RUN_V1", () => {
     expect(EXERCISE_RULESET_CONFIGS.BULL_RUN_V1).toBe(BullRunV1Config);
+  });
+});
+
+describe("CheckoutPyramidV1Config", () => {
+  it("is the empty config; the levels are fixed", () => {
+    expect(CheckoutPyramidV1Config).toBe(EmptyV1Config);
+    expect(CheckoutPyramidV1Config.safeParse({ firstLevel: 40 }).success).toBe(
+      false,
+    );
+  });
+
+  it("is registered under CHECKOUT_PYRAMID_V1", () => {
+    expect(EXERCISE_RULESET_CONFIGS.CHECKOUT_PYRAMID_V1).toBe(
+      CheckoutPyramidV1Config,
+    );
   });
 });
 

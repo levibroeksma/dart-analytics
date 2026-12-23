@@ -32,6 +32,7 @@ import type { VisitPathEngine } from "@modules/training/exercises/visit-path.eng
 import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
 import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-close.engine.module";
 import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.module";
+import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -84,6 +85,7 @@ export type ExerciseEngineSlots = Pick<
   | "doublesCountdownEngine"
   | "marksToCloseEngine"
   | "bullRunEngine"
+  | "checkoutPyramidEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -167,6 +169,7 @@ export type RoutinePlayContext = {
   doublesCountdownEngine: DoublesCountdownEngine | null;
   marksToCloseEngine: MarksToCloseEngine | null;
   bullRunEngine: BullRunEngine | null;
+  checkoutPyramidEngine: CheckoutPyramidEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -370,6 +373,13 @@ export type RoutinePlayContext = {
   bullRunResets: Readout<number>;
   bullRunRate: Readout<string>;
   recordBullRunDart: DartRecorder;
+  checkoutPyramidLeft: Readout<number>;
+  checkoutPyramidRoute: Readout<string>;
+  checkoutPyramidChipIndex: Readout<number>;
+  checkoutPyramidHighest: Readout<string>;
+  checkoutPyramidAttempts: Readout<number>;
+  checkoutPyramidDarts: Readout<number>;
+  recordCheckoutPyramidDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -392,6 +402,7 @@ export type RoutinePlayContext = {
     | DoublesCountdownEngine
     | MarksToCloseEngine
     | BullRunEngine
+    | CheckoutPyramidEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

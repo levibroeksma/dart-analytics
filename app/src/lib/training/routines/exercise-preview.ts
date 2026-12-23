@@ -44,6 +44,7 @@ const ENGINE_FAMILIES: readonly [
   ["doublesCountdownEngine", "hitCount"],
   ["marksToCloseEngine", "marks"],
   ["bullRunEngine", "marks"],
+  ["checkoutPyramidEngine", "freeAim"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
@@ -223,7 +224,7 @@ const CHIP_SEPARATOR_COST = 5;
 
 /**
  * The page of chip `labels` holding index `focus` (clamped into the list),
- * and the focus chip's position in it. A page closes at `WINDOW_SIZE` chips or
+ * and the focus chip's position in it. A page closes at `maxChips` chips or
  * when the next label would overflow the row, so a wide label (`Any double`)
  * starts the next page instead of spilling out of the pill; labels of up to
  * three characters still fill six to a page.
@@ -231,6 +232,7 @@ const CHIP_SEPARATOR_COST = 5;
 export function chipPage(
   labels: readonly string[],
   focus: number,
+  maxChips = WINDOW_SIZE,
 ): { chips: string[]; index: number } {
   const target = Math.min(Math.max(focus, 0), Math.max(labels.length - 1, 0));
   let start = 0;
@@ -238,7 +240,7 @@ export function chipPage(
   for (const [position, label] of labels.entries()) {
     const labelCost = label.length * 2 + CHIP_SEPARATOR_COST;
     const overflows =
-      position - start >= WINDOW_SIZE || cost + labelCost > CHIP_ROW_BUDGET;
+      position - start >= maxChips || cost + labelCost > CHIP_ROW_BUDGET;
     if (position > start && overflows) {
       if (position > target) return page(labels, start, position, target);
       start = position;

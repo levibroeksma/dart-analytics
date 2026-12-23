@@ -6,6 +6,7 @@ import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lo
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
+import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -408,6 +409,19 @@ const EXERCISE_FIXTURES: Record<
       dart(25, "INNER_BULL"),
       dart(null, "MISS"),
       dart(25, "INNER_BULL"),
+    ],
+  },
+  CHECKOUT_PYRAMID: {
+    typeKey: "CHECKOUT_PYRAMID",
+    rulesetKey: "CHECKOUT_PYRAMID_V1",
+    factory: checkoutPyramidEngineFactory,
+    config: {},
+    darts: [
+      dart(20, "SINGLE"),
+      dart(20, "DOUBLE"),
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+      dart(20, "SINGLE"),
     ],
   },
 };

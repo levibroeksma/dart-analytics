@@ -62,6 +62,7 @@ describe("tip copy", () => {
       "DOUBLES_COUNTDOWN",
       "MARKS_TO_CLOSE",
       "BULL_RUN",
+      "CHECKOUT_PYRAMID",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

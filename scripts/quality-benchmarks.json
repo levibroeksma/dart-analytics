@@ -3,7 +3,7 @@
   "rows": {
     "health_score": {
       "dir": "min",
-      "now": 93.8,
+      "now": 94.4,
       "target": 95.0
     },
     "mi_average": {
@@ -14,7 +14,7 @@
     },
     "mi_lowest_file": {
       "dir": "min",
-      "now": 76.9,
+      "now": 77.2,
       "target": 80.0
     },
     "large_functions_src": {

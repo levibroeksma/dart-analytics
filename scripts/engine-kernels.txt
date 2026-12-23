@@ -64,6 +64,7 @@ app/src/modules/training/exercises/snakes-ladders.engine.module.ts | TRACK | KER
 app/src/modules/training/exercises/doubles-countdown.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/420.md |
 app/src/modules/training/exercises/marks-to-close.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/training/exercises/a1-routine.md | per-target marks across rounds with a per-visit hit threshold and a rotation that skips closed targets; no kernel walks a rotating open set
 app/src/modules/training/exercises/bull-run.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/bullseye-500.md |
+app/src/modules/training/exercises/checkout-pyramid.engine.module.ts | CHECKOUT | KERNEL_BOUND | docs/game-rules/training/exercises/finishing-pyramid.md |
 app/src/modules/training/exercises/visit-path.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/training/exercises/170-practice.md | one fixed target per dart slot judged as a whole visit; no kernel judges a visit by per-slot targets
 app/src/modules/training/exercises/switchblade.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/switchblade.md |
 app/src/modules/training/exercises/switching-chain.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/switching.md |

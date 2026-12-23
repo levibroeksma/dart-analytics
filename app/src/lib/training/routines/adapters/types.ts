@@ -28,6 +28,7 @@ export type StepAdapterKey =
   | "DOUBLES_COUNTDOWN"
   | "MARKS_TO_CLOSE"
   | "BULL_RUN"
+  | "CHECKOUT_PYRAMID"
   | `GAME:${string}`;
 
 /** The play page's own `x-if` switch — one template block per panel. */
@@ -51,6 +52,7 @@ export type StepPanel =
   | "doubles-countdown"
   | "marks-to-close"
   | "bull-run"
+  | "checkout-pyramid"
   | "tuod"
   | "score-training"
   | "one-twenty-one"

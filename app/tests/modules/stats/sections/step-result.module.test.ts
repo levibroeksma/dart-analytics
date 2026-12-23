@@ -730,6 +730,44 @@ describe("foldStepResult Bullseye 500", () => {
   });
 });
 
+describe("foldStepResult Finishing Pyramid", () => {
+  const visit = (
+    sessionId: string,
+    turnSequence: number,
+    doubles: readonly number[],
+  ) =>
+    doubles.map((number, i) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "CHECKOUT_PYRAMID_V1",
+        configuration: {},
+        turnSequence,
+        dartNumber: i + 1,
+        intendedTargetNumber: null,
+        intendedZoneKey: null,
+        hitTargetNumber: number,
+        hitZoneKey: "DOUBLE",
+        score: 2 * number,
+      }),
+    );
+
+  it("keeps the highest level of every session and sums the rest", () => {
+    const result = foldStepResult("CHECKOUT_PYRAMID", [
+      ...visit("a", 1, [10, 20]),
+      ...visit("a", 2, [15, 20]),
+      ...visit("b", 1, [20, 20]),
+    ]);
+    expect(result.metrics).toEqual({
+      highestLevel: 70,
+      checkouts: 2,
+      attempts: 3,
+      finishes: 0,
+      darts: 6,
+    });
+    expect(result.sessions).toBe(2);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

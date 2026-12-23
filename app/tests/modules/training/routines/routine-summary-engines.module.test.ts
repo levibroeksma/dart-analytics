@@ -18,6 +18,7 @@ import {
   summariseDoublesCountdown,
   summariseMarksToClose,
   summariseBullRun,
+  summariseCheckoutPyramid,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -34,6 +35,7 @@ import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lo
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
+import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -588,6 +590,37 @@ describe("summariseBullRun", () => {
     expect(summary.stepKey).toBe("BULL_RUN");
     expect(summary.label).toBe("Bullseye 500");
     expect(summary.rows).toEqual(BULL_RUN_ROWS);
+  });
+});
+
+describe("summariseCheckoutPyramid", () => {
+  it("reads the highest level, finish and checkout rows", () => {
+    const engine = checkoutPyramidEngineFactory.create({});
+    [
+      dart(20, "SINGLE"),
+      dart(20, "DOUBLE"),
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseCheckoutPyramid(engine.state());
+    expect(summary.stepKey).toBe("CHECKOUT_PYRAMID");
+    expect(summary.label).toBe("Finishing Pyramid");
+    expect(summary.rows).toEqual([
+      { label: "Highest level", value: "60" },
+      { label: "Finished", value: "No" },
+      { label: "Checkouts", value: "1" },
+      { label: "Attempts", value: "2" },
+      { label: "Checkout rate", value: "50.00%" },
+      { label: "Darts", value: "4" },
+    ]);
+  });
+
+  it("shows a dash before the first checkout", () => {
+    const { rows } = summariseCheckoutPyramid(
+      checkoutPyramidEngineFactory.create({}).state(),
+    );
+    expect(rows[0]).toEqual({ label: "Highest level", value: "—" });
   });
 });
 
