@@ -1,77 +1,154 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { recordText } from "./support";
 
-const script = resolve(
-  __dirname,
-  "../../../../scripts/check-decision-pending.sh",
-);
+const scripts = resolve(__dirname, "../../../../scripts");
+const pend = recordText({ id: "pending" });
+const NUMBERING = "chore(decisions): number pending decisions";
 
-function run(files: Record<string, string>, after?: (dir: string) => void) {
-  const dir = mkdtempSync(join(tmpdir(), "pending-"));
-  const git = (...a: string[]) =>
-    execFileSync("git", a, { cwd: dir, stdio: "pipe" });
-  git("init", "-q");
+function write(dir: string, files: Record<string, string>) {
   for (const [rel, text] of Object.entries(files)) {
     const p = join(dir, rel);
     mkdirSync(dirname(p), { recursive: true });
     writeFileSync(p, text);
   }
-  git("add", "-A");
-  after?.(dir);
-  return spawnSync("bash", [script], { cwd: dir, encoding: "utf8" });
 }
 
+function repo(files: Record<string, string>) {
+  const dir = mkdtempSync(join(tmpdir(), "pending-"));
+  const git = (...a: string[]) =>
+    execFileSync("git", a, { cwd: dir, encoding: "utf8" });
+  const sh = (script: string, ...a: string[]) =>
+    spawnSync("bash", [join(scripts, script), ...a], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+  git("init", "-q", "-b", "main");
+  git("config", "user.name", "t");
+  git("config", "user.email", "t@example.com");
+  git("config", "commit.gpgsign", "false");
+  const commit = (message: string, more: Record<string, string> = {}) => {
+    write(dir, more);
+    git("add", "-A");
+    git("commit", "-q", "-m", message);
+  };
+  write(dir, { "decisions/api/D0001-a.md": recordText(), ...files });
+  git("add", "-A");
+  return { dir, git, sh, commit };
+}
+
+const gate = (files: Record<string, string>) =>
+  repo(files).sh("check-decision-pending.sh");
+
 describe("check-decision-pending.sh", () => {
-  it("passes a tree with no pending decisions", () => {
-    const r = run({
-      "decisions/database/D0001-a.md": "x",
-      "decisions/TEMPLATE.md": "cite [pending:<slug>]",
+  it("passes a tree with no pending decisions, and excluded citations", () => {
+    const r = gate({
       "DECISIONS.md": "[pending:x]",
       "docs/superpowers/plan.md": "[pending:x]",
+      "docs/a.md": "cite [pending:<slug>]",
     });
+    expect(r.stderr).not.toContain("FAIL");
     expect(r.status).toBe(0);
   });
 
-  it("fails on a pending file", () => {
-    const r = run({ "decisions/database/pending-x.md": "x" });
-    expect(r.status).toBe(1);
-    expect(r.stderr).toContain("pending-x.md");
-  });
-
-  it("passes when a pending file is renamed on disk without staging", () => {
-    const r = run({ "decisions/database/pending-x.md": "x" }, (dir) =>
-      renameSync(
-        join(dir, "decisions/database/pending-x.md"),
-        join(dir, "decisions/database/D0600-x.md"),
-      ),
-    );
+  it("passes a pending record and its citations", () => {
+    const r = gate({
+      "decisions/api/pending-x.md": pend,
+      "docs/a.md": "see [pending:x] and [pending:api/x]",
+    });
+    expect(r.stderr).not.toContain("FAIL");
     expect(r.status).toBe(0);
   });
 
-  it("fails on an unstaged pending file", () => {
-    const r = run({ "decisions/database/D0001-a.md": "x" }, (dir) =>
-      writeFileSync(join(dir, "decisions/database/pending-y.md"), "y"),
+  it("fails on a citation without a record", () => {
+    const r = gate({ "docs/a.md": "see [pending:my-slug]" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('docs/a.md: unresolved citation for "my-slug"');
+  });
+
+  it("sees an untracked file", () => {
+    const { dir, sh } = repo({});
+    write(dir, { "docs/new.md": "see [pending:nope]" });
+    expect(sh("check-decision-pending.sh").status).toBe(1);
+  });
+
+  it.each([
+    "database/migrations/0001_a.sql",
+    "database/seeds/0001_a.sql",
+    ".github/workflows/a.yml",
+  ])("fails on a citation in %s", (path) => {
+    const r = gate({
+      "decisions/api/pending-x.md": pend,
+      [path]: "-- [pending:x]",
+    });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(path);
+  });
+});
+
+describe("numbering on main", () => {
+  function twoOpenBranches() {
+    const r = repo({ "docs/log.md": "top\n\n\n\n\nbottom\n" });
+    r.commit("base");
+    r.git("switch", "-q", "-c", "a");
+    r.commit("a", {
+      "decisions/api/pending-aa.md": pend,
+      "docs/log.md": "top [pending:aa]\n\n\n\n\nbottom\n",
+    });
+    return r;
+  }
+  const number = (r: ReturnType<typeof repo>) => {
+    expect(r.sh("number-decisions.sh").status).toBe(0);
+    r.commit(NUMBERING);
+  };
+  const land = (r: ReturnType<typeof repo>, branch: string) => {
+    r.git("switch", "-q", "main");
+    r.git("merge", "-q", "--squash", branch);
+    r.git("commit", "-q", "-m", branch);
+  };
+
+  it("gives two pull requests open at the same time different ids", () => {
+    const r = twoOpenBranches();
+    r.git("switch", "-q", "-c", "b", "main");
+    r.commit("b", {
+      "decisions/api/pending-bb.md": pend,
+      "docs/log.md": "top\n\n\n\n\nbottom [pending:bb]\n",
+    });
+    land(r, "a");
+    number(r);
+    r.git("switch", "-q", "b");
+    r.git("merge", "-q", "--no-edit", "main");
+    land(r, "b");
+    number(r);
+    expect(readFileSync(join(r.dir, "docs/log.md"), "utf8")).toBe(
+      "top D0002\n\n\n\n\nbottom D0003\n",
     );
-    expect(r.status).toBe(1);
-    expect(r.stderr).toContain("pending-y.md");
+    expect(existsSync(join(r.dir, "decisions/api/D0003-bb.md"))).toBe(true);
   });
 
-  it("fails on a [pending:slug] citation", () => {
-    const r = run({ "docs/architecture/a.md": "see [pending:x]" });
-    expect(r.status).toBe(1);
-    expect(r.stderr).toContain("docs/architecture/a.md");
-  });
-
-  it("passes a [pending:<slug>] placeholder and fails [pending:my-slug]", () => {
-    expect(run({ "docs/a.md": "cite [pending:<slug>]" }).status).toBe(0);
-    expect(run({ "docs/a.md": "cite [pending:my-slug]" }).status).toBe(1);
-  });
-
-  it("fails on a [pending:domain/slug] citation", () => {
-    const r = run({ "docs/architecture/a.md": "see [pending:database/x]" });
-    expect(r.status).toBe(1);
+  it("merge-main.sh updates a stacked branch without a conflict", () => {
+    const r = twoOpenBranches();
+    r.git("switch", "-q", "-c", "stacked");
+    r.commit("stacked", { "decisions/api/pending-bb.md": pend });
+    land(r, "a");
+    number(r);
+    r.git("update-ref", "refs/remotes/origin/main", "main");
+    r.git("switch", "-q", "stacked");
+    const merged = r.sh("merge-main.sh", "--no-fetch");
+    expect(merged.stdout + merged.stderr).not.toContain("CONFLICT");
+    expect(merged.status).toBe(0);
+    expect(r.git("diff", "--name-only", "main").trim()).toBe(
+      "decisions/api/pending-bb.md",
+    );
+    expect(r.sh("check-decision-pending.sh").status).toBe(0);
   });
 });

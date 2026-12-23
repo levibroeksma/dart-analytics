@@ -14,10 +14,13 @@ function note(root: string, text: string): string {
 }
 
 describe("numberPending", () => {
-  it("numbers 1 pending file after mainMaxId and rewrites the citation", () => {
-    const root = makeTree({ "api/pending-add-thing.md": pend() });
+  it("numbers 1 pending file and rewrites the citation", () => {
+    const root = makeTree({
+      "api/D0564-top.md": recordText({ id: "D0564" }),
+      "api/pending-add-thing.md": pend(),
+    });
     const f = note(root, "see [pending:add-thing] here");
-    const out = numberPending({ root, mainMaxId: 564, changedFiles: [f] });
+    const out = numberPending({ root, files: [f] });
     expect(out.renames).toEqual([
       [`${root}/api/pending-add-thing.md`, `${root}/api/D0565-add-thing.md`],
     ]);
@@ -28,12 +31,12 @@ describe("numberPending", () => {
     expect(existsSync(`${root}/api/pending-add-thing.md`)).toBe(false);
   });
 
-  it("goes past a higher id already on the branch", () => {
+  it("takes the id after the highest record in the tree", () => {
     const root = makeTree({
       "api/D0565-old.md": recordText({ id: "D0565" }),
       "api/pending-new.md": pend(),
     });
-    const out = numberPending({ root, mainMaxId: 564, changedFiles: [] });
+    const out = numberPending({ root, files: [] });
     expect(out.renames[0][1]).toBe(`${root}/api/D0566-new.md`);
   });
 
@@ -43,10 +46,10 @@ describe("numberPending", () => {
       "api/pending-dup.md": pend(),
     });
     const f = note(root, "[pending:api/dup] and [pending:database/dup]");
-    numberPending({ root, mainMaxId: 10, changedFiles: [f] });
-    expect(readFileSync(f, "utf8")).toBe("D0011 and D0012");
-    expect(existsSync(`${root}/api/D0011-dup.md`)).toBe(true);
-    expect(existsSync(`${root}/database/D0012-dup.md`)).toBe(true);
+    numberPending({ root, files: [f] });
+    expect(readFileSync(f, "utf8")).toBe("D0001 and D0002");
+    expect(existsSync(`${root}/api/D0001-dup.md`)).toBe(true);
+    expect(existsSync(`${root}/database/D0002-dup.md`)).toBe(true);
   });
 
   it("errors on a bare citation that clashes, and changes nothing", () => {
@@ -55,9 +58,7 @@ describe("numberPending", () => {
       "api/pending-dup.md": pend(),
     });
     const f = note(root, "[pending:dup]");
-    expect(() =>
-      numberPending({ root, mainMaxId: 10, changedFiles: [f] }),
-    ).toThrow(/ambiguous/);
+    expect(() => numberPending({ root, files: [f] })).toThrow(/ambiguous/);
     expect(existsSync(`${root}/api/pending-dup.md`)).toBe(true);
     expect(readFileSync(f, "utf8")).toBe("[pending:dup]");
   });
@@ -65,15 +66,15 @@ describe("numberPending", () => {
   it("errors on an unresolved citation", () => {
     const root = makeTree({ "api/pending-a.md": pend() });
     const f = note(root, "[pending:nope] [pending:api/zzz]");
-    expect(() =>
-      numberPending({ root, mainMaxId: 1, changedFiles: [f] }),
-    ).toThrow(/nope[\s\S]*api\/zzz/);
+    expect(() => numberPending({ root, files: [f] })).toThrow(
+      /nope[\s\S]*api\/zzz/,
+    );
   });
 
-  it("leaves a citation in an unchanged file alone", () => {
+  it("leaves a citation in an unlisted file alone", () => {
     const root = makeTree({ "api/pending-a.md": pend() });
     const f = note(root, "[pending:a]");
-    const out = numberPending({ root, mainMaxId: 1, changedFiles: [] });
+    const out = numberPending({ root, files: [] });
     expect(out.rewrites).toEqual([]);
     expect(readFileSync(f, "utf8")).toBe("[pending:a]");
   });
@@ -81,8 +82,8 @@ describe("numberPending", () => {
   it("resolves nested domains", () => {
     const root = makeTree({ "frontend/astro/pending-x.md": pend() });
     const f = note(root, "[pending:frontend/astro/x]");
-    numberPending({ root, mainMaxId: 1, changedFiles: [f] });
-    expect(readFileSync(f, "utf8")).toBe("D0002");
+    numberPending({ root, files: [f] });
+    expect(readFileSync(f, "utf8")).toBe("D0001");
   });
   it("resolves a nested domain-qualified citation among same-slug files", () => {
     const root = makeTree({
@@ -93,8 +94,8 @@ describe("numberPending", () => {
       root,
       "[pending:frontend/style/dup] [pending:frontend/astro/dup]",
     );
-    numberPending({ root, mainMaxId: 10, changedFiles: [f] });
-    expect(readFileSync(f, "utf8")).toBe("D0012 D0011");
+    numberPending({ root, files: [f] });
+    expect(readFileSync(f, "utf8")).toBe("D0002 D0001");
   });
 
   it("marks the superseded record when numbering a superseder", () => {
@@ -102,9 +103,9 @@ describe("numberPending", () => {
       "api/D0003-old.md": recordText({ id: "D0003" }),
       "api/pending-new.md": pend({ supersedes: "D0003", date: "2026-11-19" }),
     });
-    const out = numberPending({ root, mainMaxId: 10, changedFiles: [] });
+    const out = numberPending({ root, files: [] });
     const text = readFileSync(`${root}/api/D0003-old.md`, "utf8");
-    expect(text).toMatch(/^superseded-by: D0011$/m);
+    expect(text).toMatch(/^superseded-by: D0004$/m);
     expect(text).toMatch(/^status: superseded$/m);
     expect(text).toMatch(/^date: 2026-11-19$/m);
     expect(out.rewrites).toContain(`${root}/api/D0003-old.md`);
@@ -116,9 +117,9 @@ describe("numberPending", () => {
       "api/D0004-mid.md": recordText({ id: "D0004", supersedes: "D0003" }),
       "api/pending-new.md": pend({ supersedes: "D0003" }),
     });
-    numberPending({ root, mainMaxId: 10, changedFiles: [] });
+    numberPending({ root, files: [] });
     const text = readFileSync(`${root}/api/D0003-old.md`, "utf8");
-    expect(text).toMatch(/^superseded-by: \[D0004, D0011\]$/m);
+    expect(text).toMatch(/^superseded-by: \[D0004, D0005\]$/m);
     expect(text).toMatch(/^date: 2026-01-02$/m);
   });
 
@@ -128,62 +129,55 @@ describe("numberPending", () => {
     expect(() =>
       numberPending({
         root,
-        mainMaxId: 1,
-        changedFiles: [f],
+        files: [f],
         exclusions: [f],
       }),
     ).not.toThrow();
     expect(readFileSync(f, "utf8")).toBe("[pending:nope]");
   });
 
-  it("renumbers a branch id that collides with main and rewrites its citations", () => {
+  it("resolves a citation of a record that is already numbered", () => {
     const root = makeTree({
-      "api/D0564-main.md": recordText({ id: "D0564" }),
-      "api/D0565-theirs.md": recordText({ id: "D0565" }),
-      "api/D0565-mine.md": recordText({ id: "D0565" }),
+      "api/D0007-landed.md": recordText({ id: "D0007" }),
     });
-    const f = note(root, "see D0565 and D565, not D5650 or D0564");
-    const out = numberPending({
-      root,
-      mainMaxId: 565,
-      mainFiles: ["api/D0564-main.md", "api/D0565-theirs.md"],
-      changedFiles: [f, `${root}/api/D0565-mine.md`],
+    const f = note(root, "[pending:landed] [pending:api/landed]");
+    const out = numberPending({ root, files: [f] });
+    expect(out.renames).toEqual([]);
+    expect(readFileSync(f, "utf8")).toBe("D0007 D0007");
+  });
+
+  it("errors on a pending copy of a record that is already numbered", () => {
+    const root = makeTree({
+      "api/D0007-landed.md": recordText({ id: "D0007" }),
+      "api/pending-landed.md": pend(),
     });
-    expect(out.renames).toEqual([
-      [`${root}/api/D0565-mine.md`, `${root}/api/D0566-mine.md`],
-    ]);
-    expect(readFileSync(f, "utf8")).toBe(
-      "see D0566 and D0566, not D5650 or D0564",
+    expect(() => numberPending({ root, files: [] })).toThrow(
+      /D0007 already has this slug/,
     );
-    expect(readFileSync(`${root}/api/D0566-mine.md`, "utf8")).toMatch(
-      /^id: D0566$/m,
+    expect(existsSync(`${root}/api/pending-landed.md`)).toBe(true);
+  });
+
+  it("errors when a pending record supersedes an id that does not exist", () => {
+    const root = makeTree({
+      "api/pending-new.md": pend({ supersedes: "D0099" }),
+    });
+    expect(() => numberPending({ root, files: [] })).toThrow(
+      /supersedes D0099, which does not exist/,
     );
   });
 
-  it("leaves a file that exists on main alone", () => {
+  it("changes nothing on a dry run", () => {
     const root = makeTree({
-      "api/D0565-theirs.md": recordText({ id: "D0565" }),
+      "api/D0003-old.md": recordText({ id: "D0003" }),
+      "api/pending-new.md": pend({ supersedes: "D0003" }),
     });
-    const out = numberPending({
-      root,
-      mainMaxId: 565,
-      mainFiles: ["api/D0565-theirs.md"],
-      changedFiles: [],
-    });
-    expect(out.renames).toEqual([]);
-  });
-
-  it("does not renumber a main file the branch moved to another domain", () => {
-    const root = makeTree({ "api/D0565-a.md": recordText({ id: "D0565" }) });
-    const f = note(root, "see D0565");
-    const out = numberPending({
-      root,
-      mainMaxId: 565,
-      mainFiles: ["database/D0565-a.md"],
-      changedFiles: [f, `${root}/api/D0565-a.md`],
-    });
-    expect(out.renames).toEqual([]);
-    expect(out.rewrites).toEqual([]);
-    expect(readFileSync(f, "utf8")).toBe("see D0565");
+    const f = note(root, "[pending:new]");
+    const out = numberPending({ root, files: [f], dryRun: true });
+    expect(out.renames[0][1]).toBe(`${root}/api/D0004-new.md`);
+    expect(readFileSync(f, "utf8")).toBe("[pending:new]");
+    expect(existsSync(`${root}/api/pending-new.md`)).toBe(true);
+    expect(readFileSync(`${root}/api/D0003-old.md`, "utf8")).toMatch(
+      /^status: accepted$/m,
+    );
   });
 });
