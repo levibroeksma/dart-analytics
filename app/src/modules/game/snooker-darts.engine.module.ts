@@ -66,6 +66,13 @@ function afterColour(state: SnookerDartsState): void {
   state.phase = state.redsLeft.length > 0 ? "RED" : "FINAL";
 }
 
+/** What is left on the table: the reds (`1 red left`, `15 reds left`), or the final colours once none remain. */
+export function snookerTableLabel(state: SnookerDartsState): string {
+  const reds = state.redsLeft.length;
+  if (state.phase === "FINAL" || reds === 0) return "Final colours";
+  return reds === 1 ? "1 red left" : `${reds} reds left`;
+}
+
 /** Ends the frame on the black: the higher total wins; equal totals are a tie. */
 export function endFrame(state: SnookerDartsState): void {
   state.status = "COMPLETE";

@@ -113,6 +113,14 @@ describe("snookerDartsPlay readouts", () => {
     expect(ctx.call).toBeNull();
   });
 
+  it("reads the last red in the singular", () => {
+    const reds = Array.from({ length: 14 }, (_, i) => [
+      dart(i + 1),
+      dart(20, "TREBLE", 20),
+    ]).flat();
+    expect(contextAfter(reds).tableLabel()).toBe("1 red left");
+  });
+
   it("opens the colours for a call after a red, and lights the call", () => {
     const ctx = contextAfter([dart(4)]);
     expect(ctx.tableLabel()).toBe("14 reds left");

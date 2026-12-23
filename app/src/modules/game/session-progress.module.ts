@@ -71,7 +71,10 @@ import {
 import { foldNoughtsAndCrossesState } from "@modules/game/noughts-and-crosses.engine.module";
 import { foldBowlsDartsState } from "@modules/game/bowls-darts.engine.module";
 import { foldLawnDartsState } from "@modules/game/lawn-darts.engine.module";
-import { foldSnookerDartsState } from "@modules/game/snooker-darts.engine.module";
+import {
+  foldSnookerDartsState,
+  snookerTableLabel,
+} from "@modules/game/snooker-darts.engine.module";
 import { foldTennisDartsState } from "@modules/game/tennis-darts.engine.module";
 import { foldAcesState } from "@modules/game/aces.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
@@ -611,9 +614,7 @@ function snookerDarts(
   return {
     detail: joinSubtitle([
       `${config.seats.length} players`,
-      state.phase === "FINAL"
-        ? "Final colours"
-        : `${state.redsLeft.length} reds left`,
+      snookerTableLabel(state),
     ]),
     big: big(seat?.score, "SCORE"),
   };

@@ -1243,6 +1243,19 @@ describe("summarizeProgress — SNOOKER_DARTS_V1", () => {
       big: { value: "7", label: "SCORE" },
     });
   });
+
+  it("reads the last red in the singular", () => {
+    const pink = {
+      ...single(20),
+      intent: { intendedTargetNumber: 20, intendedZoneKey: null },
+    };
+    const reds = Array.from({ length: 14 }, (_, i) => [single(i + 1), pink]);
+    const facts = factsAfter(snookerDartsEngineFactory, config, reds.flat());
+    expect(summarizeProgress("SNOOKER_DARTS_V1", config, facts)).toEqual({
+      detail: "2 players · 1 red left",
+      big: { value: "98", label: "SCORE" },
+    });
+  });
 });
 
 describe("summarizeProgress — TENNIS_DARTS_V1", () => {

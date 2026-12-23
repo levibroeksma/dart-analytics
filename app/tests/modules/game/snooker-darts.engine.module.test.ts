@@ -9,6 +9,7 @@ import {
   lands,
   snookerDartsEngineFactory,
   snookerIntent,
+  snookerTableLabel,
 } from "@modules/game/snooker-darts.engine.module";
 import type { DartObservation, DartZoneKey } from "@modules/types";
 
@@ -179,6 +180,15 @@ describe("SnookerDartsEngine", () => {
     const engine = play([dart(7), colour(20), miss, dart(3), colour(25)]);
     expect(foldSnookerDartsState(engine.facts(), CONFIG)).toEqual(
       engine.state(),
+    );
+  });
+
+  it("labels the table: reds left, one red in the singular, then the final colours", () => {
+    expect(snookerTableLabel(play([]).state())).toBe("15 reds left");
+    const lastRed = play(maximumReds().slice(0, 28)).state();
+    expect(snookerTableLabel(lastRed)).toBe("1 red left");
+    expect(snookerTableLabel(play(maximumReds()).state())).toBe(
+      "Final colours",
     );
   });
 

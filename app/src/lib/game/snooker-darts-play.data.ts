@@ -14,6 +14,7 @@ import {
   SnookerDartsEngine,
   colourValue,
   foldSnookerDartsState,
+  snookerTableLabel,
 } from "@modules/game/snooker-darts.engine.module";
 import type {
   DartObservation,
@@ -112,10 +113,7 @@ const snookerDartsPlayReadouts = {
   /** The table eyebrow: reds left, or the final colours. */
   tableLabel(this: SnookerDartsPlayContext): string {
     const state = this.state();
-    if (!state) return "";
-    return state.phase === "FINAL" || state.redsLeft.length === 0
-      ? "Final colours"
-      : `${state.redsLeft.length} reds left`;
+    return state ? snookerTableLabel(state) : "";
   },
 
   /** The six colour chips, yellow to black. */
