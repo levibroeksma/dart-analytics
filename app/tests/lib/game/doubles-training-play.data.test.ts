@@ -17,7 +17,10 @@ import {
   registerEngineFactory,
   resetEngineRegistry,
 } from "@modules/game/engine.registry";
-import { doublesTrainingEngineFactory } from "@modules/game/doubles-training.engine.module";
+import {
+  doublesTrainingEngineFactory,
+  doublesTrainingV2EngineFactory,
+} from "@modules/game/doubles-training.engine.module";
 import { doublesTrainingPlay } from "@lib/game/doubles-training-play.data";
 import { BOT_PACING } from "@lib/game/play-bot-seat";
 import type {
@@ -161,6 +164,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetEngineRegistry();
   registerEngineFactory(doublesTrainingEngineFactory);
+  registerEngineFactory(doublesTrainingV2EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -1264,5 +1268,138 @@ describe("doublesTrainingPlay shape", () => {
     expect(
       sharedStateKeys(doublesTrainingPlay(), doublesTrainingPlay()),
     ).toMatchInlineSnapshot(`[]`);
+  });
+});
+
+describe("Hard and Challenge (DOUBLES_TRAINING_V2)", () => {
+  const DUO = [
+    SEATS[0],
+    {
+      participantRef: "participant-2",
+      displayName: "Guest",
+      sideKey: "B",
+      participantTypeKey: "GUEST" as const,
+    },
+  ];
+
+  async function startedPlay(
+    mode: "HARD" | "CHALLENGE",
+    seats: Seated<DoublesTrainingSnapshot>["seats"] = SEATS,
+  ) {
+    vi.mocked(appendBatch).mockResolvedValue({
+      created: { stages: 1, turns: 1, darts: 1 },
+    });
+    vi.mocked(completeSession).mockResolvedValue({
+      sessionId: "s1",
+      statusKey: "COMPLETED",
+      completedAt: "now",
+    });
+    const play = makePlay({
+      rulesetVersionKey: "DOUBLES_TRAINING_V2",
+      configSnapshot: { ...defaultConfig(), mode, seats },
+    });
+    await play.init.call(play);
+    return play;
+  }
+
+  async function blank(play: DoublesTrainingPlayContext) {
+    for (let dart = 0; dart < 3; dart += 1)
+      await play.recordTap.call(play, false);
+  }
+
+  it("resumes a V2 session", async () => {
+    const play = await startedPlay("HARD");
+    expect(play.engine?.rulesetVersionKey).toBe("DOUBLES_TRAINING_V2");
+  });
+
+  it.each(["HARD", "CHALLENGE"] as const)(
+    "names the %s mode before the order in the subtitle",
+    async (mode) => {
+      const play = await startedPlay(mode);
+      expect(play.subtitle.call(play)).toBe(`${mode} · LOW → HIGH`);
+    },
+  );
+
+  it("shows a solo game over", async () => {
+    const play = await startedPlay("CHALLENGE");
+    await blank(play);
+    expect(play.finished).toBe(true);
+    expect(play.resultsSnapshot?.seats[0].gameOver).toBe(true);
+    expect(play.resultsTitle.call(play)).toBe("Game over!");
+  });
+
+  it("shows a solo finish as complete, without a game-over field", async () => {
+    const play = await startedPlay("HARD");
+    await blank(play);
+    for (let target = 0; target < 21; target += 1)
+      await play.recordTap.call(play, true);
+    expect(play.finished).toBe(true);
+    expect(play.resultsSnapshot?.seats[0]).not.toHaveProperty("gameOver");
+    expect(play.resultsSnapshot?.seats[0].hits).toBe(21);
+    expect(play.resultsTitle.call(play)).toBe("Session complete");
+  });
+
+  it("names the first seat to finish as the 1v1 winner", async () => {
+    const play = await startedPlay("HARD", DUO);
+    for (let target = 0; target < 20; target += 1) {
+      await play.recordTap.call(play, true);
+      await blank(play);
+    }
+    await play.recordTap.call(play, true);
+    expect(play.finished).toBe(true);
+    expect(play.resultsSnapshot?.winningSideKey).toBe("A");
+    expect(play.resultsTitle.call(play)).toBe("Levi wins — first to finish!");
+  });
+
+  it("names the seat that is game over in a 1v1", async () => {
+    const play = await startedPlay("CHALLENGE", DUO);
+    await blank(play);
+    expect(play.finished).toBe(true);
+    expect(play.resultsSnapshot?.winningSideKey).toBe("B");
+    expect(play.resultsTitle.call(play)).toBe(
+      "Guest wins — Levi is game over!",
+    );
+  });
+
+  it("plays again on V2 with the same mode", async () => {
+    const play = await startedPlay("HARD");
+    play.completionStatus = "succeeded";
+    play.finished = true;
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "new-session",
+      participants: [
+        {
+          ref: "new-participant",
+          displayName: "Player",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    } as any);
+
+    await play.playAgain.call(play);
+
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rulesetVersionKey: "DOUBLES_TRAINING_V2",
+        config: expect.objectContaining({
+          overrides: expect.objectContaining({ mode: "HARD" }),
+        }),
+      }),
+    );
+    expect(play.$store.game.configSnapshot?.mode).toBe("HARD");
+  });
+
+  it("sends no mode when an Easy session plays again", async () => {
+    const play = makePlay();
+    play.completionStatus = "succeeded";
+    play.finished = true;
+    vi.mocked(createSession).mockRejectedValue(new Error("stop"));
+    await play.playAgain.call(play);
+    const call = vi.mocked(createSession).mock.calls[0][0] as {
+      rulesetVersionKey: string;
+      config: { overrides: Record<string, unknown> };
+    };
+    expect(call.rulesetVersionKey).toBe("DOUBLES_TRAINING_V1");
+    expect(call.config.overrides).not.toHaveProperty("mode");
   });
 });

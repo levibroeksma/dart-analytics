@@ -61,6 +61,7 @@ export const SEAT_CAPS: Record<string, number> = {
   SINGLES_V1: 2,
   SINGLES_V3: 2,
   DOUBLES_TRAINING_V1: 2,
+  DOUBLES_TRAINING_V2: 2,
 };
 
 /**

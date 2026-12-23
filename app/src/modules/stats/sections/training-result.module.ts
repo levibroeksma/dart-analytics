@@ -13,13 +13,24 @@ import type {
  * `training-result`'s grouping fields (#738), mirroring `section-registry.ts`'s
  * `configSensitive` for this section. Doubles Training has neither
  * `difficulty` nor `scoring_mode`, so both render empty for it and its
- * groups split on ruleset version alone.
+ * groups split on ruleset version and, for V2, on `mode`.
  */
 const CONFIG_SENSITIVE = [
   "ruleset_version_key",
   "difficulty",
   "scoring_mode",
 ] as const;
+
+/**
+ * The grouping fields of one session: `mode` joins them for Doubles Training
+ * V2 only, whose Hard and Challenge runs must not blend. Every other group key
+ * keeps the shape clients already hold in their cache.
+ */
+function groupFieldsFor(rulesetVersionKey: string): readonly string[] {
+  return rulesetVersionKey === "DOUBLES_TRAINING_V2"
+    ? [...CONFIG_SENSITIVE, "mode"]
+    : CONFIG_SENSITIVE;
+}
 
 type BucketAccumulator = {
   end: string;
@@ -29,8 +40,8 @@ type BucketAccumulator = {
 
 /**
  * One session's headline, read off the fold's last step (#738): the seat's
- * running `totalPoints` for Singles Training, the count of hit visits in
- * `outcomes` for Doubles Training. `null` for a session with no steps or any
+ * running `totalPoints` for Singles Training, the number of different
+ * targets hit for Doubles Training, where Challenge can hit one target twice. `null` for a session with no steps or any
  * other game — never a guessed zero.
  */
 function headlineOf(session: SessionSteps<unknown>): number | null {
@@ -40,9 +51,12 @@ function headlineOf(session: SessionSteps<unknown>): number | null {
     return (last as SeatFoldStep<SinglesTrainingSeatState>).after.totalPoints;
   }
   if (session.rulesetVersionKey.startsWith("DOUBLES_TRAINING_")) {
-    return (
-      last as SeatFoldStep<DoublesTrainingSeatState>
-    ).after.outcomes.filter((outcome) => outcome.hit).length;
+    const { outcomes } = (last as SeatFoldStep<DoublesTrainingSeatState>).after;
+    return new Set(
+      outcomes
+        .filter((outcome) => outcome.hit)
+        .map((outcome) => outcome.targetIndex),
+    ).size;
   }
   return null;
 }
@@ -65,7 +79,10 @@ export function trainingResultBuckets(
 
     const bucket = bucketFor(buckets, session, () => ({}));
 
-    const groupKey = configGroupKey(CONFIG_SENSITIVE, session);
+    const groupKey = configGroupKey(
+      groupFieldsFor(session.rulesetVersionKey),
+      session,
+    );
     const group = bucket.metrics[groupKey] ?? {
       sessions: 0,
       total: 0,

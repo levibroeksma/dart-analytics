@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   AroundTheClockV2Config,
   DoublesTrainingConfig,
+  DoublesTrainingV2Config,
   FiveOhOneV2Config,
   MulliganConfig,
   BingoDartsConfig,
@@ -108,6 +109,7 @@ const scoreTrainingContract: SchemaRefinementContract<ScoreTrainingInput> = {
 
 type SinglesInput = z.input<typeof SinglesConfig>;
 type DoublesTrainingInput = z.input<typeof DoublesTrainingConfig>;
+type DoublesTrainingV2Input = z.input<typeof DoublesTrainingV2Config>;
 
 const ASCENDING_TARGET_ORDER = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25,
@@ -354,6 +356,45 @@ const doublesTrainingContract: SchemaRefinementContract<DoublesTrainingInput> =
                 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                 19, 20,
               ],
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+const doublesV2Base = {
+  mode: "CHALLENGE",
+  order_mode: "LOW_TO_HIGH",
+} satisfies Omit<DoublesTrainingV2Input, "target_order">;
+
+const doublesTrainingV2Contract: SchemaRefinementContract<DoublesTrainingV2Input> =
+  {
+    schemaName: "DoublesTrainingV2Config",
+    schema: DoublesTrainingV2Config,
+    fields: [
+      {
+        field: "target_order",
+        accept: [
+          {
+            label: "a valid permutation of 1..20 and 25",
+            config: { ...doublesV2Base, target_order: ASCENDING_TARGET_ORDER },
+          },
+        ],
+        reject: [
+          {
+            label:
+              "a duplicate value (two 1s, missing 2) — load-bearing, length stays 21",
+            config: {
+              ...doublesV2Base,
+              target_order: [1, 1, ...ASCENDING_TARGET_ORDER.slice(2)],
+            },
+          },
+          {
+            label: "wrong length (20 entries, missing BULL)",
+            config: {
+              ...doublesV2Base,
+              target_order: ASCENDING_TARGET_ORDER.slice(0, 20),
             },
           },
         ],
@@ -762,6 +803,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   singlesTrainingV2Contract,
   singlesTrainingV3Contract,
   doublesTrainingContract,
+  doublesTrainingV2Contract,
   oneTwentyOneV2Contract,
   tuodContract,
   aroundTheClockV2Contract,

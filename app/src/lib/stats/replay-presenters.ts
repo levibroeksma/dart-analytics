@@ -374,15 +374,21 @@ function visitOutcome(
  * Doubles Training, read as `doubles-training-play.data.ts` does
  * (`currentTargetLabelFor`, the seat's `outcomes`): the hit dart is the one
  * the visit's own recorded outcome names, and a visit that recorded none
- * marks every dart a miss.
+ * marks every dart a miss. Easy shows the target the seat moved on to; Hard
+ * and Challenge show the target the visit was thrown at.
  */
 const DOUBLES: ReplayPresenter = {
   turn(step, snapshot) {
     const { turn, after } = step;
     const seat = seatIn<DoublesTrainingSeatState>(after, turn.participantRef);
     const outcome = visitOutcome(step, seat);
+    const { mode } = snapshot as unknown as DoublesTrainingSnapshot;
+    const shown =
+      mode === "EASY" || !outcome
+        ? seat
+        : { ...seat, targetIndex: outcome.targetIndex };
     return [
-      valueCell("Target", doublesTargetLabel(seat, snapshot)),
+      valueCell("Target", doublesTargetLabel(shown, snapshot)),
       hitsCell(
         turn.darts.map((dart) => outcome?.hitDartNumber === dart.sequence),
       ),

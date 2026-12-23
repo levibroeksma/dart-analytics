@@ -243,6 +243,42 @@ describe("doublesTrainingSetup", () => {
       );
     });
 
+    it("defaults to Easy", () => {
+      expect(createSetup().mode).toBe("EASY");
+    });
+
+    it.each(["HARD", "CHALLENGE"] as const)(
+      "starts a %s session on DOUBLES_TRAINING_V2 and sends its mode",
+      async (mode) => {
+        const setup = createSetup({ presets: [STANDARD_PRESET], mode });
+        vi.mocked(sessionsApi.createSession).mockResolvedValue({
+          sessionId: "new-session-id",
+          participants: [
+            {
+              ref: "participant-1",
+              displayName: "Player",
+              participantTypeKey: "PLAYER",
+            },
+          ],
+        } as any);
+        vi.stubGlobal("location", { href: "" });
+
+        await setup.start();
+
+        expect(sessionsApi.createSession).toHaveBeenCalledWith(
+          expect.objectContaining({
+            rulesetVersionKey: "DOUBLES_TRAINING_V2",
+            config: expect.objectContaining({
+              overrides: expect.objectContaining({
+                mode,
+                order_mode: "LOW_TO_HIGH",
+              }),
+            }),
+          }),
+        );
+      },
+    );
+
     it("falls back to Doubles Training's declared pair when settings holds a pair it does not declare", async () => {
       store.settings = {
         captureModeKey: "RECREATIONAL",

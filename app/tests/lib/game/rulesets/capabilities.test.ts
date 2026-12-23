@@ -36,6 +36,7 @@ const EVERY_RULESET = [
   "CRICKET_V2",
   "DOLF_V1",
   "DOUBLES_TRAINING_V1",
+  "DOUBLES_TRAINING_V2",
   "ENGLISH_CRICKET_V1",
   "FIVES_V1",
   "FOLLOW_THE_LEADER_V1",
@@ -100,6 +101,7 @@ const VISUAL_RULESETS = [
   "CRICKET_V2",
   "DOLF_V1",
   "DOUBLES_TRAINING_V1",
+  "DOUBLES_TRAINING_V2",
   "ENGLISH_CRICKET_V1",
   "FIVES_V1",
   "FOLLOW_THE_LEADER_V1",
@@ -190,6 +192,7 @@ describe("supportsMode", () => {
     "SINGLES_V2",
     "BOBS27_V1",
     "DOUBLES_TRAINING_V1",
+    "DOUBLES_TRAINING_V2",
     "SHANGHAI_V1",
     "SHANGHAI_V2",
     "SHANGHAI_V3",
@@ -283,6 +286,7 @@ describe("RULESET_DARTBOT", () => {
       "BOBS27_V2",
       "CRICKET_V2",
       "DOUBLES_TRAINING_V1",
+      "DOUBLES_TRAINING_V2",
       "SCORE_TRAINING_V1",
       "SHANGHAI_V1",
       "SHANGHAI_V2",
@@ -1018,5 +1022,21 @@ describe("NEIGHBOURS_V1", () => {
   it("belongs to the NEIGHBOURS game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.NEIGHBOURS_V1).toBe("NEIGHBOURS");
     expect(STATS_TAGS.NEIGHBOURS_V1).toEqual(["board"]);
+  });
+});
+
+describe("DOUBLES_TRAINING_V2 capabilities", () => {
+  it("declares the same pairs and stats tags as V1", () => {
+    expect(RULESET_CAPABILITIES.DOUBLES_TRAINING_V2).toEqual(
+      RULESET_CAPABILITIES.DOUBLES_TRAINING_V1,
+    );
+    expect(STATS_TAGS.DOUBLES_TRAINING_V2).toEqual(
+      STATS_TAGS.DOUBLES_TRAINING_V1,
+    );
+  });
+
+  it("is a dartbot ruleset of the DOUBLES_TRAINING game type", () => {
+    expect(supportsDartbot("DOUBLES_TRAINING_V2")).toBe(true);
+    expect(GAME_TYPE_BY_RULESET.DOUBLES_TRAINING_V2).toBe("DOUBLES_TRAINING");
   });
 });
