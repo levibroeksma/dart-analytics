@@ -17,6 +17,7 @@ import { switchbladeAdapter } from "./switchblade.adapter";
 import { doublesLockAdapter } from "./doubles-lock.adapter";
 import { halveItAdapter } from "./halve-it.adapter";
 import { snakesLaddersAdapter } from "./snakes-ladders.adapter";
+import { visitPathAdapter } from "./visit-path.adapter";
 import {
   gameAdapter,
   summariseTuodStep,
@@ -50,6 +51,7 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   DOUBLES_LOCK: doublesLockAdapter,
   HALVE_IT: halveItAdapter,
   DOUBLES_SNAKES_LADDERS: snakesLaddersAdapter,
+  VISIT_PATH: visitPathAdapter,
   "GAME:TUOD_V1": gameAdapter({
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",

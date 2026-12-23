@@ -28,6 +28,7 @@ import type { SwitchbladeEngine } from "@modules/training/exercises/switchblade.
 import type { DoublesLockEngine } from "@modules/training/exercises/doubles-lock.engine.module";
 import type { HalveItEngine } from "@modules/training/exercises/halve-it.engine.module";
 import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-ladders.engine.module";
+import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -75,6 +76,7 @@ export type ExerciseEngineSlots = Pick<
   | "doublesLockEngine"
   | "halveItEngine"
   | "snakesLaddersEngine"
+  | "visitPathEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -122,6 +124,15 @@ export type GameStepPlayContext = {
   abandonAndExit(): Promise<void>;
 };
 
+/** A play-panel readout: an Alpine method that reads the routine play scope. */
+type Readout<T> = (this: RoutinePlayContext) => T;
+
+/** A step's dart recorder: feeds one observed dart to its open engine. */
+type DartRecorder = (
+  this: RoutinePlayContext,
+  observation: DartObservation,
+) => void;
+
 export type RoutinePlayContext = {
   loading: boolean;
   error: string;
@@ -145,6 +156,7 @@ export type RoutinePlayContext = {
   doublesLockEngine: DoublesLockEngine | null;
   halveItEngine: HalveItEngine | null;
   snakesLaddersEngine: SnakesLaddersEngine | null;
+  visitPathEngine: VisitPathEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -321,6 +333,12 @@ export type RoutinePlayContext = {
     this: RoutinePlayContext,
     observation: DartObservation,
   ): void;
+  visitPathCheckouts: Readout<number>;
+  visitPathAttempts: Readout<number>;
+  visitPathLastResult: Readout<string>;
+  visitPathTrebleRate: Readout<string>;
+  visitPathBullRate: Readout<string>;
+  recordVisitPathDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -339,6 +357,7 @@ export type RoutinePlayContext = {
     | DoublesLockEngine
     | HalveItEngine
     | SnakesLaddersEngine
+    | VisitPathEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

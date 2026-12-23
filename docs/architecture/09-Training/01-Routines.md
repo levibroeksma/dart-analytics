@@ -994,6 +994,22 @@ One visit of three darts at the current level; only that level's double counts, 
 
 ---
 
+## 170 Practice
+
+Configuration:
+
+```text
+duration: 10m
+
+path (fixed): T20, T20, bullseye
+```
+
+One visit of three darts per attempt: dart 1 at T20, dart 2 at T20, dart 3 at the bullseye. All three darts are thrown, even after a miss; an attempt is a checkout only when every dart hit its own target. Attempts continue until the step's time runs out. Rules: `docs/game-rules/training/exercises/170-practice.md`.
+
+**Implemented** (`VISIT_PATH_V1`, `app/src/modules/training/exercises/visit-path.engine.module.ts`, seed `0093`): empty configuration; a hand-written `DartExerciseSpec` on the dart-exercise shell, since no kernel judges a visit by per-slot targets (D0634). Each dart carries its slot's intent from `VISIT_PATH`. One turn per attempt. State carries checkouts, attempts, 2-of-3 attempts, T20 and bullseye hits and darts, and the last attempt's hits; the run has no `ends`, so the step closes on its timer. Routine step only in V1 (2026-12-23).
+
+---
+
 ## Game Exercise
 
 Configuration:

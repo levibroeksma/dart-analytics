@@ -4,6 +4,7 @@ import { randomCheckoutEngineFactory } from "@modules/training/exercises/random-
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
+import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { switchbladeEngineFactory } from "@modules/training/exercises/switchblade.engine.module";
 import { bullseyeCheckoutEngineFactory } from "@modules/training/exercises/bullseye-checkout.engine.module";
@@ -350,6 +351,20 @@ const EXERCISE_FIXTURES: Record<
       dart(null, "MISS"),
       dart(null, "MISS"),
       dart(null, "MISS"),
+    ],
+  },
+  VISIT_PATH: {
+    typeKey: "VISIT_PATH",
+    rulesetKey: "VISIT_PATH_V1",
+    factory: visitPathEngineFactory,
+    config: {},
+    darts: [
+      dart(20, "TREBLE"),
+      dart(20, "TREBLE"),
+      dart(25, "INNER_BULL"),
+      dart(20, "TREBLE"),
+      dart(null, "MISS"),
+      dart(25, "INNER_BULL"),
     ],
   },
 };

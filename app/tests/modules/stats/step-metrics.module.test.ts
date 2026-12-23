@@ -17,6 +17,7 @@ import { randomCheckoutEngineFactory } from "@modules/training/exercises/random-
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
+import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { switchbladeEngineFactory } from "@modules/training/exercises/switchblade.engine.module";
 import type {
@@ -191,6 +192,17 @@ function fixtures(): Fixture[] {
     dart(null, "MISS"),
   ].forEach((d) => snakesLadders.record(d));
 
+  const visitPath = visitPathEngineFactory.create({});
+  [
+    dart(20, "TREBLE"),
+    dart(20, "TREBLE"),
+    dart(25, "INNER_BULL"),
+    dart(20, "TREBLE"),
+    dart(null, "MISS"),
+    dart(25, "INNER_BULL"),
+    dart(20, "TREBLE"),
+  ].forEach((d) => visitPath.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -275,6 +287,19 @@ function fixtures(): Fixture[] {
       state: snakesLadders.state(),
       facts: snakesLadders.facts(),
       expected: { highestLevel: 3, rounds: 3, finishes: 0, darts: 9, hits: 6 },
+    },
+    {
+      kind: "VISIT_PATH",
+      state: visitPath.state(),
+      facts: visitPath.facts(),
+      expected: {
+        checkouts: 1,
+        attempts: 2,
+        twoOfThree: 2,
+        trebles: 3,
+        bullseyes: 2,
+        darts: 7,
+      },
     },
   ];
 }

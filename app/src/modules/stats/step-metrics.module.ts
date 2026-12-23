@@ -113,6 +113,22 @@ export const STEP_METRIC_SPECS: Readonly<
     direction: "lower",
     rates: [["hits", "darts"]],
   },
+  VISIT_PATH: {
+    metrics: {
+      checkouts: "sum",
+      attempts: "sum",
+      twoOfThree: "sum",
+      trebles: "sum",
+      bullseyes: "sum",
+      darts: "sum",
+    },
+    headline: "checkouts",
+    direction: "higher",
+    rates: [
+      ["checkouts", "attempts"],
+      ["twoOfThree", "attempts"],
+    ],
+  },
 };
 
 /**
@@ -218,6 +234,14 @@ const STATE_FIELDS: Readonly<
     finishes: "finishes",
     darts: "dartsThrown",
     hits: "hits",
+  },
+  VISIT_PATH: {
+    checkouts: "checkouts",
+    attempts: "attempts",
+    twoOfThree: "twoOfThree",
+    trebles: "trebleHits",
+    bullseyes: "bullseyes",
+    darts: "dartsThrown",
   },
 };
 

@@ -283,6 +283,7 @@ describe("exerciseFamily", () => {
     doublesLockEngine: null,
     halveItEngine: null,
     snakesLaddersEngine: null,
+    visitPathEngine: null,
   };
   const engine = {} as never;
 
@@ -323,6 +324,12 @@ describe("exerciseFamily", () => {
 
   it("maps the open Snakes & Ladders engine to the hitCount family", () => {
     expect(exerciseFamily({ ...none, snakesLaddersEngine: {} as never })).toBe(
+      "hitCount",
+    );
+  });
+
+  it("maps the open 170 Practice engine to the hitCount family", () => {
+    expect(exerciseFamily({ ...none, visitPathEngine: {} as never })).toBe(
       "hitCount",
     );
   });

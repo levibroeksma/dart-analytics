@@ -40,6 +40,7 @@ const ENGINE_FAMILIES: readonly [
   ["doublesLockEngine", "doublesLock"],
   ["halveItEngine", "halveIt"],
   ["snakesLaddersEngine", "hitCount"],
+  ["visitPathEngine", "hitCount"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */

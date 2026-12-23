@@ -32,6 +32,7 @@ describe("step adapter registry", () => {
         "DOUBLES_LOCK",
         "HALVE_IT",
         "DOUBLES_SNAKES_LADDERS",
+        "VISIT_PATH",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -186,6 +187,7 @@ describe("STEP_ADAPTERS titles", () => {
         "SWITCHING": "Switching",
         "SWITCHING_CHAIN": "Switching Chain",
         "TARGET_SCORING": "Target Scoring",
+        "VISIT_PATH": "170 Practice",
         "WARM_UP": "Warm-Up",
       }
     `);

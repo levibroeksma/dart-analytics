@@ -10,6 +10,7 @@ import {
   RandomCheckoutV1Config,
   ScoreThresholdV1Config,
   SnakesLaddersV1Config,
+  VisitPathV1Config,
   SwitchbladeV1Config,
   DoublesLockV1Config,
   SwitchingChainV1Config,
@@ -436,6 +437,17 @@ describe("SnakesLaddersV1Config", () => {
     expect(EXERCISE_RULESET_CONFIGS.DOUBLES_SNAKES_LADDERS_V1).toBe(
       SnakesLaddersV1Config,
     );
+  });
+});
+
+describe("VisitPathV1Config", () => {
+  it("is the empty config; the T20, T20, bull path is fixed", () => {
+    expect(VisitPathV1Config).toBe(EmptyV1Config);
+    expect(VisitPathV1Config.safeParse({ path: "167" }).success).toBe(false);
+  });
+
+  it("is registered under VISIT_PATH_V1", () => {
+    expect(EXERCISE_RULESET_CONFIGS.VISIT_PATH_V1).toBe(VisitPathV1Config);
   });
 });
 

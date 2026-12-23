@@ -105,6 +105,8 @@ const STEP_METRIC_LABELS: Readonly<Record<string, string>> = {
   rounds: "Rounds",
   finishes: "Finishes",
   finishRounds: "Rounds to finish",
+  twoOfThree: "2 of 3",
+  trebles: "Trebles",
 };
 
 type SeriesView = CachedSeries<unknown> | null;
