@@ -91,7 +91,7 @@ The context system is part of every deliverable. Before claiming any task done, 
 
 A change that leaves the context map, CLAUDE.md files, decision ledger, or knowledge graph stale is incomplete, even if the code works.
 
-Decisions are one MADR file each, domain-scoped (D564): the chosen option and the `Decided:` date in Evidence never change; other sections, `status` and `superseded-by` may be filled in later. A reversal is a new record with `supersedes`. New records start as `decisions/<domain>/pending-<slug>.md`, cited `[pending:<slug>]`; a bot assigns the id once the PR's other checks are green. Steps: `DECISIONS.md`.
+Decisions are one MADR file each, domain-scoped (D564): the chosen option and the `Decided:` date in Evidence never change; other sections, `status` and `superseded-by` may be filled in later. A reversal is a new record with `supersedes`. New records start as `decisions/<domain>/pending-<slug>.md`, cited `[pending:<slug>]`; they merge that way and a bot assigns the id on `main` after the merge. Update a stacked branch with `scripts/merge-main.sh`. Steps: `DECISIONS.md`.
 
 ---
 

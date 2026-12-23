@@ -1,5 +1,5 @@
-# Paths exempt from the pending-citation gate and from bot citation rewrites.
-# A trailing / marks a directory prefix. Read by scripts/check-decision-pending.sh and scripts/decisions/number.mjs.
+# Paths whose [pending:...] citations are neither checked nor rewritten.
+# A trailing / marks a directory prefix. Read by scripts/decisions/number.mjs.
 decisions/TEMPLATE.md
 DECISIONS.md
 docs/superpowers/
