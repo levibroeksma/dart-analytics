@@ -18,6 +18,7 @@ import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.eng
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
+import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -225,6 +226,14 @@ function fixtures(): Fixture[] {
     dart(null, "MISS"),
   ].forEach((d) => marksToClose.record(d));
 
+  const bullRun = bullRunEngineFactory.create({});
+  [
+    dart(25, "INNER_BULL"),
+    dart(25, "OUTER_BULL"),
+    dart(null, "MISS"),
+    dart(25, "INNER_BULL"),
+  ].forEach((d) => bullRun.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -334,6 +343,19 @@ function fixtures(): Fixture[] {
       state: marksToClose.state(),
       facts: marksToClose.facts(),
       expected: { marks: 2, closed: 0, finishes: 0, darts: 6, hits: 3 },
+    },
+    {
+      kind: "BULL_RUN",
+      state: bullRun.state(),
+      facts: bullRun.facts(),
+      expected: {
+        bestTotal: 75,
+        resets: 1,
+        bullseyes: 2,
+        finishes: 0,
+        darts: 4,
+        hits: 3,
+      },
     },
   ];
 }

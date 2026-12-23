@@ -31,6 +31,7 @@ import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-lad
 import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
 import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
 import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-close.engine.module";
+import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -82,6 +83,7 @@ export type ExerciseEngineSlots = Pick<
   | "visitPathEngine"
   | "doublesCountdownEngine"
   | "marksToCloseEngine"
+  | "bullRunEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -164,6 +166,7 @@ export type RoutinePlayContext = {
   visitPathEngine: VisitPathEngine | null;
   doublesCountdownEngine: DoublesCountdownEngine | null;
   marksToCloseEngine: MarksToCloseEngine | null;
+  bullRunEngine: BullRunEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -361,6 +364,12 @@ export type RoutinePlayContext = {
   marksToCloseTargetMarks: Readout<string>;
   marksToCloseClosed: Readout<string>;
   recordMarksToCloseDart: DartRecorder;
+  bullRunTotal: Readout<number>;
+  bullRunTargetLabel: Readout<string>;
+  bullRunBest: Readout<number>;
+  bullRunResets: Readout<number>;
+  bullRunRate: Readout<string>;
+  recordBullRunDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -382,6 +391,7 @@ export type RoutinePlayContext = {
     | VisitPathEngine
     | DoublesCountdownEngine
     | MarksToCloseEngine
+    | BullRunEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

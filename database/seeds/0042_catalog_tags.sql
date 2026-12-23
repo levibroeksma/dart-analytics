@@ -1431,6 +1431,18 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'BULLSEYE_CHECKOUT'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise BULL_RUN
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_RUN'), 5, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_RUN'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_RUN'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_RUN'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_RUN'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_RUN'), 24, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'BULL_RUN'), 35, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise BULL_UP
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES

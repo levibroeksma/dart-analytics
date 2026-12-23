@@ -18,6 +18,7 @@ import {
   VisitPathV1Config,
   DoublesCountdownV1Config,
   MarksToCloseV1Config,
+  BullRunV1Config,
 } from "@lib/training/exercises/rulesets/types";
 import { makeConfigValidator } from "./config-validator";
 
@@ -40,6 +41,7 @@ const REGISTRY: Record<string, ExerciseRulesetValidator> = {
   VISIT_PATH_V1: makeConfigValidator(VisitPathV1Config),
   DOUBLES_COUNTDOWN_V1: makeConfigValidator(DoublesCountdownV1Config),
   MARKS_TO_CLOSE_V1: makeConfigValidator(MarksToCloseV1Config),
+  BULL_RUN_V1: makeConfigValidator(BullRunV1Config),
 };
 
 export function getExerciseRulesetValidator(
@@ -73,6 +75,7 @@ const DART_WRITING_RULESET_VERSION_KEYS = new Set([
   "VISIT_PATH_V1",
   "DOUBLES_COUNTDOWN_V1",
   "MARKS_TO_CLOSE_V1",
+  "BULL_RUN_V1",
 ]);
 
 export function exerciseRulesetWritesDarts(

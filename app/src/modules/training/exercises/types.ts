@@ -188,6 +188,25 @@ export type MarksToCloseState = Record<
   status: "IN_PROGRESS" | "COMPLETE";
 };
 
+/**
+ * Bull Run ("Bullseye 500") state, derived by replaying `facts()`
+ * (`foldBullRunState`). `total` is the board score since the last miss,
+ * `bestTotal` the highest it stood (the live total included), `resets` the
+ * misses that wiped a total above 0, and `hits` darts in either bull.
+ */
+export type BullRunState = Record<
+  | "total"
+  | "bestTotal"
+  | "resets"
+  | "finishes"
+  | "hits"
+  | "bullseyes"
+  | "dartsThrown",
+  number
+> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";
 

@@ -5,7 +5,7 @@
 -- (0038 HIT_COUNT, 0039 SWITCHBLADE, 0040 DOUBLES_LOCK,
 -- 0047 HALVE_IT, 0048 DOUBLES_SNAKES_LADDERS), and the hand-written
 -- 0093 VISIT_PATH and 0095 MARKS_TO_CLOSE, and the Track 0094
--- DOUBLES_COUNTDOWN, can only claim locally: the type is published,
+-- DOUBLES_COUNTDOWN and 0096 BULL_RUN, can only claim locally: the type is published,
 -- its v1 ruleset belongs to it, the system template pins that
 -- ruleset with its default configuration, and the template
 -- reaches the routine builder through v_exercise_template_catalog, and
@@ -43,7 +43,8 @@ INSERT INTO expected VALUES
     ('DOUBLES_SNAKES_LADDERS', 'DOUBLES_SNAKES_LADDERS_V1', '{}'),
     ('VISIT_PATH', 'VISIT_PATH_V1', '{}'),
     ('DOUBLES_COUNTDOWN', 'DOUBLES_COUNTDOWN_V1', '{}'),
-    ('MARKS_TO_CLOSE', 'MARKS_TO_CLOSE_V1', '{}');
+    ('MARKS_TO_CLOSE', 'MARKS_TO_CLOSE_V1', '{}'),
+    ('BULL_RUN', 'BULL_RUN_V1', '{}');
 
 INSERT INTO verification_results
 SELECT '1',

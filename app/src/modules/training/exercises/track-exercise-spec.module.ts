@@ -29,7 +29,8 @@ export function tallyTotals(
 /**
  * Binds a Track-family exercise to the exercise shell: `fold` replays every
  * dart through `foldTrackDarts` from the solo seat and hands the seat to
- * `project`; visits close at three darts (Track wave T1 spec §2.1).
+ * `project`; visits close at three darts (Track wave T1 spec §2.1), or on
+ * the dart that ends the run.
  */
 export function trackExerciseSpec<
   TConfig,
@@ -54,7 +55,8 @@ export function trackExerciseSpec<
     parse: definition.parse,
     fold,
     intent: definition.intent,
-    isVisitOpen: (turn) => turn.darts.length < DARTS_PER_VISIT,
+    isVisitOpen: (turn, state) =>
+      turn.darts.length < DARTS_PER_VISIT && !definition.ends?.(state),
     ends: definition.ends,
   };
 }

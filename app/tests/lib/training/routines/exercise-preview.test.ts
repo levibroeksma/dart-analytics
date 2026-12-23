@@ -286,6 +286,7 @@ describe("exerciseFamily", () => {
     visitPathEngine: null,
     doublesCountdownEngine: null,
     marksToCloseEngine: null,
+    bullRunEngine: null,
   };
   const engine = {} as never;
 
@@ -334,6 +335,10 @@ describe("exerciseFamily", () => {
     expect(exerciseFamily({ ...none, marksToCloseEngine: {} as never })).toBe(
       "marks",
     );
+  });
+
+  it("maps the open Bullseye 500 engine to the marks family", () => {
+    expect(exerciseFamily({ ...none, bullRunEngine: engine })).toBe("marks");
   });
 
   it("maps the open 420 engine to the hitCount family", () => {

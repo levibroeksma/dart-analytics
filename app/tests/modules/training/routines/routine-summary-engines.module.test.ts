@@ -17,6 +17,7 @@ import {
   summariseVisitPath,
   summariseDoublesCountdown,
   summariseMarksToClose,
+  summariseBullRun,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -32,6 +33,7 @@ import { switchbladeEngineFactory } from "@modules/training/exercises/switchblad
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
+import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -571,6 +573,32 @@ describe("summariseMarksToClose", () => {
     expect(summary.rows).toEqual(MARKS_ROWS);
   });
 });
+
+describe("summariseBullRun", () => {
+  it("reads best total, resets, finish, darts and both bull rates", () => {
+    const engine = bullRunEngineFactory.create({});
+    [
+      dart(25, "INNER_BULL"),
+      dart(25, "OUTER_BULL"),
+      dart(null, "MISS"),
+      dart(25, "OUTER_BULL"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseBullRun(engine.state());
+    expect(summary.stepKey).toBe("BULL_RUN");
+    expect(summary.label).toBe("Bullseye 500");
+    expect(summary.rows).toEqual(BULL_RUN_ROWS);
+  });
+});
+
+const BULL_RUN_ROWS = [
+  { label: "Best total", value: "75" },
+  { label: "Resets", value: "1" },
+  { label: "Finished", value: "No" },
+  { label: "Darts", value: "4" },
+  { label: "Bull rate", value: "75.00%" },
+  { label: "Bullseye rate", value: "25.00%" },
+];
 
 const MARKS_ROWS = [
   { label: "Marks", value: "2/45" },

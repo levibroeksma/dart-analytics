@@ -497,6 +497,7 @@ const DART_EXERCISE_TYPE_KEYS = new Set([
   "VISIT_PATH",
   "DOUBLES_COUNTDOWN",
   "MARKS_TO_CLOSE",
+  "BULL_RUN",
 ]);
 
 type NonGameReferences = {
