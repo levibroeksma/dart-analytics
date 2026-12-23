@@ -2,7 +2,7 @@
 -- Seed: 0090_dart_declarations.sql
 --
 -- The results a defender declares for a Battleship Darts dart
--- (migrations/0057, [pending:dart-declared-result]): a miss, or a
+-- (migrations/0057, D0630): a miss, or a
 -- hit or a hit-and-sunk on one of the five ship types
 -- (docs/game-rules/rulesets/battleship-darts.md §The fleet).
 -- SMALLINT ids are seeded here, never generated.

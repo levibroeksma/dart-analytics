@@ -6,7 +6,7 @@
 -- board cannot tell: in Battleship Darts the defender announces
 -- each dart as a miss, a hit or a hit that sinks, naming the
 -- ship. The fleet stays on paper, so the call is the only fact
--- that decides the game ([pending:dart-declared-result]).
+-- that decides the game (D0630).
 --
 -- dart_declarations is a seeded lookup (SMALLINT ids from
 -- seeds/0090, as dart_zones); darts.declared_result_id is

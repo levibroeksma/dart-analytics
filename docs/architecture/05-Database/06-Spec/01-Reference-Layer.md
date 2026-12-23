@@ -380,7 +380,7 @@ Referenced by:
 
 ## Design Rationale
 
-In Battleship Darts the defender keeps the fleet on paper and calls each dart. The call is a fact nothing else in the log reproduces, so it is stored, and a lookup keeps it to a closed set rather than free text ([pending:dart-declared-result]). <!-- 2026-12-23 -->
+In Battleship Darts the defender keeps the fleet on paper and calls each dart. The call is a fact nothing else in the log reproduces, so it is stored, and a lookup keeps it to a closed set rather than free text (D0630). <!-- 2026-12-23 -->
 
 ---
 

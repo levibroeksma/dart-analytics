@@ -1,4 +1,4 @@
-Battleship Darts V1, with the schema change it needs ([pending:battleship-darts-declarations], [pending:dart-declared-result]):
+Battleship Darts V1, with the schema change it needs (D0631, D0630):
 
 - Migration `0057` adds the `dart_declarations` lookup (seed `0090`: `MISS`, `HIT_`/`SUNK_` per ship) and a nullable `darts.declared_result_id`, and widens `v_game_replay` with `declared_result_key`. The batch API takes an optional `declaredResultKey` per dart; the replay read carries it back.
 - `battleship-darts.engine.module.ts`, hand-written on the dart shell through the shared dart walk over one `SHARED` stage:

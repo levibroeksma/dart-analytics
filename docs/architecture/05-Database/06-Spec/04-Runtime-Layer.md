@@ -648,7 +648,7 @@ Intention is captured per game. Bob's 27 and Doubles Training record a genuine `
 
 A target number may stand without a zone where any ring counts: Snooker Darts stores a called colour (16–20 or the bull) as `intended_target_number` with `intended_zone_id` NULL. Migration `0056` dropped `chk_dart_target_consistency`, so every pairing of the two nullable columns is valid; `chk_intended_target` still bounds the number to 1–25. Ring accuracy (the intended-vs-hit views) reads only darts with an intended zone, so a number-only intent never enters it (D0628). <!-- 2026-12-23 -->
 
-`declared_result_id` (`0057`) stores a result another seat declares for the dart, which the board cannot tell: in Battleship Darts the defender calls each dart a miss, a hit or a hit and sunk, naming the ship, against a fleet kept on paper. It references the seeded `dart_declarations` lookup and is NULL for every other game. The call is a fact, not a derived value: nothing in the dart log can reproduce it ([pending:dart-declared-result]). <!-- 2026-12-23 -->
+`declared_result_id` (`0057`) stores a result another seat declares for the dart, which the board cannot tell: in Battleship Darts the defender calls each dart a miss, a hit or a hit and sunk, naming the ship, against a fleet kept on paper. It references the seeded `dart_declarations` lookup and is NULL for every other game. The call is a fact, not a derived value: nothing in the dart log can reproduce it (D0630). <!-- 2026-12-23 -->
 
 Capture depth follows the session's capture mode:
 
