@@ -258,3 +258,14 @@ describe("Setup Finish (Frustration) validator", () => {
     expect(exerciseRulesetWritesDarts("SETUP_FINISH_V1")).toBe(true);
   });
 });
+
+describe("Halving Doubles validator", () => {
+  it("resolves HALVING_DOUBLES_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("HALVING_DOUBLES_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { penalty: 1 } }).ok).toBe(
+      false,
+    );
+    expect(exerciseRulesetWritesDarts("HALVING_DOUBLES_V1")).toBe(true);
+  });
+});

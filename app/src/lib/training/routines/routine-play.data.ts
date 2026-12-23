@@ -100,6 +100,8 @@ import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout
 import { CHECKOUT_PYRAMID_LEVELS } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import type { SetupFinishEngine } from "@modules/training/exercises/setup-finish.engine.module";
 import { SETUP_FINISH_PATH } from "@modules/training/exercises/setup-finish.engine.module";
+import type { HalvingDoublesEngine } from "@modules/training/exercises/halving-doubles.engine.module";
+import { HALVING_DOUBLES_PATH } from "@modules/training/exercises/halving-doubles.engine.module";
 import {
   MARKS_TO_CLOSE,
   MARKS_TO_CLOSE_TARGETS,
@@ -152,6 +154,7 @@ const DART_ENGINE_RECORDERS = [
   ["bullRunEngine", "recordBullRunDart"],
   ["checkoutPyramidEngine", "recordCheckoutPyramidDart"],
   ["setupFinishEngine", "recordSetupFinishDart"],
+  ["halvingDoublesEngine", "recordHalvingDoublesDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -159,7 +162,7 @@ const DART_ENGINE_RECORDERS = [
 
 type DartRecorderName = (typeof DART_ENGINE_RECORDERS)[number][1];
 
-/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit, Frustration's bullseye). */
+/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit, Frustration's bullseye, Halving Doubles' D2). */
 const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutSequenceEngine",
   "snakesLaddersEngine",
@@ -168,6 +171,7 @@ const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "bullRunEngine",
   "checkoutPyramidEngine",
   "setupFinishEngine",
+  "halvingDoublesEngine",
 ]);
 
 function recordInto(
@@ -201,7 +205,7 @@ function dartRecorders(): Record<
   >;
 }
 
-/** Chips per page for three-character labels (Finishing Pyramid's `100`, Frustration's `D10`): four fit the play column. */
+/** Chips per page for three-character labels (Finishing Pyramid's `100`, `D10` for Frustration and Halving Doubles): four fit the play column. */
 const WIDE_CHIPS = 4;
 
 /** One stop on a chip route: a board target, or a score to check out. */
@@ -282,6 +286,29 @@ function countReadouts<S extends DartEngineSlot, N extends string>(
   ) as Record<N, (this: RoutinePlayContext) => number>;
 }
 
+/** Readouts that each show one count over another as a percentage, zero while no engine is open. */
+function rateReadouts<S extends DartEngineSlot, N extends string>(
+  slot: S,
+  rates: Record<N, readonly [keyof SlotState<S>, keyof SlotState<S>]>,
+): Record<N, (this: RoutinePlayContext) => string> {
+  const readout = ([part, whole]: readonly [
+    keyof SlotState<S>,
+    keyof SlotState<S>,
+  ]) =>
+    function (this: RoutinePlayContext): string {
+      const state = this[slot]?.state() as SlotState<S> | undefined;
+      return checkoutPercentageDisplay(
+        Number(state?.[part] ?? 0),
+        Number(state?.[whole] ?? 0),
+      );
+    };
+  return Object.fromEntries(
+    Object.entries<readonly [keyof SlotState<S>, keyof SlotState<S>]>(
+      rates,
+    ).map(([name, pair]) => [name, readout(pair)]),
+  ) as Record<N, (this: RoutinePlayContext) => string>;
+}
+
 /** Hits over darts as a percentage display; zero while no engine is open. */
 function hitRateOf(
   state: { hits: number; dartsThrown: number } | undefined,
@@ -297,7 +324,14 @@ const TARGET_LABEL_GETTERS = [
   "marksToCloseTargetLabel",
   "bullRunTargetLabel",
   "setupFinishTargetLabel",
+  "halvingDoublesTargetLabel",
 ] as const;
+
+/** What the last attempt added, signed; a dash before the first one. */
+function signedPoints(points: number | null | undefined): string {
+  if (points === undefined || points === null) return "—";
+  return points > 0 ? `+${points}` : String(points);
+}
 
 /** A path target's label, or "" while no engine is open. */
 function targetLabelOf(target: BoardTarget | undefined): string {
@@ -359,6 +393,7 @@ const routinePlayMethods = {
     | BullRunEngine
     | CheckoutPyramidEngine
     | SetupFinishEngine
+    | HalvingDoublesEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1019,20 +1054,10 @@ const routinePlayMethods = {
     return this.scoreThresholdEngine?.state().lastVisitTotal ?? null;
   },
 
-  scoreThresholdBeatRate(this: RoutinePlayContext): string {
-    const state = this.scoreThresholdEngine?.state();
-    return checkoutPercentageDisplay(state?.beats ?? 0, state?.visits ?? 0);
-  },
-
   bullseyeCheckoutLastResult(this: RoutinePlayContext): string {
     const last = this.bullseyeCheckoutEngine?.state().lastVisitCheckout;
     if (last === undefined || last === null) return "—";
     return last ? "✓" : "✗";
-  },
-
-  bullseyeCheckoutRate(this: RoutinePlayContext): string {
-    const state = this.bullseyeCheckoutEngine?.state();
-    return checkoutPercentageDisplay(state?.checkouts ?? 0, state?.visits ?? 0);
   },
 
   bullUpLastResult(this: RoutinePlayContext): string {
@@ -1045,39 +1070,19 @@ const routinePlayMethods = {
         : "Miss";
   },
 
-  bullUpBullseyeRate(this: RoutinePlayContext): string {
-    const state = this.bullUpEngine?.state();
-    return checkoutPercentageDisplay(state?.bullseyes ?? 0, state?.throws ?? 0);
-  },
-
-  bullUpBullRate(this: RoutinePlayContext): string {
-    const state = this.bullUpEngine?.state();
-    return checkoutPercentageDisplay(state?.bulls ?? 0, state?.throws ?? 0);
-  },
-
   checkoutSequenceOutshot(this: RoutinePlayContext): string {
     const outshot = this.checkoutSequenceEngine?.state().currentOutshot;
     return outshot === undefined || outshot === null ? "—" : String(outshot);
   },
 
   checkoutSequenceLastResult(this: RoutinePlayContext): string {
-    const last = this.checkoutSequenceEngine?.state().lastAttemptPoints;
-    if (last === undefined || last === null) return "—";
-    return last === 0 ? "0" : `+${last}`;
+    return signedPoints(this.checkoutSequenceEngine?.state().lastAttemptPoints);
   },
 
   randomCheckoutLastResult(this: RoutinePlayContext): string {
     const last = this.randomCheckoutEngine?.state().lastAttempt;
     if (last === undefined || last === null) return "—";
     return last === "CHECKOUT" ? "✓" : "✗";
-  },
-
-  randomCheckoutRate(this: RoutinePlayContext): string {
-    const state = this.randomCheckoutEngine?.state();
-    return checkoutPercentageDisplay(
-      state?.checkouts ?? 0,
-      state?.attempts ?? 0,
-    );
   },
 
   hitCountHits(this: RoutinePlayContext): number {
@@ -1189,22 +1194,6 @@ const routinePlayMethods = {
     return last === undefined || last === null ? "—" : `${last}/3`;
   },
 
-  visitPathTrebleRate(this: RoutinePlayContext): string {
-    const state = this.visitPathEngine?.state();
-    return checkoutPercentageDisplay(
-      state?.trebleHits ?? 0,
-      state?.trebleDarts ?? 0,
-    );
-  },
-
-  visitPathBullRate(this: RoutinePlayContext): string {
-    const state = this.visitPathEngine?.state();
-    return checkoutPercentageDisplay(
-      state?.bullseyes ?? 0,
-      state?.bullDarts ?? 0,
-    );
-  },
-
   doublesCountdownRemaining(this: RoutinePlayContext): number {
     return (
       this.doublesCountdownEngine?.state().remaining ?? DOUBLES_COUNTDOWN_START
@@ -1285,12 +1274,42 @@ const routinePlayMethods = {
     return `${cleared}/${SETUP_FINISH_PATH.length}`;
   },
 
-  /** Setups made over judged attempts. */
-  setupFinishSetupRate(this: RoutinePlayContext): string {
-    const state = this.setupFinishEngine?.state();
-    return checkoutPercentageDisplay(state?.setups ?? 0, state?.attempts ?? 0);
+  /** The double in play: half of what is left. */
+  halvingDoublesTargetLabel(this: RoutinePlayContext): string {
+    const remaining = this.halvingDoublesEngine?.state().remaining;
+    return remaining === undefined ? "" : `D${remaining / 2}`;
   },
 
+  /** Listed doubles checked out of the ten, as "3/10". */
+  halvingDoublesHit(this: RoutinePlayContext): string {
+    const checkouts = this.halvingDoublesEngine?.state().checkouts ?? 0;
+    return `${checkouts}/${HALVING_DOUBLES_PATH.length}`;
+  },
+
+  halvingDoublesLastResult(this: RoutinePlayContext): string {
+    return signedPoints(this.halvingDoublesEngine?.state().lastPoints);
+  },
+
+  ...rateReadouts("scoreThresholdEngine", {
+    scoreThresholdBeatRate: ["beats", "visits"],
+  }),
+  ...rateReadouts("bullseyeCheckoutEngine", {
+    bullseyeCheckoutRate: ["checkouts", "visits"],
+  }),
+  ...rateReadouts("bullUpEngine", {
+    bullUpBullseyeRate: ["bullseyes", "throws"],
+    bullUpBullRate: ["bulls", "throws"],
+  }),
+  ...rateReadouts("randomCheckoutEngine", {
+    randomCheckoutRate: ["checkouts", "attempts"],
+  }),
+  ...rateReadouts("setupFinishEngine", {
+    setupFinishSetupRate: ["setups", "attempts"],
+  }),
+  ...rateReadouts("visitPathEngine", {
+    visitPathTrebleRate: ["trebleHits", "trebleDarts"],
+    visitPathBullRate: ["bullseyes", "bullDarts"],
+  }),
   ...countReadouts("bullseyeCheckoutEngine", {
     bullseyeCheckoutCheckouts: "checkouts",
     bullseyeCheckoutVisits: "visits",
@@ -1327,6 +1346,10 @@ const routinePlayMethods = {
     setupFinishTotal: "setupTotal",
     setupFinishAttempts: "attempts",
   }),
+  ...countReadouts("halvingDoublesEngine", {
+    halvingDoublesPoints: "points",
+    halvingDoublesLeft: "remaining",
+  }),
 
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
   ...pathChipReadouts(
@@ -1362,6 +1385,12 @@ const routinePlayMethods = {
     "setupFinish",
     SETUP_FINISH_PATH,
     (ctx) => ctx.setupFinishEngine?.state().targetIndex ?? 0,
+    WIDE_CHIPS,
+  ),
+  ...pathChipReadouts(
+    "halvingDoubles",
+    HALVING_DOUBLES_PATH,
+    (ctx) => ctx.halvingDoublesEngine?.state().targetIndex ?? 0,
     WIDE_CHIPS,
   ),
 
@@ -1520,6 +1549,7 @@ function emptyEngineSlots() {
     bullRunEngine: null,
     checkoutPyramidEngine: null,
     setupFinishEngine: null,
+    halvingDoublesEngine: null,
   };
 }
 

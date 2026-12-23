@@ -80,6 +80,7 @@ export type TrainingStepResolved = {
     | "BULL_RUN"
     | "CHECKOUT_PYRAMID"
     | "SETUP_FINISH"
+    | "HALVING_DOUBLES"
     | "GAME";
   exerciseRulesetVersionKey: string | null;
   gameTypeKey: string | null;
