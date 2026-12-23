@@ -178,7 +178,7 @@ class DartShellEngine<
       appendObservedDart(
         turn,
         observation,
-        this.spec.intent?.(before, this.config),
+        observation.intent ?? this.spec.intent?.(before, this.config),
       );
     if (this.spec.liveTotal) turn.totalScore = sumDartScores(turn.darts);
     const after = this.deriveState();

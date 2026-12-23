@@ -71,6 +71,10 @@ import {
 import { foldNoughtsAndCrossesState } from "@modules/game/noughts-and-crosses.engine.module";
 import { foldBowlsDartsState } from "@modules/game/bowls-darts.engine.module";
 import { foldLawnDartsState } from "@modules/game/lawn-darts.engine.module";
+import {
+  foldSnookerDartsState,
+  snookerTableLabel,
+} from "@modules/game/snooker-darts.engine.module";
 import { foldTennisDartsState } from "@modules/game/tennis-darts.engine.module";
 import { foldAcesState } from "@modules/game/aces.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
@@ -144,6 +148,7 @@ import type {
   NoughtsAndCrossesSnapshot,
   BowlsDartsSnapshot,
   LawnDartsSnapshot,
+  SnookerDartsSnapshot,
   TennisDartsSnapshot,
   AcesSnapshot,
   BlackjackDartsSnapshot,
@@ -600,6 +605,21 @@ function lawnDarts(
   };
 }
 
+function snookerDarts(
+  config: Seated<SnookerDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldSnookerDartsState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      snookerTableLabel(state),
+    ]),
+    big: big(seat?.score, "SCORE"),
+  };
+}
+
 function tennisDarts(
   config: Seated<TennisDartsSnapshot>,
   facts: EngineFacts,
@@ -879,6 +899,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrosses,
   BOWLS_DARTS_V1: bowlsDarts,
   LAWN_DARTS_V1: lawnDarts,
+  SNOOKER_DARTS_V1: snookerDarts,
   TENNIS_DARTS_V1: tennisDarts,
   ACES_V1: aces,
   BLACKJACK_DARTS_V1: blackjackDarts,

@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import SnookerDarts from "@components/layout/games/interfaces/SnookerDarts.astro";
+import SnookerDartsResults from "@components/layout/games/result-modals/SnookerDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Snooker Darts — Play"
+  gameTitle="Snooker Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="snookerDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/snooker-darts/setup">
+    {/* Gameplay view */}
+    <SnookerDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <SnookerDartsResults />
+  </PlayPageShell>
+</GameLayout>

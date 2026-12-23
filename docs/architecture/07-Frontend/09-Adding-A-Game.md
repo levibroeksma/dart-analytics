@@ -68,10 +68,10 @@ other page records:
 - **`createThreeDartValidator` caps nothing per turn.** Add a darts-per-turn
   assertion by composing it (below) when the engine closes a visit at a count.
 
-A dart's intended target number needs an intended zone: a target with no ring
-is refused by the API and `chk_dart_target_consistency`. A game whose aim is
-not a ring stores no intent (both null). `engine-dart-facts-api.test.ts` fails
-any engine that breaks this, and a new engine joins it automatically.
+A dart's intent is a ring when the aim is one ring, a number alone when any
+ring of that number counts (Snooker Darts' called colour; migration `0056`),
+or nothing (both null). `engine-dart-facts-api.test.ts` fails any engine whose
+darts the API refuses, and a new engine joins it automatically.
 
 Run `bash scripts/check-dupes.sh` in the engine task, not the last one: it
 is not a pre-commit gate, and a clone group forces a refactor of the shared

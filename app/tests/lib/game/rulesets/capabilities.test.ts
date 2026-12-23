@@ -64,6 +64,7 @@ const EVERY_RULESET = [
   "SINGLES_V1",
   "SINGLES_V2",
   "SINGLES_V3",
+  "SNOOKER_DARTS_V1",
   "STEEPLECHASE_V1",
   "TACTICS_V1",
   "TACTICS_V2",
@@ -125,6 +126,7 @@ const VISUAL_RULESETS = [
   "SINGLES_V1",
   "SINGLES_V2",
   "SINGLES_V3",
+  "SNOOKER_DARTS_V1",
   "STEEPLECHASE_V1",
   "TACTICS_V1",
   "TACTICS_V2",
@@ -964,5 +966,21 @@ describe("DOLF_V1", () => {
     expect(supportsMode("DOLF_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(false);
     expect(GAME_TYPE_BY_RULESET.DOLF_V1).toBe("DOLF");
     expect(STATS_TAGS.DOLF_V1).toEqual(["board"]);
+  });
+});
+
+describe("SNOOKER_DARTS_V1", () => {
+  it("takes the per-dart pairs: a pot is read off each dart, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.SNOOKER_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.POKER_DARTS_V1,
+    );
+    expect(
+      supportsMode("SNOOKER_DARTS_V1", "RECREATIONAL", "QUICK_SCORE"),
+    ).toBe(false);
+  });
+
+  it("belongs to the SNOOKER_DARTS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.SNOOKER_DARTS_V1).toBe("SNOOKER_DARTS");
+    expect(STATS_TAGS.SNOOKER_DARTS_V1).toEqual(["board"]);
   });
 });

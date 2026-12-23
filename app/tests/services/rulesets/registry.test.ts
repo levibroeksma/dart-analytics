@@ -14,6 +14,7 @@ import { shoveHapennyValidator } from "@services/rulesets/shove-hapenny/shove-ha
 import { noughtsAndCrossesValidator } from "@services/rulesets/noughts-and-crosses/noughts-and-crosses.validator";
 import { bowlsDartsValidator } from "@services/rulesets/bowls-darts/bowls-darts.validator";
 import { lawnDartsValidator } from "@services/rulesets/lawn-darts/lawn-darts.validator";
+import { snookerDartsValidator } from "@services/rulesets/snooker-darts/snooker-darts.validator";
 import { tennisDartsValidator } from "@services/rulesets/tennis-darts/tennis-darts.validator";
 import { acesValidator } from "@services/rulesets/aces/aces.validator";
 import { blackjackDartsValidator } from "@services/rulesets/blackjack-darts/blackjack-darts.validator";
@@ -137,6 +138,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the LawnDarts validator for LAWN_DARTS_V1", () => {
     expect(getRulesetValidator("LAWN_DARTS_V1")).toBe(lawnDartsValidator);
+  });
+
+  it("returns the SnookerDarts validator for SNOOKER_DARTS_V1", () => {
+    expect(getRulesetValidator("SNOOKER_DARTS_V1")).toBe(snookerDartsValidator);
   });
 
   it("returns the TennisDarts validator for TENNIS_DARTS_V1", () => {

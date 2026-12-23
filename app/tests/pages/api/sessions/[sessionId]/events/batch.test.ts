@@ -186,11 +186,6 @@ describe("POST /api/sessions/:sessionId/events/batch — database CHECK bounds",
       "sequence",
     ],
     ["negative dart score (chk_dart_score_positive)", { score: -1 }, "score"],
-    [
-      "target number without a zone (chk_dart_target_consistency)",
-      { intendedTargetNumber: 5, intendedZoneKey: null },
-      "intendedZoneKey",
-    ],
   ];
 
   it.each(dartCases)(

@@ -10,7 +10,7 @@ import type { DartObservation, DartZoneKey } from "@modules/types";
 /**
  * Contract: every dart any registered engine emits is accepted by the API's
  * `DartFact` schema, which mirrors the `darts` table CHECK constraints
- * (`chk_dart_target_consistency`, `chk_dart_location_pair`, target range).
+ * (`chk_dart_location_pair`, target range).
  * An engine that stores a dart the API refuses can never be uploaded.
  *
  * Engines are discovered from `src/modules/game/*.engine.module.ts`, so a new

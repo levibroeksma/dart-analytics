@@ -85,12 +85,12 @@ const TargetNumber = z.number().int().min(1).max(25).nullable();
 /**
  * One `darts` row. The bounds mirror that table's CHECK constraints exactly —
  * `chk_dart_number_positive` and `chk_dart_score_positive` (migration `0007`)
- * alongside the target-number range — and the refinements mirror
- * `chk_dart_target_consistency`, which admits both intention columns NULL or
- * the zone NOT NULL, and `chk_dart_location_pair` (migration `0017`), which
- * admits both coordinates NULL or both present.
+ * alongside the target-number range — and the refinement mirrors
+ * `chk_dart_location_pair` (migration `0017`), which admits both coordinates
+ * NULL or both present. The intention pair is free: migration `0056` dropped
+ * `chk_dart_target_consistency`, so a target number may stand without a zone.
  */
-// MIRRORS: chk_dart_number, chk_dart_number_positive, chk_dart_score_positive, chk_hit_consistency, chk_dart_target_consistency, chk_dart_location_pair
+// MIRRORS: chk_dart_number, chk_dart_number_positive, chk_dart_score_positive, chk_hit_consistency, chk_dart_location_pair
 export const DartFact = z
   .object({
     sequence: z.number().int().positive(),
@@ -102,15 +102,6 @@ export const DartFact = z
     locationX: z.number().nullable(),
     locationY: z.number().nullable(),
   })
-  .refine(
-    (dart) =>
-      dart.intendedZoneKey !== null || dart.intendedTargetNumber === null,
-    {
-      message:
-        "intendedZoneKey is required whenever intendedTargetNumber is set",
-      path: ["intendedZoneKey"],
-    },
-  )
   .refine((dart) => (dart.locationX === null) === (dart.locationY === null), {
     message: "locationX and locationY must both be set or both be null",
     path: ["locationY"],

@@ -13,7 +13,7 @@ This directory contains SQL source-of-truth artifacts used by the application.
 
 ```text
 database/
-├── migrations/     # ordered schema migrations (0001–0055)
+├── migrations/     # ordered schema migrations (0001–0056)
 ├── seeds/          # controlled reference/system data
 └── verification/   # rollback-safe checks run against a live database
 ```
@@ -135,6 +135,7 @@ astro check
 86. `seeds/0086_aces_game_engine_reference.sql` (`ACES` game type, `ACES_V1`, a one-set preset `{"sets": 1}`; its two capability rows are in `0007`) (2026-12-19)
 87. `seeds/0087_bowls_darts_game_engine_reference.sql` (`BOWLS_DARTS` game type, `BOWLS_DARTS_V1`, a first-to-21 preset `{"target": 21}`; its two capability rows are in `0007`) (2026-12-23)
 88. `seeds/0088_lawn_darts_game_engine_reference.sql` (`LAWN_DARTS` game type, `LAWN_DARTS_V1`, an exactly-21 preset `{}`; its two capability rows are in `0007`) (2026-12-23)
+89. `seeds/0089_snooker_darts_game_engine_reference.sql` (`SNOOKER_DARTS` game type, `SNOOKER_DARTS_V1`, a one-frame preset `{}`; its two capability rows are in `0007`) (2026-12-23)
 
 `npm run db:seed` runs this list twice per invocation (2026-08-29, D248). `0007` is a running ledger that a later-numbered seed's ruleset can be appended to before that ruleset's own `ruleset_versions` row exists yet in the same run — the first pass's join then matches nothing and silently inserts zero rows. The second pass re-runs `0007` after every file has committed, so the join now matches. Seeds are `ON CONFLICT DO NOTHING`, so running the full list twice is safe, with one exception: `seeds/0042_catalog_tags.sql` is generated and upserts its lookups with `ON CONFLICT (id) DO UPDATE` and deletes and refills its link tables (`game_type_tags`, `exercise_type_tags`), which is also safe to run twice. `seeds/0043_exercise_template_difficulty.sql`, `seeds/0044_switching_chain.sql`'s difficulty pins, `seeds/0045_switching_description.sql` and `seeds/0046_switching_standard_name.sql` are primary-key-targeted `UPDATE`s, idempotent the same way; the last two are guarded by `IS DISTINCT FROM`, so the second pass leaves `updated_at` alone.
 
@@ -221,6 +222,7 @@ These are not a substitute for the Vitest suite: they cover the SQL layer, which
 | `verification/0086_aces_capability_checks.sql` | `seeds/0086`+`0007` combined: `ACES_V1`/`RECREATIONAL`/`DETAILED_DARTS` and `ACES_V1`/`ANALYTICS`/`VISUAL_BOARD` resolve, zero undeclared `exercise_sessions` (3 checks) (2026-12-19) |
 | `verification/0087_bowls_darts_capability_checks.sql` | `seeds/0087`+`0007` combined: `BOWLS_DARTS_V1`/`RECREATIONAL`/`DETAILED_DARTS` and `BOWLS_DARTS_V1`/`ANALYTICS`/`VISUAL_BOARD` resolve, zero undeclared `exercise_sessions` (3 checks) (2026-12-23) |
 | `verification/0088_lawn_darts_capability_checks.sql` | `seeds/0088`+`0007` combined: `LAWN_DARTS_V1`/`RECREATIONAL`/`DETAILED_DARTS` and `LAWN_DARTS_V1`/`ANALYTICS`/`VISUAL_BOARD` resolve, zero undeclared `exercise_sessions` (3 checks) (2026-12-23) |
+| `verification/0089_snooker_darts_capability_checks.sql` | `seeds/0089`+`0007` combined: `SNOOKER_DARTS_V1`/`RECREATIONAL`/`DETAILED_DARTS` and `SNOOKER_DARTS_V1`/`ANALYTICS`/`VISUAL_BOARD` resolve, zero undeclared `exercise_sessions` (3 checks) (2026-12-23) |
 | `verification/0058_fives_capability_checks.sql` | `seeds/0058`+`0007` combined: `FIVES_V1`/`RECREATIONAL`/`DETAILED_DARTS` and `FIVES_V1`/`ANALYTICS`/`VISUAL_BOARD` resolve, zero undeclared `exercise_sessions` (3 checks) (2026-11-08) |
 | `verification/0059_doubles_lock_variants_checks.sql` | `seeds/0059`: the three variant templates pin `DOUBLES_LOCK_V1` with their path configuration, the type still owns one ruleset version, the catalog offers four Doubles Lock templates (3 checks) (2026-11-09) |
 | `verification/0060_ace_capability_checks.sql` | `seeds/0060`+`0007` combined: `ACE_V1`/`RECREATIONAL`/`DETAILED_DARTS` and `ACE_V1`/`ANALYTICS`/`VISUAL_BOARD` resolve, zero undeclared `exercise_sessions` (3 checks) (2026-11-10) |
@@ -243,6 +245,7 @@ These are not a substitute for the Vitest suite: they cover the SQL layer, which
 | `verification/0053_replay_view_kept_checks.sql` | migration `0053`: `v_game_replay` returns a kept turn (the Follow the Leader leader's dartless keep) as one row with `kept = true` and NULL dart columns, a thrown turn's dart rows with `kept = false`, and one row per kept turn plus one per dart, anti-vacuity guard (4 checks) (2026-10-30) |
 | `verification/0054_active_sessions_resume_fields_checks.sql` | migration `0054`: `v_active_sessions` reads `is_routine_step` and `configuration` per session (routine step true/NULL, standalone game false/snapshot), no fan-out (4 checks) |
 | `verification/0055_x01_checkout_darts_coordinates_checks.sql` | migration `0055`: `v_x01_checkout_darts` exposes `location_x`/`location_y`, a located dart returns its coordinates and an unlocated one NULL, one row per dart, anti-vacuity guard (4 checks) |
+| `verification/0056_dart_intent_number_without_zone_checks.sql` | migration `0056`: `chk_dart_target_consistency` is gone from `darts` and `chk_intended_target` remains (2 catalog checks) (2026-12-23) |
 
 ## References
 

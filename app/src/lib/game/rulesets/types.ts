@@ -531,6 +531,9 @@ export const BowlsDartsConfig = wholeCountConfig(
 /** Lawn Darts V1 locks every rule (two darts a round at the bull, Ringers Only at 3, cancellation, exactly 21, two seats); seat order comes from setup, so the config carries nothing. */
 export const LawnDartsConfig = z.object({}).strict();
 
+/** Snooker Darts V1 locks every rule (reds 1–15, colours 16–20 and the bull, a called colour, fouls of at least 4, one frame, two seats); seat order comes from setup, so the config carries nothing. */
+export const SnookerDartsConfig = z.object({}).strict();
+
 /** The match lengths Tennis Darts offers, in sets (`tennis-darts.md` §Config & presets). */
 export const TENNIS_DARTS_SET_OPTIONS = [1, 3, 5] as const;
 
@@ -755,56 +758,8 @@ export type RulesetVersionKey =
   | "TENNIS_DARTS_V1"
   | "ACES_V1"
   | "BOWLS_DARTS_V1"
-  | "LAWN_DARTS_V1";
-
-/** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
-export type GameTypeKey =
-  | "501"
-  | "TUOD"
-  | "ONE_TWENTY_ONE"
-  | "SCORE_TRAINING"
-  | "SINGLES_TRAINING"
-  | "DOUBLES_TRAINING"
-  | "BOBS27"
-  | "SHANGHAI"
-  | "AROUND_THE_CLOCK"
-  | "CRICKET"
-  | "TACTICS"
-  | "BASEBALL"
-  | "KILLER"
-  | "FOLLOW_THE_LEADER"
-  | "MICKEY_MOUSE"
-  | "PRISONER"
-  | "FIVES"
-  | "ACE"
-  | "BULL_500"
-  | "GOTCHA"
-  | "INDY_500"
-  | "CASTLE"
-  | "ENGLISH_CRICKET"
-  | "HARE_AND_HOUNDS"
-  | "FOOTBALL_DARTS"
-  | "WARFARE"
-  | "GOLD_HUNT"
-  | "GOLF_DARTS"
-  | "BOWLING_DARTS"
-  | "DOLF"
-  | "OVERS"
-  | "KNOCKOUT"
-  | "HIGH_AND_LOW"
-  | "SHOOT_OUT"
-  | "STEEPLECHASE"
-  | "MULLIGAN"
-  | "SCRAM"
-  | "BINGO_DARTS"
-  | "BLACKJACK_DARTS"
-  | "SHOVE_HAPENNY"
-  | "POKER_DARTS"
-  | "NOUGHTS_AND_CROSSES"
-  | "TENNIS_DARTS"
-  | "ACES"
-  | "BOWLS_DARTS"
-  | "LAWN_DARTS";
+  | "LAWN_DARTS_V1"
+  | "SNOOKER_DARTS_V1";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -865,6 +820,7 @@ export const RULESET_CONFIGS: Record<
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesConfig,
   BOWLS_DARTS_V1: BowlsDartsConfig,
   LAWN_DARTS_V1: LawnDartsConfig,
+  SNOOKER_DARTS_V1: SnookerDartsConfig,
   TENNIS_DARTS_V1: TennisDartsConfig,
   ACES_V1: AcesConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
@@ -880,6 +836,30 @@ export const RULESET_CONFIGS: Record<
   BOWLING_DARTS_V1: BowlingDartsConfig,
   DOLF_V1: DolfConfig,
 };
+
+/** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
+export type GameTypeKey = CoreGameTypeKey | RulebookGameTypeKey;
+
+/** The game types built before the rulebook rollout: the classic games and the training exercises. */
+type CoreGameTypeKey =
+  | "501"
+  | "TUOD"
+  | "ONE_TWENTY_ONE"
+  | "SCORE_TRAINING"
+  | "SINGLES_TRAINING"
+  | "DOUBLES_TRAINING"
+  | "BOBS27"
+  | "SHANGHAI"
+  | "AROUND_THE_CLOCK"
+  | "CRICKET"
+  | "TACTICS"
+  | "BASEBALL"
+  | "KILLER"
+  | "FOLLOW_THE_LEADER"
+  | "MICKEY_MOUSE"
+  | "PRISONER"
+  | "FIVES"
+  | "ACE";
 
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
 export type Bobs27ConfigData = z.infer<typeof Bobs27Config>;
@@ -899,6 +879,38 @@ export type KillerConfigData = z.infer<typeof KillerConfig>;
 export type FollowTheLeaderConfigData = z.infer<typeof FollowTheLeaderConfig>;
 
 export type PrisonerConfigData = z.infer<typeof PrisonerConfig>;
+
+/** The game types built from a rulebook in `docs/game-rules/rulesets/`, Bull 500 onward. */
+type RulebookGameTypeKey =
+  | "BULL_500"
+  | "GOTCHA"
+  | "INDY_500"
+  | "CASTLE"
+  | "ENGLISH_CRICKET"
+  | "HARE_AND_HOUNDS"
+  | "FOOTBALL_DARTS"
+  | "WARFARE"
+  | "GOLD_HUNT"
+  | "GOLF_DARTS"
+  | "BOWLING_DARTS"
+  | "DOLF"
+  | "OVERS"
+  | "KNOCKOUT"
+  | "HIGH_AND_LOW"
+  | "SHOOT_OUT"
+  | "STEEPLECHASE"
+  | "MULLIGAN"
+  | "SCRAM"
+  | "BINGO_DARTS"
+  | "BLACKJACK_DARTS"
+  | "SHOVE_HAPENNY"
+  | "POKER_DARTS"
+  | "NOUGHTS_AND_CROSSES"
+  | "TENNIS_DARTS"
+  | "ACES"
+  | "BOWLS_DARTS"
+  | "LAWN_DARTS"
+  | "SNOOKER_DARTS";
 
 export type ScoreTrainingSnapshot = {
   durationType: ScoreTrainingConfigData["duration_type"];
@@ -1102,6 +1114,9 @@ export type BowlsDartsSnapshot = { target: number };
 /** Lawn Darts V1: every rule is locked; the snapshot carries nothing. */
 export type LawnDartsSnapshot = Record<string, never>;
 
+/** Snooker Darts V1: every rule is locked; the snapshot carries nothing. */
+export type SnookerDartsSnapshot = Record<string, never>;
+
 /** Tennis Darts V1: the match length in sets (best of 1, 3 or 5). */
 export type TennisDartsSnapshot = { sets: 1 | 3 | 5 };
 
@@ -1268,9 +1283,11 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                                         ? BowlsDartsSnapshot
                                                                                                         : K extends "LAWN_DARTS_V1"
                                                                                                           ? LawnDartsSnapshot
-                                                                                                          : K extends "POKER_DARTS_V1"
-                                                                                                            ? PokerDartsSnapshot
-                                                                                                            : BaseballSnapshot;
+                                                                                                          : K extends "SNOOKER_DARTS_V1"
+                                                                                                            ? SnookerDartsSnapshot
+                                                                                                            : K extends "POKER_DARTS_V1"
+                                                                                                              ? PokerDartsSnapshot
+                                                                                                              : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

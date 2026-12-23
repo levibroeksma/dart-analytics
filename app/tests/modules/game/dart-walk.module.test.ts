@@ -93,4 +93,20 @@ describe("dartWalkSpec", () => {
     });
     expect(aimed.intent?.(fresh(), undefined)).toEqual(bull);
   });
+
+  it("reads the intent off the state when given a function", () => {
+    const aimed = dartWalkSpec<unknown, WalkState>({
+      rulesetVersionKey: "SNOOKER_DARTS_V1",
+      fold: (log) => walkDarts(fresh(), log, applyDart, thrower),
+      applyDart,
+      intent: (state) => ({
+        intendedTargetNumber: state.hits + 16,
+        intendedZoneKey: null,
+      }),
+    });
+    expect(aimed.intent?.({ ...fresh(), hits: 2 }, undefined)).toEqual({
+      intendedTargetNumber: 18,
+      intendedZoneKey: null,
+    });
+  });
 });

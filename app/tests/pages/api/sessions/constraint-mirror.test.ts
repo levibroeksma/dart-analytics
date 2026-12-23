@@ -58,14 +58,14 @@ describe("darts CHECK constraint mirrors", () => {
     ).toBe(false);
   });
 
-  it("chk_dart_target_consistency: an intended target requires an intended zone", () => {
+  it("no chk_dart_target_consistency since 0056: an intended target stands with or without a zone", () => {
     expect(
       DartFact.safeParse({
         ...validDart,
         intendedTargetNumber: 20,
         intendedZoneKey: null,
       }).success,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       DartFact.safeParse({
         ...validDart,

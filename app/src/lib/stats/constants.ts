@@ -72,6 +72,7 @@ export const HEATMAP_ONLY_LAYOUTS: ReadonlySet<string> = new Set([
   "NOUGHTS_AND_CROSSES_V1",
   "BOWLS_DARTS_V1",
   "LAWN_DARTS_V1",
+  "SNOOKER_DARTS_V1",
   "TENNIS_DARTS_V1",
   "ACES_V1",
   "BLACKJACK_DARTS_V1",

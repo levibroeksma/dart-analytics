@@ -1211,6 +1211,15 @@ Contains:
 - rewritten `v_x01_checkout_darts` (`CREATE OR REPLACE`): adds `location_x` and `location_y` last, after `score`; both are `darts` columns the view's `FROM darts` already reaches, so no new join and the row count is unchanged; the view comment names them.
 
 `migrate:down` drops the view and recreates `0039`'s definition. `database/verification/0055_x01_checkout_darts_coordinates_checks.sql` (4 checks) passed on the scratch database, as did a rollback and re-apply and `db:drift:ci`. <!-- 2026-11-12 -->
+## 0056_dart_intent_number_without_zone.sql
+
+Drop `chk_dart_target_consistency` from `darts`, so a dart may record an intended target number with no intended zone. Snooker Darts stores a called colour this way: any ring pots it, so naming a ring would store an aim the player never held (D0628). <!-- 2026-12-23 -->
+
+Contains:
+
+- `ALTER TABLE darts DROP CONSTRAINT chk_dart_target_consistency`. `chk_intended_target` (`0006`) still bounds the number to 1–25; the intended-vs-hit views already filter on `intended_zone_id IS NOT NULL`, so ring accuracy is unchanged.
+
+`migrate:down` restores `0007`'s check verbatim and fails while a number-only intent row exists. `database/verification/0056_dart_intent_number_without_zone_checks.sql` (2 catalog checks); no `DATABASE_URL` in the authoring session, so CI runs it. <!-- 2026-12-23 -->
 
 # Schema Changes
 

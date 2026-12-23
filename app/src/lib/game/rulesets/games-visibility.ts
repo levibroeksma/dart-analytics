@@ -402,6 +402,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     title: "Lawn Darts",
     caption: "Ringers in the bull cancel out; land exactly on 21.",
   },
+  {
+    rulesetVersionKey: "SNOOKER_DARTS_V1",
+    gameTypeKey: "SNOOKER_DARTS",
+    group: "SPORTS_NIGHT",
+    href: "/games/snooker-darts/setup",
+    title: "Snooker Darts",
+    caption: "Pot a red, call a colour; a miss pays your rival.",
+  },
 ];
 
 /**

@@ -19,6 +19,7 @@ import {
   NoughtsAndCrossesConfig,
   BowlsDartsConfig,
   LawnDartsConfig,
+  SnookerDartsConfig,
   TennisDartsConfig,
   AcesConfig,
   BlackjackDartsConfig,
@@ -1130,6 +1131,14 @@ describe("LawnDartsConfig", () => {
     expect(RULESET_CONFIGS.LAWN_DARTS_V1).toBe(LawnDartsConfig);
     expect(LawnDartsConfig.safeParse({}).success).toBe(true);
     expect(LawnDartsConfig.safeParse({ target: 21 }).success).toBe(false);
+  });
+});
+
+describe("SnookerDartsConfig", () => {
+  it("is SNOOKER_DARTS_V1's strict empty schema: nothing to set", () => {
+    expect(RULESET_CONFIGS.SNOOKER_DARTS_V1).toBe(SnookerDartsConfig);
+    expect(SnookerDartsConfig.safeParse({}).success).toBe(true);
+    expect(SnookerDartsConfig.safeParse({ target: 21 }).success).toBe(false);
   });
 });
 

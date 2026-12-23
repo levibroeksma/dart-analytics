@@ -50,15 +50,15 @@ export function dartWalkSpec<C, S extends ShellState & { visitDarts: number }>({
   rulesetVersionKey: RulesetVersionKey;
   fold: (facts: EngineFacts, config: C) => S;
   applyDart: (state: S, dart: DartObservation) => void;
-  /** The ring every dart aims at, when the game has one (Lawn Darts' inner bull). */
-  intent?: DartIntent;
+  /** What a dart aims at: fixed (Lawn Darts' inner bull) or read off the state (Snooker Darts' final colour). */
+  intent?: DartIntent | ((state: S) => DartIntent);
 }): DartGameSpec<C, S> {
   return {
     rulesetVersionKey,
     stageOwnership: "SHARED",
     fold,
     refusal: (state) => (inPlay(state) ? null : GAME_ENDED),
-    intent: () => intent,
+    intent: (state) => (typeof intent === "function" ? intent(state) : intent),
     isVisitOpen: (turn, state) =>
       inPlay(state) && turn.completedAt === null && state.visitDarts > 0,
     wouldComplete: (state, observation) => {
