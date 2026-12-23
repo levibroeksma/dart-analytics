@@ -250,9 +250,8 @@ export function foldSinglesTrainingState(
 /**
  * Both intention columns are always null — Singles treats single, double
  * and treble on the current segment as equally valid, so no ring is "the"
- * intended one, and a target number with a null zone is rejected by
- * `chk_dart_target_consistency` (migration `0007`). The intended target is
- * recoverable from the visit index. Do not restore either field.
+ * intended one (D0144). The intended target is recoverable from the visit
+ * index. Do not restore either field without revisiting D0144.
  */
 const NO_INTENT: DartIntent = {
   intendedTargetNumber: null,

@@ -231,10 +231,6 @@ export const darts = pgTable(
     check("chk_dart_number_positive", sql`dart_number > 0`),
     check("chk_dart_score_positive", sql`score >= 0`),
     check(
-      "chk_dart_target_consistency",
-      sql`((intended_zone_id IS NULL) AND (intended_target_number IS NULL)) OR (intended_zone_id IS NOT NULL)`,
-    ),
-    check(
       "chk_hit_consistency",
       sql`((hit_zone_id IS NULL) AND (hit_target_number IS NULL)) OR (hit_zone_id IS NOT NULL)`,
     ),

@@ -801,9 +801,9 @@ export type BoardInputController = {
 export type StageOwnership = "SHARED" | "PER_SEAT";
 
 /**
- * What a dart was aimed at. Both fields move together: a target number with a
- * null zone is rejected by `chk_dart_target_consistency` (migration `0007`),
- * which admits only both-null or a NOT NULL zone.
+ * What a dart was aimed at. A target number may stand without a zone when any
+ * ring counts (Snooker Darts' called colour; migration `0056` dropped
+ * `chk_dart_target_consistency`); ring accuracy reads only darts with a zone.
  */
 export type DartIntent = {
   intendedTargetNumber: number | null;

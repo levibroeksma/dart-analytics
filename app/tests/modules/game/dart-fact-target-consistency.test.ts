@@ -42,21 +42,12 @@ const SEATS = [
 ];
 
 /**
- * Mirrors `chk_dart_target_consistency` (migration `0007`, `database/`): a
- * dart row is only insertable when both intention columns are NULL, or
- * `intended_zone_id` is NOT NULL. A target number paired with a null zone —
- * the shape Singles Training emitted until D144's follow-up fix — is the one
- * shape every engine must never produce. No test enforced this pairing
- * across engines before this file; it exists so a future engine (or a
- * regression in an existing one) fails here instead of at INSERT time.
+ * Each engine's intention shape, as its decision records it: Bob's 27 and
+ * Doubles Training name a real ring (D06), Singles Training stores no intent
+ * at all (D0144). Migration `0056` dropped `chk_dart_target_consistency`, so
+ * a target number with no zone is now storable; these engines still never
+ * emit one, because their aim is a ring or nothing.
  */
-function satisfiesTargetConsistency(dart: DartFact): boolean {
-  if (dart.intendedTargetNumber === null && dart.intendedZoneKey === null) {
-    return true;
-  }
-  return dart.intendedZoneKey !== null;
-}
-
 function allDarts(facts: EngineFacts): DartFact[] {
   return facts.turns.flatMap((turn) => turn.darts);
 }
@@ -256,12 +247,13 @@ function playTuod() {
   return engine;
 }
 
-describe("dart fact intention pair satisfies chk_dart_target_consistency (migration 0007)", () => {
+describe("dart fact intention pair per engine", () => {
   it("Bob's 27: every dart carries a real intended zone (DOUBLE or INNER_BULL)", () => {
     const darts = allDarts(playBobs27ThroughBull().facts());
     expect(darts.length).toBeGreaterThan(0);
     for (const dart of darts) {
-      expect(satisfiesTargetConsistency(dart)).toBe(true);
+      expect(dart.intendedTargetNumber).not.toBeNull();
+      expect(["DOUBLE", "INNER_BULL"]).toContain(dart.intendedZoneKey);
     }
   });
 
@@ -269,7 +261,8 @@ describe("dart fact intention pair satisfies chk_dart_target_consistency (migrat
     const darts = allDarts(playDoublesTrainingThroughBull().facts());
     expect(darts.length).toBeGreaterThan(0);
     for (const dart of darts) {
-      expect(satisfiesTargetConsistency(dart)).toBe(true);
+      expect(dart.intendedTargetNumber).not.toBeNull();
+      expect(["DOUBLE", "INNER_BULL"]).toContain(dart.intendedZoneKey);
     }
   });
 
@@ -277,23 +270,22 @@ describe("dart fact intention pair satisfies chk_dart_target_consistency (migrat
     const darts = allDarts(playSinglesThroughBull().facts());
     expect(darts.length).toBeGreaterThan(0);
     for (const dart of darts) {
-      expect(satisfiesTargetConsistency(dart)).toBe(true);
       expect(dart.intendedTargetNumber).toBeNull();
       expect(dart.intendedZoneKey).toBeNull();
     }
   });
 
-  it("501: never emits dart rows (visit-level capture only), so the pair is vacuously satisfied", () => {
+  it("501: never emits dart rows (visit-level capture only)", () => {
     const darts = allDarts(playFiveOhOne().facts());
     expect(darts).toHaveLength(0);
   });
 
-  it("Score Training: never emits dart rows (visit-level capture only), so the pair is vacuously satisfied", () => {
+  it("Score Training: never emits dart rows (visit-level capture only)", () => {
     const darts = allDarts(playScoreTraining().facts());
     expect(darts).toHaveLength(0);
   });
 
-  it("TUOD: never emits dart rows (attempt-level capture only), so the pair is vacuously satisfied", () => {
+  it("TUOD: never emits dart rows (attempt-level capture only)", () => {
     const darts = allDarts(playTuod().facts());
     expect(darts).toHaveLength(0);
   });

@@ -13,7 +13,7 @@ This directory contains SQL source-of-truth artifacts used by the application.
 
 ```text
 database/
-├── migrations/     # ordered schema migrations (0001–0055)
+├── migrations/     # ordered schema migrations (0001–0056)
 ├── seeds/          # controlled reference/system data
 └── verification/   # rollback-safe checks run against a live database
 ```
@@ -243,6 +243,7 @@ These are not a substitute for the Vitest suite: they cover the SQL layer, which
 | `verification/0053_replay_view_kept_checks.sql` | migration `0053`: `v_game_replay` returns a kept turn (the Follow the Leader leader's dartless keep) as one row with `kept = true` and NULL dart columns, a thrown turn's dart rows with `kept = false`, and one row per kept turn plus one per dart, anti-vacuity guard (4 checks) (2026-10-30) |
 | `verification/0054_active_sessions_resume_fields_checks.sql` | migration `0054`: `v_active_sessions` reads `is_routine_step` and `configuration` per session (routine step true/NULL, standalone game false/snapshot), no fan-out (4 checks) |
 | `verification/0055_x01_checkout_darts_coordinates_checks.sql` | migration `0055`: `v_x01_checkout_darts` exposes `location_x`/`location_y`, a located dart returns its coordinates and an unlocated one NULL, one row per dart, anti-vacuity guard (4 checks) |
+| `verification/0056_dart_intent_number_without_zone_checks.sql` | migration `0056`: `chk_dart_target_consistency` is gone from `darts` and `chk_intended_target` remains (2 catalog checks) (2026-12-23) |
 
 ## References
 
