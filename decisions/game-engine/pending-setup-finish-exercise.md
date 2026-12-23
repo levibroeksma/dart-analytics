@@ -38,7 +38,7 @@ Chosen option: "A new type; bullseye only; a failed setup ends the visit after t
 * Bad, because two exercise types share the shape of a setup and a finish dart.
 
 ### Confidence
-Medium: the owner is asked to confirm the readings on the design approval card.
+High: the owner approved the screens and these readings on 2026-12-23.
 
 ### Revisit When
 The owner wants the outer bull to count, a shorter target list, another threshold, or one shared setup-then-finish type.
@@ -60,4 +60,4 @@ The owner wants the outer bull to count, a shorter target list, another threshol
 * Bad, because an exact leave and a threshold, a fixed and a moving target, would all become configuration, and shipped sessions would need a second ruleset.
 
 ## Evidence / More Information
-Decided: 2026-12-23 (agent, on the owner's standing instruction to build the unbuilt exercises and ask only when unclear). Rules: `docs/game-rules/training/exercises/frustration.md`. Engine: `app/src/modules/training/exercises/setup-finish.engine.module.ts`. Seed: `database/seeds/0098_setup_finish_exercise_type.sql`.
+Decided: 2026-12-23 (agent, on the owner's standing instruction to build the unbuilt exercises and ask only when unclear); the owner approved the screens and readings the same day. Rules: `docs/game-rules/training/exercises/frustration.md`. Engine: `app/src/modules/training/exercises/setup-finish.engine.module.ts`. Seed: `database/seeds/0098_setup_finish_exercise_type.sql`.
