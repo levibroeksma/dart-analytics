@@ -117,6 +117,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Any bed counts. Aim for the fattest part of the number.",
     "Closed numbers drop out. Reset your stance for each new target.",
   ],
+  BULL_RUN: [
+    "One dart at a time. A miss costs the whole total.",
+    "Aim for the centre. A dart that drifts still scores 25.",
+    "After a reset, step back, breathe and start again.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

@@ -695,6 +695,41 @@ describe("foldStepResult A1 Routine", () => {
   });
 });
 
+describe("foldStepResult Bullseye 500", () => {
+  const thrown = (sessionId: string, zones: string) =>
+    [...zones].map((zone, i) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "BULL_RUN_V1",
+        configuration: {},
+        turnSequence: Math.floor(i / 3) + 1,
+        dartNumber: (i % 3) + 1,
+        intendedTargetNumber: 25,
+        intendedZoneKey: "INNER_BULL",
+        hitTargetNumber: zone === "M" ? null : 25,
+        hitZoneKey:
+          zone === "M" ? "MISS" : zone === "B" ? "INNER_BULL" : "OUTER_BULL",
+        score: 0,
+      }),
+    );
+
+  it("keeps the best total of every session and sums the rest", () => {
+    const result = foldStepResult("BULL_RUN", [
+      ...thrown("a", "BOMO"),
+      ...thrown("b", "BBBM"),
+    ]);
+    expect(result.metrics).toEqual({
+      bestTotal: 150,
+      resets: 2,
+      bullseyes: 4,
+      finishes: 0,
+      darts: 8,
+      hits: 6,
+    });
+    expect(result.sessions).toBe(2);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

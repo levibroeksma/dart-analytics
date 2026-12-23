@@ -95,6 +95,7 @@ import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-lad
 import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
 import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
 import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-close.engine.module";
+import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.module";
 import {
   MARKS_TO_CLOSE,
   MARKS_TO_CLOSE_TARGETS,
@@ -144,6 +145,7 @@ const DART_ENGINE_RECORDERS = [
   ["visitPathEngine", "recordVisitPathDart"],
   ["doublesCountdownEngine", "recordDoublesCountdownDart"],
   ["marksToCloseEngine", "recordMarksToCloseDart"],
+  ["bullRunEngine", "recordBullRunDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -151,12 +153,13 @@ const DART_ENGINE_RECORDERS = [
 
 type DartRecorderName = (typeof DART_ENGINE_RECORDERS)[number][1];
 
-/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close). */
+/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal). */
 const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutSequenceEngine",
   "snakesLaddersEngine",
   "doublesCountdownEngine",
   "marksToCloseEngine",
+  "bullRunEngine",
 ]);
 
 function recordInto(
@@ -232,6 +235,29 @@ function pathChipReadouts<P extends string>(
   } as PathChipReadouts<P>;
 }
 
+/** The state an open engine slot derives. */
+type SlotState<S extends DartEngineSlot> = ReturnType<
+  NonNullable<RoutinePlayContext[S]>["state"]
+>;
+
+/** Readouts that each show one numeric field of the slot's engine state, 0 while no engine is open. */
+function countReadouts<S extends DartEngineSlot, N extends string>(
+  slot: S,
+  fields: Record<N, keyof SlotState<S>>,
+): Record<N, (this: RoutinePlayContext) => number> {
+  const readout = (field: keyof SlotState<S>) =>
+    function (this: RoutinePlayContext): number {
+      const state = this[slot]?.state() as SlotState<S> | undefined;
+      return Number(state?.[field] ?? 0);
+    };
+  return Object.fromEntries(
+    Object.entries<keyof SlotState<S>>(fields).map(([name, field]) => [
+      name,
+      readout(field),
+    ]),
+  ) as Record<N, (this: RoutinePlayContext) => number>;
+}
+
 /** Hits over darts as a percentage display; zero while no engine is open. */
 function hitRateOf(
   state: { hits: number; dartsThrown: number } | undefined,
@@ -245,6 +271,7 @@ const TARGET_LABEL_GETTERS = [
   "doublesLockTargetLabel",
   "snakesLaddersTargetLabel",
   "marksToCloseTargetLabel",
+  "bullRunTargetLabel",
 ] as const;
 
 /** A path target's label, or "" while no engine is open. */
@@ -304,6 +331,7 @@ const routinePlayMethods = {
     | VisitPathEngine
     | DoublesCountdownEngine
     | MarksToCloseEngine
+    | BullRunEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -992,18 +1020,6 @@ const routinePlayMethods = {
     return checkoutPercentageDisplay(state?.checkouts ?? 0, state?.visits ?? 0);
   },
 
-  bullUpThrows(this: RoutinePlayContext): number {
-    return this.bullUpEngine?.state().throws ?? 0;
-  },
-
-  bullUpBullseyes(this: RoutinePlayContext): number {
-    return this.bullUpEngine?.state().bullseyes ?? 0;
-  },
-
-  bullUpBulls(this: RoutinePlayContext): number {
-    return this.bullUpEngine?.state().bulls ?? 0;
-  },
-
   bullUpLastResult(this: RoutinePlayContext): string {
     const last = this.bullUpEngine?.state().lastTier ?? null;
     if (last === null) return "—";
@@ -1049,22 +1065,6 @@ const routinePlayMethods = {
 
   checkoutSequenceCheckouts(this: RoutinePlayContext): number {
     return this.checkoutSequenceEngine?.state().checkouts ?? 0;
-  },
-
-  randomCheckoutCheckouts(this: RoutinePlayContext): number {
-    return this.randomCheckoutEngine?.state().checkouts ?? 0;
-  },
-
-  randomCheckoutStart(this: RoutinePlayContext): number {
-    return this.randomCheckoutEngine?.state().startScore ?? 0;
-  },
-
-  randomCheckoutLeft(this: RoutinePlayContext): number {
-    return this.randomCheckoutEngine?.state().remaining ?? 0;
-  },
-
-  randomCheckoutAttemptDart(this: RoutinePlayContext): number {
-    return this.randomCheckoutEngine?.state().dartsInVisit ?? 0;
   },
 
   randomCheckoutLastResult(this: RoutinePlayContext): string {
@@ -1259,6 +1259,32 @@ const routinePlayMethods = {
     return `${closed}/${MARKS_TO_CLOSE_TARGETS.length}`;
   },
 
+  bullRunTargetLabel(this: RoutinePlayContext): string {
+    return targetLabelOf(this.bullRunEngine ? { kind: "BULL" } : undefined);
+  },
+
+  /** Darts in either bull over darts thrown. */
+  bullRunRate(this: RoutinePlayContext): string {
+    return hitRateOf(this.bullRunEngine?.state());
+  },
+
+  ...countReadouts("bullUpEngine", {
+    bullUpThrows: "throws",
+    bullUpBullseyes: "bullseyes",
+    bullUpBulls: "bulls",
+  }),
+  ...countReadouts("randomCheckoutEngine", {
+    randomCheckoutCheckouts: "checkouts",
+    randomCheckoutStart: "startScore",
+    randomCheckoutLeft: "remaining",
+    randomCheckoutAttemptDart: "dartsInVisit",
+  }),
+  ...countReadouts("bullRunEngine", {
+    bullRunTotal: "total",
+    bullRunBest: "bestTotal",
+    bullRunResets: "resets",
+  }),
+
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
   ...pathChipReadouts(
     "halveIt",
@@ -1433,6 +1459,7 @@ function emptyEngineSlots() {
     visitPathEngine: null,
     doublesCountdownEngine: null,
     marksToCloseEngine: null,
+    bullRunEngine: null,
   };
 }
 

@@ -675,6 +675,12 @@ describe("routineStatsStore getters", () => {
     expect(store.metricLabel("closed")).toBe("Closed");
   });
 
+  it("labels Bullseye 500's best total and resets metrics", () => {
+    const store = routineStatsStore();
+    expect(store.metricLabel("bestTotal")).toBe("Best total");
+    expect(store.metricLabel("resets")).toBe("Resets");
+  });
+
   it("labels 420's final remaining metric", () => {
     expect(routineStatsStore().metricLabel("finalRemaining")).toBe(
       "Final remaining",

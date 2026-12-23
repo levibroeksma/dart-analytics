@@ -1189,6 +1189,7 @@ const DARTS_METRIC_KEY: Record<DartExerciseKind, string> = {
   VISIT_PATH: "darts",
   DOUBLES_COUNTDOWN: "darts",
   MARKS_TO_CLOSE: "darts",
+  BULL_RUN: "darts",
 };
 
 /** One dart exercise kind's `EngineFacts`, rebuilt from its own replayed turns -- real facts, unlike the per-turn cell's `NO_FACTS` shortcut, since the session line's "hits" (Switching) must be the true count. */

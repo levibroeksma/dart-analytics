@@ -61,6 +61,7 @@ describe("tip copy", () => {
       "VISIT_PATH",
       "DOUBLES_COUNTDOWN",
       "MARKS_TO_CLOSE",
+      "BULL_RUN",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

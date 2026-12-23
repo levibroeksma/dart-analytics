@@ -174,6 +174,16 @@ describe("trackExerciseSpec ends", () => {
     expect(trackExerciseSpec({ ...definition, ends }).ends).toBe(ends);
   });
 
+  it("closes a short visit once the definition's ends holds", () => {
+    const bound = trackExerciseSpec<Config, object, { done: boolean }>({
+      ...definition,
+      ends: (state) => state.done,
+    });
+    const short = { darts: [1] } as unknown as TurnFact;
+    expect(bound.isVisitOpen(short, { done: false })).toBe(true);
+    expect(bound.isVisitOpen(short, { done: true })).toBe(false);
+  });
+
   it("leaves ends undefined when the definition has none", () => {
     expect(trackExerciseSpec(definition).ends).toBeUndefined();
   });

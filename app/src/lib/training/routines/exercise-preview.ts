@@ -43,6 +43,7 @@ const ENGINE_FAMILIES: readonly [
   ["visitPathEngine", "hitCount"],
   ["doublesCountdownEngine", "hitCount"],
   ["marksToCloseEngine", "marks"],
+  ["bullRunEngine", "marks"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
@@ -121,8 +122,8 @@ const JUDGES: Record<
  * and the dart aimed at the bull as a hit only on the bullseye. Hit Count
  * counts only the intended bed. SwitchBlade judges on the number, any ring.
  * Doubles Lock judges the intended double only. Halve-It judges against the
- * round's own target (any ring, either bull, or the zone). A1 Routine judges
- * on the number (any bed; 25 for either bull).
+ * round's own target (any ring, either bull, or the zone). A1 Routine and
+ * Bullseye 500 judge on the number (any bed; 25 for either bull).
  */
 export function judgeDart(
   family: ExercisePreviewFamily,

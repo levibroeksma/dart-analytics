@@ -1,8 +1,8 @@
 # Bullseye 500
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
 Entry points: routine step
-Kernel: VISIT_POINTS
+Kernel: TRACK
 
 ## Features
 
@@ -43,7 +43,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `BULL_RUN` (proposed; not among the seeded types —
+- Type constant: `BULL_RUN` (new; not among the previously seeded types —
   `WARM_UP`, `GAME`, `EXERCISE_SECTION` (`database/seeds/0014_exercise_types.sql`),
   `SWITCHING`, `DOUBLE_PATTERN` (`0016`), `TARGET_SCORING` (`0023`),
   `SCORE_THRESHOLD` (`0025`),
@@ -52,8 +52,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 - Close to Target Scoring on the bull — there too the first miss wipes the
   chain — but Target Scoring scores exercise points (outer bull 1, bullseye 3)
   and has no goal (`target-scoring.md` §Config & presets). This one sums board
-  scores and ends at a fixed goal. Whether it is a Target Scoring
-  configuration instead is open.
+  scores and ends at a fixed goal, so it has its own type.
 
 ## Objective
 
@@ -135,7 +134,8 @@ defaults. The 10-minute preset is a draft value, not sourced.
 ## Open questions
 
 - Does a total that passes 500 (475 + 50) count, or must it land on exactly
-  500? The source does not say.
+  500? The source does not say. **V1 reading (2026-12-23):** passing 500
+  counts, so 475 + 50 finishes on 525.
 - Merge into Target Scoring as a board-score, fixed-goal configuration, or
-  keep its own type?
+  keep its own type? **V1 reading (2026-12-23):** its own type, `BULL_RUN`.
 - Default duration: 10 minutes is a draft guess.

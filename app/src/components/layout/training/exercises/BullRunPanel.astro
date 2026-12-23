@@ -1,0 +1,14 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="bullRunTotal()"
+  caption="OF 500"
+  tiles={[
+    { label: "Best", value: "bullRunBest()" },
+    { label: "Resets", value: "bullRunResets()" },
+    { label: "Bull rate", value: "bullRunRate()" },
+  ]}
+/>
