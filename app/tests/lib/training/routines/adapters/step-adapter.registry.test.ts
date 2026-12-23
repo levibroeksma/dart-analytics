@@ -38,6 +38,7 @@ describe("step adapter registry", () => {
         "BULL_RUN",
         "CHECKOUT_PYRAMID",
         "SETUP_FINISH",
+        "HALVING_DOUBLES",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -188,6 +189,7 @@ describe("STEP_ADAPTERS titles", () => {
         "GAME:SCORE_TRAINING_V1": "Score Training",
         "GAME:TUOD_V1": "Ten Up One Down",
         "HALVE_IT": "Halve-It",
+        "HALVING_DOUBLES": "Halving Doubles",
         "HIT_COUNT": "Hit Count",
         "MARKS_TO_CLOSE": "A1 Routine",
         "RANDOM_CHECKOUT": "Random Checkout",

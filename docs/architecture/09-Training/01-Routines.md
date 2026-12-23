@@ -1096,6 +1096,23 @@ Two free darts must total 80 or more; only then is the third thrown, at the curr
 
 ---
 
+## Halving Doubles
+
+Configuration:
+
+```text
+duration: 10m
+
+doubles (fixed): D20, D18 … D2
+points (fixed): 3 / 2 / 1 by finishing dart, minus the double's value on a fail
+```
+
+One visit of up to three darts at each even double. The single of the target halves what is left and the next dart aims at the new double; any other dart changes nothing. A half that is odd has no double, so the visit fails at once. The run ends after D2. Rules: `docs/game-rules/training/exercises/halving-doubles.md`.
+
+**Implemented** (`HALVING_DOUBLES_V1`, `app/src/modules/training/exercises/halving-doubles.engine.module.ts`, seed `0099`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with its own judge, the kernel target being the double's start score and the points living in the seat's `ext` ([pending:halving-doubles-exercise]). Every dart carries the double in play as intent. One `turns` row per listed double. `ends` finishes the run after D2 and the step completes through `COMPLETES_ON_DART`; the step headline is `checkouts` (doubles hit), because points fall with every failed double and a run cut short would outrank a finished one. A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
+
+---
+
 ## Game Exercise
 
 Configuration:

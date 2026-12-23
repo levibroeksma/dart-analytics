@@ -27,6 +27,7 @@ import type {
   BullRunState,
   CheckoutPyramidState,
   SetupFinishState,
+  HalvingDoublesState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -59,11 +60,16 @@ function hitRateRow(hits: number, darts: number): RoutineStatRow {
   };
 }
 
+/** Whether a run that can end on its own did. */
+function finishedRow({ finishes }: Record<string, number>): RoutineStatRow {
+  return { label: "Finished", value: finishes === 1 ? "Yes" : "No" };
+}
+
 /** A finishing run's closing rows (Snakes & Ladders, 420): rounds, whether it finished, darts, then hit rate. */
 function finishRunRows(metrics: Record<string, number>): RoutineStatRow[] {
   return [
     { label: "Rounds", value: String(metrics.rounds) },
-    { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+    finishedRow(metrics),
     { label: "Darts", value: String(metrics.darts) },
     hitRateRow(metrics.hits, metrics.darts),
   ];
@@ -567,7 +573,7 @@ export function summariseBullRun(state: BullRunState): RoutineStepSummary {
     rows: [
       { label: "Best total", value: String(metrics.bestTotal) },
       { label: "Resets", value: String(metrics.resets) },
-      { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+      finishedRow(metrics),
       { label: "Darts", value: String(metrics.darts) },
       { label: "Bull rate", value: rate(metrics.hits) },
       { label: "Bullseye rate", value: rate(metrics.bullseyes) },
@@ -588,7 +594,7 @@ export function summariseCheckoutPyramid(
         label: "Highest level",
         value: String(metrics.highestLevel || NO_VALUE),
       },
-      { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+      finishedRow(metrics),
       ...checkoutRows(metrics.checkouts, metrics.attempts, metrics.darts),
     ],
   };
@@ -604,7 +610,7 @@ export function summariseSetupFinish(
     label: "Frustration",
     rows: [
       { label: "Cleared", value: `${metrics.cleared}/21` },
-      { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+      finishedRow(metrics),
       { label: "Attempts", value: String(metrics.attempts) },
       {
         label: "Setup rate",
@@ -614,6 +620,24 @@ export function summariseSetupFinish(
         label: "Finish rate",
         value: checkoutPercentageDisplay(metrics.hits, metrics.setups),
       },
+      { label: "Darts", value: String(metrics.darts) },
+    ],
+  };
+}
+
+/** Halving Doubles' result: points, doubles hit, whether the list was finished, then the hit rate and darts. */
+export function summariseHalvingDoubles(
+  state: HalvingDoublesState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("HALVING_DOUBLES", state, NO_FACTS);
+  return {
+    stepKey: "HALVING_DOUBLES",
+    label: "Halving Doubles",
+    rows: [
+      { label: "Points", value: String(metrics.points) },
+      { label: "Doubles hit", value: `${metrics.checkouts}/10` },
+      finishedRow(metrics),
+      hitRateRow(metrics.checkouts, metrics.attempts),
       { label: "Darts", value: String(metrics.darts) },
     ],
   };

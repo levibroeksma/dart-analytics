@@ -132,6 +132,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Setup made? Reset, then throw the double as its own dart.",
     "No setup, no finish. Let it go and start the next visit.",
   ],
+  HALVING_DOUBLES: [
+    "Hit the single? Move to half: 20 left is D10.",
+    "Aim to miss outside. An outside miss keeps your number.",
+    "One double at a time. A lost one is gone, start the next fresh.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

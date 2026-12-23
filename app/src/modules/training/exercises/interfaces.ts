@@ -1,7 +1,8 @@
 import type { ExerciseRulesetVersionKey } from "@lib/types";
-import type { TrackRules } from "@modules/interfaces";
+import type { CheckoutRules, TrackRules } from "@modules/interfaces";
 import type {
   BoardTarget,
+  CheckoutSeat,
   DartIntent,
   DartObservation,
   EngineFacts,
@@ -9,6 +10,7 @@ import type {
   TrackTarget,
   TurnFact,
 } from "@modules/types";
+import type { CheckoutRunState } from "./types";
 
 /**
  * Contract every exercise engine implements, parallel to `GameEngine` and
@@ -101,6 +103,26 @@ export interface TrackExerciseDefinition<
   intent(state: TState, config: TConfig): DartIntent;
   /** A state that ends the run on its own, before the timer. */
   ends?(state: TState): boolean;
+}
+
+/** A Checkout run's rules; its attempts are always one visit. */
+export type CheckoutRunRules<TExt> = Omit<
+  CheckoutRules<TExt>,
+  "visitsPerAttempt"
+>;
+
+/**
+ * A run of one-visit checkout attempts as rules plus a projection;
+ * `checkoutRunExercise` binds it to the Checkout kernel and the shell.
+ */
+export interface CheckoutRunDefinition<TExt, TOwn> {
+  readonly exerciseRulesetVersionKey: ExerciseRulesetVersionKey;
+  readonly firstTarget: number;
+  readonly initialExt: TExt;
+  readonly rules: CheckoutRunRules<TExt>;
+  /** The state fields the shared counters do not cover. */
+  project(seat: CheckoutSeat<TExt>, turns: readonly TurnFact[]): TOwn;
+  intent(state: CheckoutRunState & TOwn): DartIntent;
 }
 
 /** A shell-built exercise; `spec` brands it so `instanceof` narrows to it. */

@@ -34,6 +34,7 @@ import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-cl
 import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.module";
 import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import type { SetupFinishEngine } from "@modules/training/exercises/setup-finish.engine.module";
+import type { HalvingDoublesEngine } from "@modules/training/exercises/halving-doubles.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -65,7 +66,8 @@ export type ExercisePreviewFamily =
   | "doublesLock"
   | "halveIt"
   | "marks"
-  | "setupFinish";
+  | "setupFinish"
+  | "halvingDoubles";
 
 /** The engine slots `exerciseFamily()` reads. */
 export type ExerciseEngineSlots = Pick<
@@ -89,6 +91,7 @@ export type ExerciseEngineSlots = Pick<
   | "bullRunEngine"
   | "checkoutPyramidEngine"
   | "setupFinishEngine"
+  | "halvingDoublesEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -174,6 +177,7 @@ export type RoutinePlayContext = {
   bullRunEngine: BullRunEngine | null;
   checkoutPyramidEngine: CheckoutPyramidEngine | null;
   setupFinishEngine: SetupFinishEngine | null;
+  halvingDoublesEngine: HalvingDoublesEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -392,6 +396,14 @@ export type RoutinePlayContext = {
   setupFinishAttempts: Readout<number>;
   setupFinishSetupRate: Readout<string>;
   recordSetupFinishDart: DartRecorder;
+  halvingDoublesPoints: Readout<number>;
+  halvingDoublesLeft: Readout<number>;
+  halvingDoublesTargetLabel: Readout<string>;
+  halvingDoublesRoute: Readout<string>;
+  halvingDoublesChipIndex: Readout<number>;
+  halvingDoublesHit: Readout<string>;
+  halvingDoublesLastResult: Readout<string>;
+  recordHalvingDoublesDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -416,6 +428,7 @@ export type RoutinePlayContext = {
     | BullRunEngine
     | CheckoutPyramidEngine
     | SetupFinishEngine
+    | HalvingDoublesEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

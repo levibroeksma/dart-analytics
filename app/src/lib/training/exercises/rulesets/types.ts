@@ -28,7 +28,8 @@ export type ExerciseRulesetVersionKey =
   | "MARKS_TO_CLOSE_V1"
   | "BULL_RUN_V1"
   | "CHECKOUT_PYRAMID_V1"
-  | "SETUP_FINISH_V1";
+  | "SETUP_FINISH_V1"
+  | "HALVING_DOUBLES_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -224,6 +225,8 @@ export type BullseyeCheckoutConfigData = z.infer<
 /** The config of every ruleset that has nothing to configure: the empty strict object. */
 export const EmptyV1Config = z.object({}).strict();
 
+export type EmptyConfigData = z.infer<typeof EmptyV1Config>;
+
 /**
  * Bull Up v1 ("Bull Up Practice"): one dart per throw, always at the bull
  * (`docs/game-rules/training/exercises/bull-up-practice.md`). Nothing is
@@ -383,16 +386,12 @@ export type BullRunConfigData = z.infer<typeof BullRunV1Config>;
  */
 export const CheckoutPyramidV1Config = EmptyV1Config;
 
-export type CheckoutPyramidConfigData = z.infer<typeof CheckoutPyramidV1Config>;
-
 /**
  * Setup Finish v1 ("Frustration"): nothing to configure; the targets (D1 to
  * D20, then the bullseye) and the 80-point setup are fixed
  * (`docs/game-rules/training/exercises/frustration.md`).
  */
 export const SetupFinishV1Config = EmptyV1Config;
-
-export type SetupFinishConfigData = z.infer<typeof SetupFinishV1Config>;
 
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
@@ -419,4 +418,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   BULL_RUN_V1: BullRunV1Config,
   CHECKOUT_PYRAMID_V1: CheckoutPyramidV1Config,
   SETUP_FINISH_V1: SetupFinishV1Config,
+  HALVING_DOUBLES_V1: EmptyV1Config,
 };
