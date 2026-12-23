@@ -126,7 +126,7 @@ describe("neighboursPlay readouts", () => {
     const ctx = contextAfter([]);
     await ctx.commitDart(dart(6, "DOUBLE"));
     expect(playCommitDart).not.toHaveBeenCalled();
-    expect(ctx.cardCaption()).toBe("Double · pick a neighbour");
+    expect(ctx.cardCaption()).toBe("Pick a neighbour");
     expect(
       ctx
         .cardCells()
@@ -144,10 +144,10 @@ describe("neighboursPlay readouts", () => {
   it("takes a Red Bull's two picks, and a second tap takes one back", async () => {
     const ctx = contextAfter([]);
     await ctx.commitDart(dart(25, "INNER_BULL"));
-    expect(ctx.cardCaption()).toBe("Red Bull · pick 2 numbers");
+    expect(ctx.cardCaption()).toBe("Red Bull · pick 2");
     await ctx.tapCell(3);
     expect(ctx.cardCells()[2].state).toBe("picked");
-    expect(ctx.cardCaption()).toBe("Red Bull · pick 1 number");
+    expect(ctx.cardCaption()).toBe("Red Bull · pick 1");
     await ctx.tapCell(3);
     await ctx.tapCell(5);
     await ctx.tapCell(17);

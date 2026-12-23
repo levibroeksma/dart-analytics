@@ -52,11 +52,10 @@ function numberState(
 /** What the pick prompt asks for: the bull's picks, or the Double's neighbour. */
 function pickPrompt(pending: NeighboursPendingPick): string {
   const left = pending.count - pending.picks.length;
-  if (pending.observation.hitZoneKey === "DOUBLE")
-    return `Double · pick a neighbour`;
+  if (pending.observation.hitZoneKey === "DOUBLE") return "Pick a neighbour";
   const bull =
     pending.observation.hitZoneKey === "INNER_BULL" ? "Red Bull" : "Green Bull";
-  return `${bull} · pick ${left} number${left === 1 ? "" : "s"}`;
+  return `${bull} · pick ${left}`;
 }
 
 /** `neighboursPlay`'s readouts; each reads its instance through `this`. */
