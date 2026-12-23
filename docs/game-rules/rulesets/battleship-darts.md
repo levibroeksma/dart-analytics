@@ -143,7 +143,7 @@ seat's hit rate (hits out of darts).
 
 ## Capture
 
-As built for V1 ([pending:battleship-darts-declarations]):
+As built for V1 (D0631):
 
 - **Capture / input mode:** ANALYTICS + VISUAL_BOARD. The key pad records only
   an unbanded `SINGLE` (`database/seeds/0006_single_band_dart_zones.sql:9`);
@@ -156,7 +156,7 @@ As built for V1 ([pending:battleship-darts-declarations]):
 - **Declared result:** miss, hit or hit and sunk, with the ship type, is the
   defender's announcement, stored on the dart as `darts.declared_result_id`
   (migration `0057`, lookup `dart_declarations` seeded by `0090`;
-  [pending:dart-declared-result]). The thrower taps the ship before the dart
+  D0630). The thrower taps the ship before the dart
   (once for a hit, twice for sunk); no ship is a miss, and a bull or a dart off
   the board is stored as a miss whatever was tapped.
 - **Stage type:** one `SHARED` stage for the game, through the shared dart

@@ -1223,7 +1223,7 @@ Contains:
 
 ## 0057_dart_declared_results.sql
 
-Adds the `dart_declarations` lookup (SMALLINT ids seeded by `seeds/0090_dart_declarations.sql`: `MISS`, and `HIT_`/`SUNK_` for each Battleship Darts ship) and a nullable `darts.declared_result_id` with `fk_darts_declared_result`, so a dart can store the result another seat declares for it, which the board cannot tell ([pending:dart-declared-result]). Every existing row and every other game stores NULL. `v_game_replay` gains `declared_result_key` last, through a `LEFT JOIN` to the lookup by primary key: no fan-out, row count unchanged. <!-- 2026-12-23 -->
+Adds the `dart_declarations` lookup (SMALLINT ids seeded by `seeds/0090_dart_declarations.sql`: `MISS`, and `HIT_`/`SUNK_` for each Battleship Darts ship) and a nullable `darts.declared_result_id` with `fk_darts_declared_result`, so a dart can store the result another seat declares for it, which the board cannot tell (D0630). Every existing row and every other game stores NULL. `v_game_replay` gains `declared_result_key` last, through a `LEFT JOIN` to the lookup by primary key: no fan-out, row count unchanged. <!-- 2026-12-23 -->
 
 `migrate:down` drops the view and recreates `0053`'s definition verbatim, then drops the foreign key, the column and the lookup. `database/verification/0057_dart_declared_results_checks.sql` (3 checks); no `DATABASE_URL` in the authoring session, so CI runs it. <!-- 2026-12-23 -->
 

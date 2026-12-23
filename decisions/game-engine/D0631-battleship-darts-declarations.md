@@ -1,5 +1,5 @@
 ---
-id: pending
+id: D0631
 status: accepted
 date: 2026-12-23
 origin: contemporaneous
@@ -22,7 +22,7 @@ Battleship Darts (`docs/game-rules/rulesets/battleship-darts.md`) hides each fle
 ## Decision Drivers
 
 - Sinks, hits and the winner must be derived from stored facts.
-- The call is a fact nothing else reproduces, so it is stored on the dart ([pending:dart-declared-result]).
+- The call is a fact nothing else reproduces, so it is stored on the dart (D0630).
 - The visual board keeps its full size.
 
 ## Considered Options
