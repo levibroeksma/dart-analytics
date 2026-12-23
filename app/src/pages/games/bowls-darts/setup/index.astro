@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import BowlsDartsSetupForm from "@components/layout/games/setup/BowlsDartsSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Bowls Darts"
+  x-data="bowlsDartsSetup()"
+>
+  <BowlsDartsSetupForm />
+</GameSetupPage>

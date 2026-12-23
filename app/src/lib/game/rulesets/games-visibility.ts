@@ -386,6 +386,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     title: "Aces",
     caption: "Ace on a double or bull, reach the half, every dart counts.",
   },
+  {
+    rulesetVersionKey: "BOWLS_DARTS_V1",
+    gameTypeKey: "BOWLS_DARTS",
+    group: "SPORTS_NIGHT",
+    href: "/games/bowls-darts/setup",
+    title: "Bowls Darts",
+    caption: "Land closest to the jack number; first to 21 wins.",
+  },
 ];
 
 /**

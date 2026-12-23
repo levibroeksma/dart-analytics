@@ -71,6 +71,8 @@ import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
 import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
 import { noughtsAndCrossesSetup } from "@lib/game/noughts-and-crosses-setup.data";
 import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
+import { bowlsDartsSetup } from "@lib/game/bowls-darts-setup.data";
+import { bowlsDartsPlay } from "@lib/game/bowls-darts-play.data";
 import { tennisDartsSetup } from "@lib/game/tennis-darts-setup.data";
 import { tennisDartsPlay } from "@lib/game/tennis-darts-play.data";
 import { acesSetup } from "@lib/game/aces-setup.data";
@@ -144,6 +146,8 @@ describe("registerRouteData", () => {
     ["shoveHapennyPlay", shoveHapennyPlay],
     ["noughtsAndCrossesSetup", noughtsAndCrossesSetup],
     ["noughtsAndCrossesPlay", noughtsAndCrossesPlay],
+    ["bowlsDartsSetup", bowlsDartsSetup],
+    ["bowlsDartsPlay", bowlsDartsPlay],
     ["tennisDartsSetup", tennisDartsSetup],
     ["tennisDartsPlay", tennisDartsPlay],
     ["acesSetup", acesSetup],

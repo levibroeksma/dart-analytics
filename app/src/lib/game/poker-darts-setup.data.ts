@@ -1,7 +1,4 @@
-import {
-  clampRoundCount,
-  createSeatOrderSetupController,
-} from "@lib/game/setup-controller";
+import { createSeatOrderCountSetupController } from "@lib/game/setup-controller";
 import {
   POKER_DARTS_MAX_GUESTS,
   POKER_DARTS_MIN_GUESTS,
@@ -20,24 +17,19 @@ const POKER_DARTS_DEFAULT_ROUNDS = 5;
  * round count (5 by default, 1–20), sent as `rounds`.
  */
 export function pokerDartsSetup() {
-  return {
-    ...createSeatOrderSetupController<PokerDartsSetupContext>(
-      {
-        gameTypeKey: "POKER_DARTS",
-        rulesetVersionKey: "POKER_DARTS_V1",
-        playHref: "/games/poker-darts/play",
-        label: "Poker Darts",
-        configOverrides: (ctx) => ({
-          rounds: clampRoundCount(
-            ctx.rounds,
-            POKER_DARTS_ROUNDS_MIN,
-            POKER_DARTS_ROUNDS_MAX,
-            POKER_DARTS_DEFAULT_ROUNDS,
-          ),
-        }),
-      },
-      { min: POKER_DARTS_MIN_GUESTS, max: POKER_DARTS_MAX_GUESTS },
-    ),
-    rounds: POKER_DARTS_DEFAULT_ROUNDS,
-  };
+  return createSeatOrderCountSetupController<PokerDartsSetupContext, "rounds">(
+    {
+      gameTypeKey: "POKER_DARTS",
+      rulesetVersionKey: "POKER_DARTS_V1",
+      playHref: "/games/poker-darts/play",
+      label: "Poker Darts",
+    },
+    { min: POKER_DARTS_MIN_GUESTS, max: POKER_DARTS_MAX_GUESTS },
+    {
+      key: "rounds",
+      min: POKER_DARTS_ROUNDS_MIN,
+      max: POKER_DARTS_ROUNDS_MAX,
+      fallback: POKER_DARTS_DEFAULT_ROUNDS,
+    },
+  );
 }

@@ -12,6 +12,7 @@ import { mulliganValidator } from "@services/rulesets/mulligan/mulligan.validato
 import { bingoDartsValidator } from "@services/rulesets/bingo-darts/bingo-darts.validator";
 import { shoveHapennyValidator } from "@services/rulesets/shove-hapenny/shove-hapenny.validator";
 import { noughtsAndCrossesValidator } from "@services/rulesets/noughts-and-crosses/noughts-and-crosses.validator";
+import { bowlsDartsValidator } from "@services/rulesets/bowls-darts/bowls-darts.validator";
 import { tennisDartsValidator } from "@services/rulesets/tennis-darts/tennis-darts.validator";
 import { acesValidator } from "@services/rulesets/aces/aces.validator";
 import { blackjackDartsValidator } from "@services/rulesets/blackjack-darts/blackjack-darts.validator";
@@ -127,6 +128,10 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("NOUGHTS_AND_CROSSES_V1")).toBe(
       noughtsAndCrossesValidator,
     );
+  });
+
+  it("returns the BowlsDarts validator for BOWLS_DARTS_V1", () => {
+    expect(getRulesetValidator("BOWLS_DARTS_V1")).toBe(bowlsDartsValidator);
   });
 
   it("returns the TennisDarts validator for TENNIS_DARTS_V1", () => {

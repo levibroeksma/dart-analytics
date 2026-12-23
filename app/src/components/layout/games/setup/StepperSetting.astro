@@ -1,0 +1,36 @@
+---
+/**
+ * A labelled whole-number setting on a setup form: a `SettingLabel` over a
+ * `Stepper` bound to the setup field `model` (Ace, Gold Hunt, Poker Darts,
+ * Bowls Darts).
+ * @param {string} label Setting label, uppercase (`ROUNDS`)
+ * @param {number} min Lowest value
+ * @param {number} max Highest value
+ * @param {string} ariaLabel The stepper's accessible name
+ * @param {string} model The Alpine field the stepper binds (`rounds`)
+ */
+interface Props {
+  label: string;
+  min: number;
+  max: number;
+  ariaLabel: string;
+  model: string;
+}
+
+const { label, min, max, ariaLabel, model }: Props = Astro.props;
+
+// Components
+import Stepper from "@components/forms/Stepper.astro";
+import SettingLabel from "./SettingLabel.astro";
+---
+
+<div class="flex flex-col gap-2">
+  <SettingLabel text={label} />
+  <Stepper
+    min={min}
+    max={max}
+    ariaLabel={ariaLabel}
+    x-model={model}
+    class="self-start"
+  />
+</div>

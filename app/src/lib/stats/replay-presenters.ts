@@ -87,6 +87,7 @@ import type {
   BingoDartsSeatState,
   ShoveHapennySeatState,
   NoughtsAndCrossesSeatState,
+  BowlsDartsSeatState,
   TennisDartsSeatState,
   BlackjackDartsSeatState,
   PokerDartsSeatState,
@@ -855,6 +856,19 @@ const NOUGHTS_AND_CROSSES = seatPresenter<NoughtsAndCrossesSeatState>(
 );
 
 /**
+ * Bowls Darts: the points the visit scored (an end closes on it) and the
+ * thrower's score after it; the session line is each side's score.
+ */
+const BOWLS_DARTS = seatPresenter<BowlsDartsSeatState>(
+  (prior, seat) => [
+    ["Points", seat.score - prior.score],
+    ["Score", seat.score],
+  ],
+  "Score",
+  (seat) => seat.score,
+);
+
+/**
  * Tennis Darts and Aces: the thrower's visit total (half-only in Tennis Darts) and its points won
  * after it; the session line is each side's sets.
  */
@@ -1059,6 +1073,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   BLACKJACK_DARTS,
   POKER_DARTS,
   NOUGHTS_AND_CROSSES,
+  BOWLS_DARTS,
   TENNIS_DARTS,
   ACES: TENNIS_DARTS,
   INDY_500,

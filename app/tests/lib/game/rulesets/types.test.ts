@@ -17,6 +17,7 @@ import {
   BingoDartsConfig,
   ShoveHapennyConfig,
   NoughtsAndCrossesConfig,
+  BowlsDartsConfig,
   TennisDartsConfig,
   AcesConfig,
   BlackjackDartsConfig,
@@ -1104,6 +1105,22 @@ describe("NoughtsAndCrossesConfig", () => {
     );
     expect(NoughtsAndCrossesConfig.safeParse({}).success).toBe(true);
     expect(NoughtsAndCrossesConfig.safeParse({ beds: 15 }).success).toBe(false);
+  });
+});
+
+describe("BowlsDartsConfig", () => {
+  it("is BOWLS_DARTS_V1's strict schema: a whole target score from 1 to 99", () => {
+    expect(RULESET_CONFIGS.BOWLS_DARTS_V1).toBe(BowlsDartsConfig);
+    expect(BowlsDartsConfig.safeParse({ target: 21 }).success).toBe(true);
+    expect(BowlsDartsConfig.safeParse({ target: 1 }).success).toBe(true);
+    expect(BowlsDartsConfig.safeParse({ target: 99 }).success).toBe(true);
+    expect(BowlsDartsConfig.safeParse({ target: 0 }).success).toBe(false);
+    expect(BowlsDartsConfig.safeParse({ target: 100 }).success).toBe(false);
+    expect(BowlsDartsConfig.safeParse({ target: 2.5 }).success).toBe(false);
+    expect(BowlsDartsConfig.safeParse({}).success).toBe(false);
+    expect(BowlsDartsConfig.safeParse({ target: 21, ends: 10 }).success).toBe(
+      false,
+    );
   });
 });
 

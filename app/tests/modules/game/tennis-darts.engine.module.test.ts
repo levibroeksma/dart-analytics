@@ -73,6 +73,14 @@ describe("Tennis Darts darts", () => {
 });
 
 describe("TennisDartsEngine", () => {
+  it("walks the shared dart walk: a closed point's turn is closed, and the next dart opens a new one", () => {
+    const engine = new TennisDartsEngine(config());
+    expect(engine.state().activeParticipantRef).toBe("p1");
+    engine.record(miss);
+    expect(engine.state().visitDarts).toBe(1);
+    expect(engine.facts().turns[0].completedAt).toBeNull();
+  });
+
   it("wins the point at once on the server's first-dart double, closing the one-dart visit", () => {
     const engine = new TennisDartsEngine(config());
     engine.record(ace);

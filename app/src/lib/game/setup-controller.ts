@@ -238,6 +238,34 @@ export function createSeatOrderSetupController<
 }
 
 /**
+ * `createSeatOrderSetupController` plus one bounded whole-number setting
+ * (Poker Darts' rounds, Bowls Darts' target): the setting starts on
+ * `fallback` and is sent as the override `key`, clamped to `min`–`max`.
+ */
+export function createSeatOrderCountSetupController<
+  Ctx extends PresetSetupContext & { canStart(): boolean } & Record<K, number>,
+  K extends string,
+>(
+  options: Omit<PresetSetupControllerOptions<Ctx>, "configOverrides">,
+  guests: { min: number; max: number },
+  count: { key: K; min: number; max: number; fallback: number },
+) {
+  const { key, min, max, fallback } = count;
+  return {
+    ...createSeatOrderSetupController<Ctx>(
+      {
+        ...options,
+        configOverrides: (ctx) => ({
+          [key]: clampRoundCount(ctx[key], min, max, fallback),
+        }),
+      },
+      guests,
+    ),
+    ...({ [key]: fallback } as Record<K, number>),
+  };
+}
+
+/**
  * The setup controller for a 1v1 game where each seat owns a board number
  * (Killer, Castle): the preset controller plus the two seats' numbers, sent
  * as `seat_numbers` with the starter's number first. Start needs exactly one

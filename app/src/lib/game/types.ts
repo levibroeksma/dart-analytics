@@ -30,6 +30,7 @@ import type { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import type { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import type { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import type { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
+import type { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import type { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -78,6 +79,8 @@ import type {
   BingoDartsState,
   ShoveHapennyState,
   NoughtsAndCrossesState,
+  BowlsDartsSeatState,
+  BowlsDartsState,
   TennisDartsState,
   BlackjackDartsState,
   BlackjackRank,
@@ -143,6 +146,7 @@ import type {
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
   NoughtsAndCrossesSnapshot,
+  BowlsDartsSnapshot,
   TennisDartsSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
@@ -826,6 +830,11 @@ export type ShoveHapennySetupContext = GotchaSetupContext;
 
 /** Noughts and Crosses setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type NoughtsAndCrossesSetupContext = GotchaSetupContext;
+
+/** Bowls Darts setup: Start needs exactly one guest seated (two seats), in setup order; `target` is the score to reach. */
+export type BowlsDartsSetupContext = GotchaSetupContext & {
+  target: number;
+};
 
 /** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type TennisDartsSetupContext = GotchaSetupContext & {
@@ -1920,6 +1929,20 @@ export type TennisDartsStanding = Standing<
 /** Stored final snapshot of a Tennis Darts session; `winningSideKey` is the side that took the majority of sets. */
 export type TennisDartsResultsSnapshot = SeatRaceResults<TennisDartsSeatResult>;
 
+/** One seat's Bowls Darts result: whether it reached the target, its final score, ends won and its best end. */
+export type BowlsDartsSeatResult = Pick<
+  BowlsDartsSeatState,
+  "participantRef" | "sideKey" | "won" | "score" | "endsWon" | "bestEnd"
+>;
+
+/** One standings row on the Bowls Darts results sheet: the winner first. */
+export type BowlsDartsStanding = Standing<
+  BowlsDartsSeatResult & { place: string }
+>;
+
+/** Stored final snapshot of a Bowls Darts session; `winningSideKey` is the side that reached the target. */
+export type BowlsDartsResultsSnapshot = SeatRaceResults<BowlsDartsSeatResult>;
+
 /** Stored final snapshot of a Poker Darts session; `winningSideKey` is the seat with the most points after any sudden-death. */
 export type PokerDartsResultsSnapshot = SeatRaceResults<PokerDartsSeatResult>;
 
@@ -2455,6 +2478,29 @@ export interface NoughtsAndCrossesPlayContext
     > {
   grid(this: NoughtsAndCrossesPlayContext): NoughtsGridCell[];
   standings(this: NoughtsAndCrossesPlayContext): NoughtsAndCrossesStanding[];
+}
+
+/** One chip of the Bowls Darts end panel: a dart's number (`–` when dead), or an unthrown dart. */
+export type BowlsEndChip = { label: string; state: "live" | "dead" | "open" };
+
+/** One seat's row of the Bowls Darts end panel. */
+export type BowlsEndRow = { name: string; chips: BowlsEndChip[] };
+
+/** Alpine context of the Bowls Darts play page: the end panel (jack, both seats' darts, who holds), per-seat score/ends readouts and the standings. */
+export interface BowlsDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      BowlsDartsPlayContext,
+      BowlsDartsSnapshot,
+      BowlsDartsEngine,
+      BowlsDartsResultsSnapshot,
+      BowlsDartsState
+    >,
+    SeatLabelReadouts<BowlsDartsPlayContext, "score" | "ends"> {
+  jackLabel(this: BowlsDartsPlayContext): string;
+  endRows(this: BowlsDartsPlayContext): BowlsEndRow[];
+  endCaption(this: BowlsDartsPlayContext): string;
+  standings(this: BowlsDartsPlayContext): BowlsDartsStanding[];
 }
 
 /** Alpine context of the Tennis Darts and Aces play pages: the thrower's half, per-seat point/games/sets/visit readouts and the standings. */

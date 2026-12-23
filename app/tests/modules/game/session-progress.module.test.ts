@@ -28,6 +28,7 @@ import { mulliganEngineFactory } from "@modules/game/mulligan.engine.module";
 import { bingoDartsEngineFactory } from "@modules/game/bingo-darts.engine.module";
 import { shoveHapennyEngineFactory } from "@modules/game/shove-hapenny.engine.module";
 import { noughtsAndCrossesEngineFactory } from "@modules/game/noughts-and-crosses.engine.module";
+import { bowlsDartsEngineFactory } from "@modules/game/bowls-darts.engine.module";
 import { tennisDartsEngineFactory } from "@modules/game/tennis-darts.engine.module";
 import { acesEngineFactory } from "@modules/game/aces.engine.module";
 import { blackjackDartsEngineFactory } from "@modules/game/blackjack-darts.engine.module";
@@ -1141,6 +1142,38 @@ describe("summarizeProgress — NOUGHTS_AND_CROSSES_V1", () => {
     expect(summarizeProgress("NOUGHTS_AND_CROSSES_V1", config, facts)).toEqual({
       detail: "2 players · 7 open",
       big: { value: "1", label: "SQUARES" },
+    });
+  });
+});
+
+describe("summarizeProgress — BOWLS_DARTS_V1", () => {
+  const config = {
+    target: 21,
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const single = (n: number) => ({
+    hitTargetNumber: n,
+    hitZoneKey: "INNER_SINGLE" as const,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens on the first end with the jack thrower's score", () => {
+    expect(summarizeProgress("BOWLS_DARTS_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · End 1",
+      big: { value: "0", label: "SCORE" },
+    });
+  });
+
+  it("reads the end and the thrower's score", () => {
+    const facts = factsAfter(
+      bowlsDartsEngineFactory,
+      config,
+      [14, 11, 17, 20, 14, 15, 18, 5].map(single),
+    );
+    expect(summarizeProgress("BOWLS_DARTS_V1", config, facts)).toEqual({
+      detail: "2 players · End 2",
+      big: { value: "2", label: "SCORE" },
     });
   });
 });

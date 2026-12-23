@@ -501,11 +501,32 @@ export const BingoDartsConfig = z
   })
   .strict();
 
+/** A strict config carrying one whole-number setting `key` within `min`–`max` (Poker Darts' rounds, Bowls Darts' target). */
+function wholeCountConfig<K extends string>(key: K, min: number, max: number) {
+  return z
+    .object({ [key]: z.number().int().min(min).max(max) } as Record<
+      K,
+      z.ZodNumber
+    >)
+    .strict();
+}
+
 /** Shove Ha'penny V1 locks every rule (beds 1–9, three marks a bed, gifting on, two seats); seat order comes from setup, so the config carries nothing. */
 export const ShoveHapennyConfig = z.object({}).strict();
 
 /** Noughts and Crosses V1 locks every rule (the preset grid, exact-bed claims, two seats); seat order comes from setup, so the config carries nothing. */
 export const NoughtsAndCrossesConfig = z.object({}).strict();
+
+/** Bowls Darts's target score bounds (`bowls-darts.md` §Config & presets: at least 1; the source gives no maximum, V1 caps the stepper at 99). */
+export const BOWLS_DARTS_TARGET_MIN = 1;
+export const BOWLS_DARTS_TARGET_MAX = 99;
+
+/** Bowls Darts V1: the target score is chosen at setup; three darts a seat an end and bowls counting are locked; seat order comes from setup. */
+export const BowlsDartsConfig = wholeCountConfig(
+  "target",
+  BOWLS_DARTS_TARGET_MIN,
+  BOWLS_DARTS_TARGET_MAX,
+);
 
 /** The match lengths Tennis Darts offers, in sets (`tennis-darts.md` §Config & presets). */
 export const TENNIS_DARTS_SET_OPTIONS = [1, 3, 5] as const;
@@ -527,15 +548,11 @@ export const POKER_DARTS_ROUNDS_MIN = 1;
 export const POKER_DARTS_ROUNDS_MAX = 20;
 
 /** Poker Darts V1: the round count (1–20) is chosen at setup; Stud format (three darts, no re-throw) and points play are locked. */
-export const PokerDartsConfig = z
-  .object({
-    rounds: z
-      .number()
-      .int()
-      .min(POKER_DARTS_ROUNDS_MIN)
-      .max(POKER_DARTS_ROUNDS_MAX),
-  })
-  .strict();
+export const PokerDartsConfig = wholeCountConfig(
+  "rounds",
+  POKER_DARTS_ROUNDS_MIN,
+  POKER_DARTS_ROUNDS_MAX,
+);
 
 /** Indy 500 V1 locks its target at 500 and a pit stop every 100; the config only carries them. */
 export const Indy500Config = z
@@ -733,7 +750,8 @@ export type RulesetVersionKey =
   | "POKER_DARTS_V1"
   | "NOUGHTS_AND_CROSSES_V1"
   | "TENNIS_DARTS_V1"
-  | "ACES_V1";
+  | "ACES_V1"
+  | "BOWLS_DARTS_V1";
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey =
@@ -780,7 +798,8 @@ export type GameTypeKey =
   | "POKER_DARTS"
   | "NOUGHTS_AND_CROSSES"
   | "TENNIS_DARTS"
-  | "ACES";
+  | "ACES"
+  | "BOWLS_DARTS";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -839,6 +858,7 @@ export const RULESET_CONFIGS: Record<
   BINGO_DARTS_V1: BingoDartsConfig,
   SHOVE_HAPENNY_V1: ShoveHapennyConfig,
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesConfig,
+  BOWLS_DARTS_V1: BowlsDartsConfig,
   TENNIS_DARTS_V1: TennisDartsConfig,
   ACES_V1: AcesConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
@@ -1070,6 +1090,9 @@ export type ShoveHapennySnapshot = Record<string, never>;
 /** Noughts and Crosses V1 stores no config. */
 export type NoughtsAndCrossesSnapshot = Record<string, never>;
 
+/** Bowls Darts V1: the target score (first to reach it wins). */
+export type BowlsDartsSnapshot = { target: number };
+
 /** Tennis Darts V1: the match length in sets (best of 1, 3 or 5). */
 export type TennisDartsSnapshot = { sets: 1 | 3 | 5 };
 
@@ -1232,9 +1255,11 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                                     ? TennisDartsSnapshot
                                                                                                     : K extends "ACES_V1"
                                                                                                       ? AcesSnapshot
-                                                                                                      : K extends "POKER_DARTS_V1"
-                                                                                                        ? PokerDartsSnapshot
-                                                                                                        : BaseballSnapshot;
+                                                                                                      : K extends "BOWLS_DARTS_V1"
+                                                                                                        ? BowlsDartsSnapshot
+                                                                                                        : K extends "POKER_DARTS_V1"
+                                                                                                          ? PokerDartsSnapshot
+                                                                                                          : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

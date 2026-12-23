@@ -1,6 +1,7 @@
 # Bowls Darts
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-19)
+Game type: `BOWLS_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
 
@@ -172,7 +173,7 @@ scoreless.
 
 ## Capture
 
-Bowls Darts is unbuilt; this is the capture shape its V1 is designed for.
+V1 ships this capture shape (`app/src/modules/game/bowls-darts.engine.module.ts`): a jack dart is a one-dart turn of its own, each scoring visit a three-dart turn.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart) or
   ANALYTICS + VISUAL_BOARD, as other dart-row games
