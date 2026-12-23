@@ -21,6 +21,7 @@ import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
+import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -257,6 +258,14 @@ function fixtures(): Fixture[] {
     dart(20, "SINGLE"),
   ].forEach((d) => setupFinish.record(d));
 
+  const halvingDoubles = halvingDoublesEngineFactory.create({});
+  [
+    dart(20, "DOUBLE"),
+    dart(18, "SINGLE"),
+    dart(9, "SINGLE"),
+    dart(16, "DOUBLE"),
+  ].forEach((d) => halvingDoubles.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -403,6 +412,18 @@ function fixtures(): Fixture[] {
         hits: 1,
         finishes: 0,
         darts: 8,
+      },
+    },
+    {
+      kind: "HALVING_DOUBLES",
+      state: halvingDoubles.state(),
+      facts: halvingDoubles.facts(),
+      expected: {
+        points: -30,
+        checkouts: 2,
+        attempts: 3,
+        finishes: 0,
+        darts: 4,
       },
     },
   ];
