@@ -39,7 +39,7 @@ Chosen option: "Stay on the level, start at 60, fail an unreachable attempt at o
 * Bad, because a strong player repeats the low levels every run.
 
 ### Confidence
-Medium: the owner is asked to confirm the readings on the design approval card.
+High: the owner approved the design and these readings on the approval card on 2026-12-23.
 
 ### Revisit When
 The owner wants a step back, a resumed run, a different first level, or finish points.
