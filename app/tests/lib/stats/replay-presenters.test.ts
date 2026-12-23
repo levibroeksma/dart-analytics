@@ -24,6 +24,7 @@ import { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
 import { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
+import { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
 import { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import { AcesEngine } from "@modules/game/aces.engine.module";
 import { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -1910,6 +1911,55 @@ describe("REPLAY_PRESENTERS.BOWLS_DARTS", () => {
       "2",
       "2",
     ]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.LAWN_DARTS", () => {
+  const config = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const bull = (ringer: boolean) => ({
+    hitTargetNumber: 25,
+    hitZoneKey: ringer ? ("INNER_BULL" as const) : ("OUTER_BULL" as const),
+    locationX: null,
+    locationY: null,
+  });
+
+  function lastVisitCells(visits: boolean[][]) {
+    const engine = new LawnDartsEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const n of visit) engine.record(bull(n));
+    const before = engine.state();
+    for (const n of visits.at(-1)!) engine.record(bull(n));
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.LAWN_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the visit's ringers and the thrower's total after it", () => {
+    // You throw two ringers; Jo's one settles the round: you gain 3.
+    expect(lastVisitCells([[true, true]])).toEqual(["2", "0"]);
+    expect(
+      lastVisitCells([
+        [false, false],
+        [true, false],
+      ]),
+    ).toEqual(["1", "3"]);
   });
 });
 

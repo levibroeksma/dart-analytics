@@ -78,4 +78,19 @@ describe("dartWalkSpec", () => {
     ).not.toBeNull();
     expect(spec.refusal(fresh(), dart(1))).toBeNull();
   });
+
+  it("aims at nothing unless the game names an intent", () => {
+    expect(spec.intent?.(fresh(), undefined)).toEqual({
+      intendedTargetNumber: null,
+      intendedZoneKey: null,
+    });
+    const bull = { intendedTargetNumber: 25, intendedZoneKey: "INNER_BULL" };
+    const aimed = dartWalkSpec<unknown, WalkState>({
+      rulesetVersionKey: "LAWN_DARTS_V1",
+      fold: (log) => walkDarts(fresh(), log, applyDart, thrower),
+      applyDart,
+      intent: bull as never,
+    });
+    expect(aimed.intent?.(fresh(), undefined)).toEqual(bull);
+  });
 });

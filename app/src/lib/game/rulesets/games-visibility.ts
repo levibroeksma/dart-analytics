@@ -394,6 +394,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     title: "Bowls Darts",
     caption: "Land closest to the jack number; first to 21 wins.",
   },
+  {
+    rulesetVersionKey: "LAWN_DARTS_V1",
+    gameTypeKey: "LAWN_DARTS",
+    group: "SPORTS_NIGHT",
+    href: "/games/lawn-darts/setup",
+    title: "Lawn Darts",
+    caption: "Ringers in the bull cancel out; land exactly on 21.",
+  },
 ];
 
 /**

@@ -1,0 +1,15 @@
+---
+/** Lawn Darts results: standings with the total, ringers thrown and busted rounds. */
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Score", key: "score" },
+  { label: "Ringers", key: "ringers" },
+  { label: "Busts", key: "busts" },
+] as const;
+---
+
+<ResultsModalShell overline="Lawn Darts · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

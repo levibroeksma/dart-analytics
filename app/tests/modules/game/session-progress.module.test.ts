@@ -29,6 +29,7 @@ import { bingoDartsEngineFactory } from "@modules/game/bingo-darts.engine.module
 import { shoveHapennyEngineFactory } from "@modules/game/shove-hapenny.engine.module";
 import { noughtsAndCrossesEngineFactory } from "@modules/game/noughts-and-crosses.engine.module";
 import { bowlsDartsEngineFactory } from "@modules/game/bowls-darts.engine.module";
+import { lawnDartsEngineFactory } from "@modules/game/lawn-darts.engine.module";
 import { tennisDartsEngineFactory } from "@modules/game/tennis-darts.engine.module";
 import { acesEngineFactory } from "@modules/game/aces.engine.module";
 import { blackjackDartsEngineFactory } from "@modules/game/blackjack-darts.engine.module";
@@ -1174,6 +1175,38 @@ describe("summarizeProgress — BOWLS_DARTS_V1", () => {
     expect(summarizeProgress("BOWLS_DARTS_V1", config, facts)).toEqual({
       detail: "2 players · End 2",
       big: { value: "2", label: "SCORE" },
+    });
+  });
+});
+
+describe("summarizeProgress — LAWN_DARTS_V1", () => {
+  const config = {
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+  const bull = (hitZoneKey: "INNER_BULL" | "OUTER_BULL") => ({
+    hitTargetNumber: 25,
+    hitZoneKey,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("opens on round 1 with seat 1's score", () => {
+    expect(summarizeProgress("LAWN_DARTS_V1", config, EMPTY_FACTS)).toEqual({
+      detail: "2 players · Round 1",
+      big: { value: "0", label: "SCORE" },
+    });
+  });
+
+  it("reads the round and the thrower's total", () => {
+    const facts = factsAfter(lawnDartsEngineFactory, config, [
+      bull("INNER_BULL"),
+      bull("INNER_BULL"),
+      bull("OUTER_BULL"),
+      bull("OUTER_BULL"),
+    ]);
+    expect(summarizeProgress("LAWN_DARTS_V1", config, facts)).toEqual({
+      detail: "2 players · Round 2",
+      big: { value: "6", label: "SCORE" },
     });
   });
 });

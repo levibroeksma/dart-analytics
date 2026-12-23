@@ -706,9 +706,10 @@ const EMPTY_PREVIEW_SEGMENTS: readonly GamePreviewSegment[] = [
 ];
 
 /**
- * The open visit's 3-dart preview strip: the last turn's darts classified
- * hit/miss by the caller's own rule, padded to 3 placeholders (a longer
- * visit, such as DOLF's bonus darts, shows its last 3), or all 3
+ * The open visit's preview strip, `slots` darts wide (3 unless the game's
+ * visit is shorter, as Lawn Darts' 2): the last turn's darts classified
+ * hit/miss by the caller's own rule, padded with placeholders (a longer
+ * visit, such as DOLF's bonus darts, shows its last `slots`), or all
  * empty once there is no turn yet or its reveal-then-clear timer
  * (`playCommitDart`) has fired. `classify` only runs once a turn exists, so
  * a caller may safely read state that assumes one (e.g. `turns.length - 1`
@@ -718,16 +719,14 @@ export function playPreviewSegments(
   turns: readonly TurnFact[],
   hiddenTurnKey: string | null,
   classify: (dart: DartFact, index: number) => "hit" | "miss",
+  slots = EMPTY_PREVIEW_SEGMENTS.length,
 ): GamePreviewSegment[] {
   const lastTurn = turns.at(-1);
   if (!lastTurn || lastTurn.clientKey === hiddenTurnKey) {
-    return [...EMPTY_PREVIEW_SEGMENTS];
+    return EMPTY_PREVIEW_SEGMENTS.slice(0, slots);
   }
-  const first = Math.max(
-    0,
-    lastTurn.darts.length - EMPTY_PREVIEW_SEGMENTS.length,
-  );
-  return [0, 1, 2].map((i) => {
+  const first = Math.max(0, lastTurn.darts.length - slots);
+  return Array.from({ length: slots }, (_, i) => {
     const dart = lastTurn.darts[first + i];
     if (!dart) return { status: "empty" };
     return { status: classify(dart, first + i) };

@@ -93,6 +93,7 @@ export const RULESET_CAPABILITIES: Readonly<
   FOLLOW_THE_LEADER_V1: [DETAILED_DARTS, VISUAL_BOARD],
   PRISONER_V1: [VISUAL_BOARD],
   BOWLS_DARTS_V1: [DETAILED_DARTS, VISUAL_BOARD],
+  LAWN_DARTS_V1: [DETAILED_DARTS, VISUAL_BOARD],
 };
 
 /**
@@ -164,6 +165,7 @@ export const STATS_TAGS: Readonly<
   FOLLOW_THE_LEADER_V1: ["board"],
   PRISONER_V1: ["board"],
   BOWLS_DARTS_V1: ["board"],
+  LAWN_DARTS_V1: ["board"],
 };
 
 /** Which game page (`10-Statistics/00-Overview.md` §6 `:gameTypeKey`) each ruleset version belongs to. */
@@ -175,6 +177,7 @@ export const GAME_TYPE_BY_RULESET: Readonly<
   SCORE_TRAINING_V1: "SCORE_TRAINING",
   TUOD_V1: "TUOD",
   BOWLS_DARTS_V1: "BOWLS_DARTS",
+  LAWN_DARTS_V1: "LAWN_DARTS",
   "121_V1": "ONE_TWENTY_ONE",
   "121_V2": "ONE_TWENTY_ONE",
   SINGLES_V1: "SINGLES_TRAINING",
