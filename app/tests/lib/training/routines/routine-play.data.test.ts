@@ -4404,6 +4404,27 @@ describe("routinePlay — 420 play", () => {
     expect(store.doublesCountdownHits()).toBe(2);
     expect(store.doublesCountdownRate()).toBe("66.67%");
   });
+
+  it("completes the step after round 21's last dart", async () => {
+    const sessionApi = await import("@client/api/sessions");
+    vi.mocked(sessionApi.appendBatch).mockResolvedValue(undefined as never);
+    vi.mocked(sessionApi.completeSession).mockResolvedValue(undefined as never);
+    vi.mocked(trainingApi.completeTraining).mockResolvedValue({
+      activityId: "act-1",
+      completedAt: "2026-12-23T12:00:00.000Z",
+    });
+    const store = makeStore();
+    await startRoutine(store);
+
+    for (let round = 1; round <= 21; round += 1)
+      [0, 1, 2].forEach(() => store.recordDoublesCountdownDart(MISS));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(sessionApi.appendBatch).toHaveBeenCalledTimes(1);
+    expect(store.stepSummaries[0]).toMatchObject({
+      stepKey: "DOUBLES_COUNTDOWN",
+    });
+  });
 });
 
 describe("routinePlay — tipKey", () => {
