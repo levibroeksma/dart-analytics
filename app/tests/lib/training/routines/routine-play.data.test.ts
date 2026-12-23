@@ -4681,6 +4681,83 @@ describe("routinePlay — Finishing Pyramid play", () => {
   });
 });
 
+const SETUP_FINISH_STEP = {
+  ...SNAKES_LADDERS_STEP,
+  exerciseTypeKey: "SETUP_FINISH",
+  exerciseRulesetVersionKey: "SETUP_FINISH_V1",
+};
+
+describe("routinePlay — Frustration play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "DOUBLE" | "TREBLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+  const T20 = thrown(20, "TREBLE");
+  const S20 = thrown(20, "INNER_SINGLE");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [SETUP_FINISH_STEP] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("reads zeros and the first target before the step opens", () => {
+    const store = makeStore();
+    expect(store.setupFinishTotal()).toBe(0);
+    expect(store.setupFinishTargetLabel()).toBe("");
+    expect(store.setupFinishCleared()).toBe("0/21");
+    expect(store.setupFinishChipIndex()).toBe(0);
+  });
+
+  it("names the double on the finish slot and moves on when it is hit", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.setupFinishEngine);
+    expect(store.setupFinishRoute()).toBe("D1 D2 D3 D4");
+
+    store.recordSetupFinishDart(T20);
+    store.recordSetupFinishDart(S20);
+    expect(store.setupFinishTotal()).toBe(80);
+    expect(store.previewSegments().at(2)).toEqual({
+      status: "empty",
+      label: "D1",
+    });
+
+    store.recordSetupFinishDart(thrown(1, "DOUBLE"));
+    expect(store.previewSegments().map(({ status }) => status)).toEqual([
+      "value",
+      "value",
+      "hit",
+    ]);
+    expect(store.setupFinishTotal()).toBe(0);
+    expect(store.setupFinishCleared()).toBe("1/21");
+    expect(store.setupFinishChipIndex()).toBe(1);
+  });
+
+  it("counts a failed setup as an attempt after two darts", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+    [S20, S20, T20, S20].forEach((each) => store.recordSetupFinishDart(each));
+    expect(store.setupFinishAttempts()).toBe(1);
+    expect(store.setupFinishSetupRate()).toBe("0.00%");
+    store.recordSetupFinishDart(S20);
+    expect(store.setupFinishAttempts()).toBe(2);
+    expect(store.setupFinishSetupRate()).toBe("50.00%");
+    expect(store.setupFinishTargetLabel()).toBe("D1");
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

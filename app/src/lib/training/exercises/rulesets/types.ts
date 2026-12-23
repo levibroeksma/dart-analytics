@@ -27,7 +27,8 @@ export type ExerciseRulesetVersionKey =
   | "DOUBLES_COUNTDOWN_V1"
   | "MARKS_TO_CLOSE_V1"
   | "BULL_RUN_V1"
-  | "CHECKOUT_PYRAMID_V1";
+  | "CHECKOUT_PYRAMID_V1"
+  | "SETUP_FINISH_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -384,6 +385,15 @@ export const CheckoutPyramidV1Config = EmptyV1Config;
 
 export type CheckoutPyramidConfigData = z.infer<typeof CheckoutPyramidV1Config>;
 
+/**
+ * Setup Finish v1 ("Frustration"): nothing to configure; the targets (D1 to
+ * D20, then the bullseye) and the 80-point setup are fixed
+ * (`docs/game-rules/training/exercises/frustration.md`).
+ */
+export const SetupFinishV1Config = EmptyV1Config;
+
+export type SetupFinishConfigData = z.infer<typeof SetupFinishV1Config>;
+
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
   z.ZodType
@@ -408,4 +418,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   MARKS_TO_CLOSE_V1: MarksToCloseV1Config,
   BULL_RUN_V1: BullRunV1Config,
   CHECKOUT_PYRAMID_V1: CheckoutPyramidV1Config,
+  SETUP_FINISH_V1: SetupFinishV1Config,
 };

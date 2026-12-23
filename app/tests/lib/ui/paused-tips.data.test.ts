@@ -165,6 +165,15 @@ describe("pausedTipsData", () => {
       expect(inert("bar")).toBe(false);
     });
 
+    it("a second stop leaves an element another owner made inert since", () => {
+      const { tips } = page();
+      tips.start();
+      tips.stop();
+      document.getElementById("bar")!.setAttribute("inert", "");
+      tips.destroy();
+      expect(inert("bar")).toBe(true);
+    });
+
     it("start twice does not mark the first pass's elements as owned by others", () => {
       const { tips } = page();
       tips.start();

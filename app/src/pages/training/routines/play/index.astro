@@ -21,6 +21,7 @@ import DoublesCountdownPanel from "@components/layout/training/exercises/Doubles
 import MarksToClosePanel from "@components/layout/training/exercises/MarksToClosePanel.astro";
 import BullRunPanel from "@components/layout/training/exercises/BullRunPanel.astro";
 import CheckoutPyramidPanel from "@components/layout/training/exercises/CheckoutPyramidPanel.astro";
+import SetupFinishPanel from "@components/layout/training/exercises/SetupFinishPanel.astro";
 import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro";
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
@@ -134,6 +135,9 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         </template>
         <template x-if="adapter?.panel === 'checkout-pyramid' && checkoutPyramidEngine">
           <CheckoutPyramidPanel />
+        </template>
+        <template x-if="adapter?.panel === 'setup-finish' && setupFinishEngine">
+          <SetupFinishPanel />
         </template>
 
         <template x-if="adapter?.panel === 'tuod' && game">

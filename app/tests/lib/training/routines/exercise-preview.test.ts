@@ -295,6 +295,7 @@ describe("exerciseFamily", () => {
     marksToCloseEngine: null,
     bullRunEngine: null,
     checkoutPyramidEngine: null,
+    setupFinishEngine: null,
   };
   const engine = {} as never;
 
@@ -352,6 +353,12 @@ describe("exerciseFamily", () => {
   it("maps the open Finishing Pyramid engine to the free-aim family", () => {
     expect(exerciseFamily({ ...none, checkoutPyramidEngine: engine })).toBe(
       "freeAim",
+    );
+  });
+
+  it("maps the open Frustration engine to the setupFinish family", () => {
+    expect(exerciseFamily({ ...none, setupFinishEngine: engine })).toBe(
+      "setupFinish",
     );
   });
 
@@ -460,12 +467,32 @@ describe("judgeDart", () => {
   it("bullseye: setup darts are values, the bull-aimed dart hits only the bullseye", () => {
     expect(judgeDart("bullseye", onBoard)).toBe("value");
     expect(judgeDart("bullseye", off)).toBe("miss");
-    const aimed = { intendedZoneKey: "INNER_BULL" } as const;
+    const aimed = {
+      intendedTargetNumber: 25,
+      intendedZoneKey: "INNER_BULL",
+      hitTargetNumber: 25,
+    } as const;
     expect(
       judgeDart("bullseye", dart({ ...aimed, hitZoneKey: "INNER_BULL" })),
     ).toBe("hit");
     expect(
       judgeDart("bullseye", dart({ ...aimed, hitZoneKey: "OUTER_BULL" })),
+    ).toBe("miss");
+  });
+
+  it("setupFinish: setup darts are values, the finish dart hits only its double", () => {
+    expect(judgeDart("setupFinish", onBoard)).toBe("value");
+    expect(judgeDart("setupFinish", off)).toBe("miss");
+    const aimed = {
+      intendedTargetNumber: 7,
+      intendedZoneKey: "DOUBLE",
+      hitZoneKey: "DOUBLE",
+    } as const;
+    expect(
+      judgeDart("setupFinish", dart({ ...aimed, hitTargetNumber: 7 })),
+    ).toBe("hit");
+    expect(
+      judgeDart("setupFinish", dart({ ...aimed, hitTargetNumber: 16 })),
     ).toBe("miss");
   });
 });
@@ -478,6 +505,12 @@ describe("visitLabelsFor", () => {
     targetIndex: 0,
     dartsInOpenVisit: 0,
   };
+
+  it("setupFinish: only the finish slot is captioned, with the double", () => {
+    expect(
+      visitLabelsFor("setupFinish", { ...base, currentTargetLabel: "D7" }),
+    ).toEqual([undefined, undefined, "D7"]);
+  });
 
   it("has no captions without a family, or for free-aim and bullseye", () => {
     const blank = [undefined, undefined, undefined];

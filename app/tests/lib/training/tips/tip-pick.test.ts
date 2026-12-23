@@ -63,6 +63,7 @@ describe("tip copy", () => {
       "MARKS_TO_CLOSE",
       "BULL_RUN",
       "CHECKOUT_PYRAMID",
+      "SETUP_FINISH",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

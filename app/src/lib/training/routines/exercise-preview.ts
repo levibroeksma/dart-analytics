@@ -45,6 +45,7 @@ const ENGINE_FAMILIES: readonly [
   ["marksToCloseEngine", "marks"],
   ["bullRunEngine", "marks"],
   ["checkoutPyramidEngine", "freeAim"],
+  ["setupFinishEngine", "setupFinish"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
@@ -75,16 +76,17 @@ function judgeFreeAim(dart: DartFact): DartJudgement {
   return dart.hitTargetNumber !== null ? "value" : "miss";
 }
 
-function judgeBullseye(dart: DartFact): DartJudgement {
-  if (dart.intendedZoneKey !== "INNER_BULL") return judgeFreeAim(dart);
-  return dart.hitZoneKey === "INNER_BULL" ? "hit" : "miss";
-}
-
 function judgeIntendedBed(dart: DartFact): DartJudgement {
   return dart.hitTargetNumber === dart.intendedTargetNumber &&
     dart.hitZoneKey === dart.intendedZoneKey
     ? "hit"
     : "miss";
+}
+
+function judgeSetupThenBed(dart: DartFact): DartJudgement {
+  return dart.intendedZoneKey === null
+    ? judgeFreeAim(dart)
+    : judgeIntendedBed(dart);
 }
 
 function halveItRoundTarget(visitIndex: number): TrackTarget {
@@ -106,7 +108,8 @@ const JUDGES: Record<
   targetScoring: judgeTargetScoring,
   switchingChain: judgeTargetScoring,
   freeAim: judgeFreeAim,
-  bullseye: judgeBullseye,
+  bullseye: judgeSetupThenBed,
+  setupFinish: judgeSetupThenBed,
   hitCount: judgeIntendedBed,
   switchblade: judgeOnTarget,
   doublesLock: judgeDouble,
@@ -119,8 +122,8 @@ const JUDGES: Record<
  * was thrown at, so no config lookup is needed; Double Pattern additionally
  * requires the double, Target Scoring and Switching Chain share their ring
  * rule (a double is a miss), free-aim exercises have no target (a dart on the
- * board is a value), and Bullseye Checkouts judges setup darts as free aim
- * and the dart aimed at the bull as a hit only on the bullseye. Hit Count
+ * board is a value), and Bullseye Checkouts and Frustration judge setup darts
+ * as free aim and the finishing dart as a hit only on its bed. Hit Count
  * counts only the intended bed. SwitchBlade judges on the number, any ring.
  * Doubles Lock judges the intended double only. Halve-It judges against the
  * round's own target (any ring, either bull, or the zone). A1 Routine and
@@ -167,6 +170,10 @@ function hitCountCaptions(input: VisitLabelInput): Captions {
   return label === undefined ? noCaptions() : [label, label, label];
 }
 
+function setupFinishCaptions(input: VisitLabelInput): Captions {
+  return [undefined, undefined, input.currentTargetLabel];
+}
+
 function switchbladeCaptions(input: VisitLabelInput): Captions {
   return switchbladeRoundSlots(input.visitIndex).map(boardTargetLabel);
 }
@@ -188,6 +195,7 @@ const CAPTIONS: Partial<
   doublesLock: hitCountCaptions,
   halveIt: halveItCaptions,
   marks: hitCountCaptions,
+  setupFinish: setupFinishCaptions,
 };
 
 /**

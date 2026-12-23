@@ -19,6 +19,7 @@ import {
   summariseMarksToClose,
   summariseBullRun,
   summariseCheckoutPyramid,
+  summariseSetupFinish,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -36,6 +37,7 @@ import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-l
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
+import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -621,6 +623,31 @@ describe("summariseCheckoutPyramid", () => {
       checkoutPyramidEngineFactory.create({}).state(),
     );
     expect(rows[0]).toEqual({ label: "Highest level", value: "—" });
+  });
+});
+
+describe("summariseSetupFinish", () => {
+  it("reads targets cleared, attempts and both rates", () => {
+    const engine = setupFinishEngineFactory.create({});
+    [
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+      dart(1, "DOUBLE"),
+      dart(20, "SINGLE"),
+      dart(20, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseSetupFinish(engine.state());
+    expect(summary.stepKey).toBe("SETUP_FINISH");
+    expect(summary.label).toBe("Frustration");
+    expect(summary.rows).toEqual([
+      { label: "Cleared", value: "1/21" },
+      { label: "Finished", value: "No" },
+      { label: "Attempts", value: "2" },
+      { label: "Setup rate", value: "50.00%" },
+      { label: "Finish rate", value: "100.00%" },
+      { label: "Darts", value: "5" },
+    ]);
   });
 });
 

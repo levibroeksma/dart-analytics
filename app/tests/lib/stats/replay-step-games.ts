@@ -7,6 +7,7 @@ import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engin
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
+import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -420,6 +421,19 @@ const EXERCISE_FIXTURES: Record<
       dart(20, "SINGLE"),
       dart(20, "DOUBLE"),
       dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+      dart(20, "SINGLE"),
+    ],
+  },
+  SETUP_FINISH: {
+    typeKey: "SETUP_FINISH",
+    rulesetKey: "SETUP_FINISH_V1",
+    factory: setupFinishEngineFactory,
+    config: {},
+    darts: [
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+      dart(1, "DOUBLE"),
       dart(20, "SINGLE"),
       dart(20, "SINGLE"),
     ],

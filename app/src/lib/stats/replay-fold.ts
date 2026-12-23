@@ -63,6 +63,7 @@ import "@modules/training/exercises/doubles-countdown.engine.module";
 import "@modules/training/exercises/marks-to-close.engine.module";
 import "@modules/training/exercises/bull-run.engine.module";
 import "@modules/training/exercises/checkout-pyramid.engine.module";
+import "@modules/training/exercises/setup-finish.engine.module";
 import "@modules/training/exercises/switching-chain.engine.module";
 import "@modules/training/exercises/switching.engine.module";
 import "@modules/training/exercises/target-scoring.engine.module";

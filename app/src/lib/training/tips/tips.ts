@@ -127,6 +127,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "A failed level stays put. Learn its route and go again.",
     "From 100 up, start with a treble or the finish is gone.",
   ],
+  SETUP_FINISH: [
+    "Two darts, 80 points. A treble and a big single will do.",
+    "Setup made? Reset, then throw the double as its own dart.",
+    "No setup, no finish. Let it go and start the next visit.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

@@ -26,6 +26,7 @@ import type {
   MarksToCloseState,
   BullRunState,
   CheckoutPyramidState,
+  SetupFinishState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -589,6 +590,31 @@ export function summariseCheckoutPyramid(
       },
       { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
       ...checkoutRows(metrics.checkouts, metrics.attempts, metrics.darts),
+    ],
+  };
+}
+
+/** Frustration's result: targets cleared, whether the run finished, its attempts, then the setup and finish-dart rates. */
+export function summariseSetupFinish(
+  state: SetupFinishState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("SETUP_FINISH", state, NO_FACTS);
+  return {
+    stepKey: "SETUP_FINISH",
+    label: "Frustration",
+    rows: [
+      { label: "Cleared", value: `${metrics.cleared}/21` },
+      { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+      { label: "Attempts", value: String(metrics.attempts) },
+      {
+        label: "Setup rate",
+        value: checkoutPercentageDisplay(metrics.setups, metrics.attempts),
+      },
+      {
+        label: "Finish rate",
+        value: checkoutPercentageDisplay(metrics.hits, metrics.setups),
+      },
+      { label: "Darts", value: String(metrics.darts) },
     ],
   };
 }

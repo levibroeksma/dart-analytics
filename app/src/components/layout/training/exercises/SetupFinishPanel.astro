@@ -1,0 +1,18 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="setupFinishTotal()"
+  caption="OF 80 SETUP"
+  chip={{
+    routeExpr: "setupFinishRoute()",
+    currentIndexExpr: "setupFinishChipIndex()",
+  }}
+  tiles={[
+    { label: "Cleared", value: "setupFinishCleared()" },
+    { label: "Attempts", value: "setupFinishAttempts()" },
+    { label: "Setup rate", value: "setupFinishSetupRate()" },
+  ]}
+/>

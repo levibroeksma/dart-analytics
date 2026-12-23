@@ -247,3 +247,14 @@ describe("Checkout Pyramid (Finishing Pyramid) validator", () => {
     expect(exerciseRulesetWritesDarts("CHECKOUT_PYRAMID_V1")).toBe(true);
   });
 });
+
+describe("Setup Finish (Frustration) validator", () => {
+  it("resolves SETUP_FINISH_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("SETUP_FINISH_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { threshold: 60 } }).ok).toBe(
+      false,
+    );
+    expect(exerciseRulesetWritesDarts("SETUP_FINISH_V1")).toBe(true);
+  });
+});
