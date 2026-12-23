@@ -1058,7 +1058,7 @@ goal (fixed): 500
 
 Every dart is thrown at the bull. The outer bull adds 25 and the bullseye 50 to a running total that carries across visits; any other dart, a bounce-out included, resets it to 0. The run ends on the dart that takes the total to 500 or past it. Rules: `docs/game-rules/training/exercises/bullseye-500.md`.
 
-**Implemented** (`BULL_RUN_V1`, `app/src/modules/training/exercises/bull-run.engine.module.ts`, seed `0096`): empty configuration; bound to the Track kernel through `trackExerciseSpec` with one target ([pending:bull-run-exercise]). Each dart carries the bullseye as intent. State carries the running total, best total, resets (misses that wiped a total above 0), hits, bullseyes and darts; `ends` finishes the run, the visit closes on that dart, and the step completes through `COMPLETES_ON_DART`; the step headline is `bestTotal`. Routine step only in V1 (2026-12-23).
+**Implemented** (`BULL_RUN_V1`, `app/src/modules/training/exercises/bull-run.engine.module.ts`, seed `0096`): empty configuration; bound to the Track kernel through `trackExerciseSpec` with one target (D0637). Each dart carries the bullseye as intent. State carries the running total, best total, resets (misses that wiped a total above 0), hits, bullseyes and darts; `ends` finishes the run, the visit closes on that dart, and the step completes through `COMPLETES_ON_DART`; the step headline is `bestTotal`. Routine step only in V1 (2026-12-23).
 
 ---
 
