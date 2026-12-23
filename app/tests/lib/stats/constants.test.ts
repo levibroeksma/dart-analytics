@@ -35,6 +35,7 @@ describe("HEATMAP_ONLY_LAYOUTS", () => {
       "BINGO_DARTS_V1",
       "BLACKJACK_DARTS_V1",
       "BOWLING_DARTS_V1",
+      "BOWLS_DARTS_V1",
       "BULL_500_V1",
       "CASTLE_V1",
       "DOLF_V1",

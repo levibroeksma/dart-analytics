@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import BowlsDarts from "@components/layout/games/interfaces/BowlsDarts.astro";
+import BowlsDartsResults from "@components/layout/games/result-modals/BowlsDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Bowls Darts — Play"
+  gameTitle="Bowls Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="bowlsDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/bowls-darts/setup">
+    {/* Gameplay view */}
+    <BowlsDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <BowlsDartsResults />
+  </PlayPageShell>
+</GameLayout>

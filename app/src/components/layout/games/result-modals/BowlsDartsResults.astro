@@ -1,0 +1,15 @@
+---
+/** Bowls Darts results: standings with the score, ends won and best end. */
+import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
+import StandingsSummary from "@components/layout/games/StandingsSummary.astro";
+
+const COLUMNS = [
+  { label: "Score", key: "score" },
+  { label: "Ends", key: "endsWon" },
+  { label: "Best end", key: "bestEnd" },
+] as const;
+---
+
+<ResultsModalShell overline="Bowls Darts · Standings">
+  <StandingsSummary columns={COLUMNS} />
+</ResultsModalShell>

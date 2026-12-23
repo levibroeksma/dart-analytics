@@ -1,10 +1,5 @@
-import type {
-  RulesetVersionKey,
-  Seated,
-  TennisDartsSnapshot,
-} from "@lib/types";
-import { NO_INTENT, endedRefusal } from "./turn-log.module";
-import type { DartGameSpec } from "./interfaces";
+import type { Seated, TennisDartsSnapshot } from "@lib/types";
+import { dartWalkSpec, walkDarts } from "./dart-walk.module";
 import type {
   DartObservation,
   EngineFacts,
@@ -221,7 +216,7 @@ export function foldTennisMatch(
   applyDart: (state: TennisDartsState, dart: DartObservation) => void,
 ): TennisDartsState {
   const state: TennisDartsState = {
-    activeParticipantRef: config.seats[0].participantRef,
+    activeParticipantRef: "",
     status: "IN_PROGRESS",
     winningSideKey: null,
     server: 0,
@@ -238,47 +233,14 @@ export function foldTennisMatch(
     setsToWin: (config.sets + 1) / 2,
     seats: config.seats.map(freshSeat),
   };
-  for (const dart of facts.turns.flatMap((turn) => turn.darts))
-    if (state.status === "IN_PROGRESS") applyDart(state, dart);
-  state.activeParticipantRef = state.seats[throwerOf(state)].participantRef;
-  return state;
+  return walkDarts(state, facts, applyDart, throwerOf);
 }
-
-const GAME_ENDED = endedRefusal("game has ended");
-
-const inPlay = (state: TennisDartsState): boolean =>
-  state.status === "IN_PROGRESS";
 
 /**
- * A tennis game's rules for the dart engine shell over one `SHARED` stage: a
- * visit stays open while it holds darts (the game's `applyDart` closes it),
- * and the match ends on the dart that wins the deciding set.
+ * A tennis game's rules for the dart engine shell: the shared dart walk over
+ * one `SHARED` stage, the match ending on the dart that wins the deciding set.
  */
-export function tennisMatchSpec({
-  rulesetVersionKey,
-  fold,
-  applyDart,
-}: {
-  rulesetVersionKey: RulesetVersionKey;
-  fold: (
-    facts: EngineFacts,
-    config: Seated<TennisDartsSnapshot>,
-  ) => TennisDartsState;
-  applyDart: (state: TennisDartsState, dart: DartObservation) => void;
-}): DartGameSpec<Seated<TennisDartsSnapshot>, TennisDartsState> {
-  return {
-    rulesetVersionKey,
-    stageOwnership: "SHARED",
-    fold,
-    refusal: (state) => (inPlay(state) ? null : GAME_ENDED),
-    intent: () => NO_INTENT,
-    isVisitOpen: (turn, state) =>
-      inPlay(state) && turn.completedAt === null && state.visitDarts > 0,
-    wouldComplete: (state, observation) => {
-      if (!inPlay(state)) return false;
-      const next = structuredClone(state);
-      applyDart(next, observation);
-      return next.status === "COMPLETE";
-    },
-  };
-}
+export const tennisMatchSpec = dartWalkSpec<
+  Seated<TennisDartsSnapshot>,
+  TennisDartsState
+>;

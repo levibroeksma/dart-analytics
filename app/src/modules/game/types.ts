@@ -1386,6 +1386,30 @@ export type NoughtsAndCrossesState =
     seats: NoughtsAndCrossesSeatState[];
   };
 
+/** One Bowls Darts seat: its running score, whether it reached the target, ends won, its best end, darts thrown, and this end's scoring darts by number (null for a dead dart in the bull or off the board). */
+export type BowlsDartsSeatState = SeatState & {
+  score: number;
+  won: boolean;
+  endsWon: number;
+  bestEnd: number;
+  darts: number;
+  endHits: (number | null)[];
+};
+
+/** Bowls Darts's folded state (`bowls-darts.md` §An end): the end number, who throws its jack, the jack once set, the phase (the jack, the first visit by the other seat, the jack thrower's visit), the open visit's dart count, scoreless ends, the target; `winningSideKey` once a seat reaches it. */
+export type BowlsDartsState = MultiSeatState<BowlsDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  target: number;
+  end: number;
+  jackSeat: number;
+  jack: number | null;
+  phase: "JACK" | "FIRST" | "SECOND";
+  visitDarts: number;
+  scorelessEnds: number;
+  seats: BowlsDartsSeatState[];
+};
+
 /** A Tennis Darts half of the board (`tennis-darts.md` §The halves). */
 export type TennisHalf = "LEFT" | "RIGHT";
 

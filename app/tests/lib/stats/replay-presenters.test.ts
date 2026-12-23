@@ -23,6 +23,7 @@ import { MulliganEngine } from "@modules/game/mulligan.engine.module";
 import { BingoDartsEngine } from "@modules/game/bingo-darts.engine.module";
 import { ShoveHapennyEngine } from "@modules/game/shove-hapenny.engine.module";
 import { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engine.module";
+import { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import { AcesEngine } from "@modules/game/aces.engine.module";
 import { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -1860,6 +1861,55 @@ describe("REPLAY_PRESENTERS.NOUGHTS_AND_CROSSES", () => {
         [7, 9, 20],
       ]),
     ).toEqual(["1", "2"]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.BOWLS_DARTS", () => {
+  const config = {
+    target: 21,
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const treble = (n: number | null) => ({
+    hitTargetNumber: n,
+    hitZoneKey: n === null ? ("MISS" as const) : ("TREBLE" as const),
+    locationX: null,
+    locationY: null,
+  });
+
+  function lastVisitCells(visits: (number | null)[][]) {
+    const engine = new BowlsDartsEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const n of visit) engine.record(treble(n));
+    const before = engine.state();
+    for (const n of visits.at(-1)!) engine.record(treble(n));
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.BOWLS_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the points the visit scored and the thrower's score after it", () => {
+    // Jack 14: Jo's 11, 17, 20 (3, 3, 6) open the end; your 14, 15, 18
+    // (0, 1, 4) close it with two darts inside Jo's best.
+    expect(lastVisitCells([[14], [11, 17, 20]])).toEqual(["0", "0"]);
+    expect(lastVisitCells([[14], [11, 17, 20], [14, 15, 18]])).toEqual([
+      "2",
+      "2",
+    ]);
   });
 });
 

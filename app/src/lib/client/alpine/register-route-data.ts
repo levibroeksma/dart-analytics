@@ -52,6 +52,8 @@ import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
 import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
 import { noughtsAndCrossesSetup } from "@lib/game/noughts-and-crosses-setup.data";
 import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
+import { bowlsDartsSetup } from "@lib/game/bowls-darts-setup.data";
+import { bowlsDartsPlay } from "@lib/game/bowls-darts-play.data";
 import { tennisDartsSetup } from "@lib/game/tennis-darts-setup.data";
 import { tennisDartsPlay } from "@lib/game/tennis-darts-play.data";
 import { acesSetup } from "@lib/game/aces-setup.data";
@@ -162,6 +164,8 @@ function registerHandWrittenGameData(Alpine: Alpine) {
   Alpine.data("shoveHapennyPlay", shoveHapennyPlay);
   Alpine.data("noughtsAndCrossesSetup", noughtsAndCrossesSetup);
   Alpine.data("noughtsAndCrossesPlay", noughtsAndCrossesPlay);
+  Alpine.data("bowlsDartsSetup", bowlsDartsSetup);
+  Alpine.data("bowlsDartsPlay", bowlsDartsPlay);
   Alpine.data("tennisDartsSetup", tennisDartsSetup);
   Alpine.data("tennisDartsPlay", tennisDartsPlay);
   Alpine.data("acesSetup", acesSetup);

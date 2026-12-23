@@ -29,6 +29,7 @@ describe("RULESET_CAPABILITIES", () => {
       "BOBS27_V1",
       "BOBS27_V2",
       "BOWLING_DARTS_V1",
+      "BOWLS_DARTS_V1",
       "BULL_500_V1",
       "CASTLE_V1",
       "CRICKET_V1",
@@ -200,6 +201,7 @@ describe("capableRulesets", () => {
       "BOBS27_V1",
       "BOBS27_V2",
       "BOWLING_DARTS_V1",
+      "BOWLS_DARTS_V1",
       "BULL_500_V1",
       "CASTLE_V1",
       "CRICKET_V1",
@@ -739,6 +741,22 @@ describe("NOUGHTS_AND_CROSSES_V1", () => {
       "NOUGHTS_AND_CROSSES",
     );
     expect(STATS_TAGS.NOUGHTS_AND_CROSSES_V1).toEqual(["board"]);
+  });
+});
+
+describe("BOWLS_DARTS_V1", () => {
+  it("takes the per-dart pairs: a dart's number is its distance from the jack, never a visit total", () => {
+    expect(RULESET_CAPABILITIES.BOWLS_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.POKER_DARTS_V1,
+    );
+    expect(supportsMode("BOWLS_DARTS_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the BOWLS_DARTS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.BOWLS_DARTS_V1).toBe("BOWLS_DARTS");
+    expect(STATS_TAGS.BOWLS_DARTS_V1).toEqual(["board"]);
   });
 });
 

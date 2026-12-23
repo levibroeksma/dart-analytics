@@ -1,0 +1,12 @@
+Bowls Darts V1, from engine to screens in one PR (D0626):
+- `bowls-darts.engine.module.ts`, hand-written on the dart shell over one `SHARED` stage:
+  - Two seats; seat 1 throws the first jack and the jack passes every end.
+  - A jack dart is a one-dart turn, re-thrown on a bull or a miss; then the other seat's three darts, then the jack thrower's.
+  - `scoreEnd`: distance by number, dead bulls and misses, tied closest darts disregarded in pairs.
+  - First to the target score (1–99, default 21) wins.
+- `RECREATIONAL` + `DETAILED_DARTS` and `ANALYTICS` + `VISUAL_BOARD` (`createThreeDartValidator`).
+- Seed `0087` and its verification; two `0007` ledger rows (108 triples).
+- Registries, `bowls-darts-{seats,setup,play}`, the `BowlsDarts*` components and pages, and a new `BowlsSeatEnd` component in the thrower's seat card.
+- `bowls-darts.md` ships V1.
+- New shared parts: `dart-walk.module.ts` (`walkDarts`, `dartWalkSpec`; the tennis match uses it), `StepperSetting.astro` (Ace, Gold Hunt, Poker Darts, Bowls Darts), `createSeatOrderCountSetupController` (Poker Darts, Bowls Darts) and `wholeCountConfig` (their config schemas).
+- Bowls Darts joins the games page's Sports night group (2 players).

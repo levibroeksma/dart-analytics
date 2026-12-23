@@ -1,0 +1,43 @@
+---
+// Components
+import LockedSetupForm from "./LockedSetupForm.astro";
+import StepperSetting from "./StepperSetting.astro";
+
+// Lib
+import {
+  BOWLS_DARTS_TARGET_MAX,
+  BOWLS_DARTS_TARGET_MIN,
+} from "@lib/game/rulesets/types";
+
+// Data
+// One guest, as `bowls-darts-seats.ts` (a prerendered form cannot import
+// that client module).
+const lockedRows = [
+  { label: "END", value: "One jack dart, then 3 darts a seat" },
+  { label: "JACK", value: "The jack dart's number" },
+  { label: "DISTANCE", value: "Numbers apart; bull or miss is dead" },
+  { label: "SCORING", value: "A point per dart closer than theirs" },
+];
+const infoSection = {
+  title: "Bowls Darts rules",
+  description:
+    "Lawn bowls on the board. Each end one dart sets the jack: its number, whatever the ring; a bull or a miss is thrown again. Then the other seat throws three darts, and the jack thrower throws three. Only a dart's number counts: its distance is how far the number is from the jack (jack 14: 15 and 13 are 1 away). A bull or a miss is dead and never scores. The seat with the closest dart wins the end and scores a point for each dart closer than the other seat's best; tied closest darts are set aside and the next compared. The jack passes every end. First to the target score wins. You throw the first jack. 1v1 against a guest.",
+};
+---
+
+<LockedSetupForm
+  title="Bowls Darts"
+  rules={infoSection}
+  lockedRows={lockedRows}
+  allowGuests
+  guestRequired
+>
+  <StepperSetting
+    slot="notes"
+    label="TARGET"
+    min={BOWLS_DARTS_TARGET_MIN}
+    max={BOWLS_DARTS_TARGET_MAX}
+    ariaLabel="Target score"
+    model="target"
+  />
+</LockedSetupForm>

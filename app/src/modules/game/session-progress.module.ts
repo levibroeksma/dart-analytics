@@ -69,6 +69,7 @@ import {
   foldShoveHapennyState,
 } from "@modules/game/shove-hapenny.engine.module";
 import { foldNoughtsAndCrossesState } from "@modules/game/noughts-and-crosses.engine.module";
+import { foldBowlsDartsState } from "@modules/game/bowls-darts.engine.module";
 import { foldTennisDartsState } from "@modules/game/tennis-darts.engine.module";
 import { foldAcesState } from "@modules/game/aces.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
@@ -140,6 +141,7 @@ import type {
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
   NoughtsAndCrossesSnapshot,
+  BowlsDartsSnapshot,
   TennisDartsSnapshot,
   AcesSnapshot,
   BlackjackDartsSnapshot,
@@ -566,6 +568,21 @@ function noughtsAndCrosses(
   };
 }
 
+function bowlsDarts(
+  config: Seated<BowlsDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const state = foldBowlsDartsState(facts, config);
+  const seat = activeOf(state);
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      `End ${state.end}`,
+    ]),
+    big: big(seat?.score, "SCORE"),
+  };
+}
+
 function tennisDarts(
   config: Seated<TennisDartsSnapshot>,
   facts: EngineFacts,
@@ -843,6 +860,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   BINGO_DARTS_V1: bingoDarts,
   SHOVE_HAPENNY_V1: shoveHapenny,
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrosses,
+  BOWLS_DARTS_V1: bowlsDarts,
   TENNIS_DARTS_V1: tennisDarts,
   ACES_V1: aces,
   BLACKJACK_DARTS_V1: blackjackDarts,

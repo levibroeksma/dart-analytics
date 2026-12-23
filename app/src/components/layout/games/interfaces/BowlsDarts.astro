@@ -1,0 +1,27 @@
+---
+/**
+ * Bowls Darts play interface: two seats, each with its score as the big
+ * value; the jack, both seats' darts this end and the caption sit in the
+ * thrower's seat card (`BowlsSeatEnd` in the `rows` slot) so the visual board
+ * keeps its full size; the waiting seat shows its ends won.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
+import BowlsSeatEnd from "@components/layout/games/BowlsSeatEnd.astro";
+---
+
+<NumberBullMissPlayScreen
+  bigKey="scoreLabel"
+  tiles={[{ label: "Ends", key: "endsLabel" }]}
+  seatCount={2}
+  {...props}
+>
+  <BowlsSeatEnd slot="rows" />
+</NumberBullMissPlayScreen>

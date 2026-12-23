@@ -3,6 +3,7 @@ import {
   clampRoundCount,
   createGuestRequiredSetupController,
   createSeatNumbersSetupController,
+  createSeatOrderCountSetupController,
   createSeatOrderSetupController,
   createPresetSetupController,
   startPresetSession,
@@ -616,6 +617,30 @@ describe("createSeatOrderSetupController", () => {
     const ctx = { canStart: () => false, $store: {} } as unknown as GuestCtx;
     await controller.beginStart.call(ctx);
     expect(sessionsApi.createSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("createSeatOrderCountSetupController", () => {
+  type CountCtx = PresetSetupContext & { canStart(): boolean; target: number };
+  const controller = createSeatOrderCountSetupController<CountCtx, "target">(
+    {
+      gameTypeKey: "BOWLS_DARTS",
+      rulesetVersionKey: "BOWLS_DARTS_V1",
+      playHref: "/games/bowls-darts/play",
+      label: "Bowls Darts",
+    },
+    { min: 1, max: 1 },
+    { key: "target", min: 1, max: 99, fallback: 21 },
+  );
+
+  it("starts the setting on its fallback and keeps the seat-order guest bounds", () => {
+    expect(controller.target).toBe(21);
+    const withGuests = (count: number) =>
+      ({
+        guests: Array.from({ length: count }, () => ({})),
+      }) as unknown as CountCtx;
+    expect(controller.canStart.call(withGuests(1))).toBe(true);
+    expect(controller.canStart.call(withGuests(2))).toBe(false);
   });
 });
 

@@ -1,8 +1,7 @@
 ---
 // Components
-import Stepper from "@components/forms/Stepper.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
-import SettingLabel from "./SettingLabel.astro";
+import StepperSetting from "./StepperSetting.astro";
 
 // Lib
 import {
@@ -34,17 +33,12 @@ const infoSection = {
   minGuests={1}
   maxGuests={3}
 >
-  <div
+  <StepperSetting
     slot="notes"
-    class="flex flex-col gap-2"
-  >
-    <SettingLabel text="ROUNDS" />
-    <Stepper
-      min={POKER_DARTS_ROUNDS_MIN}
-      max={POKER_DARTS_ROUNDS_MAX}
-      ariaLabel="Rounds"
-      x-model="rounds"
-      class="self-start"
-    />
-  </div>
+    label="ROUNDS"
+    min={POKER_DARTS_ROUNDS_MIN}
+    max={POKER_DARTS_ROUNDS_MAX}
+    ariaLabel="Rounds"
+    model="rounds"
+  />
 </LockedSetupForm>
