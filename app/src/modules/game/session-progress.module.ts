@@ -75,6 +75,10 @@ import {
   foldSnookerDartsState,
   snookerTableLabel,
 } from "@modules/game/snooker-darts.engine.module";
+import {
+  BATTLESHIP_SHIPS,
+  foldBattleshipDartsState,
+} from "@modules/game/battleship-darts.engine.module";
 import { foldTennisDartsState } from "@modules/game/tennis-darts.engine.module";
 import { foldAcesState } from "@modules/game/aces.engine.module";
 import { foldBlackjackDartsState } from "@modules/game/blackjack-darts.engine.module";
@@ -149,6 +153,7 @@ import type {
   BowlsDartsSnapshot,
   LawnDartsSnapshot,
   SnookerDartsSnapshot,
+  BattleshipDartsSnapshot,
   TennisDartsSnapshot,
   AcesSnapshot,
   BlackjackDartsSnapshot,
@@ -620,6 +625,20 @@ function snookerDarts(
   };
 }
 
+function battleshipDarts(
+  config: Seated<BattleshipDartsSnapshot>,
+  facts: EngineFacts,
+): SessionProgress {
+  const seat = activeOf(foldBattleshipDartsState(facts, config));
+  return {
+    detail: joinSubtitle([
+      `${config.seats.length} players`,
+      `First to sink ${BATTLESHIP_SHIPS}`,
+    ]),
+    big: big(seat?.sunk, "SUNK"),
+  };
+}
+
 function tennisDarts(
   config: Seated<TennisDartsSnapshot>,
   facts: EngineFacts,
@@ -900,6 +919,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   BOWLS_DARTS_V1: bowlsDarts,
   LAWN_DARTS_V1: lawnDarts,
   SNOOKER_DARTS_V1: snookerDarts,
+  BATTLESHIP_DARTS_V1: battleshipDarts,
   TENNIS_DARTS_V1: tennisDarts,
   ACES_V1: aces,
   BLACKJACK_DARTS_V1: blackjackDarts,

@@ -62,6 +62,7 @@ const GAME_KEYS = {
   BOWLS_DARTS: true,
   LAWN_DARTS: true,
   SNOOKER_DARTS: true,
+  BATTLESHIP_DARTS: true,
   TENNIS_DARTS: true,
   ACES: true,
   BLACKJACK_DARTS: true,

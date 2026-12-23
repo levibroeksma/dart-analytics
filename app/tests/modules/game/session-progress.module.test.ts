@@ -31,6 +31,7 @@ import { noughtsAndCrossesEngineFactory } from "@modules/game/noughts-and-crosse
 import { bowlsDartsEngineFactory } from "@modules/game/bowls-darts.engine.module";
 import { lawnDartsEngineFactory } from "@modules/game/lawn-darts.engine.module";
 import { snookerDartsEngineFactory } from "@modules/game/snooker-darts.engine.module";
+import { battleshipDartsEngineFactory } from "@modules/game/battleship-darts.engine.module";
 import { tennisDartsEngineFactory } from "@modules/game/tennis-darts.engine.module";
 import { acesEngineFactory } from "@modules/game/aces.engine.module";
 import { blackjackDartsEngineFactory } from "@modules/game/blackjack-darts.engine.module";
@@ -1254,6 +1255,34 @@ describe("summarizeProgress — SNOOKER_DARTS_V1", () => {
     expect(summarizeProgress("SNOOKER_DARTS_V1", config, facts)).toEqual({
       detail: "2 players · 1 red left",
       big: { value: "98", label: "SCORE" },
+    });
+  });
+});
+
+describe("summarizeProgress — BATTLESHIP_DARTS_V1", () => {
+  const config = {
+    seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],
+  };
+
+  it("reads the race to eight and the thrower's ships sunk", () => {
+    expect(
+      summarizeProgress("BATTLESHIP_DARTS_V1", config, EMPTY_FACTS),
+    ).toEqual({
+      detail: "2 players · First to sink 8",
+      big: { value: "0", label: "SUNK" },
+    });
+    const facts = factsAfter(battleshipDartsEngineFactory, config, [
+      {
+        hitTargetNumber: 20,
+        hitZoneKey: "TREBLE",
+        locationX: null,
+        locationY: null,
+        declaredResultKey: "SUNK_SUBMARINE",
+      },
+    ]);
+    expect(summarizeProgress("BATTLESHIP_DARTS_V1", config, facts)).toEqual({
+      detail: "2 players · First to sink 8",
+      big: { value: "1", label: "SUNK" },
     });
   });
 });

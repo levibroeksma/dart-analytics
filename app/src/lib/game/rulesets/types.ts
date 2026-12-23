@@ -534,6 +534,9 @@ export const LawnDartsConfig = z.object({}).strict();
 /** Snooker Darts V1 locks every rule (reds 1–15, colours 16–20 and the bull, a called colour, fouls of at least 4, one frame, two seats); seat order comes from setup, so the config carries nothing. */
 export const SnookerDartsConfig = z.object({}).strict();
 
+/** Battleship Darts V1 locks every rule (the full eight-ship fleet on paper, three darts a visit, two seats); seat order comes from setup, so the config carries nothing. */
+export const BattleshipDartsConfig = z.object({}).strict();
+
 /** The match lengths Tennis Darts offers, in sets (`tennis-darts.md` §Config & presets). */
 export const TENNIS_DARTS_SET_OPTIONS = [1, 3, 5] as const;
 
@@ -759,7 +762,8 @@ export type RulesetVersionKey =
   | "ACES_V1"
   | "BOWLS_DARTS_V1"
   | "LAWN_DARTS_V1"
-  | "SNOOKER_DARTS_V1";
+  | "SNOOKER_DARTS_V1"
+  | "BATTLESHIP_DARTS_V1";
 
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
@@ -821,6 +825,7 @@ export const RULESET_CONFIGS: Record<
   BOWLS_DARTS_V1: BowlsDartsConfig,
   LAWN_DARTS_V1: LawnDartsConfig,
   SNOOKER_DARTS_V1: SnookerDartsConfig,
+  BATTLESHIP_DARTS_V1: BattleshipDartsConfig,
   TENNIS_DARTS_V1: TennisDartsConfig,
   ACES_V1: AcesConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
@@ -910,7 +915,8 @@ type RulebookGameTypeKey =
   | "ACES"
   | "BOWLS_DARTS"
   | "LAWN_DARTS"
-  | "SNOOKER_DARTS";
+  | "SNOOKER_DARTS"
+  | "BATTLESHIP_DARTS";
 
 export type ScoreTrainingSnapshot = {
   durationType: ScoreTrainingConfigData["duration_type"];
@@ -1117,6 +1123,9 @@ export type LawnDartsSnapshot = Record<string, never>;
 /** Snooker Darts V1: every rule is locked; the snapshot carries nothing. */
 export type SnookerDartsSnapshot = Record<string, never>;
 
+/** Battleship Darts V1: every rule is locked; the snapshot carries nothing. */
+export type BattleshipDartsSnapshot = Record<string, never>;
+
 /** Tennis Darts V1: the match length in sets (best of 1, 3 or 5). */
 export type TennisDartsSnapshot = { sets: 1 | 3 | 5 };
 
@@ -1283,11 +1292,13 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                                         ? BowlsDartsSnapshot
                                                                                                         : K extends "LAWN_DARTS_V1"
                                                                                                           ? LawnDartsSnapshot
-                                                                                                          : K extends "SNOOKER_DARTS_V1"
-                                                                                                            ? SnookerDartsSnapshot
-                                                                                                            : K extends "POKER_DARTS_V1"
-                                                                                                              ? PokerDartsSnapshot
-                                                                                                              : BaseballSnapshot;
+                                                                                                          : K extends "BATTLESHIP_DARTS_V1"
+                                                                                                            ? BattleshipDartsSnapshot
+                                                                                                            : K extends "SNOOKER_DARTS_V1"
+                                                                                                              ? SnookerDartsSnapshot
+                                                                                                              : K extends "POKER_DARTS_V1"
+                                                                                                                ? PokerDartsSnapshot
+                                                                                                                : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

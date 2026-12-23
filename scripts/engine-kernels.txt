@@ -25,6 +25,7 @@ app/src/modules/game/aces.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/
 app/src/modules/game/bowls-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/bowls-darts.md | jack dart then a visit a seat; ends scored by bowls counting on number distance, the closer seat only; no kernel scores across seats
 app/src/modules/game/lawn-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/lawn-darts-indoor.md | two darts a seat at the bull a round; ringers cancel across seats and the round settles on seat 2's last dart; no kernel scores across seats
 app/src/modules/game/snooker-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/snooker-darts.md | a turn is a break, one dart per attempt; a foul pays the opponent, the reds are one pool; no kernel scores across seats
+app/src/modules/game/battleship-darts.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/rulesets/battleship-darts.md | three-dart visits; each dart carries the defender's declared call (miss, hit, sunk with the ship), capped per ship type; no kernel folds declared results
 app/src/modules/game/indy-500.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/indy-500.md |
 app/src/modules/game/castle.engine.module.ts | ELIMINATION | KERNEL_BOUND | docs/game-rules/rulesets/castle.md |
 app/src/modules/game/english-cricket.engine.module.ts | VISIT_POINTS | KERNEL_BOUND | docs/game-rules/rulesets/english-cricket.md |

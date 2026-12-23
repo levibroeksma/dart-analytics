@@ -90,6 +90,7 @@ import type {
   BowlsDartsSeatState,
   LawnDartsSeatState,
   SnookerDartsSeatState,
+  BattleshipDartsSeatState,
   TennisDartsSeatState,
   BlackjackDartsSeatState,
   PokerDartsSeatState,
@@ -898,6 +899,19 @@ const SNOOKER_DARTS = seatPresenter<SnookerDartsSeatState>(
 );
 
 /**
+ * Battleship Darts: each visit's declared hits and the ships they sank; the
+ * session line is each side's ships sunk.
+ */
+const BATTLESHIP_DARTS = seatPresenter<BattleshipDartsSeatState>(
+  (prior, seat) => [
+    ["Hits", seat.hits - prior.hits],
+    ["Sunk", seat.sunk - prior.sunk],
+  ],
+  "Sunk",
+  (seat) => seat.sunk,
+);
+
+/**
  * Tennis Darts and Aces: the thrower's visit total (half-only in Tennis Darts) and its points won
  * after it; the session line is each side's sets.
  */
@@ -1105,6 +1119,7 @@ export const REPLAY_PRESENTERS: Record<GameTypeKey, ReplayPresenter> = {
   BOWLS_DARTS,
   LAWN_DARTS,
   SNOOKER_DARTS,
+  BATTLESHIP_DARTS,
   TENNIS_DARTS,
   ACES: TENNIS_DARTS,
   INDY_500,

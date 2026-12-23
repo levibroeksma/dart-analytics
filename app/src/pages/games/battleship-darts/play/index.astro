@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import BattleshipDarts from "@components/layout/games/interfaces/BattleshipDarts.astro";
+import BattleshipDartsResults from "@components/layout/games/result-modals/BattleshipDartsResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Battleship Darts — Play"
+  gameTitle="Battleship Darts"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="battleshipDartsPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/battleship-darts/setup">
+    {/* Gameplay view */}
+    <BattleshipDarts
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <BattleshipDartsResults />
+  </PlayPageShell>
+</GameLayout>

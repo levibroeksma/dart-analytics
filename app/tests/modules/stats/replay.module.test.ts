@@ -74,6 +74,30 @@ describe("replayFacts", () => {
   });
 });
 
+describe("a dart's declared result", () => {
+  it("rides from the replay row onto the turn and back onto the dart fact", () => {
+    const [turn] = rowsToTurns([row({ declaredResultKey: "SUNK_FRIGATE" })]);
+    expect(turn!.darts[0]!.declaredResultKey).toBe("SUNK_FRIGATE");
+    const facts = replayFacts([stage()], [turn!]);
+    expect(facts.turns[0]!.darts[0]!.declaredResultKey).toBe("SUNK_FRIGATE");
+    const [plain] = rowsToTurns([row()]);
+    expect("declaredResultKey" in plain!.darts[0]!).toBe(false);
+  });
+
+  it("survives the replay wire schema", () => {
+    const [turn] = rowsToTurns([
+      row({
+        stageId: "0198f000-0000-7000-8000-000000000001",
+        participantId: "0198f000-0000-7000-8000-000000000002",
+        declaredResultKey: "MISS",
+      }),
+    ]);
+    expect(ReplayTurnSchema.parse(turn).darts[0]!.declaredResultKey).toBe(
+      "MISS",
+    );
+  });
+});
+
 function stage(overrides: Partial<ReplayStageRow> = {}): ReplayStageRow {
   return {
     stageId: "stage-1",

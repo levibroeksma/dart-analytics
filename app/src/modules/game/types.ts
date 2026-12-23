@@ -499,6 +499,14 @@ export type TuodState = MultiSeatState<TuodSeatState> & {
  * coordinate and therefore cannot know its band; coordinate capture always
  * resolves to `INNER_SINGLE` or `OUTER_SINGLE`.
  */
+/** A ship of the Battleship Darts fleet (`battleship-darts.md` §The fleet). */
+export type BattleshipShipKey =
+  "AIRCRAFT_CARRIER" | "FRIGATE" | "CRUISER" | "DESTROYER" | "SUBMARINE";
+
+/** A `dart_declarations` key (seed `0090`): a miss, or a hit or a hit-and-sunk on one ship. */
+export type DartDeclarationKey =
+  "MISS" | `HIT_${BattleshipShipKey}` | `SUNK_${BattleshipShipKey}`;
+
 export type DartZoneKey =
   | "SINGLE"
   | "INNER_SINGLE"
@@ -638,6 +646,8 @@ export type DartObservation = {
   locationY: number | null;
   /** The aim the thrower declared before this dart, when the game asks for one (Snooker Darts' called colour); it wins over the engine's own intent. */
   intent?: DartIntent;
+  /** The result another seat declared for this dart, when the game asks for one (Battleship Darts' defender call); stored as the fact's `declaredResultKey`. */
+  declaredResultKey?: DartDeclarationKey | null;
 };
 
 /** Score Training accepts a visit total under QUICK_SCORE, one dart under VISUAL_BOARD. */
@@ -657,6 +667,8 @@ export type DartFact = {
   score: number;
   locationX: number | null;
   locationY: number | null;
+  /** The declared result (`darts.declared_result_id`, migration `0057`); absent or null when the game declares none. */
+  declaredResultKey?: DartDeclarationKey | null;
 };
 
 /**
@@ -1457,6 +1469,26 @@ export type SnookerDartsState = MultiSeatState<SnookerDartsSeatState> & {
   thrower: number;
   visitDarts: number;
   seats: SnookerDartsSeatState[];
+};
+
+/** One Battleship Darts seat, as the attacker: ships it has sunk (by type and in all), hits declared against the other fleet, and darts thrown. */
+export type BattleshipDartsSeatState = {
+  participantRef: string;
+  sideKey: string;
+  won: boolean;
+  sunk: number;
+  sunkByShip: Record<BattleshipShipKey, number>;
+  hits: number;
+  darts: number;
+};
+
+/** Battleship Darts's folded state: the seat throwing and its visit's darts so far (three a visit); `winningSideKey` once a seat sinks the eighth ship. */
+export type BattleshipDartsState = MultiSeatState<BattleshipDartsSeatState> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+  winningSideKey: string | null;
+  thrower: number;
+  visitDarts: number;
+  seats: BattleshipDartsSeatState[];
 };
 
 /** A Tennis Darts half of the board (`tennis-darts.md` §The halves). */

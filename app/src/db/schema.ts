@@ -169,6 +169,25 @@ export const dartZones = pgTable(
   ],
 );
 
+export const dartDeclarations = pgTable(
+  "dart_declarations",
+  {
+    id: smallint().primaryKey().notNull(),
+    implementationKey: text("implementation_key").notNull(),
+    name: text().notNull(),
+    description: text(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+      mode: "string",
+    }).notNull(),
+  },
+  (table) => [
+    unique("uq_dart_declarations_implementation_key").on(
+      table.implementationKey,
+    ),
+  ],
+);
+
 export const darts = pgTable(
   "darts",
   {
@@ -186,6 +205,7 @@ export const darts = pgTable(
     }).notNull(),
     locationX: numeric("location_x", { precision: 6, scale: 2 }),
     locationY: numeric("location_y", { precision: 6, scale: 2 }),
+    declaredResultId: smallint("declared_result_id"),
   },
   (table) => [
     index("idx_darts_hit_target").using(
@@ -217,6 +237,11 @@ export const darts = pgTable(
       columns: [table.hitZoneId],
       foreignColumns: [dartZones.id],
       name: "fk_darts_hit_zone",
+    }).onDelete("restrict"),
+    foreignKey({
+      columns: [table.declaredResultId],
+      foreignColumns: [dartDeclarations.id],
+      name: "fk_darts_declared_result",
     }).onDelete("restrict"),
     unique("uq_darts_turn_number").on(table.turnId, table.dartNumber),
     check("chk_dart_number", sql`dart_number > 0`),
@@ -1463,8 +1488,9 @@ export const vGameReplay = pgView("v_game_replay", {
   locationX: numeric("location_x", { precision: 6, scale: 2 }),
   locationY: numeric("location_y", { precision: 6, scale: 2 }),
   kept: boolean(),
+  declaredResultKey: text("declared_result_key"),
 }).as(
-  sql`SELECT es.id AS session_id, es.player_id, st.id AS stage_id, st.parent_stage_id, st.sequence_number AS stage_sequence, stg.implementation_key AS stage_type_key, t.sequence_number AS turn_sequence, p.display_name AS participant_name, t.total_score AS turn_total_score, d.dart_number, d.intended_target_number, dz1.implementation_key AS intended_zone_key, d.hit_target_number, dz2.implementation_key AS hit_zone_key, d.score, p.id AS participant_id, pt.implementation_key AS participant_type_key, d.location_x, d.location_y, t.kept FROM exercise_sessions es JOIN exercise_stages st ON st.exercise_session_id = es.id JOIN stage_types stg ON stg.id = st.stage_type_id JOIN turns t ON t.exercise_stage_id = st.id JOIN participants p ON p.id = t.participant_id JOIN participant_types pt ON pt.id = p.participant_type_id LEFT JOIN darts d ON d.turn_id = t.id LEFT JOIN dart_zones dz1 ON dz1.id = d.intended_zone_id LEFT JOIN dart_zones dz2 ON dz2.id = d.hit_zone_id`,
+  sql`SELECT es.id AS session_id, es.player_id, st.id AS stage_id, st.parent_stage_id, st.sequence_number AS stage_sequence, stg.implementation_key AS stage_type_key, t.sequence_number AS turn_sequence, p.display_name AS participant_name, t.total_score AS turn_total_score, d.dart_number, d.intended_target_number, dz1.implementation_key AS intended_zone_key, d.hit_target_number, dz2.implementation_key AS hit_zone_key, d.score, p.id AS participant_id, pt.implementation_key AS participant_type_key, d.location_x, d.location_y, t.kept, dd.implementation_key AS declared_result_key FROM exercise_sessions es JOIN exercise_stages st ON st.exercise_session_id = es.id JOIN stage_types stg ON stg.id = st.stage_type_id JOIN turns t ON t.exercise_stage_id = st.id JOIN participants p ON p.id = t.participant_id JOIN participant_types pt ON pt.id = p.participant_type_id LEFT JOIN darts d ON d.turn_id = t.id LEFT JOIN dart_zones dz1 ON dz1.id = d.intended_zone_id LEFT JOIN dart_zones dz2 ON dz2.id = d.hit_zone_id LEFT JOIN dart_declarations dd ON dd.id = d.declared_result_id`,
 );
 
 export const vPlayerLegFacts = pgView("v_player_leg_facts", {

@@ -322,6 +322,14 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "Three trebles on each of six numbers in order, then the bull.",
   },
   {
+    rulesetVersionKey: "BATTLESHIP_DARTS_V1",
+    gameTypeKey: "BATTLESHIP_DARTS",
+    group: "CLAIM_THE_BOARD",
+    href: "/games/battleship-darts/setup",
+    title: "Battleship Darts",
+    caption: "Hunt a paper fleet hidden on the board.",
+  },
+  {
     rulesetVersionKey: "ENGLISH_CRICKET_V1",
     gameTypeKey: "ENGLISH_CRICKET",
     group: "SPORTS_NIGHT",

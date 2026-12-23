@@ -101,6 +101,8 @@ export const DartFact = z
     score: z.number().int().nonnegative(),
     locationX: z.number().nullable(),
     locationY: z.number().nullable(),
+    /** The result another seat declared for the dart (`dart_declarations`, migration `0057`); null when the game declares none. */
+    declaredResultKey: z.string().nullable().optional(),
   })
   .refine((dart) => (dart.locationX === null) === (dart.locationY === null), {
     message: "locationX and locationY must both be set or both be null",

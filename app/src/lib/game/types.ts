@@ -33,6 +33,7 @@ import type { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.
 import type { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import type { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
 import type { SnookerDartsEngine } from "@modules/game/snooker-darts.engine.module";
+import type { BattleshipDartsEngine } from "@modules/game/battleship-darts.engine.module";
 import type { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -87,6 +88,9 @@ import type {
   LawnDartsState,
   SnookerDartsSeatState,
   SnookerDartsState,
+  BattleshipDartsSeatState,
+  BattleshipDartsState,
+  BattleshipShipKey,
   TennisDartsState,
   BlackjackDartsState,
   BlackjackRank,
@@ -155,6 +159,7 @@ import type {
   BowlsDartsSnapshot,
   LawnDartsSnapshot,
   SnookerDartsSnapshot,
+  BattleshipDartsSnapshot,
   TennisDartsSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
@@ -849,6 +854,9 @@ export type LawnDartsSetupContext = GotchaSetupContext;
 
 /** Snooker Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
 export type SnookerDartsSetupContext = GotchaSetupContext;
+
+/** Battleship Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
+export type BattleshipDartsSetupContext = GotchaSetupContext;
 
 /** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type TennisDartsSetupContext = GotchaSetupContext & {
@@ -2583,6 +2591,50 @@ export interface SnookerDartsPlayContext
   colourChips(this: SnookerDartsPlayContext): SnookerColourChip[];
   tableCaption(this: SnookerDartsPlayContext): string;
   standings(this: SnookerDartsPlayContext): SnookerDartsStanding[];
+}
+
+/** One seat's Battleship Darts result: whether it won, ships sunk, hits declared and darts thrown. */
+export type BattleshipDartsSeatResult = Pick<
+  BattleshipDartsSeatState,
+  "participantRef" | "sideKey" | "won" | "sunk" | "hits" | "darts"
+>;
+
+/** Stored final snapshot of a Battleship Darts session; `winningSideKey` is the seat that sank all eight ships. */
+export type BattleshipDartsResultsSnapshot =
+  SeatRaceResults<BattleshipDartsSeatResult>;
+
+/** One standings row on the Battleship Darts results sheet: the winner first. */
+export type BattleshipDartsStanding = Standing<
+  BattleshipDartsSeatResult & { place: string }
+>;
+
+/** One ship chip in Battleship Darts' fleet panel: the ship, its label, how many are afloat, and whether it is the pending call (hit or sunk), still open to call, or all sunk. */
+export type BattleshipShipChip = {
+  ship: BattleshipShipKey;
+  label: string;
+  afloat: number;
+  state: "hit" | "sunk" | "open" | "gone";
+};
+
+/** Alpine context of the Battleship Darts play page: per-seat ships-sunk and hit-rate readouts, the fleet panel (ships afloat, ship chips, caption), the pending declaration and the standings. */
+export interface BattleshipDartsPlayContext
+  extends
+    NumberBullMissRaceContext<
+      BattleshipDartsPlayContext,
+      BattleshipDartsSnapshot,
+      BattleshipDartsEngine,
+      BattleshipDartsResultsSnapshot,
+      BattleshipDartsState
+    >,
+    SeatLabelReadouts<BattleshipDartsPlayContext, "sunk" | "rate"> {
+  standings(this: BattleshipDartsPlayContext): BattleshipDartsStanding[];
+  shipChips(this: BattleshipDartsPlayContext): BattleshipShipChip[];
+  fleetLabel(this: BattleshipDartsPlayContext): string;
+  fleetCaption(this: BattleshipDartsPlayContext): string;
+  tapShip(this: BattleshipDartsPlayContext, ship: BattleshipShipKey): void;
+  /** The defender's pending call for the next dart: a ship, hit or sunk. */
+  call: { ship: BattleshipShipKey; sunk: boolean } | null;
+  hiddenTurnKey: string | null;
 }
 
 /** Alpine context of the Lawn Darts play page: per-seat score, round ringers and total ringers readouts, and the standings. */

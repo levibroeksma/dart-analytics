@@ -1,0 +1,28 @@
+---
+/**
+ * Battleship Darts play interface: two seats, each with its ships sunk as the
+ * big value; the fleet under attack (ship chips to declare a hit or sink, and
+ * the caption) sits in the thrower's seat card (`BattleshipFleet` in the
+ * `rows` slot) so the visual board keeps its full size; the waiting seat
+ * shows its hit rate.
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Components
+import NumberBullMissPlayScreen from "@components/layout/games/NumberBullMissPlayScreen.astro";
+import BattleshipFleet from "@components/layout/games/BattleshipFleet.astro";
+---
+
+<NumberBullMissPlayScreen
+  bigKey="sunkLabel"
+  tiles={[{ label: "Hit rate", key: "rateLabel" }]}
+  seatCount={2}
+  {...props}
+>
+  <BattleshipFleet slot="rows" />
+</NumberBullMissPlayScreen>

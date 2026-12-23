@@ -32,6 +32,7 @@ import type { Bucket, ContextFilter, GameTypeKey } from "@lib/types";
 import type {
   DartFoldRow,
   DartScope,
+  DartDeclarationKey,
   DartZoneKey,
   HeatmapCellRow,
   HomeScope,
@@ -1741,6 +1742,7 @@ type ReplayDbRow = {
   location_x: string | number | null;
   location_y: string | number | null;
   kept: boolean | null;
+  declared_result_key: string | null;
 };
 
 function mapReplayRow(row: ReplayDbRow): ReplayRow {
@@ -1763,6 +1765,7 @@ function mapReplayRow(row: ReplayDbRow): ReplayRow {
     locationX: row.location_x === null ? null : Number(row.location_x),
     locationY: row.location_y === null ? null : Number(row.location_y),
     kept: nonNull(row.kept, "kept"),
+    declaredResultKey: row.declared_result_key as DartDeclarationKey | null,
   };
 }
 
@@ -1797,7 +1800,8 @@ export async function findReplayTurnPage(
   const statement = sql`
     SELECT stage_id, turn_sequence, participant_id, participant_name, participant_type_key,
       turn_total_score, dart_number, intended_target_number, intended_zone_key,
-      hit_target_number, hit_zone_key, score, location_x, location_y, kept
+      hit_target_number, hit_zone_key, score, location_x, location_y, kept,
+      declared_result_key
     FROM (
       SELECT *,
         ${posExpr} AS pos,
@@ -2357,6 +2361,7 @@ const REPLAY_TURN_COLUMNS = {
   locationX: vGameReplay.locationX,
   locationY: vGameReplay.locationY,
   kept: vGameReplay.kept,
+  declaredResultKey: vGameReplay.declaredResultKey,
 };
 
 /** `REPLAY_TURN_COLUMNS` with the session id, keyed as `StagedReplayRow`. */
@@ -2385,6 +2390,7 @@ type ReplayFoldColumns = {
   locationX: string | number | null;
   locationY: string | number | null;
   kept: boolean | null;
+  declaredResultKey: string | null;
   bucketStart: string | null;
   bucketEnd: string | null;
 };
@@ -2413,6 +2419,7 @@ function mapReplayFoldColumns(
     locationX: row.locationX === null ? null : Number(row.locationX),
     locationY: row.locationY === null ? null : Number(row.locationY),
     kept: nonNull(row.kept, "kept"),
+    declaredResultKey: row.declaredResultKey as DartDeclarationKey | null,
     bucketStart: nonNull(row.bucketStart, "bucket_start"),
     bucketEnd: nonNull(row.bucketEnd, "bucket_end"),
   };

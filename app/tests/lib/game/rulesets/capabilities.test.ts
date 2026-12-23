@@ -23,6 +23,7 @@ const EVERY_RULESET = [
   "AROUND_THE_CLOCK_V2",
   "AROUND_THE_CLOCK_V3",
   "BASEBALL_V1",
+  "BATTLESHIP_DARTS_V1",
   "BINGO_DARTS_V1",
   "BLACKJACK_DARTS_V1",
   "BOBS27_V1",
@@ -85,6 +86,7 @@ const VISUAL_RULESETS = [
   "AROUND_THE_CLOCK_V2",
   "AROUND_THE_CLOCK_V3",
   "BASEBALL_V1",
+  "BATTLESHIP_DARTS_V1",
   "BINGO_DARTS_V1",
   "BLACKJACK_DARTS_V1",
   "BOBS27_V1",
@@ -982,5 +984,21 @@ describe("SNOOKER_DARTS_V1", () => {
   it("belongs to the SNOOKER_DARTS game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.SNOOKER_DARTS_V1).toBe("SNOOKER_DARTS");
     expect(STATS_TAGS.SNOOKER_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("BATTLESHIP_DARTS_V1", () => {
+  it("takes board capture only: the fleet needs the single bands", () => {
+    expect(RULESET_CAPABILITIES.BATTLESHIP_DARTS_V1).toEqual(
+      RULESET_CAPABILITIES.BOWLING_DARTS_V1,
+    );
+    expect(
+      supportsMode("BATTLESHIP_DARTS_V1", "RECREATIONAL", "DETAILED_DARTS"),
+    ).toBe(false);
+  });
+
+  it("belongs to the BATTLESHIP_DARTS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.BATTLESHIP_DARTS_V1).toBe("BATTLESHIP_DARTS");
+    expect(STATS_TAGS.BATTLESHIP_DARTS_V1).toEqual(["board"]);
   });
 });

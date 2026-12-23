@@ -20,6 +20,7 @@ import {
   BowlsDartsConfig,
   LawnDartsConfig,
   SnookerDartsConfig,
+  BattleshipDartsConfig,
   TennisDartsConfig,
   AcesConfig,
   BlackjackDartsConfig,
@@ -1139,6 +1140,14 @@ describe("SnookerDartsConfig", () => {
     expect(RULESET_CONFIGS.SNOOKER_DARTS_V1).toBe(SnookerDartsConfig);
     expect(SnookerDartsConfig.safeParse({}).success).toBe(true);
     expect(SnookerDartsConfig.safeParse({ target: 21 }).success).toBe(false);
+  });
+});
+
+describe("BattleshipDartsConfig", () => {
+  it("is BATTLESHIP_DARTS_V1's strict empty schema: nothing to set", () => {
+    expect(RULESET_CONFIGS.BATTLESHIP_DARTS_V1).toBe(BattleshipDartsConfig);
+    expect(BattleshipDartsConfig.safeParse({}).success).toBe(true);
+    expect(BattleshipDartsConfig.safeParse({ target: 21 }).success).toBe(false);
   });
 });
 

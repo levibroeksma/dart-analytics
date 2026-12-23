@@ -3,6 +3,7 @@ import { snapshotOf } from "./x01-checkout-sessions.module";
 import type { SeatFact } from "@lib/types";
 import type {
   DartFact,
+  DartDeclarationKey,
   DartZoneKey,
   EngineFacts,
   FoldedSession,
@@ -161,20 +162,32 @@ export function rowsToTurns(rows: readonly ReplayRow[]): ReplayTurn[] {
       );
     }
 
-    const dart: ReplayDart = {
-      dartNumber: row.dartNumber,
-      intendedTargetNumber: row.intendedTargetNumber,
-      intendedZoneKey: row.intendedZoneKey,
-      hitTargetNumber: row.hitTargetNumber,
-      hitZoneKey: row.hitZoneKey,
-      score: row.score,
-      locationX: row.locationX,
-      locationY: row.locationY,
-    };
-    current.darts.push(dart);
+    current.darts.push(
+      replayDartOf(row, row.dartNumber, row.score, row.hitZoneKey),
+    );
   }
 
   return turns;
+}
+
+/** One view row as a replayed dart, its non-null columns already checked. */
+function replayDartOf(
+  row: ReplayRow,
+  dartNumber: number,
+  score: number,
+  hitZoneKey: ReplayDart["hitZoneKey"],
+): ReplayDart {
+  return {
+    dartNumber,
+    intendedTargetNumber: row.intendedTargetNumber,
+    intendedZoneKey: row.intendedZoneKey,
+    hitTargetNumber: row.hitTargetNumber,
+    hitZoneKey,
+    score,
+    locationX: row.locationX,
+    locationY: row.locationY,
+    ...(row.declaredResultKey && { declaredResultKey: row.declaredResultKey }),
+  };
 }
 
 /**
@@ -205,6 +218,7 @@ type ReplayFactsDart = {
   score: number;
   locationX: number | null;
   locationY: number | null;
+  declaredResultKey?: string | null;
 };
 
 /** One turn as `replayFacts` accepts it — see `ReplayFactsDart`. */
@@ -227,6 +241,9 @@ function dartFactOf(dart: ReplayFactsDart): DartFact {
     score: dart.score,
     locationX: dart.locationX,
     locationY: dart.locationY,
+    ...(dart.declaredResultKey && {
+      declaredResultKey: dart.declaredResultKey as DartDeclarationKey,
+    }),
   };
 }
 

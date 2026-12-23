@@ -4,6 +4,7 @@ import {
   activityConfigurations,
   captureModes,
   configurationTemplates,
+  dartDeclarations,
   dartZones,
   darts,
   exerciseConfigurations,
@@ -128,18 +129,31 @@ export async function findParticipantTypeId(
   return row?.id;
 }
 
-export async function findStageTypeIdMap(db: Db): Promise<Map<string, number>> {
-  const rows = await db
-    .select({ id: stageTypes.id, key: stageTypes.implementationKey })
-    .from(stageTypes);
+/** A seeded lookup with an implementation key. */
+type KeyedLookup =
+  typeof stageTypes | typeof dartZones | typeof dartDeclarations;
+
+async function implementationKeyIdMap(
+  db: Db,
+  table: KeyedLookup,
+): Promise<Map<string, number>> {
+  const rows: { id: number; key: string }[] = await db
+    .select({ id: table.id, key: table.implementationKey })
+    .from(table);
   return new Map(rows.map((r) => [r.key, r.id]));
 }
 
-export async function findDartZoneIdMap(db: Db): Promise<Map<string, number>> {
-  const rows = await db
-    .select({ id: dartZones.id, key: dartZones.implementationKey })
-    .from(dartZones);
-  return new Map(rows.map((r) => [r.key, r.id]));
+export function findStageTypeIdMap(db: Db): Promise<Map<string, number>> {
+  return implementationKeyIdMap(db, stageTypes);
+}
+
+export function findDartZoneIdMap(db: Db): Promise<Map<string, number>> {
+  return implementationKeyIdMap(db, dartZones);
+}
+
+/** The declared-result lookup (`dart_declarations`, migration `0057`) by implementation key. */
+export function findDartDeclarationIdMap(db: Db): Promise<Map<string, number>> {
+  return implementationKeyIdMap(db, dartDeclarations);
 }
 
 export async function findPlayerDisplayName(
@@ -496,6 +510,7 @@ function batchDartRows(input: BatchInsertInput, now: string) {
       score: dart.score,
       locationX: toNumericString(dart.locationX),
       locationY: toNumericString(dart.locationY),
+      declaredResultId: dart.declaredResultId ?? null,
       createdAt: now,
     })),
   );

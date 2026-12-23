@@ -277,3 +277,38 @@ describe("TurnFact kept", () => {
     expect(TurnFact.safeParse({ ...turn, kept: "yes" }).success).toBe(false);
   });
 });
+
+describe("DartFact declared result", () => {
+  const dart = {
+    sequence: 1,
+    intendedTargetNumber: null,
+    intendedZoneKey: null,
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE",
+    score: 60,
+    locationX: null,
+    locationY: null,
+  };
+  const turnWith = (extra: Record<string, unknown>) =>
+    TurnFact.safeParse({
+      clientKey: "t1",
+      participantRef: "p1",
+      sequence: 1,
+      totalScore: 60,
+      completedAt: null,
+      darts: [{ ...dart, ...extra }],
+    });
+
+  it("is optional, so a dart from any other game parses unchanged", () => {
+    expect(turnWith({}).success).toBe(true);
+  });
+
+  it("carries a declared key, or null", () => {
+    const parsed = turnWith({ declaredResultKey: "HIT_CRUISER" });
+    expect(parsed.success && parsed.data.darts[0].declaredResultKey).toBe(
+      "HIT_CRUISER",
+    );
+    expect(turnWith({ declaredResultKey: null }).success).toBe(true);
+    expect(turnWith({ declaredResultKey: 6 }).success).toBe(false);
+  });
+});

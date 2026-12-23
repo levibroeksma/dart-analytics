@@ -9,6 +9,7 @@ import type {
 } from "@lib/types";
 import type {
   CheckoutVisitTotals,
+  DartDeclarationKey,
   DartFact,
   DartZoneKey,
   EngineFacts,
@@ -944,6 +945,8 @@ export type ReplayRow = {
   locationX: number | null;
   locationY: number | null;
   kept: boolean;
+  /** The declared result (`v_game_replay.declared_result_key`, migration `0057`); null when the game declares none. */
+  declaredResultKey?: DartDeclarationKey | null;
 };
 
 /**
@@ -983,6 +986,8 @@ export type ReplayDart = {
   score: number;
   locationX: number | null;
   locationY: number | null;
+  /** The declared result (`v_game_replay.declared_result_key`, migration `0057`); null when the game declares none. */
+  declaredResultKey?: DartDeclarationKey | null;
 };
 
 /**

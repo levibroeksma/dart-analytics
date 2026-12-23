@@ -116,6 +116,7 @@ interface BatchInsertDart {
   score: number;
   locationX: number | null;
   locationY: number | null;
+  declaredResultId?: number | null;
 }
 
 interface BatchInsertTurn {

@@ -150,6 +150,9 @@ export function appendObservedDart(
     score: boardScore(observation.hitTargetNumber, observation.hitZoneKey),
     locationX: observation.locationX,
     locationY: observation.locationY,
+    ...(observation.declaredResultKey && {
+      declaredResultKey: observation.declaredResultKey,
+    }),
   };
 
   turn.darts.push(dart);
@@ -252,6 +255,9 @@ export function appendResolvedDart(
     score: resolved.score,
     locationX: observation.locationX,
     locationY: observation.locationY,
+    ...(observation.declaredResultKey && {
+      declaredResultKey: observation.declaredResultKey,
+    }),
   };
   turn.darts.push(dart);
   return dart;

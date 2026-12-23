@@ -1,4 +1,4 @@
-import type { DartZoneKey } from "@modules/types";
+import type { DartDeclarationKey, DartZoneKey } from "@modules/types";
 import { zoneCentroid } from "@lib/game/board/board-geometry.module";
 import { describe, expect, it } from "vitest";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
@@ -26,6 +26,7 @@ import { NoughtsAndCrossesEngine } from "@modules/game/noughts-and-crosses.engin
 import { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
 import { SnookerDartsEngine } from "@modules/game/snooker-darts.engine.module";
+import { BattleshipDartsEngine } from "@modules/game/battleship-darts.engine.module";
 import { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import { AcesEngine } from "@modules/game/aces.engine.module";
 import { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -2010,6 +2011,53 @@ describe("REPLAY_PRESENTERS.SNOOKER_DARTS", () => {
     expect(lastBreakCells([[single(4), single(20, 20), single(null)]])).toEqual(
       ["2", "7"],
     );
+  });
+});
+
+describe("REPLAY_PRESENTERS.BATTLESHIP_DARTS", () => {
+  const config = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "You",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+      {
+        participantRef: "p2",
+        displayName: "Jo",
+        sideKey: "B",
+        participantTypeKey: "GUEST" as const,
+      },
+    ],
+  };
+  const dart = (declaredResultKey: DartDeclarationKey) => ({
+    hitTargetNumber: 20,
+    hitZoneKey: "TREBLE" as const,
+    locationX: null,
+    locationY: null,
+    declaredResultKey,
+  });
+
+  function lastVisitCells(visits: ReturnType<typeof dart>[][]) {
+    const engine = new BattleshipDartsEngine(config);
+    for (const visit of visits.slice(0, -1))
+      for (const each of visit) engine.record(each);
+    const before = engine.state();
+    for (const each of visits.at(-1)!) engine.record(each);
+    const turn = engine.facts().turns.at(-1)!;
+    return REPLAY_PRESENTERS.BATTLESHIP_DARTS.turn(
+      { turn, before, after: engine.state() },
+      config,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+  }
+
+  it("shows the visit's declared hits and the ships they sank", () => {
+    expect(
+      lastVisitCells([
+        [dart("HIT_CRUISER"), dart("SUNK_SUBMARINE"), dart("MISS")],
+      ]),
+    ).toEqual(["2", "1"]);
   });
 });
 

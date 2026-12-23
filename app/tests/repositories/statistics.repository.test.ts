@@ -2202,7 +2202,7 @@ describe("findReplayTurnPage", () => {
     expect(statements[0].params).toContain(5);
   });
 
-  it("converts NUMERIC location_x/location_y strings to numbers, keeping null coordinates null", async () => {
+  it("converts NUMERIC location_x/location_y strings to numbers, keeping null coordinates null, and carries the declared result", async () => {
     const db = {
       execute: vi.fn().mockResolvedValue({
         rows: [
@@ -2222,6 +2222,7 @@ describe("findReplayTurnPage", () => {
             location_x: "12.50",
             location_y: null,
             kept: false,
+            declared_result_key: "HIT_CRUISER",
           },
         ],
       }),
@@ -2246,6 +2247,7 @@ describe("findReplayTurnPage", () => {
         locationX: 12.5,
         locationY: null,
         kept: false,
+        declaredResultKey: "HIT_CRUISER",
       },
     ]);
   });
@@ -2312,7 +2314,9 @@ describe("findReplayTurnPage", () => {
   it("selects kept and maps a kept dartless turn", async () => {
     const { db, statements } = renderingDb([]);
     await findReplayTurnPage(db, baseQuery);
-    expect(onlyStatement(statements)).toMatch(/location_y, kept\s+from/i);
+    expect(onlyStatement(statements)).toMatch(
+      /location_y, kept,\s+declared_result_key\s+from/i,
+    );
 
     const keptDb = {
       execute: vi.fn().mockResolvedValue({
