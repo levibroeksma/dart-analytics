@@ -126,6 +126,9 @@ describe("SnookerDartsEngine", () => {
     expect(
       play([dart(3), { ...miss, ...callOf(25) }]).state().seats[1].score,
     ).toBe(7);
+    // Potting the wrong colour pays the ball aimed at: pink called, green hit.
+    const wrong = play([dart(3), dart(17, "TREBLE", 20)]);
+    expect(wrong.state().seats[1].score).toBe(6);
   });
 
   it("moves to the final colours after the colour that follows the last red", () => {

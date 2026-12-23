@@ -1445,7 +1445,7 @@ export type SnookerDartsSeatState = SeatState & {
 };
 
 /** What the thrower must pot next (`snooker-darts.md` §Turn and break): any red, the colour it calls, or the fixed final colour. */
-export type SnookerPhase = "RED" | "COLOUR" | "FINAL";
+type SnookerPhase = "RED" | "COLOUR" | "FINAL";
 
 /** Snooker Darts's folded state: the reds still on (1–15), the phase, the final colour's index (yellow 0 to black 5), the seat at the table, and `visitDarts` 1 while its break runs (a miss closes the turn); `winningSideKey` once the black is potted, null on a tie. */
 export type SnookerDartsState = MultiSeatState<SnookerDartsSeatState> & {

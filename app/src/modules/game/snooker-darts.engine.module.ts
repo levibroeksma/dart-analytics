@@ -56,7 +56,7 @@ function pottedBall(state: SnookerDartsState, dart: Dart): number | null {
 }
 
 /** A foul's value: the higher of 4 or the ball aimed at (a callless colour dart pays 4). */
-export function foulValue(state: SnookerDartsState, dart: Dart): number {
+function foulValue(state: SnookerDartsState, dart: Dart): number {
   const aim = aimOf(state, dart);
   return aim ? Math.max(MIN_FOUL, colourValue(aim)) : MIN_FOUL;
 }
