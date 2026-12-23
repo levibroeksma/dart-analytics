@@ -39,7 +39,7 @@ Chosen option: "Its own type `BULL_RUN` on the Track kernel; reaching or passing
 * Bad, because Target Scoring on the bull and this exercise sit close together in the catalog.
 
 ### Confidence
-Medium: the owner had not answered the overshoot question when this was built; it is stated on the design approval card.
+High: the owner approved the design and the finish past 500 on the approval card on 2026-12-23.
 
 ### Revisit When
 The owner wants an exact finish, a configurable goal, or the head-to-head variant.
