@@ -1,6 +1,6 @@
 # Finishing Pyramid
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
 Entry points: routine step
 Kernel: CHECKOUT
 
@@ -16,6 +16,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | One visit per attempt | V1 | All | |
 | Double-out: last dart a double or the bullseye | V1 | All | |
 | Bust fails the attempt | V1 | All | |
+| Unreachable remainder fails the attempt | V1 | All | |
 | Stay on the level until checked out | V1 | All | |
 | Run ends at the Summit (170) | V1 | All | |
 | Time-bound run | V1 | All | |
@@ -45,7 +46,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `CHECKOUT_PYRAMID` (proposed; not among the seeded types
+- Type constant: `CHECKOUT_PYRAMID` (new; not among the previously seeded types
   listed in `catch-40.md` §Exercise type — checked against
   `database/seeds/0014`, `0016`, `0023`–`0025`, `0029`, `0030`).
 - Wraps no game.
@@ -82,6 +83,9 @@ defaults. The 10-minute preset is a draft value, not sourced.
   dart hit a double or the bullseye.
 - **Bust:** remaining below 0, exactly 1, or 0 without a double-out. Later
   darts in the visit are void and the attempt fails.
+- **Unreachable:** the attempt also fails the moment the remaining score cannot
+  be finished with the darts left in the visit, as in Random Checkout
+  (`random-checkout.md` §Visit). The level stays.
 - An attempt that ends with remaining above 0 fails.
 
 ### Progress
@@ -130,6 +134,7 @@ defaults. The 10-minute preset is a draft value, not sourced.
 | **One visit per attempt** | V1 | An attempt is exactly one three-dart visit |
 | **Double-out** | V1 | Remaining reaches 0 with the last dart in a double or the bullseye |
 | **Bust** | V1 | Remaining below 0, exactly 1, or 0 without a double-out |
+| **Unreachable remainder** | V1 | The remaining score has no double-out within the darts left in the visit |
 | **Summit** | V1 | Level 170 |
 | **Highest level** | V1 | Highest level checked out in the run |
 | **Finish points** | V2+ | 2 for a two-dart checkout, 1 for three |
@@ -140,7 +145,9 @@ defaults. The 10-minute preset is a draft value, not sourced.
 
 - 160 and above need T20-T20-Bull class finishes; 159, 162, 163, 165, 166, 168,
   169 are not finishable but are not levels here. Should a fail-streak drop
-  the player a level (step-back), or is "stay" the only rule?
+  the player a level (step-back), or is "stay" the only rule? **V1 reading
+  (2026-12-23):** stay is the only rule.
 - Does a later run resume at the last level reached, or always start at 60?
+  **V1 reading (2026-12-23):** every run starts at 60.
 - ~~Keep separate from Catch 40 (`catch-40.md`) or merge into one checkout type?~~
   **Resolved (2026-10-06):** separate types, decided with Catch 40's V1.

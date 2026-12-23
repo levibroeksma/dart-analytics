@@ -21,6 +21,7 @@ import { visitPathAdapter } from "./visit-path.adapter";
 import { doublesCountdownAdapter } from "./doubles-countdown.adapter";
 import { marksToCloseAdapter } from "./marks-to-close.adapter";
 import { bullRunAdapter } from "./bull-run.adapter";
+import { checkoutPyramidAdapter } from "./checkout-pyramid.adapter";
 import {
   gameAdapter,
   summariseTuodStep,
@@ -58,6 +59,7 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   DOUBLES_COUNTDOWN: doublesCountdownAdapter,
   MARKS_TO_CLOSE: marksToCloseAdapter,
   BULL_RUN: bullRunAdapter,
+  CHECKOUT_PYRAMID: checkoutPyramidAdapter,
   "GAME:TUOD_V1": gameAdapter({
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",

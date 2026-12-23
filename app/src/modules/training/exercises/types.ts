@@ -207,6 +207,27 @@ export type BullRunState = Record<
   status: "IN_PROGRESS" | "COMPLETE";
 };
 
+/**
+ * Checkout Pyramid ("Finishing Pyramid") state, derived by replaying
+ * `facts()` (`foldCheckoutPyramidState`). `level` is the score the current
+ * attempt starts from and `remaining` the open visit's walked score.
+ * `highestLevel` is the highest level checked out, 0 before the first.
+ * `attempts` counts judged attempts only.
+ */
+export type CheckoutPyramidState = Record<
+  | "level"
+  | "remaining"
+  | "highestLevel"
+  | "checkouts"
+  | "attempts"
+  | "finishes"
+  | "dartsInVisit"
+  | "dartsThrown",
+  number
+> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";
 

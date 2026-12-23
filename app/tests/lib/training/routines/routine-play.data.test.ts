@@ -4626,6 +4626,61 @@ describe("routinePlay — Bullseye 500 play", () => {
   });
 });
 
+const CHECKOUT_PYRAMID_STEP = {
+  ...SNAKES_LADDERS_STEP,
+  exerciseTypeKey: "CHECKOUT_PYRAMID",
+  exerciseRulesetVersionKey: "CHECKOUT_PYRAMID_V1",
+};
+
+describe("routinePlay — Finishing Pyramid play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "DOUBLE" | "TREBLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+  const S20 = thrown(20, "INNER_SINGLE");
+  const D20 = thrown(20, "DOUBLE");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [CHECKOUT_PYRAMID_STEP] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("reads zeros, a dash and the first level before the step opens", () => {
+    const store = makeStore();
+    expect(store.checkoutPyramidLeft()).toBe(0);
+    expect(store.checkoutPyramidHighest()).toBe("—");
+    expect(store.checkoutPyramidChipIndex()).toBe(0);
+  });
+
+  it("counts down, then moves the chip to the next level on a checkout", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.checkoutPyramidEngine);
+    expect(store.checkoutPyramidRoute()).toBe("60 70 80 90");
+
+    store.recordCheckoutPyramidDart(S20);
+    expect(store.checkoutPyramidLeft()).toBe(40);
+    store.recordCheckoutPyramidDart(D20);
+    expect(store.checkoutPyramidLeft()).toBe(70);
+    expect(store.checkoutPyramidChipIndex()).toBe(1);
+    expect(store.checkoutPyramidHighest()).toBe("60");
+    expect(store.checkoutPyramidAttempts()).toBe(1);
+    expect(store.checkoutPyramidDarts()).toBe(2);
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

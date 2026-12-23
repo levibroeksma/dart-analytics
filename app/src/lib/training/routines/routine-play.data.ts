@@ -96,6 +96,8 @@ import type { VisitPathEngine } from "@modules/training/exercises/visit-path.eng
 import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
 import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-close.engine.module";
 import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.module";
+import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout-pyramid.engine.module";
+import { CHECKOUT_PYRAMID_LEVELS } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import {
   MARKS_TO_CLOSE,
   MARKS_TO_CLOSE_TARGETS,
@@ -146,6 +148,7 @@ const DART_ENGINE_RECORDERS = [
   ["doublesCountdownEngine", "recordDoublesCountdownDart"],
   ["marksToCloseEngine", "recordMarksToCloseDart"],
   ["bullRunEngine", "recordBullRunDart"],
+  ["checkoutPyramidEngine", "recordCheckoutPyramidDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -153,13 +156,14 @@ const DART_ENGINE_RECORDERS = [
 
 type DartRecorderName = (typeof DART_ENGINE_RECORDERS)[number][1];
 
-/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal). */
+/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit). */
 const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutSequenceEngine",
   "snakesLaddersEngine",
   "doublesCountdownEngine",
   "marksToCloseEngine",
   "bullRunEngine",
+  "checkoutPyramidEngine",
 ]);
 
 function recordInto(
@@ -193,19 +197,34 @@ function dartRecorders(): Record<
   >;
 }
 
-/** A path target's chip text: `RouteChips` splits on spaces, so a zone's words join with a no-break space. */
-function chipLabel(target: TrackTarget): string {
+/** Finishing Pyramid's chips per page: its three-digit levels fit four to the play column. */
+const PYRAMID_CHIPS = 4;
+
+/** One stop on a chip route: a board target, or a score to check out. */
+type ChipStop = TrackTarget | number;
+
+/** A stop's chip text: `RouteChips` splits on spaces, so a zone's words join with a no-break space. */
+function chipLabel(target: ChipStop): string {
+  if (typeof target === "number") return String(target);
   return boardTargetLabel(target).replace(" ", "\u00a0");
 }
 
 /** A path's chips paged around `index` (`chipPage`), space-joined for `RouteChips`. */
-function routeChipsOf(path: readonly TrackTarget[], index: number): string {
-  return chipPage(path.map(chipLabel), index).chips.join(" ");
+function routeChipsOf(
+  path: readonly ChipStop[],
+  index: number,
+  maxChips?: number,
+): string {
+  return chipPage(path.map(chipLabel), index, maxChips).chips.join(" ");
 }
 
 /** The chip at `index` within `routeChipsOf()`'s page. */
-function routeChipIndexOf(path: readonly TrackTarget[], index: number): number {
-  return chipPage(path.map(chipLabel), index).index;
+function routeChipIndexOf(
+  path: readonly ChipStop[],
+  index: number,
+  maxChips?: number,
+): number {
+  return chipPage(path.map(chipLabel), index, maxChips).index;
 }
 
 /** A path exercise's `<prefix>Route()` and `<prefix>ChipIndex()` readouts. */
@@ -218,19 +237,20 @@ type PathChipReadouts<P extends string> = Record<
 /**
  * A path exercise's two chip readouts: the path paged around the current
  * entry (`routeChipsOf`) and that entry's chip (`routeChipIndexOf`), both
- * read at `indexOf(this)`.
+ * read at `indexOf(this)`, at most `maxChips` to a page.
  */
 function pathChipReadouts<P extends string>(
   prefix: P,
-  path: readonly TrackTarget[],
+  path: readonly ChipStop[],
   indexOf: (ctx: RoutinePlayContext) => number,
+  maxChips?: number,
 ): PathChipReadouts<P> {
   return {
     [`${prefix}Route`](this: RoutinePlayContext) {
-      return routeChipsOf(path, indexOf(this));
+      return routeChipsOf(path, indexOf(this), maxChips);
     },
     [`${prefix}ChipIndex`](this: RoutinePlayContext) {
-      return routeChipIndexOf(path, indexOf(this));
+      return routeChipIndexOf(path, indexOf(this), maxChips);
     },
   } as PathChipReadouts<P>;
 }
@@ -332,6 +352,7 @@ const routinePlayMethods = {
     | DoublesCountdownEngine
     | MarksToCloseEngine
     | BullRunEngine
+    | CheckoutPyramidEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1268,6 +1289,11 @@ const routinePlayMethods = {
     return hitRateOf(this.bullRunEngine?.state());
   },
 
+  /** The highest level checked out, or a dash before the first. */
+  checkoutPyramidHighest(this: RoutinePlayContext): string {
+    return String(this.checkoutPyramidEngine?.state().highestLevel || "—");
+  },
+
   ...countReadouts("bullUpEngine", {
     bullUpThrows: "throws",
     bullUpBullseyes: "bullseyes",
@@ -1283,6 +1309,11 @@ const routinePlayMethods = {
     bullRunTotal: "total",
     bullRunBest: "bestTotal",
     bullRunResets: "resets",
+  }),
+  ...countReadouts("checkoutPyramidEngine", {
+    checkoutPyramidLeft: "remaining",
+    checkoutPyramidAttempts: "attempts",
+    checkoutPyramidDarts: "dartsThrown",
   }),
 
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
@@ -1305,6 +1336,15 @@ const routinePlayMethods = {
     "marksToClose",
     MARKS_TO_CLOSE_TARGETS,
     (ctx) => ctx.marksToCloseEngine?.state().targetIndex ?? 0,
+  ),
+  ...pathChipReadouts(
+    "checkoutPyramid",
+    CHECKOUT_PYRAMID_LEVELS,
+    (ctx) =>
+      CHECKOUT_PYRAMID_LEVELS.indexOf(
+        ctx.checkoutPyramidEngine?.state().level ?? CHECKOUT_PYRAMID_LEVELS[0],
+      ),
+    PYRAMID_CHIPS,
   ),
 
   dartsThrown(this: RoutinePlayContext): number {
@@ -1460,6 +1500,7 @@ function emptyEngineSlots() {
     doublesCountdownEngine: null,
     marksToCloseEngine: null,
     bullRunEngine: null,
+    checkoutPyramidEngine: null,
   };
 }
 

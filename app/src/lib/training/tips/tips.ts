@@ -122,6 +122,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Aim for the centre. A dart that drifts still scores 25.",
     "After a reset, step back, breathe and start again.",
   ],
+  CHECKOUT_PYRAMID: [
+    "Plan your finish before the first dart. You only have three.",
+    "A failed level stays put. Learn its route and go again.",
+    "From 100 up, start with a treble or the finish is gone.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

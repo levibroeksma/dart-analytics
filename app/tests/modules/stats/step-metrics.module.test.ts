@@ -19,6 +19,7 @@ import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lo
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
+import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -234,6 +235,15 @@ function fixtures(): Fixture[] {
     dart(25, "INNER_BULL"),
   ].forEach((d) => bullRun.record(d));
 
+  const checkoutPyramid = checkoutPyramidEngineFactory.create({});
+  [
+    dart(20, "SINGLE"),
+    dart(20, "DOUBLE"),
+    dart(20, "TREBLE"),
+    dart(20, "SINGLE"),
+    dart(20, "SINGLE"),
+  ].forEach((d) => checkoutPyramid.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -355,6 +365,18 @@ function fixtures(): Fixture[] {
         finishes: 0,
         darts: 4,
         hits: 3,
+      },
+    },
+    {
+      kind: "CHECKOUT_PYRAMID",
+      state: checkoutPyramid.state(),
+      facts: checkoutPyramid.facts(),
+      expected: {
+        highestLevel: 60,
+        checkouts: 1,
+        attempts: 2,
+        finishes: 0,
+        darts: 5,
       },
     },
   ];

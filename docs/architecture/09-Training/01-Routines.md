@@ -1062,6 +1062,23 @@ Every dart is thrown at the bull. The outer bull adds 25 and the bullseye 50 to 
 
 ---
 
+## Finishing Pyramid
+
+Configuration:
+
+```text
+duration: 10m
+
+levels (fixed): 60, 70, 80 … 170
+attempt (fixed): one visit
+```
+
+Check out 60 in one visit of three darts under X01 double-out, then 70, up to 170. A checkout moves up a level; a failed attempt (a bust, a third dart short, or a remainder the darts left cannot finish) retries the same level, without a limit. The run ends when 170 is checked out. Rules: `docs/game-rules/training/exercises/finishing-pyramid.md`.
+
+**Implemented** (`CHECKOUT_PYRAMID_V1`, `app/src/modules/training/exercises/checkout-pyramid.engine.module.ts`, seed `0097`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with `unreachableFails` as the judge ([pending:checkout-pyramid-exercise]). Free aim: no dart carries an intent. One `turns` row per attempt. State carries the level, what is left, the highest level checked out, checkouts, attempts and darts; `ends` finishes the run on the 170 checkout and the step completes through `COMPLETES_ON_DART`; the step headline is `highestLevel`. An attempt open at expiry is not judged. Routine step only in V1 (2026-12-23).
+
+---
+
 ## Game Exercise
 
 Configuration:

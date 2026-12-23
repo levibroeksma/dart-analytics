@@ -238,3 +238,12 @@ describe("Bull Run (Bullseye 500) validator", () => {
     expect(exerciseRulesetWritesDarts("BULL_RUN_V1")).toBe(true);
   });
 });
+
+describe("Checkout Pyramid (Finishing Pyramid) validator", () => {
+  it("resolves CHECKOUT_PYRAMID_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("CHECKOUT_PYRAMID_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { step: 5 } }).ok).toBe(false);
+    expect(exerciseRulesetWritesDarts("CHECKOUT_PYRAMID_V1")).toBe(true);
+  });
+});

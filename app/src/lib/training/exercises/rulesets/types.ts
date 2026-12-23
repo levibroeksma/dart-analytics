@@ -26,7 +26,8 @@ export type ExerciseRulesetVersionKey =
   | "VISIT_PATH_V1"
   | "DOUBLES_COUNTDOWN_V1"
   | "MARKS_TO_CLOSE_V1"
-  | "BULL_RUN_V1";
+  | "BULL_RUN_V1"
+  | "CHECKOUT_PYRAMID_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -374,6 +375,15 @@ export const BullRunV1Config = EmptyV1Config;
 
 export type BullRunConfigData = z.infer<typeof BullRunV1Config>;
 
+/**
+ * Checkout Pyramid v1 ("Finishing Pyramid"): nothing to configure; the
+ * levels, 60 to 170 in tens, are fixed
+ * (`docs/game-rules/training/exercises/finishing-pyramid.md`).
+ */
+export const CheckoutPyramidV1Config = EmptyV1Config;
+
+export type CheckoutPyramidConfigData = z.infer<typeof CheckoutPyramidV1Config>;
+
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
   z.ZodType
@@ -397,4 +407,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   DOUBLES_COUNTDOWN_V1: DoublesCountdownV1Config,
   MARKS_TO_CLOSE_V1: MarksToCloseV1Config,
   BULL_RUN_V1: BullRunV1Config,
+  CHECKOUT_PYRAMID_V1: CheckoutPyramidV1Config,
 };

@@ -247,6 +247,13 @@ describe("chipPage", () => {
   it("returns nothing for an empty list", () => {
     expect(chipPage([], 0)).toEqual({ chips: [], index: 0 });
   });
+
+  it("closes a page at a smaller chip count when given one", () => {
+    expect(chipPage(["60", "70", "80", "90", "100"], 4, 4)).toEqual({
+      chips: ["100"],
+      index: 0,
+    });
+  });
 });
 
 describe("windowIndex", () => {
@@ -287,6 +294,7 @@ describe("exerciseFamily", () => {
     doublesCountdownEngine: null,
     marksToCloseEngine: null,
     bullRunEngine: null,
+    checkoutPyramidEngine: null,
   };
   const engine = {} as never;
 
@@ -339,6 +347,12 @@ describe("exerciseFamily", () => {
 
   it("maps the open Bullseye 500 engine to the marks family", () => {
     expect(exerciseFamily({ ...none, bullRunEngine: engine })).toBe("marks");
+  });
+
+  it("maps the open Finishing Pyramid engine to the free-aim family", () => {
+    expect(exerciseFamily({ ...none, checkoutPyramidEngine: engine })).toBe(
+      "freeAim",
+    );
   });
 
   it("maps the open 420 engine to the hitCount family", () => {
