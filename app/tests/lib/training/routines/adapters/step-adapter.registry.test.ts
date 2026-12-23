@@ -33,6 +33,7 @@ describe("step adapter registry", () => {
         "HALVE_IT",
         "DOUBLES_SNAKES_LADDERS",
         "VISIT_PATH",
+        "DOUBLES_COUNTDOWN",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -172,6 +173,7 @@ describe("STEP_ADAPTERS titles", () => {
         "BULLSEYE_CHECKOUT": "Bullseye Checkouts",
         "BULL_UP": "Bull Up Practice",
         "CHECKOUT_SEQUENCE": "Catch 40",
+        "DOUBLES_COUNTDOWN": "420",
         "DOUBLES_LOCK": "Doubles Lock",
         "DOUBLES_SNAKES_LADDERS": "Doubles Snakes & Ladders",
         "DOUBLE_PATTERN": "Double Pattern",

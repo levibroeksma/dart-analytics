@@ -4338,6 +4338,95 @@ describe("routinePlay — 170 Practice play", () => {
   });
 });
 
+const COUNTDOWN_STEP = {
+  ...SNAKES_LADDERS_STEP,
+  exerciseTypeKey: "DOUBLES_COUNTDOWN",
+  exerciseRulesetVersionKey: "DOUBLES_COUNTDOWN_V1",
+};
+
+describe("routinePlay — 420 play", () => {
+  const D1 = {
+    hitTargetNumber: 1,
+    hitZoneKey: "DOUBLE" as const,
+    locationX: 52,
+    locationY: -158,
+  };
+  const MISS = {
+    hitTargetNumber: null,
+    hitZoneKey: "MISS" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    Object.defineProperty(globalThis, "location", {
+      value: { href: "" },
+      writable: true,
+      configurable: true,
+    });
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [COUNTDOWN_STEP] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("builds the engine and starts at 420 on D1", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    expect(store.activeDartEngine()).toBe(store.doublesCountdownEngine);
+    expect(store.doublesCountdownRemaining()).toBe(420);
+    expect(store.doublesCountdownRound()).toBe("1/21");
+    expect(store.doublesCountdownRoute()).toBe("D1 D2 D3 D4 D5 D6");
+    expect(store.doublesCountdownChipIndex()).toBe(0);
+    expect(store.doublesCountdownHits()).toBe(0);
+    expect(store.doublesCountdownRate()).toBe("—");
+  });
+
+  it("the readouts count down a hit and move to the next round", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    [D1, D1, MISS].forEach((d) => store.recordDoublesCountdownDart(d));
+    expect(store.doublesCountdownRemaining()).toBe(416);
+    expect(store.doublesCountdownRound()).toBe("2/21");
+    expect(store.doublesCountdownChipIndex()).toBe(1);
+    expect(store.doublesCountdownHits()).toBe(2);
+    expect(store.doublesCountdownRate()).toBe("66.67%");
+  });
+
+  it("completes the step after round 21's last dart", async () => {
+    const sessionApi = await import("@client/api/sessions");
+    vi.mocked(sessionApi.appendBatch).mockResolvedValue(undefined as never);
+    vi.mocked(sessionApi.completeSession).mockResolvedValue(undefined as never);
+    vi.mocked(trainingApi.completeTraining).mockResolvedValue({
+      activityId: "act-1",
+      completedAt: "2026-12-23T12:00:00.000Z",
+    });
+    const store = makeStore();
+    await startRoutine(store);
+
+    for (let round = 1; round <= 21; round += 1)
+      [0, 1, 2].forEach(() => store.recordDoublesCountdownDart(MISS));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(sessionApi.appendBatch).toHaveBeenCalledTimes(1);
+    expect(store.stepSummaries[0]).toMatchObject({
+      stepKey: "DOUBLES_COUNTDOWN",
+    });
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

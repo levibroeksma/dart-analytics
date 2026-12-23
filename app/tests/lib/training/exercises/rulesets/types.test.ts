@@ -11,6 +11,7 @@ import {
   ScoreThresholdV1Config,
   SnakesLaddersV1Config,
   VisitPathV1Config,
+  DoublesCountdownV1Config,
   SwitchbladeV1Config,
   DoublesLockV1Config,
   SwitchingChainV1Config,
@@ -448,6 +449,21 @@ describe("VisitPathV1Config", () => {
 
   it("is registered under VISIT_PATH_V1", () => {
     expect(EXERCISE_RULESET_CONFIGS.VISIT_PATH_V1).toBe(VisitPathV1Config);
+  });
+});
+
+describe("DoublesCountdownV1Config", () => {
+  it("is the empty config; the start and the path are fixed", () => {
+    expect(DoublesCountdownV1Config).toBe(EmptyV1Config);
+    expect(DoublesCountdownV1Config.safeParse({ start: 300 }).success).toBe(
+      false,
+    );
+  });
+
+  it("is registered under DOUBLES_COUNTDOWN_V1", () => {
+    expect(EXERCISE_RULESET_CONFIGS.DOUBLES_COUNTDOWN_V1).toBe(
+      DoublesCountdownV1Config,
+    );
   });
 });
 

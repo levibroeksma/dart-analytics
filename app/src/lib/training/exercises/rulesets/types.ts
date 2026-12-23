@@ -23,7 +23,8 @@ export type ExerciseRulesetVersionKey =
   | "DOUBLES_LOCK_V1"
   | "HALVE_IT_V1"
   | "DOUBLES_SNAKES_LADDERS_V1"
-  | "VISIT_PATH_V1";
+  | "VISIT_PATH_V1"
+  | "DOUBLES_COUNTDOWN_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -343,6 +344,17 @@ export const VisitPathV1Config = EmptyV1Config;
 
 export type VisitPathConfigData = z.infer<typeof VisitPathV1Config>;
 
+/**
+ * Doubles Countdown v1 ("420"): nothing to configure; the start (420) and
+ * the path (D1 to D20, then the bullseye) are fixed
+ * (`docs/game-rules/training/exercises/420.md`).
+ */
+export const DoublesCountdownV1Config = EmptyV1Config;
+
+export type DoublesCountdownConfigData = z.infer<
+  typeof DoublesCountdownV1Config
+>;
+
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
   z.ZodType
@@ -363,4 +375,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   HALVE_IT_V1: HalveItV1Config,
   DOUBLES_SNAKES_LADDERS_V1: SnakesLaddersV1Config,
   VISIT_PATH_V1: VisitPathV1Config,
+  DOUBLES_COUNTDOWN_V1: DoublesCountdownV1Config,
 };

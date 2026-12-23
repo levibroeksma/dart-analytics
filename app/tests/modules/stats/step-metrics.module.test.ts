@@ -17,6 +17,7 @@ import { randomCheckoutEngineFactory } from "@modules/training/exercises/random-
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
+import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { switchbladeEngineFactory } from "@modules/training/exercises/switchblade.engine.module";
@@ -203,6 +204,16 @@ function fixtures(): Fixture[] {
     dart(20, "TREBLE"),
   ].forEach((d) => visitPath.record(d));
 
+  const countdown = doublesCountdownEngineFactory.create({});
+  [
+    dart(1, "DOUBLE"),
+    dart(1, "DOUBLE"),
+    dart(null, "MISS"),
+    dart(2, "DOUBLE"),
+    dart(null, "MISS"),
+    dart(null, "MISS"),
+  ].forEach((d) => countdown.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -300,6 +311,12 @@ function fixtures(): Fixture[] {
         bullseyes: 2,
         darts: 7,
       },
+    },
+    {
+      kind: "DOUBLES_COUNTDOWN",
+      state: countdown.state(),
+      facts: countdown.facts(),
+      expected: { rounds: 2, finishes: 0, darts: 6, hits: 3 },
     },
   ];
 }

@@ -151,6 +151,20 @@ export type VisitPathState = Record<
   status: "IN_PROGRESS" | "COMPLETE";
 };
 
+/**
+ * Doubles Countdown ("420") state, derived by replaying `facts()`
+ * (`foldDoublesCountdownState`). `remaining` starts at 420 and drops by each
+ * hit's board score, so it can go below zero; `rounds` counts the rounds
+ * played (21 once finished), `finishes` is 1 once round 21 closes.
+ */
+export type DoublesCountdownState = Record<
+  "targetIndex" | "remaining" | "rounds" | "finishes" | "hits" | "dartsThrown",
+  number
+> & {
+  currentTarget: BoardTarget;
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";
 

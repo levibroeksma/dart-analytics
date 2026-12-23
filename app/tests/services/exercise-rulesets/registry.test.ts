@@ -203,3 +203,17 @@ describe("Visit Path validator", () => {
     expect(exerciseRulesetWritesDarts("VISIT_PATH_V1")).toBe(true);
   });
 });
+
+describe("Doubles Countdown (420) validator", () => {
+  it("resolves DOUBLES_COUNTDOWN_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("DOUBLES_COUNTDOWN_V1");
+    expect(validator?.validateConfig({ config: {} })).toEqual({
+      ok: true,
+      config: {},
+    });
+    expect(validator?.validateConfig({ config: { start: 300 } }).ok).toBe(
+      false,
+    );
+    expect(exerciseRulesetWritesDarts("DOUBLES_COUNTDOWN_V1")).toBe(true);
+  });
+});

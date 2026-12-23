@@ -655,6 +655,40 @@ describe("foldStepResult 170 Practice", () => {
   });
 });
 
+describe("foldStepResult 420", () => {
+  const round = (sessionId: string, turn: number, hits: number) =>
+    [0, 1, 2].map((i) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "DOUBLES_COUNTDOWN_V1",
+        configuration: {},
+        turnSequence: turn,
+        dartNumber: i + 1,
+        intendedTargetNumber: turn,
+        intendedZoneKey: "DOUBLE",
+        hitTargetNumber: i < hits ? turn : null,
+        hitZoneKey: i < hits ? "DOUBLE" : "MISS",
+        score: 0,
+      }),
+    );
+
+  it("replays rounds, darts and hits; an unfinished run has no final remaining", () => {
+    const result = foldStepResult("DOUBLES_COUNTDOWN", [
+      ...round("a", 1, 2),
+      ...round("a", 2, 0),
+      ...round("b", 1, 1),
+    ]);
+    expect(result.metrics).toEqual({
+      rounds: 3,
+      finishes: 0,
+      darts: 9,
+      hits: 3,
+    });
+    expect(result.headlineMin).toBeNull();
+    expect(result.sessions).toBe(2);
+  });
+});
+
 describe("foldStepResult Snakes & Ladders finish rounds", () => {
   const cut = (sessionId: string) =>
     Array.from({ length: 3 }, (_, i) =>

@@ -107,6 +107,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Play safe on hard targets. Any hit on the target beats a halved score.",
     "Change your aim to the target, not to your total.",
   ],
+  DOUBLES_COUNTDOWN: [
+    "One hit on every double brings you to zero. Go below it.",
+    "A missed round is gone. Settle and start the next one fresh.",
+    "The bullseye in round 21 counts 50. Finish strong.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

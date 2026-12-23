@@ -10,6 +10,7 @@ import "@modules/training/exercises/score-threshold.engine.module";
 import "@modules/training/exercises/snakes-ladders.engine.module";
 import "@modules/training/exercises/switchblade.engine.module";
 import "@modules/training/exercises/visit-path.engine.module";
+import "@modules/training/exercises/doubles-countdown.engine.module";
 import "@modules/training/exercises/switching-chain.engine.module";
 import "@modules/training/exercises/switching.engine.module";
 import "@modules/training/exercises/target-scoring.engine.module";

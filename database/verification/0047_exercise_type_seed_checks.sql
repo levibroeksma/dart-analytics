@@ -4,7 +4,7 @@
 -- Proves against a live database what each Track exercise seed
 -- (0038 HIT_COUNT, 0039 SWITCHBLADE, 0040 DOUBLES_LOCK,
 -- 0047 HALVE_IT, 0048 DOUBLES_SNAKES_LADDERS), and the hand-written
--- 0093 VISIT_PATH, can only claim locally: the type is published,
+-- 0093 VISIT_PATH and the Track 0094 DOUBLES_COUNTDOWN, can only claim locally: the type is published,
 -- its v1 ruleset belongs to it, the system template pins that
 -- ruleset with its default configuration, and the template
 -- reaches the routine builder through v_exercise_template_catalog, and
@@ -40,7 +40,8 @@ INSERT INTO expected VALUES
     ('DOUBLES_LOCK', 'DOUBLES_LOCK_V1', '{}'),
     ('HALVE_IT', 'HALVE_IT_V1', '{}'),
     ('DOUBLES_SNAKES_LADDERS', 'DOUBLES_SNAKES_LADDERS_V1', '{}'),
-    ('VISIT_PATH', 'VISIT_PATH_V1', '{}');
+    ('VISIT_PATH', 'VISIT_PATH_V1', '{}'),
+    ('DOUBLES_COUNTDOWN', 'DOUBLES_COUNTDOWN_V1', '{}');
 
 INSERT INTO verification_results
 SELECT '1',

@@ -29,6 +29,7 @@ import type { DoublesLockEngine } from "@modules/training/exercises/doubles-lock
 import type { HalveItEngine } from "@modules/training/exercises/halve-it.engine.module";
 import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-ladders.engine.module";
 import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
+import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -77,6 +78,7 @@ export type ExerciseEngineSlots = Pick<
   | "halveItEngine"
   | "snakesLaddersEngine"
   | "visitPathEngine"
+  | "doublesCountdownEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -157,6 +159,7 @@ export type RoutinePlayContext = {
   halveItEngine: HalveItEngine | null;
   snakesLaddersEngine: SnakesLaddersEngine | null;
   visitPathEngine: VisitPathEngine | null;
+  doublesCountdownEngine: DoublesCountdownEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -339,6 +342,13 @@ export type RoutinePlayContext = {
   visitPathTrebleRate: Readout<string>;
   visitPathBullRate: Readout<string>;
   recordVisitPathDart: DartRecorder;
+  doublesCountdownRemaining: Readout<number>;
+  doublesCountdownRoute: Readout<string>;
+  doublesCountdownChipIndex: Readout<number>;
+  doublesCountdownRound: Readout<string>;
+  doublesCountdownHits: Readout<number>;
+  doublesCountdownRate: Readout<string>;
+  recordDoublesCountdownDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -358,6 +368,7 @@ export type RoutinePlayContext = {
     | HalveItEngine
     | SnakesLaddersEngine
     | VisitPathEngine
+    | DoublesCountdownEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

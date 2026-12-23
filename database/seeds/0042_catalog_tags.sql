@@ -1460,6 +1460,21 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_SEQUENCE'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise DOUBLES_COUNTDOWN
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 3, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 11, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 21, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 31, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_COUNTDOWN'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise DOUBLES_LOCK
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES
