@@ -1,4 +1,4 @@
-Neighbours V1, with the schema change it needs ([pending:neighbours-picks], [pending:dart-picks]):
+Neighbours V1, with the schema change it needs (D0633, D0632):
 
 - Migration `0058` adds `dart_picks` (one row per picked number, `pick_number` 1–2, `target_number` 1–20) and widens `v_game_replay` with `picked_numbers`. The batch API takes optional `picks` per dart; the replay read carries them back.
 - `neighbours.engine.module.ts`, hand-written on the dart shell through the shared dart walk over one `SHARED` stage:

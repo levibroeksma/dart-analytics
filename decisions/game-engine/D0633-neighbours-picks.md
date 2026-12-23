@@ -1,5 +1,5 @@
 ---
-id: pending
+id: D0633
 status: accepted
 date: 2026-12-23
 origin: contemporaneous
@@ -22,7 +22,7 @@ Neighbours (`docs/game-rules/rulesets/neighbours.md`) is a 23-target card: 1–2
 ## Decision Drivers
 
 - Marks, extra throws and the winner are derived from stored facts.
-- The player's choice is a fact the board cannot reproduce, so it is stored on the dart ([pending:dart-picks]).
+- The player's choice is a fact the board cannot reproduce, so it is stored on the dart (D0632).
 - The visual board keeps its full size.
 
 ## Considered Options

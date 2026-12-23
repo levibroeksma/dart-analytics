@@ -152,7 +152,7 @@ Winner (2+) or darts thrown (Single), beside each seat's targets marked.
 
 ## Capture
 
-As built for V1 ([pending:neighbours-picks]):
+As built for V1 (D0633):
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS (a row per dart,
   including extra throws) and ANALYTICS + VISUAL_BOARD. The game needs only
@@ -162,7 +162,7 @@ As built for V1 ([pending:neighbours-picks]):
   **board** score, never a game mark.
 - **Picks:** a Double's neighbour and a bull's numbers are the player's
   choices, stored per dart in `dart_picks`, one row per picked number in pick
-  order (migration `0058`; [pending:dart-picks]). When the dart offers no more
+  order (migration `0058`; D0632). When the dart offers no more
   numbers than it picks, the app records all of them without asking; when it
   offers more, the play page holds the dart until the player taps the picks on
   the scorecard.

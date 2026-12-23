@@ -1229,7 +1229,7 @@ Adds the `dart_declarations` lookup (SMALLINT ids seeded by `seeds/0090_dart_dec
 
 ## 0058_dart_picks.sql
 
-Adds `dart_picks`: one row per board number a player picks for a dart (`pick_number` 1–2, `target_number` 1–20), keyed by a UUIDv7 from the service, `fk_dart_picks_dart` with `ON DELETE CASCADE`, `uq_dart_picks_dart_pick` and two checks. Neighbours stores a Double's chosen neighbour and the bulls' chosen numbers there ([pending:dart-picks]); every other game writes no rows. `v_game_replay` gains `picked_numbers` last, the dart's picks in order as a `SMALLINT[]` from a correlated `ARRAY(...)` subquery: no fan-out, row count unchanged. <!-- 2026-12-23 -->
+Adds `dart_picks`: one row per board number a player picks for a dart (`pick_number` 1–2, `target_number` 1–20), keyed by a UUIDv7 from the service, `fk_dart_picks_dart` with `ON DELETE CASCADE`, `uq_dart_picks_dart_pick` and two checks. Neighbours stores a Double's chosen neighbour and the bulls' chosen numbers there (D0632); every other game writes no rows. `v_game_replay` gains `picked_numbers` last, the dart's picks in order as a `SMALLINT[]` from a correlated `ARRAY(...)` subquery: no fan-out, row count unchanged. <!-- 2026-12-23 -->
 
 `migrate:down` recreates `0057`'s view verbatim, then drops the table. `database/verification/0058_dart_picks_checks.sql` (2 checks); no `DATABASE_URL` in the authoring session, so CI runs it. <!-- 2026-12-23 -->
 
