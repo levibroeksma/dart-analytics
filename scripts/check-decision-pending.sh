@@ -1,31 +1,19 @@
 #!/usr/bin/env bash
-# Pending-decision gate: a PR cannot merge while a pending-*.md file or a
-# [pending:<slug>] / [pending:<domain>/<slug>] citation exists. The bot
-# (number-decisions.sh) numbers them first.
+# Pending-decision gate. Pending records merge as they are and are numbered on
+# main (decision-ids.yml), so this proves that numbering will succeed there:
+# every [pending:...] citation names one record, no pending file repeats a
+# numbered one, and no citation sits in a file the bot must not rewrite.
 set -euo pipefail
-exclusions="$(cd "$(dirname "$0")" && pwd)/decisions/pending-exclusions.txt"
+scripts="$(cd "$(dirname "$0")" && pwd)"
 cd "$(git rev-parse --show-toplevel)"
-specs=()
-while IFS= read -r line; do
-  case "$line" in "" | "#"*) continue ;; esac
-  specs+=(":!$line")
-done < "$exclusions"
 fail=0
-files=""
-while IFS= read -r f; do
-  [ -n "$f" ] && [ -e "$f" ] && files+="$f"$'\n'
-done < <(git ls-files -co --exclude-standard 'decisions/**/pending-*.md')
-files="${files%$'\n'}"
-if [ -n "$files" ]; then
-  echo "FAIL: pending decision files:" >&2
-  echo "$files" >&2
-  fail=1
-fi
-hits=$(git grep -nE '\[pending:[a-z0-9]' -- . "${specs[@]}" || true)
+# Migrations are immutable once applied, a seed edit makes deploy.yml rehearse
+# the database again, and the bot's token may not write workflow files.
+hits=$(git grep --untracked -nE '\[pending:[a-z0-9]' -- database/migrations database/seeds .github/workflows || true)
 if [ -n "$hits" ]; then
-  echo "FAIL: [pending:...] citations:" >&2
+  echo "FAIL: [pending:...] in a file the bot does not rewrite; name the record's slug without brackets:" >&2
   echo "$hits" >&2
   fail=1
 fi
-[ "$fail" -eq 0 ] && echo "PASS: no pending decisions"
+bash "$scripts/number-decisions.sh" --check || fail=1
 exit "$fail"
