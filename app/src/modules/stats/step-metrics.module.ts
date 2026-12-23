@@ -129,6 +129,18 @@ export const STEP_METRIC_SPECS: Readonly<
       ["twoOfThree", "attempts"],
     ],
   },
+  DOUBLES_COUNTDOWN: {
+    metrics: {
+      finalRemaining: "min",
+      rounds: "sum",
+      finishes: "sum",
+      darts: "sum",
+      hits: "sum",
+    },
+    headline: "finalRemaining",
+    direction: "lower",
+    rates: [["hits", "darts"]],
+  },
 };
 
 /**
@@ -243,6 +255,12 @@ const STATE_FIELDS: Readonly<
     bullseyes: "bullseyes",
     darts: "dartsThrown",
   },
+  DOUBLES_COUNTDOWN: {
+    rounds: "rounds",
+    finishes: "finishes",
+    darts: "dartsThrown",
+    hits: "hits",
+  },
 };
 
 /**
@@ -253,6 +271,7 @@ const FINISHED_ONLY: Readonly<
   Partial<Record<DartExerciseKind, Readonly<Record<string, string>>>>
 > = {
   DOUBLES_SNAKES_LADDERS: { finishRounds: "rounds" },
+  DOUBLES_COUNTDOWN: { finalRemaining: "remaining" },
 };
 
 function finishedOnlyMetrics(

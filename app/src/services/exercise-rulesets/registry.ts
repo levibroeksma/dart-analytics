@@ -16,6 +16,7 @@ import {
   HalveItV1Config,
   SnakesLaddersV1Config,
   VisitPathV1Config,
+  DoublesCountdownV1Config,
 } from "@lib/training/exercises/rulesets/types";
 import { makeConfigValidator } from "./config-validator";
 
@@ -36,6 +37,7 @@ const REGISTRY: Record<string, ExerciseRulesetValidator> = {
   HALVE_IT_V1: makeConfigValidator(HalveItV1Config),
   DOUBLES_SNAKES_LADDERS_V1: makeConfigValidator(SnakesLaddersV1Config),
   VISIT_PATH_V1: makeConfigValidator(VisitPathV1Config),
+  DOUBLES_COUNTDOWN_V1: makeConfigValidator(DoublesCountdownV1Config),
 };
 
 export function getExerciseRulesetValidator(
@@ -67,6 +69,7 @@ const DART_WRITING_RULESET_VERSION_KEYS = new Set([
   "HALVE_IT_V1",
   "DOUBLES_SNAKES_LADDERS_V1",
   "VISIT_PATH_V1",
+  "DOUBLES_COUNTDOWN_V1",
 ]);
 
 export function exerciseRulesetWritesDarts(

@@ -1,0 +1,18 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="doublesCountdownRemaining()"
+  caption="REMAINING"
+  chip={{
+    routeExpr: "doublesCountdownRoute()",
+    currentIndexExpr: "doublesCountdownChipIndex()",
+  }}
+  tiles={[
+    { label: "Round", value: "doublesCountdownRound()" },
+    { label: "Hits", value: "doublesCountdownHits()" },
+    { label: "Rate", value: "doublesCountdownRate()" },
+  ]}
+/>

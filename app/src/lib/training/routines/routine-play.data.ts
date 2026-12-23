@@ -93,6 +93,11 @@ import type { HalveItEngine } from "@modules/training/exercises/halve-it.engine.
 import { HALVE_IT_PATH } from "@modules/training/exercises/halve-it.engine.module";
 import type { SnakesLaddersEngine } from "@modules/training/exercises/snakes-ladders.engine.module";
 import type { VisitPathEngine } from "@modules/training/exercises/visit-path.engine.module";
+import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles-countdown.engine.module";
+import {
+  DOUBLES_COUNTDOWN_PATH,
+  DOUBLES_COUNTDOWN_START,
+} from "@modules/training/exercises/doubles-countdown.engine.module";
 import { SNAKES_LADDERS_PATH } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { checkoutPercentageDisplay } from "@lib/game/play-visit-stats";
@@ -132,6 +137,7 @@ const DART_ENGINE_RECORDERS = [
   ["halveItEngine", "recordHalveItDart"],
   ["snakesLaddersEngine", "recordSnakesLaddersDart"],
   ["visitPathEngine", "recordVisitPathDart"],
+  ["doublesCountdownEngine", "recordDoublesCountdownDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -260,6 +266,7 @@ const routinePlayMethods = {
     | HalveItEngine
     | SnakesLaddersEngine
     | VisitPathEngine
+    | DoublesCountdownEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1194,6 +1201,46 @@ const routinePlayMethods = {
     );
   },
 
+  doublesCountdownRemaining(this: RoutinePlayContext): number {
+    return (
+      this.doublesCountdownEngine?.state().remaining ?? DOUBLES_COUNTDOWN_START
+    );
+  },
+
+  /** The countdown's path as chips, paged around the current round (`chipPage`). */
+  doublesCountdownRoute(this: RoutinePlayContext): string {
+    return routeChipsOf(
+      DOUBLES_COUNTDOWN_PATH,
+      this.doublesCountdownEngine?.state().targetIndex ?? 0,
+    );
+  },
+
+  /** The current round's chip within `doublesCountdownRoute()`'s page. */
+  doublesCountdownChipIndex(this: RoutinePlayContext): number {
+    return routeChipIndexOf(
+      DOUBLES_COUNTDOWN_PATH,
+      this.doublesCountdownEngine?.state().targetIndex ?? 0,
+    );
+  },
+
+  /** The round in play out of the path's 21, as "7/21". */
+  doublesCountdownRound(this: RoutinePlayContext): string {
+    const state = this.doublesCountdownEngine?.state();
+    const round = Math.min(
+      (state?.targetIndex ?? 0) + 1,
+      DOUBLES_COUNTDOWN_PATH.length,
+    );
+    return `${round}/${DOUBLES_COUNTDOWN_PATH.length}`;
+  },
+
+  doublesCountdownHits(this: RoutinePlayContext): number {
+    return this.doublesCountdownEngine?.state().hits ?? 0;
+  },
+
+  doublesCountdownRate(this: RoutinePlayContext): string {
+    return hitRateOf(this.doublesCountdownEngine?.state());
+  },
+
   dartsThrown(this: RoutinePlayContext): number {
     return this.activeDartEngine()?.state().dartsThrown ?? 0;
   },
@@ -1344,6 +1391,7 @@ function emptyEngineSlots() {
     halveItEngine: null,
     snakesLaddersEngine: null,
     visitPathEngine: null,
+    doublesCountdownEngine: null,
   };
 }
 

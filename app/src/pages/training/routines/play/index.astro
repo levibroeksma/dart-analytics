@@ -17,6 +17,7 @@ import DoublesLockPanel from "@components/layout/training/exercises/DoublesLockP
 import HalveItPanel from "@components/layout/training/exercises/HalveItPanel.astro";
 import SnakesLaddersPanel from "@components/layout/training/exercises/SnakesLaddersPanel.astro";
 import VisitPathPanel from "@components/layout/training/exercises/VisitPathPanel.astro";
+import DoublesCountdownPanel from "@components/layout/training/exercises/DoublesCountdownPanel.astro";
 import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro";
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
@@ -118,6 +119,9 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         </template>
         <template x-if="adapter?.panel === 'visit-path' && visitPathEngine">
           <VisitPathPanel />
+        </template>
+        <template x-if="adapter?.panel === 'doubles-countdown' && doublesCountdownEngine">
+          <DoublesCountdownPanel />
         </template>
 
         <template x-if="adapter?.panel === 'tuod' && game">

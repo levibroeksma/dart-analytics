@@ -75,6 +75,7 @@ export type TrainingStepResolved = {
     | "HALVE_IT"
     | "DOUBLES_SNAKES_LADDERS"
     | "VISIT_PATH"
+    | "DOUBLES_COUNTDOWN"
     | "GAME";
   exerciseRulesetVersionKey: string | null;
   gameTypeKey: string | null;

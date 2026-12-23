@@ -4,6 +4,7 @@ import { randomCheckoutEngineFactory } from "@modules/training/exercises/random-
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
+import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { switchbladeEngineFactory } from "@modules/training/exercises/switchblade.engine.module";
@@ -365,6 +366,20 @@ const EXERCISE_FIXTURES: Record<
       dart(20, "TREBLE"),
       dart(null, "MISS"),
       dart(25, "INNER_BULL"),
+    ],
+  },
+  DOUBLES_COUNTDOWN: {
+    typeKey: "DOUBLES_COUNTDOWN",
+    rulesetKey: "DOUBLES_COUNTDOWN_V1",
+    factory: doublesCountdownEngineFactory,
+    config: {},
+    darts: [
+      dart(1, "DOUBLE"),
+      dart(1, "DOUBLE"),
+      dart(null, "MISS"),
+      dart(2, "DOUBLE"),
+      dart(null, "MISS"),
+      dart(null, "MISS"),
     ],
   },
 };

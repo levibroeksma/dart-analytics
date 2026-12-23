@@ -22,6 +22,7 @@ import type {
   HalveItState,
   SnakesLaddersState,
   VisitPathState,
+  DoublesCountdownState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -52,6 +53,16 @@ function hitRateRow(hits: number, darts: number): RoutineStatRow {
     label: "Hit rate",
     value: checkoutPercentageDisplay(hits, darts),
   };
+}
+
+/** A finishing run's closing rows (Snakes & Ladders, 420): rounds, whether it finished, darts, then hit rate. */
+function finishRunRows(metrics: Record<string, number>): RoutineStatRow[] {
+  return [
+    { label: "Rounds", value: String(metrics.rounds) },
+    { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+    { label: "Darts", value: String(metrics.darts) },
+    hitRateRow(metrics.hits, metrics.darts),
+  ];
 }
 
 /** A multi-pass exercise's closing rows: passes, any `afterPasses` rows, darts, then hit rate. */
@@ -401,20 +412,12 @@ export function summariseHalveIt(state: HalveItState): RoutineStepSummary {
 export function summariseSnakesLadders(
   state: SnakesLaddersState,
 ): RoutineStepSummary {
-  const { rounds, finishes, darts, hits } = stepMetrics(
-    "DOUBLES_SNAKES_LADDERS",
-    state,
-    NO_FACTS,
-  );
   return {
     stepKey: "DOUBLES_SNAKES_LADDERS",
     label: "Doubles Snakes & Ladders",
     rows: [
       { label: "Highest level", value: boardTargetLabel(state.highestLevel) },
-      { label: "Rounds", value: String(rounds) },
-      { label: "Finished", value: finishes === 1 ? "Yes" : "No" },
-      { label: "Darts", value: String(darts) },
-      hitRateRow(hits, darts),
+      ...finishRunRows(stepMetrics("DOUBLES_SNAKES_LADDERS", state, NO_FACTS)),
     ],
   };
 }
@@ -517,6 +520,19 @@ export function summariseVisitPath(state: VisitPathState): RoutineStepSummary {
       { label: "T20 rate", value: rate(state.trebleHits, state.trebleDarts) },
       { label: "Bull rate", value: rate(state.bullseyes, state.bullDarts) },
       { label: "Darts", value: String(darts) },
+    ],
+  };
+}
+
+export function summariseDoublesCountdown(
+  state: DoublesCountdownState,
+): RoutineStepSummary {
+  return {
+    stepKey: "DOUBLES_COUNTDOWN",
+    label: "420",
+    rows: [
+      { label: "Remaining", value: String(state.remaining) },
+      ...finishRunRows(stepMetrics("DOUBLES_COUNTDOWN", state, NO_FACTS)),
     ],
   };
 }

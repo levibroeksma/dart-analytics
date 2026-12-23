@@ -15,6 +15,7 @@ import {
   summariseHalveIt,
   summariseSnakesLadders,
   summariseVisitPath,
+  summariseDoublesCountdown,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -29,6 +30,7 @@ import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.eng
 import { switchbladeEngineFactory } from "@modules/training/exercises/switchblade.engine.module";
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
+import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
 import type { DartObservation } from "@modules/types";
@@ -529,6 +531,33 @@ describe("summariseVisitPath", () => {
     expect(summary.rows.map((r) => r.value)).toEqual(EMPTY_VISIT_PATH);
   });
 });
+
+describe("summariseDoublesCountdown", () => {
+  it("reads the remaining, rounds, finish, darts and rate", () => {
+    const engine = doublesCountdownEngineFactory.create({});
+    [
+      dart(1, "DOUBLE"),
+      dart(1, "DOUBLE"),
+      dart(null, "MISS"),
+      dart(2, "DOUBLE"),
+      dart(null, "MISS"),
+      dart(null, "MISS"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseDoublesCountdown(engine.state());
+    expect(summary.stepKey).toBe("DOUBLES_COUNTDOWN");
+    expect(summary.label).toBe("420");
+    expect(summary.rows).toEqual(COUNTDOWN_ROWS);
+  });
+});
+
+const COUNTDOWN_ROWS = [
+  { label: "Remaining", value: "412" },
+  { label: "Rounds", value: "2" },
+  { label: "Finished", value: "No" },
+  { label: "Darts", value: "6" },
+  { label: "Hit rate", value: "50.00%" },
+];
 
 const VISIT_PATH_ROWS = [
   { label: "Checkouts", value: "1" },

@@ -1010,6 +1010,23 @@ One visit of three darts per attempt: dart 1 at T20, dart 2 at T20, dart 3 at th
 
 ---
 
+## 420
+
+Configuration:
+
+```text
+duration: 10m
+
+start (fixed): 420
+path (fixed): D1 .. D20, bullseye
+```
+
+One visit of three darts per round at the round's double (the bullseye in round 21); all three are thrown. Each hit subtracts its board score from the remaining, which can go below zero; every visit moves to the next round, and the run ends after round 21. Rules: `docs/game-rules/training/exercises/420.md`.
+
+**Implemented** (`DOUBLES_COUNTDOWN_V1`, `app/src/modules/training/exercises/doubles-countdown.engine.module.ts`, seed `0094`): empty configuration, bound to the Track kernel through `trackExerciseSpec` with `isHitOn`, negated `boardScorePoints` from a start score of 420, `tallyOnTarget`, `closeAfter(3)` and `advanceToEnd`, and `ends` finishing the run after round 21 ([pending:doubles-countdown-exercise]); the step completes on the finishing dart through `COMPLETES_ON_DART`. Each dart carries its round through `doubleTargetIntent`. One turn per round. State carries the remaining, rounds, finishes, hits and darts; a finished run's remaining is its step headline (`finalRemaining`). Routine step only in V1 (2026-12-23).
+
+---
+
 ## Game Exercise
 
 Configuration:
