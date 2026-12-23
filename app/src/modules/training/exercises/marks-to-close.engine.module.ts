@@ -24,7 +24,7 @@ export const MARKS_TO_CLOSE_TARGETS: readonly BoardTarget[] = numbersPath([
 export const MARKS_TO_CLOSE = 5;
 
 /** Darts on target a visit needs before its hits count as marks. */
-export const MARKS_HIT_THRESHOLD = 2;
+const MARKS_HIT_THRESHOLD = 2;
 
 /**
  * A dart's intent: the current target's number (25 for the bull) and no

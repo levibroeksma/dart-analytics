@@ -49,6 +49,7 @@ describe("MarksToCloseEngine (A1 Routine)", () => {
     const two = play(visit(20, 2)).state();
     expect(two.marksPerTarget[0]).toBe(2);
     expect(two.targetIndex).toBe(1);
+    expect(play(visit(20, 3)).state().marksPerTarget[0]).toBe(3);
   });
 
   it("counts any bed of the number, and either bull", () => {
