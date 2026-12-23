@@ -3,11 +3,17 @@
  * Battleship Darts' fleet panel inside the thrower's seat card (`rows` slot),
  * so the visual board keeps its full size: `fleetLabel()` as the eyebrow
  * (ships afloat in the fleet under attack), one chip per ship type from
- * `shipChips()` with how many are afloat (tap once for a hit, twice for a
+ * `shipChips()` with one pip per ship of that type, lit while afloat (tap once for a hit, twice for a
  * sink, again to clear; a type all sunk is struck off) and the caption from
  * `fleetCaption()`; pulse skeletons until the state folds.
  */
-const SHIPS = ["Carrier", "Frigate", "Cruiser", "Destroyer", "Submarine"];
+const SHIPS = [
+  { label: "Carrier", count: 1 },
+  { label: "Frigate", count: 1 },
+  { label: "Cruiser", count: 1 },
+  { label: "Destroyer", count: 2 },
+  { label: "Submarine", count: 3 },
+];
 const chipClass = (index: number) =>
   `!state() ? 'animate-pulse bg-skeleton text-transparent' : { open: 'bg-accent/20 text-foreground', hit: 'bg-accent text-accent-foreground', sunk: 'bg-error-strong text-foreground', gone: 'text-muted opacity-35 line-through' }[shipChips()[${index}].state]`;
 ---
@@ -19,20 +25,24 @@ const chipClass = (index: number) =>
     x-text="fleetLabel()"
   ></span>
   <div class="grid grid-cols-2 gap-1">
-    {SHIPS.map((label, index) => (
+    {SHIPS.map(({ label, count }, index) => (
       <button
         type="button"
-        class="flex h-8 items-center justify-between rounded-row px-2 font-mono text-micro uppercase"
+        class="flex h-10 flex-col items-start justify-center gap-1 rounded-row px-2 font-mono text-micro uppercase"
         :class={chipClass(index)}
         aria-label={`Call ${label}`}
         :aria-pressed={`!!state() && shipChips()[${index}].state !== 'open'`}
         @click={`state() && tapShip(shipChips()[${index}].ship)`}
       >
         <span>{label}</span>
-        <span
-          class="tabular-nums"
-          x-text={`state() ? shipChips()[${index}].afloat : ''`}
-        />
+        <span class="flex gap-1">
+          {Array.from({ length: count }, (_, pip) => (
+            <span
+              class="h-1 w-3 rounded-full bg-current"
+              :class={`!state() || shipChips()[${index}].afloat > ${pip} ? 'opacity-80' : 'opacity-20'`}
+            />
+          ))}
+        </span>
       </button>
     ))}
   </div>
