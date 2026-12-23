@@ -51,6 +51,7 @@ const EVERY_RULESET = [
   "LAWN_DARTS_V1",
   "MICKEY_MOUSE_V1",
   "MULLIGAN_V1",
+  "NEIGHBOURS_V1",
   "NOUGHTS_AND_CROSSES_V1",
   "OVERS_V1",
   "POKER_DARTS_V1",
@@ -114,6 +115,7 @@ const VISUAL_RULESETS = [
   "LAWN_DARTS_V1",
   "MICKEY_MOUSE_V1",
   "MULLIGAN_V1",
+  "NEIGHBOURS_V1",
   "NOUGHTS_AND_CROSSES_V1",
   "OVERS_V1",
   "POKER_DARTS_V1",
@@ -1000,5 +1002,21 @@ describe("BATTLESHIP_DARTS_V1", () => {
   it("belongs to the BATTLESHIP_DARTS game type with the board tag", () => {
     expect(GAME_TYPE_BY_RULESET.BATTLESHIP_DARTS_V1).toBe("BATTLESHIP_DARTS");
     expect(STATS_TAGS.BATTLESHIP_DARTS_V1).toEqual(["board"]);
+  });
+});
+
+describe("NEIGHBOURS_V1", () => {
+  it("takes the per-dart pairs: a mark and its picks ride on each dart", () => {
+    expect(RULESET_CAPABILITIES.NEIGHBOURS_V1).toEqual(
+      RULESET_CAPABILITIES.MULLIGAN_V1,
+    );
+    expect(supportsMode("NEIGHBOURS_V1", "RECREATIONAL", "QUICK_SCORE")).toBe(
+      false,
+    );
+  });
+
+  it("belongs to the NEIGHBOURS game type with the board tag", () => {
+    expect(GAME_TYPE_BY_RULESET.NEIGHBOURS_V1).toBe("NEIGHBOURS");
+    expect(STATS_TAGS.NEIGHBOURS_V1).toEqual(["board"]);
   });
 });

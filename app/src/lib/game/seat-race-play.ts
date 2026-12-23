@@ -222,6 +222,38 @@ export function storeFoldedState<TConfig, TState>(
 }
 
 /**
+ * A play page's `previewSegments()` where a dart's hit depends on the thrower's
+ * seat before the visit: folds every turn but the last, finds its thrower,
+ * and lets `judge` mark each of its darts (Bingo Darts, Neighbours).
+ */
+export function seatJudgedPreview<
+  TConfig,
+  TSeat extends { participantRef: string },
+>(
+  fold: (facts: EngineFacts, config: TConfig) => { seats: readonly TSeat[] },
+  judge: (seat: TSeat, darts: readonly DartFact[]) => readonly boolean[],
+) {
+  return function previewSegments(this: {
+    hiddenTurnKey: string | null;
+    $store: { game: EngineFacts & { configSnapshot: TConfig | null } };
+  }): GamePreviewSegment[] {
+    const { turns, stages, configSnapshot } = this.$store.game;
+    const last = turns.at(-1);
+    const before =
+      last && configSnapshot
+        ? fold(
+            { stages, turns: turns.slice(0, -1) },
+            configSnapshot,
+          ).seats.find((seat) => seat.participantRef === last.participantRef)
+        : undefined;
+    const marked = before && last ? judge(before, last.darts) : [];
+    return playPreviewSegments(turns, this.hiddenTurnKey, (_dart, index) =>
+      marked[index] ? "hit" : "miss",
+    );
+  };
+}
+
+/**
  * A whole seated number/bull/miss play page with one winner (Hare and Hounds,
  * English Cricket): `numberBullMissBoardPlay` for `spec`, the game's
  * `readouts`, then `seatRaceResults` with `seatResult` and `noWinner`.

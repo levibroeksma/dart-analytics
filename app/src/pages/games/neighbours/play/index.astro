@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import GameLayout from "@layouts/GameLayout.astro";
+import Neighbours from "@components/layout/games/interfaces/Neighbours.astro";
+import NeighboursResults from "@components/layout/games/result-modals/NeighboursResults.astro";
+import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
+---
+
+<GameLayout
+  title="Neighbours — Play"
+  gameTitle="Neighbours"
+  gameSubtitleExpr="hasActiveSession ? subtitle() : ''"
+  x-data="neighboursPlay()"
+  @confirm-exit.window="abandonAndExit()"
+>
+  <PlayPageShell setupHref="/games/neighbours/setup">
+    {/* Gameplay view */}
+    <Neighbours
+      x-show="!finished && hasActiveSession"
+      x-cloak
+    />
+
+    {/* Results modal (overlay) */}
+    <NeighboursResults />
+  </PlayPageShell>
+</GameLayout>

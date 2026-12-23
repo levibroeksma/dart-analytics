@@ -63,6 +63,37 @@ describe("insertBatchRecords rendered SQL", () => {
     ]);
   });
 
+  it("writes a dart's picks after the darts, one row per pick", async () => {
+    const { insertBatchRecords } =
+      await import("@repositories/session.repository");
+    const before = rendered.statements.length;
+    const [turn] = BATCH.turns;
+    const picks = [
+      { id: "pk1", pickNumber: 1, targetNumber: 5 },
+      { id: "pk2", pickNumber: 2, targetNumber: 1 },
+    ];
+    await insertBatchRecords({
+      ...BATCH,
+      turns: [{ ...turn, darts: [{ ...turn.darts[0], picks }] }],
+    } as never);
+
+    const written = rendered.statements.slice(before);
+    expect(
+      written.map(
+        (statement) => /^insert into "(\w+)"/.exec(statement.sql)?.[1],
+      ),
+    ).toEqual([
+      "exercise_stages",
+      "turns",
+      "darts",
+      "dart_picks",
+      "session_write_idempotency",
+    ]);
+    expect(written[3].params).toEqual(
+      expect.arrayContaining(["pk1", "d1", 1, 5, "pk2", 2, 1]),
+    );
+  });
+
   it("writes only the idempotency record for a batch with no stages and no turns", async () => {
     const { insertBatchRecords } =
       await import("@repositories/session.repository");

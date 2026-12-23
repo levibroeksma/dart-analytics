@@ -191,7 +191,7 @@ describe("gamesIndex", () => {
 
     expect(page.shownCount()).toBe(page.visibleCount());
     page.filter = { ...page.filter, players: 3 };
-    expect(page.shownCount()).toBe(15);
+    expect(page.shownCount()).toBe(16);
     page.filter = { ...page.filter, opponents: ["DARTBOT"] };
     expect(page.shownCount()).toBe(1);
     page.filter = { ...page.filter, players: 1, levels: [3] };

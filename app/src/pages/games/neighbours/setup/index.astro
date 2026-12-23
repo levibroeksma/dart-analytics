@@ -1,0 +1,12 @@
+---
+export const prerender = true;
+import GameSetupPage from "@components/layout/games/setup/GameSetupPage.astro";
+import NeighboursSetupForm from "@components/layout/games/setup/NeighboursSetupForm.astro";
+---
+
+<GameSetupPage
+  title="Neighbours"
+  x-data="neighboursSetup()"
+>
+  <NeighboursSetupForm />
+</GameSetupPage>

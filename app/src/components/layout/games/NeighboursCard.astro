@@ -1,0 +1,40 @@
+---
+/**
+ * Neighbours' scorecard inside the thrower's seat card (`rows` slot), so the
+ * visual board keeps its full size: `cardLabel()` as the eyebrow (targets
+ * still open), the 23 cells of `cardCells()` (1-20, then Red Bull, Green
+ * Bull and Triple 20; marked, open, or offered and picked while a dart waits
+ * for its pick, when an offered number is tappable) and `cardCaption()`
+ * (the pick to make, or the throws left); pulse skeletons until the state
+ * folds.
+ */
+const CELLS = 23;
+const cellClass = (index: number) =>
+  `!state() ? 'animate-pulse bg-skeleton text-transparent' : { marked: 'bg-accent text-accent-foreground', open: 'bg-accent/15 text-muted', option: 'bg-accent/30 text-foreground ring-1 ring-accent', picked: 'bg-accent-bright text-accent-foreground' }[cardCells()[${index}].state]`;
+---
+
+<div class="flex min-w-0 flex-col gap-1.5">
+  <span
+    class="h-4 font-mono text-eyebrow-sm font-semibold uppercase text-muted"
+    :class="!state() && 'animate-pulse rounded-row bg-skeleton'"
+    x-text="cardLabel()"
+  ></span>
+  <div class="grid grid-cols-6 gap-1">
+    {Array.from({ length: CELLS }, (_, index) => (
+      <button
+        type="button"
+        class="flex h-6 items-center justify-center rounded-row font-mono text-micro tabular-nums"
+        :class={cellClass(index)}
+        :disabled={`!state() || cardCells()[${index}].state !== 'option' && cardCells()[${index}].state !== 'picked'`}
+        :aria-label={`state() ? cardCells()[${index}].label + ' ' + cardCells()[${index}].state : 'Loading'`}
+        @click={`state() && tapCell(cardCells()[${index}].target)`}
+        x-text={`state() ? cardCells()[${index}].label : ''`}
+      />
+    ))}
+  </div>
+  <span
+    class="h-4 truncate font-mono text-micro uppercase text-muted"
+    :class="!state() && 'animate-pulse rounded-row bg-skeleton'"
+    x-text="cardCaption()"
+  ></span>
+</div>

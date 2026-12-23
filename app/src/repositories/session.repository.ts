@@ -5,6 +5,7 @@ import {
   captureModes,
   configurationTemplates,
   dartDeclarations,
+  dartPicks,
   dartZones,
   darts,
   exerciseConfigurations,
@@ -516,6 +517,21 @@ function batchDartRows(input: BatchInsertInput, now: string) {
   );
 }
 
+/** The `dart_picks` rows of a batch, every dart's picks in pick order. */
+function batchPickRows(input: BatchInsertInput, now: string) {
+  return input.turns.flatMap((turn) =>
+    turn.darts.flatMap((dart) =>
+      (dart.picks ?? []).map((pick) => ({
+        id: pick.id,
+        dartId: dart.id,
+        pickNumber: pick.pickNumber,
+        targetNumber: pick.targetNumber,
+        createdAt: now,
+      })),
+    ),
+  );
+}
+
 export async function insertBatchRecords(
   input: BatchInsertInput,
 ): Promise<{ stages: number; turns: number; darts: number }> {
@@ -524,6 +540,7 @@ export async function insertBatchRecords(
     const stageRows = batchStageRows(input, now);
     const turnRows = batchTurnRows(input, now);
     const dartRows = batchDartRows(input, now);
+    const pickRows = batchPickRows(input, now);
     const created = {
       stages: stageRows.length,
       turns: turnRows.length,
@@ -538,6 +555,9 @@ export async function insertBatchRecords(
     }
     if (dartRows.length > 0) {
       await tx.insert(darts).values(dartRows);
+    }
+    if (pickRows.length > 0) {
+      await tx.insert(dartPicks).values(pickRows);
     }
 
     await tx.insert(sessionWriteIdempotency).values({

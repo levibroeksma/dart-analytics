@@ -96,6 +96,7 @@ export const RULESET_CAPABILITIES: Readonly<
   LAWN_DARTS_V1: [DETAILED_DARTS, VISUAL_BOARD],
   SNOOKER_DARTS_V1: [DETAILED_DARTS, VISUAL_BOARD],
   BATTLESHIP_DARTS_V1: [VISUAL_BOARD],
+  NEIGHBOURS_V1: [DETAILED_DARTS, VISUAL_BOARD],
 };
 
 /**
@@ -170,6 +171,7 @@ export const STATS_TAGS: Readonly<
   LAWN_DARTS_V1: ["board"],
   SNOOKER_DARTS_V1: ["board"],
   BATTLESHIP_DARTS_V1: ["board"],
+  NEIGHBOURS_V1: ["board"],
 };
 
 /** Which game page (`10-Statistics/00-Overview.md` §6 `:gameTypeKey`) each ruleset version belongs to. */
@@ -184,6 +186,7 @@ export const GAME_TYPE_BY_RULESET: Readonly<
   LAWN_DARTS_V1: "LAWN_DARTS",
   SNOOKER_DARTS_V1: "SNOOKER_DARTS",
   BATTLESHIP_DARTS_V1: "BATTLESHIP_DARTS",
+  NEIGHBOURS_V1: "NEIGHBOURS",
   "121_V1": "ONE_TWENTY_ONE",
   "121_V2": "ONE_TWENTY_ONE",
   SINGLES_V1: "SINGLES_TRAINING",

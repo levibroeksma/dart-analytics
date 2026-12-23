@@ -1079,6 +1079,17 @@ describe("appendBatch", () => {
       );
     });
 
+    it("numbers a dart's picks into their own rows", async () => {
+      const batch = declaredBatch("HIT_CRUISER");
+      Object.assign(batch.stages[0]!.turns[0]!.darts[0]!, { picks: [5, 1] });
+      await appendBatch("player-1", "session-1", "idem-1", batch);
+      const [records] = vi.mocked(repo.insertBatchRecords).mock.calls[0]!;
+      expect(records.turns[0]!.darts[0]!.picks).toEqual([
+        { id: expect.any(String), pickNumber: 1, targetNumber: 5 },
+        { id: expect.any(String), pickNumber: 2, targetNumber: 1 },
+      ]);
+    });
+
     it("stores the declaration's lookup id on the dart row", async () => {
       const result = await appendBatch(
         "player-1",

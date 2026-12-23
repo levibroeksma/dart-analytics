@@ -84,6 +84,14 @@ describe("a dart's declared result", () => {
     expect("declaredResultKey" in plain!.darts[0]!).toBe(false);
   });
 
+  it("carries a dart's picks the same way", () => {
+    const [turn] = rowsToTurns([row({ picks: [13, 10] })]);
+    expect(turn!.darts[0]!.picks).toEqual([13, 10]);
+    const facts = replayFacts([stage()], [turn!]);
+    expect(facts.turns[0]!.darts[0]!.picks).toEqual([13, 10]);
+    expect("picks" in rowsToTurns([row()])[0]!.darts[0]!).toBe(false);
+  });
+
   it("survives the replay wire schema", () => {
     const [turn] = rowsToTurns([
       row({

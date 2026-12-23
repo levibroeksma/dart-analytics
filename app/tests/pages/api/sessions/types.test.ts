@@ -311,4 +311,12 @@ describe("DartFact declared result", () => {
     expect(turnWith({ declaredResultKey: null }).success).toBe(true);
     expect(turnWith({ declaredResultKey: 6 }).success).toBe(false);
   });
+
+  it("carries one or two picked board numbers, never none, three or off the board", () => {
+    const parsed = turnWith({ picks: [5, 1] });
+    expect(parsed.success && parsed.data.darts[0].picks).toEqual([5, 1]);
+    expect(turnWith({ picks: [] }).success).toBe(false);
+    expect(turnWith({ picks: [1, 2, 3] }).success).toBe(false);
+    expect(turnWith({ picks: [21] }).success).toBe(false);
+  });
 });

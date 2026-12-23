@@ -34,6 +34,7 @@ import type { BowlsDartsEngine } from "@modules/game/bowls-darts.engine.module";
 import type { LawnDartsEngine } from "@modules/game/lawn-darts.engine.module";
 import type { SnookerDartsEngine } from "@modules/game/snooker-darts.engine.module";
 import type { BattleshipDartsEngine } from "@modules/game/battleship-darts.engine.module";
+import type { NeighboursEngine } from "@modules/game/neighbours.engine.module";
 import type { TennisDartsEngine } from "@modules/game/tennis-darts.engine.module";
 import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type { BlackjackDartsEngine } from "@modules/game/blackjack-darts.engine.module";
@@ -91,6 +92,9 @@ import type {
   BattleshipDartsSeatState,
   BattleshipDartsState,
   BattleshipShipKey,
+  NeighboursSeatState,
+  NeighboursState,
+  NeighboursSpecialTarget,
   TennisDartsState,
   BlackjackDartsState,
   BlackjackRank,
@@ -160,6 +164,7 @@ import type {
   LawnDartsSnapshot,
   SnookerDartsSnapshot,
   BattleshipDartsSnapshot,
+  NeighboursSnapshot,
   TennisDartsSnapshot,
   BlackjackDartsSnapshot,
   PokerDartsSnapshot,
@@ -857,6 +862,9 @@ export type SnookerDartsSetupContext = GotchaSetupContext;
 
 /** Battleship Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
 export type BattleshipDartsSetupContext = GotchaSetupContext;
+
+/** Neighbours setup: solo or up to three guests, in setup order; nothing else to set. */
+export type NeighboursSetupContext = GotchaSetupContext;
 
 /** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type TennisDartsSetupContext = GotchaSetupContext & {
@@ -2607,6 +2615,55 @@ export type BattleshipDartsResultsSnapshot =
 export type BattleshipDartsStanding = Standing<
   BattleshipDartsSeatResult & { place: string }
 >;
+
+/** One seat's Neighbours result: whether it won, targets marked out of 23 and darts thrown. */
+export type NeighboursSeatResult = Pick<
+  NeighboursSeatState,
+  "participantRef" | "sideKey" | "won" | "darts"
+> & { targets: number };
+
+/** Stored final snapshot of a Neighbours session; `winningSideKey` is the first seat to mark all 23 targets. */
+export type NeighboursResultsSnapshot = SeatRaceResults<NeighboursSeatResult>;
+
+/** One standings row on the Neighbours results sheet: the winner first. */
+export type NeighboursStanding = Standing<
+  NeighboursSeatResult & { place: string }
+>;
+
+/** One cell of the Neighbours scorecard: a number 1-20 or a special target, its label, and whether it is marked, open, offered as a pick, or picked. */
+export type NeighboursCardCell = {
+  target: number | NeighboursSpecialTarget;
+  label: string;
+  state: "marked" | "open" | "option" | "picked";
+};
+
+/** A dart held for the player's pick: the dart, the numbers on offer, how many to pick, and the picks so far. */
+export type NeighboursPendingPick = {
+  observation: DartObservation;
+  options: number[];
+  count: number;
+  picks: number[];
+};
+
+/** Alpine context of the Neighbours play page: per-seat targets and darts readouts, the thrower's scorecard (eyebrow, 23 cells, caption), the dart held for a pick and the standings. */
+export interface NeighboursPlayContext
+  extends
+    NumberBullMissRaceContext<
+      NeighboursPlayContext,
+      NeighboursSnapshot,
+      NeighboursEngine,
+      NeighboursResultsSnapshot,
+      NeighboursState
+    >,
+    SeatLabelReadouts<NeighboursPlayContext, "targets" | "darts"> {
+  pending: NeighboursPendingPick | null;
+  hiddenTurnKey: string | null;
+  tapCell(this: NeighboursPlayContext, target: number): Promise<void>;
+  cardLabel(this: NeighboursPlayContext): string;
+  cardCells(this: NeighboursPlayContext): NeighboursCardCell[];
+  cardCaption(this: NeighboursPlayContext): string;
+  standings(this: NeighboursPlayContext): NeighboursStanding[];
+}
 
 /** One ship chip in Battleship Darts' fleet panel: the ship, its label, how many are afloat, and whether it is the pending call (hit or sunk), still open to call, or all sunk. */
 export type BattleshipShipChip = {
