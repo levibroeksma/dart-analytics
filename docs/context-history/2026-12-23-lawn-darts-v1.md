@@ -1,4 +1,4 @@
-Lawn Darts V1, from engine to screens in one PR ([pending:lawn-darts-rounds]):
+Lawn Darts V1, from engine to screens in one PR (D0627):
 - `lawn-darts.engine.module.ts`, hand-written on the dart shell over one `SHARED` stage through the shared dart walk:
   - Two seats; seat 1 throws first every round, two darts each at the bull.
   - An inner bull is a ringer worth 3; `settleRound` gives the seat with more ringers the difference, equal ringers nothing, and voids a gain past 21 as a bust.
