@@ -1,4 +1,4 @@
-Snooker Darts V1, with the schema change it needs ([pending:snooker-darts-breaks], [pending:dart-intent-number-without-ring]):
+Snooker Darts V1, with the schema change it needs (D0629, D0628):
 
 - Migration `0056` drops `chk_dart_target_consistency`, so a dart may store an intended number with no ring; the API's `DartFact` drops the mirrored refinement.
 - `snooker-darts.engine.module.ts`, hand-written on the dart shell through the shared dart walk over one `SHARED` stage:
