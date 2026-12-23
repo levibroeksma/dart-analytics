@@ -48,6 +48,7 @@ const ENGINE_FAMILIES: readonly [
   ["checkoutPyramidEngine", "freeAim"],
   ["setupFinishEngine", "setupFinish"],
   ["halvingDoublesEngine", "halvingDoubles"],
+  ["checkoutTiersEngine", "freeAim"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */

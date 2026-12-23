@@ -239,16 +239,27 @@ export type SetupFinishState = CheckoutRunState &
   Record<"targetIndex" | "setupTotal" | "setups" | "cleared", number>;
 
 /**
- * Halving Doubles state, derived by replaying `facts()`
- * (`foldHalvingDoublesState`). `targetIndex` is the listed double and
- * `remaining` what is left of it, so the double in play is half of it.
- * `points` is the exercise-points total, which can be negative, and
- * `lastPoints` what the last judged double added to it.
+ * A one-visit checkout run that also keeps exercise points: `targetIndex` is
+ * the listed target, `remaining` what is left of it, `points` the total and
+ * `lastPoints` what the last judged target added to it.
  */
-export type HalvingDoublesState = CheckoutRunState &
+type CheckoutPointsRunState = CheckoutRunState &
   Record<"targetIndex" | "remaining" | "points" | "checkouts", number> & {
     lastPoints: number | null;
   };
+
+/**
+ * Halving Doubles state, derived by replaying `facts()`
+ * (`foldHalvingDoublesState`). The double in play is half of `remaining`;
+ * `points` can be negative.
+ */
+export type HalvingDoublesState = CheckoutPointsRunState;
+
+/**
+ * Checkout Tiers ("Hubbe") state, derived by replaying `facts()`
+ * (`foldCheckoutTiersState`). `targetIndex` counts the outshots up from 101.
+ */
+export type CheckoutTiersState = CheckoutPointsRunState;
 
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";

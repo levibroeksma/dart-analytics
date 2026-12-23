@@ -48,6 +48,7 @@ const REGISTRY: Record<string, ExerciseRulesetValidator> = {
   CHECKOUT_PYRAMID_V1: makeConfigValidator(CheckoutPyramidV1Config),
   SETUP_FINISH_V1: makeConfigValidator(SetupFinishV1Config),
   HALVING_DOUBLES_V1: makeConfigValidator(EmptyV1Config),
+  CHECKOUT_TIERS_V1: makeConfigValidator(EmptyV1Config),
 };
 
 export function getExerciseRulesetValidator(
@@ -85,6 +86,7 @@ const DART_WRITING_RULESET_VERSION_KEYS = new Set([
   "CHECKOUT_PYRAMID_V1",
   "SETUP_FINISH_V1",
   "HALVING_DOUBLES_V1",
+  "CHECKOUT_TIERS_V1",
 ]);
 
 export function exerciseRulesetWritesDarts(

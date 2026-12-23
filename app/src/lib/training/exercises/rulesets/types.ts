@@ -29,7 +29,8 @@ export type ExerciseRulesetVersionKey =
   | "BULL_RUN_V1"
   | "CHECKOUT_PYRAMID_V1"
   | "SETUP_FINISH_V1"
-  | "HALVING_DOUBLES_V1";
+  | "HALVING_DOUBLES_V1"
+  | "CHECKOUT_TIERS_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -419,4 +420,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   CHECKOUT_PYRAMID_V1: CheckoutPyramidV1Config,
   SETUP_FINISH_V1: SetupFinishV1Config,
   HALVING_DOUBLES_V1: EmptyV1Config,
+  CHECKOUT_TIERS_V1: EmptyV1Config,
 };
