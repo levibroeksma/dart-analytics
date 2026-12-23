@@ -229,3 +229,12 @@ describe("Marks to Close (A1 Routine) validator", () => {
     expect(exerciseRulesetWritesDarts("MARKS_TO_CLOSE_V1")).toBe(true);
   });
 });
+
+describe("Bull Run (Bullseye 500) validator", () => {
+  it("resolves BULL_RUN_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("BULL_RUN_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { goal: 300 } }).ok).toBe(false);
+    expect(exerciseRulesetWritesDarts("BULL_RUN_V1")).toBe(true);
+  });
+});

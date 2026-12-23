@@ -4529,6 +4529,103 @@ describe("routinePlay — A1 Routine play", () => {
   });
 });
 
+const BULL_RUN_STEP = {
+  ...SNAKES_LADDERS_STEP,
+  exerciseTypeKey: "BULL_RUN",
+  exerciseRulesetVersionKey: "BULL_RUN_V1",
+};
+
+describe("routinePlay — Bullseye 500 play", () => {
+  const BULLSEYE = {
+    hitTargetNumber: 25,
+    hitZoneKey: "INNER_BULL" as const,
+    locationX: 0,
+    locationY: 0,
+  };
+  const OUTER = { ...BULLSEYE, hitZoneKey: "OUTER_BULL" as const };
+  const MISS = {
+    hitTargetNumber: null,
+    hitZoneKey: "MISS" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    Object.defineProperty(globalThis, "location", {
+      value: { href: "" },
+      writable: true,
+      configurable: true,
+    });
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [BULL_RUN_STEP] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("reads zeros and no target label before the step opens", () => {
+    const store = makeStore();
+    expect(store.bullRunTotal()).toBe(0);
+    expect(store.bullRunBest()).toBe(0);
+    expect(store.bullRunResets()).toBe(0);
+    expect(store.bullRunTargetLabel()).toBe("");
+  });
+
+  it("builds the total and resets it on a miss, keeping the best", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.bullRunEngine);
+
+    [BULLSEYE, OUTER].forEach((d) => store.recordBullRunDart(d));
+    expect(store.bullRunTotal()).toBe(75);
+    store.recordBullRunDart(MISS);
+    expect(store.bullRunTotal()).toBe(0);
+    expect(store.bullRunBest()).toBe(75);
+    expect(store.bullRunResets()).toBe(1);
+    expect(store.bullRunRate()).toBe("66.67%");
+  });
+
+  it("previews either bull as a hit and the empty slots as the bull", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+
+    store.recordBullRunDart(OUTER);
+    store.recordBullRunDart(MISS);
+    expect(store.previewSegments()).toMatchObject([
+      { status: "hit" },
+      { status: "miss" },
+      { status: "empty", label: "BULL" },
+    ]);
+  });
+
+  it("completes the step on the dart that reaches 500, mid-visit", async () => {
+    const sessionApi = await import("@client/api/sessions");
+    vi.mocked(sessionApi.appendBatch).mockResolvedValue(undefined as never);
+    vi.mocked(sessionApi.completeSession).mockResolvedValue(undefined as never);
+    vi.mocked(trainingApi.completeTraining).mockResolvedValue({
+      activityId: "act-1",
+      completedAt: "2026-12-23T12:00:00.000Z",
+    });
+    const store = makeStore();
+    await startRoutine(store);
+
+    for (let i = 0; i < 10; i += 1) store.recordBullRunDart(BULLSEYE);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(sessionApi.appendBatch).toHaveBeenCalledTimes(1);
+    expect(store.stepSummaries[0]).toMatchObject({ stepKey: "BULL_RUN" });
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

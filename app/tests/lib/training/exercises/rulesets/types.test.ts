@@ -13,6 +13,7 @@ import {
   VisitPathV1Config,
   DoublesCountdownV1Config,
   MarksToCloseV1Config,
+  BullRunV1Config,
   SwitchbladeV1Config,
   DoublesLockV1Config,
   SwitchingChainV1Config,
@@ -478,6 +479,17 @@ describe("MarksToCloseV1Config", () => {
     expect(EXERCISE_RULESET_CONFIGS.MARKS_TO_CLOSE_V1).toBe(
       MarksToCloseV1Config,
     );
+  });
+});
+
+describe("BullRunV1Config", () => {
+  it("is the empty config; the bull and the 500 goal are fixed", () => {
+    expect(BullRunV1Config).toBe(EmptyV1Config);
+    expect(BullRunV1Config.safeParse({ goal: 300 }).success).toBe(false);
+  });
+
+  it("is registered under BULL_RUN_V1", () => {
+    expect(EXERCISE_RULESET_CONFIGS.BULL_RUN_V1).toBe(BullRunV1Config);
   });
 });
 

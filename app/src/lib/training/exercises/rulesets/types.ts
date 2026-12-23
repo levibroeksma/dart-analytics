@@ -25,7 +25,8 @@ export type ExerciseRulesetVersionKey =
   | "DOUBLES_SNAKES_LADDERS_V1"
   | "VISIT_PATH_V1"
   | "DOUBLES_COUNTDOWN_V1"
-  | "MARKS_TO_CLOSE_V1";
+  | "MARKS_TO_CLOSE_V1"
+  | "BULL_RUN_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -365,6 +366,14 @@ export const MarksToCloseV1Config = EmptyV1Config;
 
 export type MarksToCloseConfigData = z.infer<typeof MarksToCloseV1Config>;
 
+/**
+ * Bull Run v1 ("Bullseye 500"): nothing to configure; the bull and the
+ * 500 goal are fixed (`docs/game-rules/training/exercises/bullseye-500.md`).
+ */
+export const BullRunV1Config = EmptyV1Config;
+
+export type BullRunConfigData = z.infer<typeof BullRunV1Config>;
+
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
   z.ZodType
@@ -387,4 +396,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   VISIT_PATH_V1: VisitPathV1Config,
   DOUBLES_COUNTDOWN_V1: DoublesCountdownV1Config,
   MARKS_TO_CLOSE_V1: MarksToCloseV1Config,
+  BULL_RUN_V1: BullRunV1Config,
 };

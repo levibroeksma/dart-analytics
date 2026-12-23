@@ -24,6 +24,7 @@ import type {
   VisitPathState,
   DoublesCountdownState,
   MarksToCloseState,
+  BullRunState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -550,6 +551,24 @@ export function summariseMarksToClose(
       { label: "Marks", value: `${metrics.marks}/45` },
       { label: "Closed", value: `${metrics.closed}/9` },
       ...finishRunRows({ ...metrics, rounds: state.round }),
+    ],
+  };
+}
+
+/** Bullseye 500's result: the best total, resets, whether it reached 500, darts, then the either-bull and bullseye rates. */
+export function summariseBullRun(state: BullRunState): RoutineStepSummary {
+  const metrics = stepMetrics("BULL_RUN", state, NO_FACTS);
+  const rate = (hits: number) => checkoutPercentageDisplay(hits, metrics.darts);
+  return {
+    stepKey: "BULL_RUN",
+    label: "Bullseye 500",
+    rows: [
+      { label: "Best total", value: String(metrics.bestTotal) },
+      { label: "Resets", value: String(metrics.resets) },
+      { label: "Finished", value: metrics.finishes === 1 ? "Yes" : "No" },
+      { label: "Darts", value: String(metrics.darts) },
+      { label: "Bull rate", value: rate(metrics.hits) },
+      { label: "Bullseye rate", value: rate(metrics.bullseyes) },
     ],
   };
 }

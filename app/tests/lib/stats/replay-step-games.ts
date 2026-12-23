@@ -5,6 +5,7 @@ import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.eng
 import { doublesLockEngineFactory } from "@modules/training/exercises/doubles-lock.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
+import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -395,6 +396,18 @@ const EXERCISE_FIXTURES: Record<
       dart(19, "SINGLE"),
       dart(null, "MISS"),
       dart(null, "MISS"),
+    ],
+  },
+  BULL_RUN: {
+    typeKey: "BULL_RUN",
+    rulesetKey: "BULL_RUN_V1",
+    factory: bullRunEngineFactory,
+    config: {},
+    darts: [
+      dart(25, "OUTER_BULL"),
+      dart(25, "INNER_BULL"),
+      dart(null, "MISS"),
+      dart(25, "INNER_BULL"),
     ],
   },
 };

@@ -157,6 +157,23 @@ export const STEP_METRIC_SPECS: Readonly<
     marks: "max",
     closed: "max",
   }),
+
+  BULL_RUN: {
+    metrics: {
+      bestTotal: "max",
+      resets: "sum",
+      bullseyes: "sum",
+      finishes: "sum",
+      darts: "sum",
+      hits: "sum",
+    },
+    headline: "bestTotal",
+    direction: "higher",
+    rates: [
+      ["hits", "darts"],
+      ["bullseyes", "darts"],
+    ],
+  },
 };
 
 /**
@@ -272,6 +289,12 @@ const STATE_FIELDS: Readonly<
   DOUBLES_COUNTDOWN: finishRunFields({ rounds: "rounds" }),
 
   MARKS_TO_CLOSE: finishRunFields({ marks: "marks", closed: "closed" }),
+
+  BULL_RUN: finishRunFields({
+    bestTotal: "bestTotal",
+    resets: "resets",
+    bullseyes: "bullseyes",
+  }),
 };
 
 /**

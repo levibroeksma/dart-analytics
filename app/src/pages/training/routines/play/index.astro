@@ -19,6 +19,7 @@ import SnakesLaddersPanel from "@components/layout/training/exercises/SnakesLadd
 import VisitPathPanel from "@components/layout/training/exercises/VisitPathPanel.astro";
 import DoublesCountdownPanel from "@components/layout/training/exercises/DoublesCountdownPanel.astro";
 import MarksToClosePanel from "@components/layout/training/exercises/MarksToClosePanel.astro";
+import BullRunPanel from "@components/layout/training/exercises/BullRunPanel.astro";
 import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro";
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
@@ -126,6 +127,9 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         </template>
         <template x-if="adapter?.panel === 'marks-to-close' && marksToCloseEngine">
           <MarksToClosePanel />
+        </template>
+        <template x-if="adapter?.panel === 'bull-run' && bullRunEngine">
+          <BullRunPanel />
         </template>
 
         <template x-if="adapter?.panel === 'tuod' && game">
