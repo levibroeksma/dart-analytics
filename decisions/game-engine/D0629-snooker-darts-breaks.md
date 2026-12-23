@@ -1,5 +1,5 @@
 ---
-id: pending
+id: D0629
 status: accepted
 date: 2026-12-23
 origin: contemporaneous
@@ -22,7 +22,7 @@ Snooker Darts (`docs/game-rules/rulesets/snooker-darts.md`) is a frame of snooke
 ## Decision Drivers
 
 - Pots, fouls, breaks and the winner must be derived from stored darts.
-- The call must be stored, because a missed colour's foul depends on it ([pending:dart-intent-number-without-ring]).
+- The call must be stored, because a missed colour's foul depends on it (D0628).
 - The visual board keeps its full size.
 
 ## Considered Options

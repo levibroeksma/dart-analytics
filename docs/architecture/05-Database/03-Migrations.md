@@ -1213,7 +1213,7 @@ Contains:
 `migrate:down` drops the view and recreates `0039`'s definition. `database/verification/0055_x01_checkout_darts_coordinates_checks.sql` (4 checks) passed on the scratch database, as did a rollback and re-apply and `db:drift:ci`. <!-- 2026-11-12 -->
 ## 0056_dart_intent_number_without_zone.sql
 
-Drop `chk_dart_target_consistency` from `darts`, so a dart may record an intended target number with no intended zone. Snooker Darts stores a called colour this way: any ring pots it, so naming a ring would store an aim the player never held ([pending:dart-intent-number-without-ring]). <!-- 2026-12-23 -->
+Drop `chk_dart_target_consistency` from `darts`, so a dart may record an intended target number with no intended zone. Snooker Darts stores a called colour this way: any ring pots it, so naming a ring would store an aim the player never held (D0628). <!-- 2026-12-23 -->
 
 Contains:
 
