@@ -29,6 +29,7 @@ export type StepAdapterKey =
   | "MARKS_TO_CLOSE"
   | "BULL_RUN"
   | "CHECKOUT_PYRAMID"
+  | "SETUP_FINISH"
   | `GAME:${string}`;
 
 /** The play page's own `x-if` switch — one template block per panel. */
@@ -53,6 +54,7 @@ export type StepPanel =
   | "marks-to-close"
   | "bull-run"
   | "checkout-pyramid"
+  | "setup-finish"
   | "tuod"
   | "score-training"
   | "one-twenty-one"

@@ -7,9 +7,10 @@ export const TIP_SLIDE_MS = 440;
 /**
  * Sets `inert` on every sibling along the path from `root` up to the body, so
  * keyboard focus cannot reach content the paused screen covers. Returns the
- * elements it marked; an element already `inert` is left to its owner.
+ * release, which lifts it once; an element already `inert` is left to its
+ * owner.
  */
-function isolate(root: Element): Element[] {
+function isolate(root: Element): () => void {
   const marked: Element[] = [];
   for (let node = root; node.parentElement; node = node.parentElement) {
     for (const sibling of node.parentElement.children) {
@@ -19,7 +20,9 @@ function isolate(root: Element): Element[] {
       marked.push(sibling);
     }
   }
-  return marked;
+  return () => {
+    for (const element of marked.splice(0)) element.removeAttribute("inert");
+  };
 }
 
 /**
@@ -36,12 +39,7 @@ function isolate(root: Element): Element[] {
 export function pausedTipsData(readKey: () => string | null | undefined) {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let last: string | null = null;
-  let marked: Element[] = [];
-
-  const release = () => {
-    for (const element of marked) element.removeAttribute("inert");
-    marked = [];
-  };
+  let release = () => {};
 
   const clear = () => {
     if (timer !== null) clearTimeout(timer);
@@ -79,7 +77,7 @@ export function pausedTipsData(readKey: () => string | null | undefined) {
       clear();
       release();
       const root = (this as { $el?: Element }).$el;
-      if (root) marked = isolate(root);
+      if (root) release = isolate(root);
       this.show();
     },
 

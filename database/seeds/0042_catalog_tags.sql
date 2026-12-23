@@ -1607,6 +1607,22 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'SCORE_THRESHOLD'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise SETUP_FINISH
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 1, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 3, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 4, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 10, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 29, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 30, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'SETUP_FINISH'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise SWITCHBLADE
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES

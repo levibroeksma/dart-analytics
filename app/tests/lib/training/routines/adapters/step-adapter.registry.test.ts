@@ -37,6 +37,7 @@ describe("step adapter registry", () => {
         "MARKS_TO_CLOSE",
         "BULL_RUN",
         "CHECKOUT_PYRAMID",
+        "SETUP_FINISH",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -191,6 +192,7 @@ describe("STEP_ADAPTERS titles", () => {
         "MARKS_TO_CLOSE": "A1 Routine",
         "RANDOM_CHECKOUT": "Random Checkout",
         "SCORE_THRESHOLD": "65 or More",
+        "SETUP_FINISH": "Frustration",
         "SWITCHBLADE": "SwitchBlade",
         "SWITCHING": "Switching",
         "SWITCHING_CHAIN": "Switching Chain",

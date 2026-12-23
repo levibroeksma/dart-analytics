@@ -33,6 +33,7 @@ import type { DoublesCountdownEngine } from "@modules/training/exercises/doubles
 import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-close.engine.module";
 import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.module";
 import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout-pyramid.engine.module";
+import type { SetupFinishEngine } from "@modules/training/exercises/setup-finish.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -63,7 +64,8 @@ export type ExercisePreviewFamily =
   | "switchblade"
   | "doublesLock"
   | "halveIt"
-  | "marks";
+  | "marks"
+  | "setupFinish";
 
 /** The engine slots `exerciseFamily()` reads. */
 export type ExerciseEngineSlots = Pick<
@@ -86,6 +88,7 @@ export type ExerciseEngineSlots = Pick<
   | "marksToCloseEngine"
   | "bullRunEngine"
   | "checkoutPyramidEngine"
+  | "setupFinishEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -170,6 +173,7 @@ export type RoutinePlayContext = {
   marksToCloseEngine: MarksToCloseEngine | null;
   bullRunEngine: BullRunEngine | null;
   checkoutPyramidEngine: CheckoutPyramidEngine | null;
+  setupFinishEngine: SetupFinishEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -380,6 +384,14 @@ export type RoutinePlayContext = {
   checkoutPyramidAttempts: Readout<number>;
   checkoutPyramidDarts: Readout<number>;
   recordCheckoutPyramidDart: DartRecorder;
+  setupFinishTotal: Readout<number>;
+  setupFinishTargetLabel: Readout<string>;
+  setupFinishRoute: Readout<string>;
+  setupFinishChipIndex: Readout<number>;
+  setupFinishCleared: Readout<string>;
+  setupFinishAttempts: Readout<number>;
+  setupFinishSetupRate: Readout<string>;
+  recordSetupFinishDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -403,6 +415,7 @@ export type RoutinePlayContext = {
     | MarksToCloseEngine
     | BullRunEngine
     | CheckoutPyramidEngine
+    | SetupFinishEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

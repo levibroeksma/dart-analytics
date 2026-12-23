@@ -187,6 +187,23 @@ export const STEP_METRIC_SPECS: Readonly<
     direction: "higher",
     rates: [["checkouts", "attempts"]],
   },
+
+  SETUP_FINISH: {
+    metrics: {
+      cleared: "max",
+      attempts: "sum",
+      setups: "sum",
+      hits: "sum",
+      finishes: "sum",
+      darts: "sum",
+    },
+    headline: "cleared",
+    direction: "higher",
+    rates: [
+      ["setups", "attempts"],
+      ["hits", "setups"],
+    ],
+  },
 };
 
 /**
@@ -313,6 +330,15 @@ const STATE_FIELDS: Readonly<
     highestLevel: "highestLevel",
     checkouts: "checkouts",
     attempts: "attempts",
+    finishes: "finishes",
+    darts: "dartsThrown",
+  },
+
+  SETUP_FINISH: {
+    cleared: "cleared",
+    attempts: "attempts",
+    setups: "setups",
+    hits: "cleared",
     finishes: "finishes",
     darts: "dartsThrown",
   },

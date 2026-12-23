@@ -14,12 +14,12 @@
     },
     "mi_lowest_file": {
       "dir": "min",
-      "now": 77.2,
+      "now": 77.5,
       "target": 80.0
     },
     "large_functions_src": {
       "dir": "max",
-      "now": 45,
+      "now": 44,
       "target": 20
     },
     "large_test_bodies": {

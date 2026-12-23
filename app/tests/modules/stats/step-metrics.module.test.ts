@@ -20,6 +20,7 @@ import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engin
 import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-close.engine.module";
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
+import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -244,6 +245,18 @@ function fixtures(): Fixture[] {
     dart(20, "SINGLE"),
   ].forEach((d) => checkoutPyramid.record(d));
 
+  const setupFinish = setupFinishEngineFactory.create({});
+  [
+    dart(20, "TREBLE"),
+    dart(20, "SINGLE"),
+    dart(1, "DOUBLE"),
+    dart(20, "TREBLE"),
+    dart(20, "TREBLE"),
+    dart(1, "DOUBLE"),
+    dart(20, "SINGLE"),
+    dart(20, "SINGLE"),
+  ].forEach((d) => setupFinish.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -377,6 +390,19 @@ function fixtures(): Fixture[] {
         attempts: 2,
         finishes: 0,
         darts: 5,
+      },
+    },
+    {
+      kind: "SETUP_FINISH",
+      state: setupFinish.state(),
+      facts: setupFinish.facts(),
+      expected: {
+        cleared: 1,
+        attempts: 3,
+        setups: 2,
+        hits: 1,
+        finishes: 0,
+        darts: 8,
       },
     },
   ];

@@ -15,6 +15,7 @@ import {
   MarksToCloseV1Config,
   BullRunV1Config,
   CheckoutPyramidV1Config,
+  SetupFinishV1Config,
   SwitchbladeV1Config,
   DoublesLockV1Config,
   SwitchingChainV1Config,
@@ -506,6 +507,16 @@ describe("CheckoutPyramidV1Config", () => {
     expect(EXERCISE_RULESET_CONFIGS.CHECKOUT_PYRAMID_V1).toBe(
       CheckoutPyramidV1Config,
     );
+  });
+});
+
+describe("SetupFinishV1Config", () => {
+  it("is the empty config; targets and threshold are fixed", () => {
+    expect(SetupFinishV1Config).toBe(EmptyV1Config);
+    expect(SetupFinishV1Config.safeParse({ threshold: 60 }).success).toBe(
+      false,
+    );
+    expect(EXERCISE_RULESET_CONFIGS.SETUP_FINISH_V1).toBe(SetupFinishV1Config);
   });
 });
 

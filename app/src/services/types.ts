@@ -79,6 +79,7 @@ export type TrainingStepResolved = {
     | "MARKS_TO_CLOSE"
     | "BULL_RUN"
     | "CHECKOUT_PYRAMID"
+    | "SETUP_FINISH"
     | "GAME";
   exerciseRulesetVersionKey: string | null;
   gameTypeKey: string | null;

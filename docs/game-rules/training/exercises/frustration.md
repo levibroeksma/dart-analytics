@@ -1,6 +1,6 @@
 # Frustration
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
 Entry points: routine step
 Kernel: CHECKOUT
 
@@ -46,7 +46,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `SETUP_FINISH` (proposed; not among the seeded types —
+- Type constant: `SETUP_FINISH` (new; not among the previously seeded types —
   `WARM_UP`, `GAME`, `EXERCISE_SECTION` (`database/seeds/0014_exercise_types.sql`),
   `SWITCHING`, `DOUBLE_PATTERN` (`0016`), `TARGET_SCORING` (`0023`),
   `SCORE_THRESHOLD` (`0025`),
@@ -142,8 +142,10 @@ defaults. The 20-minute preset is a draft value, not sourced.
 ## Open questions
 
 - Last target: does the outer bull count, or only the bullseye? The source
-  says "the bullseye".
+  says "the bullseye". **Resolved (2026-12-23):** only the bullseye.
 - Is a two-dart turn (failed setup) acceptable to the turn model, or is
-  dart 3 thrown and ignored?
+  dart 3 thrown and ignored? **Resolved (2026-12-23):** the visit ends
+  after two darts; checkouts already store short turns.
 - Generalise Bullseye Checkouts into one setup-then-finish type (exact leave
   or threshold; fixed or moving finish target), or keep two types?
+  **V1 reading (2026-12-23):** two types; Bullseye Checkouts is unchanged.

@@ -768,6 +768,67 @@ describe("foldStepResult Finishing Pyramid", () => {
   });
 });
 
+describe("foldStepResult Frustration", () => {
+  const visit = (
+    sessionId: string,
+    turnSequence: number,
+    trebles: number,
+    finish?: number,
+  ) =>
+    [
+      { hitTargetNumber: 20, hitZoneKey: "TREBLE" as DartZoneKey, score: 60 },
+      trebles === 2
+        ? {
+            hitTargetNumber: 20,
+            hitZoneKey: "TREBLE" as DartZoneKey,
+            score: 60,
+          }
+        : {
+            hitTargetNumber: 1,
+            hitZoneKey: "INNER_SINGLE" as DartZoneKey,
+            score: 1,
+          },
+      ...(finish === undefined
+        ? []
+        : [
+            {
+              hitTargetNumber: finish,
+              hitZoneKey: "DOUBLE" as DartZoneKey,
+              score: 2 * finish,
+            },
+          ]),
+    ].map((hit, i) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "SETUP_FINISH_V1",
+        configuration: {},
+        turnSequence,
+        dartNumber: i + 1,
+        intendedTargetNumber: null,
+        intendedZoneKey: null,
+        ...hit,
+      }),
+    );
+
+  it("keeps the most targets cleared in a session and sums the rest", () => {
+    const result = foldStepResult("SETUP_FINISH", [
+      ...visit("a", 1, 2, 1),
+      ...visit("a", 2, 2, 2),
+      ...visit("a", 3, 1),
+      ...visit("b", 1, 2, 1),
+    ]);
+    expect(result.metrics).toEqual({
+      cleared: 2,
+      attempts: 4,
+      setups: 3,
+      hits: 3,
+      finishes: 0,
+      darts: 11,
+    });
+    expect(result.sessions).toBe(2);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

@@ -228,6 +228,27 @@ export type CheckoutPyramidState = Record<
   status: "IN_PROGRESS" | "COMPLETE";
 };
 
+/**
+ * Setup Finish ("Frustration") state, derived by replaying `facts()`
+ * (`foldSetupFinishState`). `targetIndex` is the double in play and
+ * `setupTotal` the board score of the open visit's darts. `attempts` counts
+ * judged visits, `setups` those whose first two darts made 80, and `cleared`
+ * the targets hit after a setup.
+ */
+export type SetupFinishState = Record<
+  | "targetIndex"
+  | "setupTotal"
+  | "attempts"
+  | "setups"
+  | "cleared"
+  | "finishes"
+  | "dartsInVisit"
+  | "dartsThrown",
+  number
+> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";
 

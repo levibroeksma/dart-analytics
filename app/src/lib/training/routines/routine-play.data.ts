@@ -98,6 +98,8 @@ import type { MarksToCloseEngine } from "@modules/training/exercises/marks-to-cl
 import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.module";
 import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { CHECKOUT_PYRAMID_LEVELS } from "@modules/training/exercises/checkout-pyramid.engine.module";
+import type { SetupFinishEngine } from "@modules/training/exercises/setup-finish.engine.module";
+import { SETUP_FINISH_PATH } from "@modules/training/exercises/setup-finish.engine.module";
 import {
   MARKS_TO_CLOSE,
   MARKS_TO_CLOSE_TARGETS,
@@ -149,6 +151,7 @@ const DART_ENGINE_RECORDERS = [
   ["marksToCloseEngine", "recordMarksToCloseDart"],
   ["bullRunEngine", "recordBullRunDart"],
   ["checkoutPyramidEngine", "recordCheckoutPyramidDart"],
+  ["setupFinishEngine", "recordSetupFinishDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -156,7 +159,7 @@ const DART_ENGINE_RECORDERS = [
 
 type DartRecorderName = (typeof DART_ENGINE_RECORDERS)[number][1];
 
-/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit). */
+/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit, Frustration's bullseye). */
 const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutSequenceEngine",
   "snakesLaddersEngine",
@@ -164,6 +167,7 @@ const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "marksToCloseEngine",
   "bullRunEngine",
   "checkoutPyramidEngine",
+  "setupFinishEngine",
 ]);
 
 function recordInto(
@@ -197,8 +201,8 @@ function dartRecorders(): Record<
   >;
 }
 
-/** Finishing Pyramid's chips per page: its three-digit levels fit four to the play column. */
-const PYRAMID_CHIPS = 4;
+/** Chips per page for three-character labels (Finishing Pyramid's `100`, Frustration's `D10`): four fit the play column. */
+const WIDE_CHIPS = 4;
 
 /** One stop on a chip route: a board target, or a score to check out. */
 type ChipStop = TrackTarget | number;
@@ -292,6 +296,7 @@ const TARGET_LABEL_GETTERS = [
   "snakesLaddersTargetLabel",
   "marksToCloseTargetLabel",
   "bullRunTargetLabel",
+  "setupFinishTargetLabel",
 ] as const;
 
 /** A path target's label, or "" while no engine is open. */
@@ -353,6 +358,7 @@ const routinePlayMethods = {
     | MarksToCloseEngine
     | BullRunEngine
     | CheckoutPyramidEngine
+    | SetupFinishEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1018,18 +1024,6 @@ const routinePlayMethods = {
     return checkoutPercentageDisplay(state?.beats ?? 0, state?.visits ?? 0);
   },
 
-  bullseyeCheckoutCheckouts(this: RoutinePlayContext): number {
-    return this.bullseyeCheckoutEngine?.state().checkouts ?? 0;
-  },
-
-  bullseyeCheckoutVisits(this: RoutinePlayContext): number {
-    return this.bullseyeCheckoutEngine?.state().visits ?? 0;
-  },
-
-  bullseyeCheckoutLeft(this: RoutinePlayContext): number {
-    return this.bullseyeCheckoutEngine?.state().currentLeft ?? 0;
-  },
-
   bullseyeCheckoutLastResult(this: RoutinePlayContext): string {
     const last = this.bullseyeCheckoutEngine?.state().lastVisitCheckout;
     if (last === undefined || last === null) return "—";
@@ -1061,31 +1055,15 @@ const routinePlayMethods = {
     return checkoutPercentageDisplay(state?.bulls ?? 0, state?.throws ?? 0);
   },
 
-  checkoutSequencePoints(this: RoutinePlayContext): number {
-    return this.checkoutSequenceEngine?.state().points ?? 0;
-  },
-
   checkoutSequenceOutshot(this: RoutinePlayContext): string {
     const outshot = this.checkoutSequenceEngine?.state().currentOutshot;
     return outshot === undefined || outshot === null ? "—" : String(outshot);
-  },
-
-  checkoutSequenceLeft(this: RoutinePlayContext): number {
-    return this.checkoutSequenceEngine?.state().remaining ?? 0;
-  },
-
-  checkoutSequenceAttemptDart(this: RoutinePlayContext): number {
-    return this.checkoutSequenceEngine?.state().attemptDart ?? 0;
   },
 
   checkoutSequenceLastResult(this: RoutinePlayContext): string {
     const last = this.checkoutSequenceEngine?.state().lastAttemptPoints;
     if (last === undefined || last === null) return "—";
     return last === 0 ? "0" : `+${last}`;
-  },
-
-  checkoutSequenceCheckouts(this: RoutinePlayContext): number {
-    return this.checkoutSequenceEngine?.state().checkouts ?? 0;
   },
 
   randomCheckoutLastResult(this: RoutinePlayContext): string {
@@ -1294,6 +1272,36 @@ const routinePlayMethods = {
     return String(this.checkoutPyramidEngine?.state().highestLevel || "—");
   },
 
+  setupFinishTargetLabel(this: RoutinePlayContext): string {
+    const index = this.setupFinishEngine?.state().targetIndex;
+    return targetLabelOf(
+      index === undefined ? undefined : SETUP_FINISH_PATH[index],
+    );
+  },
+
+  /** Targets cleared out of the path's 21, as "3/21". */
+  setupFinishCleared(this: RoutinePlayContext): string {
+    const cleared = this.setupFinishEngine?.state().cleared ?? 0;
+    return `${cleared}/${SETUP_FINISH_PATH.length}`;
+  },
+
+  /** Setups made over judged attempts. */
+  setupFinishSetupRate(this: RoutinePlayContext): string {
+    const state = this.setupFinishEngine?.state();
+    return checkoutPercentageDisplay(state?.setups ?? 0, state?.attempts ?? 0);
+  },
+
+  ...countReadouts("bullseyeCheckoutEngine", {
+    bullseyeCheckoutCheckouts: "checkouts",
+    bullseyeCheckoutVisits: "visits",
+    bullseyeCheckoutLeft: "currentLeft",
+  }),
+  ...countReadouts("checkoutSequenceEngine", {
+    checkoutSequencePoints: "points",
+    checkoutSequenceLeft: "remaining",
+    checkoutSequenceAttemptDart: "attemptDart",
+    checkoutSequenceCheckouts: "checkouts",
+  }),
   ...countReadouts("bullUpEngine", {
     bullUpThrows: "throws",
     bullUpBullseyes: "bullseyes",
@@ -1314,6 +1322,10 @@ const routinePlayMethods = {
     checkoutPyramidLeft: "remaining",
     checkoutPyramidAttempts: "attempts",
     checkoutPyramidDarts: "dartsThrown",
+  }),
+  ...countReadouts("setupFinishEngine", {
+    setupFinishTotal: "setupTotal",
+    setupFinishAttempts: "attempts",
   }),
 
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
@@ -1344,7 +1356,13 @@ const routinePlayMethods = {
       CHECKOUT_PYRAMID_LEVELS.indexOf(
         ctx.checkoutPyramidEngine?.state().level ?? CHECKOUT_PYRAMID_LEVELS[0],
       ),
-    PYRAMID_CHIPS,
+    WIDE_CHIPS,
+  ),
+  ...pathChipReadouts(
+    "setupFinish",
+    SETUP_FINISH_PATH,
+    (ctx) => ctx.setupFinishEngine?.state().targetIndex ?? 0,
+    WIDE_CHIPS,
   ),
 
   dartsThrown(this: RoutinePlayContext): number {
@@ -1501,6 +1519,7 @@ function emptyEngineSlots() {
     marksToCloseEngine: null,
     bullRunEngine: null,
     checkoutPyramidEngine: null,
+    setupFinishEngine: null,
   };
 }
 
