@@ -27,6 +27,21 @@ function checkoutRunSpec(
   };
 }
 
+/** Checkouts repeated until the time runs out (Random Checkout, Double Down): the count is the result. */
+const ENDLESS_CHECKOUT_SPEC: StepMetricSpec = {
+  metrics: { checkouts: "sum", attempts: "sum", darts: "sum" },
+  headline: "checkouts",
+  direction: "higher",
+  rates: [["checkouts", "attempts"]],
+};
+
+/** The state fields behind `ENDLESS_CHECKOUT_SPEC`. */
+const ENDLESS_CHECKOUT_FIELDS = {
+  checkouts: "checkouts",
+  attempts: "attempts",
+  darts: "dartsThrown",
+};
+
 /** The state fields behind `checkoutRunSpec`'s shared counters. */
 const CHECKOUT_RUN_FIELDS = {
   checkouts: "checkouts",
@@ -131,12 +146,7 @@ export const STEP_METRIC_SPECS: Readonly<
     direction: "higher",
     rates: [["checkouts", "attempts"]],
   },
-  RANDOM_CHECKOUT: {
-    metrics: { checkouts: "sum", attempts: "sum", darts: "sum" },
-    headline: "checkouts",
-    direction: "higher",
-    rates: [["checkouts", "attempts"]],
-  },
+  RANDOM_CHECKOUT: ENDLESS_CHECKOUT_SPEC,
   HIT_COUNT: {
     metrics: { hits: "sum", darts: "sum" },
     headline: "hits",
@@ -256,6 +266,15 @@ export const STEP_METRIC_SPECS: Readonly<
     direction: "higher",
     rates: [["successes", "attempts"]],
   },
+
+  CRICKET_NUMBERS: {
+    metrics: { closed: "sum", marks: "sum", hits: "sum", darts: "sum" },
+    headline: "closed",
+    direction: "higher",
+    rates: [["hits", "darts"]],
+  },
+
+  DOUBLE_DOWN: ENDLESS_CHECKOUT_SPEC,
 };
 
 /**
@@ -336,11 +355,7 @@ const STATE_FIELDS: Readonly<
     attempts: "attempts",
     darts: "dartsThrown",
   },
-  RANDOM_CHECKOUT: {
-    checkouts: "checkouts",
-    attempts: "attempts",
-    darts: "dartsThrown",
-  },
+  RANDOM_CHECKOUT: ENDLESS_CHECKOUT_FIELDS,
   HIT_COUNT: { hits: "hits", darts: "dartsThrown" },
   SWITCHBLADE: { points: "total", darts: "dartsThrown", hits: "hits" },
   DOUBLES_LOCK: {
@@ -410,6 +425,15 @@ const STATE_FIELDS: Readonly<
     successDarts: "successDarts",
     darts: "dartsThrown",
   },
+
+  CRICKET_NUMBERS: {
+    closed: "closed",
+    marks: "marks",
+    hits: "hits",
+    darts: "dartsThrown",
+  },
+
+  DOUBLE_DOWN: ENDLESS_CHECKOUT_FIELDS,
 };
 
 /**

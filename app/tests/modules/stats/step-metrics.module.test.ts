@@ -26,6 +26,8 @@ import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout
 import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
 import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
+import { cricketNumbersEngineFactory } from "@modules/training/exercises/cricket-numbers.engine.module";
+import { doubleDownEngineFactory } from "@modules/training/exercises/double-down.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -307,6 +309,19 @@ function fixtures(): Fixture[] {
     dart(1, "SINGLE"),
   ].forEach((d) => exactTotal.record(d));
 
+  const cricketNumbers = cricketNumbersEngineFactory.create({});
+  [
+    dart(20, "TREBLE"),
+    dart(19, "DOUBLE"),
+    dart(19, "TREBLE"),
+    dart(null, "MISS"),
+  ].forEach((d) => cricketNumbers.record(d));
+
+  const doubleDown = doubleDownEngineFactory.create({ drawSeed: 1 });
+  Array.from({ length: 3 }, () => dart(null, "MISS")).forEach((d) =>
+    doubleDown.record(d),
+  );
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -503,6 +518,18 @@ function fixtures(): Fixture[] {
       state: exactTotal.state(),
       facts: exactTotal.facts(),
       expected: { successes: 1, attempts: 2, successDarts: 2, darts: 5 },
+    },
+    {
+      kind: "CRICKET_NUMBERS",
+      state: cricketNumbers.state(),
+      facts: cricketNumbers.facts(),
+      expected: { closed: 2, marks: 6, hits: 3, darts: 4 },
+    },
+    {
+      kind: "DOUBLE_DOWN",
+      state: doubleDown.state(),
+      facts: doubleDown.facts(),
+      expected: { checkouts: 0, attempts: 1, darts: 3 },
     },
   ];
 }

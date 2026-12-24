@@ -21,6 +21,7 @@ import {
   BullRunV1Config,
   CheckoutPyramidV1Config,
   SetupFinishV1Config,
+  DoubleDownV1Config,
   EmptyV1Config,
 } from "@lib/training/exercises/rulesets/types";
 import { makeConfigValidator } from "./config-validator";
@@ -52,6 +53,8 @@ const REGISTRY: Record<string, ExerciseRulesetValidator> = {
   JDC_CHALLENGE_V1: makeConfigValidator(EmptyV1Config),
   CLOSE_SEQUENCE_V1: makeConfigValidator(EmptyV1Config),
   EXACT_TOTAL_V1: makeConfigValidator(EmptyV1Config),
+  CRICKET_NUMBERS_V1: makeConfigValidator(EmptyV1Config),
+  DOUBLE_DOWN_V1: makeConfigValidator(DoubleDownV1Config),
 };
 
 export function getExerciseRulesetValidator(
@@ -93,6 +96,8 @@ const DART_WRITING_RULESET_VERSION_KEYS = new Set([
   "JDC_CHALLENGE_V1",
   "CLOSE_SEQUENCE_V1",
   "EXACT_TOTAL_V1",
+  "CRICKET_NUMBERS_V1",
+  "DOUBLE_DOWN_V1",
 ]);
 
 export function exerciseRulesetWritesDarts(

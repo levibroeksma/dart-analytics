@@ -209,3 +209,8 @@ export function dartsPerSuccessDisplay(
 ): string {
   return successes === 0 ? "—" : (successDarts / successes).toFixed(1);
 }
+
+/** Marks per visit of three darts to one decimal; a dash before the first dart. */
+export function marksPerVisitDisplay(marks: number, darts: number): string {
+  return darts === 0 ? "—" : ((marks * 3) / darts).toFixed(1);
+}

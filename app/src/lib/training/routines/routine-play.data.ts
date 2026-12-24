@@ -109,6 +109,12 @@ import type { JdcChallengeEngine } from "@modules/training/exercises/jdc-challen
 import { JDC_CHALLENGE_TARGETS } from "@modules/training/exercises/jdc-challenge.engine.module";
 import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequence.engine.module";
 import type { ExactTotalEngine } from "@modules/training/exercises/exact-total.engine.module";
+import type { CricketNumbersEngine } from "@modules/training/exercises/cricket-numbers.engine.module";
+import type { DoubleDownEngine } from "@modules/training/exercises/double-down.engine.module";
+import {
+  CRICKET_NUMBERS_MARKS,
+  CRICKET_NUMBERS_PATH,
+} from "@modules/training/exercises/cricket-numbers.engine.module";
 import {
   CLOSE_SEQUENCE_PATH,
   HITS_TO_CLOSE,
@@ -126,6 +132,7 @@ import { boardTargetLabel } from "@modules/game/board-progression.module";
 import {
   checkoutPercentageDisplay,
   dartsPerSuccessDisplay,
+  marksPerVisitDisplay,
 } from "@lib/game/play-visit-stats";
 import type { DartFact } from "@modules/types";
 
@@ -173,6 +180,8 @@ const DART_ENGINE_RECORDERS = [
   ["jdcChallengeEngine", "recordJdcChallengeDart"],
   ["closeSequenceEngine", "recordCloseSequenceDart"],
   ["exactTotalEngine", "recordExactTotalDart"],
+  ["cricketNumbersEngine", "recordCricketNumbersDart"],
+  ["doubleDownEngine", "recordDoubleDownDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -343,12 +352,19 @@ const TARGET_LABEL_GETTERS = [
   "setupFinishTargetLabel",
   "halvingDoublesTargetLabel",
   "closeSequenceTargetLabel",
+  "cricketNumbersTargetLabel",
 ] as const;
 
 /** What the last attempt added, signed; a dash before the first one. */
 function signedPoints(points: number | null | undefined): string {
   if (points === undefined || points === null) return "—";
   return points > 0 ? `+${points}` : String(points);
+}
+
+/** How the last attempt ended, as a tick or a cross; a dash before the first one. */
+function checkoutMark(last: "CHECKOUT" | "FAILED" | null | undefined): string {
+  if (!last) return "—";
+  return last === "CHECKOUT" ? "✓" : "✗";
 }
 
 /** A path target's label, or "" while no engine is open. */
@@ -416,6 +432,8 @@ const routinePlayMethods = {
     | JdcChallengeEngine
     | CloseSequenceEngine
     | ExactTotalEngine
+    | CricketNumbersEngine
+    | DoubleDownEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1102,9 +1120,7 @@ const routinePlayMethods = {
   },
 
   randomCheckoutLastResult(this: RoutinePlayContext): string {
-    const last = this.randomCheckoutEngine?.state().lastAttempt;
-    if (last === undefined || last === null) return "—";
-    return last === "CHECKOUT" ? "✓" : "✗";
+    return checkoutMark(this.randomCheckoutEngine?.state().lastAttempt);
   },
 
   hitCountHits(this: RoutinePlayContext): number {
@@ -1434,6 +1450,48 @@ const routinePlayMethods = {
     exactTotalAttemptDart: "attemptDart",
   }),
 
+  /** The number in play (`20`, `25`), or "" while no engine is open. */
+  cricketNumbersTargetLabel(this: RoutinePlayContext): string {
+    const index = this.cricketNumbersEngine?.state().targetIndex;
+    return targetLabelOf(
+      index === undefined ? undefined : CRICKET_NUMBERS_PATH[index],
+    );
+  },
+
+  /** Marks on the number in play, "2/3". */
+  cricketNumbersTargetMarks(this: RoutinePlayContext): string {
+    const marks = this.cricketNumbersEngine?.state().targetMarks ?? 0;
+    return `${marks}/${CRICKET_NUMBERS_MARKS}`;
+  },
+
+  cricketNumbersMarksPerVisit(this: RoutinePlayContext): string {
+    const state = this.cricketNumbersEngine?.state();
+    return marksPerVisitDisplay(state?.marks ?? 0, state?.dartsThrown ?? 0);
+  },
+  ...countReadouts("cricketNumbersEngine", {
+    cricketNumbersMarks: "marks",
+    cricketNumbersLaps: "laps",
+  }),
+  ...pathChipReadouts(
+    "cricketNumbers",
+    CRICKET_NUMBERS_PATH,
+    (ctx) => ctx.cricketNumbersEngine?.state().targetIndex ?? 0,
+    WIDE_CHIPS,
+  ),
+
+  doubleDownLastResult(this: RoutinePlayContext): string {
+    return checkoutMark(this.doubleDownEngine?.state().lastAttempt);
+  },
+  ...countReadouts("doubleDownEngine", {
+    doubleDownLeft: "remaining",
+    doubleDownOutshot: "outshot",
+    doubleDownTry: "currentTry",
+    doubleDownCheckouts: "checkouts",
+  }),
+  ...rateReadouts("doubleDownEngine", {
+    doubleDownRate: ["checkouts", "attempts"],
+  }),
+
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
   ...pathChipReadouts(
     "halveIt",
@@ -1655,6 +1713,8 @@ function emptyEngineSlots() {
     jdcChallengeEngine: null,
     closeSequenceEngine: null,
     exactTotalEngine: null,
+    cricketNumbersEngine: null,
+    doubleDownEngine: null,
   };
 }
 

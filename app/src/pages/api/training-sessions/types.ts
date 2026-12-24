@@ -31,6 +31,8 @@ const ExerciseTypeKey = z.enum([
   "JDC_CHALLENGE",
   "CLOSE_SEQUENCE",
   "EXACT_TOTAL",
+  "CRICKET_NUMBERS",
+  "DOUBLE_DOWN",
   "GAME",
 ]);
 

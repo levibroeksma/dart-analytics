@@ -1517,6 +1517,20 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise CRICKET_NUMBERS
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 1, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 2, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 5, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 8, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 17, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CRICKET_NUMBERS'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise DOUBLES_COUNTDOWN
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES
@@ -1555,6 +1569,19 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_SNAKES_LADDERS'), 20, FALSE, now()),
   ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_SNAKES_LADDERS'), 29, FALSE, now()),
   ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLES_SNAKES_LADDERS'), 34, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
+-- exercise DOUBLE_DOWN
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 3, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 4, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 8, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 10, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 18, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 21, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_DOWN'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
 -- exercise DOUBLE_PATTERN

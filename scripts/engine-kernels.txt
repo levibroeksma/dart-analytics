@@ -71,6 +71,8 @@ app/src/modules/training/exercises/checkout-tiers.engine.module.ts | CHECKOUT | 
 app/src/modules/training/exercises/jdc-challenge.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/jdc-challenge.md |
 app/src/modules/training/exercises/close-sequence.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/mikkos-megatrain.md |
 app/src/modules/training/exercises/exact-total.engine.module.ts | CHECKOUT | KERNEL_BOUND | docs/game-rules/training/exercises/nine-dart-century.md |
+app/src/modules/training/exercises/cricket-numbers.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/cricket-numbers.md |
+app/src/modules/training/exercises/double-down.engine.module.ts | CHECKOUT | KERNEL_BOUND | docs/game-rules/training/exercises/double-down.md |
 app/src/modules/training/exercises/visit-path.engine.module.ts | HAND_WRITTEN | HAND_WRITTEN | docs/game-rules/training/exercises/170-practice.md | one fixed target per dart slot judged as a whole visit; no kernel judges a visit by per-slot targets
 app/src/modules/training/exercises/switchblade.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/switchblade.md |
 app/src/modules/training/exercises/switching-chain.engine.module.ts | TRACK | KERNEL_BOUND | docs/game-rules/training/exercises/switching.md |
