@@ -26,6 +26,7 @@ import {
   vStatsSessionFacts,
   vX01CheckoutDarts,
 } from "@db/schema";
+import { SCORING_STATISTICS_VARIANTS } from "@lib/game/rulesets/score-training-variants";
 import { nonNull } from "./row-helpers";
 import type { getDb } from "@db/client";
 import type { Bucket, ContextFilter, GameTypeKey } from "@lib/types";
@@ -356,23 +357,56 @@ function variationCondition(variation: number | undefined) {
     : sql`${variationExpr()} = ${variation}`;
 }
 
-/** Dart facts carry no snapshot, so the variation filters through a session_id sub-select. */
+/** Dart facts carry no snapshot, so a snapshot condition filters through a session_id sub-select. */
+function dartSessionCondition(playerId: string, condition: SQL) {
+  return sql`${vStatsDartFacts.sessionId} IN (SELECT ${vStatsSessionFacts.sessionId} FROM ${vStatsSessionFacts} WHERE ${vStatsSessionFacts.playerId} = ${playerId} AND ${condition})`;
+}
+
 function dartVariationCondition(
   playerId: string,
   variation: number | undefined,
 ) {
-  return variation === undefined
+  const condition = variationCondition(variation);
+  return condition === undefined
     ? undefined
-    : sql`${vStatsDartFacts.sessionId} IN (SELECT ${vStatsSessionFacts.sessionId} FROM ${vStatsSessionFacts} WHERE ${vStatsSessionFacts.playerId} = ${playerId} AND ${variationExpr()} = ${variation})`;
+    : dartSessionCondition(playerId, condition);
 }
 
-/** Home counts only real 501 games: a `501`-game session must start from 501; other game types pass. */
+/**
+ * Score Training sessions whose variant plays plain scoring visits; a
+ * snapshot without a variant is a V1 session and counts.
+ */
+function scoringVariantExpr() {
+  const variants = sql.join(
+    SCORING_STATISTICS_VARIANTS.map((variant) => sql`${variant}`),
+    sql`, `,
+  );
+  return sql`coalesce(${vStatsSessionFacts.configuration} ->> 'variant', 'STANDARD') IN (${variants})`;
+}
+
+function scoringVariantCondition(gameTypeKey: GameTypeKey) {
+  return gameTypeKey === "SCORE_TRAINING" ? scoringVariantExpr() : undefined;
+}
+
+function dartScoringVariantCondition(
+  playerId: string,
+  gameTypeKey: GameTypeKey,
+) {
+  return gameTypeKey === "SCORE_TRAINING"
+    ? dartSessionCondition(playerId, scoringVariantExpr())
+    : undefined;
+}
+
+/**
+ * Home counts only real 501 games and plain-scoring Score Training: a
+ * `501`-game session must start from 501; other game types pass.
+ */
 function homePinCondition() {
-  return sql`(${vStatsSessionFacts.gameTypeKey} <> '501' OR ${variationExpr()} = 501)`;
+  return sql`(${vStatsSessionFacts.gameTypeKey} <> '501' OR ${variationExpr()} = 501) AND (${vStatsSessionFacts.gameTypeKey} <> 'SCORE_TRAINING' OR ${scoringVariantExpr()})`;
 }
 
 function homeDartPinCondition(playerId: string) {
-  return sql`(${vStatsDartFacts.gameTypeKey} <> '501' OR ${dartVariationCondition(playerId, 501)})`;
+  return sql`(${vStatsDartFacts.gameTypeKey} <> '501' OR ${dartVariationCondition(playerId, 501)}) AND (${vStatsDartFacts.gameTypeKey} <> 'SCORE_TRAINING' OR ${dartSessionCondition(playerId, scoringVariantExpr())})`;
 }
 
 /** The shared filter every dart-level reader applies to `v_stats_dart_facts`. */
@@ -394,6 +428,7 @@ function dartScopeWhere(scope: DartScope) {
           scope.routineStep,
         ),
     dartVariationCondition(scope.playerId, scope.variation),
+    dartScoringVariantCondition(scope.playerId, scope.gameTypeKey),
   ].filter((condition) => condition !== undefined);
   return and(...conditions);
 }
@@ -420,6 +455,7 @@ function sessionScopeWhere(scope: SessionScope) {
           scope.routineStep,
         ),
     variationCondition(scope.variation),
+    scoringVariantCondition(scope.gameTypeKey),
   ].filter((condition) => condition !== undefined);
   return and(...conditions);
 }
@@ -1114,8 +1150,9 @@ type GameSessionsFilter = {
 
 /**
  * One game's terminal `VISUAL_BOARD` sessions of `statuses` completed in
- * `[from, to)`: the same population `sessionScopeWhere` gives the dart
- * sections, so completion, the session list and the sections agree.
+ * `[from, to)`: the population `sessionScopeWhere` gives the dart sections,
+ * before the Score Training variant filter; the session list keeps every
+ * variant.
  */
 function gameWindowConditions(q: {
   playerId: string;
@@ -1335,6 +1372,7 @@ export async function findBucketedSessionAggregates(
     ...gameWindowConditions(q),
     contextCondition(q.context),
     variationCondition(q.variation),
+    scoringVariantCondition(q.gameTypeKey),
     q.routineStep === undefined
       ? undefined
       : routineStepCondition(

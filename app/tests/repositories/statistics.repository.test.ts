@@ -4038,3 +4038,88 @@ describe("variation predicate", () => {
     ]);
   });
 });
+
+describe("Score Training variant filter", () => {
+  const scope = {
+    playerId: "p1",
+    gameTypeKey: "SCORE_TRAINING" as const,
+    from: "2026-01-01T00:00:00.000Z",
+    to: "2026-02-01T00:00:00.000Z",
+    statuses: ["COMPLETED"],
+    context: "all" as const,
+  };
+  const bucketed = { ...scope, bucket: "none" as const, tz: undefined };
+  const counted =
+    /coalesce\("v_stats_session_facts"\."configuration" ->> 'variant', 'STANDARD'\) in \(\$\d+, \$\d+\)/i;
+  const subSelect =
+    /"v_stats_dart_facts"\."session_id" in \(select "v_stats_session_facts"\."session_id" from "v_stats_session_facts"/i;
+
+  it("counts only Standard and Streak sessions in the session scopes", async () => {
+    const dartCount = renderingDb([["0"]]);
+    await findScopeDartCount(dartCount.db, scope);
+    const aggregates = renderingDb([]);
+    await findBucketedSessionAggregates(aggregates.db, bucketed);
+
+    for (const { statements } of [dartCount, aggregates]) {
+      expect(onlyStatement(statements)).toMatch(counted);
+      expect(statements[0].params).toEqual(
+        expect.arrayContaining(["STANDARD", "STREAK"]),
+      );
+      for (const left of [
+        "BIG_BULL",
+        "MULTIPLE_COUNT_UP",
+        "EAGLES_EYE",
+        "UP_DOWN",
+      ])
+        expect(statements[0].params).not.toContain(left);
+    }
+  });
+
+  it("filters dart facts through a session sub-select", async () => {
+    const { db, statements } = renderingDb([]);
+    await findIntentCells(db, bucketed);
+    const sql = onlyStatement(statements);
+    expect(sql).toMatch(subSelect);
+    expect(sql).toMatch(counted);
+  });
+
+  it("leaves every other game type's sections unfiltered", async () => {
+    const session = renderingDb([["0"]]);
+    await findScopeDartCount(session.db, { ...scope, gameTypeKey: "501" });
+    const dart = renderingDb([]);
+    await findIntentCells(dart.db, { ...bucketed, gameTypeKey: "501" });
+    for (const { statements } of [session, dart])
+      expect(onlyStatement(statements)).not.toContain("'variant'");
+  });
+
+  it("filters only the Score Training rows of the Home queries", async () => {
+    const scoring = renderingDb([]);
+    await findHomeScoring(scoring.db, {
+      ...homeScope,
+      tz: "Europe/Amsterdam",
+      bands: [100, 140, 180],
+    });
+    const sql = onlyStatement(scoring.statements);
+    expect(sql).toMatch(
+      /"v_stats_session_facts"\."game_type_key" <> 'SCORE_TRAINING' or /i,
+    );
+    expect(sql).toMatch(counted);
+
+    const heatmap = renderingDb([]);
+    await findHomeHeatmapCells(heatmap.db, { ...homeScope, cellMm: 4 });
+    const darts = onlyStatement(heatmap.statements);
+    expect(darts).toMatch(
+      /"v_stats_dart_facts"\."game_type_key" <> 'SCORE_TRAINING' or /i,
+    );
+    expect(darts).toMatch(counted);
+  });
+
+  it("keeps every variant in the session list and its count", async () => {
+    const count = renderingDb([["0"]]);
+    await countGameSessions(count.db, scope);
+    const page = renderingDb([]);
+    await findGameSessionsPage(page.db, { ...scope, limit: 10 });
+    for (const { statements } of [count, page])
+      expect(onlyStatement(statements)).not.toContain("'variant'");
+  });
+});

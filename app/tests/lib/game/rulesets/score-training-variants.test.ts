@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  countsAsScoring,
+  SCORING_STATISTICS_VARIANTS,
   isBoardOnlyVariant,
   isTimedVariant,
   variantModePair,
@@ -38,5 +40,24 @@ describe("the variant's play conditions", () => {
       inputModeKey: "VISUAL_BOARD",
     });
     expect(variantModePair("STREAK")).toBeUndefined();
+  });
+});
+
+describe("countsAsScoring", () => {
+  it("counts Standard and Streak only", () => {
+    expect(SCORING_STATISTICS_VARIANTS).toEqual(["STANDARD", "STREAK"]);
+    expect(countsAsScoring({ variant: "STREAK" })).toBe(true);
+    for (const variant of [
+      "BIG_BULL",
+      "MULTIPLE_COUNT_UP",
+      "EAGLES_EYE",
+      "UP_DOWN",
+    ])
+      expect(countsAsScoring({ variant })).toBe(false);
+  });
+
+  it("counts a V1 session, whose snapshot names no variant", () => {
+    expect(countsAsScoring({ duration_value: 10 })).toBe(true);
+    expect(countsAsScoring(null)).toBe(true);
   });
 });

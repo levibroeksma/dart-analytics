@@ -11,6 +11,12 @@ const BOARD_ONLY_VARIANTS: readonly ScoreTrainingVariant[] = [
   "EAGLES_EYE",
 ];
 
+/** The variants whose visits are plain scoring visits, so scoring statistics count them. */
+export const SCORING_STATISTICS_VARIANTS: readonly ScoreTrainingVariant[] = [
+  "STANDARD",
+  "STREAK",
+];
+
 const VARIANT_VISITS: Partial<Record<ScoreTrainingVariant, number>> = {
   EAGLES_EYE: 8,
   STREAK: SCORE_TRAINING_STREAK_VISITS,
@@ -40,4 +46,12 @@ export function variantVisits(
   variant: ScoreTrainingVariant,
 ): number | undefined {
   return VARIANT_VISITS[variant];
+}
+
+/** Whether a session's visits are plain scoring visits; a snapshot without a variant is a V1 session and counts. */
+export function countsAsScoring(
+  configuration: Record<string, unknown> | null | undefined,
+): boolean {
+  const variant = configuration?.variant ?? "STANDARD";
+  return SCORING_STATISTICS_VARIANTS.some((counted) => counted === variant);
 }

@@ -189,6 +189,35 @@ describe("getStatisticsOverview", () => {
     expect(result.highestCheckout).toBeNull();
   });
 
+  it("counts a Score Training variant's darts but not its visit scores", async () => {
+    const visit = (sessionId: string, totalScore: number, variant: string) => ({
+      sessionId,
+      gameTypeKey: "SCORE_TRAINING" as const,
+      stageId: `stage-${sessionId}`,
+      stageTypeKey: "EXERCISE_BLOCK" as const,
+      turnSequence: 1,
+      totalScore,
+      dartCount: 3,
+      configuredMaxDartsPerTurn: 3,
+      configuration: { variant },
+    });
+    vi.mocked(repo.findSessionSummaries).mockResolvedValue([]);
+    vi.mocked(repo.findVisitFacts).mockResolvedValue([
+      visit("s1", 60, "STANDARD"),
+      visit("s2", 120, "BIG_BULL"),
+    ]);
+    vi.mocked(repo.findLegFacts).mockResolvedValue([]);
+    vi.mocked(repo.findX01CheckoutDarts).mockResolvedValue([]);
+
+    const result = await getStatisticsOverview(playerId);
+
+    expect(result.totalDartsThrown).toBe(6);
+    expect(result.medianVisitScore).toBe(60);
+    expect(result.hundredPlusCount).toBe(0);
+    expect(result.firstNineCareerAverage).toBe(60);
+    expect(result.scoringAverageExcludingDoubles).toBe(60);
+  });
+
   it("computes checkoutPercentage from a folded X01 checkout dart", async () => {
     vi.mocked(repo.findSessionSummaries).mockResolvedValue([]);
     vi.mocked(repo.findVisitFacts).mockResolvedValue([]);
