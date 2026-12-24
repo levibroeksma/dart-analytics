@@ -1,7 +1,7 @@
--- database/seeds/0103_exact_total_exercise_type.sql
+-- database/seeds/0106_exact_total_exercise_type.sql
 --
 -- ============================================================
--- Seed: 0103_exact_total_exercise_type.sql
+-- Seed: 0106_exact_total_exercise_type.sql
 --
 -- Purpose:
 -- Insert the EXACT_TOTAL exercise type, its v1 ruleset and the

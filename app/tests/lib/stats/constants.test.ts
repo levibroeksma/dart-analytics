@@ -173,10 +173,11 @@ describe("near-miss constants", () => {
 });
 
 describe("CHECKOUT_LAYOUTS", () => {
-  it("holds 121 (both versions) and TUOD, outside every other layout set", () => {
+  it("holds 121 (every version) and TUOD, outside every other layout set", () => {
     expect([...CHECKOUT_LAYOUTS].sort()).toEqual([
       "121_V1",
       "121_V2",
+      "121_V3",
       "TUOD_V1",
     ]);
     for (const other of [

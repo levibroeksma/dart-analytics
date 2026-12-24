@@ -4,6 +4,8 @@ import {
   OneTwentyOneEngine,
   oneTwentyOneEngineFactory,
   oneTwentyOneV2EngineFactory,
+  oneTwentyOneV3EngineFactory,
+  oneTwentyOneVisitsPerAttempt,
   initialOneTwentyOneState,
 } from "@modules/game/one-twenty-one.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
@@ -20,6 +22,7 @@ import type {
 import type {
   OneTwentyOneSnapshot,
   OneTwentyOneV2Snapshot,
+  OneTwentyOneV3Snapshot,
   Seated,
 } from "@lib/types";
 
@@ -72,6 +75,8 @@ describe("initialOneTwentyOneState", () => {
       remainingInAttempt: 121,
       visitsThisAttempt: 0,
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 121,
       status: "IN_PROGRESS",
     });
   });
@@ -100,6 +105,8 @@ describe("applyOneTwentyOneVisit — legal reduction", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 130,
     };
     const next = applyOneTwentyOneVisit(state, {
       scoreAttempted: 60,
@@ -143,6 +150,8 @@ describe("applyOneTwentyOneVisit — bust matrix", () => {
     visitsThisAttempt: 0,
     status: "IN_PROGRESS",
     attemptsCompleted: 0,
+    floorTarget: 121,
+    highestTarget: 121,
   });
 
   it("busts on an overshoot and leaves the remaining score unchanged", () => {
@@ -178,6 +187,8 @@ describe("applyOneTwentyOneVisit — checkout climbs the ladder", () => {
       visitsThisAttempt: 1,
       status: "IN_PROGRESS",
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 121,
     };
     const next = applyOneTwentyOneVisit(state, {
       scoreAttempted: 40,
@@ -191,6 +202,8 @@ describe("applyOneTwentyOneVisit — checkout climbs the ladder", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 122,
     });
   });
 
@@ -203,6 +216,8 @@ describe("applyOneTwentyOneVisit — checkout climbs the ladder", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 170,
     };
     const next = applyOneTwentyOneVisit(state, {
       scoreAttempted: 40,
@@ -216,6 +231,8 @@ describe("applyOneTwentyOneVisit — checkout climbs the ladder", () => {
       visitsThisAttempt: 0,
       status: "WON",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 170,
     });
   });
 
@@ -228,6 +245,8 @@ describe("applyOneTwentyOneVisit — checkout climbs the ladder", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 170,
     };
     const next = applyOneTwentyOneVisit(state, {
       scoreAttempted: 40,
@@ -249,6 +268,8 @@ describe("applyOneTwentyOneVisit — fail rule (v1: stay)", () => {
       visitsThisAttempt: 2,
       status: "IN_PROGRESS",
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 130,
     };
     const next = applyOneTwentyOneVisit(state, { scoreAttempted: 40 });
     expect(next).toEqual({
@@ -259,6 +280,8 @@ describe("applyOneTwentyOneVisit — fail rule (v1: stay)", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 130,
     });
   });
 
@@ -271,6 +294,8 @@ describe("applyOneTwentyOneVisit — fail rule (v1: stay)", () => {
       visitsThisAttempt: 2,
       status: "IN_PROGRESS",
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 130,
     };
     const next = applyOneTwentyOneVisit(state, { scoreAttempted: 10 });
     expect(next).toEqual({
@@ -281,6 +306,8 @@ describe("applyOneTwentyOneVisit — fail rule (v1: stay)", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 130,
     });
   });
 });
@@ -295,6 +322,8 @@ describe("applyOneTwentyOneVisit — terminal state guard", () => {
       visitsThisAttempt: 0,
       status: "WON",
       attemptsCompleted: 50,
+      floorTarget: 121,
+      highestTarget: 170,
     };
     expect(() =>
       applyOneTwentyOneVisit(wonState, { scoreAttempted: 20 }),
@@ -435,6 +464,8 @@ describe("OneTwentyOneEngine.undo", () => {
       visitsThisAttempt: 1,
       status: "IN_PROGRESS",
       attemptsCompleted: 0,
+      floorTarget: 121,
+      highestTarget: 121,
     });
   });
 
@@ -580,6 +611,8 @@ describe("visual board capture", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 122,
     });
   });
 
@@ -650,6 +683,8 @@ describe("visual board capture", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 121,
     });
   });
 
@@ -724,6 +759,8 @@ describe("visual board capture", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 122,
     });
   });
 
@@ -760,6 +797,8 @@ describe("visual board capture", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 122,
     });
   });
 
@@ -801,6 +840,8 @@ describe("visual board capture", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 122,
     });
   });
 });
@@ -1242,6 +1283,8 @@ describe("OneTwentyOneEngine — turnsBeforeVisit wiring (F41)", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 1,
+      floorTarget: 121,
+      highestTarget: 122,
     });
   });
 });
@@ -1264,6 +1307,8 @@ describe("attemptsCompleted folding", () => {
       visitsThisAttempt: 1,
       status: "IN_PROGRESS",
       attemptsCompleted: 3,
+      floorTarget: 121,
+      highestTarget: 121,
     };
     const next = applyOneTwentyOneVisit(state, {
       scoreAttempted: 40,
@@ -1281,6 +1326,8 @@ describe("attemptsCompleted folding", () => {
       visitsThisAttempt: 0,
       status: "IN_PROGRESS",
       attemptsCompleted: 49,
+      floorTarget: 121,
+      highestTarget: 170,
     };
     const next = applyOneTwentyOneVisit(state, {
       scoreAttempted: 40,
@@ -1298,6 +1345,8 @@ describe("attemptsCompleted folding", () => {
       visitsThisAttempt: 2,
       status: "IN_PROGRESS",
       attemptsCompleted: 2,
+      floorTarget: 121,
+      highestTarget: 130,
     };
     const next = applyOneTwentyOneVisit(state, { scoreAttempted: 40 });
     expect(next.attemptsCompleted).toBe(3);
@@ -1507,5 +1556,243 @@ describe("mixed input and solo-only durations", () => {
       1, 0,
     ]);
     expect(engine.isComplete()).toBe(true);
+  });
+});
+
+describe("121_V3 — dart budget, fail rule and safehouse", () => {
+  const TWO_SEATS = [
+    ...SEATS,
+    {
+      participantRef: "participant-2",
+      displayName: "Sam",
+      sideKey: "B",
+      participantTypeKey: "GUEST" as const,
+    },
+  ];
+
+  function v3Config(
+    overrides: Partial<OneTwentyOneV3Snapshot> = {},
+    seats: Seated<OneTwentyOneV3Snapshot>["seats"] = SEATS,
+  ): Seated<OneTwentyOneV3Snapshot> {
+    return {
+      durationType: "TARGET",
+      durationValue: undefined,
+      dartBudget: 9,
+      failRule: "EASY",
+      safehouse: false,
+      ...overrides,
+      seats,
+    };
+  }
+
+  const v3 = (
+    overrides: Partial<OneTwentyOneV3Snapshot> = {},
+    seats?: Seated<OneTwentyOneV3Snapshot>["seats"],
+  ) => oneTwentyOneV3EngineFactory.create(v3Config(overrides, seats));
+
+  /** Checks out every target from the current one up to `target` minus 1, each in the first visit. */
+  function climbTo(engine: OneTwentyOneGameEngine, target: number): void {
+    for (let at = engine.state().seats[0].currentTarget; at < target; at += 1)
+      engine.record({ scoreAttempted: at, finishedOnDouble: true });
+  }
+
+  const miss = { scoreAttempted: 0 };
+  const targets = (state: OneTwentyOneState, index = 0) => {
+    const { currentTarget, floorTarget, highestTarget } = state.seats[index];
+    return { currentTarget, floorTarget, highestTarget };
+  };
+
+  it("registers itself under 121_V3 with 121_V3's own key", () => {
+    expect(getEngineFactory("121_V3")).toBe(oneTwentyOneV3EngineFactory);
+    expect(v3().rulesetVersionKey).toBe("121_V3");
+  });
+
+  it.each([
+    [3, 1],
+    [6, 2],
+    [9, 3],
+  ] as const)(
+    "a budget of %i darts fails the attempt after %i visits",
+    (dartBudget, visits) => {
+      expect(oneTwentyOneVisitsPerAttempt(v3Config({ dartBudget }))).toBe(
+        visits,
+      );
+      const engine = v3({ dartBudget });
+      for (let visit = 1; visit < visits; visit += 1)
+        expect(engine.record(miss).seats[0]).toMatchObject({
+          attemptsCompleted: 0,
+          visitsThisAttempt: visit,
+        });
+      expect(engine.record(miss).seats[0]).toMatchObject({
+        attemptsCompleted: 1,
+        visitsThisAttempt: 0,
+        remainingInAttempt: 121,
+      });
+    },
+  );
+
+  it("reads 3 visits per attempt from 121_V1's and 121_V2's configs", () => {
+    expect(oneTwentyOneVisitsPerAttempt(config())).toBe(3);
+    expect(
+      oneTwentyOneVisitsPerAttempt({
+        durationType: "TARGET",
+        durationValue: undefined,
+        seats: SEATS,
+      }),
+    ).toBe(3);
+  });
+
+  it.each([
+    ["EASY", 124],
+    ["HARD", 123],
+    ["EXTREME", 121],
+  ] as const)("a failed 124 under %s plays %i next", (failRule, next) => {
+    const engine = v3({ dartBudget: 3, failRule });
+    climbTo(engine, 124);
+    expect(targets(engine.record(miss))).toEqual({
+      currentTarget: next,
+      floorTarget: 121,
+      highestTarget: 124,
+    });
+  });
+
+  it("hard fail never drops below 121", () => {
+    const engine = v3({ dartBudget: 3, failRule: "HARD" });
+    expect(engine.record(miss).seats[0].currentTarget).toBe(121);
+  });
+
+  it("a first-visit checkout sets the floor an extreme fail returns to", () => {
+    const engine = v3({ dartBudget: 9, failRule: "EXTREME", safehouse: true });
+    climbTo(engine, 123);
+    expect(targets(engine.state())).toEqual({
+      currentTarget: 123,
+      floorTarget: 122,
+      highestTarget: 123,
+    });
+    engine.record(miss);
+    engine.record({ scoreAttempted: 123, finishedOnDouble: true });
+    expect(targets(engine.state())).toMatchObject({
+      currentTarget: 124,
+      floorTarget: 122,
+    });
+    engine.record(miss);
+    engine.record(miss);
+    expect(targets(engine.record(miss))).toEqual({
+      currentTarget: 122,
+      floorTarget: 122,
+      highestTarget: 124,
+    });
+  });
+
+  it("a hard fail stops at the safehouse", () => {
+    const engine = v3({ dartBudget: 3, failRule: "HARD", safehouse: true });
+    climbTo(engine, 123);
+    expect(engine.record(miss).seats[0].currentTarget).toBe(122);
+    expect(engine.record(miss).seats[0].currentTarget).toBe(122);
+  });
+
+  it("a checkout after a first-visit bust sets no safehouse", () => {
+    const engine = v3({ failRule: "HARD", safehouse: true });
+    climbTo(engine, 122);
+    engine.record({ scoreAttempted: 130 });
+    engine.record({ scoreAttempted: 122, finishedOnDouble: true });
+    expect(targets(engine.state())).toMatchObject({
+      currentTarget: 123,
+      floorTarget: 121,
+    });
+  });
+
+  it("without the safehouse a first-visit checkout keeps the floor at 121", () => {
+    const engine = v3({ failRule: "HARD" });
+    climbTo(engine, 125);
+    expect(engine.state().seats[0].floorTarget).toBe(121);
+  });
+
+  it("undo steps back over a failed attempt and a replay restores the state", () => {
+    const settings = {
+      dartBudget: 6,
+      failRule: "EXTREME",
+      safehouse: true,
+    } as const;
+    const engine = v3(settings);
+    climbTo(engine, 124);
+    engine.record(miss);
+    const before = engine.state();
+    const factsBefore = engine.facts();
+    engine.record(miss);
+    expect(engine.state().seats[0].currentTarget).toBe(123);
+
+    expect(engine.undo()).toBe(true);
+    expect(engine.state()).toEqual(before);
+    expect(
+      oneTwentyOneV3EngineFactory
+        .create(v3Config(settings), factsBefore)
+        .state(),
+    ).toEqual(before);
+  });
+
+  it("folds one log to the same state as 121_V2 under the default settings", () => {
+    const v2 = oneTwentyOneV2EngineFactory.create({
+      durationType: "TARGET",
+      durationValue: undefined,
+      seats: SEATS,
+    });
+    const engine = v3();
+    for (const input of [
+      { scoreAttempted: 121, finishedOnDouble: true },
+      { scoreAttempted: 60 },
+      { scoreAttempted: 100 },
+      miss,
+      { scoreAttempted: 122, finishedOnDouble: true },
+    ])
+      expect(engine.record(input)).toEqual(v2.record(input));
+  });
+
+  it("keeps each seat's floor and target apart in a 1v1", () => {
+    const engine = v3(
+      { dartBudget: 3, failRule: "EXTREME", safehouse: true },
+      TWO_SEATS,
+    );
+    engine.record({ scoreAttempted: 121, finishedOnDouble: true });
+    engine.record(miss);
+    engine.record({ scoreAttempted: 122, finishedOnDouble: true });
+    const state = engine.record(miss);
+    expect(targets(state, 0)).toMatchObject({
+      currentTarget: 123,
+      floorTarget: 122,
+    });
+    expect(targets(state, 1)).toMatchObject({
+      currentTarget: 121,
+      floorTarget: 121,
+    });
+  });
+
+  it("ends a ROUNDS session on failed attempts of the chosen budget", () => {
+    const engine = v3({
+      durationType: "ROUNDS",
+      durationValue: 2,
+      dartBudget: 3,
+    });
+    engine.record(miss);
+    expect(engine.isComplete()).toBe(false);
+    engine.record(miss);
+    expect(engine.isComplete()).toBe(true);
+  });
+
+  it("a board visit closes early in the budget's last visit, which is the first at 3 darts", () => {
+    const opening: DartObservation = {
+      hitTargetNumber: 1,
+      hitZoneKey: "OUTER_SINGLE",
+      locationX: 42,
+      locationY: -128,
+    };
+    expect(v3({ dartBudget: 9 }).record(opening).seats[0]).toMatchObject({
+      attemptsCompleted: 0,
+      remainingInAttempt: 120,
+    });
+    expect(v3({ dartBudget: 3 }).record(opening).seats[0]).toMatchObject({
+      attemptsCompleted: 1,
+      remainingInAttempt: 121,
+    });
   });
 });

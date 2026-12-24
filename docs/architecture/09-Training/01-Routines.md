@@ -1177,7 +1177,7 @@ darts per attempt (fixed): 9, in three visits
 
 Free aim, plain board score, no double-out. Exactly 100 is a success; passing 100 fails the attempt. Both end the attempt and its visit on that dart, and the next dart starts a new attempt at 0. Under 100 after nine darts fails too. Attempts repeat until the time runs out. Rules: `docs/game-rules/training/exercises/nine-dart-century.md`.
 
-**Implemented** (`EXACT_TOTAL_V1`, `app/src/modules/training/exercises/exact-total.engine.module.ts`, seed `0103`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with its own judge and three visits per attempt ([pending:exact-total-exercise]). No dart carries an intent. One `turns` row per visit. The step headline is `successes`; `successDarts` keeps the darts of the successful attempts for the darts per success readout. An attempt open at expiry is not judged. Routine step only in V1 (2026-12-24).
+**Implemented** (`EXACT_TOTAL_V1`, `app/src/modules/training/exercises/exact-total.engine.module.ts`, seed `0106`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with its own judge and three visits per attempt ([pending:exact-total-exercise]). No dart carries an intent. One `turns` row per visit. The step headline is `successes`; `successDarts` keeps the darts of the successful attempts for the darts per success readout. An attempt open at expiry is not judged. Routine step only in V1 (2026-12-24).
 
 ---
 

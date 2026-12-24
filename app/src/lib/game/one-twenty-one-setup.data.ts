@@ -7,7 +7,6 @@ import { clampOneTwentyOneDuration } from "@lib/game/one-twenty-one-duration";
 import { startPresetSession } from "@lib/game/setup-controller";
 import { createSetupSession } from "@lib/game/setup-session";
 import { addBotOpponent, addTypedGuest } from "@lib/game/guest-list";
-import type { RulesetVersionKey } from "@lib/types";
 import type {
   OneTwentyOneDurationType,
   OneTwentyOneSetupContext,
@@ -33,50 +32,38 @@ function durationValueOf(preset: ConfigurationPresetData | undefined) {
   return typeof raw === "number" ? raw : undefined;
 }
 
-/**
- * The preset `start()` builds a session from: for a guested 1v1, the one
- * preset whose configuration carries no `duration_type` key (`121_V1`'s
- * schema models none); for solo play, the mode-matching preset
- * `presetForMode` already resolves.
- */
-function resolveStartPreset(
-  ctx: OneTwentyOneSetupContext,
-  guested: boolean,
-): ConfigurationPresetData | undefined {
-  if (guested) {
-    return ctx.presets.find(
-      (p) => !("duration_type" in (p.configuration as Record<string, unknown>)),
-    );
-  }
-  return ctx.presetForMode(ctx.durationType);
-}
-
 /** Whether this session will seat a second player — guest or DartBot. */
 function guested(ctx: OneTwentyOneSetupContext): boolean {
   return ctx.guests.length > 0 || ctx.bot !== null;
 }
 
-/**
- * The `overrides` record `start()` sends: none (`undefined`) for a guested
- * 1v1 (`121_V1` has no duration concept), or the clamped duration override
- * for solo play.
- * Clamps `ctx.durationValue` as a side effect, matching `start()`'s own
- * prior behavior.
- */
-function resolveStartOverrides(
+/** The stop-mode override, clamping `ctx.durationValue` in place for ROUNDS and MINUTES. */
+function durationOverrides(
   ctx: OneTwentyOneSetupContext,
-  guested: boolean,
-): Record<string, unknown> | undefined {
-  if (guested) return undefined;
-  if (ctx.durationType === "TARGET") {
-    return { duration_type: ctx.durationType };
-  }
+): Record<string, unknown> {
+  if (ctx.durationType === "TARGET") return { duration_type: "TARGET" };
   const { value } = clampOneTwentyOneDuration(
     ctx.durationType,
     ctx.durationValue,
   );
   ctx.durationValue = value;
   return { duration_type: ctx.durationType, duration_value: value };
+}
+
+/**
+ * The `overrides` record `start()` sends: every `121_V3` field, since no
+ * preset carries the rule settings. Safehouse has no effect when a fail
+ * repeats the target, so EASY always sends it off.
+ */
+function resolveStartOverrides(
+  ctx: OneTwentyOneSetupContext,
+): Record<string, unknown> {
+  return {
+    ...durationOverrides(ctx),
+    dart_budget: Number(ctx.dartBudget),
+    fail_rule: ctx.failRule,
+    safehouse: ctx.failRule !== "EASY" && ctx.safehouse,
+  };
 }
 
 /** `oneTwentyOneSetup`'s methods; each reads its instance through `this`. */
@@ -149,25 +136,18 @@ const oneTwentyOneSetupMethods = {
    */
   async start(this: OneTwentyOneSetupContext) {
     if (this.loading) return;
-    const isGuested = guested(this);
-    const rulesetVersionKey: RulesetVersionKey = isGuested
-      ? "121_V1"
-      : "121_V2";
-
-    const preset = resolveStartPreset(this, isGuested);
+    const preset = this.presetForMode(this.durationType);
     if (!preset) {
       this.error = "Could not find a preset for this mode.";
       return;
     }
 
-    const overrides = resolveStartOverrides(this, isGuested);
-
     await startPresetSession(this, {
       gameTypeKey: GAME_TYPE_KEY,
-      rulesetVersionKey,
+      rulesetVersionKey: "121_V3",
       playHref: "/games/121/play",
       preset,
-      overrides,
+      overrides: resolveStartOverrides(this),
     });
   },
 };
@@ -181,6 +161,9 @@ export function oneTwentyOneSetup() {
     presets: [] as ConfigurationPresetData[],
     durationType: "TARGET" as OneTwentyOneDurationType,
     durationValue: null as number | string | null,
+    dartBudget: "9" as OneTwentyOneSetupContext["dartBudget"],
+    failRule: "EASY" as OneTwentyOneSetupContext["failRule"],
+    safehouse: false,
     ...oneTwentyOneSetupMethods,
   };
 }

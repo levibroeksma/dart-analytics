@@ -1036,6 +1036,46 @@ describe("oneTwentyOnePlay — 121_V2 resume/replay and round/time UI", () => {
       );
     });
 
+    it("replays a 121_V3 session with every rule setting it was played under", async () => {
+      const rules = {
+        durationType: "ROUNDS",
+        durationValue: 20,
+        dartBudget: 3,
+        failRule: "HARD",
+        safehouse: true,
+      };
+      store.game.rulesetVersionKey = "121_V3";
+      store.game.configSnapshot = { seats: SEATS, ...rules } as any;
+      vi.mocked(sessionsApi.createSession).mockResolvedValue({
+        sessionId: "new-session-id",
+        participants: [
+          {
+            ref: "participant-1",
+            displayName: "Levi",
+            participantTypeKey: "PLAYER",
+          },
+        ],
+      } as any);
+
+      await createPlay().playAgain();
+
+      expect(sessionsApi.createSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rulesetVersionKey: "121_V3",
+          config: expect.objectContaining({
+            overrides: {
+              duration_type: "ROUNDS",
+              duration_value: 20,
+              dart_budget: 3,
+              fail_rule: "HARD",
+              safehouse: true,
+            },
+          }),
+        }),
+      );
+      expect(store.game.configSnapshot).toMatchObject(rules);
+    });
+
     it("replays a 121_V1 session against 121_V1", async () => {
       const play = createPlay({
         resultsSnapshot: {
@@ -1625,6 +1665,49 @@ describe("oneTwentyOnePlay — play header and seat stats", () => {
     } as any;
     store.game.turns = [visit(1, 20), visit(2, 20), visit(3, 20)];
     expect(createPlay().subtitle()).toBe("ATTEMPT 1 OF 1 · 9 DARTS");
+  });
+
+  it.each([
+    [3, 1, "ATTEMPT 2 · 3 DARTS"],
+    [6, 2, "ATTEMPT 1 · 6 DARTS"],
+    [9, 3, "ATTEMPT 1 · 9 DARTS"],
+  ])(
+    "reads the attempt length from a budget of %i darts",
+    (dartBudget, visits, subtitle) => {
+      store.game.rulesetVersionKey = "121_V3";
+      store.game.configSnapshot = {
+        seats: SEATS,
+        durationType: "TARGET",
+        dartBudget,
+        failRule: "EASY",
+        safehouse: false,
+      } as any;
+      store.game.turns = [visit(1, 20)];
+      const play = createPlay();
+      expect(play.visitsPerAttempt()).toBe(visits);
+      expect(play.subtitle()).toBe(subtitle);
+    },
+  );
+
+  it("reports the highest target of a session whose ladder fell back", async () => {
+    store.game.rulesetVersionKey = "121_V3";
+    store.game.configSnapshot = {
+      seats: SEATS,
+      durationType: "ROUNDS",
+      durationValue: 2,
+      dartBudget: 3,
+      failRule: "EXTREME",
+      safehouse: false,
+    } as any;
+    store.game.turns = [
+      { ...visit(1, 121), checkoutDarts: 3 } as any,
+      visit(2, 20),
+    ];
+    const state = createPlay().state();
+    expect(state?.seats[0]).toMatchObject({
+      currentTarget: 121,
+      highestTarget: 122,
+    });
   });
 
   it("subtitle carries no total in MINUTES mode", () => {

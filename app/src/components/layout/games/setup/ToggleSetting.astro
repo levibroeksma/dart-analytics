@@ -1,0 +1,34 @@
+---
+/**
+ * A labelled choice between named modes on a setup form: `SettingLabel` over a
+ * horizontal `Toggle` bound to the setup field `model`.
+ * @param {string} label Label text, rendered as-is (pass caps)
+ * @param {string} model Setup field the toggle binds
+ * @param {{ value: string; label: string }[]} options Toggle options
+ * @param {string} hint Alpine expression for the caption under the control
+ */
+interface Props {
+  label: string;
+  model: string;
+  options: { value: string; label: string }[];
+  hint: string;
+}
+
+// Props
+const { label, model, options, hint }: Props = Astro.props;
+
+// Components
+import SettingLabel from "./SettingLabel.astro";
+import Toggle from "./Toggle.astro";
+---
+
+<div class="flex flex-col gap-2">
+  <SettingLabel text={label} />
+  <Toggle
+    orientation="horizontal"
+    options={options}
+    x-model={model}
+    hint={hint}
+    class="w-full"
+  />
+</div>

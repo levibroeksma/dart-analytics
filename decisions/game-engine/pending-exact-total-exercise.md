@@ -55,4 +55,4 @@ The owner prefers full visits, or the 50, 75, 150 or six-dart variants are built
 * Bad, because the leftover darts have no meaning in the result.
 
 ## Evidence / More Information
-Decided: 2026-12-24 (agent, on the owner's standing instruction to build the unbuilt exercises and ask only when unclear). Rules: `docs/game-rules/training/exercises/nine-dart-century.md`. Source: https://dolfdarts.com/games/nine-dart-century. Engine: `app/src/modules/training/exercises/exact-total.engine.module.ts`. Seed: `database/seeds/0103_exact_total_exercise_type.sql`.
+Decided: 2026-12-24 (agent, on the owner's standing instruction to build the unbuilt exercises and ask only when unclear). Rules: `docs/game-rules/training/exercises/nine-dart-century.md`. Source: https://dolfdarts.com/games/nine-dart-century. Engine: `app/src/modules/training/exercises/exact-total.engine.module.ts`. Seed: `database/seeds/0106_exact_total_exercise_type.sql`.
