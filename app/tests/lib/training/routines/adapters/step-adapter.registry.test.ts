@@ -41,6 +41,7 @@ describe("step adapter registry", () => {
         "HALVING_DOUBLES",
         "CHECKOUT_TIERS",
         "JDC_CHALLENGE",
+        "CLOSE_SEQUENCE",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -183,6 +184,7 @@ describe("STEP_ADAPTERS titles", () => {
         "CHECKOUT_PYRAMID": "Finishing Pyramid",
         "CHECKOUT_SEQUENCE": "Catch 40",
         "CHECKOUT_TIERS": "Hubbe",
+        "CLOSE_SEQUENCE": "Mikko's Megatrain",
         "DOUBLES_COUNTDOWN": "420",
         "DOUBLES_LOCK": "Doubles Lock",
         "DOUBLES_SNAKES_LADDERS": "Doubles Snakes & Ladders",

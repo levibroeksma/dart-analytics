@@ -23,6 +23,7 @@ import {
   summariseHalvingDoubles,
   summariseCheckoutTiers,
   summariseJdcChallenge,
+  summariseCloseSequence,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -44,6 +45,7 @@ import { setupFinishEngineFactory } from "@modules/training/exercises/setup-fini
 import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
 import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
 import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
+import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -729,6 +731,27 @@ describe("summariseJdcChallenge", () => {
     const summary = summariseJdcChallenge(engine.state());
     expect(summary.stepKey).toBe("JDC_CHALLENGE");
     expect(summary.rows).toEqual(JDC_CHALLENGE_ROWS);
+  });
+});
+
+describe("summariseCloseSequence", () => {
+  it("reads targets closed, whether it finished, darts and hit rate", () => {
+    const engine = closeSequenceEngineFactory.create({});
+    [
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseCloseSequence(engine.state());
+    expect(summary.stepKey).toBe("CLOSE_SEQUENCE");
+    expect(summary.rows).toEqual([
+      { label: "Closed", value: "1/20" },
+      { label: "Finished", value: "No" },
+      { label: "Darts", value: "4" },
+      { label: "Hit rate", value: "50.00%" },
+    ]);
   });
 });
 

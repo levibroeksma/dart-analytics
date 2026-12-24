@@ -992,6 +992,12 @@ describe("Snakes & Ladders rounds-to-finish label", () => {
       "Rounds to finish",
     );
   });
+
+  it("labels Mikko's Megatrain's finishDarts", () => {
+    expect(routineStatsStore().metricLabel("finishDarts")).toBe(
+      "Darts to finish",
+    );
+  });
 });
 
 describe("routineStatsStore shape", () => {

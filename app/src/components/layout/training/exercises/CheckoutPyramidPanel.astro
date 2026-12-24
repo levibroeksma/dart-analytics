@@ -6,10 +6,7 @@ import ExercisePanelShell from "./ExercisePanelShell.astro";
 <ExercisePanelShell
   score="checkoutPyramidLeft()"
   caption="REMAINING"
-  chip={{
-    routeExpr: "checkoutPyramidRoute()",
-    currentIndexExpr: "checkoutPyramidChipIndex()",
-  }}
+  path="checkoutPyramid"
   tiles={[
     { label: "Highest", value: "checkoutPyramidHighest()" },
     { label: "Attempts", value: "checkoutPyramidAttempts()" },

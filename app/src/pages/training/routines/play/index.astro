@@ -25,6 +25,7 @@ import SetupFinishPanel from "@components/layout/training/exercises/SetupFinishP
 import HalvingDoublesPanel from "@components/layout/training/exercises/HalvingDoublesPanel.astro";
 import CheckoutTiersPanel from "@components/layout/training/exercises/CheckoutTiersPanel.astro";
 import JdcChallengePanel from "@components/layout/training/exercises/JdcChallengePanel.astro";
+import CloseSequencePanel from "@components/layout/training/exercises/CloseSequencePanel.astro";
 import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro";
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
@@ -150,6 +151,9 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         </template>
         <template x-if="adapter?.panel === 'jdc-challenge' && jdcChallengeEngine">
           <JdcChallengePanel />
+        </template>
+        <template x-if="adapter?.panel === 'close-sequence' && closeSequenceEngine">
+          <CloseSequencePanel />
         </template>
 
         <template x-if="adapter?.panel === 'tuod' && game">

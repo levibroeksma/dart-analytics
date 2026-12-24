@@ -51,6 +51,7 @@ const ENGINE_FAMILIES: readonly [
   ["halvingDoublesEngine", "halvingDoubles"],
   ["checkoutTiersEngine", "freeAim"],
   ["jdcChallengeEngine", "jdcChallenge"],
+  ["closeSequenceEngine", "hitCount"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
@@ -146,7 +147,7 @@ const JUDGES: Record<
  * rule (a double is a miss), free-aim exercises have no target (a dart on the
  * board is a value), and Bullseye Checkouts and Frustration judge setup darts
  * as free aim and the finishing dart as a hit only on its bed. Hit Count
- * counts only the intended bed. SwitchBlade judges on the number, any ring.
+ * and Mikko's Megatrain count only the intended bed. SwitchBlade judges on the number, any ring.
  * Doubles Lock judges the intended double only. Halve-It judges against the
  * round's own target (any ring, either bull, or the zone). A1 Routine and
  * Bullseye 500 judge on the number (any bed; 25 for either bull). Halving

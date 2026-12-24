@@ -386,29 +386,31 @@ describe("StartTrainingResponse", () => {
     ).toBe(true);
   });
 
-  it.each(["HALVING_DOUBLES", "CHECKOUT_TIERS", "JDC_CHALLENGE"])(
-    "accepts a %s step",
-    (key) => {
-      expect(
-        StartTrainingResponse.safeParse({
-          activityId: "act-1",
-          routineTemplateId: "rt-1",
-          routineName: "Custom",
-          steps: [
-            {
-              sequenceNumber: 1,
-              exerciseTypeKey: key,
-              exerciseRulesetVersionKey: `${key}_V1`,
-              gameTypeKey: null,
-              gameRulesetVersionKey: null,
-              durationSeconds: 600,
-              configuration: {},
-            },
-          ],
-        }).success,
-      ).toBe(true);
-    },
-  );
+  it.each([
+    "HALVING_DOUBLES",
+    "CHECKOUT_TIERS",
+    "JDC_CHALLENGE",
+    "CLOSE_SEQUENCE",
+  ])("accepts a %s step", (key) => {
+    expect(
+      StartTrainingResponse.safeParse({
+        activityId: "act-1",
+        routineTemplateId: "rt-1",
+        routineName: "Custom",
+        steps: [
+          {
+            sequenceNumber: 1,
+            exerciseTypeKey: key,
+            exerciseRulesetVersionKey: `${key}_V1`,
+            gameTypeKey: null,
+            gameRulesetVersionKey: null,
+            durationSeconds: 600,
+            configuration: {},
+          },
+        ],
+      }).success,
+    ).toBe(true);
+  });
 
   it("accepts a BULL_UP step", () => {
     expect(
