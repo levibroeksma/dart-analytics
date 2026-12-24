@@ -45,12 +45,14 @@ function intentForCheckoutLabel(label: string): ThrowIntent {
  * low to route at all." `view.checkoutPath` is re-derived by the caller
  * before every dart from whatever `remaining` actually is, so a miss that
  * changes the remaining score is picked up on the very next call with no
- * state held here or in the caller across a visit.
+ * state held here or in the caller across a visit. A seat that still has to
+ * open its leg aims at the opening target at every level.
  */
 export function chooseTarget(
   view: X01View,
   decisionQuality: number,
 ): ThrowIntent {
+  if (view.openingTarget) return view.openingTarget;
   if (decisionQuality < ROUTES_CHECKOUT_ABOVE) return SCORING_TARGET;
   if (!view.checkoutPath || view.checkoutPath.length === 0)
     return SCORING_TARGET;

@@ -9,7 +9,9 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 [ -d app/node_modules ] || { echo "SKIP: app/node_modules absent" >&2; exit 0; }
-mapfile -t FILES < <(git diff --cached --name-only --diff-filter=ACMR \
+# No `mapfile`: macOS ships bash 3.2, which does not have it.
+FILES=()
+while IFS= read -r file; do FILES+=("$file"); done < <(git diff --cached --name-only --diff-filter=ACMR \
   | grep -E '^app/(src|tests)/.*\.(ts|tsx|js|mjs|astro)$' | sed 's#^app/##')
 [ "${#FILES[@]}" -eq 0 ] && exit 0
 cd app && npx --no-install vitest related --run --passWithNoTests "${FILES[@]}"

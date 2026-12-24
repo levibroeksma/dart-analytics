@@ -31,6 +31,7 @@ const ENGINE_DIR = path.resolve(__dirname, "../../../src/modules/game");
 const NO_DART_ROWS: ReadonlySet<RulesetVersionKey> = new Set([
   "501_V1",
   "501_V2",
+  "501_V3",
   "SCORE_TRAINING_V1",
   "TUOD_V1",
 ]);

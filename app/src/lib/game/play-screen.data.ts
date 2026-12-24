@@ -24,6 +24,7 @@ import {
 import type { DartbotSeat, Seated } from "@lib/types";
 import type { GameEngine, GameEngineFactory } from "@modules/interfaces";
 import type {
+  X01Rules,
   CheckoutDartOptions,
   DartCount,
   DartObservation,
@@ -537,8 +538,10 @@ export async function confirmCheckout(
 /**
  * A seated DartBot's x01 visit, each dart aimed at its remaining score: under
  * QUICK_SCORE folded on a scratch engine (`scratchRemaining` reads it) and
- * recorded as one total, a double-out when it hits the live `remainingFor`
- * exactly; otherwise thrown dart by dart on the visual board.
+ * recorded as one total, a finish when it hits the live `remainingFor`
+ * exactly; otherwise thrown dart by dart on the visual board. A ruleset with
+ * in and out rules passes `rules` and the 2 closed-seat readers; without them
+ * the bot plays open in, double out.
  */
 export async function playX01BotVisit<
   TConfig,
@@ -557,6 +560,9 @@ export async function playX01BotVisit<
     factory: GameEngineFactory<NoInfer<Seated<TConfig>>, TInput, TState>;
     remainingFor(seatRef: string): number;
     scratchRemaining(state: TState, seatRef: string): number;
+    rules?: X01Rules;
+    isClosed?(seatRef: string): boolean;
+    scratchIsClosed?(state: TState, seatRef: string): boolean;
   },
 ): Promise<void> {
   const botRef = botSeat.participantRef;
@@ -570,7 +576,12 @@ export async function playX01BotVisit<
         botDartObservationAt(
           botSeat,
           dartIndex,
-          x01BotIntent(spec.scratchRemaining(state, botRef), botSeat),
+          x01BotIntent(
+            spec.scratchRemaining(state, botRef),
+            botSeat,
+            spec.rules,
+            spec.scratchIsClosed?.(state, botRef),
+          ),
         ),
       X01_DARTS_PER_VISIT,
     );
@@ -583,7 +594,12 @@ export async function playX01BotVisit<
     botThrowObservation(
       botSeat,
       context.$store.game.turns,
-      x01BotIntent(spec.remainingFor(botRef), botSeat),
+      x01BotIntent(
+        spec.remainingFor(botRef),
+        botSeat,
+        spec.rules,
+        spec.isClosed?.(botRef),
+      ),
     ),
   );
 }

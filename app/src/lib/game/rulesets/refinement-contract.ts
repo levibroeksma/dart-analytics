@@ -3,6 +3,7 @@ import {
   AroundTheClockV2Config,
   DoublesTrainingConfig,
   FiveOhOneV2Config,
+  FiveOhOneV3Config,
   MulliganConfig,
   BingoDartsConfig,
   OneTwentyOneV2Config,
@@ -686,6 +687,96 @@ const fiveOhOneV2Contract: SchemaRefinementContract<FiveOhOneV2Input> = {
   ],
 };
 
+type FiveOhOneV3Input = z.input<typeof FiveOhOneV3Config>;
+
+const fiveOhOneV3Base = {
+  ...fiveOhOneV2Base,
+  duration_type: "MATCH",
+  duration_value: null,
+} satisfies FiveOhOneV3Input;
+
+const fiveOhOneSpeedBase = {
+  ...fiveOhOneV3Base,
+  duration_type: "MINUTES",
+  duration_value: 10,
+  legs: null,
+} satisfies FiveOhOneV3Input;
+
+/** `FiveOhOneV3Config` adds the match-or-clock rules to the V2 match-format rules. */
+const fiveOhOneV3Contract: SchemaRefinementContract<FiveOhOneV3Input> = {
+  schemaName: "FiveOhOneV3Config",
+  schema: FiveOhOneV3Config,
+  fields: [
+    {
+      field: "duration_value",
+      accept: [
+        {
+          label: "a 30-minute clock",
+          config: { ...fiveOhOneSpeedBase, duration_value: 30 },
+        },
+      ],
+      reject: [
+        {
+          label: "a 31-minute clock",
+          config: { ...fiveOhOneSpeedBase, duration_value: 31 },
+        },
+        {
+          label: "a match with minutes",
+          config: { ...fiveOhOneV3Base, duration_value: 10 },
+        },
+      ],
+    },
+    {
+      field: "legs",
+      accept: [{ label: "a match with legs", config: fiveOhOneV3Base }],
+      reject: [
+        {
+          label: "a match without legs",
+          config: { ...fiveOhOneV3Base, legs: null },
+        },
+        {
+          label: "best of 4 legs, an even count",
+          config: { ...fiveOhOneV3Base, legs: { mode: "BEST_OF", count: 4 } },
+        },
+      ],
+    },
+    {
+      field: "sets",
+      accept: [{ label: "a clock without sets", config: fiveOhOneSpeedBase }],
+      reject: [
+        {
+          label: "a clock with sets",
+          config: {
+            ...fiveOhOneSpeedBase,
+            sets: { mode: "FIRST_TO", count: 2 },
+          },
+        },
+      ],
+    },
+    {
+      field: "win_by_two",
+      accept: [
+        {
+          label: "cap equal to the first-to-3 leg target",
+          config: {
+            ...fiveOhOneV3Base,
+            win_by_two: { cap: 3, scope: "EVERY_SET" },
+          },
+        },
+      ],
+      reject: [
+        {
+          label: "a clock with a margin",
+          config: {
+            ...fiveOhOneSpeedBase,
+            win_by_two: { cap: 5, scope: "EVERY_SET" },
+          },
+        },
+      ],
+    },
+  ],
+};
+
 type MulliganInput = z.input<typeof MulliganConfig>;
 
 /** `MulliganConfig` refuses a repeated number; the field-level bounds cannot see the other entries. */
@@ -766,6 +857,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   tuodContract,
   aroundTheClockV2Contract,
   fiveOhOneV2Contract,
+  fiveOhOneV3Contract,
   shanghaiV3Contract,
   mulliganContract,
   bingoDartsContract,

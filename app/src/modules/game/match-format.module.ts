@@ -8,6 +8,17 @@ import type {
   WinByTwo,
 } from "./types";
 
+/** The leg race of Speed 501: the clock ends the session, never a leg count. */
+export const UNBOUNDED_RACE: RaceSpec = {
+  mode: "FIRST_TO",
+  count: Number.POSITIVE_INFINITY,
+};
+
+/** Whether this 501 session plays against the clock (Speed 501). */
+export function isSpeedFiveOhOne(config: FiveOhOneAnySnapshot): boolean {
+  return "durationType" in config && config.durationType === "MINUTES";
+}
+
 /** Legs or sets a side needs: `count` for first to, `(count + 1) / 2` for best of. */
 export function raceTarget(race: RaceSpec): number {
   return race.mode === "FIRST_TO" ? race.count : (race.count + 1) / 2;
@@ -114,7 +125,10 @@ export function foldMatch(
   return { sets, setsWon, winner, decidingSet, suddenDeath };
 }
 
-/** Normalises either 501 snapshot; V1 reads as first to `legsToWin` legs, no sets, no margin. */
+/**
+ * Normalises any 501 snapshot. V1 reads as first to `legsToWin` legs, no sets,
+ * no margin; Speed 501 reads as `UNBOUNDED_RACE`.
+ */
 export function matchFormatOf(config: FiveOhOneAnySnapshot): MatchFormat {
   if ("legsToWin" in config) {
     return {
@@ -123,7 +137,11 @@ export function matchFormatOf(config: FiveOhOneAnySnapshot): MatchFormat {
       winByTwo: null,
     };
   }
-  return { legs: config.legs, sets: config.sets, winByTwo: config.winByTwo };
+  return {
+    legs: config.legs ?? UNBOUNDED_RACE,
+    sets: config.sets,
+    winByTwo: config.winByTwo,
+  };
 }
 
 /**

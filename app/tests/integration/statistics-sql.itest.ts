@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { GameTypeKey } from "@lib/types";
 import { inRolledBackTx, type Db } from "./fixtures/itest-db";
 import { FIXTURE_PLAYER, seedStatsWorld } from "./fixtures/stats-world";
+import { CHECKOUT_170_SCRIPT, insertSession } from "./fixtures/stats-world-sql";
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 
@@ -387,6 +388,64 @@ describe("statistics SQL executes against Postgres", () => {
       );
       expect(await sessionsAt(undefined)).toBe(0);
       expect(await sessionsAt(301)).toBe(0);
+    });
+  });
+
+  it("keeps 501 under other rules out of the figures and in the session list", async () => {
+    await inStatsTx(async (db) => {
+      await seedStatsWorld(db);
+      const query = { ...RANGES[0], ...gameQuery("501") };
+      const legStats = () =>
+        stats.getGameSection(FIXTURE_PLAYER, "501", "leg-stats", query);
+      const listed = async () => {
+        const page = await stats.listGameSessions(FIXTURE_PLAYER, "501", {
+          ...query,
+          limit: 50,
+        });
+        if (!page.ok) throw new Error(JSON.stringify(page));
+        return page.data.items.length;
+      };
+      const careerFigures = async () => {
+        const { bestLegDarts, averageDartsPerLeg, oneFortyPlusCount } =
+          await stats.getStatisticsOverview(FIXTURE_PLAYER);
+        return { bestLegDarts, averageDartsPerLeg, oneFortyPlusCount };
+      };
+      const sampleBefore = totalSampleSize(await legStats());
+      const listedBefore = await listed();
+      const careerBefore = await careerFigures();
+
+      const [activity] = await db.execute<{ activity_id: string }>(sql`
+        SELECT activity_id FROM exercise_sessions
+        WHERE activity_id IN (SELECT id FROM activities WHERE player_id = ${FIXTURE_PLAYER}::uuid)
+        LIMIT 1`);
+      await insertSession(db, {
+        base: 0xaff00,
+        activityId: activity!.activity_id,
+        playerId: FIXTURE_PLAYER,
+        exerciseTypeKey: "GAME",
+        exerciseRulesetVersionKey: null,
+        gameTypeKey: "501",
+        rulesetVersionKey: "501_V3",
+        captured: true,
+        routineStepSequenceNumber: null,
+        configuration: {
+          starting_score: STATS_WORLD_501_START,
+          check_in: "STRAIGHT_IN",
+          check_out: "MASTER_OUT",
+          max_darts_per_turn: 3,
+          max_visit_score: 180,
+          duration_type: "MATCH",
+          duration_value: null,
+          legs: { mode: "FIRST_TO", count: 1 },
+          sets: null,
+          win_by_two: null,
+        },
+        play: { stageTypeKey: "LEG", script: CHECKOUT_170_SCRIPT },
+      });
+
+      expect(await listed()).toBe(listedBefore + 1);
+      expect(totalSampleSize(await legStats())).toBe(sampleBefore);
+      expect(await careerFigures()).toEqual(careerBefore);
     });
   });
 

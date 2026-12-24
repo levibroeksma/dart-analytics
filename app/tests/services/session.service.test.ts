@@ -106,6 +106,27 @@ const oneTwentyOneV2Request = {
   },
 };
 
+const speedFiveOhOneRequest = {
+  gameTypeKey: "501",
+  rulesetVersionKey: "501_V3",
+  captureModeKey: "RECREATIONAL",
+  inputModeKey: "QUICK_SCORE",
+  config: {
+    source: "inline" as const,
+    config: {
+      starting_score: 501,
+      check_in: "STRAIGHT_IN",
+      check_out: "DOUBLE_OUT",
+      duration_type: "MINUTES",
+      duration_value: 10,
+      legs: null,
+      sets: null,
+      win_by_two: null,
+      max_darts_per_turn: 3,
+    },
+  },
+};
+
 describe("createSession", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -141,6 +162,24 @@ describe("createSession", () => {
         },
       ]);
     }
+  });
+
+  it("starts Speed 501 for one player", async () => {
+    const result = await createSession("player-1", speedFiveOhOneRequest);
+    expect(result.ok).toBe(true);
+  });
+
+  it("refuses a second seat in Speed 501 and writes nothing", async () => {
+    const result = await createSession("player-1", {
+      ...speedFiveOhOneRequest,
+      participants: [
+        { participantTypeKey: "PLAYER", sideKey: "A" },
+        { participantTypeKey: "GUEST", displayName: "Guest", sideKey: "B" },
+      ],
+    });
+    expect(result).toMatchObject({ ok: false, code: "VALIDATION_FAILED" });
+    expect(JSON.stringify(result)).toContain("Speed 501 is a solo game.");
+    expect(repo.insertSessionRecords).not.toHaveBeenCalled();
   });
 
   it("mints one PLAYER participant when participants is omitted", async () => {

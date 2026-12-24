@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   composeSeatFacts,
   rejectSeatRequest,
+  rejectSpeedSeats,
 } from "@services/session-seats.service";
 import { SEAT_CAPS, SEAT_FLOORS } from "@lib/game/rulesets/seat-limits";
 
@@ -1206,5 +1207,28 @@ describe("rejectSeatRequest — DOLF_V1", () => {
     expect(
       rejectSeatRequest([owner, seat("B"), seat("C")], "DOLF_V1"),
     ).not.toBeNull();
+  });
+});
+
+describe("rejectSpeedSeats", () => {
+  const speed = { duration_type: "MINUTES", duration_value: 10 };
+
+  it("refuses a second seat in Speed 501", () => {
+    expect(rejectSpeedSeats("501_V3", speed, [player, guest])).toBe(
+      "Speed 501 is a solo game.",
+    );
+    expect(rejectSpeedSeats("501_V3", speed, [player, bot])).not.toBeNull();
+  });
+
+  it("admits a solo Speed 501, with or without a seat list", () => {
+    expect(rejectSpeedSeats("501_V3", speed, [player])).toBeNull();
+    expect(rejectSpeedSeats("501_V3", speed, undefined)).toBeNull();
+  });
+
+  it("leaves match play and other rulesets alone", () => {
+    expect(
+      rejectSpeedSeats("501_V3", { duration_type: "MATCH" }, [player, guest]),
+    ).toBeNull();
+    expect(rejectSpeedSeats("121_V1", speed, [player, guest])).toBeNull();
   });
 });

@@ -12,7 +12,11 @@ import {
 } from "@modules/game/session-progress.module";
 import { snapshotOf } from "@modules/stats/x01-checkout-sessions.module";
 import { matchesConstraintError } from "./db-errors";
-import { composeSeatFacts, rejectSeatRequest } from "./session-seats.service";
+import {
+  composeSeatFacts,
+  rejectSeatRequest,
+  rejectSpeedSeats,
+} from "./session-seats.service";
 import {
   countTurnsForSession,
   findActiveSessions,
@@ -426,6 +430,13 @@ export async function createSession(
     validator,
   );
   if (!configuration.ok) return configuration;
+
+  const speedRejection = rejectSpeedSeats(
+    input.rulesetVersionKey,
+    configuration.data.config,
+    input.participants,
+  );
+  if (speedRejection) return validationFailed(speedRejection);
 
   const activeRejection = await rejectActiveSession(
     db,

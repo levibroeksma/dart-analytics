@@ -7,6 +7,8 @@ import type {
 import { foldOneTwentyOneState } from "./one-twenty-one.engine.module";
 import { foldTuodState } from "./tuod.engine.module";
 import { turnsBeforeVisit } from "./turn-log.module";
+import { dartsFromOpening } from "./x01-rules.module";
+import type { X01Rules } from "./types";
 import type {
   CheckoutVisitTotals,
   EngineFacts,
@@ -27,10 +29,14 @@ type OneTwentyOneLadderConfig =
  * a bust while the visit keeps its darts' real board scores. Summing the
  * darts instead would move every later dart in the leg onto a remaining the
  * player was never on.
+ *
+ * Under a double or master in rule, a leg's darts before the opening dart are
+ * left out: they aimed at opening the leg, not at a checkout.
  */
 export function fiveOhOneCheckoutVisits(
   seatTurns: readonly TurnFact[],
   startingScore: number,
+  inRule: X01Rules["inRule"] = "STRAIGHT_IN",
 ): CheckoutVisitTotals[] {
   const remainingByStage = new Map<string, number>();
   return seatTurns.map((turn) => {
@@ -43,7 +49,10 @@ export function fiveOhOneCheckoutVisits(
     return {
       startingRemaining,
       countedTotal: turn.totalScore,
-      darts: turn.darts,
+      darts:
+        startingRemaining === startingScore
+          ? dartsFromOpening(turn.darts, inRule)
+          : turn.darts,
     };
   });
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   buildFiveOhOneV2Wire,
+  buildFiveOhOneV3Wire,
   fiveOhOneSetup,
   isV2Preset,
 } from "@lib/game/five-oh-one-setup.data";
@@ -64,6 +65,13 @@ const V2_BASE = {
   winByTwo: false,
   marginScope: "EVERY_SET",
   cap: 5 as number | null,
+} as const;
+
+const V3_BASE = {
+  ...V2_BASE,
+  checkIn: "STRAIGHT_IN",
+  checkOut: "DOUBLE_OUT",
+  speedMinutes: null as number | null,
 } as const;
 
 describe("isV2Preset", () => {
@@ -177,6 +185,40 @@ describe("buildFiveOhOneV2Wire", () => {
         legsPerSet: 4,
       }).legs,
     ).toEqual({ mode: "BEST_OF", count: 5 });
+  });
+});
+
+describe("buildFiveOhOneV3Wire", () => {
+  it("adds the rules and no clock to the V2 match format", () => {
+    expect(buildFiveOhOneV3Wire(V3_BASE)).toEqual({
+      ...buildFiveOhOneV2Wire(V2_BASE),
+      check_in: "STRAIGHT_IN",
+      check_out: "DOUBLE_OUT",
+      duration_type: "MATCH",
+      duration_value: null,
+    });
+  });
+
+  it("sends a clock and no match format for Speed 501, whatever format was picked", () => {
+    expect(
+      buildFiveOhOneV3Wire({
+        ...V3_BASE,
+        matchUnit: "SETS",
+        winByTwo: true,
+        checkIn: "MASTER_IN",
+        checkOut: "STRAIGHT_OUT",
+        speedMinutes: 10,
+      }),
+    ).toEqual({
+      starting_score: 501,
+      legs: null,
+      sets: null,
+      win_by_two: null,
+      check_in: "MASTER_IN",
+      check_out: "STRAIGHT_OUT",
+      duration_type: "MINUTES",
+      duration_value: 10,
+    });
   });
 });
 
@@ -456,14 +498,14 @@ describe("fiveOhOneSetup", () => {
 
     expect(sessionsApi.createSession).toHaveBeenCalledWith({
       gameTypeKey: "501",
-      rulesetVersionKey: "501_V2",
+      rulesetVersionKey: "501_V3",
       captureModeKey: "RECREATIONAL",
       inputModeKey: "QUICK_SCORE",
       config: {
         source: "template",
         templateRef: "tmpl-v2",
-        overrides: buildFiveOhOneV2Wire({
-          ...V2_BASE,
+        overrides: buildFiveOhOneV3Wire({
+          ...V3_BASE,
           startingScore: 301,
           count: 5,
         }),
@@ -473,7 +515,7 @@ describe("fiveOhOneSetup", () => {
     expect(store.game.startSession).toHaveBeenCalledWith(
       expect.objectContaining({
         gameTypeKey: "501",
-        rulesetVersionKey: "501_V2",
+        rulesetVersionKey: "501_V3",
         templateRef: "tmpl-v2",
         configSnapshot: expect.objectContaining({
           startingScore: 301,
@@ -584,8 +626,8 @@ describe("fiveOhOneSetup", () => {
     expect(sessionsApi.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
         config: expect.objectContaining({
-          overrides: buildFiveOhOneV2Wire({
-            ...V2_BASE,
+          overrides: buildFiveOhOneV3Wire({
+            ...V3_BASE,
             startingScore: 350,
             count: 1,
           }),
@@ -621,8 +663,8 @@ describe("fiveOhOneSetup", () => {
     expect(sessionsApi.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
         config: expect.objectContaining({
-          overrides: buildFiveOhOneV2Wire({
-            ...V2_BASE,
+          overrides: buildFiveOhOneV3Wire({
+            ...V3_BASE,
             startingScore: 999,
             count: 1,
           }),
@@ -656,8 +698,8 @@ describe("fiveOhOneSetup", () => {
     expect(sessionsApi.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
         config: expect.objectContaining({
-          overrides: buildFiveOhOneV2Wire({
-            ...V2_BASE,
+          overrides: buildFiveOhOneV3Wire({
+            ...V3_BASE,
             startingScore: 101,
             count: 1,
           }),
@@ -779,8 +821,8 @@ describe("fiveOhOneSetup", () => {
     expect(sessionsApi.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
         config: expect.objectContaining({
-          overrides: buildFiveOhOneV2Wire({
-            ...V2_BASE,
+          overrides: buildFiveOhOneV3Wire({
+            ...V3_BASE,
             startingScore: 501,
             count: 20,
           }),
@@ -812,8 +854,8 @@ describe("fiveOhOneSetup", () => {
     expect(sessionsApi.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
         config: expect.objectContaining({
-          overrides: buildFiveOhOneV2Wire({
-            ...V2_BASE,
+          overrides: buildFiveOhOneV3Wire({
+            ...V3_BASE,
             startingScore: 501,
             count: 1,
           }),
@@ -893,7 +935,7 @@ describe("fiveOhOneSetup", () => {
     expect(location.href).toBe("");
   });
 
-  it("sends the chosen match format as V2 overrides", async () => {
+  it("sends the chosen match format as V3 overrides", async () => {
     const setup = createSetup({
       presets: [QUICK_PLAY_PRESET, V2_PRESET],
       matchMode: "BEST_OF",
@@ -915,7 +957,7 @@ describe("fiveOhOneSetup", () => {
 
     expect(sessionsApi.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
-        rulesetVersionKey: "501_V2",
+        rulesetVersionKey: "501_V3",
         config: {
           source: "template",
           templateRef: "tmpl-v2",
@@ -924,6 +966,10 @@ describe("fiveOhOneSetup", () => {
             legs: { mode: "FIRST_TO", count: 3 },
             sets: { mode: "BEST_OF", count: 3 },
             win_by_two: { cap: 5, scope: "DECIDING_SET" },
+            check_in: "STRAIGHT_IN",
+            check_out: "DOUBLE_OUT",
+            duration_type: "MATCH",
+            duration_value: null,
           },
         },
       }),
@@ -1011,6 +1057,88 @@ describe("fiveOhOneSetup", () => {
         }),
       }),
     );
+  });
+
+  describe("rules and Speed 501", () => {
+    async function sentOverrides(
+      state: Partial<FiveOhOneSetupContext>,
+    ): Promise<unknown> {
+      const setup = createSetup({ presets: [V2_PRESET], ...state });
+      vi.mocked(sessionsApi.createSession).mockResolvedValue({
+        sessionId: "s",
+        participants: [],
+      } as any);
+      vi.stubGlobal("location", { href: "" });
+      await setup.start();
+      const [input] = vi.mocked(sessionsApi.createSession).mock.calls[0] as any;
+      return input.config.overrides;
+    }
+
+    it("sends today's rules when nothing was touched", async () => {
+      expect(await sentOverrides({})).toMatchObject({
+        starting_score: 501,
+        legs: { mode: "FIRST_TO", count: 1 },
+        check_in: "STRAIGHT_IN",
+        check_out: "DOUBLE_OUT",
+        duration_type: "MATCH",
+        duration_value: null,
+      });
+    });
+
+    it("sends the picked in and out rule", async () => {
+      expect(
+        await sentOverrides({ checkIn: "DOUBLE_IN", checkOut: "MASTER_OUT" }),
+      ).toMatchObject({ check_in: "DOUBLE_IN", check_out: "MASTER_OUT" });
+    });
+
+    it("sends 10 minutes for an untouched Speed 501", async () => {
+      expect(await sentOverrides({ speedOn: true })).toMatchObject({
+        legs: null,
+        sets: null,
+        win_by_two: null,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      });
+    });
+
+    it.each([
+      [1, 3],
+      [99, 30],
+      [null, 3],
+    ])("clamps %s minutes to %i", async (speedMinutes, expected) => {
+      expect(
+        await sentOverrides({ speedOn: true, speedMinutes }),
+      ).toMatchObject({ duration_value: expected });
+    });
+
+    it("turns Speed 501 off and locks it once a guest sits down", () => {
+      const setup = createSetup({ speedOn: true, newGuestName: "Guest 1" });
+      expect(setup.speedLocked()).toBe(false);
+
+      setup.addGuest();
+
+      expect(setup.speedOn).toBe(false);
+      expect(setup.speedLocked()).toBe(true);
+      setup.removeGuest(0);
+      expect(setup.speedLocked()).toBe(false);
+    });
+
+    it("turns Speed 501 off and locks it once a bot sits down", () => {
+      const setup = createSetup({ speedOn: true });
+
+      setup.addBot();
+
+      expect(setup.speedOn).toBe(false);
+      expect(setup.speedLocked()).toBe(true);
+    });
+
+    it("keeps Speed 501 on when a blank guest name seats nobody", () => {
+      const setup = createSetup({ speedOn: true, newGuestName: "  " });
+
+      setup.addGuest();
+
+      expect(setup.speedOn).toBe(true);
+    });
   });
 
   describe("bot wiring", () => {

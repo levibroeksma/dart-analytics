@@ -1,4 +1,5 @@
 import {
+  isSpeedFiveOhOne,
   matchFormatOf,
   matchPositionOf,
   raceLabel,
@@ -8,14 +9,17 @@ import type { FiveOhOneAnySnapshot } from "@lib/types";
 import type { FiveOhOneState, StageFact } from "@modules/types";
 import { joinSubtitle } from "./play-subtitle";
 
-/** Play-header subtitle: `SET k · LEG n · FIRST TO S SETS`, or `LEG n · FIRST TO N` without sets, plus `SUDDEN DEATH` / `DECIDING SET` (never for a single-set format). */
+/** Play-header subtitle: `SET k · LEG n · FIRST TO S SETS`, or `LEG n · FIRST TO N` without sets, plus `SUDDEN DEATH` / `DECIDING SET` (never for a single-set format). Speed 501 reads `LEG n · 10 MIN`. */
 export function fiveOhOneSubtitle(
   config: FiveOhOneAnySnapshot,
   stages: readonly StageFact[],
   state: FiveOhOneState | null,
 ): string {
-  const format = matchFormatOf(config);
   const position = matchPositionOf(stages);
+  if (isSpeedFiveOhOne(config) && "durationValue" in config) {
+    return joinSubtitle([`LEG ${position.leg}`, `${config.durationValue} MIN`]);
+  }
+  const format = matchFormatOf(config);
   const race =
     format.sets === null
       ? raceLabel(format.legs)
@@ -37,12 +41,14 @@ export function fiveOhOneSubtitle(
 /**
  * Leg bars to draw: the leg target, or `cap + 1` when the margin applies to
  * this set and the sides are contesting it (leader past the target, or at it
- * with the runner-up within 1 or sudden death flagged).
+ * with the runner-up within 1 or sudden death flagged). Speed 501 has no leg
+ * target, so it draws 0 bars.
  */
 export function legBarCount(
   config: FiveOhOneAnySnapshot,
   state: FiveOhOneState | null,
 ): number {
+  if (isSpeedFiveOhOne(config)) return 0;
   const format = matchFormatOf(config);
   const target = raceTarget(format.legs);
   const margin = format.winByTwo;

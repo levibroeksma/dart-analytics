@@ -307,4 +307,24 @@ describe("validateVisualBoardTurns — keypad visits inside a visual session", (
       validateVisualBoardTurns(batchWithKeypadTurn(-1), MAX_VISIT_SCORE).valid,
     ).toBe(false);
   });
+
+  it("admits the total a ruleset names for a visit whose first darts do not count", () => {
+    const visit = batchWithDarts([trebleTwenty, doubleTwenty], 40);
+    const fromOpening = () => 40;
+
+    expect(validateVisualBoardTurns(visit, MAX_VISIT_SCORE).valid).toBe(false);
+    expect(
+      validateVisualBoardTurns(visit, MAX_VISIT_SCORE, fromOpening),
+    ).toEqual({ valid: true });
+  });
+
+  it("still refuses a total that is neither the sum, 0 nor the named total", () => {
+    expect(
+      validateVisualBoardTurns(
+        batchWithDarts([trebleTwenty, doubleTwenty], 60),
+        MAX_VISIT_SCORE,
+        () => 40,
+      ).valid,
+    ).toBe(false);
+  });
 });

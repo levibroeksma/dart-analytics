@@ -17,6 +17,7 @@ const EVERY_RULESET = [
   "121_V2",
   "501_V1",
   "501_V2",
+  "501_V3",
   "ACES_V1",
   "ACE_V1",
   "AROUND_THE_CLOCK_V1",
@@ -81,6 +82,7 @@ const VISUAL_RULESETS = [
   "121_V2",
   "501_V1",
   "501_V2",
+  "501_V3",
   "ACES_V1",
   "ACE_V1",
   "AROUND_THE_CLOCK_V1",
@@ -269,7 +271,7 @@ describe("capableRulesets", () => {
 });
 
 describe("RULESET_DARTBOT", () => {
-  it("admits the fifteen rulesets whose bot strategy exists today", () => {
+  it("admits the sixteen rulesets whose bot strategy exists today", () => {
     expect(
       (Object.keys(RULESET_DARTBOT) as (keyof typeof RULESET_DARTBOT)[])
         .filter((key) => RULESET_DARTBOT[key])
@@ -278,6 +280,7 @@ describe("RULESET_DARTBOT", () => {
       "121_V1",
       "501_V1",
       "501_V2",
+      "501_V3",
       "AROUND_THE_CLOCK_V1",
       "BOBS27_V1",
       "BOBS27_V2",

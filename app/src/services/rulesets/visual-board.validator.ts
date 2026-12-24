@@ -1,7 +1,7 @@
 import { classify } from "@lib/game/board/board-geometry.module";
 import type { BoardHit } from "@lib/types";
 import type { EventsBatchRequestInput } from "@routes/types";
-import type { BatchValidationResult } from "./types";
+import type { BatchDart, BatchValidationResult, CountedTotalOf } from "./types";
 
 const VISUAL_BOARD_CAPTURE_MODE = "ANALYTICS";
 const VISUAL_BOARD_INPUT_MODE = "VISUAL_BOARD";
@@ -26,7 +26,6 @@ function reject(issue: string): BatchValidationResult {
 
 type BatchStage = EventsBatchRequestInput["stages"][number];
 type BatchTurn = BatchStage["turns"][number];
-type BatchDart = BatchTurn["darts"][number];
 
 /**
  * An unseen throw (bounce-out) carries no coordinate, so there is nothing to
@@ -109,13 +108,14 @@ function rejectInvalidKeypadTurn(
  * Validates one visit: every dart against its own coordinate, then the visit
  * total against the sum of what those darts actually scored. A total of 0
  * against scoring darts is a bust and is accepted; any other disagreement is
- * refused. A visit with no darts at all is a keypad entry — see
- * `rejectInvalidKeypadTurn`. Returns the rejection, or `null` when the visit
+ * refused, except the one a ruleset names through `countedTotalOf`. A visit
+ * with no darts at all is a keypad entry — see `rejectInvalidKeypadTurn`. Returns the rejection, or `null` when the visit
  * is sound.
  */
 function rejectInvalidTurn(
   turn: BatchTurn,
   maxTurnScore: number,
+  countedTotalOf?: CountedTotalOf,
 ): BatchValidationResult | null {
   if (turn.darts.length === 0) {
     return rejectInvalidKeypadTurn(turn, maxTurnScore);
@@ -139,7 +139,11 @@ function rejectInvalidTurn(
     countedTotal += resolved.score;
   }
 
-  if (turn.totalScore !== countedTotal && turn.totalScore !== 0) {
+  if (
+    turn.totalScore !== countedTotal &&
+    turn.totalScore !== 0 &&
+    turn.totalScore !== countedTotalOf?.(turn.darts)
+  ) {
     return reject(
       `turn ${turn.clientKey} totalScore ${turn.totalScore} is neither the sum of its darts (${countedTotal}) nor 0 for a void visit`,
     );
@@ -158,15 +162,17 @@ function rejectInvalidTurn(
  * `maxTurnScore` bounds the dartless keypad visits a visual session may also
  * contain; it is the same bound the ruleset passes to
  * `validateQuickScoreTurns`, so one visit total is judged identically whichever
- * mode the session was created in.
+ * mode the session was created in. `countedTotalOf` admits a visit whose first
+ * darts do not count.
  */
 export function validateVisualBoardTurns(
   batch: EventsBatchRequestInput,
   maxTurnScore: number,
+  countedTotalOf?: CountedTotalOf,
 ): BatchValidationResult {
   for (const stage of batch.stages) {
     for (const turn of stage.turns) {
-      const rejection = rejectInvalidTurn(turn, maxTurnScore);
+      const rejection = rejectInvalidTurn(turn, maxTurnScore, countedTotalOf);
       if (rejection) return rejection;
     }
   }

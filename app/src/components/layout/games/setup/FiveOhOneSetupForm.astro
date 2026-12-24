@@ -14,6 +14,10 @@ import {
   FIVE_OH_ONE_LEGS_MIN,
   FIVE_OH_ONE_LEGS_MAX,
 } from "@lib/game/five-oh-one-legs";
+import {
+  SPEED_MINUTES_MAX,
+  SPEED_MINUTES_MIN,
+} from "@lib/game/five-oh-one-speed";
 
 // Data
 const startingScoreOpts = [
@@ -21,6 +25,16 @@ const startingScoreOpts = [
   { value: "501", label: "501" },
   { value: "701", label: "701" },
   { value: "CUSTOM", label: "Custom" },
+];
+const checkInOpts = [
+  { value: "STRAIGHT_IN", label: "Open in" },
+  { value: "DOUBLE_IN", label: "Double in" },
+  { value: "MASTER_IN", label: "Master in" },
+];
+const checkOutOpts = [
+  { value: "STRAIGHT_OUT", label: "Straight out" },
+  { value: "DOUBLE_OUT", label: "Double out" },
+  { value: "MASTER_OUT", label: "Master out" },
 ];
 const matchFormatOpts = [
   { value: "FIRST_TO", label: "First to" },
@@ -38,14 +52,14 @@ const marginScopeOpts = [
 const infoSection = {
   title: "501 rules",
   description:
-    "Race from your starting score down to exactly zero. Open in, double out — the finishing dart must land on a double. Play first to or best of a number of legs, or of sets; optionally a side must win by 2 legs, up to a sudden-death leg.",
+    "Race from your starting score down to exactly zero. Open in, double out is the standard: scoring starts at once and the finishing dart must land on a double. Double in or master in: your score counts from the first double, or the first double or triple. Master out: finish on a double or a triple. Straight out: finish on any number. The bull counts as a double. Play first to or best of a number of legs, or of sets; optionally a side must win by 2 legs, up to a sudden-death leg. Speed 501 is solo: complete as many legs as you can before the time runs out.",
 };
 ---
 
 <SetupShell title="501">
   <UserSection
     allowGuests
-    allowDartbot={supportsDartbot("501_V2")}
+    allowDartbot={supportsDartbot("501_V3")}
   />
   <InfoSection
     title={infoSection.title}
@@ -82,6 +96,50 @@ const infoSection = {
       ></p>
     </div>
     <div class="flex flex-col gap-2">
+      <SettingLabel text="IN" />
+      <Toggle
+        orientation="horizontal"
+        options={checkInOpts}
+        x-model="checkIn"
+        class="w-full"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <SettingLabel text="OUT" />
+      <Toggle
+        orientation="horizontal"
+        options={checkOutOpts}
+        x-model="checkOut"
+        class="w-full"
+      />
+    </div>
+    <div :class="speedLocked() && 'opacity-50'">
+      <Switch
+        label="Speed 501"
+        hint="Solo: most legs before the time runs out"
+        x-model="speedOn"
+        :disabled="speedLocked()"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-2"
+      x-show="speedOn"
+      x-cloak
+    >
+      <SettingLabel text="MINUTES" />
+      <Stepper
+        min={SPEED_MINUTES_MIN}
+        max={SPEED_MINUTES_MAX}
+        ariaLabel="Speed 501 minutes"
+        x-model="speedMinutes"
+        class="justify-self-start"
+      />
+    </div>
+    <div
+      class="flex flex-col gap-2"
+      x-show="!speedOn"
+      x-cloak
+    >
       <SettingLabel text="MATCH FORMAT" />
       <div class="grid grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] items-center gap-2.5">
         <Toggle
@@ -114,7 +172,7 @@ const infoSection = {
     </div>
     <div
       class="flex flex-col gap-2"
-      x-show="matchUnit === 'SETS'"
+      x-show="!speedOn && matchUnit === 'SETS'"
       x-cloak
     >
       <SettingLabel text="LEGS PER SET" />
@@ -141,13 +199,18 @@ const infoSection = {
         x-cloak
       ></p>
     </div>
-    <Switch
-      label="Win by 2 legs"
-      x-model="winByTwo"
-    />
+    <div
+      x-show="!speedOn"
+      x-cloak
+    >
+      <Switch
+        label="Win by 2 legs"
+        x-model="winByTwo"
+      />
+    </div>
     <div
       class="flex flex-col gap-2"
-      x-show="winByTwo"
+      x-show="!speedOn && winByTwo"
       x-cloak
     >
       <SettingLabel text="SUDDEN DEATH AT" />

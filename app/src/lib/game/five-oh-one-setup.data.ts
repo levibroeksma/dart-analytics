@@ -16,13 +16,18 @@ import {
   FIVE_OH_ONE_STARTING_SCORE_DEFAULT,
   FIVE_OH_ONE_STARTING_SCORE_NOTICE,
 } from "@lib/game/five-oh-one-starting-score";
+import {
+  clampSpeedMinutes,
+  SPEED_MINUTES_DEFAULT,
+} from "@lib/game/five-oh-one-speed";
+import type { X01InRule, X01OutRule } from "@modules/types";
 import type {
   FiveOhOneSetupContext,
   FiveOhOneStartingScoreOption,
 } from "./types";
 
 const GAME_TYPE_KEY = "501";
-const RULESET_VERSION_KEY = "501_V2";
+const RULESET_VERSION_KEY = "501_V3";
 
 /** A V2-shaped preset: `configuration.legs` is an object (seed 0037). */
 export function isV2Preset(
@@ -44,6 +49,13 @@ type V2WireInput = {
   winByTwo: boolean;
   marginScope: "EVERY_SET" | "DECIDING_SET";
   cap: number | null;
+};
+
+type V3WireInput = V2WireInput & {
+  checkIn: X01InRule;
+  checkOut: X01OutRule;
+  /** Minutes on the Speed 501 clock; null plays the match format. */
+  speedMinutes: number | null;
 };
 
 /** Best-of counts must be odd; an even count rounds up, except at the 20 cap, which drops to 19. */
@@ -93,6 +105,33 @@ export function buildFiveOhOneV2Wire(
           scope: setsOn ? input.marginScope : "EVERY_SET",
         }
       : null,
+  };
+}
+
+/**
+ * The V3 overrides `start()` sends: the V2 match format plus the in and out
+ * rule, or, for Speed 501, a clock and no match format.
+ */
+export function buildFiveOhOneV3Wire(
+  input: V3WireInput,
+): Record<string, unknown> {
+  const rules = { check_in: input.checkIn, check_out: input.checkOut };
+  if (input.speedMinutes === null) {
+    return {
+      ...buildFiveOhOneV2Wire(input),
+      ...rules,
+      duration_type: "MATCH",
+      duration_value: null,
+    };
+  }
+  return {
+    starting_score: input.startingScore,
+    legs: null,
+    sets: null,
+    win_by_two: null,
+    ...rules,
+    duration_type: "MINUTES",
+    duration_value: input.speedMinutes,
   };
 }
 
@@ -150,11 +189,16 @@ const fiveOhOneSetupMethods = {
   },
 
   addGuest(this: FiveOhOneSetupContext) {
-    addTypedGuest(this);
+    if (addTypedGuest(this)) this.speedOn = false;
   },
 
   addBot(this: FiveOhOneSetupContext) {
-    addBotOpponent(this);
+    if (addBotOpponent(this)) this.speedOn = false;
+  },
+
+  /** Speed 501 is a solo game: a guest or a bot in the second seat locks it. */
+  speedLocked(this: FiveOhOneSetupContext): boolean {
+    return this.guests.length > 0 || this.bot !== null;
   },
 
   async start(this: FiveOhOneSetupContext) {
@@ -185,7 +229,7 @@ const fiveOhOneSetupMethods = {
       rulesetVersionKey: RULESET_VERSION_KEY,
       playHref: "/games/501/play",
       preset,
-      overrides: buildFiveOhOneV2Wire({
+      overrides: buildFiveOhOneV3Wire({
         startingScore,
         matchMode: this.matchMode,
         count: legsValue,
@@ -195,6 +239,11 @@ const fiveOhOneSetupMethods = {
         winByTwo: this.winByTwo,
         marginScope: this.marginScope,
         cap: this.cap === null ? null : clampFiveOhOneLegs(this.cap).value,
+        checkIn: this.checkIn,
+        checkOut: this.checkOut,
+        speedMinutes: this.speedOn
+          ? clampSpeedMinutes(this.speedMinutes).value
+          : null,
       }),
     });
   },
@@ -220,6 +269,10 @@ export function fiveOhOneSetup() {
     marginScope: "EVERY_SET" as "EVERY_SET" | "DECIDING_SET",
     cap: null as number | string | null,
     autoCap: null as number | null,
+    checkIn: "STRAIGHT_IN" as X01InRule,
+    checkOut: "DOUBLE_OUT" as X01OutRule,
+    speedOn: false,
+    speedMinutes: SPEED_MINUTES_DEFAULT as number | string | null,
     ...fiveOhOneSetupMethods,
   };
 }
