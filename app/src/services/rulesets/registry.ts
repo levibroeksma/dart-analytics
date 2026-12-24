@@ -42,6 +42,7 @@ import { pokerDartsValidator } from "./poker-darts/poker-darts.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
 import { doublesTrainingValidator } from "./doubles-training/doubles-training.validator";
+import { doublesTrainingV2Validator } from "./doubles-training/doubles-training.validator";
 import { tacticsValidator } from "./tactics/tactics.validator";
 import { mickeyMouseValidator } from "./mickey-mouse/mickey-mouse.validator";
 import { fiveOhOneValidator } from "./five-oh-one/five-oh-one.validator";
@@ -67,6 +68,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SINGLES_V2: singlesTrainingV2Validator,
   SINGLES_V3: singlesTrainingV3Validator,
   DOUBLES_TRAINING_V1: doublesTrainingValidator,
+  DOUBLES_TRAINING_V2: doublesTrainingV2Validator,
   "501_V1": fiveOhOneValidator,
   "501_V2": fiveOhOneV2Validator,
   TUOD_V1: tuodValidator,
