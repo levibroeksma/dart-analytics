@@ -4,7 +4,7 @@ import { registerEngineFactory } from "./engine.registry";
 import { activeSeat } from "./seat-rota.module";
 import { activeSeatState, otherSeatsComplete } from "./seat-state.module";
 import { doubleTargetIntent, endedRefusal } from "./turn-log.module";
-import { scoreCompareOutcome } from "./match-outcome.module";
+import { livesOutcome, scoreCompareOutcome } from "./match-outcome.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
@@ -75,20 +75,58 @@ function recordOutcome(
   return { ...seat, ext: { outcomes: [...seat.ext.outcomes, outcome] } };
 }
 
-/** Doubles Training as Track policies: 21 doubles, a visit ends on a hit or after 3 darts. */
+const LAST_TARGET_INDEX = 20;
+
+type VisitClose = (
+  seat: TrackSeat<DoublesTrackExt>,
+) => TrackSeat<DoublesTrackExt>;
+
+const advance: VisitClose = advanceToEnd<DoublesTrackExt>(LAST_TARGET_INDEX);
+
+/** Hard: only a hit moves the seat on; a blank visit repeats the target. */
+const advanceOnHit: VisitClose = (seat) =>
+  seat.hitsThisVisit > 0 ? advance(seat) : seat;
+
+/** Challenge: a blank visit steps back one target, or puts the seat `OUT` on the first. */
+const advanceOrStepBack: VisitClose = (seat) => {
+  if (seat.hitsThisVisit > 0) return advance(seat);
+  return seat.targetIndex === 0
+    ? { ...seat, status: "OUT" }
+    : { ...seat, targetIndex: seat.targetIndex - 1 };
+};
+
+const MOVE_BY_MODE: Record<DoublesTrainingSnapshot["mode"], VisitClose> = {
+  EASY: advance,
+  HARD: advanceOnHit,
+  CHALLENGE: advanceOrStepBack,
+};
+
+/** Doubles Training as Track policies: 21 doubles, a visit ends on a hit or after 3 darts, then moves by `config.mode`. */
 function doublesRules(
   config: DoublesTrainingSnapshot,
 ): TrackRules<DoublesTrackExt> {
-  const advance = advanceToEnd<DoublesTrackExt>(20);
+  const move = MOVE_BY_MODE[config.mode];
   return {
     doneMessage: COMPLETE_REFUSAL,
     target: pathTarget(doublesPath(config.targetOrder)),
     hit: isHitOn,
     points: noPoints,
     visitOpen: closeOnHitOrAfter(3),
-    onVisitClose: (seat) => advance(recordOutcome(seat)),
+    onVisitClose: (seat) => move(recordOutcome(seat)),
   };
 }
+
+const TRACK_STATUS = {
+  IN_PROGRESS: "IN_PROGRESS",
+  COMPLETE: "DONE",
+  LOST: "OUT",
+} as const;
+
+const SEAT_STATUS = {
+  IN_PROGRESS: "IN_PROGRESS",
+  DONE: "COMPLETE",
+  OUT: "LOST",
+} as const;
 
 /**
  * Lifts a Doubles seat into the kernel's shape. `hitsThisVisit` is 0 by
@@ -105,7 +143,7 @@ function toTrackSeat(
     score: 0,
     dartsThisVisit: state.dartsThisVisit,
     hitsThisVisit: 0,
-    status: state.status === "COMPLETE" ? "DONE" : "IN_PROGRESS",
+    status: TRACK_STATUS[state.status],
     ext: { outcomes: state.outcomes },
   };
 }
@@ -120,7 +158,7 @@ function toDoublesSeat(
     targetIndex: seat.targetIndex,
     dartsThisVisit: seat.dartsThisVisit,
     outcomes: seat.ext.outcomes,
-    status: seat.status === "IN_PROGRESS" ? "IN_PROGRESS" : "COMPLETE",
+    status: SEAT_STATUS[seat.status],
   };
 }
 
@@ -153,12 +191,39 @@ function isVisitOpen(turn: TurnFact): boolean {
 }
 
 /**
- * Folds the whole fact log into the session's state, mirroring
- * `foldSinglesTrainingState`. Score-compare, most doubles hit wins — a new
- * derived metric: today's ruleset doc only tracked hit/miss ratios, not a
- * score (design spec). Every seat always takes exactly 21 visits regardless
- * of how many darts each used, so `activeSeat` needs no completion
- * predicate, same reasoning as Singles Training.
+ * The match outcome. Easy compares doubles hit once every seat has thrown its
+ * 21 visits. Hard and Challenge are a race: the first seat to finish wins, and
+ * a game over hands the match to the other seat. Solo, a game over is `COMPLETE`.
+ */
+function doublesOutcome(
+  seats: readonly DoublesTrainingSeatState[],
+  mode: DoublesTrainingSnapshot["mode"],
+): Pick<DoublesTrainingState, "status" | "winningSideKey"> {
+  const soloStatus = seats[0].status === "LOST" ? "COMPLETE" : seats[0].status;
+  if (mode === "EASY")
+    return scoreCompareOutcome(
+      seats.map((seat) => ({
+        sideKey: seat.sideKey,
+        completed: seat.status === "COMPLETE",
+        metric: seat.outcomes.filter((visit) => visit.hit).length,
+      })),
+      "HIGHEST",
+      soloStatus,
+    );
+  return livesOutcome(
+    seats.map((seat) => ({
+      sideKey: seat.sideKey,
+      finished: seat.status === "COMPLETE",
+      out: seat.status === "LOST",
+    })),
+    soloStatus,
+  );
+}
+
+/**
+ * Folds the whole fact log into the session's state. `activeSeat` needs no
+ * completion predicate: under Easy every seat takes exactly 21 visits, and
+ * under Hard and Challenge the match ends with the first seat that ends.
  */
 export function foldDoublesTrainingState(
   facts: EngineFacts,
@@ -171,15 +236,7 @@ export function foldDoublesTrainingState(
     doublesRules(config),
   ).map(toDoublesSeat);
 
-  const outcome = scoreCompareOutcome(
-    seats.map((seat) => ({
-      sideKey: seat.sideKey,
-      completed: seat.status === "COMPLETE",
-      metric: seat.outcomes.filter((visit) => visit.hit).length,
-    })),
-    "HIGHEST",
-    seats[0].status,
-  );
+  const outcome = doublesOutcome(seats, config.mode);
 
   return {
     activeParticipantRef: activeSeat(facts, config.seats, "PER_SEAT")
@@ -191,19 +248,23 @@ export function foldDoublesTrainingState(
 }
 
 /**
- * Doubles Training's rules for the dart engine shell: a 21-target path (the
- * 20 doubles and BULL), each visit ending the instant a dart hits its double
- * or after 3 misses, per seat. Score-compare, most doubles hit wins.
+ * Doubles Training's rules for the dart engine shell, V1 and V2: a 21-target
+ * path (the 20 doubles and BULL), each visit ending the instant a dart hits
+ * its double or after 3 misses, per seat; `config.mode` sets the rest.
  */
 const doublesTrainingSpec: DartGameSpec<
   Seated<DoublesTrainingSnapshot>,
   DoublesTrainingState
 > = {
   rulesetVersionKey: "DOUBLES_TRAINING_V1",
+  rulesetVersionKeys: ["DOUBLES_TRAINING_V2"],
   stageOwnership: "PER_SEAT",
   fold: foldDoublesTrainingState,
   refusal: (state) =>
-    activeSeatState(state).status === "IN_PROGRESS" ? null : COMPLETE_REFUSAL,
+    state.status === "IN_PROGRESS" &&
+    activeSeatState(state).status === "IN_PROGRESS"
+      ? null
+      : COMPLETE_REFUSAL,
   intent: (state, config) =>
     doubleTargetIntent(
       targetAt(
@@ -215,10 +276,9 @@ const doublesTrainingSpec: DartGameSpec<
   wouldComplete: (state, observation, config) => {
     const seat = activeSeatState(state);
     if (seat.status !== "IN_PROGRESS") return false;
-    if (
-      applyDoublesTrainingDart(config, seat, observation).status !== "COMPLETE"
-    )
-      return false;
+    const after = applyDoublesTrainingDart(config, seat, observation);
+    if (after.status === "IN_PROGRESS") return false;
+    if (config.mode !== "EASY") return true;
     return otherSeatsComplete(
       state.seats,
       seat.participantRef,
@@ -238,3 +298,11 @@ export const doublesTrainingEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(doublesTrainingEngineFactory);
+
+export const doublesTrainingV2EngineFactory = dartGameEngineFactory(
+  doublesTrainingSpec,
+  DoublesTrainingEngine,
+  "DOUBLES_TRAINING_V2",
+);
+
+registerEngineFactory(doublesTrainingV2EngineFactory);

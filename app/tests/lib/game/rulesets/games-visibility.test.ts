@@ -599,3 +599,11 @@ describe("sections", () => {
     ]);
   });
 });
+
+describe("cardForRuleset — Doubles Training Hard and Challenge", () => {
+  it("keeps a DOUBLES_TRAINING_V2 session on the Doubles Training card", () => {
+    const card = cardForRuleset(GAME_CARDS, "DOUBLES_TRAINING_V2");
+    expect(card?.gameTypeKey).toBe("DOUBLES_TRAINING");
+    expect(card?.rulesetVersionKey).toBe("DOUBLES_TRAINING_V1");
+  });
+});

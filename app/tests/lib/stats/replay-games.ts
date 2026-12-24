@@ -11,7 +11,10 @@ import {
   bobs27V2EngineFactory,
 } from "@modules/game/bobs27.engine.module";
 import { cricketV2EngineFactory } from "@modules/game/cricket.engine.module";
-import { doublesTrainingEngineFactory } from "@modules/game/doubles-training.engine.module";
+import {
+  doublesTrainingEngineFactory,
+  doublesTrainingV2EngineFactory,
+} from "@modules/game/doubles-training.engine.module";
 import { fiveOhOneEngineFactory } from "@modules/game/five-oh-one.engine.module";
 import { oneTwentyOneEngineFactory } from "@modules/game/one-twenty-one.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
@@ -354,6 +357,20 @@ export function playDoublesUnfinished(): ScriptedGame {
       [MISS, dart(1, "DOUBLE")],
       [MISS, MISS],
     ],
+  );
+}
+
+/** A Challenge run: D1 hit, a blank at D2 that steps back, a blank at D1 that ends it. */
+export function playDoublesChallenge(): ScriptedGame {
+  return scripted(
+    doublesTrainingV2EngineFactory,
+    {
+      mode: "CHALLENGE",
+      orderMode: "LOW_TO_HIGH",
+      targetOrder: LOW_TO_HIGH,
+      seats: SOLO_SEATS,
+    },
+    [[dart(1, "DOUBLE")], [MISS, MISS, MISS], [MISS, MISS, MISS]],
   );
 }
 

@@ -5,7 +5,7 @@ Spec: `docs/superpowers/specs/2026-12-24-around-the-clock-v5-design.md`. Every t
 1. **Config.** `lib/game/rulesets/types.ts`, `refinement-contract.ts`. Produces `AroundTheClockV5Config`, its snapshot and contract. Test: every allowed and refused combination of the spec.
 2. **Targets and paths.** `modules/game/board-progression.module.ts`, `types.ts`. Produces `trebleNumbersPath`, board-order `clockPath`, the `OUTER_BULL` target. Path length: 21 targets for the clock, 20 targets plus the tiebreak bull for Three in a Bed, 13 targets for the Dragon.
 3. **Engine.** `modules/game/around-the-clock.engine.module.ts`, `track-policies.ts`. Produces V5 rules, match endings and `createAroundTheClockV5Engine`. V1 to V3 goldens stay unchanged.
-4. **Registration.** Capabilities, seat cap (2 seats), stats tags, validator, registry, seed `0104`, capability rows (2 rows), verification count (+2 triples).
+4. **Registration.** Capabilities, seat cap (2 seats), stats tags, validator, registry, seed `0105`, capability rows (2 rows), verification count (+2 triples).
 5. **Stats.** Session progress, derived aims, heatmap keys, replay presenter, config-sensitive fields.
 6. **Setup and play.** Options data, setup controller and form, play controller, results.
 7. **Docs.** Rules file, decision record, inventories, endpoint contracts, component inventory, context history.

@@ -1518,6 +1518,7 @@ exports[`factory surface > doublesTrainingSetup 1`] = `
   "leaveSetup:function",
   "loading:boolean",
   "loadingReconciliation:boolean",
+  "mode:string",
   "newGuestName:string",
   "orderMode:string",
   "pendingBotLevel:number",

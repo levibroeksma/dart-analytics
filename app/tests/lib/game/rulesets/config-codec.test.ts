@@ -80,3 +80,23 @@ describe("config codec", () => {
     });
   });
 });
+
+describe("DOUBLES_TRAINING_V2 codec", () => {
+  it("carries mode through the snapshot and back", () => {
+    const wire = {
+      mode: "CHALLENGE" as const,
+      order_mode: "LOW_TO_HIGH" as const,
+      target_order: [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+        25,
+      ],
+    };
+    const snapshot = toSnapshot("DOUBLES_TRAINING_V2", wire);
+    expect(snapshot).toEqual({
+      mode: "CHALLENGE",
+      orderMode: "LOW_TO_HIGH",
+      targetOrder: wire.target_order,
+    });
+    expect(toWireConfig("DOUBLES_TRAINING_V2", snapshot)).toEqual(wire);
+  });
+});

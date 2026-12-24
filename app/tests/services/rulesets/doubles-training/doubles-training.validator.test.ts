@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { doublesTrainingValidator } from "@services/rulesets/doubles-training/doubles-training.validator";
+import {
+  doublesTrainingV2Validator,
+  doublesTrainingValidator,
+} from "@services/rulesets/doubles-training/doubles-training.validator";
 import type { DartFactInput } from "@routes/types";
 
 const validConfig = {
@@ -212,5 +215,30 @@ describe("doublesTrainingValidator.validateBatch — visual board", () => {
     });
 
     expect(result.valid).toBe(false);
+  });
+});
+
+describe("doublesTrainingV2Validator", () => {
+  const modes = {
+    captureModeKey: "RECREATIONAL",
+    inputModeKey: "DETAILED_DARTS",
+  } as const;
+
+  it.each(["HARD", "CHALLENGE"])("accepts %s", (mode) => {
+    expect(
+      doublesTrainingV2Validator.validateConfig({
+        config: { ...validConfig, mode },
+        ...modes,
+      }).valid,
+    ).toBe(true);
+  });
+
+  it("refuses EASY, which stays on V1", () => {
+    expect(
+      doublesTrainingV2Validator.validateConfig({
+        config: validConfig,
+        ...modes,
+      }).valid,
+    ).toBe(false);
   });
 });

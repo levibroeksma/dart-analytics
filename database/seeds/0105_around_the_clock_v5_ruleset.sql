@@ -1,5 +1,5 @@
 -- ============================================================
--- Seed: 0104_around_the_clock_v5_ruleset.sql
+-- Seed: 0105_around_the_clock_v5_ruleset.sql
 --
 -- Purpose:
 -- Seed reference data for Around the Clock V5: V2's settings and
