@@ -142,6 +142,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Can't finish? Leave a double with your last dart for 1.",
     "Leave D20 or D16 when you can. They forgive a single.",
   ],
+  JDC_CHALLENGE: [
+    "Single, double and treble in one visit pays 100 extra.",
+    "One dart per double. Hit or miss, move your aim to the next.",
+    "The bullseye pays 100, twice a double. Take your time on it.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

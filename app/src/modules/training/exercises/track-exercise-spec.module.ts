@@ -3,7 +3,15 @@ import {
   foldTrackDarts,
   initialTrackSeat,
 } from "@modules/game/track-kernel.module";
-import type { DartExerciseSpec, TrackExerciseDefinition } from "./interfaces";
+import {
+  dartExerciseEngineClass,
+  registerDartExercise,
+} from "./dart-exercise-shell.module";
+import type {
+  DartExerciseEngineClass,
+  DartExerciseSpec,
+  TrackExerciseDefinition,
+} from "./interfaces";
 import { SOLO_PARTICIPANT_REF } from "./solo-participant.module";
 
 const DARTS_PER_VISIT = 3;
@@ -58,5 +66,24 @@ export function trackExerciseSpec<
     isVisitOpen: (turn, state) =>
       turn.darts.length < DARTS_PER_VISIT && !definition.ends?.(state),
     ends: definition.ends,
+  };
+}
+
+/**
+ * A Track exercise ready to name, as `checkoutRunExercise` is for a checkout
+ * run: the class the exercise extends and `register`, which books the
+ * extending class under the ruleset key.
+ */
+export function trackExercise<
+  TConfig,
+  TExt,
+  TState,
+  TTarget extends TrackTarget = BoardTarget,
+>(definition: TrackExerciseDefinition<TConfig, TExt, TState, TTarget>) {
+  const spec = trackExerciseSpec(definition);
+  return {
+    Engine: dartExerciseEngineClass(spec),
+    register: (Named: DartExerciseEngineClass<TConfig, TState>) =>
+      registerDartExercise(spec, Named),
   };
 }

@@ -66,6 +66,7 @@ describe("tip copy", () => {
       "SETUP_FINISH",
       "HALVING_DOUBLES",
       "CHECKOUT_TIERS",
+      "JDC_CHALLENGE",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

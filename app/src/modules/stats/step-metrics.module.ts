@@ -227,6 +227,20 @@ export const STEP_METRIC_SPECS: Readonly<
   HALVING_DOUBLES: checkoutRunSpec("checkouts", { points: "sum" }),
 
   CHECKOUT_TIERS: checkoutRunSpec("points", { points: "sum" }),
+
+  JDC_CHALLENGE: {
+    metrics: {
+      points: "sum",
+      shanghais: "sum",
+      doublesHit: "sum",
+      doublesThrown: "sum",
+      finishes: "sum",
+      darts: "sum",
+    },
+    headline: "points",
+    direction: "higher",
+    rates: [["doublesHit", "doublesThrown"]],
+  },
 };
 
 /**
@@ -363,6 +377,15 @@ const STATE_FIELDS: Readonly<
   HALVING_DOUBLES: { points: "points", ...CHECKOUT_RUN_FIELDS },
 
   CHECKOUT_TIERS: { points: "points", ...CHECKOUT_RUN_FIELDS },
+
+  JDC_CHALLENGE: {
+    points: "total",
+    shanghais: "shanghais",
+    doublesHit: "doublesHit",
+    doublesThrown: "doublesThrown",
+    finishes: "finishes",
+    darts: "dartsThrown",
+  },
 };
 
 /**

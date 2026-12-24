@@ -898,6 +898,42 @@ describe("foldStepResult Hubbe", () => {
   });
 });
 
+describe("foldStepResult JDC Challenge", () => {
+  it("sums the totals and headlines the best session", () => {
+    const thrown = (
+      sessionId: string,
+      dartNumber: number,
+      hitZoneKey: "TREBLE" | "INNER_SINGLE" | "DOUBLE",
+      score: number,
+    ) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "JDC_CHALLENGE_V1",
+        configuration: {},
+        turnSequence: 1,
+        dartNumber,
+        hitTargetNumber: 10,
+        hitZoneKey,
+        score,
+      });
+    const result = foldStepResult("JDC_CHALLENGE", [
+      thrown("a", 1, "TREBLE", 30),
+      thrown("a", 2, "INNER_SINGLE", 10),
+      thrown("a", 3, "DOUBLE", 20),
+      thrown("b", 1, "TREBLE", 30),
+    ]);
+    expect(result.metrics).toEqual({
+      points: 190,
+      shanghais: 1,
+      doublesHit: 0,
+      doublesThrown: 0,
+      finishes: 0,
+      darts: 4,
+    });
+    expect(result.headlineMax).toBe(160);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

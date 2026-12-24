@@ -23,6 +23,7 @@ import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checko
 import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
 import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
 import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
+import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -277,6 +278,16 @@ function fixtures(): Fixture[] {
     dart(1, "SINGLE"),
   ].forEach((d) => checkoutTiers.record(d));
 
+  const jdcChallenge = jdcChallengeEngineFactory.create({});
+  [
+    dart(10, "SINGLE"),
+    dart(10, "DOUBLE"),
+    dart(10, "TREBLE"),
+    ...Array.from({ length: 15 }, () => dart(null, "MISS")),
+    dart(1, "DOUBLE"),
+    dart(2, "SINGLE"),
+  ].forEach((d) => jdcChallenge.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -447,6 +458,19 @@ function fixtures(): Fixture[] {
         attempts: 2,
         finishes: 0,
         darts: 6,
+      },
+    },
+    {
+      kind: "JDC_CHALLENGE",
+      state: jdcChallenge.state(),
+      facts: jdcChallenge.facts(),
+      expected: {
+        points: 210,
+        shanghais: 1,
+        doublesHit: 1,
+        doublesThrown: 2,
+        finishes: 0,
+        darts: 20,
       },
     },
   ];

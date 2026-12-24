@@ -1,5 +1,5 @@
 import type { HitCountTarget } from "@lib/types";
-import type { BoardTarget, TrackTarget } from "@modules/types";
+import type { BoardTarget, DartZoneKey, TrackTarget } from "@modules/types";
 
 /**
  * Warm-Up state, derived on every `state()` call. It carries no elapsed time:
@@ -260,6 +260,31 @@ export type HalvingDoublesState = CheckoutPointsRunState;
  * (`foldCheckoutTiersState`). `targetIndex` counts the outshots up from 101.
  */
 export type CheckoutTiersState = CheckoutPointsRunState;
+
+/** The JDC Challenge's three parts: Shanghai 10 to 15, the doubles, Shanghai 15 to 20. */
+export type JdcChallengePart = "lowNumbers" | "doubles" | "highNumbers";
+
+/** A JDC Challenge run's counters: points per part, Shanghais, and darts at the doubles. */
+type JdcChallengeCounts = Record<
+  JdcChallengePart | "shanghais" | "doublesHit" | "doublesThrown",
+  number
+>;
+
+/** JDC Challenge's Track extras: its counters and the open visit's hit zones. */
+export type JdcChallengeTrackExt = JdcChallengeCounts & {
+  zones: (DartZoneKey | null)[];
+};
+
+/**
+ * JDC Challenge state, derived by replaying `facts()`
+ * (`foldJdcChallengeState`). `total` sums the parts, Shanghai bonuses
+ * included; `targetIndex` is `currentTarget`'s place in the run's targets.
+ */
+export type JdcChallengeState = JdcChallengeCounts &
+  Record<"total" | "targetIndex" | "finishes" | "dartsThrown", number> & {
+    currentTarget: BoardTarget;
+    status: "IN_PROGRESS" | "COMPLETE";
+  };
 
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";

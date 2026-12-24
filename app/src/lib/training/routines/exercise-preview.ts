@@ -9,6 +9,7 @@ import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { switchbladeRoundSlots } from "@modules/training/exercises/switchblade.engine.module";
 import { isSingleOf } from "@modules/training/exercises/halving-doubles.engine.module";
 import { HALVE_IT_PATH } from "@modules/training/exercises/halve-it.engine.module";
+import { JDC_CHALLENGE_VISITS } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { anyRingEitherBull } from "@modules/game/track-policies";
 import type {
   DoublePatternConfigData,
@@ -49,6 +50,7 @@ const ENGINE_FAMILIES: readonly [
   ["setupFinishEngine", "setupFinish"],
   ["halvingDoublesEngine", "halvingDoubles"],
   ["checkoutTiersEngine", "freeAim"],
+  ["jdcChallengeEngine", "jdcChallenge"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
@@ -92,6 +94,13 @@ function judgeSetupThenBed(dart: DartFact): DartJudgement {
     : judgeIntendedBed(dart);
 }
 
+/** A Shanghai number (no zone aimed at) hits in any ring, a double only in its bed. */
+function judgeNumberOrBed(dart: DartFact): DartJudgement {
+  return dart.intendedZoneKey === null
+    ? judgeOnTarget(dart)
+    : judgeIntendedBed(dart);
+}
+
 /** The aimed double hits; its single is a value while it leaves an even score. */
 function judgeHalvingDouble(dart: DartFact): DartJudgement {
   const aimed = dart.intendedTargetNumber ?? 0;
@@ -127,6 +136,7 @@ const JUDGES: Record<
   doublesLock: judgeDouble,
   halveIt: judgeHalveIt,
   marks: judgeOnTarget,
+  jdcChallenge: judgeNumberOrBed,
 };
 
 /**
@@ -141,6 +151,7 @@ const JUDGES: Record<
  * round's own target (any ring, either bull, or the zone). A1 Routine and
  * Bullseye 500 judge on the number (any bed; 25 for either bull). Halving
  * Doubles judges the aimed double, a single that leaves an even score a value.
+ * JDC Challenge judges its numbers in any ring and its doubles in the bed.
  */
 export function judgeDart(
   family: ExercisePreviewFamily,
@@ -191,6 +202,10 @@ function switchbladeCaptions(input: VisitLabelInput): Captions {
   return switchbladeRoundSlots(input.visitIndex).map(boardTargetLabel);
 }
 
+function jdcChallengeCaptions(input: VisitLabelInput): Captions {
+  return JDC_CHALLENGE_VISITS[input.visitIndex].map(boardTargetLabel);
+}
+
 function halveItCaptions(input: VisitLabelInput): Captions {
   const label = boardTargetLabel(halveItRoundTarget(input.visitIndex));
   return [label, label, label];
@@ -210,6 +225,7 @@ const CAPTIONS: Partial<
   marks: hitCountCaptions,
   setupFinish: setupFinishCaptions,
   halvingDoubles: hitCountCaptions,
+  jdcChallenge: jdcChallengeCaptions,
 };
 
 /**
