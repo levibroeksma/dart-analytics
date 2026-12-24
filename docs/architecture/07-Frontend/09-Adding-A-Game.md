@@ -65,7 +65,7 @@ other page records:
   names the file and prints UUIDv7 values to paste as literals. Never take a
   next number or a next id: parallel branches would claim the same one.
   `check-seed-ids.sh` fails a reused id, which `ON CONFLICT DO NOTHING` would
-  otherwise drop without an error. (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+  otherwise drop without an error. (2026-12-24, D0650)
 - **`createThreeDartValidator` caps nothing per turn.** Add a darts-per-turn
   assertion by composing it (below) when the engine closes a visit at a count.
 

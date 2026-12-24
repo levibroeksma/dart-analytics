@@ -718,7 +718,7 @@ Examples:
 
 Rules:
 
-- `npm run db:new` creates the name; never pick a number (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+- `npm run db:new` creates the name; never pick a number (2026-12-24, D0650)
 - one responsibility per migration
 - names describe purpose
 

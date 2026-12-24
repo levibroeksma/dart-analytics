@@ -5,7 +5,7 @@ Scope: SQL migrations, seeds and live-database verification scripts. Load the "N
 ## Hard Constraints
 
 - Never modify applied migrations; a new schema change is a new migration.
-- Create every new migration, seed and verification script with `npm run db:new -- <kind> <slug>` (in `app/`). The name is a UTC timestamp, never a number. The numbered files are frozen (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds]).
+- Create every new migration, seed and verification script with `npm run db:new -- <kind> <slug>` (in `app/`). The name is a UTC timestamp, never a number. The numbered files are frozen (2026-12-24, D0650).
 - A new ruleset declares its capability rows in its own seed, not in `seeds/0007`.
 - An unmerged migration that changes the same object as a later-named one on `main` takes a new timestamp before the merge; see `03-Migrations.md` § "Migration Order".
 - Migrations are schema-only; seeds contain controlled data only.

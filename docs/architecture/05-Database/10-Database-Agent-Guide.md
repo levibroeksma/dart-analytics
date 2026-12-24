@@ -91,7 +91,7 @@ No `multiplier` column (derived from zone). Recreational capture may omit dart r
 ## 6. Migrations
 
 - One responsibility per file
-- Created with `npm run db:new -- migration <slug>`: a UTC timestamp name, never a number (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+- Created with `npm run db:new -- migration <slug>`: a UTC timestamp name, never a number (2026-12-24, D0650)
 - Before the merge, check the order against `main`: `03-Migrations.md` § "Migration Order"
 - Schema in migrations; reference data in seeds
 - **Never modify an applied migration** — create a new migration instead

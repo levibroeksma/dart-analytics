@@ -37,7 +37,7 @@ npm run db:new -- seed killer_v2_ruleset     # or: migration, verification
 2. Replace `Purpose: TODO` in the header. The test fails until you do.
 3. For a seed, paste the printed UUIDv7 values as literal ids. Never call a generator inside a seed.
 
-A new file takes no number, and no list, count or index needs an edit. The numbered files are frozen: migrations end at `0058`, seeds at `0106`. Never rename a file, because dbmate reads the version from the name. (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+A new file takes no number, and no list, count or index needs an edit. The numbered files are frozen: migrations end at `0058`, seeds at `0106`. Never rename a file, because dbmate reads the version from the name. (2026-12-24, D0650)
 
 A new ruleset declares its capability rows in its own seed, after its `ruleset_versions` row. The same triples go in `app/src/lib/game/rulesets/capabilities.ts`:
 
@@ -78,7 +78,7 @@ astro check
 
 ## Seed Order
 
-`npm run db:seed` runs every file in `seeds/`, sorted by name. The numbered files `0001`–`0106` run first and the timestamp-named files after them. Number `0024` is retired. This file holds no list of seeds: each new file states its purpose in its header, and `app/tests/scripts/sql-files.test.ts` checks that. (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+`npm run db:seed` runs every file in `seeds/`, sorted by name. The numbered files `0001`–`0106` run first and the timestamp-named files after them. Number `0024` is retired. This file holds no list of seeds: each new file states its purpose in its header, and `app/tests/scripts/sql-files.test.ts` checks that. (2026-12-24, D0650)
 
 These numbered seeds and migrations depend on each other:
 
@@ -103,7 +103,7 @@ Expect `ALL n CHECKS PASSED`; the command exits non-zero if any check fails. It 
 
 These are not a substitute for the Vitest suite: they cover the SQL layer, which unit tests cannot reach. They are not part of `npm test` — they need a live `DATABASE_URL` and are run deliberately, per environment.
 
-Each script states what it covers in its header. `verification/0007_capability_seed_checks.sql` is the one exception to `psql -f`: `npm run db:verify` sends it the triples from `capabilities.ts`, and without them the script stops with an error. It therefore holds no list and no total. (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+Each script states what it covers in its header. `verification/0007_capability_seed_checks.sql` is the one exception to `psql -f`: `npm run db:verify` sends it the triples from `capabilities.ts`, and without them the script stops with an error. It therefore holds no list and no total. (2026-12-24, D0650)
 
 ## References
 

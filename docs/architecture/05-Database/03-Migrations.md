@@ -234,7 +234,7 @@ Before first deployment, defects in unapplied migrations may be corrected in pla
 
 # Migration Order
 
-dbmate applies pending files sorted by name. It reads the version from the text before the first `_`, so every timestamp sorts after `0058`. (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+dbmate applies pending files sorted by name. It reads the version from the text before the first `_`, so every timestamp sorts after `0058`. (2026-12-24, D0650)
 
 Known limit: a file with an older timestamp can reach `main` after a newer one. dbmate still applies it. Production then has the landing order, and a fresh database has the name order. The end result differs only when both files change the same object, for example the same view, constraint or seed row.
 
