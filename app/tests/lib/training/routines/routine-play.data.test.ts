@@ -4936,6 +4936,61 @@ describe("routinePlay — JDC Challenge play", () => {
   });
 });
 
+describe("routinePlay — Mikko's Megatrain play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "TREBLE" | "DOUBLE" | "OUTER_SINGLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: "CLOSE_SEQUENCE",
+          exerciseRulesetVersionKey: "CLOSE_SEQUENCE_V1",
+        },
+      ] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("counts a carried hit towards the target and moves the chips on a close", async () => {
+    const store = makeStore();
+    expect(store.closeSequenceTargetLabel()).toBe("");
+    expect(store.closeSequenceTargetHits()).toBe("0/2");
+    expect(store.closeSequenceClosed()).toBe("0/20");
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.closeSequenceEngine);
+    expect(store.closeSequenceRoute()).toBe("T20 D20 T20 D18");
+
+    (["OUTER_SINGLE", "OUTER_SINGLE", "TREBLE"] as const).forEach((zone) =>
+      store.recordCloseSequenceDart(thrown(20, zone)),
+    );
+    expect(store.closeSequenceTargetHits()).toBe("1/2");
+    expect(store.closeSequenceChipIndex()).toBe(0);
+
+    Array.from({ length: 3 }, () =>
+      store.recordCloseSequenceDart(thrown(20, "TREBLE")),
+    );
+    expect(store.closeSequenceClosed()).toBe("1/20");
+    expect(store.closeSequenceChipIndex()).toBe(1);
+    expect(store.closeSequenceTargetLabel()).toBe("D20");
+    expect(store.closeSequenceRate()).toBe("66.67%");
+    expect(store.dartsThrown()).toBe(6);
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

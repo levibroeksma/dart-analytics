@@ -1277,7 +1277,12 @@ describe("startTrainingStep", () => {
     );
   });
 
-  it.each(["HALVING_DOUBLES", "CHECKOUT_TIERS", "JDC_CHALLENGE"])(
+  it.each([
+    "HALVING_DOUBLES",
+    "CHECKOUT_TIERS",
+    "JDC_CHALLENGE",
+    "CLOSE_SEQUENCE",
+  ])(
     "inserts %s under the ANALYTICS/VISUAL_BOARD capture pair",
     async (key) => {
       vi.mocked(trainingRepo.findActivityConfiguration).mockResolvedValue({

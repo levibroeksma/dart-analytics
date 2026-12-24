@@ -6,10 +6,7 @@ import ExercisePanelShell from "./ExercisePanelShell.astro";
 <ExercisePanelShell
   score="checkoutTiersPoints()"
   caption="POINTS"
-  chip={{
-    routeExpr: "checkoutTiersRoute()",
-    currentIndexExpr: "checkoutTiersChipIndex()",
-  }}
+  path="checkoutTiers"
   tiles={[
     { label: "Left", value: "checkoutTiersLeft()" },
     { label: "Checkouts", value: "checkoutTiersCheckouts()" },

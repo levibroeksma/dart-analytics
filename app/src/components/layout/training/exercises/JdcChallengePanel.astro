@@ -6,10 +6,7 @@ import ExercisePanelShell from "./ExercisePanelShell.astro";
 <ExercisePanelShell
   score="jdcChallengeTotal()"
   caption="TOTAL"
-  chip={{
-    routeExpr: "jdcChallengeRoute()",
-    currentIndexExpr: "jdcChallengeChipIndex()",
-  }}
+  path="jdcChallenge"
   tiles={[
     { label: "10–15", value: "jdcChallengeLowNumbers()" },
     { label: "Doubles", value: "jdcChallengeDoubles()" },

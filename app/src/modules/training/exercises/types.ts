@@ -286,6 +286,29 @@ export type JdcChallengeState = JdcChallengeCounts &
     status: "IN_PROGRESS" | "COMPLETE";
   };
 
+/**
+ * Mikko's Megatrain's Track extras: hits in the run, whether the last dart
+ * hit, and `carried`, a last-dart hit the next visit's first dart can complete.
+ */
+export type CloseSequenceTrackExt = {
+  hits: number;
+  carried: boolean;
+  lastDartHit: boolean;
+};
+
+/**
+ * Mikko's Megatrain state, derived by replaying `facts()`
+ * (`foldCloseSequenceState`). `targetHits` counts the hits towards closing
+ * `currentTarget`, a carried one included, and stops at two.
+ */
+export type CloseSequenceState = Record<
+  "targetIndex" | "targetHits" | "closed" | "hits" | "finishes" | "dartsThrown",
+  number
+> & {
+  currentTarget: BoardTarget;
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";
 

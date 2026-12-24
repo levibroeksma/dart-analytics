@@ -147,6 +147,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "One dart per double. Hit or miss, move your aim to the next.",
     "The bullseye pays 100, twice a double. Take your time on it.",
   ],
+  CLOSE_SEQUENCE: [
+    "Two hits in a visit close the target. The third dart is practice.",
+    "Hit with your last dart? Hit again with the next one to close.",
+    "T20 is every other stop. Use it to find your rhythm again.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

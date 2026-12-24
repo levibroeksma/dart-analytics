@@ -100,6 +100,7 @@ const ROUTINE_STEPS: readonly RoutineStep[] = [
   exerciseStep(23, "HALVING_DOUBLES", {}),
   exerciseStep(24, "CHECKOUT_TIERS", {}),
   exerciseStep(25, "JDC_CHALLENGE", {}),
+  exerciseStep(26, "CLOSE_SEQUENCE", {}),
 ];
 
 /** `UNIVERSAL_SCRIPT` with its bullseye aimed at the bull, so the Snakes & Ladders step writes the bull level's `(25, INNER_BULL)` intent. */

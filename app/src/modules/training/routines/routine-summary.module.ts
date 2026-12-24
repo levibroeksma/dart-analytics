@@ -30,6 +30,7 @@ import type {
   HalvingDoublesState,
   CheckoutTiersState,
   JdcChallengeState,
+  CloseSequenceState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -684,6 +685,23 @@ export function summariseJdcChallenge(
         ),
       },
       { label: "Darts", value: String(metrics.darts) },
+    ],
+  };
+}
+
+/** Mikko's Megatrain's result: targets closed, whether the bullseye closed, darts and hit rate. */
+export function summariseCloseSequence(
+  state: CloseSequenceState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CLOSE_SEQUENCE", state, NO_FACTS);
+  return {
+    stepKey: "CLOSE_SEQUENCE",
+    label: "Mikko's Megatrain",
+    rows: [
+      { label: "Closed", value: `${metrics.closed}/20` },
+      finishedRow(metrics),
+      { label: "Darts", value: String(metrics.darts) },
+      hitRateRow(metrics.hits, metrics.darts),
     ],
   };
 }

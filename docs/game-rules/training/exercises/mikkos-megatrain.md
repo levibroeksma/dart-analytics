@@ -1,6 +1,6 @@
 # Mikko's Megatrain
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-24)
 Entry points: routine step
 Kernel: TRACK
 
@@ -13,6 +13,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Single player | V1 | Single | |
 | Fixed target sequence of 20: T20 every odd step | V1 | All | |
 | Close a target with 2 hits in one visit | V1 | All | |
+| Three darts per visit at one target, also after it closed | V1 | All | |
 | Stay on an Open target until it closes | V1 | All | |
 | Burn-dart rule | V1 | All | |
 | Run ends at the end of the sequence | V1 | All | |
@@ -45,7 +46,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `CLOSE_SEQUENCE` (proposed; not among the seeded types —
+- Type constant: `CLOSE_SEQUENCE` (new; not among the previously seeded types —
   `WARM_UP`, `GAME`, `EXERCISE_SECTION` (`database/seeds/0014_exercise_types.sql`),
   `SWITCHING`, `DOUBLE_PATTERN` (`0016`), `TARGET_SCORING` (`0023`),
   `SCORE_THRESHOLD` (`0025`),
@@ -87,21 +88,23 @@ the short train.
 ### Visit
 
 - Three darts at the current target.
-- Two or three hits in the visit **close** the target.
+- Two or three hits in the visit **close** the target. The aim moves on when
+  the visit is over, so a third dart after two hits stays on the target.
 - Zero or one hit leaves it open; the next visit stays on it.
 
 ### Progress
 
 - **Burn-dart rule:** if only dart 3 of a visit hit, and dart 1 of the next
   visit also hits, the target closes. If that dart misses, the carried hit
-  expires.
+  expires. The rest of that visit is still thrown at the same target.
 - A closed target moves the aim to the next target in the sequence.
 
 ### Bound
 
 - **Run ends at the end of the sequence** once the bullseye closes.
 - **Time-bound run** inside a routine; the routine's allocated duration
-  overrides the default (`EXERCISE_TEMPLATE.md` §Bound).
+  overrides the default (`EXERCISE_TEMPLATE.md` §Bound). A run cut short keeps
+  its darts used and targets closed, and does not count as finished.
 
 ## Later versions
 
@@ -129,8 +132,7 @@ the short train.
   `app/src/modules/game/turn-log.module.ts:134`).
 - **Stage type:** one `EXERCISE_BLOCK` stage per run (`exerciseBlockStage()`,
   `app/src/modules/game/turn-log.module.ts:118`); one `turns` row per visit.
-  Each dart carries its own intended target, so a target change mid-visit is
-  expressed per dart.
+  The target never changes inside a visit.
 - **Derived, never stored:** hit or miss per dart, carried burn-dart hit,
   current target, targets closed, darts used, darts per target.
 - The exercise produces no conventional score.
@@ -150,7 +152,11 @@ the short train.
 ## Open questions
 
 - A target closed by darts 1 and 2: does dart 3 go at the next target, or is
-  it spent? The source does not say.
+  it spent? The source does not say. **V1 reading (2026-12-24):** it is thrown at
+  the same target; the source's perfect run of 60 darts only fits three darts
+  per target. Approved by the owner.
 - A run cut by time: is the result darts used plus targets closed, or does a
-  cut run carry no result?
-- Default duration: 30 minutes is a draft guess; see Config & presets.
+  cut run carry no result? **V1 reading (2026-12-24):** darts used plus targets
+  closed, not finished; only finished runs count towards the fewest darts.
+- Default duration: 30 minutes is a draft guess; see Config & presets. **V1
+  reading (2026-12-24):** 30 minutes, set per routine step.

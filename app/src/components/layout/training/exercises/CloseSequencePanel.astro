@@ -1,0 +1,15 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="dartsThrown()"
+  caption="DARTS"
+  path="closeSequence"
+  tiles={[
+    { label: "Hits", value: "closeSequenceTargetHits()" },
+    { label: "Closed", value: "closeSequenceClosed()" },
+    { label: "Hit rate", value: "closeSequenceRate()" },
+  ]}
+/>
