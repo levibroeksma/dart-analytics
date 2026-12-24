@@ -108,6 +108,7 @@ import { CHECKOUT_TIERS_OUTSHOTS } from "@modules/training/exercises/checkout-ti
 import type { JdcChallengeEngine } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { JDC_CHALLENGE_TARGETS } from "@modules/training/exercises/jdc-challenge.engine.module";
 import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequence.engine.module";
+import type { ExactTotalEngine } from "@modules/training/exercises/exact-total.engine.module";
 import {
   CLOSE_SEQUENCE_PATH,
   HITS_TO_CLOSE,
@@ -122,7 +123,10 @@ import {
 } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { SNAKES_LADDERS_PATH } from "@modules/training/exercises/snakes-ladders.engine.module";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
-import { checkoutPercentageDisplay } from "@lib/game/play-visit-stats";
+import {
+  checkoutPercentageDisplay,
+  dartsPerSuccessDisplay,
+} from "@lib/game/play-visit-stats";
 import type { DartFact } from "@modules/types";
 
 const SESSION_ALREADY_COMPLETED = "SESSION_ALREADY_COMPLETED";
@@ -168,6 +172,7 @@ const DART_ENGINE_RECORDERS = [
   ["checkoutTiersEngine", "recordCheckoutTiersDart"],
   ["jdcChallengeEngine", "recordJdcChallengeDart"],
   ["closeSequenceEngine", "recordCloseSequenceDart"],
+  ["exactTotalEngine", "recordExactTotalDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -410,6 +415,7 @@ const routinePlayMethods = {
     | CheckoutTiersEngine
     | JdcChallengeEngine
     | CloseSequenceEngine
+    | ExactTotalEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1402,6 +1408,32 @@ const routinePlayMethods = {
     closeSequenceRate: ["hits", "dartsThrown"],
   }),
 
+  /** How the last attempt ended: "100", "OVER" or "UNDER", a dash before the first. */
+  exactTotalLastResult(this: RoutinePlayContext): string {
+    const last = this.exactTotalEngine?.state().lastAttempt;
+    if (!last) return "—";
+    return last === "SUCCESS" ? "100" : last;
+  },
+
+  /** Successes over judged attempts, "2/5". */
+  exactTotalSuccesses(this: RoutinePlayContext): string {
+    const state = this.exactTotalEngine?.state();
+    return `${state?.successes ?? 0}/${state?.attempts ?? 0}`;
+  },
+
+  exactTotalDartsPerSuccess(this: RoutinePlayContext): string {
+    const state = this.exactTotalEngine?.state();
+    return dartsPerSuccessDisplay(
+      state?.successDarts ?? 0,
+      state?.successes ?? 0,
+    );
+  },
+  ...countReadouts("exactTotalEngine", {
+    exactTotalTotal: "total",
+    exactTotalLeft: "remaining",
+    exactTotalAttemptDart: "attemptDart",
+  }),
+
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
   ...pathChipReadouts(
     "halveIt",
@@ -1622,6 +1654,7 @@ function emptyEngineSlots() {
     checkoutTiersEngine: null,
     jdcChallengeEngine: null,
     closeSequenceEngine: null,
+    exactTotalEngine: null,
   };
 }
 

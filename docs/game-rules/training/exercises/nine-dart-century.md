@@ -1,8 +1,8 @@
 # Nine Dart Century
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-24)
 Entry points: routine step
-Kernel: VISIT_POINTS
+Kernel: CHECKOUT
 
 ## Features
 
@@ -13,7 +13,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Single player | V1 | Single | |
 | Exactly 100 in nine darts | V1 | All | |
 | Free aim: no intended target recorded | V1 | All | |
-| Over 100 voids the visit and fails the attempt | V1 | All | |
+| Over 100 voids the visit and fails the attempt on that dart; the rest of the visit is not thrown | V1 | All | |
 | Attempt ends on exactly 100, on a fail, or after nine darts | V1 | All | |
 | Attempts repeat until the run ends | V1 | All | |
 | Time-bound run | V1 | All | |
@@ -43,7 +43,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `EXACT_TOTAL` (proposed; not among the seeded types —
+- Type constant: `EXACT_TOTAL` (new; not among the previously seeded types —
   `WARM_UP`, `GAME`, `EXERCISE_SECTION` (`database/seeds/0014_exercise_types.sql`),
   `SWITCHING`, `DOUBLE_PATTERN` (`0016`), `TARGET_SCORING` (`0023`),
   `SCORE_THRESHOLD` (`0025`),
@@ -68,9 +68,9 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Target total | 100 | Shown, locked |
 | Darts per attempt | 9 | Shown, locked |
 
-A routine step may override any of these
-(`routine_steps.configuration`); the values here are the exercise type's own
-defaults. The 10-minute preset is a draft value, not sourced.
+A routine step sets the duration. The total and the dart budget are fixed in V1:
+`EXACT_TOTAL_V1` takes an empty configuration, and a later version adds the
+fields its variants need. The 10-minute preset is a draft value, not sourced.
 
 ## How to practise
 
@@ -83,19 +83,22 @@ defaults. The 10-minute preset is a draft value, not sourced.
 
 - Three darts, free aim. Each dart's board score adds to the attempt's
   **total**.
-- Total over 100: the visit is void and the attempt **fails**.
+- Total over 100: the visit is void and the attempt **fails** at once. Any
+  darts left in the visit are not thrown.
 
 ### Progress
 
 - An **attempt** is up to three visits (nine darts).
-- Exactly 100: success; the attempt ends.
+- Exactly 100: success; the attempt and its visit end on that dart.
 - Under 100 after nine darts: fail.
 - After any end, a new attempt starts at 0.
 
 ### Bound
 
 - **Time-bound run**: attempts repeat until the allocated duration runs out
-  (`EXERCISE_TEMPLATE.md` §Bound).
+  (`EXERCISE_TEMPLATE.md` §Bound). An attempt still open then is not judged.
+- **Darts per success** is the average number of darts the successful
+  attempts took, from 2 to 9.
 
 ## Later versions
 
@@ -123,7 +126,7 @@ defaults. The 10-minute preset is a draft value, not sourced.
 - **Stage type:** one `EXERCISE_BLOCK` stage per run (`exerciseBlockStage()`,
   `app/src/modules/game/turn-log.module.ts:118`); one `turns` row per visit.
 - **Derived, never stored:** attempt total, void, success or fail, attempt
-  boundaries, successes, attempts, darts per success, closest miss.
+  boundaries, successes, attempts, darts per success. A closest miss can be derived later.
 - The exercise produces a success count, not a conventional score.
 
 ## Glossary
@@ -140,5 +143,7 @@ defaults. The 10-minute preset is a draft value, not sourced.
 ## Open questions
 
 - A bust on dart 1 or 2: are the remaining darts of that visit thrown or
-  skipped? The attempt has failed either way.
-- Default duration: 10 minutes is a draft guess.
+  skipped? The attempt has failed either way. **V1 reading (2026-12-24):**
+  skipped; the next dart starts a new attempt.
+- Default duration: 10 minutes is a draft guess. **V1 reading (2026-12-24):**
+  10 minutes, set per routine step.

@@ -25,6 +25,7 @@ import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving
 import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
 import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
+import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -297,6 +298,15 @@ function fixtures(): Fixture[] {
     dart(20, "DOUBLE"),
   ].forEach((d) => closeSequence.record(d));
 
+  const exactTotal = exactTotalEngineFactory.create({});
+  [
+    dart(20, "TREBLE"),
+    dart(20, "DOUBLE"),
+    dart(20, "TREBLE"),
+    dart(20, "TREBLE"),
+    dart(1, "SINGLE"),
+  ].forEach((d) => exactTotal.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -487,6 +497,12 @@ function fixtures(): Fixture[] {
       state: closeSequence.state(),
       facts: closeSequence.facts(),
       expected: { closed: 1, finishes: 0, darts: 4, hits: 3 },
+    },
+    {
+      kind: "EXACT_TOTAL",
+      state: exactTotal.state(),
+      facts: exactTotal.facts(),
+      expected: { successes: 1, attempts: 2, successDarts: 2, darts: 5 },
     },
   ];
 }
