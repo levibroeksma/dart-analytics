@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   activeTargetOf,
+  bestRunOf,
   applySinglesTrainingDart,
   foldSinglesTrainingState,
   initialSinglesTrainingState,
@@ -9,6 +10,7 @@ import {
   singlesTrainingV2EngineFactory,
   singlesTrainingV3EngineFactory,
   singlesTrainingV4EngineFactory,
+  singlesTrainingV5EngineFactory,
 } from "@modules/game/singles-training.engine.module";
 import { numbersPath, targetAt } from "@modules/game/board-progression.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
@@ -23,6 +25,7 @@ import type {
   SinglesV2Snapshot,
   SinglesV3Snapshot,
   SinglesV4Snapshot,
+  SinglesV5Snapshot,
   Seated,
 } from "@lib/types";
 
@@ -2204,5 +2207,126 @@ describe("Singles Training V4", () => {
       expect(state.seats.map((seat) => seat.totalPoints)).toEqual([60, 60]);
       expect(state.winningSideKey).toBeNull();
     });
+  });
+});
+
+const MISS_DART: DartObservation = {
+  hitTargetNumber: null,
+  hitZoneKey: "MISS",
+  locationX: null,
+  locationY: null,
+};
+
+describe("Singles Training V5", () => {
+  const timed = (
+    over: Partial<Seated<SinglesV5Snapshot>> = {},
+  ): Seated<SinglesV5Snapshot> => ({
+    ...config,
+    targetSet: "NUMBERS_ONLY",
+    targetOrder: Array.from({ length: 20 }, (_, i) => i + 1),
+    difficulty: "EASY",
+    scoringMode: "STANDARD",
+    durationType: "MINUTES",
+    durationValue: 10,
+    ...over,
+  });
+  type Engine = ReturnType<typeof singlesTrainingV5EngineFactory.create>;
+  const throwRing = (engine: Engine, zone: DartZoneKey, count = 3) => {
+    for (let i = 0; i < count; i += 1)
+      engine.record({
+        hitTargetNumber:
+          zone === "MISS" ? null : seatOf(engine).targetIndex + 1,
+        hitZoneKey: zone,
+        locationX: null,
+        locationY: null,
+      });
+  };
+  const seatOf = (engine: Engine) => engine.state().seats[0]!;
+  const fullRun = (engine: Engine, zone: DartZoneKey) => {
+    for (let i = 0; i < 20; i += 1) throwRing(engine, zone);
+  };
+
+  it("is registered under SINGLES_V5", () => {
+    expect(getEngineFactory("SINGLES_V5")).toBe(singlesTrainingV5EngineFactory);
+    expect(
+      singlesTrainingV5EngineFactory.create(timed()).rulesetVersionKey,
+    ).toBe("SINGLES_V5");
+  });
+
+  it("starts a new run at the first target when a run is cleared", () => {
+    const engine = singlesTrainingV5EngineFactory.create(timed());
+    fullRun(engine, "SINGLE");
+    expect(engine.isComplete()).toBe(false);
+    expect(seatOf(engine)).toMatchObject({
+      status: "IN_PROGRESS",
+      targetIndex: 0,
+      totalPoints: 0,
+      runs: { ended: 1, completed: 1, best: 60 },
+    });
+  });
+
+  it("starts a new run after a failed visit, without completing one", () => {
+    const engine = singlesTrainingV5EngineFactory.create(
+      timed({ difficulty: "HARD" }),
+    );
+    throwRing(engine, "TREBLE");
+    throwRing(engine, "MISS");
+    expect(engine.isComplete()).toBe(false);
+    expect(seatOf(engine)).toMatchObject({
+      targetIndex: 0,
+      runs: { ended: 1, completed: 0, best: 9 },
+    });
+  });
+
+  it("bestRunOf counts the run in progress", () => {
+    const engine = singlesTrainingV5EngineFactory.create(timed());
+    fullRun(engine, "SINGLE");
+    throwRing(engine, "TREBLE");
+    expect(bestRunOf(seatOf(engine))).toBe(60);
+    for (let i = 0; i < 6; i += 1) throwRing(engine, "TREBLE");
+    expect(bestRunOf(seatOf(engine))).toBe(63);
+  });
+
+  it("completes on expiry only once the open visit is closed", () => {
+    const engine = new SinglesTrainingEngine(timed(), undefined, "SINGLES_V5");
+    throwRing(engine, "SINGLE", 4);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    expect(engine.wouldComplete({ ...MISS_DART })).toBe(false);
+    throwRing(engine, "SINGLE", 1);
+    expect(engine.wouldComplete({ ...MISS_DART })).toBe(true);
+    throwRing(engine, "SINGLE", 1);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      timerExpired: true,
+    });
+  });
+
+  it("does not predict completion before time is up", () => {
+    const engine = singlesTrainingV5EngineFactory.create(timed());
+    for (let i = 0; i < 19; i += 1) throwRing(engine, "SINGLE");
+    throwRing(engine, "SINGLE", 2);
+    expect(engine.wouldComplete({ ...MISS_DART })).toBe(false);
+  });
+
+  it("undoes back into the run that just ended", () => {
+    const engine = singlesTrainingV5EngineFactory.create(timed());
+    fullRun(engine, "SINGLE");
+    engine.undo();
+    expect(seatOf(engine)).toMatchObject({
+      targetIndex: 19,
+      totalPoints: 59,
+      runs: { ended: 0, completed: 0, best: 0 },
+    });
+  });
+
+  it("carries no runs on an untimed seat", () => {
+    const engine = singlesTrainingV3EngineFactory.create({
+      ...config,
+      difficulty: "EASY",
+      scoringMode: "STANDARD",
+    });
+    expect(engine.state().seats[0]).not.toHaveProperty("runs");
+    expect(engine.state()).not.toHaveProperty("timerExpired");
   });
 });

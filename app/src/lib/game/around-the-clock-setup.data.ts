@@ -1,8 +1,5 @@
 import { createPresetSetupController } from "@lib/game/setup-controller";
-import {
-  AROUND_THE_CLOCK_DEFAULT_MINUTES,
-  clampAroundTheClockDuration,
-} from "@lib/game/around-the-clock-duration";
+import { takeTimedRunMinutes } from "@lib/game/timed-run-duration";
 import {
   defaultRallyCourse,
   RALLY_DEFAULT_LENGTH,
@@ -59,17 +56,6 @@ function formDefaults(): FormDefaults {
   };
 }
 
-/** A timed run's minutes: blank reads as the default, the rest is clamped into range and written back to the form. */
-function clampedMinutes(ctx: AroundTheClockSetupContext): number | null {
-  const typed =
-    ctx.durationValue === null || ctx.durationValue === ""
-      ? AROUND_THE_CLOCK_DEFAULT_MINUTES
-      : ctx.durationValue;
-  const { value } = clampAroundTheClockDuration(typed);
-  ctx.durationValue = value;
-  return value;
-}
-
 function isAnalytics(ctx: AroundTheClockSetupContext): boolean {
   return ctx.$store.settings.captureModeKey === "ANALYTICS";
 }
@@ -114,7 +100,7 @@ function clockOverrides(
     on_fail: canGameOver(ctx) ? ctx.onFail : "STEP_BACK",
     lives: ctx.lives ? LIVES : null,
     duration_type: isTimed ? "MINUTES" : "UNTIMED",
-    duration_value: isTimed ? clampedMinutes(ctx) : null,
+    duration_value: isTimed ? takeTimedRunMinutes(ctx) : null,
   };
 }
 

@@ -84,6 +84,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("SinglesV4Config");
   });
 
+  it("covers SinglesV5Config with V4's probes", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("SinglesV5Config");
+  });
+
   it("covers AroundTheClockV2Config's UNTIMED/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

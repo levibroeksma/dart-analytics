@@ -13,6 +13,11 @@ import type {
   TurnFact,
 } from "./types";
 
+/** Whether any visit was thrown and every one is closed: when a timed run may end. */
+export function isVisitsClosed(turns: readonly TurnFact[]): boolean {
+  return turns.length > 0 && turns.every((turn) => turn.completedAt !== null);
+}
+
 /**
  * The counted board score of `darts` — what a `TurnFact.totalScore` carries.
  * Never a game-specific point value: a ruleset's own points (Singles
