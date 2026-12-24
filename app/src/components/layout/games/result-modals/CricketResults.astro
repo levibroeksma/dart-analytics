@@ -5,16 +5,31 @@ import MarksRunsSummary from "@components/layout/games/MarksRunsSummary.astro";
 import TargetGrid from "@components/layout/games/TargetGrid.astro";
 import ComparisonSummary from "@components/layout/games/ComparisonSummary.astro";
 
+const MARKS_PER_ROUND = {
+  label: "Marks / round",
+  key: "marksPerRound",
+  side: true,
+  skeletonWidth: "w-14",
+};
 const STAT_ROWS = [
   { label: "Darts used", key: "darts", hero: true, skeletonWidth: "w-30" },
-  {
-    label: "Marks / round",
-    key: "marksPerRound",
-    side: true,
-    skeletonWidth: "w-14",
-  },
+  MARKS_PER_ROUND,
   { label: "Trebles", key: "trebles", side: true, skeletonWidth: "w-6" },
-] as const;
+];
+
+const TIMED_ROWS = [
+  { label: "Runs", key: "runs", hero: true, skeletonWidth: "w-30" },
+  {
+    label: "Best run",
+    key: "bestRun",
+    skeletonWidth: "w-7",
+    fallback: "'–'",
+    side: true,
+  },
+  MARKS_PER_ROUND,
+  { label: "Darts", key: "darts", skeletonWidth: "w-7" },
+  { label: "Trebles", key: "trebles", skeletonWidth: "w-6" },
+];
 
 const DUEL_ROWS = [
   { label: "Points", key: "points" },
@@ -37,6 +52,7 @@ const TARGET_LABELS = ["20", "19", "18", "17", "16", "15", "Bull"] as const;
     </SinglePlayerSummary>
   </template>
   <MarksRunsSummary
+    statRows={TIMED_ROWS}
     targetLabels={TARGET_LABELS}
     cols={4}
   />

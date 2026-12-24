@@ -1,7 +1,7 @@
 # Cricket
 
-Current version: V1 (shipped 2026-10-06)
-Entry points: standalone
+Current version: V3 (shipped 2026-12-24)
+Entry points: standalone, routine step
 Game type: `CRICKET`
 Kernel: MARKS
 
@@ -14,7 +14,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Single player (practice / vs bot later) | V1 | Single | |
 | 1v1 multiplayer (two seats) | V2 | 1v1 | Ruleset version `CRICKET_V2` (2026-10-24), against a guest; solo stays `CRICKET_V1`, which has no `SEAT_CAPS` entry (`app/src/services/session-seats.service.ts#SEAT_CAPS`), so its cap stays 1 |
 | Multiplayer (2+ players) | V2+ | 2+ | Wanted, unscheduled: more than two seats — V2 caps a session at two seats, and the win and dead-number rules are written for one opponent |
-| Vs DartBot | V3 | 1v1 | Unblocked 2026-10-24: a marks strategy exists (`app/src/modules/dartbot/strategy/marks.strategy.module.ts`) and `RULESET_DARTBOT` admits `CRICKET_V2`; the bot is a seat on `CRICKET_V2`, not a new ruleset key |
+| Against the clock (3 to 30 minutes) | V3 | Single | Ruleset version `CRICKET_V3` (2026-12-24), always timed and solo; the untimed close-out stays `CRICKET_V1` |
+| Run: one close-out; the next one starts at once until time is up | V3 | Single | Fills the minutes of a session or a routine step; V1 ends at its one close-out |
+| Playable as a routine step | V3 | Single | The step's minutes are the V3 clock (`app/src/services/routines/game-step.ts`) |
+| Vs DartBot | V2 | 1v1 | Unblocked 2026-10-24: a marks strategy exists (`app/src/modules/dartbot/strategy/marks.strategy.module.ts`) and `RULESET_DARTBOT` admits `CRICKET_V2`; the bot is a seat on `CRICKET_V2`, not a new ruleset key |
 | Config screen (presets shown) | V1 | All | |
 | Objectives: 20–15 + bull (Classic Cricket) | V1 | All | |
 | Close: 3 marks on a number or the bull | V1 | All | |
@@ -49,6 +52,8 @@ Standard (American) **Cricket**: close **20–15** and the **bull**, and score p
 
 ## Tags
 
+### Standalone
+
 | Axis | Tags |
 | --- | --- |
 | Skill | SCORING (primary), BULL |
@@ -58,6 +63,17 @@ Standard (American) **Cricket**: close **20–15** and the **bull**, and score p
 | Mechanic | TERRITORIAL |
 | Pressure | NONE |
 | Family | STANDARD |
+
+### Routine step
+
+| Axis | Tags |
+| --- | --- |
+| Skill | SCORING (primary), BULL |
+| Session role | CORE |
+| Format | SOLO |
+| Difficulty | ADVANCED |
+| Mechanic | TERRITORIAL |
+| Pressure | NONE |
 
 ## Objective
 
@@ -72,6 +88,7 @@ Before play, a **config screen** shows the session presets.
 | Setting    | V1 preset                                                   | On config screen (V1) |
 | ---------- | ----------------------------------------------------------- | --------------------- |
 | Players    | 1 seat, solo practice; V2 adds a second seat (1v1)          | Shown, chosen by seat |
+| Format     | Close out, or Time (V3, 3 to 30 minutes, 10 by default)     | Editable, solo only   |
 | Objectives | 20–15 + Bull                                                | Shown, locked         |
 | Variant    | Classic (highest score wins with all closed)                | Shown, locked         |
 
@@ -124,9 +141,22 @@ seat; there is no tie.
 With more than two seats (V2+) the session ends when one player is closed out
 with a point total at least equal to every opponent's.
 
+**Single, timed (V3):** only the clock ends the session.
+
+- Closing all seven objectives ends that visit and finishes the **run**. The
+  next visit starts a new run on a clean board.
+- When the time is up, the visit at the board is played out. Between visits the
+  game ends at once.
+
 ### Result
 
 Darts thrown, and per objective the marks it took to close.
+
+**Single, timed (V3):** runs completed, the best run (the fewest darts to close
+out, the earliest on a tie), and marks per round, darts and trebles over every
+run. The unfinished last run counts in those totals and never as a completed
+run. The grid shows the best run's closing darts, or the open run's when none
+was completed.
 
 **1v1:** each seat's points and darts, and the winner.
 
@@ -137,7 +167,7 @@ Darts thrown, and per objective the marks it took to close.
 - **Excess marks** (V2, 1v1) — marks beyond the third on a number the opponent
   has not closed score as points: a treble 20 on a number with two marks closes
   it and scores 40.
-- **Vs DartBot** (V3, 1v1) — a DartBot seat as the opponent. Each dart it blocks
+- **Vs DartBot** (V2, 1v1) — a DartBot seat as the opponent. Each dart it blocks
   a number the opponent has closed and it has not, else scores on one it has
   closed and the opponent has not, else closes the first number it has open, in
   the order 20 to 15 then the bull, aiming treble (inner bull for the bull).
@@ -166,7 +196,7 @@ Darts thrown, and per objective the marks it took to close.
 
 ### Other
 
-- Vs DartBot (V3; see Features) / guest (V2, 1v1)
+- Vs DartBot (V2; see Features) / guest (V2, 1v1)
 - Cross-link / optional switch to **Tactics** (adds Doubles + Triples objectives)
 
 ## Glossary
@@ -178,7 +208,8 @@ Darts thrown, and per objective the marks it took to close.
 | **Dead**            | V2      | Closed by all players → no further scoring.                   |
 | **Classic Cricket** | V1      | 20–15 + bull only (no separate D/T categories).               |
 | **Excess marks**    | V2      | Marks beyond the third on a number; they score while the opponent has it open. |
-| **Vs DartBot**      | V3      | A DartBot opponent on `CRICKET_V2`, driven by the marks strategy. |
+| **Vs DartBot**      | V2      | A DartBot opponent on `CRICKET_V2`, driven by the marks strategy. |
+| **Run**             | V3      | One close-out of all seven objectives in a timed session.     |
 | **Cut-throat**      | V2+     | Alternate scoring/win logic; see Variants.                    |
 | **No-Score Cricket** | V2+ | Race to close all seven objectives with no points; see Variants. |
 | **Single-Only Cricket** | V2+ | Every dart on an objective is one mark, whatever its ring; see Variants. |
@@ -216,6 +247,10 @@ This is the capture shape V1 ships with (engine:
   dead, and the point total — all folded from the dart facts against the fixed
   20–15 + bull objective set.
 - **1v1 (V2):** no new stored fact and no schema change. Points, dead numbers and the winner are folded from the dart facts of both seats read in log order, because a dart's points depend on the opponent's marks at that moment; `score` stays the dart's board score. A V1 log still folds as it did.
+- **Timed (V3):** no new stored fact and no schema change. The config adds
+  `duration_type: "MINUTES"` and `duration_value`. A run's closing visit is
+  stored with the one to three darts thrown in it, and the runs, the best run
+  and the totals are folded from the darts.
 - **Variant objective sets (V2+):** dart facts, the "nothing stored" intent and the single `EXERCISE_BLOCK` stage are unchanged. The objective set is a fixed constant today (`app/src/modules/game/cricket.engine.module.ts:34-43`), so each variant needs it to come from the session's config snapshot, which would carry the drawn set (Random, Wild, Hidden) or one set per seat (Select-A). A draw is a fact recorded once, never re-drawn on read. Which Hidden numbers are revealed, who earned the Discovery bonus (first dart on that number), and Reverse's per-seat current target are all derived from the dart facts and that set, never stored.
 
 V2+ variants and capture (design intent only):

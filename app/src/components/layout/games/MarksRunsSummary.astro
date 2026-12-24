@@ -1,52 +1,37 @@
 ---
 /**
- * Results block of a marks game against the clock: runs, best run and totals,
- * over the best run's "Darts to close" grid, or the open run's when none was
- * closed out. Shows only while the page's `isTimed()` holds.
+ * Results block of a marks game against the clock: the game's rows over the
+ * best run's "Darts to close" grid, or the open run's when none was closed
+ * out. Shows only while the page's `isTimed()` holds.
+ * @param {readonly object[]} statRows Rows passed to `SinglePlayerSummary`
  * @param {readonly string[]} targetLabels Objective labels in display order
  * @param {3 | 4} cols Grid columns
  */
 interface Props {
+  statRows: ComponentProps<typeof SinglePlayerSummary>["statRows"];
   targetLabels: readonly string[];
   cols: 3 | 4;
 }
 
 // Props
-const { targetLabels, cols }: Props = Astro.props;
+const { statRows, targetLabels, cols }: Props = Astro.props;
+
+// Types
+import type { ComponentProps } from "astro/types";
 
 // Components
 import SinglePlayerSummary from "@components/layout/games/SinglePlayerSummary.astro";
 import TargetGrid from "@components/layout/games/TargetGrid.astro";
 
-const side = { side: true };
-const ROWS = [
-  { label: "Runs", key: "runs", hero: true, skeletonWidth: "w-30" },
-  {
-    label: "Best run",
-    key: "bestRun",
-    skeletonWidth: "w-7",
-    fallback: "'–'",
-    ...side,
-  },
-  {
-    label: "Marks / round",
-    key: "marksPerRound",
-    skeletonWidth: "w-14",
-    ...side,
-  },
-  { label: "Darts", key: "darts", skeletonWidth: "w-7" },
-  { label: "Trebles", key: "trebles", skeletonWidth: "w-6" },
-];
-
 const GRIDS = [
-  { title: "Best run · darts to close", when: "!== null" },
-  { title: "Open run · darts to close", when: "=== null" },
+  { title: "Darts to close · best run", when: "!== null" },
+  { title: "Darts to close · open run", when: "=== null" },
 ];
 ---
 
 {GRIDS.map(({ title, when }) => (
   <template x-if={`isTimed() && resultsSnapshot?.seats?.[0]?.bestRun ${when}`}>
-    <SinglePlayerSummary statRows={ROWS}>
+    <SinglePlayerSummary statRows={statRows}>
       <TargetGrid
         labels={targetLabels}
         valuesExpr="resultsSnapshot?.seats?.[0]?.dartsToClose"
