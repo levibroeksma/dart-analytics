@@ -14,11 +14,11 @@ interface Props {
 const { group }: Props = Astro.props;
 
 // Components
-import FilterOptionButton from "@components/layout/games/FilterOptionButton.astro";
+import FilterOptionButton from "@components/ui/FilterOptionButton.astro";
 
 // Lib
 import { cn } from "@client/cn";
-import { bindOption } from "@lib/game/games-filter";
+import { bindOption } from "@lib/catalog/filter";
 
 // Styles
 const track = group.layout === "track";

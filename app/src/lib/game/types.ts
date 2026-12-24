@@ -3615,7 +3615,7 @@ export type FilterSheetGroup = {
 };
 
 /** One applied-filter chip: `key` names the facet value it removes. */
-export type GamesFilterChip = { key: string; label: string };
+export type FilterChip = { key: string; label: string };
 
 /**
  * Games-page state. `activeRulesetKeys` holds every ACTIVE session's ruleset,
@@ -3673,7 +3673,7 @@ export type GamesIndexContext = {
   visibleCount(this: GamesIndexContext): number;
   noMatches(this: GamesIndexContext): boolean;
   filterCount(this: GamesIndexContext): number;
-  filterChips(this: GamesIndexContext): GamesFilterChip[];
+  filterChips(this: GamesIndexContext): FilterChip[];
   removeChip(this: GamesIndexContext, key: string): void;
   clearFilter(this: GamesIndexContext): void;
   openSheet(this: GamesIndexContext): void;

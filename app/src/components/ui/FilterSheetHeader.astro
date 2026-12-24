@@ -1,0 +1,39 @@
+---
+/**
+ * The filter sheet's header row: "Filter <noun>" and Reset, which empties the
+ * host scope's draft (`resetDraft()`). Leftover attributes (e.g. `slot`) go on
+ * the row.
+ * @param {string} titleId Stable unique heading id
+ * @param {string} noun Plural of what is filtered ("games")
+ */
+interface Props {
+  titleId: string;
+  noun: string;
+  [key: string]: unknown;
+}
+
+// Props
+const { titleId, noun, ...props }: Props = Astro.props;
+
+// Components
+import Button from "@components/forms/Button.astro";
+---
+
+<div
+  class="flex w-full items-center justify-between"
+  {...props}
+>
+  <h2
+    id={titleId}
+    class="font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright"
+  >
+    Filter {noun}
+  </h2>
+  <Button
+    variant="ghost"
+    title="Reset"
+    loadingExpr="false"
+    class="px-2 py-1 text-accent"
+    @click="resetDraft()"
+  />
+</div>

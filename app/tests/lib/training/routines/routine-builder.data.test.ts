@@ -495,6 +495,77 @@ describe("routineBuilder (edit)", () => {
   });
 });
 
+describe("routineBuilder exercise filter", () => {
+  async function loaded(): Promise<RoutineBuilderContext> {
+    const b: RoutineBuilderContext = routineBuilder("create");
+    await b.init();
+    return b;
+  }
+
+  it("applies the draft only on applySheet", async () => {
+    const b = await loaded();
+    expect(b.countLabel()).toBe("2 exercises");
+    b.openSheet();
+    b.toggleDraftLevel(3);
+    expect(b.draftCount()).toBe(1);
+    expect(b.shownGroups()).toHaveLength(2);
+
+    b.applySheet();
+
+    expect(b.sheetOpen).toBe(false);
+    expect(b.shownGroups().map((g) => g.key)).toEqual(["TUOD"]);
+    expect(b.countLabel()).toBe("1 of 2 exercises");
+    expect(b.filterCount()).toBe(1);
+  });
+
+  it("drops the draft on close and resets only the draft", async () => {
+    const b = await loaded();
+    b.openSheet();
+    b.toggleDraftLevel(3);
+    b.closeSheet();
+    expect(b.filterCount()).toBe(0);
+
+    b.openSheet();
+    b.toggleDraftLevel(3);
+    b.applySheet();
+    b.openSheet();
+    b.resetDraft();
+    expect(b.draftCount()).toBe(2);
+    expect(b.filterCount()).toBe(1);
+  });
+
+  it("reports no matches, and chips and Clear all bring cards back", async () => {
+    const b = await loaded();
+    expect(b.noMatches()).toBe(false);
+    b.openSheet();
+    b.toggleDraftRole("BENCHMARK");
+    b.toggleDraftSkill("CONTROL");
+    b.setDraftOrder("HARDEST");
+    b.applySheet();
+    expect(b.noMatches()).toBe(true);
+
+    b.removeChip("role:BENCHMARK");
+    expect(b.filterChips()).toEqual([
+      { key: "skill:CONTROL", label: "Control" },
+    ]);
+    b.clearFilter();
+    expect(b.shownGroups()).toHaveLength(2);
+    expect(b.filter.order).toBe("HARDEST");
+  });
+
+  it("never touches the steps, and resetForm clears the filter", async () => {
+    const b = await loaded();
+    b.addStep(CATALOG[0]!);
+    b.openSheet();
+    b.toggleDraftLevel(3);
+    b.applySheet();
+    expect(b.steps).toHaveLength(1);
+
+    await b.resetForm();
+    expect(b.filterCount()).toBe(0);
+  });
+});
+
 describe("routineBuilder step bounds", () => {
   it("narrows a GAME step to the TUOD minute bounds and leaves others on the builder bounds", () => {
     const b: RoutineBuilderContext = routineBuilder("create");

@@ -18,10 +18,23 @@ import {
   MAX_ROUTINE_DESCRIPTION_LENGTH,
 } from "@routes/routines/types";
 import { tuodDurationBounds } from "@lib/game/tuod-duration";
+import { toggled } from "@lib/catalog/filter";
 import { groupCatalog } from "./catalog-groups";
+import {
+  activeExerciseFilterCount,
+  copyExerciseFilter,
+  emptyExerciseFilter,
+  exerciseFilterChips,
+  filterCatalogGroups,
+  withoutExerciseChip,
+} from "./exercise-filter";
 import { routineDetailPath, routineIdFromLocation } from "./routine-route";
 import type { ExerciseTemplateCatalogEntryData } from "@client/api/types";
-import type { CatalogTagsResponse } from "@lib/types";
+import type {
+  CatalogTagsResponse,
+  DifficultyLevel,
+  ExerciseOrder,
+} from "@lib/types";
 import type { BuilderStep, RoutineBuilderContext } from "./types";
 
 /** Mirrors the server's per-routine step cap (`pages/api/routines/types.ts`). */
@@ -75,6 +88,79 @@ function formatServerIssues(
 const routineBuilderMethods1 = {
   groups(this: RoutineBuilderContext) {
     return groupCatalog(this.catalog, this.catalogTags);
+  },
+};
+
+/** `routineBuilder`'s exercise-filter methods; each reads its instance through `this`. */
+const exerciseFilterMethods = {
+  shownGroups(this: RoutineBuilderContext) {
+    return filterCatalogGroups(this.groups(), this.filter);
+  },
+
+  noMatches(this: RoutineBuilderContext) {
+    return this.filterCount() > 0 && this.shownGroups().length === 0;
+  },
+
+  countLabel(this: RoutineBuilderContext) {
+    const total = this.groups().length;
+    const noun = total === 1 ? "exercise" : "exercises";
+    return this.filterCount() > 0
+      ? `${this.shownGroups().length} of ${total} ${noun}`
+      : `${total} ${noun}`;
+  },
+
+  filterCount(this: RoutineBuilderContext) {
+    return activeExerciseFilterCount(this.filter);
+  },
+
+  filterChips(this: RoutineBuilderContext) {
+    return exerciseFilterChips(this.filter);
+  },
+
+  removeChip(this: RoutineBuilderContext, key: string) {
+    this.filter = withoutExerciseChip(this.filter, key);
+  },
+
+  clearFilter(this: RoutineBuilderContext) {
+    this.filter = { ...emptyExerciseFilter(), order: this.filter.order };
+  },
+
+  openSheet(this: RoutineBuilderContext) {
+    this.draft = copyExerciseFilter(this.filter);
+    this.sheetOpen = true;
+  },
+
+  closeSheet(this: RoutineBuilderContext) {
+    this.sheetOpen = false;
+  },
+
+  applySheet(this: RoutineBuilderContext) {
+    this.filter = copyExerciseFilter(this.draft);
+    this.sheetOpen = false;
+  },
+
+  resetDraft(this: RoutineBuilderContext) {
+    this.draft = emptyExerciseFilter();
+  },
+
+  toggleDraftRole(this: RoutineBuilderContext, role: string) {
+    this.draft.roles = toggled(this.draft.roles, role);
+  },
+
+  toggleDraftLevel(this: RoutineBuilderContext, level: DifficultyLevel) {
+    this.draft.levels = toggled(this.draft.levels, level);
+  },
+
+  toggleDraftSkill(this: RoutineBuilderContext, skill: string) {
+    this.draft.skills = toggled(this.draft.skills, skill);
+  },
+
+  setDraftOrder(this: RoutineBuilderContext, order: ExerciseOrder) {
+    this.draft.order = order;
+  },
+
+  draftCount(this: RoutineBuilderContext) {
+    return filterCatalogGroups(this.groups(), this.draft).length;
   },
 };
 
@@ -287,6 +373,8 @@ const routineBuilderMethods2 = {
     this.error = "";
     this.serverIssues = [];
     this.attemptedSave = false;
+    this.filter = emptyExerciseFilter();
+    this.sheetOpen = false;
     if (this.mode === "edit" && this.routineId) {
       try {
         await this.loadExisting();
@@ -335,7 +423,11 @@ export function routineBuilder(mode: "create" | "edit") {
     stepMaxMinutes: MAX_STEP_MINUTES,
     maxNameLength: MAX_NAME_LENGTH,
     maxDescriptionLength: MAX_DESCRIPTION_LENGTH,
+    filter: emptyExerciseFilter(),
+    draft: emptyExerciseFilter(),
+    sheetOpen: false,
     ...routineBuilderMethods1,
+    ...exerciseFilterMethods,
 
     clearServerIssues() {
       this.serverIssues = [];
