@@ -7,6 +7,7 @@ import { fiveOhOneEngineFactory } from "@modules/game/five-oh-one.engine.module"
 import {
   oneTwentyOneEngineFactory,
   oneTwentyOneV2EngineFactory,
+  oneTwentyOneV3EngineFactory,
 } from "@modules/game/one-twenty-one.engine.module";
 import { cricketEngineFactory } from "@modules/game/cricket.engine.module";
 import { tacticsEngineFactory } from "@modules/game/tactics.engine.module";
@@ -440,6 +441,25 @@ describe("summarizeProgress — 121", () => {
     expect(summarizeProgress("121_V2", config, facts)?.detail).toBe(
       "Attempt 1 of 10",
     );
+  });
+
+  it("121_V3 counts an attempt per spent budget and shows the fail rule's target", () => {
+    const config = {
+      durationType: "TARGET" as const,
+      durationValue: undefined,
+      dartBudget: 3 as const,
+      failRule: "EXTREME" as const,
+      safehouse: false,
+      seats: [YOU],
+    };
+    const facts = factsAfter(oneTwentyOneV3EngineFactory, config, [
+      { scoreAttempted: 121, finishedOnDouble: true },
+      { scoreAttempted: 0 },
+    ]);
+    expect(summarizeProgress("121_V3", config, facts)).toEqual({
+      detail: "Attempt 3",
+      big: { value: "121", label: "TARGET" },
+    });
   });
 });
 

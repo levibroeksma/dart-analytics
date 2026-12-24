@@ -1,6 +1,7 @@
 import type {
   OneTwentyOneSnapshot,
   OneTwentyOneV2Snapshot,
+  OneTwentyOneV3Snapshot,
   Seated,
   TuodSnapshot,
 } from "@lib/types";
@@ -17,7 +18,9 @@ import type {
 } from "./types";
 
 type OneTwentyOneLadderConfig =
-  Seated<OneTwentyOneSnapshot> | Seated<OneTwentyOneV2Snapshot>;
+  | Seated<OneTwentyOneSnapshot>
+  | Seated<OneTwentyOneV2Snapshot>
+  | Seated<OneTwentyOneV3Snapshot>;
 
 /**
  * One seat's checkout visits, each carrying the remaining score it opened

@@ -2,7 +2,7 @@
 status: canonical
 scope: architecture/dartbot
 read-when: simulated opponent, bot difficulty, skill model, virtual dart input, the bot as a seat
-updated: 2026-10-07
+updated: 2026-12-24
 -->
 
 # DartBot Architecture
@@ -400,6 +400,7 @@ The simulation always runs in millimetres. **Capture mode decides how much of it
 | `501_V1`              | QUICK_SCORE · VISUAL_BOARD         | **`SHARED`**     | X01            | `DartObservation`, or `FiveOhOneVisitInput` under QUICK_SCORE              |
 | `501_V3`              | QUICK_SCORE · VISUAL_BOARD         | **`SHARED`**     | X01            | As `501_V1`; every in and out rule, never Speed 501 (2026-12-24)           |
 | `121_V1`              | QUICK_SCORE · VISUAL_BOARD         | `PER_SEAT`       | X01 ladder     | `DartObservation`, or `OneTwentyOneVisitInput` under QUICK_SCORE           |
+| `121_V3`              | QUICK_SCORE · VISUAL_BOARD         | `PER_SEAT`       | X01 ladder     | `DartObservation`, or `OneTwentyOneVisitInput` under QUICK_SCORE           |
 | `TUOD_V1`             | QUICK_SCORE · VISUAL_BOARD (D219)  | `PER_SEAT`       | X01 ladder     | `DartObservation`, or `TuodAttemptInput` folded from three simulated darts |
 | `CRICKET_V2`          | DETAILED_DARTS · VISUAL_BOARD      | `PER_SEAT`       | Marks          | `DartObservation` per dart (2026-10-24)                                    |
 
@@ -614,7 +615,7 @@ None of these is a contract change. All of them are the same shape of edit: a un
 
 | Role     | Modes                                          | Shape                                                                                                                      | Blocked by            |
 | -------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Opponent | `501_V1`, `501_V3`, `121_V1`, `SHANGHAI_V1`, `BOBS27_V1`, `BOBS27_V2`, `CRICKET_V2` | Alternating turns; the pressure model reads the live game situation, and `match-outcome.module.ts` already decides who won | participant type only |
+| Opponent | `501_V1`, `501_V3`, `121_V1`, `121_V3`, `SHANGHAI_V1`, `BOBS27_V1`, `BOBS27_V2`, `CRICKET_V2` | Alternating turns; the pressure model reads the live game situation, and `match-outcome.module.ts` already decides who won | participant type only |
 | Ghost    | Every training mode                            | The bot takes the second seat and runs the same exercise alongside the user as a live pace-setter                          | participant type only |
 
 Both roles are the same shape: **one engine, several seats**. `undo()` rewinding across the seat boundary and a leg resetting every seat's score are behaviours of that one engine, not something a coordinator above two engines would have to reproduce.

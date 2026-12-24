@@ -291,6 +291,15 @@ describe("rejectSeatRequest for 121_V2", () => {
     );
   });
 
+  it("seats a 121_V3 duel against a guest or a DartBot, but no third seat", () => {
+    expect(rejectSeatRequest([player, guest], "121_V3")).toBeNull();
+    expect(rejectSeatRequest([player, bot], "121_V3")).toBeNull();
+    const third = { ...guest, sideKey: "C" };
+    expect(rejectSeatRequest([player, guest, third], "121_V3")).toBe(
+      "121_V3 supports at most 2 seats.",
+    );
+  });
+
   it("still seats a 121_V1 duel", () => {
     expect(rejectSeatRequest([player, guest], "121_V1")).toBeNull();
   });

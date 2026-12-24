@@ -1,5 +1,5 @@
 -- ============================================================
--- Verification: 0103_501_v3_capability_checks.sql
+-- Verification: 0104_501_v3_capability_checks.sql
 --
 -- Same shape as 0037_five_oh_one_v2_capability_checks.sql, for
 -- the 501_V3 rows in 0007_ruleset_version_capabilities.sql:
@@ -13,10 +13,10 @@
 -- 501_V3's own additions.
 --
 -- Usage:
---   psql "$DATABASE_URL" -f database/verification/0103_501_v3_capability_checks.sql
+--   psql "$DATABASE_URL" -f database/verification/0104_501_v3_capability_checks.sql
 --
 -- Expected: every result row reads PASS. Run only after
--- `npm run db:seed` has applied seeds/0007 and seeds/0103.
+-- `npm run db:seed` has applied seeds/0007 and seeds/0104.
 -- ============================================================
 BEGIN;
 

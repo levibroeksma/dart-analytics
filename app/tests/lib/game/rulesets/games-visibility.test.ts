@@ -349,6 +349,9 @@ describe("cardForRuleset", () => {
     expect(cardForRuleset(GAME_CARDS, "121_V2")?.rulesetVersionKey).toBe(
       "121_V1",
     );
+    expect(cardForRuleset(GAME_CARDS, "121_V3")?.rulesetVersionKey).toBe(
+      "121_V1",
+    );
     expect(cardForRuleset(GAME_CARDS, "SINGLES_V3")?.rulesetVersionKey).toBe(
       "SINGLES_V1",
     );

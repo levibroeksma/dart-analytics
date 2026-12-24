@@ -374,12 +374,14 @@ export type OneTwentyOneVisitOutcome = {
  * to `currentTarget` whenever a new attempt starts, exactly like
  * `FiveOhOneState.remainingScore` resets to `startingScore` per leg.
  * `visitsThisAttempt` counts visits used in the open attempt (0..2 while
- * in progress — it resets the instant the 3rd resolves). All three are folds
+ * in progress — it resets the instant the budget's last resolves). All are folds
  * over the fact log, never accumulated fields. `attemptsCompleted` counts
  * attempts that have fully resolved — checkout climb, checkout at the cap,
- * or a 3rd-visit fail-reset — never a mid-attempt (visit 1 or 2) reduction or
- * bust. Drives `ROUNDS`/`MINUTES` completion in `121_V2`; always 0-and-climbing
- * under `121_V1` too, simply unread there.
+ * or a spent budget — never a mid-attempt reduction or bust. Drives `ROUNDS`/`MINUTES` completion in `121_V2`; always 0-and-climbing
+ * under `121_V1` too, simply unread there. `floorTarget` is the target a fail
+ * never drops below: 121, or the safehouse. `highestTarget` is the highest
+ * target the seat has played; it differs from `currentTarget` only after a
+ * hard or extreme fail.
  */
 export type OneTwentyOneSeatState = SeatState & {
   currentTarget: number;
@@ -387,6 +389,8 @@ export type OneTwentyOneSeatState = SeatState & {
   visitsThisAttempt: number;
   status: "IN_PROGRESS" | "WON";
   attemptsCompleted: number;
+  floorTarget: number;
+  highestTarget: number;
 };
 
 export type OneTwentyOneState = MultiSeatState<OneTwentyOneSeatState> & {

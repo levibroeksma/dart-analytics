@@ -38,6 +38,7 @@ export const ACE_LAYOUTS: ReadonlySet<string> = new Set(["ACE_V1"]);
 export const CHECKOUT_LAYOUTS: ReadonlySet<string> = new Set([
   "121_V1",
   "121_V2",
+  "121_V3",
   "TUOD_V1",
 ]);
 

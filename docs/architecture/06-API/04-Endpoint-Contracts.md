@@ -110,6 +110,7 @@ Sessions are created with a ruleset and a configuration source. The configuratio
   | `TACTICS_V2`             | 2        |
   | `CRICKET_V2`             | 2        |
   | `121_V1`                 | 2        |
+  | `121_V3`                 | 2        |
   | `AROUND_THE_CLOCK_V1`    | 2        |
   | `AROUND_THE_CLOCK_V2`    | 2        |
   | `AROUND_THE_CLOCK_V3`    | 2        |

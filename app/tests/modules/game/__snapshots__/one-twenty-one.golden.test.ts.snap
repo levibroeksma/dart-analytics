@@ -5272,6 +5272,8 @@ exports[`121 — golden trace > v1 duel race: seed 7 step trace with rehydration
       {
         "attemptsCompleted": 51,
         "currentTarget": 170,
+        "floorTarget": 121,
+        "highestTarget": 170,
         "participantRef": "participant-1",
         "remainingInAttempt": 0,
         "sideKey": "A",
@@ -5281,6 +5283,8 @@ exports[`121 — golden trace > v1 duel race: seed 7 step trace with rehydration
       {
         "attemptsCompleted": 48,
         "currentTarget": 168,
+        "floorTarget": 121,
+        "highestTarget": 168,
         "participantRef": "participant-2",
         "remainingInAttempt": 38,
         "sideKey": "B",
@@ -8790,6 +8794,8 @@ exports[`121 — golden trace > v1 solo boards only, final-visit close: seed 7 s
       {
         "attemptsCompleted": 32,
         "currentTarget": 146,
+        "floorTarget": 121,
+        "highestTarget": 146,
         "participantRef": "participant-1",
         "remainingInAttempt": 146,
         "sideKey": "A",
@@ -9855,6 +9861,8 @@ exports[`121 — golden trace > v1 solo keypad only, busts and guards: seed 7 st
       {
         "attemptsCompleted": 26,
         "currentTarget": 132,
+        "floorTarget": 121,
+        "highestTarget": 132,
         "participantRef": "participant-1",
         "remainingInAttempt": 132,
         "sideKey": "A",
@@ -12779,6 +12787,8 @@ exports[`121 — golden trace > v1 solo to the cap: seed 7 step trace with rehyd
       {
         "attemptsCompleted": 50,
         "currentTarget": 170,
+        "floorTarget": 121,
+        "highestTarget": 170,
         "participantRef": "participant-1",
         "remainingInAttempt": 0,
         "sideKey": "A",
@@ -15866,6 +15876,8 @@ exports[`121 — golden trace > v2 duel rounds: seed 7 step trace with rehydrati
       {
         "attemptsCompleted": 19,
         "currentTarget": 140,
+        "floorTarget": 121,
+        "highestTarget": 140,
         "participantRef": "participant-1",
         "remainingInAttempt": 65,
         "sideKey": "A",
@@ -15875,6 +15887,8 @@ exports[`121 — golden trace > v2 duel rounds: seed 7 step trace with rehydrati
       {
         "attemptsCompleted": 18,
         "currentTarget": 137,
+        "floorTarget": 121,
+        "highestTarget": 137,
         "participantRef": "participant-2",
         "remainingInAttempt": 7,
         "sideKey": "B",
@@ -18139,6 +18153,8 @@ exports[`121 — golden trace > v2 solo minutes: seed 7 step trace with rehydrat
       {
         "attemptsCompleted": 28,
         "currentTarget": 149,
+        "floorTarget": 121,
+        "highestTarget": 149,
         "participantRef": "participant-1",
         "remainingInAttempt": 80,
         "sideKey": "A",
@@ -21015,6 +21031,8 @@ exports[`121 — golden trace > v2 solo rounds: seed 7 step trace with rehydrati
       {
         "attemptsCompleted": 37,
         "currentTarget": 157,
+        "floorTarget": 121,
+        "highestTarget": 157,
         "participantRef": "participant-1",
         "remainingInAttempt": 22,
         "sideKey": "A",

@@ -21,6 +21,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("OneTwentyOneV2Config");
   });
 
+  it("covers OneTwentyOneV3Config's TARGET/ROUNDS/MINUTES bounds", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("OneTwentyOneV3Config");
+  });
+
   it("covers TuodConfig's ROUNDS/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

@@ -192,6 +192,7 @@ import type {
   AroundTheClockV2Snapshot,
   AroundTheClockV3Snapshot,
   OneTwentyOneV2Snapshot,
+  OneTwentyOneV3Snapshot,
   AroundTheClockSnapshot,
   TuodSnapshot,
 } from "./rulesets/types";
@@ -1042,7 +1043,7 @@ export type OneTwentyOneResultsSnapshot = {
 };
 
 export type OneTwentyOnePlayContext = PlayLifecycleContext<
-  OneTwentyOneSnapshot | OneTwentyOneV2Snapshot,
+  OneTwentyOneSnapshot | OneTwentyOneV2Snapshot | OneTwentyOneV3Snapshot,
   OneTwentyOneEngine,
   OneTwentyOneResultsSnapshot
 > & {
@@ -1059,7 +1060,9 @@ export type OneTwentyOnePlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
-  $store: PlayStoreContext<OneTwentyOneSnapshot | OneTwentyOneV2Snapshot> & {
+  $store: PlayStoreContext<
+    OneTwentyOneSnapshot | OneTwentyOneV2Snapshot | OneTwentyOneV3Snapshot
+  > & {
     checkoutHints?: CheckoutHintsStoreContext;
   };
   timer: SegmentTimer | null;
@@ -1076,6 +1079,7 @@ export type OneTwentyOnePlayContext = PlayLifecycleContext<
   subtitle(this: OneTwentyOnePlayContext): string;
   visitsThisAttemptFor(this: OneTwentyOnePlayContext, seatRef: string): number;
   visitsThisAttempt(this: OneTwentyOnePlayContext): number;
+  visitsPerAttempt(this: OneTwentyOnePlayContext): number;
   remainingLabel(this: OneTwentyOnePlayContext): string;
   init(this: OneTwentyOnePlayContext): Promise<void>;
   retryReconciliation(this: OneTwentyOnePlayContext): Promise<void>;
@@ -3112,14 +3116,18 @@ export type ShanghaiSetupContext = PresetSetupContext & {
 
 /**
  * 121 keeps a hand-written setup context, like `501`/Score Training, rather
- * than `PresetSetupContext`: `121_V2` needs a TARGET/ROUNDS/MINUTES picker
- * with a clamped `duration_value`, the same shape Score Training's own
- * hand-written context already carries.
+ * than `PresetSetupContext`: it needs a TARGET/ROUNDS/MINUTES picker with a
+ * clamped `duration_value`, the same shape Score Training's own hand-written
+ * context already carries. `dartBudget` is a string because a segment
+ * control binds string values.
  */
 export type OneTwentyOneSetupContext = SetupSessionContext & {
   presets: ConfigurationPresetData[];
   durationType: OneTwentyOneDurationType;
   durationValue: number | string | null;
+  dartBudget: "3" | "6" | "9";
+  failRule: OneTwentyOneV3Snapshot["failRule"];
+  safehouse: boolean;
   $watch(
     key: "durationType",
     callback: (value: OneTwentyOneDurationType) => void,

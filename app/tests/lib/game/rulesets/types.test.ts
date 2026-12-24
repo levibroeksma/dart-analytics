@@ -49,6 +49,7 @@ import {
   AroundTheClockV3Config,
   FiveOhOneConfig,
   OneTwentyOneV2Config,
+  OneTwentyOneV3Config,
   RULESET_CONFIGS,
   ScoreTrainingConfig,
   ShanghaiV2Config,
@@ -496,6 +497,58 @@ describe("OneTwentyOneV2Config", () => {
 describe("RULESET_CONFIGS 121_V2", () => {
   it("registers 121_V2", () => {
     expect(RULESET_CONFIGS["121_V2"]).toBe(OneTwentyOneV2Config);
+  });
+});
+
+describe("OneTwentyOneV3Config", () => {
+  const defaults = {
+    duration_type: "TARGET",
+    dart_budget: 9,
+    fail_rule: "EASY",
+    safehouse: false,
+  };
+  const accepts = (config: Record<string, unknown>) =>
+    OneTwentyOneV3Config.safeParse(config).success;
+
+  it("registers 121_V3", () => {
+    expect(RULESET_CONFIGS["121_V3"]).toBe(OneTwentyOneV3Config);
+  });
+
+  it.each([3, 6, 9])("accepts a dart budget of %i", (dart_budget) => {
+    expect(accepts({ ...defaults, dart_budget })).toBe(true);
+  });
+
+  it.each([0, 4, 12, "9"])("rejects a dart budget of %s", (dart_budget) => {
+    expect(accepts({ ...defaults, dart_budget })).toBe(false);
+  });
+
+  it.each(["EASY", "HARD", "EXTREME"])("accepts %s fail", (fail_rule) => {
+    expect(accepts({ ...defaults, fail_rule })).toBe(true);
+  });
+
+  it("rejects an unknown fail rule, an unknown key and a non-boolean safehouse", () => {
+    expect(accepts({ ...defaults, fail_rule: "NORMAL" })).toBe(false);
+    expect(accepts({ ...defaults, start: 100 })).toBe(false);
+    expect(accepts({ ...defaults, safehouse: "yes" })).toBe(false);
+  });
+
+  it.each(["duration_type", "dart_budget", "fail_rule", "safehouse"])(
+    "rejects a config missing %s",
+    (key) => {
+      const config: Record<string, unknown> = { ...defaults };
+      delete config[key];
+      expect(accepts(config)).toBe(false);
+    },
+  );
+
+  it("keeps 121_V2's duration bounds", () => {
+    const timed = (duration_type: string, duration_value?: number) =>
+      accepts({ ...defaults, duration_type, duration_value });
+    expect(timed("ROUNDS", 10)).toBe(true);
+    expect(timed("ROUNDS", 51)).toBe(false);
+    expect(timed("MINUTES", 2)).toBe(false);
+    expect(timed("ROUNDS")).toBe(false);
+    expect(timed("TARGET", 10)).toBe(false);
   });
 });
 

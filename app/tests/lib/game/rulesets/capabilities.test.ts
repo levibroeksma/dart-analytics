@@ -15,6 +15,7 @@ import {
 const EVERY_RULESET = [
   "121_V1",
   "121_V2",
+  "121_V3",
   "501_V1",
   "501_V2",
   "501_V3",
@@ -80,6 +81,7 @@ const EVERY_RULESET = [
 const VISUAL_RULESETS = [
   "121_V1",
   "121_V2",
+  "121_V3",
   "501_V1",
   "501_V2",
   "501_V3",
@@ -220,10 +222,13 @@ describe("supportsMode", () => {
     },
   );
 
-  it("gives 121_V2 the same pairs as 121_V1", () => {
-    expect(supportsMode("121_V2", "RECREATIONAL", "QUICK_SCORE")).toBe(true);
-    expect(supportsMode("121_V2", "ANALYTICS", "VISUAL_BOARD")).toBe(true);
-  });
+  it.each(["121_V2", "121_V3"] as const)(
+    "gives %s the same pairs as 121_V1",
+    (key) => {
+      expect(supportsMode(key, "RECREATIONAL", "QUICK_SCORE")).toBe(true);
+      expect(supportsMode(key, "ANALYTICS", "VISUAL_BOARD")).toBe(true);
+    },
+  );
 
   it.each(["SHANGHAI_V2", "SHANGHAI_V3"] as const)(
     "gives %s the same pairs as SHANGHAI_V1",
@@ -278,6 +283,7 @@ describe("RULESET_DARTBOT", () => {
         .sort(),
     ).toEqual([
       "121_V1",
+      "121_V3",
       "501_V1",
       "501_V2",
       "501_V3",
@@ -355,6 +361,10 @@ describe("supportsDartbot", () => {
 
   it("rejects 121_V2, which is solo-only and never gains a bot seat", () => {
     expect(supportsDartbot("121_V2")).toBe(false);
+  });
+
+  it("accepts 121_V3, which every new 121 session runs on", () => {
+    expect(supportsDartbot("121_V3")).toBe(true);
   });
 
   it("rejects a ruleset absent from the map", () => {
