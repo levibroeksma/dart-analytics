@@ -1,0 +1,25 @@
+---
+/**
+ * Tab-screen header row, the first row of every bottom-nav screen. It owns the
+ * distance to the top of the page: the row is 44px high whatever it holds, so
+ * a title sits at the same height with or without a trailing action.
+ * @param {string} [title] screen title; leave out when the `lead` slot replaces it
+ * @slot lead replaces the title (the logo on Home)
+ * @slot default optional trailing actions
+ */
+interface Props {
+  title?: string;
+}
+
+// Props
+const { title }: Props = Astro.props;
+---
+
+<header class="px-1 pt-5 pb-3">
+  <div class="flex min-h-11 items-center justify-between gap-2">
+    <slot name="lead">
+      <h1 class="font-display text-title">{title}</h1>
+    </slot>
+    <slot />
+  </div>
+</header>
