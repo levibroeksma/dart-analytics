@@ -534,6 +534,12 @@ describe("CHECKOUT_TIERS_V1 config", () => {
   });
 });
 
+describe("JDC_CHALLENGE_V1 config", () => {
+  it("is the empty config; the three parts and the points are fixed", () => {
+    expect(EXERCISE_RULESET_CONFIGS.JDC_CHALLENGE_V1).toBe(EmptyV1Config);
+  });
+});
+
 describe("EXERCISE_RULESET_CONFIGS", () => {
   it("rejects a config that is not an object under every registered key", () => {
     for (const schema of Object.values(EXERCISE_RULESET_CONFIGS)) {

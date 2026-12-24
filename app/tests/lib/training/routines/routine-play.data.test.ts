@@ -4882,6 +4882,60 @@ describe("routinePlay — Hubbe play", () => {
   });
 });
 
+describe("routinePlay — JDC Challenge play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "TREBLE" | "DOUBLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: "JDC_CHALLENGE",
+          exerciseRulesetVersionKey: "JDC_CHALLENGE_V1",
+        },
+      ] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("books each part and pages the chips by three", async () => {
+    const store = makeStore();
+    expect(store.jdcChallengeTotal()).toBe(0);
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.jdcChallengeEngine);
+    expect(store.jdcChallengeRoute()).toBe("10 11 12");
+
+    (["INNER_SINGLE", "DOUBLE", "TREBLE"] as const).forEach((zone) =>
+      store.recordJdcChallengeDart(thrown(10, zone)),
+    );
+    expect(store.jdcChallengeLowNumbers()).toBe(160);
+    expect(store.jdcChallengeChipIndex()).toBe(1);
+
+    Array.from({ length: 15 }, () =>
+      store.recordJdcChallengeDart(thrown(1, "TREBLE")),
+    );
+    expect(store.jdcChallengeRoute()).toBe("D1 D2 D3");
+    store.recordJdcChallengeDart(thrown(1, "DOUBLE"));
+    expect(store.jdcChallengeDoubles()).toBe(50);
+    expect(store.jdcChallengeHighNumbers()).toBe(0);
+    expect(store.jdcChallengeTotal()).toBe(210);
+    expect(store.jdcChallengeChipIndex()).toBe(1);
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

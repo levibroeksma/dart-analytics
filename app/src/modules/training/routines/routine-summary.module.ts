@@ -29,6 +29,7 @@ import type {
   SetupFinishState,
   HalvingDoublesState,
   CheckoutTiersState,
+  JdcChallengeState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -656,6 +657,33 @@ export function summariseCheckoutTiers(
       { label: "Points", value: String(metrics.points) },
       finishedRow(metrics),
       ...checkoutRows(metrics.checkouts, metrics.attempts, metrics.darts),
+    ],
+  };
+}
+
+/** JDC Challenge's result: the total and its three parts, Shanghais, whether the run was finished, then the doubles rate and darts. */
+export function summariseJdcChallenge(
+  state: JdcChallengeState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("JDC_CHALLENGE", state, NO_FACTS);
+  return {
+    stepKey: "JDC_CHALLENGE",
+    label: "JDC Challenge",
+    rows: [
+      { label: "Total", value: String(metrics.points) },
+      { label: "Shanghai 10–15", value: String(state.lowNumbers) },
+      { label: "Doubles", value: String(state.doubles) },
+      { label: "Shanghai 15–20", value: String(state.highNumbers) },
+      { label: "Shanghais", value: String(metrics.shanghais) },
+      finishedRow(metrics),
+      {
+        label: "Double rate",
+        value: checkoutPercentageDisplay(
+          metrics.doublesHit,
+          metrics.doublesThrown,
+        ),
+      },
+      { label: "Darts", value: String(metrics.darts) },
     ],
   };
 }

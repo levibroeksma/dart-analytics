@@ -441,7 +441,8 @@ export type DartExerciseKind =
   | "CHECKOUT_PYRAMID"
   | "SETUP_FINISH"
   | "HALVING_DOUBLES"
-  | "CHECKOUT_TIERS";
+  | "CHECKOUT_TIERS"
+  | "JDC_CHALLENGE";
 
 /**
  * One dart exercise kind's step-metric contract (D372 decision 7):

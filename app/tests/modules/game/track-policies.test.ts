@@ -29,6 +29,7 @@ import {
   recordVisitZone,
   resetOnMiss,
   sectionOf,
+  isShanghai,
   shanghaiWin,
   stepBackBelowHits,
   tallyOnTarget,
@@ -289,6 +290,12 @@ describe("track policies", () => {
     expect(halveOnBlank(seat({ score: 0 })).score).toBe(0);
     const hit = seat({ score: 15, hitsThisVisit: 1 });
     expect(halveOnBlank(hit)).toBe(hit);
+  });
+
+  it("isShanghai: needs a single, a double and a treble; misses count for nothing", () => {
+    expect(isShanghai(["DOUBLE", "INNER_SINGLE", "TREBLE"])).toBe(true);
+    expect(isShanghai(["DOUBLE", null, "TREBLE"])).toBe(false);
+    expect(isShanghai(["SINGLE", "INNER_SINGLE", "TREBLE"])).toBe(false);
   });
 
   it("shanghaiWin: single, double and treble in any order finish the seat", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   tallyTotals,
+  trackExercise,
   trackExerciseSpec,
 } from "@modules/training/exercises/track-exercise-spec.module";
 import {
@@ -8,6 +9,7 @@ import {
   closeAfter,
   pathTarget,
 } from "@modules/game/track-policies";
+import type { TrackExerciseDefinition } from "@modules/interfaces";
 import { isHitOn, numbersPath } from "@modules/game/board-progression.module";
 import type {
   DartObservation,
@@ -26,7 +28,7 @@ type State = {
   darts: number;
 };
 
-const spec = trackExerciseSpec<Config, { seen: number }, State>({
+const definition: TrackExerciseDefinition<Config, { seen: number }, State> = {
   exerciseRulesetVersionKey: "TARGET_SCORING_V1",
   parse: (config) => config,
   rules: () => ({
@@ -50,7 +52,9 @@ const spec = trackExerciseSpec<Config, { seen: number }, State>({
     intendedTargetNumber: state.index + 1,
     intendedZoneKey: "SINGLE",
   }),
-});
+};
+
+const spec = trackExerciseSpec(definition);
 
 const dart = (n: number): DartObservation => ({
   hitTargetNumber: n,
@@ -186,5 +190,17 @@ describe("trackExerciseSpec ends", () => {
 
   it("leaves ends undefined when the definition has none", () => {
     expect(trackExerciseSpec(definition).ends).toBeUndefined();
+  });
+});
+
+describe("trackExercise", () => {
+  it("registers the class that extends its engine, on the definition's fold", () => {
+    const run = trackExercise(definition);
+    class NamedEngine extends run.Engine {}
+    const { factory, fold } = run.register(NamedEngine);
+    const engine = factory.create({ start: 0 });
+    engine.record(dart(1));
+    expect(engine).toBeInstanceOf(NamedEngine);
+    expect(engine.state()).toEqual(fold(engine.facts(), { start: 0 }, false));
   });
 });

@@ -1194,6 +1194,7 @@ const DARTS_METRIC_KEY: Record<DartExerciseKind, string> = {
   SETUP_FINISH: "darts",
   HALVING_DOUBLES: "darts",
   CHECKOUT_TIERS: "darts",
+  JDC_CHALLENGE: "darts",
 };
 
 /** One dart exercise kind's `EngineFacts`, rebuilt from its own replayed turns -- real facts, unlike the per-turn cell's `NO_FACTS` shortcut, since the session line's "hits" (Switching) must be the true count. */

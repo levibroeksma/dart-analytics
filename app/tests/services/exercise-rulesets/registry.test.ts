@@ -280,3 +280,12 @@ describe("Checkout Tiers (Hubbe) validator", () => {
     expect(exerciseRulesetWritesDarts("CHECKOUT_TIERS_V1")).toBe(true);
   });
 });
+
+describe("JDC Challenge validator", () => {
+  it("resolves JDC_CHALLENGE_V1 to a dart-writing validator of the empty config", () => {
+    const validator = getExerciseRulesetValidator("JDC_CHALLENGE_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { parts: 3 } }).ok).toBe(false);
+    expect(exerciseRulesetWritesDarts("JDC_CHALLENGE_V1")).toBe(true);
+  });
+});

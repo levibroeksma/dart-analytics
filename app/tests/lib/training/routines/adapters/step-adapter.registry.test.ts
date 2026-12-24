@@ -40,6 +40,7 @@ describe("step adapter registry", () => {
         "SETUP_FINISH",
         "HALVING_DOUBLES",
         "CHECKOUT_TIERS",
+        "JDC_CHALLENGE",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -193,6 +194,7 @@ describe("STEP_ADAPTERS titles", () => {
         "HALVE_IT": "Halve-It",
         "HALVING_DOUBLES": "Halving Doubles",
         "HIT_COUNT": "Hit Count",
+        "JDC_CHALLENGE": "JDC Challenge",
         "MARKS_TO_CLOSE": "A1 Routine",
         "RANDOM_CHECKOUT": "Random Checkout",
         "SCORE_THRESHOLD": "65 or More",

@@ -9,11 +9,7 @@ import {
   closeAfter,
   pathTarget,
 } from "@modules/game/track-policies";
-import {
-  dartExerciseEngineClass,
-  registerDartExercise,
-} from "./dart-exercise-shell.module";
-import { trackExerciseSpec } from "./track-exercise-spec.module";
+import { trackExercise } from "./track-exercise-spec.module";
 import type { BullRunState } from "./types";
 
 const DARTS_PER_VISIT = 3;
@@ -79,11 +75,7 @@ function projectBullRun(
   };
 }
 
-const bullRunSpec = trackExerciseSpec<
-  BullRunConfigData,
-  BullRunExt,
-  BullRunState
->({
+const run = trackExercise<BullRunConfigData, BullRunExt, BullRunState>({
   exerciseRulesetVersionKey: "BULL_RUN_V1",
   intent: () => doubleTargetIntent(BULL),
   rules: bullRunRules,
@@ -99,18 +91,14 @@ const bullRunSpec = trackExerciseSpec<
   parse: (config) => BullRunV1Config.parse(config),
 });
 
-/** Bullseye 500's state from a fact log alone, through the same fold the engine uses. */
-export const foldBullRunState = bullRunSpec.fold;
-
 /**
  * Bull Run ("Bullseye 500"): every dart at the bull adds its board score to
  * the running total, a miss resets it, and 500 ends the run
  * (`docs/game-rules/training/exercises/bullseye-500.md`), on the Track
  * kernel and the exercise shell.
  */
-export class BullRunEngine extends dartExerciseEngineClass(bullRunSpec) {}
+export class BullRunEngine extends run.Engine {}
 
-export const bullRunEngineFactory = registerDartExercise(
-  bullRunSpec,
-  BullRunEngine,
-).factory;
+/** `foldBullRunState` derives the state from a fact log alone, as the engine does. */
+export const { factory: bullRunEngineFactory, fold: foldBullRunState } =
+  run.register(BullRunEngine);
