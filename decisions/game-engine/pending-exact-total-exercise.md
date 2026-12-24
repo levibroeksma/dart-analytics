@@ -6,9 +6,9 @@ origin: contemporaneous
 original-date:
 tags: [game-engine, training, exercise, checkout]
 scope: repository
-decision-makers: [agent]
+decision-makers: [owner, agent]
 consulted: []
-informed: [owner]
+informed: []
 supersedes:
 superseded-by:
 ---
@@ -37,7 +37,7 @@ Chosen option: "The attempt ends on the dart that passes 100", because the attem
 * Bad, because a run of failed attempts holds visits of one or two darts.
 
 ### Confidence
-Medium: the source leaves the point open. The owner is asked on the design approval card.
+High: the source leaves the point open, and the owner approved this reading on the design approval card (2026-12-24).
 
 ### Revisit When
 The owner prefers full visits, or the 50, 75, 150 or six-dart variants are built.
