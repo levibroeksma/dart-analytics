@@ -360,6 +360,78 @@ describe("SHANGHAI_V4 untimed", () => {
   });
 });
 
+describe("SHANGHAI_V4 untimed 1v1", () => {
+  const duo = (): ShanghaiEngine =>
+    shanghaiV4EngineFactory.create({
+      ...v4Config({ durationType: "UNTIMED", durationValue: null }),
+      seats: [
+        ...SEATS,
+        {
+          participantRef: "participant-2",
+          displayName: "Guest",
+          sideKey: "B",
+          participantTypeKey: "GUEST",
+        },
+      ],
+    }) as ShanghaiEngine;
+
+  /** Each entry is one visit at that round's number, seats alternating. */
+  function playRounds(engine: ShanghaiEngine, visits: [number, number][]) {
+    for (const [number, hits] of visits) {
+      for (let dart = 0; dart < 3; dart += 1) {
+        engine.record(
+          dart < hits
+            ? {
+                hitTargetNumber: number,
+                hitZoneKey: "SINGLE",
+                locationX: null,
+                locationY: null,
+              }
+            : missObservation(),
+        );
+      }
+    }
+  }
+
+  it("names no winner while a seat still has a round to play", () => {
+    const engine = duo();
+    playRounds(engine, [
+      [19, 3],
+      [19, 1],
+      [20, 3],
+    ]);
+    expect(engine.state()).toMatchObject({
+      status: "IN_PROGRESS",
+      winningSideKey: null,
+    });
+  });
+
+  it("gives the match to the higher total, and a tie to nobody", () => {
+    const won = duo();
+    playRounds(won, [
+      [19, 1],
+      [19, 2],
+      [20, 0],
+      [20, 0],
+    ]);
+    expect(won.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+    const tied = duo();
+    playRounds(tied, [
+      [19, 1],
+      [19, 1],
+      [20, 0],
+      [20, 0],
+    ]);
+    expect(tied.state()).toMatchObject({
+      status: "TIE",
+      winningSideKey: null,
+    });
+  });
+});
+
 describe("SHANGHAI_V4 timed", () => {
   it("starts the next run at the range start, keeping the finished run as the best", () => {
     const engine = v4Engine();

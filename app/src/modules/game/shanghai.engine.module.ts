@@ -262,17 +262,60 @@ export function applyShanghaiDart(
   );
 }
 
+/** The seats of a timed game once its clock ran out: `COMPLETE` with a closed visit and none open, so the visit in hand still finishes. */
+function expiredSeats(
+  seats: readonly ShanghaiSeatState[],
+  turns: EngineFacts["turns"],
+): ShanghaiSeatState[] {
+  return seats.map((seat) =>
+    hasClosedEveryVisit(seat.participantRef, turns)
+      ? { ...seat, status: "COMPLETE" as const }
+      : seat,
+  );
+}
+
+/**
+ * The match's status and winner. Composes `raceWinner` and
+ * `scoreCompareWinner`: a Shanghai short-circuits the whole match the instant
+ * either seat hits one, whatever the other seat's own round is — this is
+ * score-compare's own race-shaped exception. Absent that, the match resolves
+ * only once both seats reach `COMPLETE` (the whole range, no Shanghai), by
+ * total score. A solo session takes its seat's status and has no winner.
+ */
+function matchOutcome(
+  seats: readonly ShanghaiSeatState[],
+): Pick<ShanghaiState, "status" | "winningSideKey"> {
+  if (seats.length === 1) {
+    return { status: seats[0].status, winningSideKey: null };
+  }
+  const raced = raceWinner(
+    seats.map((seat) => ({
+      sideKey: seat.sideKey,
+      finished: seat.status === "SHANGHAI",
+    })),
+  );
+  if (raced !== null) return { status: "SHANGHAI", winningSideKey: raced };
+  if (seats.some((seat) => seat.status === "IN_PROGRESS")) {
+    return { status: "IN_PROGRESS", winningSideKey: null };
+  }
+  const compared = scoreCompareWinner(
+    seats.map((seat) => ({
+      sideKey: seat.sideKey,
+      completed: true,
+      metric: seat.totalScore,
+    })),
+    "HIGHEST",
+  );
+  return {
+    status: compared === null ? "TIE" : "COMPLETE",
+    winningSideKey: compared,
+  };
+}
+
 /**
  * Folds the whole fact log into the session's state, mirroring
- * `foldAroundTheClockState`. Composes `raceWinner` and `scoreCompareWinner`:
- * a Shanghai short-circuits the whole match the instant either seat hits
- * one, whatever the other seat's own round is — this is score-compare's own
- * race-shaped exception. Absent that, the match resolves only once both
- * seats reach `COMPLETE` (the whole range, no Shanghai), by total score.
- *
- * Timed: no seat completes on darts. Once `timerExpired`, the seat is
- * `COMPLETE` when it has a closed visit and none open, so the visit in hand
- * still finishes.
+ * `foldAroundTheClockState`; `matchOutcome` decides the match. No seat of a
+ * timed game completes on darts, only once `timerExpired`.
  */
 export function foldShanghaiState(
   facts: EngineFacts,
@@ -294,52 +337,12 @@ export function foldShanghaiState(
     shanghaiRules(settings),
   ).map(toShanghaiSeat);
   const seats =
-    settings.timed && timerExpired
-      ? folded.map((seat) =>
-          hasClosedEveryVisit(seat.participantRef, facts.turns)
-            ? { ...seat, status: "COMPLETE" as const }
-            : seat,
-        )
-      : folded;
-
-  const raceResult =
-    seats.length === 1
-      ? null
-      : raceWinner(
-          seats.map((seat) => ({
-            sideKey: seat.sideKey,
-            finished: seat.status === "SHANGHAI",
-          })),
-        );
-  const allTerminal = seats.every((seat) => seat.status !== "IN_PROGRESS");
-  const compareResult =
-    seats.length > 1 && allTerminal && raceResult === null
-      ? scoreCompareWinner(
-          seats.map((seat) => ({
-            sideKey: seat.sideKey,
-            completed: true,
-            metric: seat.totalScore,
-          })),
-          "HIGHEST",
-        )
-      : null;
-
-  const status: ShanghaiState["status"] =
-    seats.length === 1
-      ? seats[0].status
-      : raceResult !== null
-        ? "SHANGHAI"
-        : !allTerminal
-          ? "IN_PROGRESS"
-          : compareResult !== null
-            ? "COMPLETE"
-            : "TIE";
+    settings.timed && timerExpired ? expiredSeats(folded, facts.turns) : folded;
 
   return {
     activeParticipantRef: activeSeat(facts, config.seats, "PER_SEAT")
       .participantRef,
-    status,
-    winningSideKey: raceResult ?? compareResult,
+    ...matchOutcome(seats),
     ...(settings.timed ? { timerExpired } : {}),
     seats,
   };
