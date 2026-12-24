@@ -272,7 +272,7 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
   "difficulty", "scoring_mode", "mode"]` — Hard/Extreme and Accuracy runs never
   blend into one personal best (D396). `mode` is set for `DOUBLES_TRAINING_V2`
   only, so Hard and Challenge stay apart and V1 group keys do not change
-  [pending:doubles-training-v2-modes].
+  D0647.
 - **`atc-darts-per-target`**: `Record<configGroupKey, Record<TargetKey, {
   darts, cleared }>>`. A dart counts against the aim before it; a target
   *clears* when the fold moves past it (next path index, a lap, or
