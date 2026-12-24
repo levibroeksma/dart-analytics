@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { recordText } from "./support";
 
 const scripts = resolve(__dirname, "../../../../scripts");
@@ -23,13 +23,21 @@ function write(dir: string, files: Record<string, string>) {
   }
 }
 
+/** A git hook exports GIT_DIR, which would win over `cwd` (issue 1571). */
+const envWithoutGit = () =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+  );
+
 function repo(files: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), "pending-"));
+  const env = envWithoutGit();
   const git = (...a: string[]) =>
-    execFileSync("git", a, { cwd: dir, encoding: "utf8" });
+    execFileSync("git", a, { cwd: dir, env, encoding: "utf8" });
   const sh = (script: string, ...a: string[]) =>
     spawnSync("bash", [join(scripts, script), ...a], {
       cwd: dir,
+      env,
       encoding: "utf8",
     });
   git("init", "-q", "-b", "main");
@@ -92,6 +100,28 @@ describe("check-decision-pending.sh", () => {
     });
     expect(r.status).toBe(1);
     expect(r.stderr).toContain(path);
+  });
+});
+
+describe("under a git hook", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("leaves the repository named by GIT_DIR alone", () => {
+    const pushed = repo({});
+    pushed.commit("base");
+    const state = () => [
+      pushed.git("rev-parse", "HEAD"),
+      readFileSync(join(pushed.dir, ".git/config"), "utf8"),
+    ];
+    const before = state();
+    vi.stubEnv("GIT_DIR", join(pushed.dir, ".git"));
+    const own = repo({});
+    own.commit("own", { "docs/own.md": "own" });
+    vi.unstubAllEnvs();
+    expect(state()).toEqual(before);
+    expect(own.git("log", "--format=%s").trim()).toBe("own");
   });
 });
 

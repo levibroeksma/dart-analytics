@@ -269,3 +269,34 @@ describe("Halving Doubles validator", () => {
     expect(exerciseRulesetWritesDarts("HALVING_DOUBLES_V1")).toBe(true);
   });
 });
+
+describe("Checkout Tiers (Hubbe) validator", () => {
+  it("resolves CHECKOUT_TIERS_V1 to a validator that takes only the empty config, and writes darts", () => {
+    const validator = getExerciseRulesetValidator("CHECKOUT_TIERS_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { lastOutshot: 140 } }).ok).toBe(
+      false,
+    );
+    expect(exerciseRulesetWritesDarts("CHECKOUT_TIERS_V1")).toBe(true);
+  });
+});
+
+describe("JDC Challenge validator", () => {
+  it("resolves JDC_CHALLENGE_V1 to a dart-writing validator of the empty config", () => {
+    const validator = getExerciseRulesetValidator("JDC_CHALLENGE_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { parts: 3 } }).ok).toBe(false);
+    expect(exerciseRulesetWritesDarts("JDC_CHALLENGE_V1")).toBe(true);
+  });
+});
+
+describe("Close Sequence (Mikko's Megatrain) validator", () => {
+  it("resolves CLOSE_SEQUENCE_V1 to a dart-writing validator of the empty config", () => {
+    const validator = getExerciseRulesetValidator("CLOSE_SEQUENCE_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { targets: 10 } }).ok).toBe(
+      false,
+    );
+    expect(exerciseRulesetWritesDarts("CLOSE_SEQUENCE_V1")).toBe(true);
+  });
+});

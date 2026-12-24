@@ -1113,6 +1113,57 @@ One visit of up to three darts at each even double. The single of the target hal
 
 ---
 
+## Hubbe
+
+Configuration:
+
+```text
+duration: 15m
+
+outshots (fixed): 101, 102 … 130
+points (fixed): 5 checkout / 3 missed finish / 1 setup, no dart left / 0
+```
+
+One visit of up to three darts at each outshot, double-out, free aim. A dart thrown with a one-dart finish left (an even score up to 40, or 50) that does not finish makes the visit worth 3; a one-dart finish left by the last dart is worth 1. An overshoot costs nothing extra but ends the visit, since no dart can finish it. The run ends after 130. Rules: `docs/game-rules/training/exercises/hubbe.md`.
+
+**Implemented** (`CHECKOUT_TIERS_V1`, `app/src/modules/training/exercises/checkout-tiers.engine.module.ts`, seed `0100`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with the shared double-out judge, and derives each closed visit's points from its darts (D0643). No dart carries an intent. One `turns` row per outshot. `ends` finishes the run after 130 and the step completes through `COMPLETES_ON_DART`; the step headline is `points`. A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
+
+---
+
+## JDC Challenge
+
+Configuration:
+
+```text
+duration: 20m
+
+parts (fixed): Shanghai 10–15, doubles 1–20 + bullseye, Shanghai 15–20
+points (fixed): board value on a number, +100 per Shanghai / 50 per double / 100 bullseye
+```
+
+Three darts at each number of the Shanghai parts, any ring; a single, double and treble in one visit add 100. The doubles part gives one dart to each double, thrown in visits of three. The run is 57 darts with a maximum of 3380 and ends after the last one. Rules: `docs/game-rules/training/exercises/jdc-challenge.md`.
+
+**Implemented** (`JDC_CHALLENGE_V1`, `app/src/modules/training/exercises/jdc-challenge.engine.module.ts`, seed `0101`): empty configuration; folds through the Track kernel with one path step per visit, each visit naming the target of its three darts (D0644). A dart at a number stores the number with no zone as intent, a dart at a double the double's bed. One `turns` row per visit, 19 in all. `ends` finishes the run and the step completes through `COMPLETES_ON_DART`; the step headline is `points`, the total. A run cut by the timer keeps its partial total. Routine step only in V1 (2026-12-24).
+
+---
+
+## Mikko's Megatrain
+
+Configuration:
+
+```text
+duration: 30m
+
+targets (fixed): T20 before each of D20, D18, T19, D16, T18, D12, D10, T17, D8, bullseye
+hits to close (fixed): 2 in one visit
+```
+
+Three darts at the current target per visit, also after it closed. Two hits close it. A hit with only the last dart carries over; the next visit's first dart completes it or drops it. The run ends when the bullseye closes; a perfect run is 60 darts. Rules: `docs/game-rules/training/exercises/mikkos-megatrain.md`.
+
+**Implemented** (`CLOSE_SEQUENCE_V1`, `app/src/modules/training/exercises/close-sequence.engine.module.ts`, seed `0102`): empty configuration; folds through the Track kernel, one path step per closed target (D0645). Each dart stores the target's bed as intent. `ends` finishes the run and the step completes through `COMPLETES_ON_DART`; the step headline is `finishDarts`, the fewest darts of a finished run. A run cut by the timer keeps its darts and closed targets and supplies no headline. Routine step only in V1 (2026-12-24).
+
+---
+
 ## Game Exercise
 
 Configuration:

@@ -28,6 +28,9 @@ import type {
   CheckoutPyramidState,
   SetupFinishState,
   HalvingDoublesState,
+  CheckoutTiersState,
+  JdcChallengeState,
+  CloseSequenceState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -639,6 +642,66 @@ export function summariseHalvingDoubles(
       finishedRow(metrics),
       hitRateRow(metrics.checkouts, metrics.attempts),
       { label: "Darts", value: String(metrics.darts) },
+    ],
+  };
+}
+
+/** Hubbe's result: points, whether 130 was reached, then the checkout rows. */
+export function summariseCheckoutTiers(
+  state: CheckoutTiersState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CHECKOUT_TIERS", state, NO_FACTS);
+  return {
+    stepKey: "CHECKOUT_TIERS",
+    label: "Hubbe",
+    rows: [
+      { label: "Points", value: String(metrics.points) },
+      finishedRow(metrics),
+      ...checkoutRows(metrics.checkouts, metrics.attempts, metrics.darts),
+    ],
+  };
+}
+
+/** JDC Challenge's result: the total and its three parts, Shanghais, whether the run was finished, then the doubles rate and darts. */
+export function summariseJdcChallenge(
+  state: JdcChallengeState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("JDC_CHALLENGE", state, NO_FACTS);
+  return {
+    stepKey: "JDC_CHALLENGE",
+    label: "JDC Challenge",
+    rows: [
+      { label: "Total", value: String(metrics.points) },
+      { label: "Shanghai 10–15", value: String(state.lowNumbers) },
+      { label: "Doubles", value: String(state.doubles) },
+      { label: "Shanghai 15–20", value: String(state.highNumbers) },
+      { label: "Shanghais", value: String(metrics.shanghais) },
+      finishedRow(metrics),
+      {
+        label: "Double rate",
+        value: checkoutPercentageDisplay(
+          metrics.doublesHit,
+          metrics.doublesThrown,
+        ),
+      },
+      { label: "Darts", value: String(metrics.darts) },
+    ],
+  };
+}
+
+/** Mikko's Megatrain's result: targets closed, whether the bullseye closed, darts and hit rate. */
+export function summariseCloseSequence(
+  state: CloseSequenceState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CLOSE_SEQUENCE", state, NO_FACTS);
+  return {
+    stepKey: "CLOSE_SEQUENCE",
+    label: "Mikko's Megatrain",
+    rows: [
+      { label: "Closed", value: `${metrics.closed}/20` },
+      finishedRow(metrics),
+      { label: "Darts", value: String(metrics.darts) },
+      hitRateRow(metrics.hits, metrics.darts),
     ],
   };
 }

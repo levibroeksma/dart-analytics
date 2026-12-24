@@ -316,16 +316,21 @@ export function halveOnBlank<TExt>(seat: TrackSeat<TExt>): TrackSeat<TExt> {
     : seat;
 }
 
+/** Whether a visit's hit zones hold a single, a double and a treble. */
+export function isShanghai(zones: readonly (DartZoneKey | null)[]): boolean {
+  const buckets = new Set(
+    zones.map((zone) => (zone === null ? null : zoneBucketOf(zone))),
+  );
+  return (
+    buckets.has("SINGLE") && buckets.has("DOUBLE") && buckets.has("TREBLE")
+  );
+}
+
 /** Visit-close policy: hits holding a single, a double and a treble finish the seat (`DONE`) and set `ext.shanghai`. */
 export function shanghaiWin<
   TExt extends { zones: (DartZoneKey | null)[]; shanghai: boolean },
 >(seat: TrackSeat<TExt>): TrackSeat<TExt> {
-  const buckets = new Set(
-    seat.ext.zones
-      .filter((zone): zone is DartZoneKey => zone !== null)
-      .map(zoneBucketOf),
-  );
-  return buckets.has("SINGLE") && buckets.has("DOUBLE") && buckets.has("TREBLE")
+  return isShanghai(seat.ext.zones)
     ? { ...seat, status: "DONE", ext: { ...seat.ext, shanghai: true } }
     : seat;
 }

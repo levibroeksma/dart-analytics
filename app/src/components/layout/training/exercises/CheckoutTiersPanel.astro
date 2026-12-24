@@ -1,0 +1,15 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="checkoutTiersPoints()"
+  caption="POINTS"
+  path="checkoutTiers"
+  tiles={[
+    { label: "Left", value: "checkoutTiersLeft()" },
+    { label: "Checkouts", value: "checkoutTiersCheckouts()" },
+    { label: "Last", value: "checkoutTiersLastResult()" },
+  ]}
+/>

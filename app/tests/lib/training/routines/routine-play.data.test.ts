@@ -4821,6 +4821,176 @@ describe("routinePlay — Halving Doubles play", () => {
   });
 });
 
+describe("routinePlay — Hubbe play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "TREBLE" | "DOUBLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: "CHECKOUT_TIERS",
+          exerciseRulesetVersionKey: "CHECKOUT_TIERS_V1",
+        },
+      ] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("reads zeros before the step opens", () => {
+    const store = makeStore();
+    expect(store.checkoutTiersPoints()).toBe(0);
+    expect(store.checkoutTiersLastResult()).toBe("—");
+    expect(store.checkoutTiersChipIndex()).toBe(0);
+  });
+
+  it("counts down the outshot, adds the tier and moves on", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.checkoutTiersEngine);
+    expect(store.checkoutTiersRoute()).toBe("101 102 103 104");
+    expect(store.checkoutTiersLeft()).toBe(101);
+
+    store.recordCheckoutTiersDart(thrown(20, "TREBLE"));
+    expect(store.checkoutTiersLeft()).toBe(41);
+
+    store.recordCheckoutTiersDart(thrown(1, "INNER_SINGLE"));
+    store.recordCheckoutTiersDart(thrown(20, "DOUBLE"));
+    expect(store.checkoutTiersLastResult()).toBe("+5");
+    expect(store.checkoutTiersCheckouts()).toBe(1);
+    expect(store.checkoutTiersPoints()).toBe(5);
+    expect(store.checkoutTiersChipIndex()).toBe(1);
+    expect(store.checkoutTiersLeft()).toBe(102);
+
+    Array.from({ length: 3 }, () =>
+      store.recordCheckoutTiersDart(thrown(1, "INNER_SINGLE")),
+    );
+    expect(store.checkoutTiersLastResult()).toBe("0");
+  });
+});
+
+describe("routinePlay — JDC Challenge play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "TREBLE" | "DOUBLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: "JDC_CHALLENGE",
+          exerciseRulesetVersionKey: "JDC_CHALLENGE_V1",
+        },
+      ] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("books each part and pages the chips by three", async () => {
+    const store = makeStore();
+    expect(store.jdcChallengeTotal()).toBe(0);
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.jdcChallengeEngine);
+    expect(store.jdcChallengeRoute()).toBe("10 11 12");
+
+    (["INNER_SINGLE", "DOUBLE", "TREBLE"] as const).forEach((zone) =>
+      store.recordJdcChallengeDart(thrown(10, zone)),
+    );
+    expect(store.jdcChallengeLowNumbers()).toBe(160);
+    expect(store.jdcChallengeChipIndex()).toBe(1);
+
+    Array.from({ length: 15 }, () =>
+      store.recordJdcChallengeDart(thrown(1, "TREBLE")),
+    );
+    expect(store.jdcChallengeRoute()).toBe("D1 D2 D3");
+    store.recordJdcChallengeDart(thrown(1, "DOUBLE"));
+    expect(store.jdcChallengeDoubles()).toBe(50);
+    expect(store.jdcChallengeHighNumbers()).toBe(0);
+    expect(store.jdcChallengeTotal()).toBe(210);
+    expect(store.jdcChallengeChipIndex()).toBe(1);
+  });
+});
+
+describe("routinePlay — Mikko's Megatrain play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "TREBLE" | "DOUBLE" | "OUTER_SINGLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: "CLOSE_SEQUENCE",
+          exerciseRulesetVersionKey: "CLOSE_SEQUENCE_V1",
+        },
+      ] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("counts a carried hit towards the target and moves the chips on a close", async () => {
+    const store = makeStore();
+    expect(store.closeSequenceTargetLabel()).toBe("");
+    expect(store.closeSequenceTargetHits()).toBe("0/2");
+    expect(store.closeSequenceClosed()).toBe("0/20");
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.closeSequenceEngine);
+    expect(store.closeSequenceRoute()).toBe("T20 D20 T20 D18");
+
+    (["OUTER_SINGLE", "OUTER_SINGLE", "TREBLE"] as const).forEach((zone) =>
+      store.recordCloseSequenceDart(thrown(20, zone)),
+    );
+    expect(store.closeSequenceTargetHits()).toBe("1/2");
+    expect(store.closeSequenceChipIndex()).toBe(0);
+
+    Array.from({ length: 3 }, () =>
+      store.recordCloseSequenceDart(thrown(20, "TREBLE")),
+    );
+    expect(store.closeSequenceClosed()).toBe("1/20");
+    expect(store.closeSequenceChipIndex()).toBe(1);
+    expect(store.closeSequenceTargetLabel()).toBe("D20");
+    expect(store.closeSequenceRate()).toBe("66.67%");
+    expect(store.dartsThrown()).toBe(6);
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

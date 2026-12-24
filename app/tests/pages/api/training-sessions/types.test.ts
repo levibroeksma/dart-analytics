@@ -386,7 +386,12 @@ describe("StartTrainingResponse", () => {
     ).toBe(true);
   });
 
-  it("accepts a HALVING_DOUBLES step", () => {
+  it.each([
+    "HALVING_DOUBLES",
+    "CHECKOUT_TIERS",
+    "JDC_CHALLENGE",
+    "CLOSE_SEQUENCE",
+  ])("accepts a %s step", (key) => {
     expect(
       StartTrainingResponse.safeParse({
         activityId: "act-1",
@@ -395,8 +400,8 @@ describe("StartTrainingResponse", () => {
         steps: [
           {
             sequenceNumber: 1,
-            exerciseTypeKey: "HALVING_DOUBLES",
-            exerciseRulesetVersionKey: "HALVING_DOUBLES_V1",
+            exerciseTypeKey: key,
+            exerciseRulesetVersionKey: `${key}_V1`,
             gameTypeKey: null,
             gameRulesetVersionKey: null,
             durationSeconds: 600,

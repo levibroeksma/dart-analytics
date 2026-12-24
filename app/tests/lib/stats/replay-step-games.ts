@@ -9,6 +9,9 @@ import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engin
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
 import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
+import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
+import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
+import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -445,6 +448,32 @@ const EXERCISE_FIXTURES: Record<
     factory: halvingDoublesEngineFactory,
     config: {},
     darts: [dart(20, "SINGLE"), dart(10, "DOUBLE"), dart(18, "DOUBLE")],
+  },
+  JDC_CHALLENGE: {
+    typeKey: "JDC_CHALLENGE",
+    rulesetKey: "JDC_CHALLENGE_V1",
+    factory: jdcChallengeEngineFactory,
+    config: {},
+    darts: [dart(10, "TREBLE"), dart(10, "SINGLE"), dart(null, "MISS")],
+  },
+  CLOSE_SEQUENCE: {
+    typeKey: "CLOSE_SEQUENCE",
+    rulesetKey: "CLOSE_SEQUENCE_V1",
+    factory: closeSequenceEngineFactory,
+    config: {},
+    darts: [dart(20, "TREBLE"), dart(20, "SINGLE"), dart(20, "TREBLE")],
+  },
+  CHECKOUT_TIERS: {
+    typeKey: "CHECKOUT_TIERS",
+    rulesetKey: "CHECKOUT_TIERS_V1",
+    factory: checkoutTiersEngineFactory,
+    config: {},
+    darts: [
+      dart(20, "TREBLE"),
+      dart(1, "SINGLE"),
+      dart(20, "DOUBLE"),
+      dart(20, "SINGLE"),
+    ],
   },
 };
 

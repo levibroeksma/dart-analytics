@@ -81,6 +81,9 @@ export type TrainingStepResolved = {
     | "CHECKOUT_PYRAMID"
     | "SETUP_FINISH"
     | "HALVING_DOUBLES"
+    | "CHECKOUT_TIERS"
+    | "JDC_CHALLENGE"
+    | "CLOSE_SEQUENCE"
     | "GAME";
   exerciseRulesetVersionKey: string | null;
   gameTypeKey: string | null;

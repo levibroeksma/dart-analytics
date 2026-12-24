@@ -91,6 +91,7 @@ const STEP_SESSION_LIMIT = 25;
  */
 const STEP_METRIC_LABELS: Readonly<Record<string, string>> = {
   finishRounds: "Rounds to finish",
+  finishDarts: "Darts to finish",
   twoOfThree: "2 of 3",
 };
 

@@ -6,10 +6,7 @@ import ExercisePanelShell from "./ExercisePanelShell.astro";
 <ExercisePanelShell
   score="marksToCloseMarks()"
   caption="MARKS"
-  chip={{
-    routeExpr: "marksToCloseRoute()",
-    currentIndexExpr: "marksToCloseChipIndex()",
-  }}
+  path="marksToClose"
   tiles={[
     { label: "Target", value: "marksToCloseTargetMarks()" },
     { label: "Closed", value: "marksToCloseClosed()" },
