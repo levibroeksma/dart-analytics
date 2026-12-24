@@ -249,10 +249,10 @@ even where the game supports 1v1 standalone.
   against `ROUTINE_GAME_STEPS`; the list above, §11's and the registry test's
   are three hand-kept copies. Should the kernel/rules gate learn to check it,
   the way `check-engine-kernels.sh` checks a `Kernel:` header?
-- **The Tags union goes stale the same way.** A sixth eligible game changes
+- **The Tags union goes stale the same way.** A seventh eligible game changes
   what a GAME step can be, and nothing reads this table, so nothing would
   fail. Is a never-read table worth keeping accurate, or should the gate grow
   an "intentionally empty" Tags form instead?
-- **Is a 1v1 GAME step wanted?** Four of the five eligible games are 1v1
+- **Is a 1v1 GAME step wanted?** Five of the six eligible games are 1v1
   standalone; a step seats one. No decision records whether that is a
   limitation or the design.
