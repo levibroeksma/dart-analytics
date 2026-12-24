@@ -337,6 +337,9 @@ describe("cardForRuleset", () => {
     expect(
       cardForRuleset(GAME_CARDS, "AROUND_THE_CLOCK_V2")?.rulesetVersionKey,
     ).toBe("AROUND_THE_CLOCK_V1");
+    expect(
+      cardForRuleset(GAME_CARDS, "AROUND_THE_CLOCK_V5")?.rulesetVersionKey,
+    ).toBe("AROUND_THE_CLOCK_V1");
     expect(cardForRuleset(GAME_CARDS, "SHANGHAI_V2")?.rulesetVersionKey).toBe(
       "SHANGHAI_V1",
     );

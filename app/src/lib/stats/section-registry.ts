@@ -178,7 +178,12 @@ export const SECTIONS: Readonly<Record<SectionId, SectionMeta>> = {
     computeSite: "server",
     bucketable: true,
     includesAbandoned: false,
-    configSensitive: ["ruleset_version_key", "difficulty", "segment_rule"],
+    configSensitive: [
+      "ruleset_version_key",
+      "difficulty",
+      "segment_rule",
+      "variant",
+    ],
     params: [],
   },
   "training-result": {
@@ -488,7 +493,7 @@ export function sectionsForGame(gameTypeKey: GameTypeKey): SectionId[] {
  * | Doubles Training | same shape as Singles: the match is decided by most-doubles-hit, not `turns.total_score` (`doubles-training.engine.module.ts`) | no |
  * | Bob's 27 | the dart's board score; survival progress is a separate running `score` the fact never exposes (`bobs27.engine.module.ts`) | no |
  * | Shanghai | the dart's board score, halved under the swindle rule (`foldShanghaiState`); the catalog's own headline is points-per-round | yes — `countedScore` is exactly that numerator; higher is better |
- * | Around the Clock | the dart's board score; the match is decided by fewest darts to finish the circuit (`around-the-clock.engine.module.ts`) | no |
+ * | Around the Clock | the dart's board score; the match is decided by darts to finish, targets cleared, lives or a race, per variant (`around-the-clock.engine.module.ts`) | no |
  * | Cricket | the dart's board score; the run is measured by fewest darts to close out (`cricket.engine.module.ts`) | no |
  * | Tactics | the dart's board score; the run is measured by fewest darts to close out (`tactics.engine.module.ts`) | no |
  * | Mickey Mouse | the dart's board score; the run is measured by fewest darts to close out (`mickey-mouse.engine.module.ts`) | no |

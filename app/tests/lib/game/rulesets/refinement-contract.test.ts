@@ -27,6 +27,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("OneTwentyOneV3Config");
   });
 
+  it("covers AroundTheClockV5Config's setting combinations", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("AroundTheClockV5Config");
+  });
+
   it("covers TuodConfig's ROUNDS/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

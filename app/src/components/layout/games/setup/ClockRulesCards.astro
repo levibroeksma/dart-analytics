@@ -1,0 +1,24 @@
+---
+/**
+ * The rules card of the Around the Clock setup form: one per game, only the
+ * picked `variant` of the setup scope shows.
+ */
+
+// Components
+import InfoSection from "@components/ui/InfoSection.astro";
+
+// Lib
+import { CLOCK_INFO } from "@lib/game/around-the-clock-options.data";
+---
+
+{Object.entries(CLOCK_INFO).map(([variant, info]) => (
+  <div
+    x-show={`variant === '${variant}'`}
+    x-cloak
+  >
+    <InfoSection
+      title={info.title}
+      description={info.description}
+    />
+  </div>
+))}

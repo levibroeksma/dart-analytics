@@ -2,9 +2,12 @@ import {
   BULL_TARGET_NUMBER,
   boardScore,
   isHitOn,
+  isZoneTarget,
   targetAt,
 } from "./board-progression.module";
 import type {
+  BedProgress,
+  BedRing,
   BoardTarget,
   ChainTrackExt,
   DartObservation,
@@ -98,8 +101,7 @@ export function anyRingEitherBull(
   target: TrackTarget,
   observation: DartObservation,
 ): boolean {
-  if (target.kind === "ANY_DOUBLE" || target.kind === "ANY_TREBLE")
-    return isHitOn(target, observation);
+  if (isZoneTarget(target)) return isHitOn(target, observation);
   const zones = target.kind === "BULL" ? EITHER_BULL : ANY_RING;
   return (
     observation.hitTargetNumber === sectionOf(target) &&
@@ -126,11 +128,22 @@ export function outBelowHits<TExt>(
     seat.hitsThisVisit < hits ? { ...seat, status: "OUT" } : seat;
 }
 
-/** Hit policy: the outer single on a NUMBER target's number, either bull on BULL. */
-export function outerSingleOnly(
-  target: BoardTarget,
+/** Hit policy: exactly the bed the target names, either bull on BULL. */
+export function exactBedEitherBull(
+  target: TrackTarget,
   observation: DartObservation,
 ): boolean {
+  return target.kind === "BULL"
+    ? anyRingEitherBull(target, observation)
+    : isHitOn(target, observation);
+}
+
+/** Hit policy: the outer single on a NUMBER target's number, either bull on BULL; a zone target defers to `isHitOn`. */
+export function outerSingleOnly(
+  target: TrackTarget,
+  observation: DartObservation,
+): boolean {
+  if (isZoneTarget(target)) return isHitOn(target, observation);
   if (target.kind === "BULL") return anyRingEitherBull(target, observation);
   return (
     observation.hitTargetNumber === target.number &&
@@ -145,11 +158,89 @@ export function outerSingleOnly(
  */
 export function advanceOnHit<TExt>(
   seat: TrackSeat<TExt>,
-  dart: JudgedDart,
+  dart: JudgedDart<TrackTarget>,
 ): TrackSeat<TExt> {
   return dart.hit
     ? { ...seat, targetIndex: seat.targetIndex + 1, hitsThisVisit: 0 }
     : seat;
+}
+
+/**
+ * Per-dart policy: a hit counts towards the active target, and the
+ * `required[targetIndex]`-th one moves to the next target at once. Hits stay
+ * in `ext.hitsOnTarget` between visits.
+ */
+export function advanceAfterHits<TExt extends { hitsOnTarget?: number }>(
+  required: readonly number[],
+): (seat: TrackSeat<TExt>, dart: JudgedDart<TrackTarget>) => TrackSeat<TExt> {
+  return (seat, dart) => {
+    if (!dart.hit) return seat;
+    const hits = (seat.ext.hitsOnTarget ?? 0) + 1;
+    if (hits < required[seat.targetIndex])
+      return { ...seat, ext: { ...seat.ext, hitsOnTarget: hits } };
+    return advanceOnHit(
+      { ...seat, ext: { ...seat.ext, hitsOnTarget: 0 } },
+      dart,
+    );
+  };
+}
+
+/** Per-dart policy: records the ring of a hit for the bed count. */
+export function noteBedRing<TExt extends { bed?: BedProgress }>(
+  seat: TrackSeat<TExt>,
+  dart: JudgedDart<TrackTarget>,
+): TrackSeat<TExt> {
+  const bed = seat.ext.bed ?? { rings: [], tiebreak: null };
+  const ring = bedRingOf(dart.observation.hitZoneKey);
+  if (!dart.hit || ring === null) return seat;
+  return {
+    ...seat,
+    ext: { ...seat.ext, bed: { ...bed, rings: [...bed.rings, ring] } },
+  };
+}
+
+function bedRingOf(zone: DartZoneKey): BedRing | null {
+  if (zone === "OUTER_BULL" || zone === "INNER_BULL") return zone;
+  return zoneBucketOf(zone);
+}
+
+/** The darts in one bed: every hit under WEDGE, the most hits in one ring under STRICT. */
+export function dartsInBed(
+  rings: readonly BedRing[],
+  rule: "WEDGE" | "STRICT",
+): number {
+  if (rule === "WEDGE") return rings.length;
+  return Math.max(
+    0,
+    ...rings.map((ring) => rings.filter((other) => other === ring).length),
+  );
+}
+
+/**
+ * Visit-close policy for Three in a Bed: three darts in one bed move to the
+ * next target, and the seat is `DONE` on reaching `tiebreakIndex`. A visit
+ * closed by a seat already `DONE` is its tiebreak.
+ */
+export function clearBed<TExt extends { bed?: BedProgress }>(
+  rule: "WEDGE" | "STRICT",
+  tiebreakIndex: number,
+): (seat: TrackSeat<TExt>) => TrackSeat<TExt> {
+  return (seat) => {
+    const { rings, tiebreak } = seat.ext.bed ?? { rings: [], tiebreak: null };
+    const inBed = dartsInBed(rings, rule);
+    if (seat.status === "DONE")
+      return {
+        ...seat,
+        ext: { ...seat.ext, bed: { rings: [], tiebreak: inBed } },
+      };
+    const targetIndex = seat.targetIndex + (inBed === 3 ? 1 : 0);
+    return {
+      ...seat,
+      targetIndex,
+      status: targetIndex === tiebreakIndex ? "DONE" : seat.status,
+      ext: { ...seat.ext, bed: { rings: [], tiebreak } },
+    };
+  };
 }
 
 /** Visit policy: open until `darts` darts are thrown or the seat moves past `lastIndex`. */
@@ -196,7 +287,7 @@ export function lapOnWrap<TExt extends { laps: number }>(
 /** Per-dart policy: a hit sets the visit-hit flag the lives rule reads; a no-lives seat is untouched. */
 export function noteVisitHit<TExt extends LivesTrackExt>(
   seat: TrackSeat<TExt>,
-  dart: JudgedDart,
+  dart: JudgedDart<TrackTarget>,
 ): TrackSeat<TExt> {
   if (seat.ext.lives === null || !dart.hit) return seat;
   return { ...seat, ext: { ...seat.ext, visitHit: true } };

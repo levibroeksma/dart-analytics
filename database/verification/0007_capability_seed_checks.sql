@@ -45,7 +45,7 @@ CREATE TEMP TABLE verification_results (
 
 -- The one count a new ruleset edits: how many triples 0007 declares.
 CREATE TEMP TABLE expected_triples (n INTEGER NOT NULL) ON COMMIT DROP;
-INSERT INTO expected_triples VALUES (117);
+INSERT INTO expected_triples VALUES (119);
 
 -- ------------------------------------------------------------
 -- Step 1: the seed inserted a non-zero, exact row count.
@@ -131,6 +131,8 @@ FROM (
             ('AROUND_THE_CLOCK_V2', 'ANALYTICS', 'VISUAL_BOARD'),
             ('AROUND_THE_CLOCK_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
             ('AROUND_THE_CLOCK_V3', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('AROUND_THE_CLOCK_V5', 'RECREATIONAL', 'DETAILED_DARTS'),
+            ('AROUND_THE_CLOCK_V5', 'ANALYTICS', 'VISUAL_BOARD'),
             ('CRICKET_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
             ('CRICKET_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('CRICKET_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
@@ -335,6 +337,8 @@ WHERE NOT EXISTS (
                     ('AROUND_THE_CLOCK_V2', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('AROUND_THE_CLOCK_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
                     ('AROUND_THE_CLOCK_V3', 'ANALYTICS', 'VISUAL_BOARD'),
+                    ('AROUND_THE_CLOCK_V5', 'RECREATIONAL', 'DETAILED_DARTS'),
+                    ('AROUND_THE_CLOCK_V5', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('CRICKET_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
                     ('CRICKET_V1', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('CRICKET_V2', 'RECREATIONAL', 'DETAILED_DARTS'),

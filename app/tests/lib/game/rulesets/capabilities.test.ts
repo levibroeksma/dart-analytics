@@ -23,6 +23,7 @@ const EVERY_RULESET = [
   "AROUND_THE_CLOCK_V1",
   "AROUND_THE_CLOCK_V2",
   "AROUND_THE_CLOCK_V3",
+  "AROUND_THE_CLOCK_V5",
   "BASEBALL_V1",
   "BATTLESHIP_DARTS_V1",
   "BINGO_DARTS_V1",
@@ -88,6 +89,7 @@ const VISUAL_RULESETS = [
   "AROUND_THE_CLOCK_V1",
   "AROUND_THE_CLOCK_V2",
   "AROUND_THE_CLOCK_V3",
+  "AROUND_THE_CLOCK_V5",
   "BASEBALL_V1",
   "BATTLESHIP_DARTS_V1",
   "BINGO_DARTS_V1",
@@ -395,6 +397,7 @@ describe("Around the Clock V3 capabilities", () => {
 
   it("is not a dartbot ruleset", () => {
     expect(supportsDartbot("AROUND_THE_CLOCK_V3")).toBe(false);
+    expect(supportsDartbot("AROUND_THE_CLOCK_V5")).toBe(false);
   });
 });
 

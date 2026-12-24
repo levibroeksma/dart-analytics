@@ -35,6 +35,7 @@ import { bobs27V2Validator } from "@services/rulesets/bobs27/bobs27.validator";
 import {
   aroundTheClockV2Validator,
   aroundTheClockV3Validator,
+  aroundTheClockV5Validator,
 } from "@services/rulesets/around-the-clock/around-the-clock.validator";
 
 describe("getRulesetValidator", () => {
@@ -237,6 +238,12 @@ describe("getRulesetValidator", () => {
   it("returns the Around the Clock V2 validator for AROUND_THE_CLOCK_V2", () => {
     expect(getRulesetValidator("AROUND_THE_CLOCK_V2")).toBe(
       aroundTheClockV2Validator,
+    );
+  });
+
+  it("returns the Around the Clock V5 validator for AROUND_THE_CLOCK_V5", () => {
+    expect(getRulesetValidator("AROUND_THE_CLOCK_V5")).toBe(
+      aroundTheClockV5Validator,
     );
   });
 

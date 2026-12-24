@@ -30,38 +30,29 @@ const LIVES_ROWS = [
   { label: "Lives left", key: "lives", skeletonWidth: "w-6" },
   REACHED_ROW,
 ] as const;
+const REACHED_ROWS = [...STAT_ROWS, REACHED_ROW] as const;
+
+/** One summary per kind of run; exactly one `when` holds at a time. */
+const SUMMARIES = [
+  { when: "hasLives()", rows: LIVES_ROWS },
+  { when: "isTimed()", rows: TIMED_ROWS },
+  { when: "showsReached()", rows: REACHED_ROWS },
+  { when: "!isTimed() && !hasLives() && !showsReached()", rows: STAT_ROWS },
+] as const;
+const WINNER_EXPR =
+  "resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1";
 ---
 
 <ResultsModalShell overline="Around the Clock · Summary">
-  <template x-if="!isTimed() && !hasLives()">
-    <div class="contents">
-      <SinglePlayerSummary statRows={STAT_ROWS} />
-    </div>
-  </template>
-  <template x-if="hasLives()">
-    <div class="contents">
-      <SinglePlayerSummary statRows={LIVES_ROWS} />
-    </div>
-  </template>
-  <template x-if="isTimed()">
-    <div class="contents">
-      <SinglePlayerSummary statRows={TIMED_ROWS} />
-    </div>
-  </template>
-  <template x-if="!hasLives()">
-    <div class="contents">
-      <ComparisonSummary
-        statRows={STAT_ROWS}
-        winnerExpr="resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1"
-      />
-    </div>
-  </template>
-  <template x-if="hasLives()">
-    <div class="contents">
-      <ComparisonSummary
-        statRows={LIVES_ROWS}
-        winnerExpr="resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1"
-      />
-    </div>
-  </template>
+  {SUMMARIES.map(({ when, rows }) => (
+    <template x-if={when}>
+      <div class="contents">
+        <SinglePlayerSummary statRows={rows} />
+        <ComparisonSummary
+          statRows={rows}
+          winnerExpr={WINNER_EXPR}
+        />
+      </div>
+    </template>
+  ))}
 </ResultsModalShell>
