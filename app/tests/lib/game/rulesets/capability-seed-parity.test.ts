@@ -18,7 +18,8 @@ const TRIPLE = /\('([A-Z0-9_]+)',\s*'([A-Z_]+)',\s*'([A-Z_]+)'\)/g;
 const CAPABILITY_INSERT =
   /INSERT INTO\s+ruleset_version_capabilities\b[^;]*;/gi;
 
-const withoutComments = (sql: string): string => sql.replace(/--[^\n]*/g, "");
+const withoutComments = (sql: string): string =>
+  sql.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--[^\n]*/g, "");
 
 function triplesIn(sql: string): string[] {
   return [...sql.matchAll(TRIPLE)].map((m) => `${m[1]}|${m[2]}|${m[3]}`);

@@ -14,7 +14,7 @@
 
 - Name: `YYYYMMDDHHMMSS_<slug>.sql`, UTC. Frozen range: migrations `0058`, seeds and verification `0105`.
 - No existing file is renamed. No applied migration is edited. No new dependency.
-- PR 1583 may land first or second.
+- PR 1583 landed first, with `0105`.
 
 ## Review Focus
 

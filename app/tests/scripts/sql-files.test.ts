@@ -24,6 +24,8 @@ const DIRECTORIES: {
   kind: SqlKind;
   dir: string;
   frozenMax: number;
+  /** Numbered files that exist; the set never grows. */
+  frozenCount: number;
   retired: number[];
   contiguous: boolean;
 }[] = [
@@ -31,6 +33,7 @@ const DIRECTORIES: {
     kind: "migration",
     dir: "migrations",
     frozenMax: 58,
+    frozenCount: 58,
     retired: [],
     contiguous: true,
   },
@@ -38,6 +41,7 @@ const DIRECTORIES: {
     kind: "seed",
     dir: "seeds",
     frozenMax: 105,
+    frozenCount: 104,
     retired: [24],
     contiguous: true,
   },
@@ -47,6 +51,7 @@ const DIRECTORIES: {
     kind: "verification",
     dir: "verification",
     frozenMax: 105,
+    frozenCount: 95,
     retired: range(104, range(92, [])),
     contiguous: false,
   },
@@ -56,7 +61,7 @@ const NUMBERED = /^(\d{4})_[a-z0-9_]+\.sql$/;
 
 describe.each(DIRECTORIES)(
   "database/$dir file names",
-  ({ dir, frozenMax, retired, contiguous }) => {
+  ({ dir, frozenMax, frozenCount, retired, contiguous }) => {
     const path = fileURLToPath(
       new URL(`../../../database/${dir}`, import.meta.url),
     );
@@ -74,6 +79,10 @@ describe.each(DIRECTORIES)(
         refused,
         `the 4-digit range is closed at ${frozenMax}: run \`npm run db:new\` for a timestamp name`,
       ).toEqual([]);
+    });
+
+    it("adds no file to the numbered set", () => {
+      expect(numbered).toHaveLength(frozenCount);
     });
 
     it("gives every new file its own version", () => {

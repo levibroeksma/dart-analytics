@@ -24,6 +24,9 @@ const TIMESTAMP_NAME =
 const utcStamp = (date: Date): string =>
   date.toISOString().slice(0, 19).replace(/\D/g, "");
 
+/** The year these names began; an earlier stamp would sort out of order. */
+const FIRST_YEAR = 2026;
+
 /** True for `YYYYMMDDHHMMSS_<slug>.sql` with a date and time that exist. */
 export function isTimestampName(name: string): boolean {
   const match = TIMESTAMP_NAME.exec(name);
@@ -31,7 +34,7 @@ export function isTimestampName(name: string): boolean {
   const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
   // Date.UTC rolls 30 February over to March, so an impossible date changes.
   const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
-  return utcStamp(date) === name.slice(0, 14);
+  return year >= FIRST_YEAR && utcStamp(date) === name.slice(0, 14);
 }
 
 export function sqlFileName(slug: string, now: Date): string {
@@ -74,7 +77,7 @@ export function headerProblems(name: string, sql: string): string[] {
     .join(" ")
     .replace("Purpose:", "")
     .trim();
-  if (purpose === "" || purpose === "TODO") {
+  if (purpose === "" || /^TODO\b/.test(purpose)) {
     problems.push(`${name}: header has no purpose`);
   }
 

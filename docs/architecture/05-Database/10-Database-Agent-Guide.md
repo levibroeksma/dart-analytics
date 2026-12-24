@@ -222,7 +222,7 @@ Steps 1–5 are the only database work; 6–9 live in `app/` and are listed here
 
 ## Add a new lookup value
 
-1. Add the row in a new seed with the next available SMALLINT id. Two open pull requests can claim the same id; `scripts/check-seed-ids.sh` fails the second one
+1. Add the row in a new seed with the next available SMALLINT id. Check the open pull requests for the same id first: `scripts/check-seed-ids.sh` compares only UUIDs, and `ON CONFLICT DO NOTHING` silently drops the later row
 2. Document in `06-Database-Specification.md` entity section
 3. No migration needed if table already exists
 

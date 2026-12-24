@@ -175,7 +175,7 @@ Setup form shape (2026-11-09):
 
 | File | What goes in it |
 | ---- | --------------- |
-| `00-File-Inventory.md` | Rows for the data files, the components and the two pages |
+| `00-File-Inventory.md` | Rows for the data files, the components and the two pages; none for a SQL file |
 | `07-Frontend/08-Component-Inventory.md` | A row for each new input component |
 | `docs/context-history/YYYY-MM-DD-<slug>.md` | The history entry, one new file; `check-history-versions.sh` checks the name |
 | `docs/game-rules/rulesets/<game>.md` | `Current version: V1 (shipped YYYY-MM-DD)`, the `Blocked on:` row for seats |
@@ -187,8 +187,9 @@ Setup form shape (2026-11-09):
 | `seeds/<timestamp>_<slug>_game_engine_reference.sql` | The game type, ruleset version, its capability rows, configuration template |
 | `verification/<timestamp>_<slug>_checks.sql` | Only for behaviour that `verification/0007` does not prove |
 
-No shared SQL file needs an edit: `verification/0007` reads the triples from
-`capabilities.ts`.
+No shared SQL file needs a hand edit: `verification/0007` reads the triples from
+`capabilities.ts`, and `npm run tags:generate` regenerates `seeds/0042`. On a merge
+conflict in `seeds/0042`, run the generator again.
 
 New schema means a new migration; applied migrations are never edited. Full procedure: `05-Database/10-Database-Agent-Guide.md`
 §"Add a new game type".

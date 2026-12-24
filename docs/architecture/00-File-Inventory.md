@@ -82,6 +82,9 @@ Status: **canonical** = current truth · **historical** = preserved record, neve
 
 ## SQL (`database/`)
 
+A timestamp-named SQL file gets no row here: its header states its purpose. The
+rows below cover the numbered files, which are frozen. (2026-12-24)
+
 | File | Answers | Status |
 | ---- | ------- | ------ |
 | `README.md` | Directory layout, how to add a file (`npm run db:new`), apply order; no per-file index (2026-12-24) | canonical |

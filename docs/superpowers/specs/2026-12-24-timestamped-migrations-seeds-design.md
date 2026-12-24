@@ -12,7 +12,7 @@ Parallel pull requests claim the same next seed number and edit the same total a
 - Goal: a new ruleset declares its capability rows in its own seed.
 - Goal: the capability proofs keep their strength without a hand-kept list.
 - Non-goal: a rename of an existing file, a schema change, a change in ruleset behaviour.
-- Anti-goal: `main` turns red because PR 1583 (`0105`) lands before or after this work.
+- Anti-goal: `main` turns red because PR 1583 (`0105`) and this work land in either order.
 
 ## Proof before the change
 
@@ -49,7 +49,7 @@ For the capability list in `verification/0007`:
 
 `seeds/0007` is closed to new rulesets. The parity test reads the `INSERT INTO ruleset_version_capabilities` statement of every seed. It compares the sorted list, duplicates included, with `RULESET_CAPABILITIES`.
 
-`verify-db.ts` puts a `set_config` call before the script, in the same message. `verification/0007` reads the setting into a temporary table and derives the count from it. The 4 proofs stay. 1 check is new: an empty list is a FAIL. Without the runner the script stops with an error, so a missing list cannot pass. An integration test runs the script on the Postgres of CI.
+`verify-db.ts` puts a `SET` statement before the script, in the same message. `verification/0007` reads the setting into a temporary table and derives the count from it. The 4 proofs stay. 1 check is new: an empty list is a FAIL. Without the runner the script stops with an error, so a missing list cannot pass. An integration test runs the script on the Postgres of CI.
 
 ## Known limit
 

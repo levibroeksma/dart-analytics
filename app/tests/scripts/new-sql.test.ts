@@ -12,6 +12,8 @@ describe("isTimestampName", () => {
     ["20261224134200_501_v3_ruleset.sql", true],
     ["20280229000000_leap_day.sql", true],
     ["20270230120000_no_such_day.sql", false],
+    ["01000101000000_sorts_before_0105.sql", false],
+    ["20251231235959_before_timestamps.sql", false],
     ["20261224250000_no_such_hour.sql", false],
     ["20261324120000_no_such_month.sql", false],
     ["0106_next_number.sql", false],
@@ -69,6 +71,7 @@ describe("headerProblems", () => {
     ["missing", `-- Seed: ${name}\nBEGIN;\n`],
     ["empty", `-- Seed: ${name}\n-- Purpose:\n--\nBEGIN;\n`],
     ["left as the template", `-- Seed: ${name}\n-- Purpose: TODO\nBEGIN;\n`],
+    ["a TODO with more", `-- Seed: ${name}\n-- Purpose: TODO.\nBEGIN;\n`],
     ["below the header", `-- Seed: ${name}\nBEGIN;\n-- Purpose: rows.\n`],
   ])("reports a purpose that is %s", (_, sql) => {
     expect(headerProblems(name, sql)).toEqual([
