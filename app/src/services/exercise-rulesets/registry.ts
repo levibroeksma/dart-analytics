@@ -50,6 +50,7 @@ const REGISTRY: Record<string, ExerciseRulesetValidator> = {
   HALVING_DOUBLES_V1: makeConfigValidator(EmptyV1Config),
   CHECKOUT_TIERS_V1: makeConfigValidator(EmptyV1Config),
   JDC_CHALLENGE_V1: makeConfigValidator(EmptyV1Config),
+  CLOSE_SEQUENCE_V1: makeConfigValidator(EmptyV1Config),
 };
 
 export function getExerciseRulesetValidator(
@@ -89,6 +90,7 @@ const DART_WRITING_RULESET_VERSION_KEYS = new Set([
   "HALVING_DOUBLES_V1",
   "CHECKOUT_TIERS_V1",
   "JDC_CHALLENGE_V1",
+  "CLOSE_SEQUENCE_V1",
 ]);
 
 export function exerciseRulesetWritesDarts(

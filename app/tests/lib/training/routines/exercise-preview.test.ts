@@ -299,6 +299,7 @@ describe("exerciseFamily", () => {
     halvingDoublesEngine: null,
     checkoutTiersEngine: null,
     jdcChallengeEngine: null,
+    closeSequenceEngine: null,
   };
   const engine = {} as never;
 
@@ -309,6 +310,7 @@ describe("exerciseFamily", () => {
   it.each([
     ["switchingEngine", "switching"],
     ["jdcChallengeEngine", "jdcChallenge"],
+    ["closeSequenceEngine", "hitCount"],
     ["doublePatternEngine", "doublePattern"],
     ["targetScoringEngine", "targetScoring"],
     ["switchingChainEngine", "switchingChain"],

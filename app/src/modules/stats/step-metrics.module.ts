@@ -36,7 +36,8 @@ const CHECKOUT_RUN_FIELDS = {
 };
 
 /**
- * A run that can finish on its own (Snakes & Ladders, 420, A1 Routine): its
+ * A run that can finish on its own (Snakes & Ladders, 420, A1 Routine,
+ * Mikko's Megatrain): its
  * headline is the lowest finished-run value, then `extra`, finishes, darts
  * and hits, rated hits over darts.
  */
@@ -241,6 +242,8 @@ export const STEP_METRIC_SPECS: Readonly<
     direction: "higher",
     rates: [["doublesHit", "doublesThrown"]],
   },
+
+  CLOSE_SEQUENCE: finishRunSpec("finishDarts", { closed: "max" }),
 };
 
 /**
@@ -386,6 +389,8 @@ const STATE_FIELDS: Readonly<
     finishes: "finishes",
     darts: "dartsThrown",
   },
+
+  CLOSE_SEQUENCE: finishRunFields({ closed: "closed" }),
 };
 
 /**
@@ -398,6 +403,7 @@ const FINISHED_ONLY: Readonly<
   DOUBLES_SNAKES_LADDERS: { finishRounds: "rounds" },
   DOUBLES_COUNTDOWN: { finalRemaining: "remaining" },
   MARKS_TO_CLOSE: { finishRounds: "round" },
+  CLOSE_SEQUENCE: { finishDarts: "dartsThrown" },
 };
 
 function finishedOnlyMetrics(

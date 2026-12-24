@@ -31,7 +31,8 @@ export type ExerciseRulesetVersionKey =
   | "SETUP_FINISH_V1"
   | "HALVING_DOUBLES_V1"
   | "CHECKOUT_TIERS_V1"
-  | "JDC_CHALLENGE_V1";
+  | "JDC_CHALLENGE_V1"
+  | "CLOSE_SEQUENCE_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -423,4 +424,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   HALVING_DOUBLES_V1: EmptyV1Config,
   CHECKOUT_TIERS_V1: EmptyV1Config,
   JDC_CHALLENGE_V1: EmptyV1Config,
+  CLOSE_SEQUENCE_V1: EmptyV1Config,
 };
