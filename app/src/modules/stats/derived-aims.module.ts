@@ -40,9 +40,11 @@ import type {
   TargetKey,
 } from "@lib/types";
 import type {
+  AroundTheClockRules,
   AroundTheClockSeatState,
   BaseballSeatState,
   BoardTarget,
+  ClockTarget,
   DartObservation,
   SeatFoldStep,
   ShanghaiSeatState,
@@ -260,7 +262,7 @@ function activeTargetFor(
   game: DerivedGame,
   before: unknown,
   config: DecodedSnapshot,
-): BoardTarget {
+): ClockTarget {
   if (game === "SINGLES_TRAINING") {
     return activeTargetOfSingles(
       before as SinglesTrainingSeatState,
@@ -282,36 +284,54 @@ function activeTargetFor(
   );
 }
 
+/** Around the Clock's own segment rule, or null for any other game. */
+function clockSegmentRule(
+  game: DerivedGame,
+  config: DecodedSnapshot,
+): AroundTheClockRules["segmentRule"] | null {
+  return game === "AROUND_THE_CLOCK"
+    ? rulesOf(config as AroundTheClockEngineConfig).segmentRule
+    : null;
+}
+
 /**
- * Maps an engine's own `BoardTarget` to an aim key (phase-4 decision 1): BULL
- * is always `BULL:25`; a TREBLE target is `TREBLE:n`; a NUMBER target is
- * `OUTER_SINGLE:n` under Around the Clock's `segmentRule: "OUTER_SINGLE"`,
+ * Maps an engine's own target to an aim key (phase-4 decision 1): BULL is
+ * `BULL:25`, or `INNER_BULL:25` where Around the Clock takes only the exact
+ * ring; the outer bull alone is `OUTER_BULL:25`; a TREBLE target is
+ * `TREBLE:n`; an Around the Clock DOUBLE target is `DOUBLE:n`; a NUMBER target
+ * is `OUTER_SINGLE:n` under Around the Clock's `segmentRule: "OUTER_SINGLE"`,
  * otherwise `NUMBER:n`.
  */
 export function aimPairFor(
   game: DerivedGame,
-  target: BoardTarget,
+  target: ClockTarget,
   config: DecodedSnapshot,
 ): { number: number; zone: IntentZoneKey } {
+  const segmentRule = clockSegmentRule(game, config);
   if (target.kind === "BULL") {
-    return { number: BULL_TARGET_NUMBER, zone: "BULL" };
+    return {
+      number: BULL_TARGET_NUMBER,
+      zone: segmentRule === "EXACT" ? "INNER_BULL" : "BULL",
+    };
+  }
+  if (target.kind === "OUTER_BULL") {
+    return { number: BULL_TARGET_NUMBER, zone: "OUTER_BULL" };
+  }
+  if (target.kind === "DOUBLE" && segmentRule !== null) {
+    return { number: target.number, zone: "DOUBLE" };
   }
   if (target.kind === "TREBLE") {
     return { number: target.number, zone: "TREBLE" };
   }
-  const isOuterSingleOnly =
-    game === "AROUND_THE_CLOCK" &&
-    rulesOf(config as AroundTheClockEngineConfig).segmentRule ===
-      "OUTER_SINGLE";
   return {
     number: target.number,
-    zone: isOuterSingleOnly ? "OUTER_SINGLE" : "NUMBER",
+    zone: segmentRule === "OUTER_SINGLE" ? "OUTER_SINGLE" : "NUMBER",
   };
 }
 
 /**
  * The aim key for one Around the Clock seat step's `before` state, shared
- * with `aimedDarts` so `atc-darts-per-target.module.ts` never rebuilds the NUMBER/OUTER_SINGLE/BULL mapping on its own.
+ * with `aimedDarts` so `atc-darts-per-target.module.ts` never rebuilds the mapping on its own.
  */
 export function aroundTheClockAimKey(
   before: AroundTheClockSeatState,

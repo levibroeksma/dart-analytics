@@ -48,6 +48,8 @@ import {
   TacticsConfig,
   MickeyMouseConfig,
   AroundTheClockV2Config,
+  AroundTheClockV5Config,
+  type AroundTheClockV5ConfigData,
   AroundTheClockV3Config,
   FiveOhOneConfig,
   OneTwentyOneV2Config,
@@ -1524,6 +1526,109 @@ describe("DolfConfig", () => {
     expect(DolfConfig.safeParse({ holes: 9 }).success).toBe(false);
     expect(DolfConfig.safeParse({}).success).toBe(false);
     expect(DolfConfig.safeParse({ holes: 20, par: 0 }).success).toBe(false);
+  });
+});
+
+describe("AroundTheClockV5Config", () => {
+  const base = {
+    variant: "CLOCK",
+    path_direction: "LOW_TO_HIGH",
+    odds_first: false,
+    segment_rule: "ANY",
+    difficulty: "EASY",
+    on_fail: "STEP_BACK",
+    lives: null,
+    duration_type: "UNTIMED",
+    duration_value: null,
+    bed_rule: null,
+    course: null,
+  };
+  const bed = { ...base, variant: "THREE_IN_A_BED", bed_rule: "WEDGE" };
+  const course = (length: number) =>
+    Array.from({ length }, (_, index) => ({ number: index + 1, hits: 1 }));
+  const rally = { ...base, variant: "CAR_RALLY", course: course(5) };
+  const timed = { duration_type: "MINUTES", duration_value: 10 };
+  const accepts = (config: unknown) =>
+    AroundTheClockV5Config.safeParse(config).success;
+
+  it.each([
+    ["the defaults", base],
+    [
+      "clockwise trebles",
+      { ...base, path_direction: "CLOCKWISE", segment_rule: "TREBLES" },
+    ],
+    ["doubles, timed", { ...base, ...timed, segment_rule: "DOUBLES" }],
+    ["lives on Easy", { ...base, lives: 3 }],
+    ["game over on Pro", { ...base, difficulty: "PRO", on_fail: "GAME_OVER" }],
+    ["a wedge bed", bed],
+    ["a strict bed", { ...bed, bed_rule: "STRICT" }],
+    ["the dragon", { ...base, variant: "CHASE_THE_DRAGON" }],
+    ["a 5-segment course", rally],
+    [
+      "a 20-segment course with a two-hit bull",
+      { ...rally, course: [...course(19), { number: 25, hits: 2 }] },
+    ],
+  ])("accepts %s", (_, config) => {
+    expect(accepts(config)).toBe(true);
+  });
+
+  it.each([
+    [
+      "odds first round the board",
+      { ...base, path_direction: "CLOCKWISE", odds_first: true },
+    ],
+    ["game over on Easy", { ...base, on_fail: "GAME_OVER" }],
+    [
+      "game over on a timer",
+      { ...base, ...timed, difficulty: "PRO", on_fail: "GAME_OVER" },
+    ],
+    ["lives above Easy", { ...base, lives: 3, difficulty: "HARD" }],
+    ["lives on a timer", { ...base, ...timed, lives: 3 }],
+    ["any other number of lives", { ...base, lives: 5 }],
+    ["a bed without its rule", { ...bed, bed_rule: null }],
+    ["a bed rule on the clock", { ...base, bed_rule: "WEDGE" }],
+    ["a timed bed", { ...bed, ...timed }],
+    [
+      "a doubles dragon",
+      { ...base, variant: "CHASE_THE_DRAGON", segment_rule: "DOUBLES" },
+    ],
+    ["a rally without a course", { ...rally, course: null }],
+    ["a course on the clock", { ...base, course: course(5) }],
+    ["a 4-segment course", { ...rally, course: course(4) }],
+    [
+      "a 21-segment course",
+      { ...rally, course: [...course(20), { number: 1, hits: 1 }] },
+    ],
+    [
+      "a segment on 21",
+      { ...rally, course: [...course(4), { number: 21, hits: 1 }] },
+    ],
+    [
+      "a three-hit obstacle",
+      { ...rally, course: [...course(4), { number: 1, hits: 3 }] },
+    ],
+    ["an unknown key", { ...base, extra: 1 }],
+  ])("refuses %s", (_, config) => {
+    expect(accepts(config)).toBe(false);
+  });
+
+  it("is registered, and its snapshot camel-cases every key", () => {
+    expect(RULESET_CONFIGS.AROUND_THE_CLOCK_V5).toBe(AroundTheClockV5Config);
+    expect(
+      toSnapshot("AROUND_THE_CLOCK_V5", rally as AroundTheClockV5ConfigData),
+    ).toEqual({
+      variant: "CAR_RALLY",
+      pathDirection: "LOW_TO_HIGH",
+      oddsFirst: false,
+      segmentRule: "ANY",
+      difficulty: "EASY",
+      onFail: "STEP_BACK",
+      lives: null,
+      durationType: "UNTIMED",
+      durationValue: null,
+      bedRule: null,
+      course: course(5),
+    });
   });
 });
 

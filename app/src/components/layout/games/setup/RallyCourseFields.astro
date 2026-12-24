@@ -1,0 +1,51 @@
+---
+/**
+ * Car Rally course editor on the Around the Clock setup form: the course
+ * length, then one row per segment with its target and its obstacle switch.
+ * Binds `courseLength` and `course` from the setup scope; every segment up to
+ * the longest course is rendered and rows past `courseLength` are hidden.
+ */
+
+// Components
+import Select from "@components/forms/Select.astro";
+import Switch from "@components/forms/Switch.astro";
+import SettingLabel from "./SettingLabel.astro";
+import StepperSetting from "./StepperSetting.astro";
+
+// Lib
+import { RALLY_COURSE_BOUNDS } from "@lib/game/around-the-clock-course";
+import { RALLY_TARGETS } from "@lib/game/around-the-clock-options.data";
+
+// Data
+const segments = Array.from({ length: RALLY_COURSE_BOUNDS.max }, (_, i) => i);
+---
+
+<div class="flex flex-col gap-4">
+  <StepperSetting
+    label="COURSE LENGTH"
+    min={RALLY_COURSE_BOUNDS.min}
+    max={RALLY_COURSE_BOUNDS.max}
+    ariaLabel="Number of segments"
+    model="courseLength"
+  />
+  {segments.map((index) => (
+    <div
+      class="flex flex-col gap-2"
+      x-cloak
+      x-show={`courseLength > ${index}`}
+    >
+      <SettingLabel text={`SEGMENT ${index + 1}`} />
+      <Select
+        options={RALLY_TARGETS}
+        model={`course[${index}].number`}
+        ariaLabel={`Segment ${index + 1} target`}
+      />
+      <Switch
+        label="Obstacle"
+        hint="Needs two hits"
+        aria-label={`Segment ${index + 1} is an obstacle`}
+        x-model={`course[${index}].obstacle`}
+      />
+    </div>
+  ))}
+</div>

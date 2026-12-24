@@ -195,6 +195,7 @@ import type {
   OneTwentyOneSnapshot,
   AroundTheClockV2Snapshot,
   AroundTheClockV3Snapshot,
+  AroundTheClockV5Snapshot,
   OneTwentyOneV2Snapshot,
   OneTwentyOneV3Snapshot,
   AroundTheClockSnapshot,
@@ -3172,19 +3173,34 @@ export type OneTwentyOneSetupContext = SetupSessionContext & {
   start(this: OneTwentyOneSetupContext): Promise<void>;
 };
 
+/** One Car Rally segment as the setup form edits it; `obstacle` needs two hits. */
+export type RallyFormSegment = { number: number; obstacle: boolean };
+
 /**
- * Around the Clock setup: the V2 toggles on top of the shared preset
+ * Around the Clock setup: the V5 settings on top of the shared preset
  * controller. A seated bot resolves the session to V1 and hides them;
- * `durationValue` is the raw minutes input (a string while typed).
+ * `durationValue` is the raw minutes input (a string while typed). `course`
+ * always holds the full-length course, of which `courseLength` segments play.
  */
 export type AroundTheClockSetupContext = PresetSetupContext & {
-  pathDirection: AroundTheClockV2Snapshot["pathDirection"];
+  variant: AroundTheClockV5Snapshot["variant"];
+  pathDirection: AroundTheClockV5Snapshot["pathDirection"];
   oddsFirst: boolean;
-  segmentRule: AroundTheClockV2Snapshot["segmentRule"];
-  difficulty: AroundTheClockV2Snapshot["difficulty"];
-  durationType: AroundTheClockV2Snapshot["durationType"];
+  segmentRule: AroundTheClockV5Snapshot["segmentRule"];
+  difficulty: AroundTheClockV5Snapshot["difficulty"];
+  onFail: AroundTheClockV5Snapshot["onFail"];
+  durationType: AroundTheClockV5Snapshot["durationType"];
   durationValue: number | string | null;
   lives: boolean;
+  bedRule: NonNullable<AroundTheClockV5Snapshot["bedRule"]>;
+  course: RallyFormSegment[];
+  courseLength: number;
+  segmentOptions(this: AroundTheClockSetupContext): {
+    value: string;
+    label: string;
+  }[];
+  showsOddsFirst(this: AroundTheClockSetupContext): boolean;
+  showsOnFail(this: AroundTheClockSetupContext): boolean;
 };
 
 export type DoublesTrainingSeatResult = {
@@ -3339,7 +3355,7 @@ export type AroundTheClockPreviewSegment = {
 /** One seat's own results stats, replayed from its own completed turns.
  * `accuracy` is genuine target hits over darts thrown, formatted as a
  * percentage rounded to 2 decimals. */
-/** `laps`/`targetAtEnd` are set for a timed V2 run only, null otherwise; a Nine Lives run also sets `targetAtEnd` and carries `lives` left and `out`. */
+/** `laps` is set for a timed run only, null otherwise. `targetAtEnd` is set where a seat can end short of its path's end: timed, lives, game over, a race or Three in a Bed. `lives` are those left in a Nine Lives run; `out` marks a seat that ended on zero lives or a failed visit. */
 export type AroundTheClockSeatResult = {
   participantRef: string;
   sideKey: string;
@@ -3352,10 +3368,10 @@ export type AroundTheClockSeatResult = {
   out?: boolean;
 };
 
-/** `winningSideKey` is score-compare (fewest darts) resolved by the engine;
+/** `winningSideKey` is resolved by the engine under the session's own ending;
  * `null` for a solo session or a TIE. `status` mirrors the engine's own
  * completion state: `COMPLETE` for a solo session or a decided 1v1 match,
- * `TIE` when both seats finished in the same number of darts — the only way
+ * `TIE` when the seats finished level — the only way
  * callers can tell a genuine tie apart from a solo session, since both leave
  * `winningSideKey` `null`. `seats` has one entry per configured seat (1 for
  * solo, 2 for 1v1), in `$store.game.seats` order. */
@@ -3366,7 +3382,10 @@ export type AroundTheClockResultsSnapshot = {
 };
 
 export type AroundTheClockPlayContext = PlayLifecycleContext<
-  AroundTheClockSnapshot | AroundTheClockV2Snapshot | AroundTheClockV3Snapshot,
+  | AroundTheClockSnapshot
+  | AroundTheClockV2Snapshot
+  | AroundTheClockV3Snapshot
+  | AroundTheClockV5Snapshot,
   AroundTheClockEngine,
   AroundTheClockResultsSnapshot
 > & {
@@ -3379,6 +3398,7 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
   timer: SegmentTimer | null;
   $watch(key: "$store.game.timerExpired", callback: () => void): void;
   hasLives(this: AroundTheClockPlayContext): boolean;
+  showsReached(this: AroundTheClockPlayContext): boolean;
   isTimed(this: AroundTheClockPlayContext): boolean;
   laps(this: AroundTheClockPlayContext): number;
   livesLeft(this: AroundTheClockPlayContext): string;
@@ -3387,6 +3407,7 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
   subtitle(this: AroundTheClockPlayContext): string;
   hitsToGoFor(this: AroundTheClockPlayContext, seatRef: string): string;
   hitsToGo(this: AroundTheClockPlayContext): string;
+  hitsToClear(this: AroundTheClockPlayContext): string;
   finishIfExpired(this: AroundTheClockPlayContext): Promise<void>;
   togglePause(this: AroundTheClockPlayContext): void;
   destroy(this: AroundTheClockPlayContext): void;
@@ -3404,6 +3425,7 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
     seatRef: string,
   ): string;
   currentTargetLabel(this: AroundTheClockPlayContext): string;
+  currentTargetNumber(this: AroundTheClockPlayContext): string;
   turnsSoFarFor(this: AroundTheClockPlayContext, seatRef: string): string;
   turnsSoFar(this: AroundTheClockPlayContext): string;
   accuracyFor(this: AroundTheClockPlayContext, seatRef: string): string;

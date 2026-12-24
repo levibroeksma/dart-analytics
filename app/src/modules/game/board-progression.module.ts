@@ -1,5 +1,6 @@
 import type {
   BoardTarget,
+  ClockDirection,
   DartObservation,
   DartZoneKey,
   TrackTarget,
@@ -7,6 +8,11 @@ import type {
 } from "./types";
 
 export const BULL_TARGET_NUMBER = 25;
+
+/** The numbers 1..20 clockwise round the board, from 20. */
+export const BOARD_ORDER: readonly number[] = [
+  20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5,
+];
 
 const DOUBLES_PATH: readonly BoardTarget[] = [
   ...Array.from({ length: 20 }, (_, i): BoardTarget => ({
@@ -25,14 +31,15 @@ const NUMBERS_PATH: readonly BoardTarget[] = [
 ];
 
 /**
- * Builds a 21-target path from an explicit order array (a permutation of
- * 1..20 and `BULL_TARGET_NUMBER`) — used when a session's `target_order`
- * config differs from the default ascending order (Singles/Doubles
- * Training's High→Low and Random order modes).
+ * Builds a path from an explicit order array of 1..20 and
+ * `BULL_TARGET_NUMBER`: a permutation when a session's `target_order` config
+ * differs from the default ascending order (Singles/Doubles Training's
+ * High→Low and Random order modes), or a Car Rally course, which may repeat
+ * numbers.
  */
 function pathFromOrder(
   order: readonly number[],
-  kind: "NUMBER" | "DOUBLE",
+  kind: "NUMBER" | "DOUBLE" | "TREBLE",
 ): readonly BoardTarget[] {
   return order.map((n): BoardTarget =>
     n === BULL_TARGET_NUMBER ? { kind: "BULL" } : { kind, number: n },
@@ -47,16 +54,28 @@ export function numbersPath(order?: readonly number[]): readonly BoardTarget[] {
   return order ? pathFromOrder(order, "NUMBER") : NUMBERS_PATH;
 }
 
+/** The treble of each number in `order`, BULL for the bull. */
+export function treblesPath(order: readonly number[]): readonly BoardTarget[] {
+  return pathFromOrder(order, "TREBLE");
+}
+
+const CLOCK_ORDERS: Record<ClockDirection, readonly number[]> = {
+  LOW_TO_HIGH: Array.from({ length: 20 }, (_, i) => i + 1),
+  HIGH_TO_LOW: Array.from({ length: 20 }, (_, i) => 20 - i),
+  CLOCKWISE: BOARD_ORDER,
+  COUNTER_CLOCKWISE: [BOARD_ORDER[0], ...BOARD_ORDER.slice(1).reverse()],
+};
+
 /**
- * Around the Clock V2's order array for `numbersPath`: 1..20 or 20..1,
- * optionally odds before evens in that direction, BULL always last.
+ * Around the Clock's order array: 1..20, 20..1, or round the board from 20
+ * in either sense, optionally odds before evens in that order, BULL always
+ * last.
  */
 export function clockPath(
-  direction: "LOW_TO_HIGH" | "HIGH_TO_LOW",
+  direction: ClockDirection,
   oddsFirst: boolean,
 ): readonly number[] {
-  const ascending = Array.from({ length: 20 }, (_, i) => i + 1);
-  const numbers = direction === "LOW_TO_HIGH" ? ascending : ascending.reverse();
+  const numbers = CLOCK_ORDERS[direction];
   const ordered = oddsFirst
     ? [
         ...numbers.filter((n) => n % 2 === 1),
@@ -88,12 +107,17 @@ const RING_ZONE: Record<"DOUBLE" | "TREBLE", DartZoneKey> = {
 const ZONE_LABEL: Record<ZoneTarget["kind"], string> = {
   ANY_DOUBLE: "Any double",
   ANY_TREBLE: "Any treble",
+  OUTER_BULL: "Outer bull",
 };
 
-/** A path target's display label: `BULL`, `D16` for a double, `T20` for a treble, `Any double`/`Any treble` for a zone, the bare number otherwise. */
+/** Whether `target` is a zone rather than one bed of the board. */
+export function isZoneTarget(target: TrackTarget): target is ZoneTarget {
+  return target.kind in ZONE_LABEL;
+}
+
+/** A path target's display label: `BULL`, `D16` for a double, `T20` for a treble, `Any double`/`Any treble`/`Outer bull` for a zone, the bare number otherwise. */
 export function boardTargetLabel(target: TrackTarget): string {
-  if (target.kind === "ANY_DOUBLE" || target.kind === "ANY_TREBLE")
-    return ZONE_LABEL[target.kind];
+  if (isZoneTarget(target)) return ZONE_LABEL[target.kind];
   if (target.kind === "BULL") return "BULL";
   if (target.kind === "NUMBER") return String(target.number);
   return `${RING_PREFIX[target.kind]}${target.number}`;
@@ -125,7 +149,7 @@ export function isEitherBull(
 /**
  * Whether a dart hits `target`: the bullseye for BULL; any ring for a
  * NUMBER; the named ring for DOUBLE/TREBLE; any double or the bullseye for
- * ANY_DOUBLE; any treble for ANY_TREBLE.
+ * ANY_DOUBLE; any treble for ANY_TREBLE; the outer bull alone for OUTER_BULL.
  */
 export function isHitOn(
   target: TrackTarget,
@@ -137,6 +161,8 @@ export function isHitOn(
       observation.hitZoneKey === "INNER_BULL"
     );
   if (target.kind === "ANY_TREBLE") return observation.hitZoneKey === "TREBLE";
+  if (target.kind === "OUTER_BULL")
+    return observation.hitZoneKey === "OUTER_BULL";
   if (target.kind === "BULL") {
     return (
       observation.hitTargetNumber === BULL_TARGET_NUMBER &&

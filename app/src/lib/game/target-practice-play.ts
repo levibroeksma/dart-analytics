@@ -1,5 +1,5 @@
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
-import type { BoardTarget, DartObservation, TurnFact } from "@modules/types";
+import type { ClockTarget, DartObservation, TurnFact } from "@modules/types";
 
 /** A recreational tap row's ring button. */
 type TapRing = "SINGLE" | "DOUBLE" | "TREBLE" | "MISS";
@@ -12,7 +12,7 @@ type TapRing = "SINGLE" | "DOUBLE" | "TREBLE" | "MISS";
  * coordinates are null.
  */
 export function ringTapObservation(
-  target: BoardTarget,
+  target: ClockTarget,
   ring: TapRing,
 ): DartObservation | null {
   if (ring === "MISS") {
@@ -23,7 +23,7 @@ export function ringTapObservation(
       locationY: null,
     };
   }
-  if (target.kind === "BULL") {
+  if (target.kind === "BULL" || target.kind === "OUTER_BULL") {
     if (ring === "TREBLE") return null;
     return {
       hitTargetNumber: BULL_TARGET_NUMBER,

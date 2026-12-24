@@ -27,6 +27,11 @@ import SinglesRecreationalInput from "@components/layout/games/SinglesRecreation
       value: (c) => c("hitsToGo"),
       showWhen: (c) => c("hitsToGo"),
     },
+    {
+      label: "This segment",
+      value: (c) => c("hitsToClear"),
+      showWhen: (c) => c("hitsToClear"),
+    },
   ]}
   soloCaption="TARGET"
   countdownDisabled="finished"
@@ -35,6 +40,7 @@ import SinglesRecreationalInput from "@components/layout/games/SinglesRecreation
   <VisitPreview />
 
   <SinglesRecreationalInput
+    numberExpr="currentTargetNumber()"
     x-show="$store.game.inputModeKey !== 'VISUAL_BOARD' && !$store.game.timerPaused"
     x-cloak
   />

@@ -286,7 +286,12 @@ describe("statistics section registry", () => {
       computeSite: "server",
       bucketable: true,
       includesAbandoned: false,
-      configSensitive: ["ruleset_version_key", "difficulty", "segment_rule"],
+      configSensitive: [
+        "ruleset_version_key",
+        "difficulty",
+        "segment_rule",
+        "variant",
+      ],
       params: [],
       version: 1,
     });

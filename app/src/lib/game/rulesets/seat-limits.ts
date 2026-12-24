@@ -19,6 +19,7 @@ export const SEAT_CAPS: Record<string, number> = {
   AROUND_THE_CLOCK_V1: 2,
   AROUND_THE_CLOCK_V2: 2,
   AROUND_THE_CLOCK_V3: 2,
+  AROUND_THE_CLOCK_V5: 2,
   TUOD_V1: 2,
   SHANGHAI_V1: 2,
   SHANGHAI_V2: 2,

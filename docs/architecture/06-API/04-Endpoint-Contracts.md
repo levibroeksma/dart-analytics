@@ -114,6 +114,7 @@ Sessions are created with a ruleset and a configuration source. The configuratio
   | `AROUND_THE_CLOCK_V1`    | 2        |
   | `AROUND_THE_CLOCK_V2`    | 2        |
   | `AROUND_THE_CLOCK_V3`    | 2        |
+  | `AROUND_THE_CLOCK_V5`    | 2        |
   | `TUOD_V1`                | 2        |
   | `SHANGHAI_V1`            | 2        |
   | `SHANGHAI_V2`            | 2        |
@@ -792,7 +793,7 @@ const ShanghaiCountMetrics = z.object({
 `GroupRecord = <T>(inner: T) => z.record(z.string(), inner)`, keyed by
 `configGroupKey`. `atc-darts-per-target` is gated to Around the Clock
 (`games: ["AROUND_THE_CLOCK"]`, `configSensitive: ["ruleset_version_key",
-"difficulty", "segment_rule"]`); `bobs27-survival` to Bob's 27
+"difficulty", "segment_rule", "variant"]`); `bobs27-survival` to Bob's 27
 (`configSensitive: ["ruleset_version_key", "start_score",
 "miss_penalty_multiplier", "bull_hit_value"]`); `shanghai-count` to Shanghai
 (no `configSensitive` — V1–V3 pool; Score-only sessions are skipped); `training-result` to Singles and Doubles

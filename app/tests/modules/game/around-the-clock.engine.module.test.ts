@@ -1019,9 +1019,9 @@ describe("AroundTheClockEngine — V2 factory, timer and laps", () => {
     const path = rulesOf(v2()).path;
     const hitOn = (index: number): DartObservation => {
       const target = targetAt(path, index);
-      return target.kind === "BULL"
-        ? bullHit("INNER_BULL")
-        : numberHit(target.number, "SINGLE");
+      return "number" in target
+        ? numberHit(target.number, "SINGLE")
+        : bullHit("INNER_BULL");
     };
     for (let index = 0; index <= 20; index += 1) {
       for (let seat = 0; seat < 2; seat += 1) {

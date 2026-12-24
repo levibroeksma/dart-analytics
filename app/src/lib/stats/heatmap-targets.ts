@@ -61,14 +61,18 @@ export function heatmapTargetOptions(
   ];
 }
 
-const OUTER_SINGLE_KEYS: readonly TargetKey[] = Array.from(
-  { length: 20 },
-  (_, i) => formatTargetKey(i + 1, "OUTER_SINGLE"),
-);
+/** The aims of Around the Clock's one-ring paths: every outer single, double and treble, and each bull ring on its own. */
+const ONE_RING_KEYS: readonly TargetKey[] = [
+  ...(["OUTER_SINGLE", "DOUBLE", "TREBLE"] as const).flatMap((zone) =>
+    Array.from({ length: 20 }, (_, i) => formatTargetKey(i + 1, zone)),
+  ),
+  formatTargetKey(25, "OUTER_BULL"),
+  formatTargetKey(25, "INNER_BULL"),
+];
 
-/** Aim keys a game's fold emits beyond its picker keys: Around the Clock's outer-single segment rule aims at `OUTER_SINGLE:n`. */
+/** Aim keys a game's fold emits beyond its picker keys: Around the Clock's doubles, trebles, outer-single and Chase the Dragon paths aim at one ring. */
 const EXTRA_ROW_KEYS: Readonly<Record<string, readonly TargetKey[]>> = {
-  AROUND_THE_CLOCK: OUTER_SINGLE_KEYS,
+  AROUND_THE_CLOCK: ONE_RING_KEYS,
 };
 
 /** The target keys of a per-target card's rows: the picker's keys without "All targets", plus the aims its fold emits beyond them. */
