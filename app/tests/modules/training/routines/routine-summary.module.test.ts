@@ -7,6 +7,7 @@ import {
   summariseScoreThreshold,
   summariseBullseyeCheckout,
   summariseBullUp,
+  summariseMarksRuns,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
@@ -333,5 +334,24 @@ describe("hit rate row", () => {
         .state(),
     );
     expect(summary.rows.at(-1)).toEqual({ label: "Hit rate", value: "—" });
+  });
+});
+
+describe("summariseMarksRuns", () => {
+  it("counts the runs under the game's own label, with a dash for a missing best run", () => {
+    const seat = { marksPerRound: "1.50", darts: 12 };
+    expect(
+      summariseMarksRuns("Cricket", { ...seat, runs: 2, bestRun: 19 }),
+    ).toEqual({
+      label: "Cricket",
+      rows: [
+        { label: "Runs completed", value: "2" },
+        { label: "Best run", value: "19 darts" },
+        { label: "Marks / round", value: "1.50" },
+        { label: "Darts", value: "12" },
+      ],
+    });
+    const open = summariseMarksRuns("Cricket", { ...seat, bestRun: null });
+    expect(open.rows.slice(0, 2).map((row) => row.value)).toEqual(["0", "—"]);
   });
 });
