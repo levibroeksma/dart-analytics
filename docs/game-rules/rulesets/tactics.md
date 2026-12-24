@@ -34,6 +34,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Cut-throat / other cricket variants | V2+ | All | Wanted, unscheduled: each variant's win and scoring rules are undecided, and V2's 1v1 points fold would need a second scoring mode |
 | Minnesota Cricket (a tenth objective, Three-in-a-bed) | V2+ | All | Wanted, unscheduled: the nine objectives are an engine constant (`TACTICS_OBJECTIVES`, `app/src/modules/game/tactics.engine.module.ts:36`), so a tenth is a new engine branch and a config field V1 does not have; the rules also leave gaps (see Open questions) |
 | Three-in-a-bed bonus (points on closing) | V2+ | 2+ | Wanted, unscheduled: depends on Minnesota Cricket's tenth objective, and the source leaves open whether an opponent's closed state gates it |
+| Timed run (3–30 minutes) | V3 | Single | Scheduled for V3 (2026-12-24): a routine step needs a native clock, and V1 ends only on a close-out |
+| New run when time remains | V3 | Single | Scheduled for V3 (2026-12-24), with the timed run: closing out early must not end a timed run; the summary then shows runs completed and the best run |
+| Runs as a routine step (timed) | V3 | Single | Scheduled for V3 (2026-12-24): the point of this version is use in training routines, via the `GAME` exercise type |
+| Timed run in 1v1 | V2+ | 1v1 | Wanted, unscheduled: a routine step seats one player, and a clock would need its own rule for two seats that both have open objectives |
 | Visit = up to 3 darts | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
 
@@ -68,6 +72,11 @@ Before play, a **config screen** shows the session presets.
 | Players    | 1 seat, solo practice; V2 adds a second seat (1v1)          | Shown, chosen by seat |
 | Objectives | 20–15, Bull, Doubles, Triples                               | Shown, locked         |
 | D/T rule   | Slop (any double/treble marks the D/T category)             | Shown, locked         |
+| Game (V3)  | Close out (default) or Time                                 | Editable (Single)     |
+| Minutes (V3) | **10** (min **3**, max **30**), only when Game is Time    | Editable (Single)     |
+
+A guest or bot hides both V3 rows: 1v1 plays V2, which has no clock. Close out
+starts V1, exactly as before.
 
 ## How to play
 
@@ -116,6 +125,13 @@ Triples — are closed. Nothing else bounds a run: no clock, no visit budget. Wh
 a solo run counts as a *win* rather than merely a completed run is still an open
 question below.
 
+**Timed run (V3, Single):** the session ends when the clock reaches 0, and
+nothing else ends it. Closing the ninth objective ends that visit; any darts
+left in it are not thrown. The next visit starts a new run on a clean board. A
+visit still open when the clock reaches 0 is played out first, and an objective
+or a run it closes counts. The clock can be paused, standalone or inside a
+routine; no dart is accepted while it is paused.
+
 **1v1:** the session instead ends when one seat is closed out with a
 point total at least equal to its opponent's (see Finishing). The winner is that
 seat; there is no tie.
@@ -123,6 +139,11 @@ seat; there is no tie.
 ### Result
 
 Darts thrown, and per objective the marks it took to close.
+
+**Timed run (V3, Single):** runs completed, the best run (fewest darts to close
+all nine), and marks per round and darts over the whole session. A run still
+open at the end counts for marks per round and darts, never as a completed run.
+With no completed run, the best run is blank.
 
 **1v1:** each seat's points and darts, and the winner.
 
@@ -136,6 +157,10 @@ Darts thrown, and per objective the marks it took to close.
 - **Points-first** (V2, 1v1) — the auto rule once an opponent exists: a double or
   treble on an owned 15–20 number scores on it before it can mark Doubles or
   Triples.
+- **Timed run** (V3, Single) — the session lasts a set number of minutes (3–30,
+  default 10) instead of ending on the close-out.
+- **New run** (V3, Single) — in a timed run, closing all nine objectives with
+  time left starts again on a clean board and counts one completed run.
 - **Strict** Tactics (only 15–20 doubles/trebles count for D/T categories)
 - Standard **Cricket** without Doubles/Triples categories
 - **Cut-throat** and other cricket family variants
@@ -171,6 +196,8 @@ Darts thrown, and per objective the marks it took to close.
 | **Dead**           | V2      | Closed by all players → no further scoring.                              |
 | **Excess marks**   | V2      | Marks beyond the third on a number; they score while the opponent has it open. |
 | **Points-first**   | V2      | In 1v1 a D/T on an owned 15–20 number scores on it, marking D/T only once dead. |
+| **Timed run**      | V3      | A solo session that ends on its clock, not on the close-out.             |
+| **New run**        | V3      | In a timed run, a clean board after all nine objectives are closed.      |
 | **Slop**           | V1      | Any double/treble on the board marks the Doubles/Triples category.       |
 | **Strict**         | V2+     | Only doubles/trebles among 15–20 mark those categories.                  |
 | **Auto rule**      | V1      | A D/T on 15–20 marks its number while open, else the D/T category.       |
@@ -207,6 +234,11 @@ as-built description.
   because a dart's points depend on the opponent's marks at that moment; `score`
   stays the dart's board score. The points-first auto rule is a fold of the same
   facts, so a V1 log still folds as it did.
+- **Timed run (V3):** no new stored fact and no schema change. Capture pairs,
+  dart facts and the single `EXERCISE_BLOCK` stage are V1's; the minutes live in
+  the configuration snapshot. Completed runs, the best run and marks per round
+  are folded from the dart log: a visit whose dart closes the ninth objective is
+  the last of its run.
 - **Minnesota Cricket (V2+):** Three-in-a-bed is folded from the three dart
   facts of one visit — number and ring identical on all three; no new stored
   fact. Whether those darts also mark other objectives is an open question
