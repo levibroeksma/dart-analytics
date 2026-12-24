@@ -749,7 +749,7 @@ The frontend can respond by playing the configured ping sound.
 
 **Warm-Up Advanced** (seed `0026`, D359, 2026-09-23): a second `WARM_UP` system template on the same `WARM_UP_V1` ruleset, sections narrowed to one number each — 20, 3, 6, 11 — then the bull, so the highlight outlines a single slice. Offered by the routine builder via `v_exercise_template_catalog`; no routine seeded. Rules: `docs/game-rules/training/exercises/warm-up.md`.
 
-**Twenties Warm-Up** (2026-12-24): a third `WARM_UP` system template on `WARM_UP_V1`, one section on the 20. It is step 1 of the **Pre-Match Warm-Up** system routine (20 minutes: Twenties Warm-Up 10, Cricket Numbers 5, Double Down 5), seeded together in `database/seeds/20261224183849_pre_match_warm_up_routine.sql`. Rules: `docs/game-rules/training/routines/pre-match-warm-up.md` ([pending:pre-match-warm-up-steps]).
+**Twenties Warm-Up** (2026-12-24): a third `WARM_UP` system template on `WARM_UP_V1`, one section on the 20. It is step 1 of the **Pre-Match Warm-Up** system routine (20 minutes: Twenties Warm-Up 10, Cricket Numbers 5, Double Down 5), seeded together in `database/seeds/20261224183849_pre_match_warm_up_routine.sql`. Rules: `docs/game-rules/training/routines/pre-match-warm-up.md` (D0656).
 
 The warm-up should not invent artificial performance metrics simply to conform to analytics exercises.
 
@@ -1196,7 +1196,7 @@ marks to close (fixed): 3
 
 Every dart goes at the number in play. Single 1 mark, double 2, treble 3; outer bull 1, bullseye 2. The third mark closes the number and the next dart goes at the next one, also inside a visit; extra marks are dropped. After the bull a new lap starts at the 20, until the time runs out. Rules: `docs/game-rules/training/exercises/cricket-numbers.md`.
 
-**Implemented** (`CRICKET_NUMBERS_V1`, `app/src/modules/training/exercises/cricket-numbers.engine.module.ts`): empty configuration; folds through the Track kernel ([pending:pre-match-warm-up-steps]). Each dart stores the number as intent, with no zone. The step headline is `closed`. Routine step only in V1 (2026-12-24).
+**Implemented** (`CRICKET_NUMBERS_V1`, `app/src/modules/training/exercises/cricket-numbers.engine.module.ts`): empty configuration; folds through the Track kernel (D0656). Each dart stores the number as intent, with no zone. The step headline is `closed`. Routine step only in V1 (2026-12-24).
 
 ---
 
@@ -1212,7 +1212,7 @@ outshots (fixed): 41 to 80, drawn at random
 
 One visit per try, X01 double-out, free aim. A failed try keeps the outshot; a checkout draws a different one, until the time runs out. Rules: `docs/game-rules/training/exercises/double-down.md`.
 
-**Implemented** (`DOUBLE_DOWN_V1`, `app/src/modules/training/exercises/double-down.engine.module.ts`): configuration `{drawSeed}`, minted by the server per run as for Random Checkout (D424); folds through the Checkout kernel with the unreachable rule ([pending:pre-match-warm-up-steps]). One `turns` row per try. Metrics and headline are Random Checkout's. Routine step only in V1 (2026-12-24).
+**Implemented** (`DOUBLE_DOWN_V1`, `app/src/modules/training/exercises/double-down.engine.module.ts`): configuration `{drawSeed}`, minted by the server per run as for Random Checkout (D424); folds through the Checkout kernel with the unreachable rule (D0656). One `turns` row per try. Metrics and headline are Random Checkout's. Routine step only in V1 (2026-12-24).
 
 ---
 
