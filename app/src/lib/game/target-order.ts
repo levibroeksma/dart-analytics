@@ -1,5 +1,5 @@
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
-import type { TargetOrderMode } from "./types";
+import type { SinglesTargetSet, TargetOrderMode } from "./types";
 
 /**
  * The default V1 order: 1..20, then BULL. Also the shape `target_order`
@@ -34,8 +34,19 @@ export function randomTargetOrder(): number[] {
   return order;
 }
 
-export function targetOrderFor(mode: TargetOrderMode): number[] {
+function fullTargetOrderFor(mode: TargetOrderMode): number[] {
   if (mode === "HIGH_TO_LOW") return descendingTargetOrder();
   if (mode === "RANDOM") return randomTargetOrder();
   return ascendingTargetOrder();
+}
+
+/** The targets of `targetSet` in `mode`'s order; `NUMBERS_ONLY` leaves BULL out. */
+export function targetOrderFor(
+  mode: TargetOrderMode,
+  targetSet: SinglesTargetSet = "NUMBERS_AND_BULL",
+): number[] {
+  const order = fullTargetOrderFor(mode);
+  return targetSet === "NUMBERS_ONLY"
+    ? order.filter((target) => target !== BULL_TARGET_NUMBER)
+    : order;
 }

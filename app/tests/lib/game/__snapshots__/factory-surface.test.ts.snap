@@ -4788,6 +4788,7 @@ exports[`factory surface > singlesTrainingSetup 1`] = `
   "starterIndex:number",
   "starterOpen:boolean",
   "starterOptions:function",
+  "targetSet:string",
 ]
 `;
 

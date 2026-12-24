@@ -5,13 +5,13 @@
  * @param {string} label Label text, rendered as-is (pass caps)
  * @param {string} model Setup field the toggle binds
  * @param {{ value: string; label: string }[]} options Toggle options
- * @param {string} hint Alpine expression for the caption under the control
+ * @param {string} [hint] Alpine expression for the caption under the control
  */
 interface Props {
   label: string;
   model: string;
   options: { value: string; label: string }[];
-  hint: string;
+  hint?: string;
 }
 
 // Props

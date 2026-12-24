@@ -259,7 +259,7 @@ view-backed end to end (D63).
 
 The route segment is `:gameTypeKey` (`game_types.implementation_key`), not
 `:rulesetKey` (D367 decision 1): a game page spans ruleset versions (e.g.
-Singles V1–V3), and `configSensitive` (§2) is what keeps versions from
+Singles V1–V4), and `configSensitive` (§2) is what keeps versions from
 blending within it. One generic section route keeps the route count flat as
 insights grow; the registry, not the router, is what grows. Full contracts
 for every built route are in `06-API/04-Endpoint-Contracts.md`.

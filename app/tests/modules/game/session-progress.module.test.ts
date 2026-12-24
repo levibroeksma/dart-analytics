@@ -609,6 +609,20 @@ describe("summarizeProgress — SINGLES / DOUBLES_TRAINING", () => {
     ).toEqual({ detail: "Low → High", big: { value: "1", label: "TARGET" } });
   });
 
+  it("SINGLES_V4 shares the summary on its 20-number path", () => {
+    const numbersOnly = {
+      ...singlesConfig,
+      orderMode: "HIGH_TO_LOW" as const,
+      targetSet: "NUMBERS_ONLY" as const,
+      targetOrder: Array.from({ length: 20 }, (_, i) => 20 - i),
+      scoringMode: "ONE_EIGHTY" as const,
+    };
+    expect(summarizeProgress("SINGLES_V4", numbersOnly, EMPTY_FACTS)).toEqual({
+      detail: "High → Low",
+      big: { value: "20", label: "TARGET" },
+    });
+  });
+
   it("leaves the detail blank for an order mode it does not know", () => {
     expect(
       summarizeProgress(

@@ -72,6 +72,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("SinglesV3Config");
   });
 
+  it("covers SinglesV4Config's target_order and scoring_mode refinements", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("SinglesV4Config");
+  });
+
   it("covers AroundTheClockV2Config's UNTIMED/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

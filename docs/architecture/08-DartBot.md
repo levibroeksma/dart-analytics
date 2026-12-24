@@ -397,6 +397,7 @@ The simulation always runs in millimetres. **Capture mode decides how much of it
 | `DOUBLES_TRAINING_V2` | DETAILED_DARTS · VISUAL_BOARD      | `PER_SEAT`       | Dictated       | `DartObservation` per dart                                                 |
 | `SHANGHAI_V1`         | DETAILED_DARTS · VISUAL_BOARD      | `PER_SEAT`       | Dictated       | `DartObservation` per dart                                                 |
 | `SINGLES_V1`          | DETAILED_DARTS · VISUAL_BOARD      | `PER_SEAT`       | Dictated       | `DartObservation` per dart                                                 |
+| `SINGLES_V4`          | DETAILED_DARTS · VISUAL_BOARD      | `PER_SEAT`       | Dictated       | `DartObservation` per dart (2026-12-24)                                    |
 | `SCORE_TRAINING_V1`   | QUICK_SCORE · VISUAL_BOARD         | `PER_SEAT`       | Score Training | `DartObservation`, or a visit total under QUICK_SCORE                      |
 | `501_V1`              | QUICK_SCORE · VISUAL_BOARD         | **`SHARED`**     | X01            | `DartObservation`, or `FiveOhOneVisitInput` under QUICK_SCORE              |
 | `501_V3`              | QUICK_SCORE · VISUAL_BOARD         | **`SHARED`**     | X01            | As `501_V1`; every in and out rule, never Speed 501 (2026-12-24)           |

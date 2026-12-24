@@ -60,4 +60,21 @@ describe("targetOrderFor", () => {
       spy.mockRestore();
     }
   });
+
+  it("leaves BULL out of every mode for NUMBERS_ONLY", () => {
+    const numbers = ASCENDING.slice(0, 20);
+    expect(targetOrderFor("LOW_TO_HIGH", "NUMBERS_ONLY")).toEqual(numbers);
+    expect(targetOrderFor("HIGH_TO_LOW", "NUMBERS_ONLY")).toEqual(
+      [...numbers].reverse(),
+    );
+    const random = targetOrderFor("RANDOM", "NUMBERS_ONLY");
+    expect(random).toHaveLength(20);
+    expect(new Set(random)).toEqual(new Set(numbers));
+  });
+
+  it("keeps BULL for NUMBERS_AND_BULL", () => {
+    expect(targetOrderFor("LOW_TO_HIGH", "NUMBERS_AND_BULL")).toEqual(
+      ASCENDING,
+    );
+  });
 });

@@ -33,9 +33,7 @@ import { orderModeLabel } from "@lib/game/play-subtitle";
 import type {
   RulesetVersionKey,
   DartbotSeat,
-  SinglesSnapshot,
-  SinglesV2Snapshot,
-  SinglesV3Snapshot,
+  SinglesV4Snapshot,
 } from "@lib/types";
 import type {
   BoardTarget,
@@ -48,6 +46,7 @@ import type {
 } from "@modules/types";
 import type {
   BotPacing,
+  SinglesConfigSnapshot,
   SinglesPreviewSegment,
   SinglesTrainingPlayContext,
   SinglesTrainingResultsSnapshot,
@@ -68,10 +67,8 @@ const RESUMABLE_RULESET_VERSIONS = new Set<RulesetVersionKey>([
   "SINGLES_V1",
   "SINGLES_V2",
   "SINGLES_V3",
+  "SINGLES_V4",
 ]);
-
-type SinglesConfigSnapshot =
-  SinglesSnapshot | SinglesV2Snapshot | SinglesV3Snapshot;
 
 const EMPTY_SEGMENTS: readonly SinglesPreviewSegment[] = [
   { status: "empty" },
@@ -93,7 +90,7 @@ type TargetHitCategory = "SINGLE" | "DOUBLE" | "TREBLE";
 /**
  * Which ring `dart` hit on `target`, or `null` when it landed on a different
  * number, a bounce-out/outer-ring zone, or missed the board entirely — the
- * same "on target" rule `trainingPointsFor` scores by, but independent of
+ * same "on target" rule `scoresOn` reads, but independent of
  * configured point values so a 0-point ring still counts as a hit.
  */
 function targetHitCategory(
@@ -152,7 +149,9 @@ function ringCountLabel(
 
 /** Mirrors the engine's own (unexported) `scoringModeOf` — same
  * module-boundary duplication as `SINGLE_ZONE_KEYS` above. */
-function scoringModeOf(config: SinglesConfigSnapshot): "STANDARD" | "ACCURACY" {
+function scoringModeOf(
+  config: SinglesConfigSnapshot,
+): SinglesV4Snapshot["scoringMode"] {
   return "scoringMode" in config ? config.scoringMode : "STANDARD";
 }
 
@@ -187,14 +186,18 @@ function standardPointsFor(
   return 0;
 }
 
-function trainingPointsFor(
+/** Whether `dart` scores a training point. Under `ONE_EIGHTY` every ring of the target does. */
+function scoresOn(
   target: BoardTarget,
   config: SinglesConfigSnapshot,
   dart: DartFact,
-): number {
-  return scoringModeOf(config) === "ACCURACY"
-    ? accuracyPointsFor(target, dart)
-    : standardPointsFor(target, config, dart);
+): boolean {
+  const scoringMode = scoringModeOf(config);
+  if (scoringMode === "ONE_EIGHTY")
+    return targetHitCategory(target, dart) !== null;
+  return scoringMode === "ACCURACY"
+    ? accuracyPointsFor(target, dart) > 0
+    : standardPointsFor(target, config, dart) > 0;
 }
 
 /**
@@ -215,13 +218,13 @@ function previewSegmentsFor(
   const seatRoundIndex = lastTurnSeatRound(turns);
   return playPreviewSegments(turns, hiddenTurnKey, (dart) => {
     const target = targetAt(numbersPath(config.targetOrder), seatRoundIndex);
-    return trainingPointsFor(target, config, dart) > 0 ? "hit" : "miss";
+    return scoresOn(target, config, dart) ? "hit" : "miss";
   });
 }
 
 /**
  * A seat's own outcome label for the results screen. `LOST` covers both a
- * solo HARD/EXTREME failure and the failing seat itself in 1v1; `WON` is
+ * solo failed mandatory hit and the failing seat itself in 1v1; `WON` is
  * the surviving seat when elimination (not score-compare) decided the
  * match. Both are new terminal outcomes alongside the existing
  * score-compare-only `COMPLETE`/`TIE`.
@@ -470,13 +473,16 @@ const singlesTrainingPlayMethods = {
       rulesetVersionKey,
       (engine) => (engine instanceof SinglesTrainingEngine ? engine : null),
       (priorConfig) => {
-        const targetOrder = targetOrderFor(priorConfig.orderMode);
+        const targetSet =
+          "targetSet" in priorConfig ? priorConfig.targetSet : undefined;
+        const targetOrder = targetOrderFor(priorConfig.orderMode, targetSet);
         return {
           snapshot: { ...priorConfig, targetOrder },
           wire: {
             order_mode: priorConfig.orderMode,
             target_order: targetOrder,
             difficulty: priorConfig.difficulty,
+            ...(targetSet ? { target_set: targetSet } : {}),
             ...("scoringMode" in priorConfig
               ? { scoring_mode: priorConfig.scoringMode }
               : {}),
@@ -491,10 +497,10 @@ export function singlesTrainingPlay() {
   return {
     ...playScreenState<SinglesTrainingEngine, SinglesTrainingResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions<
-      SinglesSnapshot | SinglesV2Snapshot,
-      SinglesTrainingEngine
-    >({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
+    ...boardPlayActions<SinglesConfigSnapshot, SinglesTrainingEngine>({
+      gameTypeKey: GAME_TYPE_KEY,
+      resume: resumeEngine,
+    }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
     ...singlesTrainingPlayMethods,
