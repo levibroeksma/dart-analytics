@@ -27,6 +27,12 @@ const MINUTES_PRESET = {
   configuration: { duration_type: "MINUTES", duration_value: 5 },
 } as any;
 
+const DEFAULT_RULES = {
+  dart_budget: 9,
+  fail_rule: "EASY",
+  safehouse: false,
+};
+
 describe("oneTwentyOneSetup", () => {
   let store: OneTwentyOneSetupContext["$store"];
 
@@ -332,11 +338,11 @@ describe("oneTwentyOneSetup", () => {
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
           gameTypeKey: "ONE_TWENTY_ONE",
-          rulesetVersionKey: "121_V2",
+          rulesetVersionKey: "121_V3",
           config: {
             source: "template",
             templateRef: "tmpl-target",
-            overrides: { duration_type: "TARGET" },
+            overrides: { duration_type: "TARGET", ...DEFAULT_RULES },
           },
         }),
       );
@@ -374,7 +380,11 @@ describe("oneTwentyOneSetup", () => {
           config: {
             source: "template",
             templateRef: "tmpl-rounds",
-            overrides: { duration_type: "ROUNDS", duration_value: 50 },
+            overrides: {
+              duration_type: "ROUNDS",
+              duration_value: 50,
+              ...DEFAULT_RULES,
+            },
           },
         }),
       );
@@ -404,7 +414,11 @@ describe("oneTwentyOneSetup", () => {
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
           config: expect.objectContaining({
-            overrides: { duration_type: "MINUTES", duration_value: 3 },
+            overrides: {
+              duration_type: "MINUTES",
+              duration_value: 3,
+              ...DEFAULT_RULES,
+            },
           }),
         }),
       );
@@ -441,6 +455,48 @@ describe("oneTwentyOneSetup", () => {
         }),
       );
     });
+
+    it.each([
+      ["HARD", true, true],
+      ["EXTREME", false, false],
+      ["EASY", true, false],
+    ] as const)(
+      "sends the chosen rules: %s with safehouse %s goes out as %s",
+      async (failRule, safehouse, sent) => {
+        const setup = createSetup({
+          presets: [TARGET_PRESET],
+          dartBudget: "3",
+          failRule,
+          safehouse,
+        });
+        vi.mocked(sessionsApi.createSession).mockResolvedValue({
+          sessionId: "new-session-id",
+          participants: [
+            {
+              ref: "participant-1",
+              displayName: "Player",
+              participantTypeKey: "PLAYER",
+            },
+          ],
+        } as any);
+        vi.stubGlobal("location", { href: "" });
+
+        await setup.start();
+
+        expect(sessionsApi.createSession).toHaveBeenCalledWith(
+          expect.objectContaining({
+            config: expect.objectContaining({
+              overrides: {
+                duration_type: "TARGET",
+                dart_budget: 3,
+                fail_rule: failRule,
+                safehouse: sent,
+              },
+            }),
+          }),
+        );
+      },
+    );
 
     it("errors when no preset matches the mode", async () => {
       const setup = createSetup({
@@ -583,16 +639,10 @@ describe("oneTwentyOneSetup", () => {
     });
   });
 
-  describe("guested 1v1 resolves 121_V1", () => {
-    const V1_PRESET = {
-      configurationTemplateId: "tmpl-v1-standard",
-      name: "121 — Standard",
-      configuration: {},
-    } as any;
-
-    it("resolves the 121_V1 ruleset key and its duration-type-less preset once a guest is added, with no duration overrides", async () => {
+  describe("guested 1v1 stays on the 170 target", () => {
+    it("locks a rounds choice back to the 170 target once a guest is added", async () => {
       const setup = createSetup({
-        presets: [V1_PRESET, TARGET_PRESET, ROUNDS_PRESET, MINUTES_PRESET],
+        presets: [TARGET_PRESET, ROUNDS_PRESET, MINUTES_PRESET],
         durationType: "ROUNDS",
         durationValue: 20,
       });
@@ -619,10 +669,11 @@ describe("oneTwentyOneSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "121_V1",
+          rulesetVersionKey: "121_V3",
           config: {
             source: "template",
-            templateRef: "tmpl-v1-standard",
+            templateRef: "tmpl-target",
+            overrides: { duration_type: "TARGET", ...DEFAULT_RULES },
           },
         }),
       );
@@ -636,7 +687,7 @@ describe("oneTwentyOneSetup", () => {
 
     it("seats the guest first as side A when the guest won the starter step", async () => {
       const setup = createSetup({
-        presets: [V1_PRESET, TARGET_PRESET, ROUNDS_PRESET, MINUTES_PRESET],
+        presets: [TARGET_PRESET, ROUNDS_PRESET, MINUTES_PRESET],
         durationType: "ROUNDS",
         durationValue: 20,
       });
@@ -682,9 +733,9 @@ describe("oneTwentyOneSetup", () => {
       expect(location.href).toBe("/games/121/play");
     });
 
-    it("a seated bot starts a 121_V1 session with a 2-seat DARTBOT participants array", async () => {
+    it("a seated bot starts a 121_V3 session with a 2-seat DARTBOT participants array", async () => {
       const setup = createSetup({
-        presets: [V1_PRESET, TARGET_PRESET, ROUNDS_PRESET, MINUTES_PRESET],
+        presets: [TARGET_PRESET, ROUNDS_PRESET, MINUTES_PRESET],
         durationType: "TARGET",
         durationValue: null,
       });
@@ -713,7 +764,7 @@ describe("oneTwentyOneSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "121_V1",
+          rulesetVersionKey: "121_V3",
           participants: [
             { participantTypeKey: "PLAYER", sideKey: "A" },
             { participantTypeKey: "DARTBOT", level: 8, sideKey: "B" },

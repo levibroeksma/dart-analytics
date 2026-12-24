@@ -1,4 +1,8 @@
-import { OneTwentyOneConfig, OneTwentyOneV2Config } from "@lib/types";
+import {
+  OneTwentyOneConfig,
+  OneTwentyOneV2Config,
+  OneTwentyOneV3Config,
+} from "@lib/types";
 import type { z } from "zod";
 import type { RulesetValidator } from "@services/interfaces";
 import {
@@ -27,8 +31,8 @@ const MAX_VISIT_SCORE = 180;
  * capped at 180. Under ANALYTICS + VISUAL_BOARD every dart carries a landing
  * coordinate, re-derived and cross-checked by `validateVisualBoardTurns` —
  * mirrors `five-oh-one.validator.ts`. `validateBatch` never reads `config`
- * against a schema — only `validateConfig` does — so `121_V1` and `121_V2`
- * share this one implementation, parameterised only by which config schema
+ * against a schema — only `validateConfig` does — so every 121 version
+ * shares this one implementation, parameterised only by which config schema
  * `validateConfig` parses against.
  */
 function createOneTwentyOneValidator(
@@ -75,3 +79,6 @@ export const oneTwentyOneValidator: RulesetValidator =
 
 export const oneTwentyOneV2Validator: RulesetValidator =
   createOneTwentyOneValidator(OneTwentyOneV2Config);
+
+export const oneTwentyOneV3Validator: RulesetValidator =
+  createOneTwentyOneValidator(OneTwentyOneV3Config);

@@ -218,6 +218,10 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("121_V2")).toBeDefined();
   });
 
+  it("returns the 121 V3 validator for 121_V3", () => {
+    expect(getRulesetValidator("121_V3")).toBeDefined();
+  });
+
   it("returns the Shanghai V2 validator for SHANGHAI_V2", () => {
     expect(getRulesetValidator("SHANGHAI_V2")).toBeDefined();
   });

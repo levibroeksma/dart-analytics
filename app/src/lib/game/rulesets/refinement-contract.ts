@@ -6,6 +6,7 @@ import {
   MulliganConfig,
   BingoDartsConfig,
   OneTwentyOneV2Config,
+  OneTwentyOneV3Config,
   ScoreTrainingConfig,
   ShanghaiV3Config,
   SinglesConfig,
@@ -441,6 +442,36 @@ const oneTwentyOneV2Contract: SchemaRefinementContract<OneTwentyOneV2Input> = {
   ],
 };
 
+type OneTwentyOneV3Input = z.input<typeof OneTwentyOneV3Config>;
+
+const oneTwentyOneV3Base = {
+  dart_budget: 9,
+  fail_rule: "EASY",
+  safehouse: false,
+} satisfies Partial<OneTwentyOneV3Input>;
+
+/** A `121_V2` probe with V3's required fields added. */
+function withOneTwentyOneV3Base(probe: {
+  label: string;
+  config: OneTwentyOneV2Input;
+}): { label: string; config: OneTwentyOneV3Input } {
+  return {
+    label: probe.label,
+    config: { ...oneTwentyOneV3Base, ...probe.config },
+  };
+}
+
+/** `OneTwentyOneV3Config` bounds `duration_value` exactly as V2 does, so it probes V2's cases; its other fields are enumerable. */
+const oneTwentyOneV3Contract: SchemaRefinementContract<OneTwentyOneV3Input> = {
+  schemaName: "OneTwentyOneV3Config",
+  schema: OneTwentyOneV3Config,
+  fields: oneTwentyOneV2Contract.fields.map(({ field, accept, reject }) => ({
+    field,
+    accept: accept.map(withOneTwentyOneV3Base),
+    reject: reject.map(withOneTwentyOneV3Base),
+  })),
+};
+
 type TuodInput = z.input<typeof TuodConfig>;
 
 const tuodBase = {
@@ -763,6 +794,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   singlesTrainingV3Contract,
   doublesTrainingContract,
   oneTwentyOneV2Contract,
+  oneTwentyOneV3Contract,
   tuodContract,
   aroundTheClockV2Contract,
   fiveOhOneV2Contract,

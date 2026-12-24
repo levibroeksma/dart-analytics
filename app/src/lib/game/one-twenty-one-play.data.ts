@@ -27,6 +27,7 @@ import {
   isInputBlocked,
   releaseHeldDart,
   undoBotAwareVisit,
+  variantsPlayAgain,
 } from "@lib/game/play-lifecycle";
 import {
   checkoutPercentageDisplay,
@@ -62,15 +63,13 @@ import type {
 import {
   OneTwentyOneEngine,
   oneTwentyOneEngineFactory,
+  oneTwentyOneVisitsPerAttempt,
 } from "@modules/game/one-twenty-one.engine.module";
 
 const GAME_TYPE_KEY = "ONE_TWENTY_ONE";
 const DARTS_PER_VISIT = 3;
 
-/** Three visits make one 121 attempt, so an attempt is nine darts. */
-const DARTS_PER_ATTEMPT = 3 * DARTS_PER_VISIT;
-
-const RESUMABLE_RULESET_VERSIONS = new Set(["121_V1", "121_V2"]);
+const RESUMABLE_RULESET_VERSIONS = new Set(["121_V1", "121_V2", "121_V3"]);
 
 /**
  * Rebuilds the engine for the persisted session, replaying the store's fact
@@ -175,7 +174,7 @@ function statsFor(
   return {
     participantRef: seat.participantRef,
     sideKey: seat.sideKey,
-    target: seat.currentTarget,
+    target: seat.highestTarget,
     visits: seatTurns.length,
     average: seatTurns.length === 0 ? 0 : total / seatTurns.length,
     checkoutPercentage,
@@ -190,7 +189,7 @@ function computeStats(
   inputModeKey: string | null,
 ): OneTwentyOneResultsSnapshot {
   return {
-    target: state.seats[0].currentTarget,
+    target: state.seats[0].highestTarget,
     winningSideKey: state.winningSideKey,
     status: state.status === "WON" ? "WON" : "COMPLETE",
     seats: state.seats.map((seat) =>
@@ -251,6 +250,12 @@ const oneTwentyOnePlayMethods1 = {
       (candidate) => candidate.participantRef === seatRef,
     );
     return seat?.visitsThisAttempt ?? 0;
+  },
+
+  /** Visits one attempt allows under this session's dart budget. */
+  visitsPerAttempt(this: OneTwentyOnePlayContext): number {
+    const config = this.$store.game.configSnapshot;
+    return config ? oneTwentyOneVisitsPerAttempt(config) : 3;
   },
 
   visitsThisAttempt(this: OneTwentyOnePlayContext): number {
@@ -314,7 +319,7 @@ const oneTwentyOnePlayMethods1 = {
       rounds == null
         ? `ATTEMPT ${attempt}`
         : `ATTEMPT ${Math.min(attempt, rounds)} OF ${rounds}`,
-      `${DARTS_PER_ATTEMPT} DARTS`,
+      `${this.visitsPerAttempt() * DARTS_PER_VISIT} DARTS`,
     ]);
   },
 
@@ -541,8 +546,8 @@ const oneTwentyOnePlayMethods2 = {
   /**
    * Replays the same configuration template the first session used,
    * against whichever ruleset version that session actually used —
-   * `121_V1` stays on `121_V1`, `121_V2` stays on `121_V2` and its own
-   * `duration_type`/`duration_value`. Delegates to `play-lifecycle.ts`'s
+   * `121_V1` stays on `121_V1`, `121_V2` on `121_V2`. A `121_V3` replay
+   * resends every rule setting, since no preset carries them. Delegates to `play-lifecycle.ts`'s
    * shared `runPlayAgain`.
    */
   async playAgain(this: OneTwentyOnePlayContext) {
@@ -558,7 +563,9 @@ const oneTwentyOnePlayMethods2 = {
       GAME_TYPE_KEY,
       rulesetVersionKey,
       (engine) => (engine instanceof OneTwentyOneEngine ? engine : null),
-      undefined,
+      rulesetVersionKey === "121_V3"
+        ? variantsPlayAgain<OneTwentyOneConfig>(rulesetVersionKey)
+        : undefined,
       () => {
         resetTimerStoreFields(this);
         this.pendingCheckoutScore = null;
