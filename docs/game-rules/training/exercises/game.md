@@ -184,7 +184,7 @@ even where the game supports 1v1 standalone.
 - **Currently eligible:** `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`,
   `AROUND_THE_CLOCK_V2` (D360, `decisions/game-engine/`), `SINGLES_V5`
   (D0654, `decisions/game-engine/`), `BOBS27_V3` and
-  `501_V3` ([pending:bobs27-v3-timed-routine-step]), `SHANGHAI_V4`
+  `501_V3` (D0655), `SHANGHAI_V4`
   ([pending:shanghai-v4-timed]). `121_V1` is
   **not**: it is TARGET-only, with no timed mode, even though it declares the
   same capture pair as `121_V2`. Declaring the pair is necessary and not

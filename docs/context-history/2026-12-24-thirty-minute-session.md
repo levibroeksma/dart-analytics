@@ -1,4 +1,4 @@
-The Thirty-Minute Session routine ([pending:bobs27-v3-timed-routine-step]):
+The Thirty-Minute Session routine (D0655):
 
 - New ruleset version `BOBS27_V3` (seed `20261224182553_bobs27_v3_ruleset.sql`, which holds its own 2 capability rows): Easy Bob's 27 with a clock of 3 to 30 minutes, solo, started by a routine step only.
 - `BOBS27_V3` and `501_V3` are routine-eligible (`ROUTINE_GAME_STEPS`, `STEP_ADAPTERS`).
