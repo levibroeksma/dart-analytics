@@ -5,6 +5,9 @@
 -- version supports. Mirrors app/src/lib/game/rulesets/
 -- capabilities.ts; a parity test proves the two agree.
 --
+-- Closed to new rulesets: a new ruleset declares its rows in its
+-- own seed, so two open pull requests never edit this list.
+--
 -- Migration 0020 adds the composite foreign key from
 -- exercise_sessions to this table, so every combination any
 -- existing session already uses MUST be present here before
