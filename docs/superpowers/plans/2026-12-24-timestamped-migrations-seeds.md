@@ -12,9 +12,9 @@
 
 ## Global Constraints
 
-- Name: `YYYYMMDDHHMMSS_<slug>.sql`, UTC. Frozen range: migrations `0058`, seeds and verification `0105`.
+- Name: `YYYYMMDDHHMMSS_<slug>.sql`, UTC. Frozen range: migrations `0058`, seeds `0106`, verification `0105`.
 - No existing file is renamed. No applied migration is edited. No new dependency.
-- PR 1583 landed first, with `0105`.
+- PR 1583 (`0105`) and PR 1577 (`0106`) landed first.
 
 ## Review Focus
 

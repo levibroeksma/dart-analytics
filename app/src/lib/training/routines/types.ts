@@ -38,6 +38,7 @@ import type { HalvingDoublesEngine } from "@modules/training/exercises/halving-d
 import type { CheckoutTiersEngine } from "@modules/training/exercises/checkout-tiers.engine.module";
 import type { JdcChallengeEngine } from "@modules/training/exercises/jdc-challenge.engine.module";
 import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequence.engine.module";
+import type { ExactTotalEngine } from "@modules/training/exercises/exact-total.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -99,6 +100,7 @@ export type ExerciseEngineSlots = Pick<
   | "checkoutTiersEngine"
   | "jdcChallengeEngine"
   | "closeSequenceEngine"
+  | "exactTotalEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -187,6 +189,7 @@ type NumberReadouts = {
   halvingDoubles: "Points" | "Left";
   checkoutTiers: "Points" | "Left" | "Checkouts";
   jdcChallenge: "Total" | "LowNumbers" | "Doubles" | "HighNumbers";
+  exactTotal: "Total" | "Left" | "AttemptDart";
 };
 
 /** Panel readouts that show a label: exercise prefix to readout names. */
@@ -214,6 +217,7 @@ type LabelReadouts = {
   halvingDoubles: "TargetLabel" | "Hit" | "LastResult";
   checkoutTiers: "LastResult";
   closeSequence: "TargetLabel" | "TargetHits" | "Closed" | "Rate";
+  exactTotal: "LastResult" | "Successes" | "DartsPerSuccess";
 };
 
 /** The full readout names of such a map, `bullRunTotal` for `bullRun: "Total"`. */
@@ -239,7 +243,7 @@ type ExerciseReadouts = PathChipReadouts<PathExercise> &
   Record<ReadoutName<NumberReadouts>, Readout<number>> &
   Record<ReadoutName<LabelReadouts>, Readout<string>> &
   Record<
-    `record${"HitCount" | "Switchblade" | "DoublesLock" | "HalveIt" | "SnakesLadders" | "Switching" | "DoublePattern" | "TargetScoring" | "SwitchingChain" | "ScoreThreshold" | "BullseyeCheckout" | "BullUp" | "CheckoutSequence" | "RandomCheckout" | "VisitPath" | "DoublesCountdown" | "MarksToClose" | "BullRun" | "CheckoutPyramid" | "SetupFinish" | "HalvingDoubles" | "CheckoutTiers" | "JdcChallenge" | "CloseSequence"}Dart`,
+    `record${"HitCount" | "Switchblade" | "DoublesLock" | "HalveIt" | "SnakesLadders" | "Switching" | "DoublePattern" | "TargetScoring" | "SwitchingChain" | "ScoreThreshold" | "BullseyeCheckout" | "BullUp" | "CheckoutSequence" | "RandomCheckout" | "VisitPath" | "DoublesCountdown" | "MarksToClose" | "BullRun" | "CheckoutPyramid" | "SetupFinish" | "HalvingDoubles" | "CheckoutTiers" | "JdcChallenge" | "CloseSequence" | "ExactTotal"}Dart`,
     DartRecorder
   >;
 
@@ -276,6 +280,7 @@ export type RoutinePlayContext = ExerciseReadouts & {
   checkoutTiersEngine: CheckoutTiersEngine | null;
   jdcChallengeEngine: JdcChallengeEngine | null;
   closeSequenceEngine: CloseSequenceEngine | null;
+  exactTotalEngine: ExactTotalEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -393,6 +398,7 @@ export type RoutinePlayContext = ExerciseReadouts & {
     | CheckoutTiersEngine
     | JdcChallengeEngine
     | CloseSequenceEngine
+    | ExactTotalEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

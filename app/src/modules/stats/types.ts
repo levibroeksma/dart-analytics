@@ -443,6 +443,7 @@ export type DartExerciseKind =
   | "HALVING_DOUBLES"
   | "CHECKOUT_TIERS"
   | "JDC_CHALLENGE"
+  | "EXACT_TOTAL"
   | "CLOSE_SEQUENCE";
 
 /**

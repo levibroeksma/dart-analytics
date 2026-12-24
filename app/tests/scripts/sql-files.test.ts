@@ -40,8 +40,8 @@ const DIRECTORIES: {
   {
     kind: "seed",
     dir: "seeds",
-    frozenMax: 105,
-    frozenCount: 104,
+    frozenMax: 106,
+    frozenCount: 105,
     retired: [24],
     contiguous: true,
   },

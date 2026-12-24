@@ -42,6 +42,7 @@ describe("step adapter registry", () => {
         "CHECKOUT_TIERS",
         "JDC_CHALLENGE",
         "CLOSE_SEQUENCE",
+        "EXACT_TOTAL",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -189,6 +190,7 @@ describe("STEP_ADAPTERS titles", () => {
         "DOUBLES_LOCK": "Doubles Lock",
         "DOUBLES_SNAKES_LADDERS": "Doubles Snakes & Ladders",
         "DOUBLE_PATTERN": "Double Pattern",
+        "EXACT_TOTAL": "Nine Dart Century",
         "GAME:121_V2": "121",
         "GAME:AROUND_THE_CLOCK_V2": "Around the Clock",
         "GAME:SCORE_TRAINING_V1": "Score Training",

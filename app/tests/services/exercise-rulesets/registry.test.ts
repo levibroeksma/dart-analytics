@@ -300,3 +300,14 @@ describe("Close Sequence (Mikko's Megatrain) validator", () => {
     expect(exerciseRulesetWritesDarts("CLOSE_SEQUENCE_V1")).toBe(true);
   });
 });
+
+describe("Exact Total (Nine Dart Century) validator", () => {
+  it("resolves EXACT_TOTAL_V1 to a dart-writing validator of the empty config", () => {
+    const validator = getExerciseRulesetValidator("EXACT_TOTAL_V1");
+    expect(validator?.validateConfig({ config: {} }).ok).toBe(true);
+    expect(validator?.validateConfig({ config: { target: 150 } }).ok).toBe(
+      false,
+    );
+    expect(exerciseRulesetWritesDarts("EXACT_TOTAL_V1")).toBe(true);
+  });
+});

@@ -6,6 +6,7 @@ import {
   threeDartAverageDisplay,
   accuracyDisplay,
   checkoutPercentageDisplay,
+  dartsPerSuccessDisplay,
   firstNineAverageDisplay,
   highestVisitScore,
   visitScoreBandCounts,
@@ -456,5 +457,12 @@ describe("visitScoreBandCounts key order and bounds", () => {
       oneFortyPlus: 2,
       oneEighties: 1,
     });
+  });
+});
+
+describe("dartsPerSuccessDisplay", () => {
+  it("averages to one decimal, and is a dash without a success", () => {
+    expect(dartsPerSuccessDisplay(13, 2)).toBe("6.5");
+    expect(dartsPerSuccessDisplay(0, 0)).toBe("—");
   });
 });

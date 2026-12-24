@@ -33,7 +33,7 @@ Chosen option: "Timestamp names", because it needs no coordination and never ren
 
 The parts of the decision:
 
-* The numbered files are frozen: migrations end at `0058`, seeds at `0105`.
+* The numbered files are frozen: migrations end at `0058`, seeds at `0106`.
 * `npm run db:new` creates each new file. Its header states its purpose and replaces the per-file index in `database/README.md`.
 * A new ruleset declares its capability rows in its own seed. `verification/0007` receives the expected rows from `capabilities.ts`, so no hand-kept list or total exists.
 * A new row takes a literal UUIDv7 that the author generates once, not the next id in a range.
