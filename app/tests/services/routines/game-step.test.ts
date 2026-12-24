@@ -21,6 +21,7 @@ describe("routine game steps", () => {
       "AROUND_THE_CLOCK_V2",
       "BOBS27_V3",
       "BULL_500_V2",
+      "DOUBLES_TRAINING_V3",
       "SCORE_TRAINING_V1",
       "SHANGHAI_V4",
       "SINGLES_V5",
@@ -92,6 +93,9 @@ describe("routine game steps", () => {
       duration_type: "MINUTES",
       duration_value: 12,
     });
+    const doubles: Record<string, unknown> = {};
+    ROUTINE_GAME_STEPS.DOUBLES_TRAINING_V3.applyStepDuration(doubles, 10);
+    expect(doubles).toEqual({ duration_type: "MINUTES", duration_value: 10 });
   });
 
   it("applies the step's minutes to Shanghai, leaving a config its schema accepts", () => {

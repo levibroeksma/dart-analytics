@@ -67,6 +67,7 @@ SELECT '4',
     format('%s catalog row(s)', count(*))
 FROM v_exercise_template_catalog
 WHERE exercise_type_key = 'CHECKOUT_SEQUENCE'
+    AND name = 'Catch 40'
     AND has_default_configuration;
 
 SELECT step, result, check_name, detail

@@ -1,4 +1,7 @@
-import { doublesTrainingV2Validator } from "@services/rulesets/doubles-training/doubles-training.validator";
+import {
+  doublesTrainingV2Validator,
+  doublesTrainingV3Validator,
+} from "@services/rulesets/doubles-training/doubles-training.validator";
 import { describe, it, expect } from "vitest";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import { mickeyMouseValidator } from "@services/rulesets/mickey-mouse/mickey-mouse.validator";
@@ -204,6 +207,12 @@ describe("getRulesetValidator", () => {
 
   it("returns the Mickey Mouse validator for MICKEY_MOUSE_V1", () => {
     expect(getRulesetValidator("MICKEY_MOUSE_V1")).toBe(mickeyMouseValidator);
+  });
+
+  it("returns the Doubles Training V3 validator for DOUBLES_TRAINING_V3", () => {
+    expect(getRulesetValidator("DOUBLES_TRAINING_V3")).toBe(
+      doublesTrainingV3Validator,
+    );
   });
 
   it("returns the Doubles Training V2 validator for DOUBLES_TRAINING_V2", () => {

@@ -270,13 +270,16 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
 - **`training-result`**: `Record<configGroupKey, { sessions, total, best }>`.
   The headline is the last fold step's `totalPoints` (Singles Training; the
   best run under `SINGLES_V5`, D0654) or the
-  count of different targets hit (Doubles Training); `sessions`/`total` sum and `best`
+  count of different targets hit (Doubles Training; every hit for the timed
+  `DOUBLES_TRAINING_V3`, whose runs repeat); `sessions`/`total` sum and `best`
   takes the max, so the mean (`total / sessions`) is derived client-side and
   higher is better for both games. `configSensitive: ["ruleset_version_key",
-  "difficulty", "scoring_mode", "mode", "target_set"]` — Hard/Extreme, Accuracy
+  "difficulty", "scoring_mode", "mode", "target_set", "duration_value"]` — Hard/Extreme, Accuracy
   and 180 runs never blend into one personal best (D396). `mode` is set for
-  `DOUBLES_TRAINING_V2` only (D0647) and `target_set` for `SINGLES_V4` (D0651)
-  and `SINGLES_V5` only, so Hard and Challenge, and 1–20-only and
+  `DOUBLES_TRAINING_V2` (D0647) and `DOUBLES_TRAINING_V3`, `duration_value`
+  for `DOUBLES_TRAINING_V3` only ([pending:doubles-training-timed-version]), and
+  `target_set` for `SINGLES_V4` (D0651) and `SINGLES_V5` only, so Hard and
+  Challenge, and 1–20-only and
   bull runs, stay apart and older group keys do not change (2026-12-24).
 - **`atc-darts-per-target`**: `Record<configGroupKey, Record<TargetKey, {
   darts, cleared }>>`. A dart counts against the aim before it; a target

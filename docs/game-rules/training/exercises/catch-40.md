@@ -22,6 +22,8 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Run ends at the end of the sequence | V1 | All | |
 | Time-bound run | V1 | All | |
 | Points, checkouts and attempts readouts | V1 | All | |
+| No bull finish | V1 | All | Shipped as `CheckoutSequenceV1Config.bullFinish = false`, an optional key, so no new ruleset version |
+| Start at 80 | V1 | All | Shipped as `firstOutshot = 80` on the same ruleset, for the routine step "Outshots 80–100" |
 | Catch 20 variant | V2+ | All | Wanted, unscheduled: a shorter sequence (61–80) is a configuration widening, not needed to play the 40-outshot run |
 | Catch 70 variant | V2+ | All | Wanted, unscheduled: a longer sequence (61–130) is a configuration widening, not needed to play the 40-outshot run |
 | Head-to-head | V2+ | 1v1 | Wanted, unscheduled: exercise engines run a single solo seat (`app/src/modules/training/exercises/solo-participant.module.ts`) |
@@ -68,9 +70,10 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Duration | 30 minutes | Routine step configuration |
-| First outshot | 61 | Shown, locked |
+| First outshot | 61 (or 80) | Shown, locked |
 | Last outshot | 100 | Shown, locked |
 | Dart limit | 6 | Shown, locked |
+| Bull finish | Allowed | Shown, locked |
 
 A routine step may override any of these
 (`routine_steps.configuration`); the values here are the exercise type's own
@@ -93,6 +96,8 @@ defaults. The 30-minute preset is not sourced; it was chosen over the
   dart is void and ends the visit — its later darts are not thrown, as in 121
   (`app/src/modules/game/one-twenty-one.engine.module.ts:504`); remaining
   returns to its value at the start of the visit.
+- **No bull finish** (setting): the last dart must hit a double from D1 to D20.
+  Reaching 0 on the bullseye is then a bust.
 
 ### Progress
 
@@ -110,8 +115,8 @@ defaults. The 30-minute preset is not sourced; it was chosen over the
   overrides the default (`EXERCISE_TEMPLATE.md` §Bound).
 - **Run ends at the end of the sequence** if 100 is attempted before the time
   runs out.
-- Every run starts at the first outshot (61); a run cut by time does not
-  resume in a later run.
+- Every run starts at the first outshot (61, or 80 when set); a run cut by
+  time does not resume in a later run.
 
 ## Later versions
 
@@ -153,6 +158,7 @@ defaults. The 30-minute preset is not sourced; it was chosen over the
 | **Double-out** | V1 | Remaining reaches 0 with the last dart in a double or the bullseye |
 | **Bust** | V1 | Remaining below 0, exactly 1, or 0 without a double-out |
 | **Attempt points** | V1 | Points one outshot earns, by darts used |
+| **No bull finish** | V1 | Setting: the bullseye scores 50 but cannot check out |
 | **Points** | V1 | Sum of attempt points in the run |
 | **Catch 20 variant** | V2+ | Sequence 61–80 |
 | **Catch 70 variant** | V2+ | Sequence 61–130 |

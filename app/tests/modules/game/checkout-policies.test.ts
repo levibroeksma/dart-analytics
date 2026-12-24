@@ -3,6 +3,7 @@ import {
   consecutiveTargets,
   dartWalkJudge,
   ladderTarget,
+  noBullFinishJudge,
   seededDrawTarget,
   seededPoolDraw,
   storedTotalJudge,
@@ -25,6 +26,22 @@ function turn(...darts: [number | null, DartZoneKey, number][]): TurnFact {
 }
 
 const at = (start: number) => initialCheckoutSeat(start, null);
+
+describe("noBullFinishJudge", () => {
+  it("busts on a bullseye that reaches zero", () => {
+    expect(noBullFinishJudge(at(50), turn([25, "INNER_BULL", 50]))).toEqual({
+      kind: "BUST",
+    });
+  });
+  it("scores a bullseye on the way and checks out on a double", () => {
+    expect(
+      noBullFinishJudge(
+        at(90),
+        turn([25, "INNER_BULL", 50], [20, "DOUBLE", 40]),
+      ),
+    ).toEqual({ kind: "CHECKOUT", darts: 2 });
+  });
+});
 
 describe("dartWalkJudge", () => {
   it("checks out on a double, counting darts used", () => {

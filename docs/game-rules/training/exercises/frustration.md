@@ -18,6 +18,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Run ends on the last target | V1 | All | |
 | Time-bound run | V1 | All | |
 | Attempts and targets cleared readouts | V1 | All | |
+| No bull finish: targets D1 up to D20 only | V1 | All | Shipped as `SetupFinishV1Config.bullFinish = false`, an optional key, so no new ruleset version |
 | Short version | V2+ | All | Wanted, unscheduled: D20 down to D10 is a configuration of the target list |
 | Head-to-head | V2+ | 1v1 | Wanted, unscheduled: exercise engines run a single solo seat (`app/src/modules/training/exercises/solo-participant.module.ts`) |
 | Standalone entry | V2+ | All | Wanted, unscheduled: no exercise has a standalone play page — `app/src/pages/training/` holds only `index.astro`, `quick-subtract/`, `routines/` and `schedules/` |
@@ -61,14 +62,14 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 ## Objective
 
 - Clear every target in as few attempts as possible.
-- A perfect run is 21 attempts; the source expects many more.
+- A perfect run is 21 attempts, or 20 without the bullseye; the source expects many more.
 
 ## Config & presets
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Duration | 20 minutes | Routine step configuration |
-| Targets | D1 → D20 → bullseye | Shown, locked |
+| Targets | D1 → D20 → bullseye, or D1 → D20 | Shown, locked |
 | Setup threshold | 80 | Shown, locked |
 
 A routine step may override any of these

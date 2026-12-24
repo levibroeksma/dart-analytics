@@ -366,6 +366,24 @@ export const DoublesTrainingV2Config = z
   .strict()
   .superRefine(targetOrderRefinement);
 
+/**
+ * Doubles Training V3: Easy or Hard against the clock, one player. A finished
+ * run starts again on the first target until `duration_value` minutes are up.
+ */
+export const DoublesTrainingV3Config = z
+  .object({
+    mode: z.enum(["EASY", "HARD"]),
+    ...doublesOrderFields,
+    duration_type: z.literal("MINUTES"),
+    duration_value: z
+      .number()
+      .int()
+      .min(timedRunMinuteBounds().min)
+      .max(timedRunMinuteBounds().max),
+  })
+  .strict()
+  .superRefine(targetOrderRefinement);
+
 const startingScoreField = z
   .number()
   .int()
@@ -1190,6 +1208,7 @@ export type RulesetVersionKey =
   | "SINGLES_V5"
   | "DOUBLES_TRAINING_V1"
   | "DOUBLES_TRAINING_V2"
+  | "DOUBLES_TRAINING_V3"
   | "501_V1"
   | "501_V2"
   | "501_V3"
@@ -1277,6 +1296,7 @@ export const RULESET_CONFIGS: Record<
   SINGLES_V5: SinglesV5Config,
   DOUBLES_TRAINING_V1: DoublesTrainingConfig,
   DOUBLES_TRAINING_V2: DoublesTrainingV2Config,
+  DOUBLES_TRAINING_V3: DoublesTrainingV3Config,
   "501_V1": FiveOhOneConfig,
   "501_V2": FiveOhOneV2Config,
   "501_V3": FiveOhOneV3Config,
@@ -1511,6 +1531,9 @@ export type DoublesTrainingSnapshot = {
   mode: DoublesTrainingConfigData["mode"] | DoublesTrainingV2ConfigData["mode"];
   orderMode: DoublesTrainingConfigData["order_mode"];
   targetOrder: DoublesTrainingConfigData["target_order"];
+  /** Present on a timed session only, with its minutes in `durationValue`. */
+  durationType?: "MINUTES";
+  durationValue?: number;
 };
 
 export type FiveOhOneSnapshot = {
@@ -1802,7 +1825,7 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
               ? SinglesV3Snapshot
               : K extends "SINGLES_V4"
                 ? SinglesV4Snapshot
-                : K extends "DOUBLES_TRAINING_V1" | "DOUBLES_TRAINING_V2"
+                : K extends `DOUBLES_TRAINING_V${number}`
                   ? DoublesTrainingSnapshot
                   : K extends "501_V1"
                     ? FiveOhOneSnapshot

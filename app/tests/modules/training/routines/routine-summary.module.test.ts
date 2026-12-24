@@ -16,6 +16,7 @@ import {
   summariseFiveOhOne,
   summariseSinglesTraining,
   summariseBull500,
+  summariseDoublesTraining,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
@@ -408,6 +409,26 @@ describe("summariseSinglesTraining", () => {
 
   it("falls back to an em dash when the run was not timed", () => {
     expect(valuesOf({ ...seat, timed: null })).toEqual(["—", "—", "50.00%"]);
+  });
+});
+
+describe("summariseDoublesTraining", () => {
+  it("shows a dash while no run was completed and no dart was thrown", () => {
+    const { rows } = summariseDoublesTraining({
+      participantRef: "pt1",
+      sideKey: "A",
+      hits: 0,
+      on1st: 0,
+      on2nd: 0,
+      on3rd: 0,
+      accuracy: "0.00%",
+      misses: 0,
+      runs: 0,
+      bestRun: null,
+      reached: "D1",
+      dartsThrown: 0,
+    });
+    expect(rows.map((row) => row.value)).toEqual(["0", "—", "D1", "0", "—"]);
   });
 });
 

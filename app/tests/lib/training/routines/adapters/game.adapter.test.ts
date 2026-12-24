@@ -22,6 +22,7 @@ import {
   summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
   summariseBull500Step,
+  summariseDoublesTrainingStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
@@ -442,6 +443,36 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseDoublesTrainingStep reads the game's own results snapshot", () => {
+    const summary = summariseDoublesTrainingStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        hits: 29,
+        on1st: 10,
+        on2nd: 10,
+        on3rd: 9,
+        accuracy: "32.22%",
+        misses: 12,
+        runs: 1,
+        bestRun: "64 darts",
+        reached: "D9",
+        dartsThrown: 90,
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:DOUBLES_TRAINING_V3",
+      label: "Doubles Training",
+      rows: [
+        { label: "Runs completed", value: "1" },
+        { label: "Best run", value: "64 darts" },
+        { label: "Reached", value: "D9" },
+        { label: "Darts", value: "90" },
+        { label: "Hit rate", value: "32.22%" },
+      ],
+    });
+  });
+
   it("every wrapper returns null when the game recorded no finished seat", () => {
     const ctx = { game: null } as unknown as RoutinePlayContext;
     expect(summariseTuodStep(ctx)).toBeNull();
@@ -453,5 +484,6 @@ describe("summarise*Step wrappers", () => {
     expect(summariseFiveOhOneStep(ctx)).toBeNull();
     expect(summariseSinglesTrainingStep(ctx)).toBeNull();
     expect(summariseBull500Step(ctx)).toBeNull();
+    expect(summariseDoublesTrainingStep(ctx)).toBeNull();
   });
 });
