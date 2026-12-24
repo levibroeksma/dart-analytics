@@ -120,6 +120,12 @@ describe("ruleset refinement contract", () => {
     ]);
   });
 
+  it("covers DoublesTrainingV3Config's target_order refinement", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("DoublesTrainingV3Config");
+  });
+
   it("covers DoublesTrainingV2Config's target_order refinement", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

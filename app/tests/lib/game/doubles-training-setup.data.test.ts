@@ -352,3 +352,80 @@ describe("doublesTrainingSetup", () => {
     });
   });
 });
+
+describe("doublesTrainingSetup — Duration", () => {
+  /** Starts a session from the form and returns what it asked the API for. */
+  async function requestFrom(overrides: Partial<DoublesTrainingSetupContext>) {
+    const setup = {
+      ...doublesTrainingSetup(),
+      $store: {
+        game: {
+          ...singleSlotRecords(),
+          sessionId: null,
+          reset: vi.fn(),
+          startSession: vi.fn(),
+        },
+        settings: {
+          captureModeKey: "RECREATIONAL",
+          inputModeKey: "DETAILED_DARTS",
+        },
+      },
+      presets: [STANDARD_PRESET],
+      ...overrides,
+    } as DoublesTrainingSetupContext;
+    vi.mocked(sessionsApi.createSession).mockReset();
+    vi.mocked(sessionsApi.createSession).mockRejectedValue(new Error("stop"));
+    await setup.start();
+    const call = vi.mocked(sessionsApi.createSession).mock
+      .calls[0][0] as unknown as {
+      rulesetVersionKey: string;
+      config: { overrides: Record<string, unknown> };
+    };
+    return { setup, key: call.rulesetVersionKey, ...call.config };
+  }
+
+  it.each(["EASY", "HARD"] as const)(
+    "starts a timed %s session on DOUBLES_TRAINING_V3",
+    async (mode) => {
+      const { key, overrides } = await requestFrom({
+        mode,
+        durationType: "MINUTES",
+        durationValue: 15,
+      });
+      expect(key).toBe("DOUBLES_TRAINING_V3");
+      expect(overrides).toMatchObject({
+        order_mode: "LOW_TO_HIGH",
+        duration_type: "MINUTES",
+        duration_value: 15,
+      });
+    },
+  );
+
+  it.each([
+    [null, 10],
+    [99, 30],
+    [1, 3],
+  ])("reads %s minutes as %i and writes it back", async (typed, sent) => {
+    const { setup, overrides } = await requestFrom({
+      durationType: "MINUTES",
+      durationValue: typed,
+    });
+    expect(overrides.duration_value).toBe(sent);
+    expect(setup.durationValue).toBe(sent);
+  });
+
+  it.each([
+    ["Challenge", { mode: "CHALLENGE" as const }],
+    ["a guest", { guests: [{ displayName: "Guest" }] }],
+    ["a DartBot", { bot: { level: 5 } }],
+  ])("hides the setting and starts untimed with %s", async (_, form) => {
+    const { setup, key, overrides } = await requestFrom({
+      ...form,
+      durationType: "MINUTES",
+      durationValue: 10,
+    });
+    expect(setup.showsDuration()).toBe(false);
+    expect(key).not.toBe("DOUBLES_TRAINING_V3");
+    expect(overrides).not.toHaveProperty("duration_type");
+  });
+});

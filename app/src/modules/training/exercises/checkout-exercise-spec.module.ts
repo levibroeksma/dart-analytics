@@ -22,25 +22,31 @@ import type { CheckoutRunState } from "./types";
  * rules have no next target, a visit stays open while the kernel shows it
  * open, and `project` adds the exercise's own fields to the shared counters.
  */
-export function checkoutRunExercise<TExt, TOwn>(
-  definition: CheckoutRunDefinition<TExt, TOwn>,
-) {
+export function checkoutRunExercise<
+  TExt,
+  TOwn,
+  TConfig extends object = EmptyConfigData,
+>(definition: CheckoutRunDefinition<TExt, TOwn, TConfig>) {
   type State = CheckoutRunState & TOwn;
-  const spec: DartExerciseSpec<EmptyConfigData, State> = {
+  const { rules } = definition;
+  const rulesFor = (config: TConfig) =>
+    typeof rules === "function" ? rules(config) : rules;
+  const spec: DartExerciseSpec<TConfig, State> = {
     exerciseRulesetVersionKey: definition.exerciseRulesetVersionKey,
-    parse: (config) => EmptyV1Config.parse(config),
+    parse: (config) =>
+      definition.parse?.(config) ?? (EmptyV1Config.parse(config) as TConfig),
     intent: definition.intent,
     isVisitOpen: (_turn, { dartsInVisit }) => dartsInVisit > 0,
     ends: ({ finishes }) => finishes === 1,
-    fold({ turns }, _config, expired) {
+    fold({ turns }, config, expired) {
       const seat = foldCheckoutVisits(
         turns,
         initialCheckoutSeat(definition.firstTarget, definition.initialExt),
-        { visitsPerAttempt: 1, ...definition.rules },
+        { visitsPerAttempt: 1, ...rulesFor(config) },
       );
       const finished = seat.status === "DONE";
       return {
-        ...definition.project(seat, turns),
+        ...definition.project(seat, turns, config),
         attempts: seat.attempts,
         finishes: finished ? 1 : 0,
         dartsInVisit: seat.dartsInVisit,
@@ -51,7 +57,7 @@ export function checkoutRunExercise<TExt, TOwn>(
   };
   return {
     Engine: dartExerciseEngineClass(spec),
-    register: (Named: DartExerciseEngineClass<EmptyConfigData, State>) =>
+    register: (Named: DartExerciseEngineClass<TConfig, State>) =>
       registerDartExercise(spec, Named),
   };
 }

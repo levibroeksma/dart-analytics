@@ -73,6 +73,7 @@ import {
   playBobs27,
   playDoubles,
   playDoublesChallenge,
+  playDoublesTimed,
   playDoublesUnfinished,
   playFiveOhOne,
   playFiveOhOneDoubleIn,
@@ -652,6 +653,11 @@ describe("REPLAY_PRESENTERS", () => {
       ["miss", "hit"],
       ["miss", "miss"],
     ]);
+  });
+
+  it("shows the target each timed Easy visit was thrown at", () => {
+    const cells = turnCells(playDoublesTimed());
+    expect(valuesOf(cells, "Target")).toEqual(["D1", "D2"]);
   });
 
   it("shows the target each Challenge visit was thrown at, through a step back", () => {

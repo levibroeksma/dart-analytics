@@ -70,6 +70,32 @@ describe("checkoutRunExercise", () => {
     expect(engine.state()).toMatchObject({ finishes: 0, status: "COMPLETE" });
   });
 
+  it("reads its rules and its fields from the parsed configuration", () => {
+    const configured = checkoutRunExercise<
+      null,
+      { last: number },
+      { last: number }
+    >({
+      exerciseRulesetVersionKey: "CHECKOUT_TIERS_V1",
+      firstTarget: 40,
+      initialExt: null,
+      parse: (config) => ({ last: Number((config as { last: unknown }).last) }),
+      rules: ({ last }) => ({
+        judge: unreachableFails,
+        onAttemptClose: (seat) => seat,
+        nextTarget: ({ attempts }) => (attempts < last ? 40 : null),
+      }),
+      project: (_seat, _turns, { last }) => ({ last }),
+      intent: () => NO_INTENT,
+    });
+    class Configured extends configured.Engine {}
+    const engine = configured.register(Configured).factory.create({
+      last: 1,
+    });
+    engine.record(D20);
+    expect(engine.state()).toMatchObject({ last: 1, status: "COMPLETE" });
+  });
+
   it("keeps an attempt open for the visits its rules allow", () => {
     const twoVisits = checkoutRunExercise({
       exerciseRulesetVersionKey: "CHECKOUT_PYRAMID_V1",

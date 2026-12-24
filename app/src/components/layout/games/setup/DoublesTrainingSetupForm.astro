@@ -5,15 +5,20 @@ import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import SettingLabel from "./SettingLabel.astro";
 import Toggle from "./Toggle.astro";
+import TimedRunFields from "./TimedRunFields.astro";
 import UserSection from "./UserSection.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
+import {
+  TIMED_RUN_DEFAULT_MINUTES,
+  timedRunMinuteBounds,
+} from "@lib/game/timed-run-duration";
 import { ORDER_MODE_LABELS } from "@lib/game/play-subtitle";
 
 // Data
 const infoSection = {
   title: "Doubles training rules",
   description:
-    "Work through every double and the bull, in the order you choose below. Three darts per target — hit the double and move on immediately. On Easy, you also move on when you miss all three. On the bull, only the inner bull (double bull) counts. Hard keeps you on a double until you hit it. Challenge sends you back to the previous double when you miss all three, and a miss on your first double is game over. In a Hard or Challenge match, the first player to finish wins, and a game over hands the win to the other player.",
+    "Work through every double and the bull, in the order you choose below. Three darts per target — hit the double and move on immediately. On Easy, you also move on when you miss all three. On the bull, only the inner bull (double bull) counts. Hard keeps you on a double until you hit it. Challenge sends you back to the previous double when you miss all three, and a miss on your first double is game over. In a Hard or Challenge match, the first player to finish wins, and a game over hands the win to the other player. Against the clock, a finished round starts again at your first double until time runs out; that is for one player, on Easy or Hard.",
 };
 
 const modeOpts = [
@@ -21,6 +26,8 @@ const modeOpts = [
   { value: "HARD", label: "Hard" },
   { value: "CHALLENGE", label: "Challenge" },
 ];
+
+const minutes = timedRunMinuteBounds();
 
 const orderModeOpts = Object.entries(ORDER_MODE_LABELS).map(
   ([value, label]) => ({ value, label }),
@@ -54,6 +61,16 @@ const orderModeOpts = Object.entries(ORDER_MODE_LABELS).map(
           options={orderModeOpts}
           x-model="orderMode"
           class="w-full"
+        />
+      </div>
+      <div
+        x-show="showsDuration()"
+        x-cloak
+      >
+        <TimedRunFields
+          minutes={minutes}
+          defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+          hint={`${minutes.min}–${minutes.max} minutes. Solo, Easy and Hard only.`}
         />
       </div>
     </div>

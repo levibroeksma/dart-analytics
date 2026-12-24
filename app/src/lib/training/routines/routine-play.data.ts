@@ -18,6 +18,7 @@ import { SessionClock } from "@modules/ui/session-clock.module";
 import { playAudioCue, unlockAudioCues } from "@modules/ui/audio-cue.module";
 import { boardInputData, markersForTurns } from "@lib/game/board-input.data";
 import { armHiddenTimer, clearHiddenTimer } from "@lib/game/play-lifecycle";
+import { formatRemaining } from "@lib/game/play-countdown";
 import { resolveSoloParticipantRef } from "@lib/training/exercises/solo-participant-upload";
 import { buildEventsBatch } from "@modules/game/events.payload.module";
 import {
@@ -266,18 +267,29 @@ function routeChipIndexOf(
  */
 function pathChipReadouts<P extends string>(
   prefix: P,
-  path: readonly ChipStop[],
+  path:
+    readonly ChipStop[] | ((ctx: RoutinePlayContext) => readonly ChipStop[]),
   indexOf: (ctx: RoutinePlayContext) => number,
   maxChips?: number,
 ): PathChipReadouts<P> {
+  const pathOf = (ctx: RoutinePlayContext) =>
+    typeof path === "function" ? path(ctx) : path;
   return {
     [`${prefix}Route`](this: RoutinePlayContext) {
-      return routeChipsOf(path, indexOf(this), maxChips);
+      return routeChipsOf(pathOf(this), indexOf(this), maxChips);
     },
     [`${prefix}ChipIndex`](this: RoutinePlayContext) {
-      return routeChipIndexOf(path, indexOf(this), maxChips);
+      return routeChipIndexOf(pathOf(this), indexOf(this), maxChips);
     },
   } as PathChipReadouts<P>;
+}
+
+/** The targets the open Frustration run clears; the full path while none is open. */
+function setupFinishPathOf(ctx: RoutinePlayContext): readonly BoardTarget[] {
+  return SETUP_FINISH_PATH.slice(
+    0,
+    ctx.setupFinishEngine?.state().pathLength ?? SETUP_FINISH_PATH.length,
+  );
 }
 
 /** The state an open engine slot derives. */
@@ -736,9 +748,14 @@ const routinePlayMethods = {
     return this.timerPaused;
   },
 
+  /**
+   * The header pill's clock. A game step reads the store itself: the header
+   * renders before the game mounts, when the game's own `remainingLabel` has
+   * no `$store` to read.
+   */
   pauseLabel(this: RoutinePlayContext): string {
     return this.game
-      ? (this.game.remainingLabel?.() ?? "")
+      ? formatRemaining(this.$store.game.timerRemainingMs)
       : this.headerClock();
   },
 
@@ -1290,10 +1307,10 @@ const routinePlayMethods = {
     );
   },
 
-  /** Targets cleared out of the path's 21, as "3/21". */
+  /** Targets cleared out of the run's path, as "3/21". */
   setupFinishCleared(this: RoutinePlayContext): string {
     const cleared = this.setupFinishEngine?.state().cleared ?? 0;
-    return `${cleared}/${SETUP_FINISH_PATH.length}`;
+    return `${cleared}/${setupFinishPathOf(this).length}`;
   },
 
   /** The double in play: half of what is left. */
@@ -1466,7 +1483,7 @@ const routinePlayMethods = {
   ),
   ...pathChipReadouts(
     "setupFinish",
-    SETUP_FINISH_PATH,
+    setupFinishPathOf,
     (ctx) => ctx.setupFinishEngine?.state().targetIndex ?? 0,
     WIDE_CHIPS,
   ),

@@ -42,6 +42,7 @@ import type {
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
   SinglesTrainingSeatResult,
+  DoublesTrainingSeatResult,
 } from "@lib/types";
 
 const NO_VALUE = "—";
@@ -535,6 +536,26 @@ export function summariseSinglesTraining(
 }
 
 /**
+ * Reuses Doubles Training's own results snapshot. A routine step is always
+ * timed, so its completed runs lead and the best of them follows.
+ */
+export function summariseDoublesTraining(
+  seat: DoublesTrainingSeatResult,
+): RoutineStepSummary {
+  return {
+    stepKey: "GAME:DOUBLES_TRAINING_V3",
+    label: "Doubles Training",
+    rows: [
+      { label: "Runs completed", value: String(seat.runs ?? 0) },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
+      { label: "Reached", value: seat.reached ?? NO_VALUE },
+      { label: "Darts", value: String(seat.dartsThrown ?? 0) },
+      hitRateRow(seat.hits, seat.dartsThrown ?? 0),
+    ],
+  };
+}
+
+/**
  * 170 Practice's result is its checkouts out of judged attempts, the
  * attempts with two of three on target, then the treble and bullseye rates
  * and darts. An attempt still open at expiry is not judged.
@@ -637,7 +658,7 @@ export function summariseSetupFinish(
     stepKey: "SETUP_FINISH",
     label: "Frustration",
     rows: [
-      { label: "Cleared", value: `${metrics.cleared}/21` },
+      { label: "Cleared", value: `${metrics.cleared}/${state.pathLength}` },
       finishedRow(metrics),
       { label: "Attempts", value: String(metrics.attempts) },
       {

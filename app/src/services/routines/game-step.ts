@@ -52,6 +52,11 @@ export const ROUTINE_GAME_STEPS: Record<string, RoutineGameStepHook> = {
     applyStepDuration: minutesInto,
     minuteBounds: timedRunMinuteBounds(),
   },
+  DOUBLES_TRAINING_V3: {
+    rulesetVersionKey: "DOUBLES_TRAINING_V3",
+    applyStepDuration: minutesInto,
+    minuteBounds: timedRunMinuteBounds(),
+  },
 };
 
 export function routineGameStepHook(

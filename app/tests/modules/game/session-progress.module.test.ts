@@ -2255,6 +2255,22 @@ describe("summarizeProgress — DOLF_V1", () => {
   });
 });
 
+describe("summarizeProgress — DOUBLES_TRAINING_V3", () => {
+  it("summarises a timed session like V1", () => {
+    const config = {
+      ...doublesConfig,
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    expect(
+      summarizeProgress("DOUBLES_TRAINING_V3", config, EMPTY_FACTS),
+    ).toEqual({
+      detail: "High → Low",
+      big: { value: "D20", label: "TARGET" },
+    });
+  });
+});
+
 describe("summarizeProgress — DOUBLES_TRAINING_V2", () => {
   it("summarises like V1", () => {
     const config = { ...doublesConfig, mode: "CHALLENGE" as const };

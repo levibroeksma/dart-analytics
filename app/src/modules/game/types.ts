@@ -247,7 +247,12 @@ export type DoublesTrainingSeatState = SeatState & {
 export type DoublesTrainingState = MultiSeatState<DoublesTrainingSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Present on a timed session only: whether its time is up. */
+  timerExpired?: boolean;
 };
+
+/** One completed pass over the 21 targets of a timed session: `darts` thrown and `hits`, the doubles hit. */
+export type DoublesRun = { darts: number; hits: number };
 
 /** How many darts of one visit a reported checkout used, or threw at a double. */
 export type DartCount = 1 | 2 | 3;

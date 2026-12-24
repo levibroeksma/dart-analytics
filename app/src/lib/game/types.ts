@@ -3169,6 +3169,9 @@ export type DoublesPreviewSegment = { status: "hit" | "miss" | "empty" };
 export type DoublesTrainingSetupContext = PresetSetupContext & {
   mode: DoublesTrainingSnapshot["mode"];
   orderMode: TargetOrderMode;
+  durationType: "UNTIMED" | "MINUTES";
+  durationValue: number | string | null;
+  showsDuration(this: DoublesTrainingSetupContext): boolean;
 };
 
 export type ShanghaiSetupContext = PresetSetupContext & {
@@ -3251,6 +3254,14 @@ export type DoublesTrainingSeatResult = {
   misses: number;
   /** Present on a seat that ended game over; absent on every other seat. */
   gameOver?: true;
+} & Partial<DoublesTrainingTimedResult>;
+
+/** What a timed session adds to its seat's results: completed runs, the best of them in words (null without one), the target it stood on and the darts thrown. */
+export type DoublesTrainingTimedResult = {
+  runs: number;
+  bestRun: string | null;
+  reached: string;
+  dartsThrown: number;
 };
 
 export type DoublesTrainingResultsSnapshot = {
@@ -3272,6 +3283,14 @@ export type DoublesTrainingPlayContext = PlayLifecycleContext<
   playAgainStarterOptions(): StarterStepOptions;
   state(this: DoublesTrainingPlayContext): DoublesTrainingState | null;
   subtitle(this: DoublesTrainingPlayContext): string;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: DoublesTrainingPlayContext): boolean;
+  runCount(this: DoublesTrainingPlayContext): string;
+  remainingLabel(this: DoublesTrainingPlayContext): string;
+  finishIfExpired(): Promise<void>;
+  togglePause(this: DoublesTrainingPlayContext): void;
+  destroy(this: DoublesTrainingPlayContext): void;
   visitMarkers(this: DoublesTrainingPlayContext): BoardMarker[];
   recordDart(
     this: DoublesTrainingPlayContext,

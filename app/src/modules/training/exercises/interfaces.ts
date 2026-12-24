@@ -1,4 +1,4 @@
-import type { ExerciseRulesetVersionKey } from "@lib/types";
+import type { EmptyConfigData, ExerciseRulesetVersionKey } from "@lib/types";
 import type { CheckoutRules, TrackRules } from "@modules/interfaces";
 import type {
   BoardTarget,
@@ -116,13 +116,24 @@ export type CheckoutRunRules<TExt> = Omit<
  * A run of checkout attempts as rules plus a projection;
  * `checkoutRunExercise` binds it to the Checkout kernel and the shell.
  */
-export interface CheckoutRunDefinition<TExt, TOwn> {
+export interface CheckoutRunDefinition<
+  TExt,
+  TOwn,
+  TConfig extends object = EmptyConfigData,
+> {
   readonly exerciseRulesetVersionKey: ExerciseRulesetVersionKey;
   readonly firstTarget: number;
   readonly initialExt: TExt;
-  readonly rules: CheckoutRunRules<TExt>;
+  /** Validates a run's settings; a run without any leaves it out. */
+  parse?(config: TConfig): TConfig;
+  readonly rules:
+    CheckoutRunRules<TExt> | ((config: TConfig) => CheckoutRunRules<TExt>);
   /** The state fields the shared counters do not cover. */
-  project(seat: CheckoutSeat<TExt>, turns: readonly TurnFact[]): TOwn;
+  project(
+    seat: CheckoutSeat<TExt>,
+    turns: readonly TurnFact[],
+    config: TConfig,
+  ): TOwn;
   intent(state: CheckoutRunState & TOwn): DartIntent;
 }
 

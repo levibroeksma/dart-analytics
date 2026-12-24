@@ -592,7 +592,7 @@ A game is routine-eligible only when all of the following hold at once:
 - its ruleset version declares both `ANALYTICS` and `VISUAL_BOARD` in `RULESET_CAPABILITIES` (§13);
 - the ruleset version key is listed in **both** `ROUTINE_GAME_STEPS` (server) and `STEP_ADAPTERS` (client).
 
-Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654). `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
+Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `DOUBLES_TRAINING_V3` (2026-12-24, [pending:doubles-training-timed-version]). `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
 
 ---
 
@@ -891,7 +891,7 @@ duration: 30m
 
 Check out 61, then 62, up to 100 — six darts (two visits) each, X01 double-out. Two darts score 3, three score 2 (99 in three scores 3), four to six score 1, a miss scores 0. Rules: `docs/game-rules/training/exercises/catch-40.md`.
 
-**Implemented** (`CHECKOUT_SEQUENCE_V1`, `app/src/modules/training/exercises/checkout-sequence.engine.module.ts`, seed `0035`): configuration `{firstOutshot: 61, lastOutshot: 100, dartLimit: 6}`, each locked. Free aim — no dart carries an intended target; `score` is the board score. One `turns` row per visit; a visit closes on a checkout, a bust or its third dart, read from its darts via `resolveCheckoutAttempt`. A bust ends the visit and counts its unthrown darts toward the six. State carries points, checkouts, attempts, the current outshot, what is left and darts used in the attempt. The run completes itself once 100 is attempted, without waiting for the step timer; an attempt open at expiry is not scored. Every run starts at 61. Capture pair and upload path match 65 or More (D277). Routine step only in V1 (D423).
+**Implemented** (`CHECKOUT_SEQUENCE_V1`, `app/src/modules/training/exercises/checkout-sequence.engine.module.ts`, seed `0035`): configuration `{firstOutshot: 61, lastOutshot: 100, dartLimit: 6}`, each locked. Free aim — no dart carries an intended target; `score` is the board score. One `turns` row per visit; a visit closes on a checkout, a bust or its third dart, read from its darts via `resolveCheckoutAttempt`. A bust ends the visit and counts its unthrown darts toward the six. State carries points, checkouts, attempts, the current outshot, what is left and darts used in the attempt. The run completes itself once 100 is attempted, without waiting for the step timer; an attempt open at expiry is not scored. Every run starts at the first outshot. Two optional settings on the same key: `firstOutshot: 80`, and `bullFinish: false`, which makes a finish on the bullseye a bust (2026-12-24, [pending:no-bull-finish-setting]). Capture pair and upload path match 65 or More (D277). Routine step only in V1 (D423).
 
 ---
 
@@ -1092,7 +1092,7 @@ setup (fixed): 80 or more with darts 1 and 2
 
 Two free darts must total 80 or more; only then is the third thrown, at the current double. Setup and finish dart in the same visit clear the target; anything else retries it. A failed setup ends the visit after two darts. The run ends when the bullseye is cleared; the outer bull does not count. Rules: `docs/game-rules/training/exercises/frustration.md`.
 
-**Implemented** (`SETUP_FINISH_V1`, `app/src/modules/training/exercises/setup-finish.engine.module.ts`, seed `0098`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with its own judge, the kernel target being an index into the path (D0640). Darts 1 and 2 carry no intent; the finish dart carries the number and `DOUBLE`, or 25 and `INNER_BULL`. One `turns` row per attempt, two darts long when the setup failed. `ends` finishes the run on the bullseye and the step completes through `COMPLETES_ON_DART`; the step headline is `cleared`, with a setup rate (setups over attempts) and a finish rate (targets hit over setups). A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
+**Implemented** (`SETUP_FINISH_V1`, `app/src/modules/training/exercises/setup-finish.engine.module.ts`, seed `0098`): optional configuration `bullFinish: false`, which drops the bullseye from the path so the run ends on D20 (2026-12-24, [pending:no-bull-finish-setting]); folds through the Checkout kernel's `foldCheckoutVisits` with its own judge, the kernel target being an index into the path (D0640). Darts 1 and 2 carry no intent; the finish dart carries the number and `DOUBLE`, or 25 and `INNER_BULL`. One `turns` row per attempt, two darts long when the setup failed. `ends` finishes the run on the last target and the step completes through `COMPLETES_ON_DART`; the step headline is `cleared`, with a setup rate (setups over attempts) and a finish rate (targets hit over setups). A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
 
 ---
 
@@ -1200,6 +1200,8 @@ The exercise engine orchestrates the exercise while delegating game mechanics to
 **Implemented (seed `0028`; 2026-09-24):** three more GAME templates pin `AROUND_THE_CLOCK_V2` — Around the Clock 1, 2 and 3 darts: outer single only, low → high, the matching Intermediate/Hard/Pro difficulty, 10 minutes by default (the step's minutes replace it). The step reuses the standalone play surface (`app/src/components/layout/games/interfaces/AroundTheClock.astro`) and summarises laps, target reached and accuracy.
 
 **Implemented (seed `20261224183915`; 2026-12-24, D0654):** three GAME templates pin `SINGLES_V5` — Singles Training (1–20 and bull), PAW (1–20) and 180, all Easy and low → high, 10 minutes by default. A run that ends before the step's time is up starts the next one; the summary shows runs completed, best run and accuracy. The game panels on the play page share `GameStepPanel.astro`.
+
+**Implemented (seed `20261224194728_alex_roy_finishing_routine`; 2026-12-24):** one GAME template pins `DOUBLES_TRAINING_V3` — Doubles Round: Hard, low → high, ending on the bull, 10 minutes by default. A run finished within the step starts again at the first target. The summary shows completed runs, the best run in darts, the target reached, darts and hit rate. The same seed adds the system routine "Alex Roy's Finishing Routine" (55 minutes), whose other steps are Catch 40 from 80 to 100 and Frustration on D1 to D20, both without a bull finish.
 
 ---
 

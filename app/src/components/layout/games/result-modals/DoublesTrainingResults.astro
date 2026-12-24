@@ -11,12 +11,28 @@ const STAT_ROWS = [
   { label: "On 2nd", key: "on2nd", skeletonWidth: "w-6" },
   { label: "On 3rd", key: "on3rd", skeletonWidth: "w-6" },
 ] as const;
+const TIMED_ROWS = [
+  ...STAT_ROWS,
+  { label: "Runs", key: "runs", skeletonWidth: "w-6" },
+  { label: "Best run", key: "bestRun", fallback: "'—'", skeletonWidth: "w-11" },
+  { label: "Reached", key: "reached", skeletonWidth: "w-6" },
+] as const;
+
+/** One summary per kind of session; exactly one `when` holds at a time. */
+const SUMMARIES = [
+  { when: "isTimed()", rows: TIMED_ROWS },
+  { when: "!isTimed()", rows: STAT_ROWS },
+] as const;
 ---
 
 <ResultsModalShell overline="Doubles training · Summary">
-  <SinglePlayerSummary
-    statRows={STAT_ROWS}
-    tileCols={3}
-  />
+  {SUMMARIES.map(({ when, rows }) => (
+    <template x-if={when}>
+      <SinglePlayerSummary
+        statRows={rows}
+        tileCols={3}
+      />
+    </template>
+  ))}
   <ComparisonSummary statRows={STAT_ROWS} />
 </ResultsModalShell>

@@ -1,4 +1,8 @@
-import { DoublesTrainingConfig, DoublesTrainingV2Config } from "@lib/types";
+import {
+  DoublesTrainingConfig,
+  DoublesTrainingV2Config,
+  DoublesTrainingV3Config,
+} from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import { createThreeDartValidator } from "../three-dart.validator";
 
@@ -20,4 +24,11 @@ export const doublesTrainingV2Validator: RulesetValidator =
   createThreeDartValidator({
     ...SHARED,
     configSchema: DoublesTrainingV2Config,
+  });
+
+/** Doubles Training V3: Easy or Hard against the clock. */
+export const doublesTrainingV3Validator: RulesetValidator =
+  createThreeDartValidator({
+    ...SHARED,
+    configSchema: DoublesTrainingV3Config,
   });

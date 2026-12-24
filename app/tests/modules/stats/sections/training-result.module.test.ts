@@ -316,3 +316,39 @@ describe("trainingResultBuckets — Doubles Training Hard and Challenge", () => 
     });
   });
 });
+
+describe("trainingResultBuckets — timed Doubles Training", () => {
+  it("counts every double hit, and groups by mode and minutes", () => {
+    const rowsIn = (minutes: number, hits: number) =>
+      rowsFor(
+        {
+          sessionId: `timed-${minutes}`,
+          gameTypeKey: "DOUBLES_TRAINING",
+          rulesetVersionKey: "DOUBLES_TRAINING_V3",
+          configuration: {
+            ...DOUBLES_CONFIG,
+            mode: "HARD",
+            duration_type: "MINUTES",
+            duration_value: minutes,
+          },
+        },
+        Array.from({ length: hits }, (_, index) =>
+          index % 21 === 20
+            ? hit(25, "INNER_BULL")
+            : hit((index % 21) + 1, "DOUBLE"),
+        ),
+      );
+    const { sessions, skippedSessions } = sessionSteps([
+      ...rowsIn(10, 23),
+      ...rowsIn(30, 5),
+    ]);
+    expect(skippedSessions).toBe(0);
+    const [bucket] = trainingResultBuckets(sessions, CTX);
+    const group = (minutes: number) =>
+      `DOUBLES_TRAINING_V3|difficulty=|scoring_mode=|mode=HARD|duration_value=${minutes}`;
+    expect(bucket!.metrics).toEqual({
+      [group(10)]: { sessions: 1, total: 23, best: 23 },
+      [group(30)]: { sessions: 1, total: 5, best: 5 },
+    });
+  });
+});

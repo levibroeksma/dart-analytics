@@ -937,6 +937,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   SINGLES_V5: singles,
   DOUBLES_TRAINING_V1: doublesTraining,
   DOUBLES_TRAINING_V2: doublesTraining,
+  DOUBLES_TRAINING_V3: doublesTraining,
   BOBS27_V1: bobs27,
   BOBS27_V2: bobs27,
   TUOD_V1: tuod,
