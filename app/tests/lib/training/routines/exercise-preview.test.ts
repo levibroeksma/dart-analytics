@@ -297,6 +297,9 @@ describe("exerciseFamily", () => {
     checkoutPyramidEngine: null,
     setupFinishEngine: null,
     halvingDoublesEngine: null,
+    checkoutTiersEngine: null,
+    jdcChallengeEngine: null,
+    closeSequenceEngine: null,
   };
   const engine = {} as never;
 
@@ -306,6 +309,8 @@ describe("exerciseFamily", () => {
 
   it.each([
     ["switchingEngine", "switching"],
+    ["jdcChallengeEngine", "jdcChallenge"],
+    ["closeSequenceEngine", "hitCount"],
     ["doublePatternEngine", "doublePattern"],
     ["targetScoringEngine", "targetScoring"],
     ["switchingChainEngine", "switchingChain"],
@@ -360,6 +365,12 @@ describe("exerciseFamily", () => {
   it("maps the open Frustration engine to the setupFinish family", () => {
     expect(exerciseFamily({ ...none, setupFinishEngine: engine })).toBe(
       "setupFinish",
+    );
+  });
+
+  it("maps the open Hubbe engine to free aim", () => {
+    expect(exerciseFamily({ ...none, checkoutTiersEngine: engine })).toBe(
+      "freeAim",
     );
   });
 
@@ -504,6 +515,32 @@ describe("judgeDart", () => {
   });
 });
 
+describe("judgeDart jdcChallenge", () => {
+  const at = (
+    intendedZoneKey: "DOUBLE" | null,
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "DOUBLE",
+  ) =>
+    judgeDart(
+      "jdcChallenge",
+      dart({
+        intendedTargetNumber: 12,
+        intendedZoneKey,
+        hitTargetNumber,
+        hitZoneKey,
+      }),
+    );
+
+  it.each([
+    ["any ring of a Shanghai number", at(null, 12, "INNER_SINGLE"), "hit"],
+    ["another number", at(null, 5, "DOUBLE"), "miss"],
+    ["the double itself", at("DOUBLE", 12, "DOUBLE"), "hit"],
+    ["the single of the double", at("DOUBLE", 12, "INNER_SINGLE"), "miss"],
+  ])("judges %s", (_name, judged, expected) => {
+    expect(judged).toBe(expected);
+  });
+});
+
 describe("judgeDart halvingDoubles", () => {
   const at = (
     aimed: number,
@@ -553,6 +590,19 @@ describe("visitLabelsFor", () => {
       visitLabelsFor("halvingDoubles", { ...base, currentTargetLabel: "D10" }),
     ).toEqual(["D10", "D10", "D10"]);
   });
+
+  it.each([
+    [0, ["10", "10", "10"]],
+    [6, ["D1", "D2", "D3"]],
+    [18, ["20", "20", "20"]],
+  ])(
+    "jdcChallenge: visit %i names each dart's target",
+    (visitIndex, labels) => {
+      expect(visitLabelsFor("jdcChallenge", { ...base, visitIndex })).toEqual(
+        labels,
+      );
+    },
+  );
 
   it("has no captions without a family, or for free-aim and bullseye", () => {
     const blank = [undefined, undefined, undefined];

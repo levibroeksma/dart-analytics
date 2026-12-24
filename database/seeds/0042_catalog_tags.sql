@@ -1486,6 +1486,37 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_SEQUENCE'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise CHECKOUT_TIERS
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 3, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 4, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 10, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 11, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 21, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 24, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
+-- exercise CLOSE_SEQUENCE
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 1, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 2, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 3, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 29, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CLOSE_SEQUENCE'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise DOUBLES_COUNTDOWN
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES
@@ -1583,6 +1614,20 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'HIT_COUNT'), 23, FALSE, now()),
   ((SELECT id FROM exercise_types WHERE implementation_key = 'HIT_COUNT'), 31, FALSE, now()),
   ((SELECT id FROM exercise_types WHERE implementation_key = 'HIT_COUNT'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
+-- exercise JDC_CHALLENGE
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 3, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 6, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 11, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 18, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 24, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'JDC_CHALLENGE'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
 -- exercise MARKS_TO_CLOSE

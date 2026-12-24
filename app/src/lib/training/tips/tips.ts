@@ -137,6 +137,21 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Aim to miss outside. An outside miss keeps your number.",
     "One double at a time. A lost one is gone, start the next fresh.",
   ],
+  CHECKOUT_TIERS: [
+    "Plan backwards. Two darts to leave a double is worth 3.",
+    "Can't finish? Leave a double with your last dart for 1.",
+    "Leave D20 or D16 when you can. They forgive a single.",
+  ],
+  JDC_CHALLENGE: [
+    "Single, double and treble in one visit pays 100 extra.",
+    "One dart per double. Hit or miss, move your aim to the next.",
+    "The bullseye pays 100, twice a double. Take your time on it.",
+  ],
+  CLOSE_SEQUENCE: [
+    "Two hits in a visit close the target. The third dart is practice.",
+    "Hit with your last dart? Hit again with the next one to close.",
+    "T20 is every other stop. Use it to find your rhythm again.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

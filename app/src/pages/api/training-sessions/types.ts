@@ -27,6 +27,9 @@ const ExerciseTypeKey = z.enum([
   "CHECKOUT_PYRAMID",
   "SETUP_FINISH",
   "HALVING_DOUBLES",
+  "CHECKOUT_TIERS",
+  "JDC_CHALLENGE",
+  "CLOSE_SEQUENCE",
   "GAME",
 ]);
 

@@ -22,6 +22,9 @@ import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engin
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
 import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
+import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
+import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
+import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -266,6 +269,34 @@ function fixtures(): Fixture[] {
     dart(16, "DOUBLE"),
   ].forEach((d) => halvingDoubles.record(d));
 
+  const checkoutTiers = checkoutTiersEngineFactory.create({});
+  [
+    dart(20, "TREBLE"),
+    dart(1, "SINGLE"),
+    dart(20, "DOUBLE"),
+    dart(20, "TREBLE"),
+    dart(10, "SINGLE"),
+    dart(1, "SINGLE"),
+  ].forEach((d) => checkoutTiers.record(d));
+
+  const jdcChallenge = jdcChallengeEngineFactory.create({});
+  [
+    dart(10, "SINGLE"),
+    dart(10, "DOUBLE"),
+    dart(10, "TREBLE"),
+    ...Array.from({ length: 15 }, () => dart(null, "MISS")),
+    dart(1, "DOUBLE"),
+    dart(2, "SINGLE"),
+  ].forEach((d) => jdcChallenge.record(d));
+
+  const closeSequence = closeSequenceEngineFactory.create({});
+  [
+    dart(20, "TREBLE"),
+    dart(20, "SINGLE"),
+    dart(20, "TREBLE"),
+    dart(20, "DOUBLE"),
+  ].forEach((d) => closeSequence.record(d));
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -425,6 +456,37 @@ function fixtures(): Fixture[] {
         finishes: 0,
         darts: 4,
       },
+    },
+    {
+      kind: "CHECKOUT_TIERS",
+      state: checkoutTiers.state(),
+      facts: checkoutTiers.facts(),
+      expected: {
+        points: 8,
+        checkouts: 1,
+        attempts: 2,
+        finishes: 0,
+        darts: 6,
+      },
+    },
+    {
+      kind: "JDC_CHALLENGE",
+      state: jdcChallenge.state(),
+      facts: jdcChallenge.facts(),
+      expected: {
+        points: 210,
+        shanghais: 1,
+        doublesHit: 1,
+        doublesThrown: 2,
+        finishes: 0,
+        darts: 20,
+      },
+    },
+    {
+      kind: "CLOSE_SEQUENCE",
+      state: closeSequence.state(),
+      facts: closeSequence.facts(),
+      expected: { closed: 1, finishes: 0, darts: 4, hits: 3 },
     },
   ];
 }

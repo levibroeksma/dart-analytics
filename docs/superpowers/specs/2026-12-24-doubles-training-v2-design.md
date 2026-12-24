@@ -45,7 +45,7 @@ One spec and one class serve both keys, with a second `dartGameEngineFactory`.
 
 ## 5. Registration
 
-Key union, `RULESET_CONFIGS`, `ConfigSnapshotFor`, capability maps, game type, DartBot flag, seat cap 2, games visibility (hidden, reached through the V1 card), validator, progress summarizer, seed `0100`, capability triples in `0007` and its verification. No migration and no new configuration template.
+Key union, `RULESET_CONFIGS`, `ConfigSnapshotFor`, capability maps, game type, DartBot flag, seat cap 2, games visibility (hidden, reached through the V1 card), validator, progress summarizer, seed `0103`, capability triples in `0007` and its verification. No migration and no new configuration template.
 
 ## 6. Setup and play
 

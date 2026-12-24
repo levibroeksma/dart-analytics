@@ -1,6 +1,6 @@
 # Hubbe
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
 Entry points: routine step
 Kernel: CHECKOUT
 
@@ -15,7 +15,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Free aim: no intended target recorded | V1 | All | |
 | Double-out: last dart a double or the bullseye | V1 | All | |
 | Tier points: checkout 5, setup missed 3, setup no dart left 1, no setup 0 | V1 | All | |
-| No bust: an overshoot scores its tier | V1 | All | |
+| No bust: an overshoot ends the visit and scores its tier | V1 | All | |
 | Run ends after 130 | V1 | All | |
 | Time-bound run | V1 | All | |
 | Points and checkouts readouts | V1 | All | |
@@ -46,13 +46,13 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `CHECKOUT_TIERS` (proposed; not among the seeded types —
+- Type constant: `CHECKOUT_TIERS` (new; not among the previously seeded types —
   `WARM_UP`, `GAME`, `EXERCISE_SECTION` (`database/seeds/0014_exercise_types.sql`),
   `SWITCHING`, `DOUBLE_PATTERN` (`0016`), `TARGET_SCORING` (`0023`),
   `SCORE_THRESHOLD` (`0025`),
   `BULLSEYE_CHECKOUT` (`0029`), `BULL_UP` (`0030`)).
 - Wraps no game.
-- Close to Catch 40 (`catch-40.md`, proposed `CHECKOUT_SEQUENCE`): both walk
+- Close to Catch 40 (`catch-40.md`, `CHECKOUT_SEQUENCE`): both walk
   an ascending outshot sequence. Hubbe differs in three ways: one visit per
   outshot rather than six darts, points for the setup as well as the
   checkout, and no bust. See Open questions.
@@ -87,17 +87,20 @@ defaults. The 15-minute preset is a draft value, not sourced.
 - Three darts at the current outshot, free aim. Each dart's board score
   comes off the **remaining**.
 - **Checkout:** remaining reaches exactly 0 with the last dart in a double
-  or the bullseye.
+  or the bullseye. A checkout on dart 1 or 2 ends the visit.
 
 ### Progress
 
 - Each outshot is scored by the source's tiers:
   - **5** — checked out within three darts;
-  - **3** — "correct setup … attempted the finishing double, but missed it";
-  - **1** — a finishable double remains but no dart is left to throw at it;
+  - **3** — "correct setup … attempted the finishing double, but missed it":
+    a dart was thrown with a one-dart finish left (an even remaining up to 40,
+    or 50) and the visit did not check out;
+  - **1** — a finishable double remains but no dart is left to throw at it:
+    only the last dart left a one-dart finish;
   - **0** — no valid double finish set up.
 - An overshoot or a missed double does not bust; the outshot scores its
-  tier.
+  tier. Once the remaining is below 2 no dart can finish, so the visit ends.
 - Then the next outshot (+1), at full value.
 
 ### Bound
@@ -150,12 +153,14 @@ defaults. The 15-minute preset is a draft value, not sourced.
 
 ## Open questions
 
-- How are tiers 3 and 1 judged from free-aim facts? Proposed reading: tier 3
-  when the remaining after dart 2 is a one-dart finish (an even number up to
-  40, or 50) and dart 3 does not check out; tier 1 when only the remaining
-  after dart 3 is a one-dart finish. The source does not define "correct
-  setup", and free aim records no intent.
+- How are tiers 3 and 1 judged from free-aim facts? The source does not define
+  "correct setup", and free aim records no intent. **V1 reading
+  (2026-12-23):** tier 3 when any dart was thrown with a one-dart finish left
+  and the visit did not check out, so a bullseye missed on dart 2 from 50
+  counts; tier 1 when only the remaining after the last dart is a one-dart
+  finish.
 - Does a visit that checks out on dart 1 or 2 end early, as in Ten Up One
-  Down?
+  Down? **V1 reading (2026-12-23):** yes.
 - Merge with Catch 40 into one checkout-sequence type with configurable darts
-  per outshot, scoring and bust rule, or keep two types?
+  per outshot, scoring and bust rule, or keep two types? **V1 reading
+  (2026-12-23):** two types; the scoring and the overshoot rule differ.

@@ -35,6 +35,9 @@ import type { BullRunEngine } from "@modules/training/exercises/bull-run.engine.
 import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import type { SetupFinishEngine } from "@modules/training/exercises/setup-finish.engine.module";
 import type { HalvingDoublesEngine } from "@modules/training/exercises/halving-doubles.engine.module";
+import type { CheckoutTiersEngine } from "@modules/training/exercises/checkout-tiers.engine.module";
+import type { JdcChallengeEngine } from "@modules/training/exercises/jdc-challenge.engine.module";
+import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequence.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -67,7 +70,8 @@ export type ExercisePreviewFamily =
   | "halveIt"
   | "marks"
   | "setupFinish"
-  | "halvingDoubles";
+  | "halvingDoubles"
+  | "jdcChallenge";
 
 /** The engine slots `exerciseFamily()` reads. */
 export type ExerciseEngineSlots = Pick<
@@ -92,6 +96,9 @@ export type ExerciseEngineSlots = Pick<
   | "checkoutPyramidEngine"
   | "setupFinishEngine"
   | "halvingDoublesEngine"
+  | "checkoutTiersEngine"
+  | "jdcChallengeEngine"
+  | "closeSequenceEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -148,7 +155,95 @@ type DartRecorder = (
   observation: DartObservation,
 ) => void;
 
-export type RoutinePlayContext = {
+/** A path exercise's `<prefix>Route()` and `<prefix>ChipIndex()` readouts. */
+export type PathChipReadouts<P extends string> = Record<
+  `${P}Route`,
+  Readout<string>
+> &
+  Record<`${P}ChipIndex`, Readout<number>>;
+
+/** Panel readouts that show a number: exercise prefix to readout names. */
+type NumberReadouts = {
+  switchingChain: "Chain" | "ChipIndex" | "BestChain";
+  switching: "Points" | "ChipIndex";
+  doublePattern: "Points" | "ChipIndex";
+  targetScoring: "Chain" | "BestChain";
+  scoreThreshold: "Beats" | "Visits" | "VisitTotal";
+  bullseyeCheckout: "Checkouts" | "Visits" | "Left";
+  bullUp: "Throws" | "Bullseyes" | "Bulls";
+  checkoutSequence: "Points" | "Left" | "AttemptDart" | "Checkouts";
+  randomCheckout: "Checkouts" | "Start" | "Left" | "AttemptDart";
+  hitCount: "Hits" | "DartsLeft" | "Passes";
+  switchblade: "Total" | "Round" | "Passes";
+  doublesLock: "Bonus" | "Passes";
+  halveIt: "Total" | "Round" | "Passes";
+  snakesLadders: "Level" | "Rounds";
+  visitPath: "Checkouts" | "Attempts";
+  doublesCountdown: "Remaining" | "Hits";
+  marksToClose: "Marks" | "Round";
+  bullRun: "Total" | "Best" | "Resets";
+  checkoutPyramid: "Left" | "Attempts" | "Darts";
+  setupFinish: "Total" | "Attempts";
+  halvingDoubles: "Points" | "Left";
+  checkoutTiers: "Points" | "Left" | "Checkouts";
+  jdcChallenge: "Total" | "LowNumbers" | "Doubles" | "HighNumbers";
+};
+
+/** Panel readouts that show a label: exercise prefix to readout names. */
+type LabelReadouts = {
+  switchingChain: "TargetLabel" | "Sequence";
+  switching: "TargetLabel" | "Sequence";
+  doublePattern: "Label" | "Sequence";
+  targetScoring: "TargetLabel";
+  scoreThreshold: "BeatRate";
+  bullseyeCheckout: "LastResult" | "Rate";
+  bullUp: "LastResult" | "BullseyeRate" | "BullRate";
+  checkoutSequence: "Outshot" | "LastResult";
+  randomCheckout: "LastResult" | "Rate";
+  hitCount: "TargetLabel" | "Rate";
+  switchblade: "SlotLabel";
+  doublesLock: "TargetLabel" | "LastLockLabel" | "BestPass";
+  halveIt: "Rate";
+  snakesLadders: "TargetLabel" | "Highest" | "Rate";
+  visitPath: "LastResult" | "TrebleRate" | "BullRate";
+  doublesCountdown: "Round" | "Rate";
+  marksToClose: "TargetLabel" | "TargetMarks" | "Closed";
+  bullRun: "TargetLabel" | "Rate";
+  checkoutPyramid: "Highest";
+  setupFinish: "TargetLabel" | "Cleared" | "SetupRate";
+  halvingDoubles: "TargetLabel" | "Hit" | "LastResult";
+  checkoutTiers: "LastResult";
+  closeSequence: "TargetLabel" | "TargetHits" | "Closed" | "Rate";
+};
+
+/** The full readout names of such a map, `bullRunTotal` for `bullRun: "Total"`. */
+type ReadoutName<M extends Record<keyof M, string>> = {
+  [P in keyof M & string]: `${P}${M[P]}`;
+}[keyof M & string];
+
+/** Exercises that walk a path shown as chips, by readout prefix. */
+export type PathExercise =
+  | "halveIt"
+  | "snakesLadders"
+  | "doublesCountdown"
+  | "marksToClose"
+  | "checkoutPyramid"
+  | "setupFinish"
+  | "halvingDoubles"
+  | "checkoutTiers"
+  | "jdcChallenge"
+  | "closeSequence";
+
+/** Every exercise panel's readouts and dart recorders, by name. */
+type ExerciseReadouts = PathChipReadouts<PathExercise> &
+  Record<ReadoutName<NumberReadouts>, Readout<number>> &
+  Record<ReadoutName<LabelReadouts>, Readout<string>> &
+  Record<
+    `record${"HitCount" | "Switchblade" | "DoublesLock" | "HalveIt" | "SnakesLadders" | "Switching" | "DoublePattern" | "TargetScoring" | "SwitchingChain" | "ScoreThreshold" | "BullseyeCheckout" | "BullUp" | "CheckoutSequence" | "RandomCheckout" | "VisitPath" | "DoublesCountdown" | "MarksToClose" | "BullRun" | "CheckoutPyramid" | "SetupFinish" | "HalvingDoubles" | "CheckoutTiers" | "JdcChallenge" | "CloseSequence"}Dart`,
+    DartRecorder
+  >;
+
+export type RoutinePlayContext = ExerciseReadouts & {
   loading: boolean;
   error: string;
   activityId: string | null;
@@ -178,6 +273,9 @@ export type RoutinePlayContext = {
   checkoutPyramidEngine: CheckoutPyramidEngine | null;
   setupFinishEngine: SetupFinishEngine | null;
   halvingDoublesEngine: HalvingDoublesEngine | null;
+  checkoutTiersEngine: CheckoutTiersEngine | null;
+  jdcChallengeEngine: JdcChallengeEngine | null;
+  closeSequenceEngine: CloseSequenceEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -264,146 +362,9 @@ export type RoutinePlayContext = {
   warmUpRingFill(this: RoutinePlayContext): string;
   startStepTimer(this: RoutinePlayContext, durationSeconds: number): void;
   formattedStepRemaining(this: RoutinePlayContext): string;
-  switchingPoints(this: RoutinePlayContext): number;
-  switchingTargetLabel(this: RoutinePlayContext): string;
-  switchingChipIndex(this: RoutinePlayContext): number;
-  doublePatternPoints(this: RoutinePlayContext): number;
-  doublePatternLabel(this: RoutinePlayContext): string;
-  doublePatternChipIndex(this: RoutinePlayContext): number;
-  targetScoringChain(this: RoutinePlayContext): number;
-  targetScoringTargetLabel(this: RoutinePlayContext): string;
-  targetScoringBestChain(this: RoutinePlayContext): number;
   targetScoringMarkToBeat(this: RoutinePlayContext): number | null;
-  switchingChainChain(this: RoutinePlayContext): number;
-  switchingChainTargetLabel(this: RoutinePlayContext): string;
-  switchingChainChipIndex(this: RoutinePlayContext): number;
-  switchingChainBestChain(this: RoutinePlayContext): number;
   switchingChainMarkToBeat(this: RoutinePlayContext): number | null;
-  scoreThresholdBeats(this: RoutinePlayContext): number;
-  scoreThresholdVisits(this: RoutinePlayContext): number;
-  scoreThresholdVisitTotal(this: RoutinePlayContext): number;
   scoreThresholdLastVisitTotal(this: RoutinePlayContext): number | null;
-  scoreThresholdBeatRate(this: RoutinePlayContext): string;
-  bullseyeCheckoutCheckouts(this: RoutinePlayContext): number;
-  bullseyeCheckoutVisits(this: RoutinePlayContext): number;
-  bullseyeCheckoutLeft(this: RoutinePlayContext): number;
-  bullseyeCheckoutLastResult(this: RoutinePlayContext): string;
-  bullseyeCheckoutRate(this: RoutinePlayContext): string;
-  bullUpThrows(this: RoutinePlayContext): number;
-  bullUpBullseyes(this: RoutinePlayContext): number;
-  bullUpBulls(this: RoutinePlayContext): number;
-  bullUpLastResult(this: RoutinePlayContext): string;
-  bullUpBullseyeRate(this: RoutinePlayContext): string;
-  bullUpBullRate(this: RoutinePlayContext): string;
-  checkoutSequencePoints(this: RoutinePlayContext): number;
-  checkoutSequenceOutshot(this: RoutinePlayContext): string;
-  checkoutSequenceLeft(this: RoutinePlayContext): number;
-  checkoutSequenceAttemptDart(this: RoutinePlayContext): number;
-  checkoutSequenceLastResult(this: RoutinePlayContext): string;
-  checkoutSequenceCheckouts(this: RoutinePlayContext): number;
-  randomCheckoutCheckouts(this: RoutinePlayContext): number;
-  randomCheckoutStart(this: RoutinePlayContext): number;
-  randomCheckoutLeft(this: RoutinePlayContext): number;
-  randomCheckoutAttemptDart(this: RoutinePlayContext): number;
-  randomCheckoutLastResult(this: RoutinePlayContext): string;
-  randomCheckoutRate(this: RoutinePlayContext): string;
-  recordHitCountDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  hitCountHits(this: RoutinePlayContext): number;
-  hitCountTargetLabel(this: RoutinePlayContext): string;
-  hitCountDartsLeft(this: RoutinePlayContext): number;
-  hitCountPasses(this: RoutinePlayContext): number;
-  hitCountRate(this: RoutinePlayContext): string;
-  recordSwitchbladeDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  switchbladeTotal(this: RoutinePlayContext): number;
-  switchbladeSlotLabel(this: RoutinePlayContext): string;
-  switchbladeRound(this: RoutinePlayContext): number;
-  switchbladePasses(this: RoutinePlayContext): number;
-  recordDoublesLockDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  doublesLockBonus(this: RoutinePlayContext): number;
-  doublesLockTargetLabel(this: RoutinePlayContext): string;
-  doublesLockLastLockLabel(this: RoutinePlayContext): string;
-  doublesLockPasses(this: RoutinePlayContext): number;
-  doublesLockBestPass(this: RoutinePlayContext): string;
-  halveItTotal(this: RoutinePlayContext): number;
-  halveItRoute(this: RoutinePlayContext): string;
-  halveItChipIndex(this: RoutinePlayContext): number;
-  halveItRound(this: RoutinePlayContext): number;
-  halveItPasses(this: RoutinePlayContext): number;
-  halveItRate(this: RoutinePlayContext): string;
-  recordHalveItDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  snakesLaddersLevel(this: RoutinePlayContext): number;
-  snakesLaddersTargetLabel(this: RoutinePlayContext): string;
-  snakesLaddersRoute(this: RoutinePlayContext): string;
-  snakesLaddersChipIndex(this: RoutinePlayContext): number;
-  snakesLaddersHighest(this: RoutinePlayContext): string;
-  snakesLaddersRounds(this: RoutinePlayContext): number;
-  snakesLaddersRate(this: RoutinePlayContext): string;
-  recordSnakesLaddersDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  visitPathCheckouts: Readout<number>;
-  visitPathAttempts: Readout<number>;
-  visitPathLastResult: Readout<string>;
-  visitPathTrebleRate: Readout<string>;
-  visitPathBullRate: Readout<string>;
-  recordVisitPathDart: DartRecorder;
-  doublesCountdownRemaining: Readout<number>;
-  doublesCountdownRoute: Readout<string>;
-  doublesCountdownChipIndex: Readout<number>;
-  doublesCountdownRound: Readout<string>;
-  doublesCountdownHits: Readout<number>;
-  doublesCountdownRate: Readout<string>;
-  recordDoublesCountdownDart: DartRecorder;
-  marksToCloseMarks: Readout<number>;
-  marksToCloseRoute: Readout<string>;
-  marksToCloseChipIndex: Readout<number>;
-  marksToCloseRound: Readout<number>;
-  marksToCloseTargetLabel: Readout<string>;
-  marksToCloseTargetMarks: Readout<string>;
-  marksToCloseClosed: Readout<string>;
-  recordMarksToCloseDart: DartRecorder;
-  bullRunTotal: Readout<number>;
-  bullRunTargetLabel: Readout<string>;
-  bullRunBest: Readout<number>;
-  bullRunResets: Readout<number>;
-  bullRunRate: Readout<string>;
-  recordBullRunDart: DartRecorder;
-  checkoutPyramidLeft: Readout<number>;
-  checkoutPyramidRoute: Readout<string>;
-  checkoutPyramidChipIndex: Readout<number>;
-  checkoutPyramidHighest: Readout<string>;
-  checkoutPyramidAttempts: Readout<number>;
-  checkoutPyramidDarts: Readout<number>;
-  recordCheckoutPyramidDart: DartRecorder;
-  setupFinishTotal: Readout<number>;
-  setupFinishTargetLabel: Readout<string>;
-  setupFinishRoute: Readout<string>;
-  setupFinishChipIndex: Readout<number>;
-  setupFinishCleared: Readout<string>;
-  setupFinishAttempts: Readout<number>;
-  setupFinishSetupRate: Readout<string>;
-  recordSetupFinishDart: DartRecorder;
-  halvingDoublesPoints: Readout<number>;
-  halvingDoublesLeft: Readout<number>;
-  halvingDoublesTargetLabel: Readout<string>;
-  halvingDoublesRoute: Readout<string>;
-  halvingDoublesChipIndex: Readout<number>;
-  halvingDoublesHit: Readout<string>;
-  halvingDoublesLastResult: Readout<string>;
-  recordHalvingDoublesDart: DartRecorder;
   dartsThrown(this: RoutinePlayContext): number;
   activeDartEngine(
     this: RoutinePlayContext,
@@ -429,6 +390,9 @@ export type RoutinePlayContext = {
     | CheckoutPyramidEngine
     | SetupFinishEngine
     | HalvingDoublesEngine
+    | CheckoutTiersEngine
+    | JdcChallengeEngine
+    | CloseSequenceEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];
@@ -441,45 +405,6 @@ export type RoutinePlayContext = {
     this: RoutinePlayContext,
     visitIndex: number,
   ): (string | undefined)[];
-  switchingSequence(this: RoutinePlayContext): string;
-  doublePatternSequence(this: RoutinePlayContext): string;
-  switchingChainSequence(this: RoutinePlayContext): string;
-  recordSwitchingDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordDoublePatternDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordTargetScoringDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordSwitchingChainDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordScoreThresholdDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordBullseyeCheckoutDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordBullUpDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordCheckoutSequenceDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
-  recordRandomCheckoutDart(
-    this: RoutinePlayContext,
-    observation: DartObservation,
-  ): void;
   undoVisit(this: RoutinePlayContext): void;
   uploadCurrentStepFacts(this: RoutinePlayContext): Promise<void>;
   completeCurrentStep(this: RoutinePlayContext): Promise<void>;

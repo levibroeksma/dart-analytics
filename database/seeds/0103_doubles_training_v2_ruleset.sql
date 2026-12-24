@@ -1,5 +1,5 @@
 -- ============================================================
--- Seed: 0100_doubles_training_v2_ruleset.sql
+-- Seed: 0103_doubles_training_v2_ruleset.sql
 --
 -- Purpose:
 -- Seed reference data for Doubles Training V2: Hard (stay on a
