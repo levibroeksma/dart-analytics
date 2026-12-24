@@ -14,10 +14,11 @@ import {
 } from "@modules/game/board-progression.module";
 import { dartsInBed } from "@modules/game/track-policies";
 import {
-  formatRemaining,
-  maybeResumeCountdown,
-  startCountdown,
-} from "@lib/game/play-countdown";
+  resumeTimedRun,
+  startTimedRun,
+  timedRunActions,
+  timedRunConfig,
+} from "@lib/game/timed-run-play";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
@@ -40,10 +41,7 @@ import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module";
 import type {
   AroundTheClockEngineConfig,
-  AroundTheClockV2Snapshot,
-  AroundTheClockV5Snapshot,
   RulesetVersionKey,
-  Seated,
   DartbotSeat,
 } from "@lib/types";
 import type {
@@ -83,23 +81,6 @@ const RESUMABLE = new Set<RulesetVersionKey>([
   "AROUND_THE_CLOCK_V3",
   "AROUND_THE_CLOCK_V5",
 ]);
-
-type TimedConfig = Seated<
-  AroundTheClockV2Snapshot | AroundTheClockV5Snapshot
-> & {
-  durationValue: number;
-};
-
-/** The snapshot of a timed run, or null for an untimed one. */
-function timedConfig(
-  config: AroundTheClockEngineConfig | null,
-): TimedConfig | null {
-  if (!config || !("durationType" in config)) return null;
-  if (config.durationType !== "MINUTES" || config.durationValue === null) {
-    return null;
-  }
-  return { ...config, durationValue: config.durationValue };
-}
 
 function labelOf(rules: AroundTheClockRules, index: number): string {
   return boardTargetLabel(targetAt(rules.path, index));
@@ -227,7 +208,7 @@ function targetAtEndOf(
 ): string | null {
   if (!config) return null;
   const isShown =
-    timedConfig(config) !== null ||
+    timedRunConfig(config) !== null ||
     hasClockLives(config) ||
     showsReachedRow(config);
   return isShown ? reachedLabel(rulesOf(config), seat) : null;
@@ -241,7 +222,7 @@ function statsFor(
   const seatTurns = turns.filter(
     (turn) => turn.participantRef === seat.participantRef,
   );
-  const timed = timedConfig(config) !== null;
+  const timed = timedRunConfig(config) !== null;
   return {
     ...(seat.lives === undefined ? {} : { lives: seat.lives }),
     ...(seat.lives === undefined && seat.status !== "OUT"
@@ -293,27 +274,6 @@ function throwBotDart(
     context.$store.game.turns,
     chooseTarget({ target }),
   );
-}
-
-/**
- * A timed run resumes its countdown after `playInit`. Expiry lands in the
- * store flag the `$watch` reads: a run whose open visit is already closed
- * finishes there; one mid-visit finishes on that visit's last dart, via
- * `playCommitDart`'s own `isComplete()` check.
- */
-async function resumeCountdown(
-  context: AroundTheClockPlayContext,
-): Promise<void> {
-  const timed = timedConfig(context.$store.game.configSnapshot);
-  if (timed && context.engine && !context.finished) {
-    context.timer = maybeResumeCountdown(
-      context.$store.game,
-      timed,
-      context.engine,
-    );
-    context.$watch("$store.game.timerExpired", () => context.finishIfExpired());
-    await context.finishIfExpired();
-  }
 }
 
 /** `aroundTheClockPlay`'s methods; each reads its instance through `this`. */
@@ -398,10 +358,6 @@ const aroundTheClockPlayMethods = {
     return config !== null && !this.hasLives() && showsReachedRow(config);
   },
 
-  isTimed(this: AroundTheClockPlayContext): boolean {
-    return timedConfig(this.$store.game.configSnapshot) !== null;
-  },
-
   laps(this: AroundTheClockPlayContext): number {
     return this.activeSeatState()?.laps ?? 0;
   },
@@ -409,10 +365,6 @@ const aroundTheClockPlayMethods = {
   livesLeft(this: AroundTheClockPlayContext): string {
     const lives = this.activeSeatState()?.lives;
     return lives === undefined ? "" : String(lives);
-  },
-
-  remainingLabel(this: AroundTheClockPlayContext): string {
-    return formatRemaining(this.$store.game.timerRemainingMs);
   },
 
   /** Play-header title: the variant's name, Nine Lives when lives are on, else the game's own. */
@@ -475,13 +427,6 @@ const aroundTheClockPlayMethods = {
     return previewSegmentsFor(config, seatTurns, this.hiddenTurnKey);
   },
 
-  async finishIfExpired(this: AroundTheClockPlayContext) {
-    if (this.finished || !this.engine?.isComplete()) return;
-    this.finished = true;
-    this.completionStatus = "pending";
-    await this.uploadAndCompleteSession();
-  },
-
   async recordTap(
     this: AroundTheClockPlayContext,
     ring: "SINGLE" | "DOUBLE" | "TREBLE" | "MISS",
@@ -536,16 +481,7 @@ const aroundTheClockPlayMethods = {
       (engine) => (engine instanceof AroundTheClockEngine ? engine : null),
       key === "AROUND_THE_CLOCK_V1" ? undefined : variantsPlayAgain(key),
       () => resetTimerForPlayAgain(this),
-      (engine) => {
-        const timed = timedConfig(this.$store.game.configSnapshot);
-        if (timed) {
-          this.timer = startCountdown(
-            this.$store.game,
-            timed.durationValue,
-            engine,
-          );
-        }
-      },
+      (engine) => startTimedRun(this, engine),
     );
   },
 };
@@ -560,11 +496,13 @@ export function aroundTheClockPlay() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: resumeCountdown,
+      afterInit: (context: AroundTheClockPlayContext) =>
+        resumeTimedRun(context),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
     ...timedPlayData(),
+    ...timedRunActions(),
     ...aroundTheClockPlayMethods,
   };
 }

@@ -3,6 +3,7 @@ import {
   SinglesV2Config,
   SinglesV3Config,
   SinglesV4Config,
+  SinglesV5Config,
 } from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import { createThreeDartValidator } from "../three-dart.validator";
@@ -41,7 +42,8 @@ export const singlesTrainingV2Validator: RulesetValidator =
  * `three-dart.validator.ts`'s own guidance) rather than forking it.
  */
 function createScoringModeValidator(
-  configSchema: typeof SinglesV3Config | typeof SinglesV4Config,
+  configSchema:
+    typeof SinglesV3Config | typeof SinglesV4Config | typeof SinglesV5Config,
 ): RulesetValidator {
   const base = createThreeDartValidator({
     label: "Singles Training",
@@ -74,3 +76,6 @@ export const singlesTrainingV3Validator =
 
 export const singlesTrainingV4Validator =
   createScoringModeValidator(SinglesV4Config);
+
+export const singlesTrainingV5Validator =
+  createScoringModeValidator(SinglesV5Config);

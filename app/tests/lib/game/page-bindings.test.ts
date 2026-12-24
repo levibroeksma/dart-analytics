@@ -229,6 +229,8 @@ type Calls = { own: Set<string>; nested: Map<string, Set<string>> };
 const OWN: Scope = { kind: "own" };
 const SKIP: Scope = { kind: "skip" };
 const PANEL = /panel === '([\w-]+)'/;
+/** The component whose root is a routine step's `x-data="game"`; its slot content is in that scope too. */
+const GAME_SCOPE_COMPONENT = "GameStepPanel";
 
 /**
  * Element nesting plus the nested-`x-data` scope state while walking one file. A nested
@@ -255,6 +257,8 @@ class ScopeWalk {
   }
 
   private declaresNestedScope(tag: Tag): Attr | null {
+    if (tag.name === GAME_SCOPE_COMPONENT)
+      return { name: "x-data", value: "game" };
     const data = tag.attrs.find((a) => a.name === "x-data") ?? null;
     const nested = data !== null && (this.rootSeen || !this.isPage);
     if (data) this.rootSeen = true;

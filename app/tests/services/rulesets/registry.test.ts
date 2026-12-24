@@ -242,6 +242,10 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("SINGLES_V4")).toBeDefined();
   });
 
+  it("returns the Singles Training V5 validator for SINGLES_V5", () => {
+    expect(getRulesetValidator("SINGLES_V5")).toBeDefined();
+  });
+
   it("returns the Singles Training V2 validator for SINGLES_V2", () => {
     expect(getRulesetValidator("SINGLES_V2")).toBeDefined();
   });
