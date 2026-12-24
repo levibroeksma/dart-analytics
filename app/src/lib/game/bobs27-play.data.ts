@@ -14,9 +14,11 @@ import {
   botVisualBoardData,
   playScreenActions,
   playScreenState,
+  timedPlayData,
   forActiveSeat,
   seatStateFor,
 } from "@lib/game/play-screen.data";
+import { resumeTimedRun, timedRunActions } from "@lib/game/timed-run-play";
 import {
   playUploadAndCompleteSession,
   runPlayAgain,
@@ -53,7 +55,11 @@ import {
 } from "@modules/game/bobs27.engine.module";
 
 const GAME_TYPE_KEY = "BOBS27";
-const RESUMABLE = new Set<RulesetVersionKey>(["BOBS27_V1", "BOBS27_V2"]);
+const RESUMABLE = new Set<RulesetVersionKey>([
+  "BOBS27_V1",
+  "BOBS27_V2",
+  "BOBS27_V3",
+]);
 
 function statsFor(
   seat: Bobs27SeatState,
@@ -140,6 +146,7 @@ const bobs27PlayMethods = {
     return foldBobs27State(
       { stages: this.$store.game.stages, turns: this.$store.game.turns },
       config,
+      this.$store.game.timerExpired ?? false,
     );
   },
 
@@ -229,9 +236,15 @@ export function bobs27Play() {
   return {
     ...playScreenState<Bobs27Engine, Bobs27ResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
+    ...boardPlayActions({
+      gameTypeKey: GAME_TYPE_KEY,
+      resume: resumeEngine,
+      afterInit: (context: Bobs27PlayContext) => resumeTimedRun(context),
+    }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
+    ...timedPlayData(),
+    ...timedRunActions(),
     ...bobs27PlayMethods,
   };
 }

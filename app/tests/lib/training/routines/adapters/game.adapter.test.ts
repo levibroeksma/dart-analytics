@@ -18,6 +18,8 @@ import {
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
   summariseBaseballStep,
+  summariseBobs27Step,
+  summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
@@ -345,6 +347,54 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseBobs27Step reads the game's own results snapshot", () => {
+    const summary = summariseBobs27Step(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        score: -12,
+        darts: 63,
+        doubleHitRate: "14.29%",
+        highestNumberReached: "BULL",
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:BOBS27_V3",
+      label: "Bob's 27",
+      rows: [
+        { label: "Score", value: "-12" },
+        { label: "Reached", value: "BULL" },
+        { label: "Doubles hit", value: "14.29%" },
+      ],
+    });
+  });
+
+  it.each([
+    ["18", "18 darts"],
+    ["—", "—"],
+  ])("summariseFiveOhOneStep reads a best leg of %s as %s", (bestLeg, text) => {
+    const summary = summariseFiveOhOneStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        legsWon: 2,
+        threeDartAverage: "61.20",
+        checkoutPercentage: null,
+        bestLeg,
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:501_V3",
+      label: "Speed 501",
+      rows: [
+        { label: "Legs", value: "2" },
+        { label: "Average", value: "61.20" },
+        { label: "Best leg", value: text },
+        { label: "Checkout %", value: "—" },
+      ],
+    });
+  });
+
   it("summariseSinglesTrainingStep reads the game's own results snapshot", () => {
     const summary = summariseSinglesTrainingStep(
       ctxWithSeat({
@@ -377,6 +427,8 @@ describe("summarise*Step wrappers", () => {
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
     expect(summariseBaseballStep(ctx)).toBeNull();
+    expect(summariseBobs27Step(ctx)).toBeNull();
+    expect(summariseFiveOhOneStep(ctx)).toBeNull();
     expect(summariseSinglesTrainingStep(ctx)).toBeNull();
   });
 });

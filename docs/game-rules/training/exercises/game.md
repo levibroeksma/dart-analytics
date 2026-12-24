@@ -40,7 +40,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Tags
 
-**Derived, and never generated.** Every value below is the union of the six
+**Derived, and never generated.** Every value below is the union of the
 routine-eligible games' own `### Routine step` tag blocks
 (`../../rulesets/ten-up-one-down.md`, `../../rulesets/score-training.md`,
 `../../rulesets/121.md`, `../../rulesets/around-the-clock.md`,
@@ -96,7 +96,7 @@ game a step wraps.** Each eligible game's kernel is its own row in
 `scripts/engine-kernels.txt` — Ten Up One Down and 121 are `CHECKOUT`, Score
 Training is `VISIT_POINTS`, Around the Clock, Singles Training and Baseball
 Darts are `TRACK` — and reading this file's header as the step's kernel would
-be wrong for all six.
+be wrong for all of them.
 
 The field cannot be left out: `scripts/check-game-rules.sh` requires a
 `Kernel:` header wherever `Entry points:` is required, and its six legal
@@ -138,7 +138,7 @@ A routine step may override the duration (`routine_steps.duration_value`);
 the step's minutes replace the template's and are written into the game's own
 `duration_type` / `duration_value` keys at start (`injectGameStepDuration`,
 `app/src/services/training-session.service.ts`). The minutes are rejected
-outside the wrapped game's own timed range — 3 to 30 for all six today
+outside the wrapped game's own timed range — 3 to 30 for every one today
 (`tuodDurationBounds`, `scoreTrainingDurationBounds`,
 `oneTwentyOneDurationBounds`, `timedRunMinuteBounds`).
 
@@ -185,7 +185,8 @@ even where the game supports 1v1 standalone.
 - **Currently eligible:** `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`,
   `AROUND_THE_CLOCK_V2` (D360, `decisions/game-engine/`), `SINGLES_V5`
   (D0654, `decisions/game-engine/`), `BASEBALL_V2`
-  ([pending:baseball-v2-timed], `decisions/game-engine/`). `121_V1` is
+  ([pending:baseball-v2-timed], `decisions/game-engine/`), `BOBS27_V3` and
+  `501_V3` ([pending:bobs27-v3-timed-routine-step]). `121_V1` is
   **not**: it is TARGET-only, with no timed mode, even though it declares the
   same capture pair as `121_V2`. Declaring the pair is necessary and not
   sufficient.
@@ -254,6 +255,6 @@ even where the game supports 1v1 standalone.
   what a GAME step can be, and nothing reads this table, so nothing would
   fail. Is a never-read table worth keeping accurate, or should the gate grow
   an "intentionally empty" Tags form instead?
-- **Is a 1v1 GAME step wanted?** Five of the six eligible games are 1v1
+- **Is a 1v1 GAME step wanted?** Most eligible games are 1v1
   standalone; a step seats one. No decision records whether that is a
   limitation or the design.

@@ -12,6 +12,8 @@ import {
   summariseOneTwentyOne,
   summariseAroundTheClock,
   summariseBaseball,
+  summariseBobs27,
+  summariseFiveOhOne,
   summariseSinglesTraining,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
@@ -31,6 +33,8 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  Bobs27SeatResult,
+  FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
 } from "@lib/types";
 
@@ -308,6 +312,38 @@ describe("summariseBaseball", () => {
       { label: "Best game", value: "—" },
       { label: "Total runs", value: "5" },
       { label: "Accuracy", value: "50.00%" },
+    ]);
+  });
+});
+
+describe("summariseBobs27", () => {
+  it("reports the score, the double reached and the hit rate, below zero too", () => {
+    const seat = {
+      score: -5,
+      highestNumberReached: "12",
+      doubleHitRate: "8.33%",
+    } as Bobs27SeatResult;
+    expect(summariseBobs27(seat).rows).toEqual([
+      { label: "Score", value: "-5" },
+      { label: "Reached", value: "12" },
+      { label: "Doubles hit", value: "8.33%" },
+    ]);
+  });
+});
+
+describe("summariseFiveOhOne", () => {
+  it("shows dashes for a step whose clock ran out on the first leg", () => {
+    const seat = {
+      legsWon: 0,
+      threeDartAverage: "45.00",
+      bestLeg: "—",
+      checkoutPercentage: null,
+    } as FiveOhOneSeatResult;
+    expect(summariseFiveOhOne(seat).rows).toEqual([
+      { label: "Legs", value: "0" },
+      { label: "Average", value: "45.00" },
+      { label: "Best leg", value: "—" },
+      { label: "Checkout %", value: "—" },
     ]);
   });
 });

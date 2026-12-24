@@ -42,6 +42,8 @@ import type {
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
   BaseballSeatResult,
+  Bobs27SeatResult,
+  FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
 } from "@lib/types";
 
@@ -525,6 +527,41 @@ export function summariseBaseball(
       { label: "Best game", value: String(seat.bestGame ?? NO_VALUE) },
       { label: "Total runs", value: String(seat.totalRuns ?? seat.runs) },
       { label: "Accuracy", value: seat.accuracy },
+    ],
+  };
+}
+
+/** Reuses Bob's 27's own results snapshot: the final score, the double reached and the hit rate. */
+export function summariseBobs27(seat: Bobs27SeatResult): RoutineStepSummary {
+  return {
+    stepKey: "GAME:BOBS27_V3",
+    label: "Bob's 27",
+    rows: [
+      { label: "Score", value: String(seat.score) },
+      { label: "Reached", value: seat.highestNumberReached },
+      { label: "Doubles hit", value: seat.doubleHitRate },
+    ],
+  };
+}
+
+/**
+ * Reuses 501's own results snapshot. A routine step is always Speed 501, so
+ * completed legs are the result; the best leg reads as a dash without one.
+ */
+export function summariseFiveOhOne(
+  seat: FiveOhOneSeatResult,
+): RoutineStepSummary {
+  return {
+    stepKey: "GAME:501_V3",
+    label: "Speed 501",
+    rows: [
+      { label: "Legs", value: String(seat.legsWon) },
+      { label: "Average", value: seat.threeDartAverage },
+      {
+        label: "Best leg",
+        value: seat.bestLeg === "—" ? NO_VALUE : `${seat.bestLeg} darts`,
+      },
+      { label: "Checkout %", value: seat.checkoutPercentage ?? NO_VALUE },
     ],
   };
 }

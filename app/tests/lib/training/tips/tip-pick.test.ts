@@ -40,6 +40,8 @@ describe("tip copy", () => {
     for (const k of [
       "AROUND_THE_CLOCK",
       "121",
+      "501",
+      "BOBS27",
       "SCORE_TRAINING",
       "TUOD",
       "QUICK_SUBTRACT",
