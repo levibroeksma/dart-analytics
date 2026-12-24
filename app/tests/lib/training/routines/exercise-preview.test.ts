@@ -301,6 +301,8 @@ describe("exerciseFamily", () => {
     jdcChallengeEngine: null,
     closeSequenceEngine: null,
     exactTotalEngine: null,
+    cricketNumbersEngine: null,
+    doubleDownEngine: null,
   };
   const engine = {} as never;
 
@@ -313,6 +315,8 @@ describe("exerciseFamily", () => {
     ["jdcChallengeEngine", "jdcChallenge"],
     ["closeSequenceEngine", "hitCount"],
     ["exactTotalEngine", "freeAim"],
+    ["cricketNumbersEngine", "marks"],
+    ["doubleDownEngine", "freeAim"],
     ["doublePatternEngine", "doublePattern"],
     ["targetScoringEngine", "targetScoring"],
     ["switchingChainEngine", "switchingChain"],

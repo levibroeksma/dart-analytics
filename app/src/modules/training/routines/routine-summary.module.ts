@@ -2,6 +2,7 @@ import {
   accuracyDisplay,
   checkoutPercentageDisplay,
   dartsPerSuccessDisplay,
+  marksPerVisitDisplay,
 } from "@lib/game/play-visit-stats";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { targetScoringTargetLabel } from "@modules/training/exercises/target-scoring.engine.module";
@@ -33,6 +34,8 @@ import type {
   JdcChallengeState,
   CloseSequenceState,
   ExactTotalState,
+  CricketNumbersState,
+  DoubleDownState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -316,16 +319,23 @@ export function summariseCheckoutSequence(
 export function summariseRandomCheckout(
   state: RandomCheckoutState,
 ): RoutineStepSummary {
-  const { checkouts, attempts, darts } = stepMetrics(
-    "RANDOM_CHECKOUT",
-    state,
-    NO_FACTS,
-  );
-  return {
-    stepKey: "RANDOM_CHECKOUT",
-    label: "Random Checkout",
-    rows: checkoutRows(checkouts, attempts, darts),
-  };
+  return endlessCheckoutSummary("RANDOM_CHECKOUT", "Random Checkout", state);
+}
+
+/** Double Down's result: its checkouts, with the rate over judged tries. */
+export function summariseDoubleDown(
+  state: DoubleDownState,
+): RoutineStepSummary {
+  return endlessCheckoutSummary("DOUBLE_DOWN", "Double Down", state);
+}
+
+function endlessCheckoutSummary(
+  stepKey: "RANDOM_CHECKOUT" | "DOUBLE_DOWN",
+  label: string,
+  state: RandomCheckoutState | DoubleDownState,
+): RoutineStepSummary {
+  const { checkouts, attempts, darts } = stepMetrics(stepKey, state, NO_FACTS);
+  return { stepKey, label, rows: checkoutRows(checkouts, attempts, darts) };
 }
 
 /**
@@ -813,6 +823,24 @@ export function summariseExactTotal(
         label: "Darts per success",
         value: dartsPerSuccessDisplay(successDarts, successes),
       },
+      { label: "Darts", value: String(darts) },
+    ],
+  };
+}
+
+/** Cricket Numbers' result: numbers closed over every lap, full laps, and the marks scored per visit. */
+export function summariseCricketNumbers(
+  state: CricketNumbersState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CRICKET_NUMBERS", state, NO_FACTS);
+  const { closed, marks, darts } = metrics;
+  return {
+    stepKey: "CRICKET_NUMBERS",
+    label: "Cricket Numbers",
+    rows: [
+      { label: "Closed", value: String(closed) },
+      { label: "Laps", value: String(state.laps) },
+      { label: "Marks per visit", value: marksPerVisitDisplay(marks, darts) },
       { label: "Darts", value: String(darts) },
     ],
   };

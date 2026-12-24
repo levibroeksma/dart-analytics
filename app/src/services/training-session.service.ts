@@ -50,7 +50,11 @@ import type {
  * the one step kind `stepConfigurationIssues` has no validator to apply.
  */
 const GAME_EXERCISE_TYPE_KEY = "GAME";
-const RANDOM_CHECKOUT_TYPE_KEY = "RANDOM_CHECKOUT";
+/** Exercise types whose scores are drawn from a seed the server mints per run. */
+const SEEDED_EXERCISE_TYPE_KEYS: ReadonlySet<string> = new Set([
+  "RANDOM_CHECKOUT",
+  "DOUBLE_DOWN",
+]);
 
 function durationSecondsFor(
   durationTypeKey: string,
@@ -90,14 +94,14 @@ function injectGameStepDuration(
 }
 
 /**
- * A RANDOM_CHECKOUT step's draw seed is minted per run and overwrites any
+ * A seeded step's draw seed (Random Checkout, Double Down) is minted per run and overwrites any
  * template or step value, so no saved routine can fix the draws (D424).
  */
 function injectDrawSeed(
   row: RoutineStepTemplateRow,
   configuration: Record<string, unknown>,
 ): void {
-  if (row.exerciseTypeKey !== RANDOM_CHECKOUT_TYPE_KEY) return;
+  if (!SEEDED_EXERCISE_TYPE_KEYS.has(row.exerciseTypeKey)) return;
   configuration.drawSeed = generateDrawSeed();
 }
 
@@ -505,6 +509,8 @@ const DART_EXERCISE_TYPE_KEYS = new Set([
   "JDC_CHALLENGE",
   "CLOSE_SEQUENCE",
   "EXACT_TOTAL",
+  "CRICKET_NUMBERS",
+  "DOUBLE_DOWN",
 ]);
 
 type NonGameReferences = {

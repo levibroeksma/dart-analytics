@@ -444,6 +444,8 @@ export type DartExerciseKind =
   | "CHECKOUT_TIERS"
   | "JDC_CHALLENGE"
   | "EXACT_TOTAL"
+  | "CRICKET_NUMBERS"
+  | "DOUBLE_DOWN"
   | "CLOSE_SEQUENCE";
 
 /**
