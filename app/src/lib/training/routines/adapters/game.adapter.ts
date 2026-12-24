@@ -6,6 +6,8 @@ import {
   summariseOneTwentyOne,
   summariseAroundTheClock,
   summariseShanghai,
+  summariseBobs27,
+  summariseFiveOhOne,
   summariseSinglesTraining,
 } from "@modules/training/routines/routine-summary.module";
 import { gameStep } from "../game-step.data";
@@ -20,6 +22,8 @@ import type {
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
   ShanghaiSeatResult,
+  Bobs27SeatResult,
+  FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
@@ -68,6 +72,20 @@ export function summariseShanghaiStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as ShanghaiSeatResult | undefined;
   return seat ? summariseShanghai(seat) : null;
+}
+
+export function summariseBobs27Step(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as Bobs27SeatResult | undefined;
+  return seat ? summariseBobs27(seat) : null;
+}
+
+export function summariseFiveOhOneStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as FiveOhOneSeatResult | undefined;
+  return seat ? summariseFiveOhOne(seat) : null;
 }
 
 export function summariseSinglesTrainingStep(

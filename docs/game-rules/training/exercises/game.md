@@ -95,7 +95,7 @@ game a step wraps.** Each eligible game's kernel is its own row in
 `scripts/engine-kernels.txt` — Ten Up One Down and 121 are `CHECKOUT`, Score
 Training is `VISIT_POINTS`, Around the Clock, Singles Training and Shanghai are
 `TRACK` — and reading this file's header as the step's kernel would be wrong
-for all six.
+for every one of them.
 
 The field cannot be left out: `scripts/check-game-rules.sh` requires a
 `Kernel:` header wherever `Entry points:` is required, and its six legal
@@ -137,7 +137,7 @@ A routine step may override the duration (`routine_steps.duration_value`);
 the step's minutes replace the template's and are written into the game's own
 `duration_type` / `duration_value` keys at start (`injectGameStepDuration`,
 `app/src/services/training-session.service.ts`). The minutes are rejected
-outside the wrapped game's own timed range — 3 to 30 for all six today
+outside the wrapped game's own timed range — 3 to 30 for each of them today
 (`tuodDurationBounds`, `scoreTrainingDurationBounds`,
 `oneTwentyOneDurationBounds`, `timedRunMinuteBounds`).
 
@@ -183,7 +183,8 @@ even where the game supports 1v1 standalone.
   failure, and nothing else catches it.
 - **Currently eligible:** `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`,
   `AROUND_THE_CLOCK_V2` (D360, `decisions/game-engine/`), `SINGLES_V5`
-  (D0654, `decisions/game-engine/`), `SHANGHAI_V4`
+  (D0654, `decisions/game-engine/`), `BOBS27_V3` and
+  `501_V3` ([pending:bobs27-v3-timed-routine-step]), `SHANGHAI_V4`
   ([pending:shanghai-v4-timed]). `121_V1` is
   **not**: it is TARGET-only, with no timed mode, even though it declares the
   same capture pair as `121_V2`. Declaring the pair is necessary and not
@@ -249,10 +250,10 @@ even where the game supports 1v1 standalone.
   against `ROUTINE_GAME_STEPS`; the list above, §11's and the registry test's
   are three hand-kept copies. Should the kernel/rules gate learn to check it,
   the way `check-engine-kernels.sh` checks a `Kernel:` header?
-- **The Tags union goes stale the same way.** A seventh eligible game changes
+- **The Tags union goes stale the same way.** Another eligible game changes
   what a GAME step can be, and nothing reads this table, so nothing would
   fail. Is a never-read table worth keeping accurate, or should the gate grow
   an "intentionally empty" Tags form instead?
-- **Is a 1v1 GAME step wanted?** Five of the six eligible games are 1v1
+- **Is a 1v1 GAME step wanted?** Most eligible games are 1v1
   standalone; a step seats one. No decision records whether that is a
   limitation or the design.

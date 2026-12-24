@@ -28,6 +28,7 @@ describe("statistics capability tags", () => {
       [
         "BOBS27_V1",
         "BOBS27_V2",
+        "BOBS27_V3",
         "DOUBLES_TRAINING_V1",
         "DOUBLES_TRAINING_V2",
       ].sort(),
