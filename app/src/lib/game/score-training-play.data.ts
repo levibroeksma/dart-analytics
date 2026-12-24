@@ -5,11 +5,14 @@ import {
   resetTimerStoreFields,
   timedScoreScreenData,
 } from "@lib/game/play-screen.data";
+import { scoreTrainingVariantLabel } from "@lib/game/score-training-options.data";
+import { variantModePair } from "@lib/game/rulesets/score-training-variants";
 import { matchWinnerName } from "@lib/game/match-result-text";
 import {
   armHiddenTimer,
   playUploadAndCompleteSession,
-  resumeGameEngine,
+  resumeVersionedEngine,
+  variantsPlayAgain,
   runPlayAgain,
   isInputBlocked,
   releaseHeldDart,
@@ -18,7 +21,6 @@ import {
 } from "@lib/game/play-lifecycle";
 import { chooseTarget } from "@modules/dartbot/strategy/scoring.strategy.module";
 import {
-  completedVisitsTotal,
   dartsThrownCount,
   firstNineAverageDisplay,
   highestVisitScore,
@@ -33,18 +35,23 @@ import {
 } from "@lib/game/play-bot-seat";
 import { formatRemaining, restartCountdown } from "@lib/game/play-countdown";
 import type {
+  AnyScoreTrainingSnapshot,
   DartbotSeat,
   RulesetVersionKey,
-  ScoreTrainingSnapshot,
+  ScoreTrainingV2Snapshot,
+  ScoreTrainingVariant,
+  Seated,
 } from "@lib/types";
 import type {
   DartObservation,
   ScoreTrainingSeatState,
   ScoreTrainingState,
+  ThrowIntent,
   TurnFact,
 } from "@modules/types";
 import type {
   BotPacing,
+  PlayAgainOverrides,
   ScoreTrainingPlayContext,
   ScoreTrainingResultsSnapshot,
   ScoreTrainingSeatResult,
@@ -53,20 +60,121 @@ import type {
 
 // Value import, not `import type`: the class is the narrowing target below,
 // and importing it also runs the module's side effect, which registers
-// scoreTrainingEngineFactory so the registry can resolve this page's own
-// RULESET_VERSION_KEY. `scoreTrainingEngineFactory` is imported directly
+// the Score Training factories so the registry can resolve this page's own
+// session's ruleset version. `scoreTrainingEngineFactory` is imported directly
 // (not via the type-erased registry), keeping its concrete
 // `ScoreTrainingState` typing.
 import {
   ScoreTrainingEngine,
   foldScoreTrainingState,
   scoreTrainingEngineFactory,
+  scoreTrainingV2EngineFactory,
 } from "@modules/game/score-training.engine.module";
+import {
+  scoreTrainingPointTurns,
+  scoreTrainingSeatPoints,
+} from "@modules/game/score-training-rules.module";
 
 const GAME_TYPE_KEY = "SCORE_TRAINING";
-const RULESET_VERSION_KEY: RulesetVersionKey = "SCORE_TRAINING_V1";
+const RESUMABLE_KEYS = new Set<RulesetVersionKey>([
+  "SCORE_TRAINING_V1",
+  "SCORE_TRAINING_V2",
+]);
 
 const DARTS_PER_VISIT = 3;
+
+/** The session's scoring variant; a V1 session plays Standard. */
+function variantOf(context: ScoreTrainingPlayContext): ScoreTrainingVariant {
+  return context.$store.game.configSnapshot?.variant ?? "STANDARD";
+}
+
+function isV2(context: ScoreTrainingPlayContext): boolean {
+  return context.$store.game.rulesetVersionKey === "SCORE_TRAINING_V2";
+}
+
+/** One seat's turns with their totals in the variant's game points. */
+function pointTurnsFor(
+  context: ScoreTrainingPlayContext,
+  seatRef: string,
+): TurnFact[] {
+  return scoreTrainingPointTurns(
+    context.$store.game.turns.filter((turn) => turn.participantRef === seatRef),
+    variantOf(context),
+  );
+}
+
+/** Every turn of a solo session with its total in the variant's game points. */
+function soloPointTurns(context: ScoreTrainingPlayContext): TurnFact[] {
+  return scoreTrainingPointTurns(context.$store.game.turns, variantOf(context));
+}
+
+/** The bot's aim for the visit it is about to throw or is throwing. */
+function botTarget(
+  context: ScoreTrainingPlayContext,
+  botSeat: DartbotSeat,
+): ThrowIntent {
+  const closed = context.$store.game.turns.filter(
+    (turn) =>
+      turn.participantRef === botSeat.participantRef &&
+      turn.completedAt !== null,
+  );
+  return chooseTarget(variantOf(context), closed.length);
+}
+
+/** The pass/fail line of a solo session with a target score; null without one. */
+function targetTitle(context: ScoreTrainingPlayContext): string | null {
+  const target = context.$store.game.configSnapshot?.targetScore;
+  const total = context.resultsSnapshot?.seats[0]?.total;
+  if (!target || total === undefined) return null;
+  return total >= target
+    ? `Target reached — ${total} of ${target}!`
+    : `Target missed — ${total} of ${target}`;
+}
+
+/** The tie or winner line of a two-seat match; null for a solo session. */
+function matchTitle(
+  context: ScoreTrainingPlayContext,
+  variant: ScoreTrainingVariant,
+): string | null {
+  const results = context.resultsSnapshot;
+  const streak = variant === "STREAK";
+  if (results?.status === "TIE")
+    return `Tie — same ${streak ? "best streak" : "total"}!`;
+  const winner = matchWinnerName(
+    context.$store.game.seats,
+    results?.winningSideKey ?? null,
+  );
+  return winner
+    ? `${winner} wins — ${streak ? "best streak" : "highest total"}!`
+    : null;
+}
+
+function summaryTitle(variant: ScoreTrainingVariant): string {
+  return variant === "STANDARD"
+    ? "Game Summary"
+    : `${scoreTrainingVariantLabel(variant)} summary`;
+}
+
+const v2PlayAgain =
+  variantsPlayAgain<ScoreTrainingV2Snapshot>("SCORE_TRAINING_V2");
+
+/** The next session's settings: V1 resends its duration, V2 every option and the board its variant needs. */
+function playAgainOverrides(
+  key: RulesetVersionKey,
+  config: Seated<AnyScoreTrainingSnapshot>,
+): PlayAgainOverrides<AnyScoreTrainingSnapshot> {
+  if (key !== "SCORE_TRAINING_V2") {
+    return {
+      snapshot: config,
+      wire: { duration_value: config.durationValue },
+    };
+  }
+  const { variant = "STANDARD", targetScore = null } = config;
+  return {
+    ...v2PlayAgain({ ...config, variant, targetScore }),
+    modePair: variantModePair(variant),
+  };
+}
 
 function throwBotDart(
   context: ScoreTrainingPlayContext,
@@ -75,30 +183,33 @@ function throwBotDart(
   return botThrowObservation(
     botSeat,
     context.$store.game.turns,
-    chooseTarget(),
+    botTarget(context, botSeat),
   );
 }
 
 /**
  * One seat's own results stats, replayed from its own completed visits in
- * `turns` — `total` is read off the already-folded engine state (never
- * recomputed), the rest are derived from that seat's own filtered turns via
- * the shared `play-visit-stats.ts` helpers.
+ * `turns`. The total, averages and highest visit are in the variant's game
+ * points (a Streak total is the best streak); the score bands count board
+ * totals.
  */
 function statsFor(
   seat: ScoreTrainingSeatState,
   turns: readonly TurnFact[],
+  variant: ScoreTrainingVariant,
 ): ScoreTrainingSeatResult {
   const seatTurns = turns.filter(
     (turn) => turn.participantRef === seat.participantRef,
   );
+  const pointTurns = scoreTrainingPointTurns(seatTurns, variant);
+  const closed = seatTurns.filter((turn) => turn.completedAt !== null);
   return {
     participantRef: seat.participantRef,
     sideKey: seat.sideKey,
-    total: completedVisitsTotal(seatTurns),
-    threeDartAverage: perVisitAverageDisplay(seatTurns),
-    firstNineAverage: firstNineAverageDisplay(seatTurns),
-    highestScore: highestVisitScore(seatTurns),
+    total: scoreTrainingSeatPoints(closed, variant).result,
+    threeDartAverage: perVisitAverageDisplay(pointTurns),
+    firstNineAverage: firstNineAverageDisplay(pointTurns),
+    highestScore: highestVisitScore(pointTurns),
     ...visitScoreBandCounts(seatTurns),
   };
 }
@@ -132,7 +243,16 @@ const scoreTrainingPlayMethods1 = {
     return seat?.totalScore ?? 0;
   },
 
-  /** Play-header subtitle: `ROUND 3 OF 10`, or `ROUND 3` under MINUTES; blank before config loads. */
+  /** The first seat's total, for the solo screen. */
+  totalScore(this: ScoreTrainingPlayContext): number {
+    return this.state()?.seats[0]?.totalScore ?? 0;
+  },
+
+  /**
+   * Play-header subtitle: `ROUND 3 OF 10`, or `ROUND 3` under MINUTES, with a
+   * variant's name before it and a target score after it; blank before config
+   * loads.
+   */
   subtitle(this: ScoreTrainingPlayContext): string {
     const config = this.$store.game.configSnapshot;
     const state = this.state();
@@ -141,14 +261,24 @@ const scoreTrainingPlayMethods1 = {
     );
     if (!config || !seat) return "";
     const round = seat.turnCount + 1;
-    if (config.durationType === "MINUTES") return `ROUND ${round}`;
-    return `ROUND ${Math.min(round, config.durationValue)} OF ${config.durationValue}`;
+    const variant = variantOf(this);
+    const rounds =
+      config.durationType === "MINUTES"
+        ? `ROUND ${round}`
+        : `ROUND ${Math.min(round, config.durationValue)} OF ${config.durationValue}`;
+    return [
+      variant === "STANDARD"
+        ? null
+        : scoreTrainingVariantLabel(variant).toUpperCase(),
+      rounds,
+      config.targetScore ? `TARGET ${config.targetScore}` : null,
+    ]
+      .filter((part) => part !== null)
+      .join(" · ");
   },
 
   threeDartAverageFor(this: ScoreTrainingPlayContext, seatRef: string): string {
-    return perVisitAverageDisplay(
-      this.$store.game.turns.filter((turn) => turn.participantRef === seatRef),
-    );
+    return perVisitAverageDisplay(pointTurnsFor(this, seatRef));
   },
 
   dartsThrownThisLegFor(
@@ -167,9 +297,7 @@ const scoreTrainingPlayMethods1 = {
     this: ScoreTrainingPlayContext,
     seatRef: string,
   ): string {
-    return previousScoreDisplay(
-      this.$store.game.turns.filter((turn) => turn.participantRef === seatRef),
-    );
+    return previousScoreDisplay(pointTurnsFor(this, seatRef));
   },
 
   remainingLabel(this: ScoreTrainingPlayContext): string {
@@ -177,7 +305,7 @@ const scoreTrainingPlayMethods1 = {
   },
 
   threeDartAverage(this: ScoreTrainingPlayContext): string {
-    return perVisitAverageDisplay(this.$store.game.turns);
+    return perVisitAverageDisplay(soloPointTurns(this));
   },
 
   dartsThrownThisLeg(this: ScoreTrainingPlayContext): number {
@@ -187,7 +315,7 @@ const scoreTrainingPlayMethods1 = {
   },
 
   previousScoreThisLeg(this: ScoreTrainingPlayContext): string {
-    return previousScoreDisplay(this.$store.game.turns);
+    return previousScoreDisplay(soloPointTurns(this));
   },
 };
 
@@ -296,9 +424,9 @@ const scoreTrainingPlayMethods2 = {
       const total = await playBotQuickScoreVisit(
         this,
         botSeat,
-        scoreTrainingEngineFactory,
+        isV2(this) ? scoreTrainingV2EngineFactory : scoreTrainingEngineFactory,
         (_state, dartIndex) =>
-          botDartObservationAt(botSeat, dartIndex, chooseTarget()),
+          botDartObservationAt(botSeat, dartIndex, botTarget(this, botSeat)),
         DARTS_PER_VISIT,
       );
       if (total === null) return;
@@ -384,7 +512,7 @@ const scoreTrainingPlayMethods2 = {
         status: finalState.status === "TIE" ? "TIE" : "COMPLETE",
         winningSideKey: finalState.winningSideKey,
         seats: finalState.seats.map((seat) =>
-          statsFor(seat, this.$store.game.turns),
+          statsFor(seat, this.$store.game.turns, variantOf(this)),
         ),
       }),
       () => this.state(),
@@ -392,29 +520,25 @@ const scoreTrainingPlayMethods2 = {
   },
 
   resultsTitle(this: ScoreTrainingPlayContext): string {
-    if (this.resultsSnapshot?.status === "TIE") return "Tie — same total!";
-    const winner = matchWinnerName(
-      this.$store.game.seats,
-      this.resultsSnapshot?.winningSideKey ?? null,
+    const variant = variantOf(this);
+    return (
+      matchTitle(this, variant) ?? targetTitle(this) ?? summaryTitle(variant)
     );
-    return winner ? `${winner} wins — highest total!` : "Game Summary";
   },
 
   /**
-   * Replays the same configuration template the first session used, with
-   * the current duration value as an override. Delegates to
+   * Replays the same configuration template the first session used,
+   * under the session's own ruleset version and options. Delegates to
    * `play-lifecycle.ts`'s shared `runPlayAgain`.
    */
   async playAgain(this: ScoreTrainingPlayContext) {
+    const key = isV2(this) ? "SCORE_TRAINING_V2" : "SCORE_TRAINING_V1";
     await runPlayAgain(
       this,
       GAME_TYPE_KEY,
-      RULESET_VERSION_KEY,
+      key,
       (engine) => (engine instanceof ScoreTrainingEngine ? engine : null),
-      (config) => ({
-        snapshot: config,
-        wire: { duration_value: config.durationValue },
-      }),
+      (config) => playAgainOverrides(key, config),
       () => {
         resetTimerStoreFields(this);
         this.pendingFinishScore = null;
@@ -460,9 +584,9 @@ export function scoreTrainingPlay() {
         this,
         GAME_TYPE_KEY,
         (game) =>
-          resumeGameEngine<ScoreTrainingSnapshot, ScoreTrainingEngine>(
+          resumeVersionedEngine<AnyScoreTrainingSnapshot, ScoreTrainingEngine>(
             game,
-            RULESET_VERSION_KEY,
+            RESUMABLE_KEYS,
             (candidate): candidate is ScoreTrainingEngine =>
               candidate instanceof ScoreTrainingEngine,
           ),

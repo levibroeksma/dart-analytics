@@ -58,6 +58,7 @@ import {
   isStandardRulesVisit,
   medianVisitScore,
   scoreBandCounts,
+  scoringVisits,
   totalDartsThrown,
 } from "@modules/stats/visit-stats.module";
 import { atcDartsPerTargetBuckets } from "@modules/stats/sections/atc-darts-per-target.module";
@@ -244,8 +245,8 @@ export async function getStatisticsOverview(
       findSetSequences(db, playerId),
     ]);
 
-  const scoringVisits = visits.filter(isStandardRulesVisit);
-  const bands = scoreBandCounts(scoringVisits);
+  const scoring = scoringVisits(visits).filter(isStandardRulesVisit);
+  const bands = scoreBandCounts(scoring);
   const checkoutVisits = checkoutVisitsWithSession(checkoutDarts, setSequences);
   const { hits, misses } = classifyDoubleAttempts(checkoutVisits);
 
@@ -260,11 +261,11 @@ export async function getStatisticsOverview(
     oneTwentyPlusCount: bands.oneTwentyPlus,
     oneFortyPlusCount: bands.oneFortyPlus,
     oneEightiesCount: bands.oneEighties,
-    medianVisitScore: medianVisitScore(scoringVisits),
-    highestGameAverage: highestGameAverage(scoringVisits),
-    firstNineCareerAverage: firstNineCareerAverage(scoringVisits),
+    medianVisitScore: medianVisitScore(scoring),
+    highestGameAverage: highestGameAverage(scoring),
+    firstNineCareerAverage: firstNineCareerAverage(scoring),
     scoringAverageExcludingDoubles: scoringAverageExcludingDoubles(
-      scoringVisits,
+      scoring,
       checkoutVisits,
     ),
     bestLegDarts: bestLegDarts(legs),

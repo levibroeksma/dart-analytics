@@ -1,11 +1,20 @@
-import type { ScoreTrainingSnapshot, Seated } from "@lib/types";
+import type {
+  AnyScoreTrainingSnapshot,
+  ScoreTrainingV2Snapshot,
+  Seated,
+} from "@lib/types";
+import { isBoardOnlyVariant } from "@lib/game/rulesets/score-training-variants";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
 import { endedRefusal } from "./turn-log.module";
-import { foldVisitPoints } from "./visit-points-kernel.module";
+import {
+  SCORE_TRAINING_DARTS_PER_VISIT,
+  scoreTrainingSeatPoints,
+} from "./score-training-rules.module";
+import { isKeypadVisitTotal } from "./visit-points-kernel.module";
 import { activeSeat } from "./seat-rota.module";
 import {
   completedByIndex,
@@ -13,7 +22,7 @@ import {
   otherSeatsComplete,
 } from "./seat-state.module";
 import { scoreCompareOutcome } from "./match-outcome.module";
-import type { DartGameSpec, VisitPointsRules } from "./interfaces";
+import type { DartGameSpec, GameEngineFactory } from "./interfaces";
 import type {
   DartObservation,
   EngineFacts,
@@ -22,12 +31,9 @@ import type {
   TurnFact,
 } from "./types";
 
-const DARTS_PER_VISIT = 3;
+type ScoreTrainingInput = DartObservation | number;
 
-const RULES: VisitPointsRules = {
-  dartsPerVisit: DARTS_PER_VISIT,
-  points: (total) => total,
-};
+const DEFAULT_VARIANT = "STANDARD";
 
 const MATCH_DECIDED =
   "Cannot record a visit once the match is complete; undo first to correct it.";
@@ -35,9 +41,11 @@ const MATCH_DECIDED =
 const OPEN_VISIT_REFUSAL =
   "Finish the open visit on the board before entering a keypad total.";
 
+const BOARD_ONLY_REFUSAL = "Throw each dart on the board in this variant.";
+
 /**
  * Folds the whole fact log into the session's state: each seat's turns
- * through the Visit points kernel, a visit scoring its own total.
+ * through the Visit points kernel, a visit scoring its variant's game points.
  * `totalScore` counts a still-open board visit's darts (#168); `turnCount`
  * counts closed visits only. Score-compare, highest total wins: both seats
  * play out their own ROUNDS budget (1v1 offers ROUNDS only — see
@@ -45,19 +53,19 @@ const OPEN_VISIT_REFUSAL =
  */
 export function foldScoreTrainingState(
   facts: EngineFacts,
-  config: Seated<ScoreTrainingSnapshot>,
+  config: Seated<AnyScoreTrainingSnapshot>,
   timerExpired: boolean,
 ): ScoreTrainingState {
   const seats: ScoreTrainingSeatState[] = config.seats.map((seat) => {
-    const kernel = foldVisitPoints(
+    const points = scoreTrainingSeatPoints(
       facts.turns.filter((turn) => turn.participantRef === seat.participantRef),
-      RULES,
+      config.variant ?? DEFAULT_VARIANT,
     );
     return {
       participantRef: seat.participantRef,
       sideKey: seat.sideKey,
-      turnCount: kernel.visits,
-      totalScore: kernel.points + kernel.openTotal,
+      turnCount: points.visits,
+      totalScore: points.result,
     };
   });
 
@@ -97,26 +105,20 @@ function matchDecided(state: ScoreTrainingState): boolean {
   return state.seats.length > 1 && state.status !== "IN_PROGRESS";
 }
 
-function isPlayable(
-  visitScore: number,
-  config: Seated<ScoreTrainingSnapshot>,
-): boolean {
-  return (
-    Number.isInteger(visitScore) &&
-    visitScore >= 0 &&
-    visitScore <= config.maxVisitScore
-  );
+function refusesKeypad(config: Seated<AnyScoreTrainingSnapshot>): boolean {
+  return isBoardOnlyVariant(config.variant ?? DEFAULT_VARIANT);
 }
 
 function keypadRefusal(
   state: ScoreTrainingState,
   visitScore: number,
-  config: Seated<ScoreTrainingSnapshot>,
+  config: Seated<AnyScoreTrainingSnapshot>,
   open: TurnFact | null,
 ): string | null {
   if (matchDecided(state)) return MATCH_DECIDED;
+  if (refusesKeypad(config)) return BOARD_ONLY_REFUSAL;
   if (open !== null) return OPEN_VISIT_REFUSAL;
-  if (!isPlayable(visitScore, config))
+  if (!isKeypadVisitTotal(visitScore, config.maxVisitScore))
     return `Enter a score between 0 and ${config.maxVisitScore}.`;
   return null;
 }
@@ -127,14 +129,19 @@ function keypadRefusal(
  */
 function wouldCompleteSession(
   state: ScoreTrainingState,
-  input: DartObservation | number,
-  config: Seated<ScoreTrainingSnapshot>,
+  input: ScoreTrainingInput,
+  config: Seated<AnyScoreTrainingSnapshot>,
   open: TurnFact | null,
 ): boolean {
   if (matchDecided(state)) return false;
   if (typeof input === "number") {
-    if (!isPlayable(input, config) || open !== null) return false;
-  } else if (open?.darts.length !== DARTS_PER_VISIT - 1) {
+    if (
+      refusesKeypad(config) ||
+      !isKeypadVisitTotal(input, config.maxVisitScore) ||
+      open !== null
+    )
+      return false;
+  } else if (open?.darts.length !== SCORE_TRAINING_DARTS_PER_VISIT - 1) {
     return false;
   }
   const seat = state.seats.find(
@@ -149,17 +156,19 @@ function wouldCompleteSession(
 }
 
 const scoreTrainingSpec: DartGameSpec<
-  Seated<ScoreTrainingSnapshot>,
+  Seated<AnyScoreTrainingSnapshot>,
   ScoreTrainingState,
   number
 > = {
   rulesetVersionKey: "SCORE_TRAINING_V1",
+  rulesetVersionKeys: ["SCORE_TRAINING_V2"],
   stageOwnership: "PER_SEAT",
   fold: foldScoreTrainingState,
   refusal: (state) =>
     matchDecided(state) ? endedRefusal("match is complete") : null,
   isVisitOpen: (turn) =>
-    turn.completedAt === null && turn.darts.length < DARTS_PER_VISIT,
+    turn.completedAt === null &&
+    turn.darts.length < SCORE_TRAINING_DARTS_PER_VISIT,
   wouldComplete: wouldCompleteSession,
   visitInput: {
     isVisit: (input): input is number => typeof input === "number",
@@ -195,3 +204,15 @@ export const scoreTrainingEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(scoreTrainingEngineFactory);
+
+export const scoreTrainingV2EngineFactory: GameEngineFactory<
+  Seated<ScoreTrainingV2Snapshot>,
+  ScoreTrainingInput,
+  ScoreTrainingState
+> = dartGameEngineFactory(
+  scoreTrainingSpec,
+  ScoreTrainingEngine,
+  "SCORE_TRAINING_V2",
+);
+
+registerEngineFactory(scoreTrainingV2EngineFactory);

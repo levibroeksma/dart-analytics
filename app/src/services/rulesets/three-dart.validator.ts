@@ -57,7 +57,7 @@ type BatchTurn = EventsBatchRequestInput["stages"][number]["turns"][number];
  * The first turn `issueOf` finds fault with, as a rejection, or `null` when
  * every turn in the batch passes.
  */
-function rejectFirstTurn(
+export function rejectFirstTurn(
   batch: EventsBatchRequestInput,
   issueOf: (turn: BatchTurn) => string | null,
 ): BatchValidationResult | null {
@@ -150,7 +150,7 @@ export function createThreeDartValidator(
 }
 
 /** The first dart in the keypad's unbanded `SINGLE` zone, as a rejection naming the ruleset, or null. */
-const unbandedSingleIssue = (label: string) => (turn: BatchTurn) => {
+export const unbandedSingleIssue = (label: string) => (turn: BatchTurn) => {
   const single = turn.darts.find((dart) => dart.hitZoneKey === "SINGLE");
   return single
     ? `dart ${single.sequence} in turn ${turn.clientKey} is an unbanded SINGLE — ${label} needs the inner or outer single`

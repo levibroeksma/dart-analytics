@@ -486,6 +486,31 @@ describe("createPresetSetupController", () => {
       expect(setup.error).toBe("");
     });
 
+    it("uses the spec's mode pair instead of the settings when one is given", async () => {
+      vi.mocked(sessionsApi.createSession).mockResolvedValue(SESSION);
+
+      await startPresetSession(plain(), {
+        ...spec,
+        modePair: {
+          captureModeKey: "ANALYTICS",
+          inputModeKey: "VISUAL_BOARD",
+        },
+      });
+
+      expect(sessionsApi.createSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          captureModeKey: "ANALYTICS",
+          inputModeKey: "VISUAL_BOARD",
+        }),
+      );
+      expect(store.game.startSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          captureModeKey: "ANALYTICS",
+          inputModeKey: "VISUAL_BOARD",
+        }),
+      );
+    });
+
     it("omits the overrides key when none are given", async () => {
       const setup = plain();
       vi.mocked(sessionsApi.createSession).mockResolvedValue(SESSION);
