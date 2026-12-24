@@ -52,6 +52,7 @@ import {
   OneTwentyOneV3Config,
   RULESET_CONFIGS,
   ScoreTrainingConfig,
+  ScoreTrainingV2Config,
   ShanghaiV2Config,
   ShanghaiV3Config,
   SinglesConfig,
@@ -497,6 +498,77 @@ describe("OneTwentyOneV2Config", () => {
 describe("RULESET_CONFIGS 121_V2", () => {
   it("registers 121_V2", () => {
     expect(RULESET_CONFIGS["121_V2"]).toBe(OneTwentyOneV2Config);
+  });
+});
+
+describe("ScoreTrainingV2Config", () => {
+  const defaults = {
+    duration_type: "ROUNDS",
+    duration_value: 10,
+    max_darts_per_turn: 3,
+    max_visit_score: 180,
+    variant: "STANDARD",
+    target_score: null,
+  };
+  const accepts = (overrides: Record<string, unknown>) =>
+    ScoreTrainingV2Config.safeParse({ ...defaults, ...overrides }).success;
+
+  it("registers SCORE_TRAINING_V2", () => {
+    expect(RULESET_CONFIGS.SCORE_TRAINING_V2).toBe(ScoreTrainingV2Config);
+  });
+
+  it.each([
+    ["STANDARD", 10],
+    ["BIG_BULL", 10],
+    ["MULTIPLE_COUNT_UP", 10],
+    ["EAGLES_EYE", 8],
+    ["STREAK", 20],
+    ["UP_DOWN", 10],
+  ])("accepts %s over %i visits", (variant, duration_value) => {
+    expect(accepts({ variant, duration_value })).toBe(true);
+  });
+
+  it.each([
+    ["STANDARD", true],
+    ["BIG_BULL", true],
+    ["MULTIPLE_COUNT_UP", true],
+    ["EAGLES_EYE", false],
+    ["STREAK", false],
+    ["UP_DOWN", false],
+  ])("on the clock, %s is accepted: %s", (variant, accepted) => {
+    for (const duration_value of [10, 20])
+      expect(
+        accepts({ variant, duration_type: "MINUTES", duration_value }),
+      ).toBe(accepted);
+  });
+
+  it("refuses a Streak that is not 20 visits and an odd Up Down", () => {
+    expect(accepts({ variant: "STREAK", duration_value: 19 })).toBe(false);
+    expect(accepts({ variant: "STREAK", duration_value: 21 })).toBe(false);
+    expect(accepts({ variant: "UP_DOWN", duration_value: 9 })).toBe(false);
+  });
+
+  it.each([1, 600, 36000])("accepts a target of %i", (target_score) => {
+    expect(accepts({ target_score })).toBe(true);
+  });
+
+  it.each([0, 36001, 1.5, "600"])("refuses a target of %s", (target_score) => {
+    expect(accepts({ target_score })).toBe(false);
+  });
+
+  it("refuses a target in Up Down", () => {
+    expect(accepts({ variant: "UP_DOWN", target_score: 100 })).toBe(false);
+  });
+
+  it.each(["variant", "target_score"])("refuses a config missing %s", (key) => {
+    const config: Record<string, unknown> = { ...defaults };
+    delete config[key];
+    expect(ScoreTrainingV2Config.safeParse(config).success).toBe(false);
+  });
+
+  it("refuses an unknown variant and an unknown key", () => {
+    expect(accepts({ variant: "LOW" })).toBe(false);
+    expect(accepts({ streak: true })).toBe(false);
   });
 });
 

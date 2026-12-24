@@ -2,43 +2,106 @@
 // Components
 import DurationField from "./DurationField.astro";
 import InfoSection from "@components/ui/InfoSection.astro";
+import Input from "@components/forms/Input.astro";
+import RangeSlider from "@components/forms/RangeSlider.astro";
+import Select from "@components/forms/Select.astro";
+import SettingLabel from "./SettingLabel.astro";
 import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
+import Switch from "@components/forms/Switch.astro";
 import UserSection from "./UserSection.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
+import { SCORE_TRAINING_TARGET_MAX } from "@lib/game/rulesets/types";
 import { scoreTrainingDurationBounds } from "@lib/game/score-training-duration";
+import {
+  SCORE_TRAINING_FORMATS,
+  SCORE_TRAINING_INFO,
+  SCORE_TRAINING_SOLO_HINT,
+  SCORE_TRAINING_VARIANT_CAPTIONS,
+  SCORE_TRAINING_VARIANT_OPTIONS,
+} from "@lib/game/score-training-options.data";
 
 // Data
-const formatOpts = [
-  { value: "ROUNDS", label: "Rounds" },
-  { value: "MINUTES", label: "Time" },
-];
 const rounds = scoreTrainingDurationBounds("ROUNDS");
 const minutes = scoreTrainingDurationBounds("MINUTES");
-const soloHint = "Time is solo only — with a guest or bot, play by rounds.";
-
-const infoSection = {
-  title: "Scoring Training rules",
-  description:
-    "The rules are very straightforward: score as many points as you can in the set amount of round or time limit. Try to set, and beat your personal best.",
-};
 ---
 
-<SetupShell title="Score Training">
+<SetupShell
+  title="Score Training"
+  startBlockedExpr="!canStart()"
+>
   <UserSection
     allowGuests
-    allowDartbot={supportsDartbot("SCORE_TRAINING_V1")}
+    allowDartbot={supportsDartbot("SCORE_TRAINING_V2")}
   />
   <InfoSection
-    title={infoSection.title}
-    description={infoSection.description}
+    title={SCORE_TRAINING_INFO.title}
+    description={SCORE_TRAINING_INFO.description}
   />
   <SettingSectionShell>
-    <DurationField
-      formatOptions={formatOpts}
-      rounds={rounds}
-      minutes={minutes}
-      soloHint={soloHint}
-    />
+    <div class="flex flex-col gap-2">
+      <SettingLabel text="VARIANT" />
+      <Select
+        options={SCORE_TRAINING_VARIANT_OPTIONS}
+        model="variant"
+        ariaLabel="Variant"
+      />
+      <p
+        class="px-0.5 text-xs text-muted"
+        x-text={`(${JSON.stringify(SCORE_TRAINING_VARIANT_CAPTIONS)})[variant]`}
+      ></p>
+    </div>
+    <div
+      class="flex flex-col gap-2"
+      x-show="isTimed()"
+      x-cloak
+    >
+      <DurationField
+        formatOptions={SCORE_TRAINING_FORMATS}
+        rounds={rounds}
+        minutes={minutes}
+        soloHint={SCORE_TRAINING_SOLO_HINT}
+      />
+    </div>
+    <div
+      x-show="!isTimed() && variant !== 'STREAK'"
+      x-cloak
+    >
+      <RangeSlider
+        min={rounds.min}
+        max={rounds.max}
+        label="ROUNDS"
+        ariaLabel="Number of rounds"
+        x-model="durationValue"
+      />
+    </div>
+    <template x-if="canSetTarget()">
+      <div class="flex flex-col gap-2">
+        <Switch
+          label="Target score"
+          hint="Pass or fail: reach this total by the end."
+          x-model="targetOn"
+        />
+        <Input
+          id="targetScore"
+          name="targetScore"
+          type="text"
+          inputmode="numeric"
+          placeholder={`1 to ${SCORE_TRAINING_TARGET_MAX}`}
+          aria-label="Target score"
+          x-model.number="targetScore"
+          x-show="targetOn"
+          x-cloak
+          class="glass rounded-full mt-2"
+        />
+      </div>
+    </template>
+    <p
+      class="text-sm text-muted-foreground"
+      x-show="!canStart()"
+      x-cloak
+    >
+      Add a guest or DartBot to play Up Down.
+    </p>
   </SettingSectionShell>
 </SetupShell>

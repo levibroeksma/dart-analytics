@@ -6,7 +6,7 @@ import { fetchActiveSessions } from "@client/api/sessions";
 import { addBotOpponent, addTypedGuest } from "@lib/game/guest-list";
 import { startPresetSession } from "@lib/game/setup-controller";
 import { createSetupSession } from "@lib/game/setup-session";
-import type { RulesetVersionKey } from "@lib/types";
+import type { ModePair, RulesetVersionKey } from "@lib/types";
 import type { DurationSetupContext, PresetSetupContext } from "./types";
 
 /**
@@ -117,18 +117,29 @@ export function durationSetupData<TType extends string>(options: {
  * `duration_value`. Start is unreachable while the game has an ACTIVE
  * session, held here or elsewhere: the setup modal hides the picker until the
  * player continues or abandons it (single active session, D118; D460).
+ * `sessionSpec` lets a game with more options add its overrides, and the mode
+ * pair they need, to the clamped duration.
  */
-export function durationSetupController<TType extends string>(options: {
+export function durationSetupController<
+  TType extends string,
+  TContext = unknown,
+>(options: {
   gameTypeKey: string;
   rulesetVersionKey: RulesetVersionKey;
   playHref: string;
   fallback: Record<TType, number>;
   clamp: (type: TType, value: unknown) => { value: number };
+  sessionSpec?: (
+    ctx: TContext,
+    durationValue: number,
+  ) => { overrides: Record<string, unknown>; modePair?: ModePair };
 }) {
   return {
     ...createSetupSession(options),
     ...durationSetupData<TType>(options),
-    async start(this: DurationSetupContext<TType> & PresetSetupContext) {
+    async start(
+      this: DurationSetupContext<TType> & PresetSetupContext & TContext,
+    ) {
       if (this.loading) return;
       const preset = this.presetForMode(this.durationType);
       if (!preset) {
@@ -141,6 +152,7 @@ export function durationSetupController<TType extends string>(options: {
         ...options,
         preset,
         overrides: { duration_value: value },
+        ...options.sessionSpec?.(this, value),
       });
     },
   };

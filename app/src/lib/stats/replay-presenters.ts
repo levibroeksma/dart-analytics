@@ -274,13 +274,32 @@ const LADDER: ReplayPresenter = {
     ),
 };
 
-/** Score Training, read as `score-training-play.data.ts` does (`totalScoreFor`). Its session line is empty: the replay's summary tiles already show each seat's total. */
+/** Whether some seat's points differ from its summed visit totals, as a variant that re-scores darts makes them. */
+function hasVariantPoints(steps: readonly ReplayStep[]): boolean {
+  const last = steps.at(-1);
+  if (!last) return false;
+  return seatsOf<ScoreTrainingSeatState>(last.after).some((seat) => {
+    const boardTotal = steps
+      .filter(({ turn }) => turn.participantRef === seat.participantRef)
+      .reduce((total, { turn }) => total + (turn.totalScore ?? 0), 0);
+    return seat.totalScore !== boardTotal;
+  });
+}
+
+/** Score Training, read as `score-training-play.data.ts` does (`totalScoreFor`). Its session line shows points only when they differ from the board totals the replay's summary tiles already show. */
 const SCORE_TRAINING: ReplayPresenter = {
   turn({ turn, after }) {
     const seat = seatIn<ScoreTrainingSeatState>(after, turn.participantRef);
     return [valueCell("Total", seat.totalScore)];
   },
-  session: () => ({ entries: [], curves: [] }),
+  session: (steps) =>
+    hasVariantPoints(steps)
+      ? finalLine<ScoreTrainingSeatState>(
+          steps,
+          "Points",
+          (seat) => seat.totalScore,
+        )
+      : EMPTY_LINE,
 };
 
 /**

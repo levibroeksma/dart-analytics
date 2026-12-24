@@ -8,6 +8,7 @@ import {
   OneTwentyOneV2Config,
   OneTwentyOneV3Config,
   ScoreTrainingConfig,
+  ScoreTrainingV2Config,
   ShanghaiV3Config,
   SinglesConfig,
   SinglesV2Config,
@@ -106,6 +107,98 @@ const scoreTrainingContract: SchemaRefinementContract<ScoreTrainingInput> = {
     },
   ],
 };
+
+type ScoreTrainingV2Input = z.input<typeof ScoreTrainingV2Config>;
+
+const scoreTrainingV2Base = {
+  variant: "STANDARD",
+  target_score: null,
+} satisfies Partial<ScoreTrainingV2Input>;
+
+/** A `SCORE_TRAINING_V1` probe with V2's required fields at their defaults. */
+function withScoreTrainingV2Base(probe: {
+  label: string;
+  config: ScoreTrainingInput;
+}): { label: string; config: ScoreTrainingV2Input } {
+  return {
+    label: probe.label,
+    config: { ...scoreTrainingV2Base, ...probe.config },
+  };
+}
+
+const streakBase = {
+  ...scoreTrainingV2Base,
+  ...scoreTrainingRoundsBase,
+  variant: "STREAK",
+  duration_value: 20,
+} satisfies ScoreTrainingV2Input;
+
+const upDownBase = {
+  ...scoreTrainingV2Base,
+  ...scoreTrainingRoundsBase,
+  variant: "UP_DOWN",
+  duration_value: 10,
+} satisfies ScoreTrainingV2Input;
+
+/** V1's duration bounds, plus what each variant asks of the length and target. */
+const scoreTrainingV2Contract: SchemaRefinementContract<ScoreTrainingV2Input> =
+  {
+    schemaName: "ScoreTrainingV2Config",
+    schema: ScoreTrainingV2Config,
+    fields: [
+      ...scoreTrainingContract.fields.map(({ field, accept, reject }) => ({
+        field,
+        accept: accept.map(withScoreTrainingV2Base),
+        reject: reject.map(withScoreTrainingV2Base),
+      })),
+      {
+        field: "duration_type",
+        accept: [
+          {
+            label: "MINUTES for STANDARD",
+            config: { ...scoreTrainingV2Base, ...scoreTrainingMinutesBase },
+          },
+        ],
+        reject: [
+          {
+            label: "MINUTES for EAGLES_EYE, a visit-count variant",
+            config: {
+              ...scoreTrainingV2Base,
+              ...scoreTrainingMinutesBase,
+              variant: "EAGLES_EYE",
+            },
+          },
+        ],
+      },
+      {
+        field: "duration_value",
+        accept: [
+          { label: "20 visits for STREAK", config: streakBase },
+          { label: "an even count for UP_DOWN", config: upDownBase },
+        ],
+        reject: [
+          {
+            label: "19 visits for STREAK",
+            config: { ...streakBase, duration_value: 19 },
+          },
+          {
+            label: "an odd count for UP_DOWN",
+            config: { ...upDownBase, duration_value: 9 },
+          },
+        ],
+      },
+      {
+        field: "target_score",
+        accept: [{ label: "no target for UP_DOWN", config: upDownBase }],
+        reject: [
+          {
+            label: "a target for UP_DOWN",
+            config: { ...upDownBase, target_score: 100 },
+          },
+        ],
+      },
+    ],
+  };
 
 type SinglesInput = z.input<typeof SinglesConfig>;
 type DoublesTrainingInput = z.input<typeof DoublesTrainingConfig>;
@@ -789,6 +882,7 @@ const bingoDartsContract: SchemaRefinementContract<BingoDartsInput> = {
 
 export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   scoreTrainingContract,
+  scoreTrainingV2Contract,
   singlesTrainingContract,
   singlesTrainingV2Contract,
   singlesTrainingV3Contract,
