@@ -217,7 +217,8 @@ export type ShanghaiTrackExt = {
 
 /**
  * One seat's Baseball Darts progress: `targetIndex` is the inning (0–8),
- * `runs` the total, `runsPerInning` one entry per inning.
+ * `runs` the current game's total, `runsPerInning` one entry per inning,
+ * summed over every game of a timed session.
  */
 export type BaseballSeatState = SeatState & {
   targetIndex: number;
@@ -226,15 +227,19 @@ export type BaseballSeatState = SeatState & {
   dartsThisVisit: number;
   hitsThisVisit: number;
   status: "IN_PROGRESS" | "COMPLETE";
+  /** A timed session's finished games; absent for nine innings. */
+  games?: RunTally;
 };
 
 export type BaseballState = MultiSeatState<BaseballSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Present in a timed session only: whether its clock has ended. */
+  timerExpired?: boolean;
 };
 
-/** Baseball Darts' Track extras: runs per inning, one round per target. */
-export type BaseballTrackExt = RoundTallyExt;
+/** Baseball Darts' Track extras: runs per inning, one round per target, and a timed session's finished games. */
+export type BaseballTrackExt = RoundTallyExt & RunsTrackExt;
 
 export type DoublesVisitOutcome = {
   targetIndex: number;

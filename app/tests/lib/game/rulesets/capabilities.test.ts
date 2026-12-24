@@ -26,6 +26,7 @@ const EVERY_RULESET = [
   "AROUND_THE_CLOCK_V3",
   "AROUND_THE_CLOCK_V5",
   "BASEBALL_V1",
+  "BASEBALL_V2",
   "BATTLESHIP_DARTS_V1",
   "BINGO_DARTS_V1",
   "BLACKJACK_DARTS_V1",
@@ -101,6 +102,7 @@ const VISUAL_RULESETS = [
   "AROUND_THE_CLOCK_V3",
   "AROUND_THE_CLOCK_V5",
   "BASEBALL_V1",
+  "BASEBALL_V2",
   "BATTLESHIP_DARTS_V1",
   "BINGO_DARTS_V1",
   "BLACKJACK_DARTS_V1",
@@ -226,6 +228,7 @@ describe("supportsMode", () => {
     "TACTICS_V1",
     "TACTICS_V2",
     "BASEBALL_V1",
+    "BASEBALL_V2",
     "KILLER_V1",
     "FOLLOW_THE_LEADER_V1",
     "MICKEY_MOUSE_V1",
@@ -422,6 +425,17 @@ describe("BASEBALL_V1", () => {
     ]);
     expect(GAME_TYPE_BY_RULESET.BASEBALL_V1).toBe("BASEBALL");
     expect(supportsDartbot("BASEBALL_V1")).toBe(false);
+  });
+});
+
+describe("BASEBALL_V2", () => {
+  it("declares V1's pairs, tags and game type", () => {
+    expect(RULESET_CAPABILITIES.BASEBALL_V2).toEqual(
+      RULESET_CAPABILITIES.BASEBALL_V1,
+    );
+    expect(STATS_TAGS.BASEBALL_V2).toEqual(STATS_TAGS.BASEBALL_V1);
+    expect(GAME_TYPE_BY_RULESET.BASEBALL_V2).toBe("BASEBALL");
+    expect(supportsDartbot("BASEBALL_V2")).toBe(false);
   });
 });
 

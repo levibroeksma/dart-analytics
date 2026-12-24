@@ -342,7 +342,10 @@ function baseball(
   const seat = activeOf(foldBaseballState(facts, config));
   const inning = Math.min((seat?.targetIndex ?? 0) + 1, BASEBALL_INNINGS);
   return {
-    detail: `Inning ${inning} of ${BASEBALL_INNINGS}`,
+    detail: joinSubtitle([
+      ...(seat?.games ? [`Game ${seat.games.completed + 1}`] : []),
+      `Inning ${inning} of ${BASEBALL_INNINGS}`,
+    ]),
     big: big(seat?.runs, "RUNS"),
   };
 }
@@ -864,6 +867,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   TACTICS_V2: tactics,
   MICKEY_MOUSE_V1: mickeyMouse,
   BASEBALL_V1: baseball,
+  BASEBALL_V2: baseball,
   KILLER_V1: killer,
   FIVES_V1: fives,
   ACE_V1: ace,

@@ -150,6 +150,7 @@ import type {
   MickeyMouseSnapshot,
   TacticsSnapshot,
   BaseballSnapshot,
+  BaseballV2Snapshot,
   KillerSnapshot,
   FivesSnapshot,
   Bull500Snapshot,
@@ -1452,7 +1453,11 @@ export type MickeyMousePlayContext = PlayLifecycleContext<
   abandonAndExit(this: MickeyMousePlayContext): Promise<void>;
 };
 
-export type BaseballSetupContext = PresetSetupContext;
+export type BaseballSetupContext = PresetSetupContext & {
+  durationType: "UNTIMED" | "MINUTES";
+  durationValue: number | null;
+  isTimed(): boolean;
+};
 
 /** One seat's results: total runs, hits on the inning's number over darts thrown, the best inning (1-indexed, null with no runs) and runs per inning. */
 export type BaseballSeatResult = {
@@ -1462,6 +1467,11 @@ export type BaseballSeatResult = {
   accuracy: string;
   bestInning: number | null;
   runsPerInning: number[];
+  /** A timed session only: finished games, the best of them (null before one finishes) and every game's runs and darts. */
+  gamesCompleted?: number;
+  bestGame?: number | null;
+  totalRuns?: number;
+  totalDarts?: number;
 };
 
 export type BaseballResultsSnapshot = {
@@ -1471,10 +1481,18 @@ export type BaseballResultsSnapshot = {
 };
 
 export type BaseballPlayContext = PlayLifecycleContext<
-  BaseballSnapshot,
+  BaseballSnapshot | BaseballV2Snapshot,
   BaseballEngine,
   BaseballResultsSnapshot
 > & {
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  finishIfExpired(): Promise<void>;
+  remainingLabel(): string;
+  destroy(): void;
+  isTimed(this: BaseballPlayContext): boolean;
+  bestGameFor(this: BaseballPlayContext, seatRef: string): string;
+  bestGame(this: BaseballPlayContext): string;
   starterOpen: boolean;
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;

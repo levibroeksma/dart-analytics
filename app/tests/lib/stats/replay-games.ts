@@ -5,7 +5,10 @@ import {
   aroundTheClockEngineFactory,
   aroundTheClockV3EngineFactory,
 } from "@modules/game/around-the-clock.engine.module";
-import { baseballEngineFactory } from "@modules/game/baseball.engine.module";
+import {
+  baseballEngineFactory,
+  baseballV2EngineFactory,
+} from "@modules/game/baseball.engine.module";
 import {
   bobs27EngineFactory,
   bobs27V2EngineFactory,
@@ -628,6 +631,22 @@ function playBaseball(): ScriptedGame {
   ]);
 }
 
+/** A timed Baseball session: one game of a single an inning, then a treble in the next game's first inning. */
+export function playBaseballTimed(): ScriptedGame {
+  return scripted(
+    baseballV2EngineFactory,
+    { seats: SOLO_SEATS, durationType: "MINUTES", durationValue: 10 },
+    [
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((inning) => [
+        dart(inning, "OUTER_SINGLE"),
+        MISS,
+        MISS,
+      ]),
+      [dart(1, "TREBLE"), MISS, MISS],
+    ],
+  );
+}
+
 /** A 1v1 Baseball game: two innings each, the first seat ahead 5 runs to 4. */
 export function playBaseballDuel(): ScriptedGame {
   return scripted(baseballEngineFactory, { seats: DUO_SEATS }, [
@@ -687,6 +706,7 @@ export const SCRIPTED_GAMES: [string, () => ScriptedGame][] = [
   ["Around the Clock", playAroundTheClock],
   ["Baseball", playBaseball],
   ["Baseball 1v1", playBaseballDuel],
+  ["Baseball timed", playBaseballTimed],
   ["Nine Lives 1v1", playNineLivesDuel],
   ["Tactics 1v1", playTacticsDuel],
   ["Cricket 1v1", playCricketDuel],

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { baseballValidator } from "@services/rulesets/baseball/baseball.validator";
+import {
+  baseballV2Validator,
+  baseballValidator,
+} from "@services/rulesets/baseball/baseball.validator";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import type { DartFactInput } from "@routes/types";
 
@@ -165,5 +168,58 @@ describe("baseballValidator", () => {
         inputModeKey: "DETAILED_DARTS",
       }).valid,
     ).toBe(true);
+  });
+});
+
+describe("baseballV2Validator", () => {
+  const timed = { duration_type: "MINUTES", duration_value: 10 };
+
+  const validateConfig = (config: Record<string, unknown>) =>
+    baseballV2Validator.validateConfig({
+      config,
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    }).valid;
+
+  it("is registered for BASEBALL_V2", () => {
+    expect(getRulesetValidator("BASEBALL_V2")).toBe(baseballV2Validator);
+  });
+
+  it("accepts 3 to 30 whole minutes and nothing else", () => {
+    for (const duration_value of [3, 10, 30]) {
+      expect(validateConfig({ ...timed, duration_value })).toBe(true);
+    }
+    for (const duration_value of [2, 31, 4.5, null]) {
+      expect(validateConfig({ ...timed, duration_value })).toBe(false);
+    }
+    expect(validateConfig({})).toBe(false);
+    expect(
+      validateConfig({ duration_type: "UNTIMED", duration_value: null }),
+    ).toBe(false);
+  });
+
+  it("judges the tenth turn's runs on inning 1 of the second game", () => {
+    const outerSingle1 = {
+      ...t1,
+      hitZoneKey: "OUTER_SINGLE",
+      score: 1,
+      locationX: 35,
+      locationY: -110,
+    };
+    const batch = batchWithTurns([
+      [1, 2, 3].map((sequence) => ({ ...outerSingle1, sequence })),
+    ]);
+    const validate = (totalScore: number, existing: number) => {
+      batch.stages[0].turns[0].totalScore = totalScore;
+      return baseballV2Validator.validateBatch({
+        config: timed,
+        batch,
+        existingTurnCounts: { p1: existing },
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      }).valid;
+    };
+    expect(validate(3, 9)).toBe(true);
+    expect(validate(3, 10)).toBe(false);
   });
 });

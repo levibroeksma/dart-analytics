@@ -51,7 +51,10 @@ import { dolfEngineFactory } from "@modules/game/dolf.engine.module";
 import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
-import { baseballEngineFactory } from "@modules/game/baseball.engine.module";
+import {
+  baseballEngineFactory,
+  baseballV2EngineFactory,
+} from "@modules/game/baseball.engine.module";
 import {
   scoreTrainingEngineFactory,
   scoreTrainingV2EngineFactory,
@@ -989,6 +992,32 @@ describe("summarizeProgress — BASEBALL_V1", () => {
     expect(summarizeProgress("BASEBALL_V1", config, facts)).toEqual({
       detail: "Inning 2 of 9",
       big: { value: "9", label: "RUNS" },
+    });
+  });
+});
+
+describe("summarizeProgress — BASEBALL_V2", () => {
+  it("reads the game, its inning and its own runs", () => {
+    const config = {
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+      seats: [YOU],
+    };
+    const single = (number: number) => ({
+      hitTargetNumber: number,
+      hitZoneKey: "SINGLE" as const,
+      locationX: null,
+      locationY: null,
+    });
+    const innings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 1].flatMap((number) => [
+      single(number),
+      single(number),
+      single(number),
+    ]);
+    const facts = factsAfter(baseballV2EngineFactory, config, innings);
+    expect(summarizeProgress("BASEBALL_V2", config, facts)).toEqual({
+      detail: "Game 2 · Inning 2 of 9",
+      big: { value: "3", label: "RUNS" },
     });
   });
 });
