@@ -3,6 +3,7 @@ export const prerender = true;
 import GameLayout from "@layouts/GameLayout.astro";
 import Bull500 from "@components/layout/games/interfaces/Bull500.astro";
 import Bull500Results from "@components/layout/games/result-modals/Bull500Results.astro";
+import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
 ---
 
@@ -13,6 +14,10 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
   x-data="bull500Play()"
   @confirm-exit.window="abandonAndExit()"
 >
+  <CountdownPauseControl
+    slot="header-end"
+    disabledExpr="finished"
+  />
   <PlayPageShell setupHref="/games/bull-500/setup">
     {/* Gameplay view */}
     <Bull500

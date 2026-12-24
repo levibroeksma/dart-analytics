@@ -6,15 +6,17 @@
  * @param {string} [description] Finish-confirm text; omit when the game has no
  *   `showFinishConfirm` gate
  * @param {string} savingText Saving-block copy
+ * @param {boolean} [showSubtitle=true] Whether to render the game's subtitle line
  * @slot default The game's play screen and its own dialogs
  */
 interface Props {
   description?: string;
   savingText: string;
+  showSubtitle?: boolean;
 }
 
 // Props
-const { description, savingText }: Props = Astro.props;
+const { description, savingText, showSubtitle = true }: Props = Astro.props;
 
 // Components
 import RoutineCompletionStates from "./RoutineCompletionStates.astro";
@@ -24,12 +26,14 @@ import RoutineCompletionStates from "./RoutineCompletionStates.astro";
   x-data="game"
   class="flex min-h-0 flex-1 flex-col"
 >
-  <div class="flex items-center justify-between gap-2">
-    <p
-      class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-      x-text="subtitle()"
-    ></p>
-  </div>
+  {showSubtitle && (
+    <div class="flex items-center justify-between gap-2">
+      <p
+        class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
+        x-text="subtitle()"
+      />
+    </div>
+  )}
   <slot />
   <RoutineCompletionStates
     description={description}

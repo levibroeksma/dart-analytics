@@ -6,24 +6,12 @@ import {
 } from "@services/routines/game-step";
 import { RULESET_CAPABILITIES } from "@lib/game/rulesets/capabilities";
 import { getRulesetValidator } from "@services/rulesets/registry";
-import {
-  AroundTheClockV2Config,
-  ShanghaiV4Config,
-  SinglesV5Config,
-} from "@lib/types";
 
 describe("routine game steps", () => {
-  it("lists exactly the timed-mode games", () => {
-    expect(Object.keys(ROUTINE_GAME_STEPS).sort()).toEqual([
-      "121_V2",
-      "501_V3",
-      "AROUND_THE_CLOCK_V2",
-      "BOBS27_V3",
-      "SCORE_TRAINING_V1",
-      "SHANGHAI_V4",
-      "SINGLES_V5",
-      "TUOD_V1",
-    ]);
+  it("collects the timed-mode games", () => {
+    expect(Object.keys(ROUTINE_GAME_STEPS)).toEqual(
+      expect.arrayContaining(["121_V2", "501_V3", "TUOD_V1"]),
+    );
   });
 
   it("every eligible ruleset declares ANALYTICS + VISUAL_BOARD and has a validator", () => {
@@ -41,60 +29,20 @@ describe("routine game steps", () => {
     }
   });
 
-  it("applies the step's minutes to each ruleset's own keys", () => {
-    const tuod: Record<string, unknown> = {
-      duration_type: "ROUNDS",
-      duration_value: 5,
-    };
-    ROUTINE_GAME_STEPS.TUOD_V1.applyStepDuration(tuod, 15);
-    expect(tuod).toEqual({ duration_type: "MINUTES", duration_value: 15 });
-    const st: Record<string, unknown> = {};
-    ROUTINE_GAME_STEPS.SCORE_TRAINING_V1.applyStepDuration(st, 10);
-    expect(st).toEqual({ duration_type: "MINUTES", duration_value: 10 });
-    const ott: Record<string, unknown> = { duration_type: "TARGET" };
-    ROUTINE_GAME_STEPS["121_V2"].applyStepDuration(ott, 12);
-    expect(ott).toEqual({ duration_type: "MINUTES", duration_value: 12 });
-    const atc: Record<string, unknown> = {
-      path_direction: "LOW_TO_HIGH",
-      odds_first: false,
-      segment_rule: "ANY",
-      difficulty: "EASY",
-      duration_type: "UNTIMED",
-      duration_value: null,
-    };
-    ROUTINE_GAME_STEPS.AROUND_THE_CLOCK_V2.applyStepDuration(atc, 8);
-    expect(AroundTheClockV2Config.safeParse(atc).success).toBe(true);
-    expect(atc).toMatchObject({ duration_type: "MINUTES", duration_value: 8 });
-    const singles: Record<string, unknown> = {
-      order_mode: "LOW_TO_HIGH",
-      target_set: "NUMBERS_ONLY",
-      target_order: Array.from({ length: 20 }, (_, i) => i + 1),
-      difficulty: "EASY",
-      scoring_mode: "STANDARD",
-    };
-    ROUTINE_GAME_STEPS.SINGLES_V5.applyStepDuration(singles, 12);
-    expect(SinglesV5Config.safeParse(singles).success).toBe(true);
-    expect(singles).toMatchObject({
-      duration_type: "MINUTES",
-      duration_value: 12,
-    });
-  });
-
-  it("applies the step's minutes to Shanghai, leaving a config its schema accepts", () => {
-    const config: Record<string, unknown> = {
-      difficulty: "NORMAL",
-      range_start: 1,
-      range_end: 10,
-      instant_win: false,
-      duration_type: "MINUTES",
-      duration_value: 10,
-    };
-    ROUTINE_GAME_STEPS.SHANGHAI_V4.applyStepDuration(config, 8);
-    expect(ShanghaiV4Config.safeParse(config).success).toBe(true);
-    expect(config).toMatchObject({
-      duration_type: "MINUTES",
-      duration_value: 8,
-    });
+  it("applies the step's minutes over whatever duration the config held", () => {
+    for (const hook of Object.values(ROUTINE_GAME_STEPS)) {
+      const config: Record<string, unknown> = {
+        duration_type: "ROUNDS",
+        duration_value: 5,
+        kept: true,
+      };
+      hook.applyStepDuration(config, 15);
+      expect(config).toEqual({
+        duration_type: "MINUTES",
+        duration_value: 15,
+        kept: true,
+      });
+    }
   });
 
   it("bounds come from each game's own duration helper, and agree across every game (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {

@@ -45,6 +45,7 @@ describe("SetupFinishEngine (Frustration)", () => {
   it("starts on D1 with nothing thrown", () => {
     expect(play([]).state()).toEqual({
       targetIndex: 0,
+      pathLength: 21,
       setupTotal: 0,
       attempts: 0,
       setups: 0,
@@ -172,5 +173,36 @@ describe("SetupFinishEngine (Frustration)", () => {
 
   it("is registered under SETUP_FINISH_V1", () => {
     expect(getDartExerciseEngineFactory("SETUP_FINISH_V1")).toBeDefined();
+  });
+});
+
+describe("SetupFinishEngine without the bullseye", () => {
+  function playNoBull(darts: readonly DartObservation[]): SetupFinishEngine {
+    const engine = new SetupFinishEngine({ bullFinish: false });
+    darts.forEach((each) => engine.record(each));
+    return engine;
+  }
+
+  it("ends the run once D20 is cleared", () => {
+    const engine = playNoBull(TO_THE_BULL);
+    expect(engine.state()).toMatchObject({
+      pathLength: 20,
+      cleared: 20,
+      finishes: 1,
+      status: "COMPLETE",
+    });
+    expect(engine.isComplete()).toBe(true);
+  });
+
+  it("goes on to the bullseye without the setting", () => {
+    expect(play(TO_THE_BULL).state()).toMatchObject({
+      pathLength: 21,
+      targetIndex: 20,
+      status: "IN_PROGRESS",
+    });
+  });
+
+  it.each([{ bullFinish: true }, { other: 1 }])("refuses %o", (config) => {
+    expect(() => new SetupFinishEngine(config as never)).toThrow();
   });
 });

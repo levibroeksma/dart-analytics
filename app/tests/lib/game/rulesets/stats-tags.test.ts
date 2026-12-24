@@ -31,6 +31,7 @@ describe("statistics capability tags", () => {
         "BOBS27_V3",
         "DOUBLES_TRAINING_V1",
         "DOUBLES_TRAINING_V2",
+        "DOUBLES_TRAINING_V3",
       ].sort(),
     );
   });

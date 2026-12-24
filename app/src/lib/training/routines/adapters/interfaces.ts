@@ -1,6 +1,6 @@
 import type { RoutineStepSummary, EngineFacts } from "@modules/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
-import type { RoutinePlayContext } from "../types";
+import type { GameStepPlayContext, RoutinePlayContext } from "../types";
 import type { StepAdapterKey, StepPanel } from "./types";
 
 /**
@@ -40,4 +40,9 @@ export interface StepAdapter {
   summarise(ctx: RoutinePlayContext): RoutineStepSummary | null;
   /** Clears whatever engine/timer/game-store slot this adapter's `open` set. */
   close(ctx: RoutinePlayContext): void;
+}
+
+/** A game step's adapter, with the play factory its panel's `x-data="game"` scope wraps. */
+export interface GameStepAdapter extends StepAdapter {
+  playFactory: () => GameStepPlayContext;
 }

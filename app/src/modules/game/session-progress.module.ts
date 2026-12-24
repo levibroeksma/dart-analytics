@@ -138,7 +138,7 @@ import type {
   FollowTheLeaderSnapshot,
   AceSnapshot,
   FivesSnapshot,
-  Bull500Snapshot,
+  Bull500EngineConfig,
   CastleSnapshot,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
@@ -659,12 +659,16 @@ function pokerDarts(
 }
 
 function bull500(
-  config: Seated<Bull500Snapshot>,
+  config: Bull500EngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
+  const seat = activeOf(foldBull500State(facts, config));
   return {
-    detail: joinSubtitle(["Solo", `First to ${BULL_500_TARGET}`]),
-    big: big(activeOf(foldBull500State(facts, config))?.total, "POINTS"),
+    detail: joinSubtitle([
+      "Solo",
+      seat?.timed ? `Run ${seat.timed.run}` : `First to ${BULL_500_TARGET}`,
+    ]),
+    big: big(seat?.total, "POINTS"),
   };
 }
 
@@ -864,6 +868,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   FIVES_V1: fives,
   ACE_V1: ace,
   BULL_500_V1: bull500,
+  BULL_500_V2: bull500,
   GOTCHA_V1: gotcha,
   OVERS_V1: overs,
   KNOCKOUT_V1: knockout,
@@ -940,6 +945,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   SINGLES_V5: singles,
   DOUBLES_TRAINING_V1: doublesTraining,
   DOUBLES_TRAINING_V2: doublesTraining,
+  DOUBLES_TRAINING_V3: doublesTraining,
   BOBS27_V1: bobs27,
   BOBS27_V2: bobs27,
   BOBS27_V3: bobs27,

@@ -14,6 +14,7 @@ import { cricketV2EngineFactory } from "@modules/game/cricket.engine.module";
 import {
   doublesTrainingEngineFactory,
   doublesTrainingV2EngineFactory,
+  doublesTrainingV3EngineFactory,
 } from "@modules/game/doubles-training.engine.module";
 import {
   fiveOhOneEngineFactory,
@@ -445,6 +446,22 @@ export function playDoublesUnfinished(): ScriptedGame {
       [MISS, dart(1, "DOUBLE")],
       [MISS, MISS],
     ],
+  );
+}
+
+/** A timed Easy session: D1 hit, D2 blank. */
+export function playDoublesTimed(): ScriptedGame {
+  return scripted(
+    doublesTrainingV3EngineFactory,
+    {
+      mode: "EASY",
+      orderMode: "LOW_TO_HIGH",
+      targetOrder: LOW_TO_HIGH,
+      durationType: "MINUTES",
+      durationValue: 10,
+      seats: SOLO_SEATS,
+    },
+    [[dart(1, "DOUBLE")], [MISS, MISS, MISS]],
   );
 }
 

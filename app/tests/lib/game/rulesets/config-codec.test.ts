@@ -100,3 +100,21 @@ describe("DOUBLES_TRAINING_V2 codec", () => {
     expect(toWireConfig("DOUBLES_TRAINING_V2", snapshot)).toEqual(wire);
   });
 });
+
+describe("DOUBLES_TRAINING_V3 codec", () => {
+  it("carries the duration through the snapshot and back", () => {
+    const wire = {
+      mode: "HARD" as const,
+      order_mode: "LOW_TO_HIGH" as const,
+      target_order: [...Array.from({ length: 20 }, (_, i) => i + 1), 25],
+      duration_type: "MINUTES" as const,
+      duration_value: 10,
+    };
+    const snapshot = toSnapshot("DOUBLES_TRAINING_V3", wire);
+    expect(snapshot).toMatchObject({
+      durationType: "MINUTES",
+      durationValue: 10,
+    });
+    expect(toWireConfig("DOUBLES_TRAINING_V3", snapshot)).toEqual(wire);
+  });
+});

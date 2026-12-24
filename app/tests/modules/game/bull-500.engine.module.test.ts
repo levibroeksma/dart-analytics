@@ -5,6 +5,8 @@ import {
   BULL_500_TARGET,
   Bull500Engine,
   bull500EngineFactory,
+  bull500Runs,
+  bull500V2EngineFactory,
   bull500Unlocked,
   bull500VisitPoints,
   foldBull500State,
@@ -24,7 +26,7 @@ import type {
   DartZoneKey,
   Bull500State,
 } from "@modules/types";
-import type { Bull500Snapshot, Seated } from "@lib/types";
+import type { Bull500Snapshot, Bull500V2Snapshot, Seated } from "@lib/types";
 
 function dart(
   hitTargetNumber: number | null,
@@ -158,6 +160,7 @@ describe("bull 500 engine", () => {
       activeParticipantRef: "p1",
       status: "IN_PROGRESS",
       winningSideKey: null,
+      timerExpired: false,
       seats: [
         {
           participantRef: "p1",
@@ -381,5 +384,143 @@ describe("bull 500 engine", () => {
         expect(rebuilt.state()).toEqual(engine.state());
       }
     }
+  });
+});
+
+const timed: Seated<Bull500V2Snapshot> = {
+  target: 500,
+  liveNumber: 20,
+  durationType: "MINUTES",
+  durationValue: 10,
+  seats: solo.seats,
+};
+
+const RUN_OF_5 = [...AT_480, ...WORTH_120];
+const RUN_OF_6 = [...LOCKED_VISIT, ...RUN_OF_5];
+
+function timedAfter(observations: DartObservation[]): Bull500Engine {
+  const engine = new Bull500Engine(timed);
+  for (const observation of observations) engine.record(observation);
+  return engine;
+}
+
+describe("bull500Runs", () => {
+  it("opens the next run on the visit after 500", () => {
+    const turnsOf = (observations: DartObservation[]) =>
+      timedAfter(observations).facts().turns;
+    expect(bull500Runs([])).toEqual([[]]);
+    expect(bull500Runs(turnsOf(RUN_OF_5)).map((run) => run.length)).toEqual([
+      5,
+    ]);
+    expect(
+      bull500Runs(turnsOf([...RUN_OF_5, ...RUN_OF_6, oBull])).map(
+        (run) => run.length,
+      ),
+    ).toEqual([5, 6, 1]);
+  });
+});
+
+describe("bull 500 V2, timed", () => {
+  it("registers BULL_500_V2 beside V1", () => {
+    expect(getEngineFactory("BULL_500_V2")).toBe(bull500V2EngineFactory);
+    expect(bull500V2EngineFactory.stageOwnership).toBe("PER_SEAT");
+  });
+
+  it("untimed plays as V1: first to 500 wins", () => {
+    const engine = new Bull500Engine({
+      ...timed,
+      durationType: "UNTIMED",
+      durationValue: null,
+    });
+    for (const observation of RUN_OF_5) engine.record(observation);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+    expect(seatOf(engine.state()).timed).toBeUndefined();
+  });
+
+  it("reaching 500 leaves the run on the board and the session open", () => {
+    const state = timedAfter(RUN_OF_5).state();
+    expect(state).toMatchObject({
+      status: "IN_PROGRESS",
+      winningSideKey: null,
+    });
+    expect(seatOf(state)).toMatchObject({
+      total: 600,
+      timed: { run: 1, completed: 1, bestVisits: 5, bestTotal: 600 },
+    });
+  });
+
+  it("the next visit's first dart starts the new run at 0", () => {
+    const seat = seatOf(timedAfter([...RUN_OF_5, oBull]).state());
+    expect(seat).toMatchObject({
+      total: 0,
+      visits: 5,
+      timed: { run: 2, completed: 1 },
+    });
+  });
+
+  it("keeps the fewest visits as the best run", () => {
+    const state = timedAfter([
+      ...RUN_OF_6,
+      ...RUN_OF_5,
+      ...RUN_OF_6,
+      ...WORTH_120,
+    ]).state();
+    expect(seatOf(state)).toMatchObject({
+      total: 120,
+      timed: { run: 4, completed: 3, bestVisits: 5 },
+    });
+  });
+
+  it("with no completed run, the best run is its highest total", () => {
+    expect(seatOf(timedAfter(WORTH_120).state()).timed).toEqual({
+      run: 1,
+      completed: 0,
+      bestVisits: null,
+      bestTotal: 120,
+    });
+  });
+
+  it("time up between visits ends the session with no winner", () => {
+    const engine = timedAfter(WORTH_120);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(true);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: null,
+      timerExpired: true,
+    });
+    expect(() => engine.record(oMiss)).toThrow(/game has ended/);
+  });
+
+  it("time up mid-visit plays the visit out, and it still counts", () => {
+    const engine = timedAfter([...AT_480, oBull]);
+    expect(engine.wouldComplete(ot(20))).toBe(false);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    engine.record(ot(20));
+    expect(engine.wouldComplete(ot(20))).toBe(true);
+    engine.record(ot(20));
+    expect(engine.isComplete()).toBe(true);
+    expect(seatOf(engine.state()).timed).toMatchObject({
+      completed: 1,
+      bestVisits: 5,
+    });
+  });
+
+  it("no dart completes a session whose clock still runs", () => {
+    const engine = timedAfter([...AT_480, oBull, ot(20)]);
+    expect(engine.wouldComplete(ot(20))).toBe(false);
+  });
+
+  it("undo steps back over the start of a run", () => {
+    const engine = timedAfter([...RUN_OF_5, oBull]);
+    engine.undo();
+    expect(seatOf(engine.state())).toMatchObject({
+      total: 600,
+      timed: { run: 1 },
+    });
   });
 });

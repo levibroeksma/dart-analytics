@@ -1,0 +1,21 @@
+---
+/**
+ * Presentational — the Doubles Training step on the routine play page
+ */
+
+// Components
+import DoublesTraining from "@components/layout/games/interfaces/DoublesTraining.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:DOUBLES_TRAINING_V3' && game">
+  <GameStepPanel
+    savingText="Saving your Doubles Training session…"
+    showSubtitle={false}
+  >
+    <DoublesTraining
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>
