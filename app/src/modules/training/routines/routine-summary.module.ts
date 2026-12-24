@@ -41,6 +41,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  BaseballSeatResult,
   SinglesTrainingSeatResult,
 } from "@lib/types";
 
@@ -507,6 +508,22 @@ export function summariseAroundTheClock(
         value: seat.laps === null ? NO_VALUE : String(seat.laps),
       },
       { label: "Reached", value: seat.targetAtEnd ?? NO_VALUE },
+      { label: "Accuracy", value: seat.accuracy },
+    ],
+  };
+}
+
+/** Reads Baseball Darts' own results snapshot: finished games, the best of them, then every game's runs and accuracy. */
+export function summariseBaseball(
+  seat: BaseballSeatResult,
+): RoutineStepSummary {
+  return {
+    stepKey: "GAME:BASEBALL_V2",
+    label: "Baseball Darts",
+    rows: [
+      { label: "Games completed", value: String(seat.gamesCompleted ?? 0) },
+      { label: "Best game", value: String(seat.bestGame ?? NO_VALUE) },
+      { label: "Total runs", value: String(seat.totalRuns ?? seat.runs) },
       { label: "Accuracy", value: seat.accuracy },
     ],
   };

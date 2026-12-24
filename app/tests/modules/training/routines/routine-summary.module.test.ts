@@ -11,6 +11,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseBaseball,
   summariseSinglesTraining,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
@@ -284,6 +285,29 @@ describe("summariseAroundTheClock", () => {
     expect(summariseAroundTheClock(seat).rows.slice(0, 2)).toEqual([
       { label: "Laps", value: "—" },
       { label: "Reached", value: "—" },
+    ]);
+  });
+});
+
+describe("summariseBaseball", () => {
+  it("shows a dash for the best game before one is finished", () => {
+    const summary = summariseBaseball({
+      participantRef: "pt1",
+      sideKey: "A",
+      runs: 5,
+      accuracy: "50.00%",
+      bestInning: 1,
+      runsPerInning: [5, 0, 0, 0, 0, 0, 0, 0, 0],
+      gamesCompleted: 0,
+      bestGame: null,
+      totalRuns: 5,
+      totalDarts: 6,
+    });
+    expect(summary.rows).toEqual([
+      { label: "Games completed", value: "0" },
+      { label: "Best game", value: "—" },
+      { label: "Total runs", value: "5" },
+      { label: "Accuracy", value: "50.00%" },
     ]);
   });
 });

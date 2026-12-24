@@ -2,7 +2,7 @@
 status: canonical
 scope: architecture/training-routines
 read-when: training routines, exercises, exercise engines, configurable/adaptive training
-updated: 2026-10-13
+updated: 2026-12-24
 -->
 
 # Training, Exercise and Exercise Engine Architecture
@@ -592,7 +592,7 @@ A game is routine-eligible only when all of the following hold at once:
 - its ruleset version declares both `ANALYTICS` and `VISUAL_BOARD` in `RULESET_CAPABILITIES` (§13);
 - the ruleset version key is listed in **both** `ROUTINE_GAME_STEPS` (server) and `STEP_ADAPTERS` (client).
 
-Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, [pending:singles-training-v5]). `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
+Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, [pending:singles-training-v5]), `BASEBALL_V2` (2026-12-24, [pending:baseball-v2-timed]). `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
 
 ---
 
@@ -1200,6 +1200,8 @@ The exercise engine orchestrates the exercise while delegating game mechanics to
 **Implemented (seed `0028`; 2026-09-24):** three more GAME templates pin `AROUND_THE_CLOCK_V2` — Around the Clock 1, 2 and 3 darts: outer single only, low → high, the matching Intermediate/Hard/Pro difficulty, 10 minutes by default (the step's minutes replace it). The step reuses the standalone play surface (`app/src/components/layout/games/interfaces/AroundTheClock.astro`) and summarises laps, target reached and accuracy.
 
 **Implemented (seed `20261224183915`; 2026-12-24, [pending:singles-training-v5]):** three GAME templates pin `SINGLES_V5` — Singles Training (1–20 and bull), PAW (1–20) and 180, all Easy and low → high, 10 minutes by default. A run that ends before the step's time is up starts the next one; the summary shows runs completed, best run and accuracy. The game panels on the play page share `GameStepPanel.astro`.
+
+**Implemented (seed `20261224183516`; 2026-12-24):** one GAME template pins `BASEBALL_V2`, Baseball Darts' solo timed mode, 10 minutes by default. A game of nine innings that ends before the step's time is up starts a new game. The step summarises games completed, best game, total runs and accuracy.
 
 ---
 

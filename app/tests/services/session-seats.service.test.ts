@@ -550,6 +550,23 @@ describe("rejectSeatRequest for Baseball", () => {
   });
 });
 
+describe("rejectSeatRequest — BASEBALL_V2", () => {
+  it("seats one player: the timed session is solo", () => {
+    const seat = (sideKey: string) => ({
+      participantTypeKey: "PLAYER" as const,
+      sideKey,
+      displayName: `Seat ${sideKey}`,
+    });
+    expect(rejectSeatRequest([seat("A")], "BASEBALL_V2")).toBeNull();
+    expect(
+      rejectSeatRequest(
+        [seat("A"), { ...seat("B"), participantTypeKey: "GUEST" }],
+        "BASEBALL_V2",
+      ),
+    ).toContain("supports at most 1 seat");
+  });
+});
+
 describe("rejectSeatRequest — KILLER_V1", () => {
   const seat = (sideKey: string) => ({
     participantTypeKey: "GUEST" as const,

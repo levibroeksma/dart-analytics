@@ -69,6 +69,7 @@ import {
   PLAYER_TWO,
   playAroundTheClock,
   playBaseballDuel,
+  playBaseballTimed,
   playNineLivesDuel,
   playBobs27,
   playDoubles,
@@ -776,6 +777,28 @@ describe("REPLAY_PRESENTERS.BASEBALL", () => {
     expect(line.entries).toEqual([
       { participantId: "p1", label: "Runs", value: "7" },
     ]);
+  });
+});
+
+describe("REPLAY_PRESENTERS timed Baseball", () => {
+  const cells = turnCells(playBaseballTimed()).slice(-2);
+
+  it("leads with the game and starts its innings over", () => {
+    expect(valuesOf(cells, "Game")).toEqual(["1", "2"]);
+    expect(valuesOf(cells, "Inning")).toEqual(["9", "1"]);
+  });
+
+  it("totals the runs of every game", () => {
+    expect(valuesOf(cells, "Runs")).toEqual(["1", "3"]);
+    expect(valuesOf(cells, "Total")).toEqual(["9", "12"]);
+    expect(sessionLine(playBaseballTimed()).entries).toEqual([
+      { participantId: PLAYER_ONE.participantId, label: "Runs", value: "12" },
+    ]);
+  });
+
+  it("shows no game for nine innings", () => {
+    const [first] = turnCells(playBaseballDuel());
+    expect(first.map((cell) => cell.label)).not.toContain("Game");
   });
 });
 

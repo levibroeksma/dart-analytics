@@ -17,6 +17,7 @@ import {
   summariseScoreTrainingStep,
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
+  summariseBaseballStep,
   summariseSinglesTrainingStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
@@ -317,6 +318,33 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseBaseballStep reads the game's own results snapshot", () => {
+    const summary = summariseBaseballStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        runs: 4,
+        accuracy: "40.00%",
+        bestInning: 1,
+        runsPerInning: [9, 3, 3, 2, 2, 2, 1, 1, 1],
+        gamesCompleted: 1,
+        bestGame: 20,
+        totalRuns: 24,
+        totalDarts: 30,
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:BASEBALL_V2",
+      label: "Baseball Darts",
+      rows: [
+        { label: "Games completed", value: "1" },
+        { label: "Best game", value: "20" },
+        { label: "Total runs", value: "24" },
+        { label: "Accuracy", value: "40.00%" },
+      ],
+    });
+  });
+
   it("summariseSinglesTrainingStep reads the game's own results snapshot", () => {
     const summary = summariseSinglesTrainingStep(
       ctxWithSeat({
@@ -348,6 +376,7 @@ describe("summarise*Step wrappers", () => {
     expect(summariseScoreTrainingStep(ctx)).toBeNull();
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
+    expect(summariseBaseballStep(ctx)).toBeNull();
     expect(summariseSinglesTrainingStep(ctx)).toBeNull();
   });
 });

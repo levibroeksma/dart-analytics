@@ -5,6 +5,7 @@ import { closedBeds } from "@modules/game/shove-hapenny.engine.module";
 import { bedMarks } from "@lib/game/shove-hapenny-seats";
 import { blackjackRankLabel } from "@lib/game/blackjack-darts-seats";
 import { pokerHandLabel } from "@lib/game/poker-darts-seats";
+import { sessionRunsOf } from "@modules/game/baseball.engine.module";
 import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
@@ -536,18 +537,23 @@ const MICKEY_MOUSE = marksPresenter(MICKEY_MOUSE_OBJECTIVES.length);
 
 /**
  * Baseball Darts, read off the play page: the inning just played, the runs
- * it scored and the running total; the session line is the run total.
+ * it scored and the running total; the session line is the run total. A timed
+ * session leads with the game, and its total runs on over every game.
  */
 const BASEBALL = seatPresenter<BaseballSeatState>(
   (prior, seat) => {
+    const total = sessionRunsOf(seat);
     return [
+      ...(prior.games
+        ? [["Game", prior.games.completed + 1] as [string, number]]
+        : []),
       ["Inning", prior.targetIndex + 1],
-      ["Runs", seat.runs - prior.runs],
-      ["Total", seat.runs],
+      ["Runs", total - sessionRunsOf(prior)],
+      ["Total", total],
     ];
   },
   "Runs",
-  (seat) => seat.runs,
+  sessionRunsOf,
 );
 
 /**

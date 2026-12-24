@@ -909,6 +909,18 @@ export const DolfConfig = z.object({ holes: z.literal(20) }).strict();
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
+/** Baseball Darts V2 is the timed mode alone: games of nine innings repeat for `duration_value` minutes, solo. */
+export const BaseballV2Config = z
+  .object({
+    duration_type: z.literal("MINUTES"),
+    duration_value: z
+      .number()
+      .int()
+      .min(timedRunMinuteBounds().min)
+      .max(timedRunMinuteBounds().max),
+  })
+  .strict();
+
 const AroundTheClockV2Fields = z.object({
   path_direction: z.enum(["LOW_TO_HIGH", "HIGH_TO_LOW"]),
   odds_first: z.boolean(),
@@ -1146,6 +1158,7 @@ export type RulesetVersionKey =
   | "TACTICS_V1"
   | "TACTICS_V2"
   | "BASEBALL_V1"
+  | "BASEBALL_V2"
   | "KILLER_V1"
   | "FOLLOW_THE_LEADER_V1"
   | "MICKEY_MOUSE_V1"
@@ -1230,6 +1243,7 @@ export const RULESET_CONFIGS: Record<
   TACTICS_V1: TacticsConfig,
   TACTICS_V2: TacticsConfig,
   BASEBALL_V1: BaseballConfig,
+  BASEBALL_V2: BaseballV2Config,
   KILLER_V1: KillerConfig,
   FOLLOW_THE_LEADER_V1: FollowTheLeaderConfig,
   MICKEY_MOUSE_V1: MickeyMouseConfig,
@@ -1680,6 +1694,14 @@ export type DolfSnapshot = { holes: 20 };
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
+export type BaseballV2ConfigData = z.infer<typeof BaseballV2Config>;
+
+/** Baseball Darts V2: the clock's minutes. */
+export type BaseballV2Snapshot = {
+  durationType: BaseballV2ConfigData["duration_type"];
+  durationValue: BaseballV2ConfigData["duration_value"];
+};
+
 /** Killer V1: the lives each seat starts on and each seat's number, in seat order. */
 export type KillerSnapshot = {
   lives: KillerConfigData["lives"];
@@ -1822,7 +1844,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                                                           ? SnookerDartsSnapshot
                                                                                                                           : K extends "POKER_DARTS_V1"
                                                                                                                             ? PokerDartsSnapshot
-                                                                                                                            : BaseballSnapshot;
+                                                                                                                            : K extends "BASEBALL_V2"
+                                                                                                                              ? BaseballV2Snapshot
+                                                                                                                              : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

@@ -2,6 +2,7 @@
 export const prerender = true;
 import GameLayout from "@layouts/GameLayout.astro";
 import Baseball from "@components/layout/games/interfaces/Baseball.astro";
+import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import BaseballResults from "@components/layout/games/result-modals/BaseballResults.astro";
 import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
 ---
@@ -13,6 +14,10 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
   x-data="baseballPlay()"
   @confirm-exit.window="abandonAndExit()"
 >
+  <CountdownPauseControl
+    slot="header-end"
+    disabledExpr="finished"
+  />
   <PlayPageShell setupHref="/games/baseball/setup">
     {/* Gameplay view */}
     <Baseball

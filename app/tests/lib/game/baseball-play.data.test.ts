@@ -7,18 +7,38 @@ vi.mock("@client/api/sessions", () => ({
   createSession: vi.fn(),
 }));
 
+const segmentTimers: { onComplete: () => void }[] = [];
+
+vi.mock("@modules/ui/segment-timer.module", () => ({
+  SegmentTimer: vi.fn().mockImplementation(function (options: {
+    onComplete: () => void;
+  }) {
+    segmentTimers.push(options);
+    return { start: vi.fn(), stop: vi.fn(), unlockAudio: vi.fn() };
+  }),
+}));
+
 import {
   appendBatch,
   completeSession,
+  createSession,
   fetchActiveSessions,
 } from "@client/api/sessions";
 import {
   registerEngineFactory,
   resetEngineRegistry,
 } from "@modules/game/engine.registry";
-import { baseballEngineFactory } from "@modules/game/baseball.engine.module";
+import {
+  baseballEngineFactory,
+  baseballV2EngineFactory,
+} from "@modules/game/baseball.engine.module";
 import { baseballPlay, baseballSeatResult } from "@lib/game/baseball-play.data";
-import type { BaseballPlayContext, BaseballSnapshot, Seated } from "@lib/types";
+import type {
+  BaseballPlayContext,
+  BaseballSnapshot,
+  BaseballV2Snapshot,
+  Seated,
+} from "@lib/types";
 import type { StageFact, TurnFact } from "@modules/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
 import { singleSlotRecords } from "../../support/single-slot-records";
@@ -84,6 +104,7 @@ function gameStub(overrides: Partial<GameStub> = {}): GameStub {
 function makeContext(gameOverrides: Partial<GameStub> = {}) {
   return {
     ...baseballPlay(),
+    $watch: vi.fn(),
     $store: {
       game: gameStub(gameOverrides),
       settings: {
@@ -104,6 +125,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetEngineRegistry();
   registerEngineFactory(baseballEngineFactory);
+  registerEngineFactory(baseballV2EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -491,6 +513,156 @@ describe("baseball recordTap ring mapping", () => {
       locationX: null,
       locationY: null,
     });
+  });
+});
+
+const TIMED_CONFIG: Seated<BaseballV2Snapshot> = {
+  durationType: "MINUTES",
+  durationValue: 10,
+  seats: SEATS,
+};
+
+/** Ends the running countdown, then runs the page's `timerExpired` watcher. */
+async function expire(ctx: BaseballPlayContext) {
+  segmentTimers.at(-1)!.onComplete();
+  const [, callback] = vi.mocked(ctx.$watch).mock.calls[0];
+  await callback();
+}
+
+/** A started timed page with its uploads answered. */
+async function startedTimed(gameOverrides: Partial<GameStub> = {}) {
+  vi.mocked(fetchActiveSessions).mockResolvedValue([
+    { ...ACTIVE_SESSION, rulesetVersionKey: "BASEBALL_V2" },
+  ]);
+  vi.mocked(appendBatch).mockResolvedValue({
+    created: { stages: 1, turns: 1, darts: 3 },
+  });
+  vi.mocked(completeSession).mockResolvedValue({
+    sessionId: "s1",
+    statusKey: "COMPLETED",
+    completedAt: "now",
+  });
+  const ctx = makeContext({
+    rulesetVersionKey: "BASEBALL_V2",
+    configSnapshot: TIMED_CONFIG,
+    ...gameOverrides,
+  });
+  await ctx.init.call(ctx);
+  return ctx;
+}
+
+async function playGame(
+  ctx: BaseballPlayContext,
+  ring: "SINGLE" | "DOUBLE" | "TREBLE",
+) {
+  for (let inning = 1; inning <= 9; inning += 1) {
+    await ctx.recordTap(ring);
+    await ctx.recordTap("MISS");
+    await ctx.recordTap("MISS");
+  }
+}
+
+describe("baseballPlay — timed", () => {
+  beforeEach(() => {
+    segmentTimers.length = 0;
+  });
+
+  it("starts the countdown and shows no best game yet", async () => {
+    const ctx = await startedTimed();
+    expect(ctx.isTimed()).toBe(true);
+    expect(ctx.remainingLabel()).toBe("10:00");
+    expect(ctx.bestGame()).toBe("—");
+    expect(ctx.subtitle()).toBe("GAME 1 · INNING 1 OF 9");
+  });
+
+  it("starts the next game after inning 9 and shows the best one", async () => {
+    const ctx = await startedTimed();
+    await playGame(ctx, "DOUBLE");
+    expect(ctx.finished).toBe(false);
+    expect(ctx.bestGame()).toBe("18");
+    expect(ctx.currentScore()).toBe("0");
+    expect(ctx.subtitle()).toBe("GAME 2 · INNING 1 OF 9");
+  });
+
+  it("colours the second game's darts against its own inning", async () => {
+    const ctx = await startedTimed();
+    await playGame(ctx, "SINGLE");
+    await ctx.recordTap("SINGLE");
+    expect(ctx.previewSegments()[0].status).toBe("hit");
+  });
+
+  it("finishes when time runs out between visits", async () => {
+    const ctx = await startedTimed();
+    await playGame(ctx, "TREBLE");
+    await ctx.recordTap("SINGLE");
+    await ctx.recordTap("SINGLE");
+    await ctx.recordTap("MISS");
+    await expire(ctx);
+    expect(ctx.$store.game.timerExpired).toBe(true);
+    expect(ctx.completionStatus).toBe("succeeded");
+    expect(ctx.resultsTitle()).toBe("Time's up");
+    expect(ctx.resultsSnapshot?.seats[0]).toEqual({
+      participantRef: "participant-1",
+      sideKey: "A",
+      runs: 2,
+      accuracy: "36.67%",
+      bestInning: 1,
+      runsPerInning: [5, 3, 3, 3, 3, 3, 3, 3, 3],
+      gamesCompleted: 1,
+      bestGame: 27,
+      totalRuns: 29,
+      totalDarts: 30,
+    });
+  });
+
+  it("plays the open visit out after time and then finishes", async () => {
+    const ctx = await startedTimed();
+    await ctx.recordTap("SINGLE");
+    await expire(ctx);
+    expect(ctx.finished).toBe(false);
+    await ctx.recordTap("MISS");
+    await ctx.recordTap("MISS");
+    expect(ctx.finished).toBe(true);
+    expect(ctx.resultsSnapshot?.seats[0]).toMatchObject({
+      gamesCompleted: 0,
+      bestGame: null,
+      totalRuns: 1,
+    });
+  });
+
+  it("replays with the same minutes and a fresh clock", async () => {
+    const ctx = await startedTimed();
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "s2",
+      participants: [
+        {
+          ref: "participant-1",
+          displayName: "Levi",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    } as never);
+    ctx.$store.game.timerRemainingMs = 1000;
+    await ctx.playAgain();
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rulesetVersionKey: "BASEBALL_V2",
+        config: {
+          source: "template",
+          templateRef: "tpl-1",
+          overrides: { duration_type: "MINUTES", duration_value: 10 },
+        },
+      }),
+    );
+    expect(ctx.$store.game.timerRemainingMs).toBe(600_000);
+  });
+
+  it("nine innings has no clock and no best game", async () => {
+    vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
+    const ctx = await started();
+    expect(ctx.isTimed()).toBe(false);
+    expect(ctx.bestGame()).toBe("");
+    expect(ctx.$store.game.timerRemainingMs).toBeUndefined();
   });
 });
 

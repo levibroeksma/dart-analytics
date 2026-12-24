@@ -163,6 +163,12 @@ describe("step adapter registry", () => {
     expect(adapter.panel).toBe("around-the-clock");
   });
 
+  it("resolves the Baseball step to its own header and panel", () => {
+    const adapter = resolveStepAdapter("GAME:BASEBALL_V2")!;
+    expect(adapter.headerLabel).toBe("baseball");
+    expect(adapter.panel).toBe("baseball");
+  });
+
   it("an unknown key resolves to nothing", () => {
     expect(resolveStepAdapter("GAME:501_V1")).toBeUndefined();
   });
@@ -193,6 +199,7 @@ describe("STEP_ADAPTERS titles", () => {
         "EXACT_TOTAL": "Nine Dart Century",
         "GAME:121_V2": "121",
         "GAME:AROUND_THE_CLOCK_V2": "Around the Clock",
+        "GAME:BASEBALL_V2": "Baseball Darts",
         "GAME:SCORE_TRAINING_V1": "Score Training",
         "GAME:SINGLES_V5": "Singles Training",
         "GAME:TUOD_V1": "Ten Up One Down",

@@ -52,6 +52,11 @@ export const ROUTINE_GAME_STEPS: Record<string, RoutineGameStepHook> = {
     applyStepDuration: minutesInto,
     minuteBounds: timedRunMinuteBounds(),
   },
+  BASEBALL_V2: {
+    rulesetVersionKey: "BASEBALL_V2",
+    applyStepDuration: minutesInto,
+    minuteBounds: timedRunMinuteBounds(),
+  },
 };
 
 export function routineGameStepHook(

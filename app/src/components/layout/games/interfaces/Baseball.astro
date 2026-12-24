@@ -12,5 +12,13 @@ import RoundTargetPlayScreen from "@components/layout/games/RoundTargetPlayScree
 
 <RoundTargetPlayScreen
   roundLabel={{ label: "Inning", key: "inningLabel" }}
+  extraTiles={[
+    {
+      label: "Best",
+      value: (c) => c("bestGame"),
+      showWhen: () => "isTimed()",
+    },
+  ]}
+  countdownDisabled="finished"
   {...props}
 />

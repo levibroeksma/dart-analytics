@@ -6,13 +6,18 @@ import {
 } from "@services/routines/game-step";
 import { RULESET_CAPABILITIES } from "@lib/game/rulesets/capabilities";
 import { getRulesetValidator } from "@services/rulesets/registry";
-import { AroundTheClockV2Config, SinglesV5Config } from "@lib/types";
+import {
+  AroundTheClockV2Config,
+  BaseballV2Config,
+  SinglesV5Config,
+} from "@lib/types";
 
 describe("routine game steps", () => {
   it("lists exactly the timed-mode games", () => {
     expect(Object.keys(ROUTINE_GAME_STEPS).sort()).toEqual([
       "121_V2",
       "AROUND_THE_CLOCK_V2",
+      "BASEBALL_V2",
       "SCORE_TRAINING_V1",
       "SINGLES_V5",
       "TUOD_V1",
@@ -71,6 +76,9 @@ describe("routine game steps", () => {
       duration_type: "MINUTES",
       duration_value: 12,
     });
+    const baseball: Record<string, unknown> = {};
+    ROUTINE_GAME_STEPS.BASEBALL_V2.applyStepDuration(baseball, 8);
+    expect(BaseballV2Config.safeParse(baseball).success).toBe(true);
   });
 
   it("bounds come from each game's own duration helper, and agree across all of them (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
@@ -87,6 +95,10 @@ describe("routine game steps", () => {
       max: 30,
     });
     expect(ROUTINE_GAME_STEPS.AROUND_THE_CLOCK_V2.minuteBounds).toEqual({
+      min: 3,
+      max: 30,
+    });
+    expect(ROUTINE_GAME_STEPS.BASEBALL_V2.minuteBounds).toEqual({
       min: 3,
       max: 30,
     });

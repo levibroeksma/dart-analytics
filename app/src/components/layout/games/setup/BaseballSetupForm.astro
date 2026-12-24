@@ -1,15 +1,28 @@
 ---
 // Components
 import InfoSection from "@components/ui/InfoSection.astro";
+import SettingSectionShell from "./SettingSectionShell.astro";
 import SetupShell from "./SetupShell.astro";
+import TimedRunFields from "./TimedRunFields.astro";
 import UserSection from "./UserSection.astro";
+import {
+  timedRunMinuteBounds,
+  TIMED_RUN_DEFAULT_MINUTES,
+} from "@lib/game/timed-run-duration";
 
 // Data
+const minutes = timedRunMinuteBounds();
+
 const infoSection = {
   title: "Baseball Darts rules",
   description:
-    "Nine innings, three darts each. Inning 1 aims at the 1, inning 9 at the 9. On the inning's number a single scores 1 run, a double 2, a treble 3; any other number or the bull scores nothing. Most runs wins — 81 is a perfect game. Solo practice or 1v1 against a guest; equal runs is a tie. Locked rules.",
+    "Nine innings, three darts each. Inning 1 aims at the 1, inning 9 at the 9. On the inning's number a single scores 1 run, a double 2, a treble 3; any other number or the bull scores nothing. Most runs wins — 81 is a perfect game. Timed play is solo: a new game starts after inning 9 until time runs out, and your best game counts. In 1v1, equal runs is a tie.",
 };
+
+const formatOpts = [
+  { value: "UNTIMED", label: "Nine innings" },
+  { value: "MINUTES", label: "Time" },
+];
 ---
 
 <SetupShell title="Baseball Darts">
@@ -18,4 +31,16 @@ const infoSection = {
     title={infoSection.title}
     description={infoSection.description}
   />
+  <SettingSectionShell
+    x-show="guests.length === 0"
+    x-cloak
+  >
+    <TimedRunFields
+      minutes={minutes}
+      defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+      hint={`${minutes.min}–${minutes.max} minutes.`}
+      options={formatOpts}
+      toggleHint="durationType === 'MINUTES' ? 'New games start until time runs out.' : 'One game, 27 darts.'"
+    />
+  </SettingSectionShell>
 </SetupShell>

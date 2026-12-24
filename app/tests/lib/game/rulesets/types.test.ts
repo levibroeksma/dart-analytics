@@ -4,6 +4,7 @@ import {
   DoublesTrainingV2Config,
   AroundTheClockConfig,
   BaseballConfig,
+  BaseballV2Config,
   ACE_ROUNDS_MAX,
   ACE_ROUNDS_MIN,
   AceConfig,
@@ -936,6 +937,20 @@ describe("AroundTheClockV2Config", () => {
       durationType: "UNTIMED",
       durationValue: null,
     });
+  });
+});
+
+describe("BaseballV2Config", () => {
+  it("registers BASEBALL_V2", () => {
+    expect(RULESET_CONFIGS.BASEBALL_V2).toBe(BaseballV2Config);
+  });
+
+  it("takes only MINUTES, 3 to 30 whole minutes", () => {
+    const parses = (duration_value: unknown, duration_type = "MINUTES") =>
+      BaseballV2Config.safeParse({ duration_type, duration_value }).success;
+    expect([3, 30].map((minutes) => parses(minutes))).toEqual([true, true]);
+    expect([2, 31, 4.5, null].some((minutes) => parses(minutes))).toBe(false);
+    expect(parses(10, "UNTIMED")).toBe(false);
   });
 });
 

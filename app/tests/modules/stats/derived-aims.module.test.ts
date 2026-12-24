@@ -788,6 +788,30 @@ describe("sessionSteps + aimedDarts — Baseball", () => {
   });
 });
 
+describe("sessionSteps + aimedDarts — timed Baseball", () => {
+  it("aims the second game's first inning at the 1 again", () => {
+    const rows = rowsFor(
+      {
+        gameTypeKey: "BASEBALL",
+        rulesetVersionKey: "BASEBALL_V2",
+        configuration: {
+          duration_type: "MINUTES",
+          duration_value: 10,
+          seats: SEATS,
+        },
+      },
+      [...Array.from({ length: 27 }, () => miss()), hit(1, "SINGLE")],
+    );
+
+    const { sessions, skippedSessions } = sessionSteps(rows);
+    expect(skippedSessions).toBe(0);
+    expect(aimedDarts(sessions[0]!).slice(-2)).toMatchObject([
+      { aim: "NUMBER:9", hit: false },
+      { aim: "NUMBER:1", hit: true },
+    ]);
+  });
+});
+
 describe("sessionSteps — Doubles Training Hard and Challenge", () => {
   const targetsAfter = (
     mode: "HARD" | "CHALLENGE",

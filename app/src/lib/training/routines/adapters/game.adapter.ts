@@ -5,6 +5,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseBaseball,
   summariseSinglesTraining,
 } from "@modules/training/routines/routine-summary.module";
 import { gameStep } from "../game-step.data";
@@ -18,6 +19,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  BaseballSeatResult,
   SinglesTrainingSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
@@ -66,6 +68,13 @@ export function summariseSinglesTrainingStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as SinglesTrainingSeatResult | undefined;
   return seat ? summariseSinglesTraining(seat) : null;
+}
+
+export function summariseBaseballStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as BaseballSeatResult | undefined;
+  return seat ? summariseBaseball(seat) : null;
 }
 
 /**
