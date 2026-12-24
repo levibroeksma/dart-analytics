@@ -1,0 +1,1 @@
+`app/tests/scripts/decisions/pending.test.ts` runs git and the decision scripts without the inherited `GIT_*` variables. A push from a linked worktree sets `GIT_DIR` for the pre-push hook, so the test wrote its commits and config into the real repository (issue 1571). A new case points `GIT_DIR` at a second repository and checks that it stays unchanged.

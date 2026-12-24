@@ -32,6 +32,8 @@ export type StepAdapterKey =
   | "SETUP_FINISH"
   | "HALVING_DOUBLES"
   | "CHECKOUT_TIERS"
+  | "JDC_CHALLENGE"
+  | "CLOSE_SEQUENCE"
   | `GAME:${string}`;
 
 /** The play page's own `x-if` switch — one template block per panel. */
@@ -59,6 +61,8 @@ export type StepPanel =
   | "setup-finish"
   | "halving-doubles"
   | "checkout-tiers"
+  | "jdc-challenge"
+  | "close-sequence"
   | "tuod"
   | "score-training"
   | "one-twenty-one"

@@ -3,6 +3,7 @@ import {
   foldStepResult,
   stepResultBuckets,
 } from "@modules/stats/sections/step-result.module";
+import { CLOSE_SEQUENCE_PATH } from "@modules/training/exercises/close-sequence.engine.module";
 import type {
   DartZoneKey,
   StepFoldBucketRow,
@@ -895,6 +896,79 @@ describe("foldStepResult Hubbe", () => {
       darts: 6,
     });
     expect(result.headlineMax).toBe(5);
+  });
+});
+
+describe("foldStepResult JDC Challenge", () => {
+  it("sums the totals and headlines the best session", () => {
+    const thrown = (
+      sessionId: string,
+      dartNumber: number,
+      hitZoneKey: "TREBLE" | "INNER_SINGLE" | "DOUBLE",
+      score: number,
+    ) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "JDC_CHALLENGE_V1",
+        configuration: {},
+        turnSequence: 1,
+        dartNumber,
+        hitTargetNumber: 10,
+        hitZoneKey,
+        score,
+      });
+    const result = foldStepResult("JDC_CHALLENGE", [
+      thrown("a", 1, "TREBLE", 30),
+      thrown("a", 2, "INNER_SINGLE", 10),
+      thrown("a", 3, "DOUBLE", 20),
+      thrown("b", 1, "TREBLE", 30),
+    ]);
+    expect(result.metrics).toEqual({
+      points: 190,
+      shanghais: 1,
+      doublesHit: 0,
+      doublesThrown: 0,
+      finishes: 0,
+      darts: 4,
+    });
+    expect(result.headlineMax).toBe(160);
+  });
+});
+
+/** A finished Mikko's Megatrain session: two hits, then a third, on each target. */
+const megatrainRows = (sessionId: string, visits: number) =>
+  CLOSE_SEQUENCE_PATH.slice(0, visits).flatMap((target, visit) =>
+    [1, 2, 3].map((dartNumber) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "CLOSE_SEQUENCE_V1",
+        configuration: {},
+        turnSequence: visit + 1,
+        dartNumber,
+        hitTargetNumber: "number" in target ? target.number : 25,
+        hitZoneKey:
+          target.kind === "TREBLE" || target.kind === "DOUBLE"
+            ? target.kind
+            : "INNER_BULL",
+        score: 0,
+      }),
+    ),
+  );
+
+describe("foldStepResult Mikko's Megatrain", () => {
+  it("counts only a finished run's darts as the headline", () => {
+    const result = foldStepResult("CLOSE_SEQUENCE", [
+      ...megatrainRows("a", 20),
+      ...megatrainRows("b", 4),
+    ]);
+    expect(result.metrics).toEqual({
+      finishDarts: 60,
+      closed: 20,
+      finishes: 1,
+      darts: 72,
+      hits: 72,
+    });
+    expect(result.headlineMin).toBe(60);
   });
 });
 

@@ -22,6 +22,8 @@ import {
   summariseSetupFinish,
   summariseHalvingDoubles,
   summariseCheckoutTiers,
+  summariseJdcChallenge,
+  summariseCloseSequence,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -42,6 +44,8 @@ import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checko
 import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
 import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
 import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
+import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
+import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -697,6 +701,56 @@ describe("summariseCheckoutTiers", () => {
       { label: "Attempts", value: "2" },
       { label: "Checkout rate", value: "50.00%" },
       { label: "Darts", value: "6" },
+    ]);
+  });
+});
+
+const JDC_CHALLENGE_ROWS = [
+  { label: "Total", value: "210" },
+  { label: "Shanghai 10–15", value: "160" },
+  { label: "Doubles", value: "50" },
+  { label: "Shanghai 15–20", value: "0" },
+  { label: "Shanghais", value: "1" },
+  { label: "Finished", value: "No" },
+  { label: "Double rate", value: "50.00%" },
+  { label: "Darts", value: "20" },
+];
+
+describe("summariseJdcChallenge", () => {
+  it("reads the total, its parts and the doubles rate", () => {
+    const engine = jdcChallengeEngineFactory.create({});
+    [
+      dart(10, "SINGLE"),
+      dart(10, "DOUBLE"),
+      dart(10, "TREBLE"),
+      ...Array.from({ length: 15 }, () => dart(null, "MISS")),
+      dart(1, "DOUBLE"),
+      dart(2, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseJdcChallenge(engine.state());
+    expect(summary.stepKey).toBe("JDC_CHALLENGE");
+    expect(summary.rows).toEqual(JDC_CHALLENGE_ROWS);
+  });
+});
+
+describe("summariseCloseSequence", () => {
+  it("reads targets closed, whether it finished, darts and hit rate", () => {
+    const engine = closeSequenceEngineFactory.create({});
+    [
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+      dart(20, "TREBLE"),
+      dart(20, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseCloseSequence(engine.state());
+    expect(summary.stepKey).toBe("CLOSE_SEQUENCE");
+    expect(summary.rows).toEqual([
+      { label: "Closed", value: "1/20" },
+      { label: "Finished", value: "No" },
+      { label: "Darts", value: "4" },
+      { label: "Hit rate", value: "50.00%" },
     ]);
   });
 });

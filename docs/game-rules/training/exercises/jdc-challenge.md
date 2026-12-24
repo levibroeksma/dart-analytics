@@ -1,6 +1,6 @@
 # JDC Challenge
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-24)
 Entry points: routine step
 Kernel: TRACK
 
@@ -15,12 +15,12 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Shanghai part: one visit per number, ascending | V1 | All | |
 | Shanghai part: only the active number scores, board value | V1 | All | |
 | Shanghai bonus: +100 for single, double and treble of the number in one visit | V1 | All | |
-| Doubles part: one dart per double, D1 → D20, then bull | V1 | All | |
-| Doubles part: 50 per double hit, 100 for the bullseye | V1 | All | |
+| Doubles part: one dart per double, D1 → D20, then bull, in visits of three | V1 | All | |
+| Doubles part: 50 per double hit, 100 for the bullseye, the outer bull nothing | V1 | All | |
 | Run ends after the last Shanghai visit | V1 | All | |
 | Total and per-part readouts | V1 | All | |
 | Grade readout: White, Purple, Yellow, Green, Blue, Red, Black | V2+ | All | Wanted, unscheduled: the total is usable alone; the band table differs by source |
-| Time-bound run | Deferred | All | Blocked on: the challenge is a fixed sequence whose total only means something when completed; how a routine's duration cuts it is open (see Open questions) |
+| Time-bound run | V1 | All | |
 | Standalone entry | V2+ | All | Wanted, unscheduled: no exercise has a standalone play page — `app/src/pages/training/` holds only `index.astro`, `quick-subtract/`, `routines/` and `schedules/` |
 
 ## Identity
@@ -30,7 +30,9 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
   dolfdarts.com, "JDC Challenge" (https://dolfdarts.com/games/jdc-challenge)
   and mydartpfeil.com, "JDC Challenge"
   (https://mydartpfeil.com/en/jdc-challenge), both read 2026-10-06. The two
-  sources disagree — see Open questions.
+  sources disagree — see Open questions. godartspro.com, "JDC Challenge"
+  (https://www.godartspro.com/?p=6175, read 2026-12-23), settles it: three
+  darts per number, one per double, a maximum of 3380.
 - Standard dartboard scoring in the Shanghai parts; the doubles part uses
   **exercise points** (50 / 100).
 
@@ -47,7 +49,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `JDC_CHALLENGE` (proposed; not among the seeded types —
+- Type constant: `JDC_CHALLENGE` (new; not among the previously seeded types —
   checked against `database/seeds/0014`, `0016`, `0023`–`0025`, `0029`,
   `0030`).
 - Wraps no game. The Shanghai game (`../../rulesets/shanghai.md`) runs 1–20
@@ -82,8 +84,11 @@ defaults. The 20-minute preset is a draft value, not sourced.
 - **Shanghai parts:** three darts at the active number. Each dart on that
   number scores its board value (S = n, D = 2n, T = 3n); other darts score 0.
   A single, double and treble of the number in the same visit add **+100**.
-- **Doubles part:** one dart at each double. A hit scores 50; the bullseye on
-  the last throw scores 100.
+- **Doubles part:** one dart at each double, three doubles to a visit. A hit
+  scores 50; the bullseye on the last throw scores 100. The outer bull scores
+  nothing.
+- Every visit is three darts: 19 visits, 57 darts. The maximum is 3380 (1050,
+  1100 and 1230).
 
 ### Progress
 
@@ -95,7 +100,9 @@ defaults. The 20-minute preset is a draft value, not sourced.
 ### Bound
 
 - **Run ends after the last Shanghai visit** (part 3, number 20).
-- How a routine's duration applies is deferred — see Features.
+- **Time-bound run** inside a routine; the routine's allocated duration
+  overrides the default (`EXERCISE_TEMPLATE.md` §Bound). A run cut short keeps
+  its partial total and does not count as finished.
 
 ## Later versions
 
@@ -107,7 +114,6 @@ defaults. The 20-minute preset is a draft value, not sourced.
 
 ### Other
 
-- **Time-bound run** — see Features.
 - **Standalone entry** — see Features.
 
 ## Capture
@@ -116,17 +122,14 @@ defaults. The 20-minute preset is a draft value, not sourced.
   capture pair, as the shipped exercises
   (`docs/architecture/09-Training/01-Routines.md` §Bullseye Checkouts).
 - **One dart's fact:** one `darts` row per throw. Shanghai parts: intended
-  target and zone both null (any ring scores, and a number with a null zone is
-  rejected by `chk_dart_target_consistency`,
-  `database/migrations/0007_constraints.sql:86`); the active number is
-  recovered from the visit index.
+  target the active number, zone null, since any ring scores (allowed since
+  `database/migrations/0056`).
   Doubles part: intended target the double's number, zone `DOUBLE`; the bull
   throw `25` / `INNER_BULL` (`database/seeds/0001_reference_data.sql`,
   `dart_zones`). `score` is the **board** score — never 50/100 or +100.
 - **Stage type:** one `EXERCISE_BLOCK` stage per run
   (`app/src/modules/game/turn-log.module.ts:118`). One `turns` row per
-  Shanghai visit and one per doubles throw. Whether the three parts are three
-  stages is a spec question.
+  three darts throughout, so the doubles part is seven rows.
 - **Derived, never stored:** part totals, Shanghai bonus, doubles points,
   total, grade.
 - The result is an exercise-points total, not a conventional game score.
@@ -140,7 +143,7 @@ defaults. The 20-minute preset is a draft value, not sourced.
 | **Doubles part** | V1 | One dart per double D1–D20, then one at the bull |
 | **Total** | V1 | Sum of the three parts |
 | **Grade readout** | V2+ | Total mapped to a colour band |
-| **Time-bound run** | Deferred | A routine duration cutting the run |
+| **Time-bound run** | V1 | A routine duration cutting the run |
 | **Standalone entry** | V2+ | Playing a run outside a routine |
 
 ## Open questions
@@ -148,10 +151,14 @@ defaults. The 20-minute preset is a draft value, not sourced.
 - **Sources disagree.** dolfdarts.com: three darts per number in the Shanghai
   parts, doubles round once. mydartpfeil.com: "5 shots" per number and the
   doubles sequence repeated five times. The official JDC sheet was not found
-  online; this draft follows dolfdarts.com. Needs a human check against the
-  JDC's own sheet before V1.
+  online; this draft follows dolfdarts.com. **V1 reading (2026-12-24):**
+  dolfdarts.com, confirmed by godartspro.com, whose maximum of 3380 only fits
+  three darts per number, one doubles round, the +100 bonus and a 100-point
+  bullseye.
 - Does part 3 really repeat 15 (10–15 then 15–20)? Both sources say so.
+  **V1 reading (2026-12-24):** yes.
 - Time bound: let the run finish past the routine's duration, or end the step
-  at expiry with a partial total?
+  at expiry with a partial total? **V1 reading (2026-12-24):** the step ends
+  at expiry with a partial total, as every other exercise.
 - Execution model: exercise (this draft) or a game with a seeded `game_types`
-  row, as Shanghai and Bob's 27 are?
+  row, as Shanghai and Bob's 27 are? **V1 reading (2026-12-24):** an exercise.

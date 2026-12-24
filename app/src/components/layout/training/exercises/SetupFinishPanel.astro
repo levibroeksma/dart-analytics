@@ -6,10 +6,7 @@ import ExercisePanelShell from "./ExercisePanelShell.astro";
 <ExercisePanelShell
   score="setupFinishTotal()"
   caption="OF 80 SETUP"
-  chip={{
-    routeExpr: "setupFinishRoute()",
-    currentIndexExpr: "setupFinishChipIndex()",
-  }}
+  path="setupFinish"
   tiles={[
     { label: "Cleared", value: "setupFinishCleared()" },
     { label: "Attempts", value: "setupFinishAttempts()" },

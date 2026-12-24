@@ -386,7 +386,12 @@ describe("StartTrainingResponse", () => {
     ).toBe(true);
   });
 
-  it.each(["HALVING_DOUBLES", "CHECKOUT_TIERS"])("accepts a %s step", (key) => {
+  it.each([
+    "HALVING_DOUBLES",
+    "CHECKOUT_TIERS",
+    "JDC_CHALLENGE",
+    "CLOSE_SEQUENCE",
+  ])("accepts a %s step", (key) => {
     expect(
       StartTrainingResponse.safeParse({
         activityId: "act-1",

@@ -9,14 +9,17 @@
  * @param {string} score Alpine expression for the big value
  * @param {string} caption Mono caption under the big value
  * @param {object} [chip] `{ routeExpr, currentIndexExpr? }` for `RouteChips`
+ * @param {string} [path] A path exercise's prefix: its `<path>Route()` and `<path>ChipIndex()` readouts as the chip, instead of `chip`
  * @param {object[]} tiles `{ label, value, showWhen? }` — Alpine expressions; a tile with `showWhen` is hidden while it is false
  */
 import type { Tile } from "@lib/interfaces";
+import type { PathExercise } from "@lib/types";
 
 interface Props {
   score: string;
   caption: string;
   chip?: ExerciseChip;
+  path?: PathExercise;
   tiles: ExerciseTile[];
 }
 
@@ -32,7 +35,10 @@ interface ExerciseChip {
 }
 
 // Props
-const { score, caption, chip, tiles }: Props = Astro.props;
+const { score, caption, path, tiles }: Props = Astro.props;
+const chip: ExerciseChip | undefined = path
+  ? { routeExpr: `${path}Route()`, currentIndexExpr: `${path}ChipIndex()` }
+  : Astro.props.chip;
 
 // Components
 import SinglePlayerDisplay from "@components/layout/games/SinglePlayerDisplay.astro";

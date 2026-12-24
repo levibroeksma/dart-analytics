@@ -105,6 +105,13 @@ import type { HalvingDoublesEngine } from "@modules/training/exercises/halving-d
 import { HALVING_DOUBLES_PATH } from "@modules/training/exercises/halving-doubles.engine.module";
 import type { CheckoutTiersEngine } from "@modules/training/exercises/checkout-tiers.engine.module";
 import { CHECKOUT_TIERS_OUTSHOTS } from "@modules/training/exercises/checkout-tiers.engine.module";
+import type { JdcChallengeEngine } from "@modules/training/exercises/jdc-challenge.engine.module";
+import { JDC_CHALLENGE_TARGETS } from "@modules/training/exercises/jdc-challenge.engine.module";
+import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequence.engine.module";
+import {
+  CLOSE_SEQUENCE_PATH,
+  HITS_TO_CLOSE,
+} from "@modules/training/exercises/close-sequence.engine.module";
 import {
   MARKS_TO_CLOSE,
   MARKS_TO_CLOSE_TARGETS,
@@ -159,6 +166,8 @@ const DART_ENGINE_RECORDERS = [
   ["setupFinishEngine", "recordSetupFinishDart"],
   ["halvingDoublesEngine", "recordHalvingDoublesDart"],
   ["checkoutTiersEngine", "recordCheckoutTiersDart"],
+  ["jdcChallengeEngine", "recordJdcChallengeDart"],
+  ["closeSequenceEngine", "recordCloseSequenceDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -166,7 +175,7 @@ const DART_ENGINE_RECORDERS = [
 
 type DartRecorderName = (typeof DART_ENGINE_RECORDERS)[number][1];
 
-/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit, Frustration's bullseye, Halving Doubles' D2, Hubbe's 130). */
+/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit, Frustration's bullseye, Halving Doubles' D2, Hubbe's 130, JDC Challenge's last 20, Mikko's Megatrain's bullseye). */
 const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutSequenceEngine",
   "snakesLaddersEngine",
@@ -177,6 +186,8 @@ const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "setupFinishEngine",
   "halvingDoublesEngine",
   "checkoutTiersEngine",
+  "jdcChallengeEngine",
+  "closeSequenceEngine",
 ]);
 
 function recordInto(
@@ -210,8 +221,11 @@ function dartRecorders(): Record<
   >;
 }
 
-/** Chips per page for three-character labels (Finishing Pyramid's and Hubbe's `100`s, `D10` for Frustration and Halving Doubles): four fit the play column. */
+/** Chips per page for three-character labels (Finishing Pyramid's and Hubbe's `100`s, `D10` for Frustration, Halving Doubles and Mikko's Megatrain): four fit the play column. */
 const WIDE_CHIPS = 4;
+
+/** Chips per page for JDC Challenge: three keep each of its parts on pages of its own. */
+const JDC_CHIPS = 3;
 
 /** One stop on a chip route: a board target, or a score to check out. */
 type ChipStop = TrackTarget | number;
@@ -323,6 +337,7 @@ const TARGET_LABEL_GETTERS = [
   "bullRunTargetLabel",
   "setupFinishTargetLabel",
   "halvingDoublesTargetLabel",
+  "closeSequenceTargetLabel",
 ] as const;
 
 /** What the last attempt added, signed; a dash before the first one. */
@@ -393,6 +408,8 @@ const routinePlayMethods = {
     | SetupFinishEngine
     | HalvingDoublesEngine
     | CheckoutTiersEngine
+    | JdcChallengeEngine
+    | CloseSequenceEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1358,6 +1375,32 @@ const routinePlayMethods = {
     checkoutTiersLeft: "remaining",
     checkoutTiersCheckouts: "checkouts",
   }),
+  ...countReadouts("jdcChallengeEngine", {
+    jdcChallengeTotal: "total",
+    jdcChallengeLowNumbers: "lowNumbers",
+    jdcChallengeDoubles: "doubles",
+    jdcChallengeHighNumbers: "highNumbers",
+  }),
+
+  /** The bed being closed, "T20", "D8" or "BULL". */
+  closeSequenceTargetLabel(this: RoutinePlayContext): string {
+    return targetLabelOf(this.closeSequenceEngine?.state().currentTarget);
+  },
+
+  /** Hits towards closing the target, "1/2"; a carried hit counts. */
+  closeSequenceTargetHits(this: RoutinePlayContext): string {
+    const hits = this.closeSequenceEngine?.state().targetHits ?? 0;
+    return `${hits}/${HITS_TO_CLOSE}`;
+  },
+
+  /** Targets closed, "3/20". */
+  closeSequenceClosed(this: RoutinePlayContext): string {
+    const closed = this.closeSequenceEngine?.state().closed ?? 0;
+    return `${closed}/${CLOSE_SEQUENCE_PATH.length}`;
+  },
+  ...rateReadouts("closeSequenceEngine", {
+    closeSequenceRate: ["hits", "dartsThrown"],
+  }),
 
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
   ...pathChipReadouts(
@@ -1405,6 +1448,18 @@ const routinePlayMethods = {
     "checkoutTiers",
     CHECKOUT_TIERS_OUTSHOTS,
     (ctx) => ctx.checkoutTiersEngine?.state().targetIndex ?? 0,
+    WIDE_CHIPS,
+  ),
+  ...pathChipReadouts(
+    "jdcChallenge",
+    JDC_CHALLENGE_TARGETS,
+    (ctx) => ctx.jdcChallengeEngine?.state().targetIndex ?? 0,
+    JDC_CHIPS,
+  ),
+  ...pathChipReadouts(
+    "closeSequence",
+    CLOSE_SEQUENCE_PATH,
+    (ctx) => ctx.closeSequenceEngine?.state().targetIndex ?? 0,
     WIDE_CHIPS,
   ),
 
@@ -1565,6 +1620,8 @@ function emptyEngineSlots() {
     setupFinishEngine: null,
     halvingDoublesEngine: null,
     checkoutTiersEngine: null,
+    jdcChallengeEngine: null,
+    closeSequenceEngine: null,
   };
 }
 

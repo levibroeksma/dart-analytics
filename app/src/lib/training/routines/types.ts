@@ -36,6 +36,8 @@ import type { CheckoutPyramidEngine } from "@modules/training/exercises/checkout
 import type { SetupFinishEngine } from "@modules/training/exercises/setup-finish.engine.module";
 import type { HalvingDoublesEngine } from "@modules/training/exercises/halving-doubles.engine.module";
 import type { CheckoutTiersEngine } from "@modules/training/exercises/checkout-tiers.engine.module";
+import type { JdcChallengeEngine } from "@modules/training/exercises/jdc-challenge.engine.module";
+import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequence.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -68,7 +70,8 @@ export type ExercisePreviewFamily =
   | "halveIt"
   | "marks"
   | "setupFinish"
-  | "halvingDoubles";
+  | "halvingDoubles"
+  | "jdcChallenge";
 
 /** The engine slots `exerciseFamily()` reads. */
 export type ExerciseEngineSlots = Pick<
@@ -94,6 +97,8 @@ export type ExerciseEngineSlots = Pick<
   | "setupFinishEngine"
   | "halvingDoublesEngine"
   | "checkoutTiersEngine"
+  | "jdcChallengeEngine"
+  | "closeSequenceEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -181,6 +186,7 @@ type NumberReadouts = {
   setupFinish: "Total" | "Attempts";
   halvingDoubles: "Points" | "Left";
   checkoutTiers: "Points" | "Left" | "Checkouts";
+  jdcChallenge: "Total" | "LowNumbers" | "Doubles" | "HighNumbers";
 };
 
 /** Panel readouts that show a label: exercise prefix to readout names. */
@@ -207,6 +213,7 @@ type LabelReadouts = {
   setupFinish: "TargetLabel" | "Cleared" | "SetupRate";
   halvingDoubles: "TargetLabel" | "Hit" | "LastResult";
   checkoutTiers: "LastResult";
+  closeSequence: "TargetLabel" | "TargetHits" | "Closed" | "Rate";
 };
 
 /** The full readout names of such a map, `bullRunTotal` for `bullRun: "Total"`. */
@@ -214,8 +221,8 @@ type ReadoutName<M extends Record<keyof M, string>> = {
   [P in keyof M & string]: `${P}${M[P]}`;
 }[keyof M & string];
 
-/** Every exercise panel's readouts and dart recorders, by name. */
-type ExerciseReadouts = PathChipReadouts<
+/** Exercises that walk a path shown as chips, by readout prefix. */
+export type PathExercise =
   | "halveIt"
   | "snakesLadders"
   | "doublesCountdown"
@@ -224,11 +231,15 @@ type ExerciseReadouts = PathChipReadouts<
   | "setupFinish"
   | "halvingDoubles"
   | "checkoutTiers"
-> &
+  | "jdcChallenge"
+  | "closeSequence";
+
+/** Every exercise panel's readouts and dart recorders, by name. */
+type ExerciseReadouts = PathChipReadouts<PathExercise> &
   Record<ReadoutName<NumberReadouts>, Readout<number>> &
   Record<ReadoutName<LabelReadouts>, Readout<string>> &
   Record<
-    `record${"HitCount" | "Switchblade" | "DoublesLock" | "HalveIt" | "SnakesLadders" | "Switching" | "DoublePattern" | "TargetScoring" | "SwitchingChain" | "ScoreThreshold" | "BullseyeCheckout" | "BullUp" | "CheckoutSequence" | "RandomCheckout" | "VisitPath" | "DoublesCountdown" | "MarksToClose" | "BullRun" | "CheckoutPyramid" | "SetupFinish" | "HalvingDoubles" | "CheckoutTiers"}Dart`,
+    `record${"HitCount" | "Switchblade" | "DoublesLock" | "HalveIt" | "SnakesLadders" | "Switching" | "DoublePattern" | "TargetScoring" | "SwitchingChain" | "ScoreThreshold" | "BullseyeCheckout" | "BullUp" | "CheckoutSequence" | "RandomCheckout" | "VisitPath" | "DoublesCountdown" | "MarksToClose" | "BullRun" | "CheckoutPyramid" | "SetupFinish" | "HalvingDoubles" | "CheckoutTiers" | "JdcChallenge" | "CloseSequence"}Dart`,
     DartRecorder
   >;
 
@@ -263,6 +274,8 @@ export type RoutinePlayContext = ExerciseReadouts & {
   setupFinishEngine: SetupFinishEngine | null;
   halvingDoublesEngine: HalvingDoublesEngine | null;
   checkoutTiersEngine: CheckoutTiersEngine | null;
+  jdcChallengeEngine: JdcChallengeEngine | null;
+  closeSequenceEngine: CloseSequenceEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -378,6 +391,8 @@ export type RoutinePlayContext = ExerciseReadouts & {
     | SetupFinishEngine
     | HalvingDoublesEngine
     | CheckoutTiersEngine
+    | JdcChallengeEngine
+    | CloseSequenceEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

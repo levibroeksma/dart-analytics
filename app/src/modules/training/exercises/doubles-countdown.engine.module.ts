@@ -11,11 +11,7 @@ import {
   pathTarget,
   tallyOnTarget,
 } from "@modules/game/track-policies";
-import {
-  dartExerciseEngineClass,
-  registerDartExercise,
-} from "./dart-exercise-shell.module";
-import { tallyTotals, trackExerciseSpec } from "./track-exercise-spec.module";
+import { tallyTotals, trackExercise } from "./track-exercise-spec.module";
 import type { DoublesCountdownState } from "./types";
 
 const DARTS_PER_VISIT = 3;
@@ -65,7 +61,7 @@ function projectDoublesCountdown(
   };
 }
 
-const doublesCountdownSpec = trackExerciseSpec<
+const run = trackExercise<
   DoublesCountdownConfigData,
   TargetTallyExt,
   DoublesCountdownState
@@ -82,15 +78,11 @@ const doublesCountdownSpec = trackExerciseSpec<
   parse: (config) => DoublesCountdownV1Config.parse(config),
 });
 
-/** 420's state from a fact log alone, through the same fold the engine uses. */
-export const foldDoublesCountdownState = doublesCountdownSpec.fold;
-
 /** 420 exercise engine, built by the exercise shell. */
-export class DoublesCountdownEngine extends dartExerciseEngineClass(
-  doublesCountdownSpec,
-) {}
+export class DoublesCountdownEngine extends run.Engine {}
 
-export const doublesCountdownEngineFactory = registerDartExercise(
-  doublesCountdownSpec,
-  DoublesCountdownEngine,
-).factory;
+/** `foldDoublesCountdownState` derives the state from a fact log alone, as the engine does. */
+export const {
+  factory: doublesCountdownEngineFactory,
+  fold: foldDoublesCountdownState,
+} = run.register(DoublesCountdownEngine);

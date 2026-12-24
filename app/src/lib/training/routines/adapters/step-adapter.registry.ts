@@ -25,6 +25,8 @@ import { checkoutPyramidAdapter } from "./checkout-pyramid.adapter";
 import { setupFinishAdapter } from "./setup-finish.adapter";
 import { halvingDoublesAdapter } from "./halving-doubles.adapter";
 import { checkoutTiersAdapter } from "./checkout-tiers.adapter";
+import { jdcChallengeAdapter } from "./jdc-challenge.adapter";
+import { closeSequenceAdapter } from "./close-sequence.adapter";
 import {
   gameAdapter,
   summariseTuodStep,
@@ -66,6 +68,8 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   SETUP_FINISH: setupFinishAdapter,
   HALVING_DOUBLES: halvingDoublesAdapter,
   CHECKOUT_TIERS: checkoutTiersAdapter,
+  JDC_CHALLENGE: jdcChallengeAdapter,
+  CLOSE_SEQUENCE: closeSequenceAdapter,
   "GAME:TUOD_V1": gameAdapter({
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",
