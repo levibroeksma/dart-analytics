@@ -277,7 +277,7 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
   "difficulty", "scoring_mode", "mode", "target_set", "duration_value"]` — Hard/Extreme, Accuracy
   and 180 runs never blend into one personal best (D396). `mode` is set for
   `DOUBLES_TRAINING_V2` (D0647) and `DOUBLES_TRAINING_V3`, `duration_value`
-  for `DOUBLES_TRAINING_V3` only ([pending:doubles-training-timed-version]), and
+  for `DOUBLES_TRAINING_V3` only (D0659), and
   `target_set` for `SINGLES_V4` (D0651) and `SINGLES_V5` only, so Hard and
   Challenge, and 1–20-only and
   bull runs, stay apart and older group keys do not change (2026-12-24).
