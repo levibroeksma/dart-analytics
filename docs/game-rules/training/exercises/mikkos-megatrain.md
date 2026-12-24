@@ -154,7 +154,7 @@ the short train.
 - A target closed by darts 1 and 2: does dart 3 go at the next target, or is
   it spent? The source does not say. **V1 reading (2026-12-24):** it is thrown at
   the same target; the source's perfect run of 60 darts only fits three darts
-  per target.
+  per target. Approved by the owner.
 - A run cut by time: is the result darts used plus targets closed, or does a
   cut run carry no result? **V1 reading (2026-12-24):** darts used plus targets
   closed, not finished; only finished runs count towards the fewest darts.
