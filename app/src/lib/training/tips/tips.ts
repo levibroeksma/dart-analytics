@@ -152,6 +152,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Hit with your last dart? Hit again with the next one to close.",
     "T20 is every other stop. Use it to find your rhythm again.",
   ],
+  EXACT_TOTAL: [
+    "Score first, then steer. Get close in two visits, finish in the third.",
+    "Over 100 fails the attempt. Near the end, aim at a safe single.",
+    "No double needed. Any bed that makes exactly 100 will do.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

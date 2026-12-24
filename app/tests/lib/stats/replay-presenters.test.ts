@@ -75,6 +75,7 @@ import {
   playDoublesChallenge,
   playDoublesUnfinished,
   playFiveOhOne,
+  playFiveOhOneDoubleIn,
   playNineLives,
   playOneTwentyOne,
   playPrisoner,
@@ -449,6 +450,15 @@ describe("REPLAY_PRESENTERS", () => {
         row.some((cell) => cell.kind === "flag" && cell.label === "Bust"),
       );
       expect(flagged).toEqual([false, false, true, false, false, true, false]);
+    });
+
+    it("tells a visit that did not open the leg from a bust", () => {
+      const cells = turnCells(playFiveOhOneDoubleIn());
+      const flags = cells.map((row) =>
+        row.filter((cell) => cell.kind === "flag").map((cell) => cell.label),
+      );
+      expect(flags).toEqual([["Not open"], ["Bust"], [], ["Bust"]]);
+      expect(valuesOf(cells, "Remaining")).toEqual(["60", "60", "32", "32"]);
     });
 
     it("names the winner of each leg", () => {

@@ -63,6 +63,14 @@ describe("expectedViews", () => {
     expect([...views]).toEqual(["v_two"]);
   });
 
+  it("replays a timestamp-named migration after the numbered ones", () => {
+    const views = expectedViews([
+      migration("0058", "CREATE VIEW v_one AS SELECT 1;"),
+      migration("20261224134200", "DROP VIEW IF EXISTS v_one;"),
+    ]);
+    expect([...views]).toEqual([]);
+  });
+
   it("re-adds a view a later migration drops and recreates", () => {
     const views = expectedViews([
       migration("0001", "CREATE VIEW v_one AS SELECT 1;"),

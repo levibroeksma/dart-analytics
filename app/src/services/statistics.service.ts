@@ -55,6 +55,7 @@ import {
 import {
   firstNineCareerAverage,
   highestGameAverage,
+  isStandardRulesVisit,
   medianVisitScore,
   scoreBandCounts,
   scoringVisits,
@@ -226,7 +227,11 @@ import type {
   TrainedRoutine,
 } from "./types";
 
-/** Assembles the caller's career-wide stat overview from the 4 statistics views. */
+/**
+ * Assembles the caller's career-wide stat overview from the 4 statistics views.
+ * Sessions, play time and darts thrown count every 501 session; the scoring,
+ * leg and checkout figures count 501 under standard rules only.
+ */
 export async function getStatisticsOverview(
   playerId: string,
 ): Promise<StatisticsOverview> {
@@ -240,7 +245,7 @@ export async function getStatisticsOverview(
       findSetSequences(db, playerId),
     ]);
 
-  const scoring = scoringVisits(visits);
+  const scoring = scoringVisits(visits).filter(isStandardRulesVisit);
   const bands = scoreBandCounts(scoring);
   const checkoutVisits = checkoutVisitsWithSession(checkoutDarts, setSequences);
   const { hits, misses } = classifyDoubleAttempts(checkoutVisits);

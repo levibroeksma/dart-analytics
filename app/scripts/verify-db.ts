@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import postgres from "postgres";
+import { withDeclaredCapabilities } from "./declared-capabilities";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is required");
@@ -64,7 +65,9 @@ function reportRows(rows: Record<string, unknown>[]): boolean {
  * is cleared with a ROLLBACK.
  */
 async function runFile(sql: Sql, name: string): Promise<boolean> {
-  const query = readFileSync(resolve(verificationDir, name), "utf8");
+  const query = withDeclaredCapabilities(
+    readFileSync(resolve(verificationDir, name), "utf8"),
+  );
   console.log(`\n${name}`);
 
   let results: unknown;

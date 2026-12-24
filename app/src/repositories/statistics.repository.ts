@@ -133,7 +133,8 @@ export async function findVisitFacts(
 }
 
 /**
- * Reads complete-capture legs through `v_player_leg_facts`.
+ * Reads complete-capture legs through `v_player_leg_facts`, 501 legs under
+ * standard rules only.
  * `total_darts_in_leg` is a Postgres NUMERIC (SUM of a bigint COUNT), which
  * arrives as a string through Drizzle/node-postgres -- parsed to a number here.
  */
@@ -149,7 +150,19 @@ export async function findLegFacts(
       totalDartsInLeg: vPlayerLegFacts.totalDartsInLeg,
     })
     .from(vPlayerLegFacts)
-    .where(eq(vPlayerLegFacts.playerId, playerId));
+    .leftJoin(
+      exerciseConfigurations,
+      eq(exerciseConfigurations.exerciseSessionId, vPlayerLegFacts.sessionId),
+    )
+    .where(
+      and(
+        eq(vPlayerLegFacts.playerId, playerId),
+        standardRulesPin(
+          vPlayerLegFacts.gameTypeKey,
+          exerciseConfigurations.configuration,
+        ),
+      ),
+    );
 
   return rows.map((row) => ({
     sessionId: nonNull(row.sessionId, "session_id"),
@@ -191,8 +204,9 @@ function landingOf(value: string | number | null): number | null {
 
 /**
  * Reads every X01 checkout dart the player owns through
- * `v_x01_checkout_darts`, ordered so a session's rows arrive in stage, turn
- * and dart order -- the order `checkoutVisitsFromRows` folds them in.
+ * `v_x01_checkout_darts`, 501 darts under standard rules only, ordered so a
+ * session's rows arrive in stage, turn and dart order -- the order
+ * `checkoutVisitsFromRows` folds them in.
  */
 export async function findX01CheckoutDarts(
   db: Db,
@@ -201,7 +215,15 @@ export async function findX01CheckoutDarts(
   const rows = await db
     .select(X01_FOLD_COLUMNS)
     .from(vX01CheckoutDarts)
-    .where(eq(vX01CheckoutDarts.playerId, playerId))
+    .where(
+      and(
+        eq(vX01CheckoutDarts.playerId, playerId),
+        standardRulesPin(
+          vX01CheckoutDarts.gameTypeKey,
+          vX01CheckoutDarts.configuration,
+        ),
+      ),
+    )
     .orderBy(
       vX01CheckoutDarts.sessionId,
       vX01CheckoutDarts.stageSequence,
@@ -362,6 +384,39 @@ function dartSessionCondition(playerId: string, condition: SQL) {
   return sql`${vStatsDartFacts.sessionId} IN (SELECT ${vStatsSessionFacts.sessionId} FROM ${vStatsSessionFacts} WHERE ${vStatsSessionFacts.playerId} = ${playerId} AND ${condition})`;
 }
 
+/**
+ * Whether a configuration snapshot plays 501 as its figures mean it: straight
+ * in, double out, no clock. A snapshot without the rule keys (`501_V1`,
+ * `501_V2`) counts as standard.
+ */
+function standardRulesExpr(configuration: Column) {
+  return sql`(coalesce(${configuration} ->> 'check_in', 'STRAIGHT_IN') = 'STRAIGHT_IN' AND coalesce(${configuration} ->> 'check_out', 'DOUBLE_OUT') = 'DOUBLE_OUT' AND coalesce(${configuration} ->> 'duration_type', 'MATCH') = 'MATCH')`;
+}
+
+/** The standard-rules filter over a mixed-game reader: other game types pass. */
+function standardRulesPin(gameTypeKey: Column, configuration: Column) {
+  return sql`(${gameTypeKey} <> '501' OR ${standardRulesExpr(configuration)})`;
+}
+
+/** The standard-rules filter a single-game session aggregate adds; games other than 501 have none. */
+function standardRulesCondition(gameTypeKey: GameTypeKey) {
+  return gameTypeKey === "501"
+    ? standardRulesExpr(vStatsSessionFacts.configuration)
+    : undefined;
+}
+
+function dartStandardRulesCondition(
+  playerId: string,
+  gameTypeKey: GameTypeKey,
+) {
+  return gameTypeKey === "501"
+    ? dartSessionCondition(
+        playerId,
+        standardRulesExpr(vStatsSessionFacts.configuration),
+      )
+    : undefined;
+}
+
 function dartVariationCondition(
   playerId: string,
   variation: number | undefined,
@@ -399,14 +454,15 @@ function dartScoringVariantCondition(
 
 /**
  * Home counts only real 501 games and plain-scoring Score Training: a
- * `501`-game session must start from 501; other game types pass.
+ * `501`-game session must start from 501 under standard rules; other game
+ * types pass.
  */
 function homePinCondition() {
-  return sql`(${vStatsSessionFacts.gameTypeKey} <> '501' OR ${variationExpr()} = 501) AND (${vStatsSessionFacts.gameTypeKey} <> 'SCORE_TRAINING' OR ${scoringVariantExpr()})`;
+  return sql`(${vStatsSessionFacts.gameTypeKey} <> '501' OR (${variationExpr()} = 501 AND ${standardRulesExpr(vStatsSessionFacts.configuration)})) AND (${vStatsSessionFacts.gameTypeKey} <> 'SCORE_TRAINING' OR ${scoringVariantExpr()})`;
 }
 
 function homeDartPinCondition(playerId: string) {
-  return sql`(${vStatsDartFacts.gameTypeKey} <> '501' OR ${dartVariationCondition(playerId, 501)}) AND (${vStatsDartFacts.gameTypeKey} <> 'SCORE_TRAINING' OR ${dartSessionCondition(playerId, scoringVariantExpr())})`;
+  return sql`(${vStatsDartFacts.gameTypeKey} <> '501' OR (${dartVariationCondition(playerId, 501)} AND ${dartStandardRulesCondition(playerId, "501")})) AND (${vStatsDartFacts.gameTypeKey} <> 'SCORE_TRAINING' OR ${dartSessionCondition(playerId, scoringVariantExpr())})`;
 }
 
 /** The shared filter every dart-level reader applies to `v_stats_dart_facts`. */
@@ -428,6 +484,7 @@ function dartScopeWhere(scope: DartScope) {
           scope.routineStep,
         ),
     dartVariationCondition(scope.playerId, scope.variation),
+    dartStandardRulesCondition(scope.playerId, scope.gameTypeKey),
     dartScoringVariantCondition(scope.playerId, scope.gameTypeKey),
   ].filter((condition) => condition !== undefined);
   return and(...conditions);
@@ -455,6 +512,7 @@ function sessionScopeWhere(scope: SessionScope) {
           scope.routineStep,
         ),
     variationCondition(scope.variation),
+    standardRulesCondition(scope.gameTypeKey),
     scoringVariantCondition(scope.gameTypeKey),
   ].filter((condition) => condition !== undefined);
   return and(...conditions);
@@ -1150,9 +1208,10 @@ type GameSessionsFilter = {
 
 /**
  * One game's terminal `VISUAL_BOARD` sessions of `statuses` completed in
- * `[from, to)`: the population `sessionScopeWhere` gives the dart sections,
- * before the Score Training variant filter; the session list keeps every
- * variant.
+ * `[from, to)`, whatever their rules or variant: the session list shows every
+ * one. The aggregates and dart sections add `standardRulesCondition` and
+ * `scoringVariantCondition`, so for 501 and Score Training they count fewer
+ * sessions than the list when it holds other rules or variants.
  */
 function gameWindowConditions(q: {
   playerId: string;
@@ -1246,7 +1305,11 @@ export async function findGameSessionsPage(
   });
 }
 
-/** The owner's completed VISUAL_BOARD sessions of a game, counted per starting score, ascending. */
+/**
+ * The owner's completed VISUAL_BOARD sessions of a game, counted per starting
+ * score, ascending. Counts 501 under any rules, like the session list a
+ * starting score opens.
+ */
 export async function findGameVariations(
   db: Db,
   playerId: string,
@@ -1372,6 +1435,7 @@ export async function findBucketedSessionAggregates(
     ...gameWindowConditions(q),
     contextCondition(q.context),
     variationCondition(q.variation),
+    standardRulesCondition(q.gameTypeKey),
     scoringVariantCondition(q.gameTypeKey),
     q.routineStep === undefined
       ? undefined

@@ -504,6 +504,7 @@ const DART_EXERCISE_TYPE_KEYS = new Set([
   "CHECKOUT_TIERS",
   "JDC_CHALLENGE",
   "CLOSE_SEQUENCE",
+  "EXACT_TOTAL",
 ]);
 
 type NonGameReferences = {

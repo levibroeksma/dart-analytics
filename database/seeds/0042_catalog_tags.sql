@@ -1570,6 +1570,18 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'DOUBLE_PATTERN'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise EXACT_TOTAL
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'EXACT_TOTAL'), 7, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'EXACT_TOTAL'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'EXACT_TOTAL'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'EXACT_TOTAL'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'EXACT_TOTAL'), 18, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'EXACT_TOTAL'), 24, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'EXACT_TOTAL'), 35, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise HALVE_IT
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES

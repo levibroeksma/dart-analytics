@@ -261,6 +261,25 @@ export type HalvingDoublesState = CheckoutPointsRunState;
  */
 export type CheckoutTiersState = CheckoutPointsRunState;
 
+/** How an Exact Total attempt ended: on the total, over it, or short after its last dart. */
+type ExactTotalResult = "SUCCESS" | "OVER" | "UNDER";
+
+/** Exact Total's Checkout extras: the last judged attempt and the darts of the successful ones. */
+export type ExactTotalExt = {
+  lastAttempt: ExactTotalResult | null;
+  successDarts: number;
+};
+
+/**
+ * Exact Total ("Nine Dart Century") state, derived by replaying `facts()`
+ * (`foldExactTotalState`). `total` is the open attempt's board score and
+ * `remaining` what is left to 100; `attemptDart` counts the open attempt's
+ * darts. `attempts` counts judged attempts only.
+ */
+export type ExactTotalState = CheckoutRunState &
+  ExactTotalExt &
+  Record<"total" | "remaining" | "attemptDart" | "successes", number>;
+
 /** The JDC Challenge's three parts: Shanghai 10 to 15, the doubles, Shanghai 15 to 20. */
 export type JdcChallengePart = "lowNumbers" | "doubles" | "highNumbers";
 

@@ -1282,6 +1282,7 @@ describe("startTrainingStep", () => {
     "CHECKOUT_TIERS",
     "JDC_CHALLENGE",
     "CLOSE_SEQUENCE",
+    "EXACT_TOTAL",
   ])(
     "inserts %s under the ANALYTICS/VISUAL_BOARD capture pair",
     async (key) => {

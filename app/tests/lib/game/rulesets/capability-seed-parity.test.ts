@@ -1,13 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { RULESET_CAPABILITIES } from "@lib/game/rulesets/capabilities";
 
-const seedPath = fileURLToPath(
-  new URL(
-    "../../../../../database/seeds/0007_ruleset_version_capabilities.sql",
-    import.meta.url,
-  ),
+const seedsDir = fileURLToPath(
+  new URL("../../../../../database/seeds", import.meta.url),
 );
 
 const verificationPath = fileURLToPath(
@@ -18,33 +15,34 @@ const verificationPath = fileURLToPath(
 );
 
 const TRIPLE = /\('([A-Z0-9_]+)',\s*'([A-Z_]+)',\s*'([A-Z_]+)'\)/g;
+const CAPABILITY_INSERT =
+  /INSERT INTO\s+ruleset_version_capabilities\b[^;]*;/gi;
+
+const withoutComments = (sql: string): string =>
+  sql.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--[^\n]*/g, "");
 
 function triplesIn(sql: string): string[] {
-  const triples: string[] = [];
-  for (const match of sql.matchAll(TRIPLE)) {
-    triples.push(`${match[1]}|${match[2]}|${match[3]}`);
-  }
-  return triples.sort();
+  return [...sql.matchAll(TRIPLE)].map((m) => `${m[1]}|${m[2]}|${m[3]}`);
 }
 
-function seededTriples(): string[] {
-  return triplesIn(readFileSync(seedPath, "utf8"));
+/** Every capability row in one seed; other inserts in the file do not count. */
+function capabilityTriplesIn(sql: string): string[] {
+  return (withoutComments(sql).match(CAPABILITY_INSERT) ?? []).flatMap(
+    triplesIn,
+  );
 }
 
 /**
- * The verification script transcribes `RULESET_CAPABILITIES` twice — Step 2
- * drives the per-triple resolution checks, Step 4 the "nothing else in the
- * table" parity check. They are parsed as separate lists on purpose: a single
- * combined parse lets a stale list hide behind a current one, which is exactly
- * how both fell six triples behind `capabilities.ts` (issue #304).
+ * The rows of all seeds together. A triple declared in two seeds stays in the
+ * list twice, so it fails: `ON CONFLICT DO NOTHING` would hide it at run time.
  */
-function verificationTripleLists(): string[][] {
-  const sql = readFileSync(verificationPath, "utf8");
-  const lists: string[][] = [];
-  for (const block of sql.matchAll(/VALUES\s*(\([\s\S]*?)\)\s*AS declared/g)) {
-    lists.push(triplesIn(block[1]));
-  }
-  return lists;
+function seededTriples(): string[] {
+  return readdirSync(seedsDir)
+    .filter((name) => name.endsWith(".sql"))
+    .flatMap((name) =>
+      capabilityTriplesIn(readFileSync(`${seedsDir}/${name}`, "utf8")),
+    )
+    .sort();
 }
 
 function declaredTriples(): string[] {
@@ -57,8 +55,8 @@ function declaredTriples(): string[] {
   return triples.sort();
 }
 
-describe("capability constant and seed agree", () => {
-  it("finds triples in the seed at all", () => {
+describe("capability constant and seeds agree", () => {
+  it("finds triples in the seeds at all", () => {
     expect(seededTriples().length).toBeGreaterThan(0);
   });
 
@@ -67,30 +65,48 @@ describe("capability constant and seed agree", () => {
   });
 });
 
-describe("capability constant and verification script agree", () => {
-  it("finds both of the script's VALUES lists", () => {
-    expect(verificationTripleLists()).toHaveLength(2);
+describe("capabilityTriplesIn", () => {
+  const block = (triple: string) => `INSERT INTO ruleset_version_capabilities (
+    ruleset_version_id, capture_mode_id, input_mode_id, created_at)
+SELECT rv.id, cm.id, im.id, now()
+FROM (VALUES ${triple}) AS declared(ruleset_key, capture_key, input_key)
+ON CONFLICT DO NOTHING;`;
+
+  it("reads a capability insert that follows other inserts", () => {
+    const sql = `INSERT INTO tags VALUES ('A_V1', 'B', 'C');\n${block("('X_V1', 'ANALYTICS', 'VISUAL_BOARD')")}`;
+    expect(capabilityTriplesIn(sql)).toEqual(["X_V1|ANALYTICS|VISUAL_BOARD"]);
   });
 
-  it.each([
-    ["step 2 (per-triple resolution)", 0],
-    ["step 4 (nothing else in the table)", 1],
-  ])("%s lists exactly the declared triples", (_name, index) => {
-    expect(verificationTripleLists()[index]).toEqual(declaredTriples());
+  it("ignores a row that is commented out", () => {
+    const sql = block(
+      "('X_V1', 'ANALYTICS', 'VISUAL_BOARD')\n-- ,('Y_V1', 'ANALYTICS', 'VISUAL_BOARD')\n",
+    );
+    expect(capabilityTriplesIn(sql)).toEqual(["X_V1|ANALYTICS|VISUAL_BOARD"]);
+  });
+});
+
+/**
+ * The script once held two hand-kept copies of the list and a hand-kept total.
+ * Both copies fell six triples behind `capabilities.ts` (issue #304), and every
+ * ruleset pull request edited all three. The runner now passes the list in;
+ * `capability-verification.itest.ts` runs the result on Postgres.
+ */
+describe("capability verification script", () => {
+  const sql = withoutComments(readFileSync(verificationPath, "utf8"));
+
+  it("holds no copy of the declared triples or their count", () => {
+    expect(triplesIn(sql)).toEqual([]);
+    expect(sql).not.toMatch(/INSERT INTO expected_triples\s+VALUES/);
+    expect(sql).not.toMatch(/count\(\*\) = [1-9]\d*/);
   });
 
-  it("declares the triple count once and every assertion reads it", () => {
-    const sql = readFileSync(verificationPath, "utf8");
-    const n = declaredTriples().length;
-
-    expect(sql).toContain(`INSERT INTO expected_triples VALUES (${n});`);
-    const reads = sql.match(/\(SELECT n FROM expected_triples\)/g) ?? [];
-    expect(reads).toHaveLength(4);
-    const countChecks =
+  it("drives both parity directions from the list the runner passes in", () => {
+    expect(sql).toContain("current_setting('verify.ruleset_capabilities')");
+    expect(sql.match(/FROM declared_capabilities declared\b/g)).toHaveLength(2);
+    expect(
       sql.match(
         /WHEN count\(\*\) = \(SELECT n FROM expected_triples\) THEN 'PASS'/g,
-      ) ?? [];
-    expect(countChecks).toHaveLength(2);
-    expect(sql).not.toMatch(/WHEN count\(\*\) = [1-9]\d* THEN 'PASS'/);
+      ),
+    ).toHaveLength(2);
   });
 });

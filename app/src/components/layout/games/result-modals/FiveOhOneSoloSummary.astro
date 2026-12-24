@@ -1,0 +1,65 @@
+---
+import SinglePlayerSummary from "@components/layout/games/SinglePlayerSummary.astro";
+
+const BAND_ROWS = [
+  { label: "60+", key: "sixtyPlus", skeletonWidth: "w-6.5" },
+  { label: "100+", key: "hundredPlus", skeletonWidth: "w-6" },
+  { label: "140+", key: "oneFortyPlus", skeletonWidth: "w-6" },
+] as const;
+
+const STAT_ROWS = [
+  {
+    label: "3-dart average",
+    key: "threeDartAverage",
+    hero: true,
+    skeletonWidth: "w-30",
+  },
+  { label: "Legs won", key: "legsWon", side: true, skeletonWidth: "w-6" },
+  {
+    label: "Checkout",
+    key: "checkoutPercentage",
+    fallback: "'—'",
+    side: true,
+    skeletonWidth: "w-18",
+  },
+  { label: "Best leg", key: "bestLeg", skeletonWidth: "w-6.5" },
+  ...BAND_ROWS,
+] as const;
+
+const SPEED_STAT_ROWS = [
+  {
+    label: "Legs completed",
+    key: "legsWon",
+    hero: true,
+    skeletonWidth: "w-12",
+  },
+  {
+    label: "Darts per leg",
+    key: "averageDartsPerLeg",
+    side: true,
+    skeletonWidth: "w-14",
+  },
+  { label: "Best leg", key: "bestLeg", side: true, skeletonWidth: "w-6.5" },
+  {
+    label: "3-dart average",
+    key: "threeDartAverage",
+    skeletonWidth: "w-12",
+  },
+  ...BAND_ROWS,
+] as const;
+---
+
+<div
+  class="w-full"
+  x-show="!isSpeed()"
+  x-cloak
+>
+  <SinglePlayerSummary statRows={STAT_ROWS} />
+</div>
+<div
+  class="w-full"
+  x-show="isSpeed()"
+  x-cloak
+>
+  <SinglePlayerSummary statRows={SPEED_STAT_ROWS} />
+</div>

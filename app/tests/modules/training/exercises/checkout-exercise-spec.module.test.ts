@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { getDartExerciseEngineFactory } from "@modules/training/exercises/dart-engine.registry";
 import { checkoutRunExercise } from "@modules/training/exercises/checkout-exercise-spec.module";
-import { unreachableFails } from "@modules/game/checkout-policies";
+import {
+  dartWalkJudge,
+  unreachableFails,
+} from "@modules/game/checkout-policies";
 import { NO_INTENT } from "@modules/game/turn-log.module";
 import type { DartObservation } from "@modules/types";
 
@@ -65,6 +68,27 @@ describe("checkoutRunExercise", () => {
     engine.record(D20);
     engine.expireTimer();
     expect(engine.state()).toMatchObject({ finishes: 0, status: "COMPLETE" });
+  });
+
+  it("keeps an attempt open for the visits its rules allow", () => {
+    const twoVisits = checkoutRunExercise({
+      exerciseRulesetVersionKey: "CHECKOUT_PYRAMID_V1",
+      firstTarget: 40,
+      initialExt: null,
+      rules: {
+        visitsPerAttempt: 2,
+        judge: dartWalkJudge,
+        onAttemptClose: (seat) => seat,
+        nextTarget: () => 40,
+      },
+      project: ({ visitIndex }) => ({ visitIndex }),
+      intent: () => NO_INTENT,
+    });
+    const engine = new twoVisits.Engine({});
+    [MISS, MISS, MISS].forEach((dart) => engine.record(dart));
+    expect(engine.state()).toMatchObject({ attempts: 0, visitIndex: 1 });
+    engine.record(D20);
+    expect(engine.state()).toMatchObject({ attempts: 1, visitIndex: 0 });
   });
 
   it("refuses a configuration and registers the named class under its key", () => {

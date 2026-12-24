@@ -1,0 +1,19 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="exactTotalTotal()"
+  caption="OF 100"
+  chip={{
+    routeExpr:
+      "exactTotalLastResult() === '—' ? '' : 'LAST\u00a0' + exactTotalLastResult()",
+  }}
+  tiles={[
+    { label: "Left", value: "exactTotalLeft()" },
+    { label: "Dart", value: "`${exactTotalAttemptDart()} / 9`" },
+    { label: "Hits", value: "exactTotalSuccesses()" },
+    { label: "Darts/hit", value: "exactTotalDartsPerSuccess()" },
+  ]}
+/>

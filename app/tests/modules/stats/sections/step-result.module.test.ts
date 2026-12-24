@@ -972,6 +972,44 @@ describe("foldStepResult Mikko's Megatrain", () => {
   });
 });
 
+describe("foldStepResult Nine Dart Century", () => {
+  it("sums successes and headlines the best session", () => {
+    const thrown = (
+      sessionId: string,
+      turnSequence: number,
+      dartNumber: number,
+      hitZoneKey: "TREBLE" | "DOUBLE",
+      score: number,
+    ) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "EXACT_TOTAL_V1",
+        configuration: {},
+        turnSequence,
+        dartNumber,
+        hitTargetNumber: 20,
+        hitZoneKey,
+        score,
+      });
+    const century = (sessionId: string, turn: number) => [
+      thrown(sessionId, turn, 1, "TREBLE", 60),
+      thrown(sessionId, turn, 2, "DOUBLE", 40),
+    ];
+    const result = foldStepResult("EXACT_TOTAL", [
+      ...century("a", 1),
+      ...century("a", 2),
+      ...century("b", 1),
+    ]);
+    expect(result.metrics).toEqual({
+      successes: 3,
+      attempts: 3,
+      successDarts: 6,
+      darts: 6,
+    });
+    expect(result.headlineMax).toBe(2);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

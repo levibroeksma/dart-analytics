@@ -59,6 +59,8 @@ import type { ShanghaiEngine } from "@modules/game/shanghai.engine.module";
 import type { OneTwentyOneEngine } from "@modules/game/one-twenty-one.engine.module";
 import type { AroundTheClockEngine } from "@modules/game/around-the-clock.engine.module";
 import type {
+  X01InRule,
+  X01OutRule,
   AroundTheClockSeatState,
   AroundTheClockState,
   BoardCoordinate,
@@ -425,12 +427,17 @@ export type CountdownGame = {
   timerRemainingMs?: number | null;
   timerStartedAt?: string | null;
   timerExpired?: boolean;
+  timerExpiredAtVisit?: number | null;
   timerPaused?: boolean;
 };
 
 /** The engine surface the countdown drives: expiry is the engine's own
  * completion authority, not the store's. */
-export type ExpirableEngine = { expireTimer(): void };
+export type ExpirableEngine = {
+  expireTimer(closedVisits?: number): void;
+  /** Closed visits at expiry, for an engine that must know them again after a reload. */
+  readonly closedVisitsAtExpiry?: number | null;
+};
 
 /** The config fields the MINUTES branch reads. */
 export type CountdownConfig = {
@@ -467,6 +474,7 @@ export type PlayStoreContext<TConfig> = {
     timerRemainingMs?: number | null;
     timerStartedAt?: string | null;
     timerExpired?: boolean;
+    timerExpiredAtVisit?: number | null;
     timerPaused?: boolean;
     idempotencyKey?: string | null;
     loading: boolean;
@@ -756,6 +764,11 @@ export type FiveOhOneSetupContext = SetupSessionContext & {
   marginScope: "EVERY_SET" | "DECIDING_SET";
   cap: number | string | null;
   autoCap: number | null;
+  checkIn: X01InRule;
+  checkOut: X01OutRule;
+  speedOn: boolean;
+  speedMinutes: number | string | null;
+  speedLocked(): boolean;
   capMin(): number;
   syncCap(): void;
   legsPlayedNotice(): string;
@@ -927,13 +940,16 @@ export type FiveOhOneSeatResult = {
   oneFortyPlus: number;
   oneEighties: number;
   bestLeg: string;
+  averageDartsPerLeg: string;
 };
 
 /** `winningSideKey` is `null` for a solo session — 501 has no tie outcome
  * (double-out racing to a fixed leg count always decides a winner), unlike
  * Score Training's fixed-rounds format. `seats` has one entry per
- * configured seat (1 for solo, 2 for 1v1), in `$store.game.seats` order. */
+ * configured seat (1 for solo, 2 for 1v1), in `$store.game.seats` order.
+ * `isSpeed` marks a Speed 501 session. */
 export type FiveOhOneResultsSnapshot = {
+  isSpeed: boolean;
   winningSideKey: string | null;
   legBarCount: number;
   setScore: string;
@@ -962,6 +978,7 @@ export type FiveOhOnePlayContext = PlayLifecycleContext<
   $store: PlayStoreContext<FiveOhOneAnySnapshot> & {
     checkoutHints?: CheckoutHintsStoreContext;
   };
+  timer: SegmentTimer | null;
   visitMarkers(this: FiveOhOnePlayContext): BoardMarker[];
   turnsInCurrentLeg(this: FiveOhOnePlayContext): TurnFact[];
   state(this: FiveOhOnePlayContext): FiveOhOneState | null;
@@ -969,6 +986,11 @@ export type FiveOhOnePlayContext = PlayLifecycleContext<
   remainingScore(this: FiveOhOnePlayContext): number;
   checkoutHintFor(this: FiveOhOnePlayContext, seatRef: string): string;
   checkoutHint(this: FiveOhOnePlayContext): string;
+  needsOpening(this: FiveOhOnePlayContext): boolean;
+  openingHint(this: FiveOhOnePlayContext): string;
+  isSpeed(this: FiveOhOnePlayContext): boolean;
+  isMasterOut(this: FiveOhOnePlayContext): boolean;
+  remainingLabel(this: FiveOhOnePlayContext): string;
   dartsThrownThisLegFor(this: FiveOhOnePlayContext, seatRef: string): number;
   dartsThrownThisLeg(this: FiveOhOnePlayContext): number;
   averageFor(this: FiveOhOnePlayContext, seatRef: string): string;
@@ -1007,6 +1029,8 @@ export type FiveOhOnePlayContext = PlayLifecycleContext<
   back(this: FiveOhOnePlayContext): Promise<void>;
   playAgain(this: FiveOhOnePlayContext): Promise<void>;
   abandonAndExit(this: FiveOhOnePlayContext): Promise<void>;
+  destroy(this: FiveOhOnePlayContext): void;
+  togglePause(this: FiveOhOnePlayContext): void;
 };
 
 /** `target` is each seat's own current ladder position at completion. */

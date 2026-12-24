@@ -42,6 +42,7 @@ export function startCountdown<
     onComplete: () => {
       game.timerExpired = true;
       engine.expireTimer();
+      game.timerExpiredAtVisit = engine.closedVisitsAtExpiry ?? null;
     },
   });
   timer.unlockAudio();
@@ -59,7 +60,7 @@ export function maybeResumeCountdown<
 >(game: TGame, config: CountdownConfig, engine: TEngine): SegmentTimer | null {
   if (config.durationType !== "MINUTES") return null;
   if (game.timerExpired) {
-    engine.expireTimer();
+    engine.expireTimer(game.timerExpiredAtVisit ?? undefined);
     return null;
   }
   if (config.durationValue == null) return null;

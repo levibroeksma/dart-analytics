@@ -7,6 +7,7 @@ import {
   scoreBandCounts,
   scoringVisits,
   totalDartsThrown,
+  isStandardRulesVisit,
 } from "@modules/stats/visit-stats.module";
 import type { PlayerVisitFactRow } from "@modules/types";
 
@@ -240,5 +241,42 @@ describe("scoringVisits", () => {
   it("keeps every other game, whatever its variant", () => {
     const rows = [visit({ configuration: { variant: "UP_DOWN" } })];
     expect(scoringVisits(rows)).toEqual(rows);
+  });
+});
+
+describe("isStandardRulesVisit", () => {
+  const standard = {
+    starting_score: 501,
+    check_in: "STRAIGHT_IN",
+    check_out: "DOUBLE_OUT",
+    duration_type: "MATCH",
+  };
+
+  it.each([
+    ["a snapshot without rule keys", { starting_score: 501 }],
+    ["a missing snapshot", null],
+    ["default 501_V3 rules", standard],
+  ])("counts %s", (_name, configuration) => {
+    expect(isStandardRulesVisit(visit({ configuration }))).toBe(true);
+  });
+
+  it.each([
+    ["check_in", "DOUBLE_IN"],
+    ["check_in", "MASTER_IN"],
+    ["check_out", "MASTER_OUT"],
+    ["check_out", "STRAIGHT_OUT"],
+    ["duration_type", "MINUTES"],
+  ])("leaves out %s %s", (key, value) => {
+    const configuration = { ...standard, [key]: value };
+    expect(isStandardRulesVisit(visit({ configuration }))).toBe(false);
+  });
+
+  it("counts every visit of another game", () => {
+    const configuration = { duration_type: "MINUTES" };
+    expect(
+      isStandardRulesVisit(
+        visit({ gameTypeKey: "ONE_TWENTY_ONE", configuration }),
+      ),
+    ).toBe(true);
   });
 });

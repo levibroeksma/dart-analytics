@@ -2,7 +2,7 @@
 status: canonical
 scope: architecture/documentation-philosophy
 read-when: understanding doc hierarchy and philosophy
-updated: 2026-09-28
+updated: 2026-12-24
 -->
 
 # Architecture Documentation
@@ -67,7 +67,7 @@ docs/
 │   └── 07-Frontend/     # Frontend handbook (00–05, 10)
 └── ...
 database/
-├── migrations/      # 0001–0058
+├── migrations/      # 0001–0058, then timestamp names
 └── seeds/           # reference data, templates, presets
 ```
 
@@ -137,7 +137,7 @@ README.md (this file)
 
 Higher-level documents take precedence over lower-level documents.
 
-The canonical database entity reference is **`05-Database/06-Database-Specification.md`**. Migrations `0001`–`0058` and seeds `0001`–`0045` implement it.
+The canonical database entity reference is **`05-Database/06-Database-Specification.md`**. The files in `database/migrations/` and `database/seeds/` implement it.
 
 ---
 

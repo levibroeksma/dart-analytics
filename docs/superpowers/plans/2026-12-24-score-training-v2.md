@@ -16,7 +16,7 @@
 - Setup defaults: `variant` `STANDARD`, `target_score` `null`. Both keys are required in the config.
 - `darts.score` and `turns.total_score` hold board scores in every variant.
 - `BIG_BULL`, `MULTIPLE_COUNT_UP` and `EAGLES_EYE` need `ANALYTICS` + `VISUAL_BOARD`.
-- Seed `0105_score_training_v2_ruleset.sql`; `ruleset_versions` id `0198f100-0000-7000-8000-00000000004c`.
+- Seed `20261224161256_score_training_v2_ruleset.sql`; `ruleset_versions` id `01a2a8d3-b29f-77ae-9e73-727f97ab8857`.
 - No migration. No new preset. The routine step stays on `SCORE_TRAINING_V1`.
 - The engine, the validator and the registries land in 1 commit.
 
@@ -31,8 +31,8 @@
 ### Task 1: Config, engine and registration
 
 **Files:**
-- Create: `app/src/modules/game/score-training-rules.module.ts`, `database/seeds/0105_score_training_v2_ruleset.sql`
-- Modify: `app/src/lib/game/rulesets/{types,refinement-contract,seat-limits,capabilities}.ts`, `app/src/services/rulesets/{registry,score-training/score-training.validator}.ts`, `app/src/modules/game/{types,score-training.engine.module,session-context.module,session-progress.module}.ts`, `database/seeds/0007*`, `database/verification/0007*`, `database/README.md`
+- Create: `app/src/modules/game/score-training-rules.module.ts`, `database/seeds/20261224161256_score_training_v2_ruleset.sql`
+- Modify: `app/src/lib/game/rulesets/{types,refinement-contract,seat-limits,capabilities}.ts`, `app/src/services/rulesets/{registry,score-training/score-training.validator}.ts`, `app/src/modules/game/{types,score-training.engine.module,session-context.module,session-progress.module}.ts`
 - Test: the matching files under `app/tests/`
 
 **Interfaces (produces):**

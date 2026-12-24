@@ -5,6 +5,9 @@
 -- version supports. Mirrors app/src/lib/game/rulesets/
 -- capabilities.ts; a parity test proves the two agree.
 --
+-- Closed to new rulesets: a new ruleset declares its rows in its
+-- own seed, so two open pull requests never edit this list.
+--
 -- Migration 0020 adds the composite foreign key from
 -- exercise_sessions to this table, so every combination any
 -- existing session already uses MUST be present here before
@@ -38,10 +41,10 @@ FROM (
             ('501_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('501_V2', 'RECREATIONAL', 'QUICK_SCORE'),
             ('501_V2', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('501_V3', 'RECREATIONAL', 'QUICK_SCORE'),
+            ('501_V3', 'ANALYTICS', 'VISUAL_BOARD'),
             ('SCORE_TRAINING_V1', 'RECREATIONAL', 'QUICK_SCORE'),
             ('SCORE_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SCORE_TRAINING_V2', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('SCORE_TRAINING_V2', 'ANALYTICS', 'VISUAL_BOARD'),
             ('TUOD_V1', 'RECREATIONAL', 'QUICK_SCORE'),
             ('TUOD_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('SINGLES_V1', 'RECREATIONAL', 'DETAILED_DARTS'),

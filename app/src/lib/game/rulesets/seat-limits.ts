@@ -9,6 +9,7 @@
 export const SEAT_CAPS: Record<string, number> = {
   "501_V1": 4,
   "501_V2": 4,
+  "501_V3": 4,
   BOBS27_V1: 2,
   BOBS27_V2: 2,
   TACTICS_V2: 2,

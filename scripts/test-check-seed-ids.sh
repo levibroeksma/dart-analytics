@@ -25,7 +25,12 @@ out="$(SEED_DIR="$TMP" bash "$GATE" 2>&1)"; code=$?
 [ "$code" -ne 0 ] || fail "duplicate id should fail"
 grep -qF "0001_a.sql, 0002_b.sql" <<< "$out" || fail "failure should name both files"
 
-rm "$TMP/0002_b.sql"
+mv "$TMP/0002_b.sql" "$TMP/20261224134200_b.sql"
+out="$(SEED_DIR="$TMP" bash "$GATE" 2>&1)"; code=$?
+[ "$code" -ne 0 ] || fail "duplicate id in a timestamp-named seed should fail"
+grep -qF "0001_a.sql, 20261224134200_b.sql" <<< "$out" || fail "failure should name the timestamp-named file"
+
+rm "$TMP/20261224134200_b.sql"
 SEED_DIR="$TMP" bash "$GATE" >/dev/null 2>&1 || fail "single definition should pass"
 
 if [ "$FAILED" -eq 0 ]; then echo "test-check-seed-ids: PASS"; exit 0; fi

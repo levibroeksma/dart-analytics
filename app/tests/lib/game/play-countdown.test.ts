@@ -143,6 +143,28 @@ describe("maybeResumeCountdown", () => {
     expect(engine.expireTimer).toHaveBeenCalledOnce();
   });
 
+  it("hands an expired session's stored visit count back to the engine", () => {
+    const engine = makeEngine();
+    maybeResumeCountdown(
+      freshGame({ timerExpired: true, timerExpiredAtVisit: 4 }),
+      { durationType: "MINUTES", durationValue: 5 },
+      engine,
+    );
+    expect(engine.expireTimer).toHaveBeenCalledWith(4);
+  });
+
+  it("stores the engine's visit count when the clock runs out", () => {
+    const game = freshGame({ timerRemainingMs: 1000 });
+    maybeResumeCountdown(
+      game,
+      { durationType: "MINUTES", durationValue: 5 },
+      { expireTimer: vi.fn(), closedVisitsAtExpiry: 7 },
+    );
+    vi.advanceTimersByTime(2000);
+    expect(game.timerExpired).toBe(true);
+    expect(game.timerExpiredAtVisit).toBe(7);
+  });
+
   it("starts no countdown for a MINUTES config with no duration value", () => {
     const game = freshGame();
     expect(
