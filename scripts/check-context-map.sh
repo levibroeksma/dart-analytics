@@ -70,7 +70,10 @@ done
 # author-then-apply split impossible to describe truthfully while its PR is
 # open — the same class of contradiction the decisions/** exclusion above
 # already exists to avoid, just scoped to a line instead of a whole file.
-ACTUAL_MAX=$(ls database/migrations/ | grep -oE '^[0-9]{4}' | sort | tail -1)
+#
+# Only the frozen numbered files (`NNNN_name.sql`) form a range. A migration
+# with a timestamp name (`YYYYMMDDHHMMSS_name.sql`) never moves it.
+ACTUAL_MAX=$(ls database/migrations/ | grep -oE '^[0-9]{4}_' | tr -d _ | sort | tail -1)
 if [ -n "$ACTUAL_MAX" ]; then
   for f in CLAUDE.md DECISIONS.md $(git ls-files 'docs/architecture/*.md' 'database/*.md'); do
     head -6 "$f" | grep -q '^status: historical' && continue
@@ -85,8 +88,10 @@ if [ -n "$ACTUAL_MAX" ]; then
 fi
 
 # --- 2b. Migration sections ------------------------------------------------
-# 03-Migrations.md must carry one `## NNNN_name.sql` section per file in
-# database/migrations/, and none for a file that is not there. Only the
+# 03-Migrations.md must carry one `## NNNN_name.sql` section per numbered file
+# in database/migrations/, and none for a file that is not there. A file with a
+# timestamp name needs no section: its header states its purpose, so two open
+# pull requests do not edit the same list. Only the
 # "Migration Execution Order" part is read: "Seed Files" reuses the same
 # numbers for database/seeds/.
 MIG_DOC=docs/architecture/05-Database/03-Migrations.md

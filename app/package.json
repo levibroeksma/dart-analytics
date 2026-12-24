@@ -15,6 +15,7 @@
     "env:mirror": "tsx scripts/mirror-public-auth.ts",
     "env:dev": "neon checkout dev --no-env-pull && neon env pull --branch dev --file .env && npm run env:mirror -- --file .env",
     "env:prod": "neon env pull --branch main --file .env.production && npm run env:mirror -- --file .env.production",
+    "db:new": "tsx scripts/new-sql.ts",
     "db:status": "dbmate --migrations-dir ../database/migrations status",
     "db:drift": "tsx --env-file-if-exists=.env scripts/check-migration-drift.ts",
     "db:drift:ci": "tsx scripts/check-migration-drift.ts",

@@ -67,7 +67,7 @@ No combination is refused except 180 with the bull, and Accuracy with the keypad
 
 ## Registration
 
-Key union, schema map, snapshot type, capability rows (modes, stats tags, game type, DartBot), `SEAT_CAPS` 2, validator registry, session progress, play data. Seed `0107_singles_training_v4_ruleset.sql` adds the `ruleset_versions` row. Seed `0007` adds the 2 mode rows. There is no migration and no new preset: setup lays the V4 keys over the existing preset, as V3 does.
+Key union, schema map, snapshot type, capability rows (modes, stats tags, game type, DartBot), `SEAT_CAPS` 2, validator registry, session progress, play data. Seed `20261224161254_singles_training_v4_ruleset.sql` adds the `ruleset_versions` row and its 2 mode rows. There is no migration and no new preset: setup lays the V4 keys over the existing preset, as V3 does.
 
 ## Setup and play
 

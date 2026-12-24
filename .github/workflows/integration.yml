@@ -9,6 +9,8 @@ on:
     paths:
       - 'database/migrations/**'
       - 'database/seeds/**'
+      - 'database/verification/0007_capability_seed_checks.sql'
+      - 'app/scripts/declared-capabilities.ts'
       - 'app/scripts/seed.ts'
       - 'app/scripts/tags/**'
       - 'app/scripts/generate-tag-seed.ts'

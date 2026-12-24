@@ -2,7 +2,7 @@
 status: canonical
 scope: architecture/statistics
 read-when: designing or building any detailed statistics page, insight section, statistics endpoint, or the statistics client cache
-updated: 2026-12-18
+updated: 2026-12-24
 -->
 
 # Statistics — Overview
@@ -433,7 +433,7 @@ per-section views are still planned.
   through `replayFacts`.
 - Index for the date-range entry point: `exercise_sessions (player_id, game_type_id,
   completed_at DESC)`. Others only when measured.
-- Every view change is a new numbered migration; applied migrations stay untouched.
+- Every view change is a new migration; applied migrations stay untouched.
 
 ---
 

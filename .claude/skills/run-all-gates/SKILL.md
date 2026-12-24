@@ -35,7 +35,7 @@ bash scripts/test-check-dependabot-config.sh
 
 `check-dependabot-config.sh` fails when `.github/dependabot.yml` drifts from the values the dependency-update spec pins: npm in `/app` and github-actions in `/`, weekly Monday 06:00 Europe/Amsterdam, a 2-day cooldown, at most 5 open PRs, and 1 minor+patch group per ecosystem with majors ungrouped. It also fails when `.github/workflows/dependency-review.yml` loosens: permissions other than `contents: read` + `pull-requests: write`, a job condition other than the exact Dependabot-only expression, an action not pinned to a commit SHA, a Claude step without `github_token`, with an API key, or with `claude_args` beyond `--permission-mode default` and the allowed tool list, or a prompt that interpolates step outputs. It parses YAML with Ruby's stdlib; `test-check-dependabot-config.sh` proves each rule on a mutated copy and the `dependency-review-select.sh` cases.
 
-`check-seed-ids.sh` fails when two `database/seeds/*.sql` files define the same id in one table: the seeds insert with `ON CONFLICT DO NOTHING`, so the later row is dropped silently and only a read of it fails. A new game's seed takes the next free id per prefix (`0198f000` game types, `0198f100` ruleset versions, `0198f300` templates).
+`check-seed-ids.sh` fails when two `database/seeds/*.sql` files define the same id in one table: the seeds insert with `ON CONFLICT DO NOTHING`, so the later row is dropped silently and only a read of it fails. A new row takes a fresh literal UUIDv7, which `npm run db:new -- seed <slug>` prints, never the next id in a range.
 
 `check-tag-seeds.sh` fails when the committed catalog tag seed (`database/seeds/0042_catalog_tags.sql`) is out of date with the rules docs. It runs `check-game-rules.sh` first, then `generate-tag-seed.ts --check` (needs `app/` dependencies for `tsx`). Fix drift with `npm run tags:generate` (in `app/`). Generator warnings such as `no tag source` are printed, not failing. `test-check-tag-seeds.sh` proves the drift detection on a one-byte-edited copy.
 
@@ -111,7 +111,7 @@ The "Always run" list already holds `check-skill-pointers.sh`: every new `SKILL.
 bash scripts/check-constraint-mirror.sh
 ```
 
-Then work through the Validation Checklist in `database/CLAUDE.md` by hand (migration numbering, index rationale, spec sync) — it is not fully mechanized.
+Then work through the Validation Checklist in `database/CLAUDE.md` by hand (file name and header, order against `main`, index rationale, spec sync) — it is not fully mechanized.
 
 ## If `decisions/` or `DECISIONS.md` changed, also run
 

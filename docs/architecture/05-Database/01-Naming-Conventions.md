@@ -2,7 +2,7 @@
 status: canonical
 scope: database/naming
 read-when: naming tables, views, indexes, constraints
-updated: 2026-09-18
+updated: 2026-12-24
 -->
 
 # Database Naming Conventions
@@ -692,11 +692,13 @@ Reference tables support:
 
 # Migration File Naming
 
-Migration files use:
+A new migration uses a UTC timestamp:
 
 ```
-<number>_<description>.sql
+YYYYMMDDHHMMSS_<description>.sql
 ```
+
+The numbered files `0001`–`0058` keep their names. They sort before every timestamp.
 
 Examples:
 
@@ -710,11 +712,13 @@ Examples:
 0010_configuration_templates.sql
 
 0011_ordering_and_uniqueness.sql
+
+20270104093000_player_goals.sql
 ```
 
 Rules:
 
-- numbers are sequential
+- `npm run db:new` creates the name; never pick a number (2026-12-24, D0650)
 - one responsibility per migration
 - names describe purpose
 
@@ -722,16 +726,18 @@ Rules:
 
 # Seed File Naming
 
-Seed files use:
+A new seed uses the same timestamp format:
 
 ```
-<number>_<description>.sql
+YYYYMMDDHHMMSS_<description>.sql
 ```
 
 Examples:
 
 ```text
 0001_reference_data.sql
+
+20270104094500_killer_v2_ruleset.sql
 ```
 
 Seeds contain:
