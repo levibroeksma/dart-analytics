@@ -1,8 +1,16 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import TimedRunFields from "./TimedRunFields.astro";
+
+// Lib
+import {
+  timedRunMinuteBounds,
+  TIMED_RUN_DEFAULT_MINUTES,
+} from "@lib/game/timed-run-duration";
 
 // Data
+const minutes = timedRunMinuteBounds();
 const lockedRows = [
   { label: "TARGET", value: "500" },
   { label: "LIVE SEGMENT", value: "20" },
@@ -10,7 +18,7 @@ const lockedRows = [
 const infoSection = {
   title: "Bull 500 rules",
   description:
-    "Every visit starts locked. Hit the bull (outer or inner) to unlock it; the bull itself scores nothing. After the unlock, darts in the 20 score their value: single 20, double 40, treble 60. Every other dart scores 0. Always throw all three darts; the unlock does not carry to the next visit. Reach 500 or more in as few visits as you can. Locked rules.",
+    "Every visit starts locked. Hit the bull (outer or inner) to unlock it; the bull itself scores nothing. After the unlock, darts in the 20 score their value: single 20, double 40, treble 60. Every other dart scores 0. Always throw all three darts; the unlock does not carry to the next visit. Reach 500 or more in as few visits as you can. Timed: a new run starts after each 500 until the time is up, and the visit you are in is played out.",
 };
 ---
 
@@ -18,4 +26,11 @@ const infoSection = {
   title="Bull 500"
   rules={infoSection}
   lockedRows={lockedRows}
-/>
+>
+  <TimedRunFields
+    slot="notes"
+    minutes={minutes}
+    defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+    hint={`${minutes.min}–${minutes.max} minutes. A new run starts after each 500.`}
+  />
+</LockedSetupForm>

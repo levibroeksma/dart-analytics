@@ -1240,6 +1240,8 @@ A new game's GAME templates are described in that game's own rules file (`docs/g
 
 **Implemented (seed `20261224183915`; 2026-12-24, D0654):** three GAME templates pin `SINGLES_V5` — Singles Training (1–20 and bull), PAW (1–20) and 180, all Easy and low → high, 10 minutes by default. A run that ends before the step's time is up starts the next one; the summary shows runs completed, best run and accuracy. The game panels on the play page share `GameStepPanel.astro`.
 
+**Implemented (seed `20261224183547`; 2026-12-24):** one GAME template pins `BULL_500_V2` — Bull 500, 10 minutes by default (the step's minutes replace it). A run that reaches 500 is followed by a new one until time is up. The step reuses `app/src/components/layout/games/interfaces/Bull500.astro` and summarises the runs completed, the best run and the useful unlock rate D0658.
+
 **Implemented (seed `20261224183646`; 2026-12-24):** two GAME templates pin `SHANGHAI_V4` — Shanghai 1 to 10 and Shanghai 11 to 20: Normal, score-only, 10 minutes by default (the step's minutes replace it). A run that finishes early starts over until the minutes are up; the step reuses the standalone play surface (`app/src/components/layout/games/interfaces/Shanghai.astro`) and summarises runs, best run and accuracy (D0657).
 
 **Implemented (seed `20261224182554_thirty_minute_session_routine.sql`; 2026-12-24):** two more GAME templates — Bob's 27 (timed), pinned to `BOBS27_V3`, and Speed 501, pinned to `501_V3` — and the system routine "Thirty-Minute Session" that uses them (`docs/game-rules/training/routines/thirty-minute-session.md`).

@@ -248,6 +248,25 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("SHANGHAI_V2")).toBeDefined();
   });
 
+  it("returns a Bull 500 V2 validator that takes the clock V1 refuses", () => {
+    const start = {
+      config: {
+        target: 500,
+        live_number: 20,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      },
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    };
+    expect(
+      getRulesetValidator("BULL_500_V2")?.validateConfig(start).valid,
+    ).toBe(true);
+    expect(
+      getRulesetValidator("BULL_500_V1")?.validateConfig(start).valid,
+    ).toBe(false);
+  });
+
   it("returns the Shanghai V3 validator for SHANGHAI_V3", () => {
     expect(getRulesetValidator("SHANGHAI_V3")).toBeDefined();
   });

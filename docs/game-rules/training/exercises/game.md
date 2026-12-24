@@ -48,7 +48,7 @@ why nothing reads it.
 
 | Axis | Tags |
 | --- | --- |
-| Skill | CHECKOUT (primary), DOUBLES, SCORING, ACCURACY |
+| Skill | CHECKOUT (primary), DOUBLES, SCORING, ACCURACY, BULL |
 | Session role | CORE, FINISHER, WARM_UP |
 | Format | SOLO |
 | Difficulty | BEGINNER (easiest games), INTERMEDIATE (middle games), ADVANCED (harder games), EXPERT (hardest games) |

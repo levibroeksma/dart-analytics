@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   AroundTheClockV2Config,
   AroundTheClockV5Config,
+  Bull500V2Config,
   DoublesTrainingConfig,
   DoublesTrainingV2Config,
   FiveOhOneV2Config,
@@ -877,13 +878,53 @@ const aroundTheClockV2Base = {
   duration_value: null,
 } satisfies AroundTheClockV2Input;
 
-const aroundTheClockV2Minutes = (
-  value: number | null,
-): AroundTheClockV2Input => ({
-  ...aroundTheClockV2Base,
-  duration_type: "MINUTES",
-  duration_value: value,
-});
+type OptionalMinutes = {
+  duration_type: "UNTIMED" | "MINUTES";
+  duration_value: number | null;
+};
+
+/**
+ * The probes of a `duration_value` bounded conditionally by `duration_type`:
+ * null for UNTIMED, 3..30 for MINUTES. `base` is the ruleset's untimed config.
+ */
+function optionalMinutesField<T extends OptionalMinutes>(
+  base: T,
+): SchemaRefinementContract<T>["fields"][number] {
+  const minutes = (value: number | null): T => ({
+    ...base,
+    duration_type: "MINUTES",
+    duration_value: value,
+  });
+  return {
+    field: "duration_value",
+    accept: [
+      { label: "UNTIMED with null", config: base },
+      {
+        label: "duration_value 3 for MINUTES, the floor",
+        config: minutes(3),
+      },
+      {
+        label: "duration_value 30 for MINUTES, the ceiling",
+        config: minutes(30),
+      },
+    ],
+    reject: [
+      {
+        label: "UNTIMED carrying a duration_value",
+        config: { ...base, duration_value: 10 },
+      },
+      {
+        label: "duration_value 2 for MINUTES, one below the floor",
+        config: minutes(2),
+      },
+      {
+        label: "duration_value 31 for MINUTES, one past the ceiling",
+        config: minutes(31),
+      },
+      { label: "MINUTES with null", config: minutes(null) },
+    ],
+  };
+}
 
 /**
  * `AroundTheClockV2Config.duration_value` is bounded conditionally by
@@ -895,41 +936,24 @@ const aroundTheClockV2Contract: SchemaRefinementContract<AroundTheClockV2Input> 
   {
     schemaName: "AroundTheClockV2Config",
     schema: AroundTheClockV2Config,
-    fields: [
-      {
-        field: "duration_value",
-        accept: [
-          { label: "UNTIMED with null", config: aroundTheClockV2Base },
-          {
-            label: "duration_value 3 for MINUTES, the floor",
-            config: aroundTheClockV2Minutes(3),
-          },
-          {
-            label: "duration_value 30 for MINUTES, the ceiling",
-            config: aroundTheClockV2Minutes(30),
-          },
-        ],
-        reject: [
-          {
-            label: "UNTIMED carrying a duration_value",
-            config: { ...aroundTheClockV2Base, duration_value: 10 },
-          },
-          {
-            label: "duration_value 2 for MINUTES, one below the floor",
-            config: aroundTheClockV2Minutes(2),
-          },
-          {
-            label: "duration_value 31 for MINUTES, one past the ceiling",
-            config: aroundTheClockV2Minutes(31),
-          },
-          {
-            label: "MINUTES with null",
-            config: aroundTheClockV2Minutes(null),
-          },
-        ],
-      },
-    ],
+    fields: [optionalMinutesField<AroundTheClockV2Input>(aroundTheClockV2Base)],
   };
+
+type Bull500V2Input = z.input<typeof Bull500V2Config>;
+
+/** `Bull500V2Config` bounds its optional clock the way Around the Clock V2 does. */
+const bull500V2Contract: SchemaRefinementContract<Bull500V2Input> = {
+  schemaName: "Bull500V2Config",
+  schema: Bull500V2Config,
+  fields: [
+    optionalMinutesField<Bull500V2Input>({
+      target: 500,
+      live_number: 20,
+      duration_type: "UNTIMED",
+      duration_value: null,
+    }),
+  ],
+};
 
 type AroundTheClockV5Input = z.input<typeof AroundTheClockV5Config>;
 
@@ -1445,6 +1469,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   tuodContract,
   aroundTheClockV2Contract,
   aroundTheClockV5Contract,
+  bull500V2Contract,
   fiveOhOneV2Contract,
   fiveOhOneV3Contract,
   shanghaiV3Contract,
