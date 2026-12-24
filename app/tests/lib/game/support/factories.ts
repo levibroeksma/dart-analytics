@@ -97,6 +97,7 @@ import { tacticsSetup } from "@lib/game/tactics-setup.data";
 import { tuodPlay } from "@lib/game/tuod-play.data";
 import { tuodSetup } from "@lib/game/tuod-setup.data";
 import { quickSubtractPlay } from "@lib/training/trivia/quick-subtract-play.data";
+import { GAME_STEP_ADAPTERS } from "@lib/training/routines/adapters/game-step.registry";
 import { routinePlay } from "@lib/training/routines/routine-play.data";
 
 /** Every Alpine `x-data` factory a game/trivia/routine page binds. Keyed by the name the page calls. */
@@ -204,13 +205,10 @@ export const FACTORIES: Record<string, () => object> = {
 };
 
 /** The game factory a routine step's nested `x-data="game"` scope wraps, keyed by `panel`. */
-export const ROUTINE_GAME_FACTORIES: Record<string, () => object> = {
-  tuod: tuodPlay,
-  "score-training": scoreTrainingPlay,
-  "one-twenty-one": oneTwentyOnePlay,
-  "around-the-clock": aroundTheClockPlay,
-  bobs27: bobs27Play,
-  "five-oh-one": fiveOhOnePlay,
-  "singles-training": singlesTrainingPlay,
-  shanghai: shanghaiPlay,
-};
+export const ROUTINE_GAME_FACTORIES: Record<string, () => object> =
+  Object.fromEntries(
+    Object.values(GAME_STEP_ADAPTERS).map((adapter) => [
+      adapter.panel,
+      adapter.playFactory,
+    ]),
+  );

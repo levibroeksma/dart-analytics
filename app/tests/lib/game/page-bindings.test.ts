@@ -196,14 +196,28 @@ function splitFrontmatter(source: string): { front: string; body: string } {
     : { front: "", body: source };
 }
 
-/** `import Name from "x.astro"` entries of a frontmatter, resolved to absolute paths. */
-function astroImports(file: string, front: string): Map<string, string> {
-  const imports = new Map<string, string>();
+/** The `.astro` files a frontmatter's `import.meta.glob` calls collect. */
+function globbedAstro(file: string, front: string): string[] {
+  const re = /import\.meta\.glob[^(]*\(\s*"([^"]+)\/\*\.astro"/g;
+  return [...front.matchAll(re)].flatMap((m) => {
+    const dir = resolveImport(file, m[1]);
+    return dir === null ? [] : readdirSync(dir).map((name) => join(dir, name));
+  });
+}
+
+/**
+ * The files each component tag renders: `import Name from "x.astro"` entries of a
+ * frontmatter, plus every globbed file under the tag that maps over them.
+ */
+function astroImports(file: string, front: string): Map<string, string[]> {
+  const imports = new Map<string, string[]>();
   const re = /import\s+(\w+)\s+from\s+["']([^"']+\.astro)["']/g;
   for (const m of front.matchAll(re)) {
     const target = resolveImport(file, m[2]);
-    if (target) imports.set(m[1], target);
+    if (target) imports.set(m[1], [target]);
   }
+  const globbed = globbedAstro(file, front);
+  if (globbed.length > 0) imports.set(GLOBBED_TAG, globbed);
   return imports;
 }
 
@@ -228,7 +242,9 @@ type Calls = { own: Set<string>; nested: Map<string, Set<string>> };
 
 const OWN: Scope = { kind: "own" };
 const SKIP: Scope = { kind: "skip" };
-const PANEL = /panel === '([\w-]+)'/;
+const PANEL = /panel === '([\w:-]+)'/;
+/** The tag `RoutineGameSteps` renders each globbed game step under. */
+const GLOBBED_TAG = "GameStep";
 /** The component whose root is a routine step's `x-data="game"`; its slot content is in that scope too. */
 const GAME_SCOPE_COMPONENT = "GameStepPanel";
 
@@ -328,8 +344,8 @@ function collectCalls(
     const calls = callsFor(scope, out);
     if (!calls) continue;
     addCalls(tag, calls);
-    const target = imports.get(tag.name);
-    if (target) collectCalls(target, false, seen, out, scope);
+    for (const target of imports.get(tag.name) ?? [])
+      collectCalls(target, false, seen, out, scope);
   }
 }
 
