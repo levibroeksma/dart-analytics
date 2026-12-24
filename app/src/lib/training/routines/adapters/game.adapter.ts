@@ -6,9 +6,12 @@ import {
   summariseOneTwentyOne,
   summariseAroundTheClock,
   summariseBaseball,
+  summariseShanghai,
   summariseBobs27,
   summariseFiveOhOne,
   summariseSinglesTraining,
+  summariseBull500,
+  summariseDoublesTraining,
 } from "@modules/training/routines/routine-summary.module";
 import { gameStep } from "../game-step.data";
 import type { StepAdapter } from "./interfaces";
@@ -22,9 +25,12 @@ import type {
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
   BaseballSeatResult,
+  ShanghaiSeatResult,
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
+  Bull500SeatResult,
+  DoublesTrainingSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
 
@@ -67,6 +73,13 @@ export function summariseAroundTheClockStep(
   return seat ? summariseAroundTheClock(seat) : null;
 }
 
+export function summariseShanghaiStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as ShanghaiSeatResult | undefined;
+  return seat ? summariseShanghai(seat) : null;
+}
+
 export function summariseBobs27Step(
   ctx: RoutinePlayContext,
 ): RoutineStepSummary | null {
@@ -93,6 +106,20 @@ export function summariseBaseballStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as BaseballSeatResult | undefined;
   return seat ? summariseBaseball(seat) : null;
+}
+
+export function summariseBull500Step(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as Bull500SeatResult | undefined;
+  return seat ? summariseBull500(seat) : null;
+}
+
+export function summariseDoublesTrainingStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as DoublesTrainingSeatResult | undefined;
+  return seat ? summariseDoublesTraining(seat) : null;
 }
 
 /**

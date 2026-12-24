@@ -9,6 +9,8 @@ import { getRulesetValidator } from "@services/rulesets/registry";
 import {
   AroundTheClockV2Config,
   BaseballV2Config,
+  Bull500V2Config,
+  ShanghaiV4Config,
   SinglesV5Config,
 } from "@lib/types";
 
@@ -20,7 +22,10 @@ describe("routine game steps", () => {
       "AROUND_THE_CLOCK_V2",
       "BASEBALL_V2",
       "BOBS27_V3",
+      "BULL_500_V2",
+      "DOUBLES_TRAINING_V3",
       "SCORE_TRAINING_V1",
+      "SHANGHAI_V4",
       "SINGLES_V5",
       "TUOD_V1",
     ]);
@@ -65,6 +70,18 @@ describe("routine game steps", () => {
     ROUTINE_GAME_STEPS.AROUND_THE_CLOCK_V2.applyStepDuration(atc, 8);
     expect(AroundTheClockV2Config.safeParse(atc).success).toBe(true);
     expect(atc).toMatchObject({ duration_type: "MINUTES", duration_value: 8 });
+    const bull500: Record<string, unknown> = {
+      target: 500,
+      live_number: 20,
+      duration_type: "UNTIMED",
+      duration_value: null,
+    };
+    ROUTINE_GAME_STEPS.BULL_500_V2.applyStepDuration(bull500, 8);
+    expect(Bull500V2Config.safeParse(bull500).success).toBe(true);
+    expect(bull500).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 8,
+    });
     const singles: Record<string, unknown> = {
       order_mode: "LOW_TO_HIGH",
       target_set: "NUMBERS_ONLY",
@@ -81,6 +98,26 @@ describe("routine game steps", () => {
     const baseball: Record<string, unknown> = {};
     ROUTINE_GAME_STEPS.BASEBALL_V2.applyStepDuration(baseball, 8);
     expect(BaseballV2Config.safeParse(baseball).success).toBe(true);
+    const doubles: Record<string, unknown> = {};
+    ROUTINE_GAME_STEPS.DOUBLES_TRAINING_V3.applyStepDuration(doubles, 10);
+    expect(doubles).toEqual({ duration_type: "MINUTES", duration_value: 10 });
+  });
+
+  it("applies the step's minutes to Shanghai, leaving a config its schema accepts", () => {
+    const config: Record<string, unknown> = {
+      difficulty: "NORMAL",
+      range_start: 1,
+      range_end: 10,
+      instant_win: false,
+      duration_type: "MINUTES",
+      duration_value: 10,
+    };
+    ROUTINE_GAME_STEPS.SHANGHAI_V4.applyStepDuration(config, 8);
+    expect(ShanghaiV4Config.safeParse(config).success).toBe(true);
+    expect(config).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 8,
+    });
   });
 
   it("bounds come from each game's own duration helper, and agree across every game (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {

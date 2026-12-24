@@ -3,9 +3,12 @@ import { scoreTrainingPlay } from "@lib/game/score-training-play.data";
 import { oneTwentyOnePlay } from "@lib/game/one-twenty-one-play.data";
 import { aroundTheClockPlay } from "@lib/game/around-the-clock-play.data";
 import { baseballPlay } from "@lib/game/baseball-play.data";
+import { shanghaiPlay } from "@lib/game/shanghai-play.data";
 import { bobs27Play } from "@lib/game/bobs27-play.data";
 import { fiveOhOnePlay } from "@lib/game/five-oh-one-play.data";
 import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
+import { bull500Play } from "@lib/game/bull-500-play.data";
+import { doublesTrainingPlay } from "@lib/game/doubles-training-play.data";
 import { warmUpAdapter } from "./warm-up.adapter";
 import { switchingAdapter } from "./switching.adapter";
 import { switchingChainAdapter } from "./switching-chain.adapter";
@@ -41,9 +44,12 @@ import {
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
   summariseBaseballStep,
+  summariseShanghaiStep,
   summariseBobs27Step,
   summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
+  summariseBull500Step,
+  summariseDoublesTrainingStep,
 } from "./game.adapter";
 import type { StepAdapter } from "./interfaces";
 import type { StepAdapterKey } from "./types";
@@ -147,6 +153,30 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
     panel: "baseball",
     playFactory: baseballPlay,
     summarise: summariseBaseballStep,
+  }),
+  "GAME:BULL_500_V2": gameAdapter({
+    rulesetVersionKey: "BULL_500_V2",
+    headerLabel: "bull 500",
+    title: "Bull 500",
+    panel: "bull-500",
+    playFactory: bull500Play,
+    summarise: summariseBull500Step,
+  }),
+  "GAME:SHANGHAI_V4": gameAdapter({
+    rulesetVersionKey: "SHANGHAI_V4",
+    headerLabel: "shanghai",
+    title: "Shanghai",
+    panel: "shanghai",
+    playFactory: shanghaiPlay,
+    summarise: summariseShanghaiStep,
+  }),
+  "GAME:DOUBLES_TRAINING_V3": gameAdapter({
+    rulesetVersionKey: "DOUBLES_TRAINING_V3",
+    headerLabel: "doubles",
+    title: "Doubles Training",
+    panel: "doubles-training",
+    playFactory: doublesTrainingPlay,
+    summarise: summariseDoublesTrainingStep,
   }),
 };
 

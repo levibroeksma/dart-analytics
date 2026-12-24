@@ -12,9 +12,12 @@ import {
   summariseOneTwentyOne,
   summariseAroundTheClock,
   summariseBaseball,
+  summariseShanghai,
   summariseBobs27,
   summariseFiveOhOne,
   summariseSinglesTraining,
+  summariseBull500,
+  summariseDoublesTraining,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
@@ -33,6 +36,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  ShanghaiSeatResult,
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
@@ -252,6 +256,37 @@ describe("summariseOneTwentyOne", () => {
   });
 });
 
+describe("summariseBull500", () => {
+  const seat = {
+    participantRef: "pt1",
+    sideKey: "A",
+    total: 120,
+    visits: 9,
+    darts: 27,
+    bestVisit: 120,
+    usefulUnlockRate: "44%",
+    runs: 0,
+    bestRun: "340 of 500",
+  };
+
+  it("reports the runs, the best run and the useful unlocks", () => {
+    expect(summariseBull500(seat)).toEqual({
+      stepKey: "GAME:BULL_500_V2",
+      label: "Bull 500",
+      rows: [
+        { label: "Runs completed", value: "0" },
+        { label: "Best run", value: "340 of 500" },
+        { label: "Useful unlocks", value: "44%" },
+      ],
+    });
+  });
+
+  it("falls back to an em dash when the session was not timed", () => {
+    const rows = summariseBull500({ ...seat, runs: null, bestRun: null }).rows;
+    expect(rows.slice(0, 2).map((row) => row.value)).toEqual(["—", "—"]);
+  });
+});
+
 describe("summariseAroundTheClock", () => {
   it("reports laps, the target reached and accuracy", () => {
     const seat: AroundTheClockSeatResult = {
@@ -316,6 +351,42 @@ describe("summariseBaseball", () => {
   });
 });
 
+describe("summariseShanghai", () => {
+  const SEAT: ShanghaiSeatResult = {
+    participantRef: "pt1",
+    sideKey: "A",
+    score: 12,
+    round: 2,
+    accuracy: "41.67%",
+    trebles: 1,
+    doubles: 2,
+    singles: 9,
+    runs: 2,
+    bestRun: "229",
+    targetAtEnd: "2",
+  };
+
+  it("reports the finished runs, the best of them and accuracy", () => {
+    expect(summariseShanghai(SEAT)).toEqual({
+      stepKey: "GAME:SHANGHAI_V4",
+      label: "Shanghai",
+      rows: [
+        { label: "Runs", value: "2" },
+        { label: "Best run", value: "229" },
+        { label: "Accuracy", value: "41.67%" },
+      ],
+    });
+  });
+
+  it("falls back to no runs and an em dash when the game was not timed", () => {
+    const untimed = { ...SEAT, runs: undefined, bestRun: undefined };
+    expect(summariseShanghai(untimed).rows.slice(0, 2)).toEqual([
+      { label: "Runs", value: "0" },
+      { label: "Best run", value: "—" },
+    ]);
+  });
+});
+
 describe("summariseBobs27", () => {
   it("reports the score, the double reached and the hit rate, below zero too", () => {
     const seat = {
@@ -362,6 +433,26 @@ describe("summariseSinglesTraining", () => {
 
   it("falls back to an em dash when the run was not timed", () => {
     expect(valuesOf({ ...seat, timed: null })).toEqual(["—", "—", "50.00%"]);
+  });
+});
+
+describe("summariseDoublesTraining", () => {
+  it("shows a dash while no run was completed and no dart was thrown", () => {
+    const { rows } = summariseDoublesTraining({
+      participantRef: "pt1",
+      sideKey: "A",
+      hits: 0,
+      on1st: 0,
+      on2nd: 0,
+      on3rd: 0,
+      accuracy: "0.00%",
+      misses: 0,
+      runs: 0,
+      bestRun: null,
+      reached: "D1",
+      dartsThrown: 0,
+    });
+    expect(rows.map((row) => row.value)).toEqual(["0", "—", "D1", "0", "—"]);
   });
 });
 

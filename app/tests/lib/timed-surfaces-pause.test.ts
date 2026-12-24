@@ -30,9 +30,12 @@ describe("timed surfaces pause", () => {
     expect(timed.map(({ file }) => file).sort()).toEqual([
       "game/around-the-clock-play.data.ts",
       "game/baseball-play.data.ts",
+      "game/bull-500-play.data.ts",
+      "game/doubles-training-play.data.ts",
       "game/five-oh-one-play.data.ts",
       "game/one-twenty-one-play.data.ts",
       "game/score-training-play.data.ts",
+      "game/shanghai-play.data.ts",
       "game/singles-training-play.data.ts",
       "game/tuod-play.data.ts",
       "training/routines/routine-play.data.ts",

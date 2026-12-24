@@ -3,6 +3,7 @@ import {
   shanghaiValidator,
   shanghaiV2Validator,
   shanghaiV3Validator,
+  shanghaiV4Validator,
 } from "@services/rulesets/shanghai/shanghai.validator";
 import type { DartFactInput } from "@routes/types";
 
@@ -292,6 +293,49 @@ describe("shanghaiV3Validator.validateConfig", () => {
     ["an inverted range", { ...v3, range_start: 14, range_end: 13 }],
     ["an out-of-range end", { ...v3, range_end: 21 }],
     ["an unrecognized key", { ...v3, rounds: 7 }],
+  ])("rejects %s", (_name, config) => {
+    expect(validate(config).valid).toBe(false);
+  });
+});
+
+describe("shanghaiV4Validator.validateConfig", () => {
+  const timed = {
+    difficulty: "NORMAL",
+    range_start: 1,
+    range_end: 10,
+    instant_win: false,
+    duration_type: "MINUTES",
+    duration_value: 10,
+  };
+  const validate = (config: unknown) =>
+    shanghaiV4Validator.validateConfig({
+      config,
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    });
+
+  it.each([
+    ["a timed, score-only game", timed],
+    [
+      "an untimed game with instant win",
+      {
+        ...timed,
+        instant_win: true,
+        duration_type: "UNTIMED",
+        duration_value: null,
+      },
+    ],
+  ])("accepts %s", (_name, config) => {
+    expect(validate(config).valid).toBe(true);
+  });
+
+  it.each([
+    ["a timed game with instant win", { ...timed, instant_win: true }],
+    ["a clock under 3 minutes", { ...timed, duration_value: 2 }],
+    ["a clock over 30 minutes", { ...timed, duration_value: 31 }],
+    ["a clock without minutes", { ...timed, duration_value: null }],
+    ["an untimed game with minutes", { ...timed, duration_type: "UNTIMED" }],
+    ["an inverted range", { ...timed, range_start: 11 }],
   ])("rejects %s", (_name, config) => {
     expect(validate(config).valid).toBe(false);
   });

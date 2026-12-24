@@ -6,14 +6,14 @@
  * wrapper that hides it.
  * @param {{ min: number; max: number }} minutes Minutes slider bounds
  * @param {number} defaultMinutes Minutes shown before a value is typed
- * @param {string} hint Hint under the slider
+ * @param {string} [hint] Hint under the slider
  * @param {{ value: string; label: string }[]} [options] Toggle options; `Untimed` / `Timed` by default
- * @param {string} [toggleHint] Alpine expression for the caption under the toggle
+ * @param {string} [toggleHint] Alpine expression for the hint under the toggle
  */
 interface Props {
   minutes: { min: number; max: number };
   defaultMinutes: number;
-  hint: string;
+  hint?: string;
   options?: { value: string; label: string }[];
   toggleHint?: string;
 }

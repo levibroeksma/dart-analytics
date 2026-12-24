@@ -18,9 +18,12 @@ import {
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
   summariseBaseballStep,
+  summariseShanghaiStep,
   summariseBobs27Step,
   summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
+  summariseBull500Step,
+  summariseDoublesTrainingStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
@@ -347,6 +350,33 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseShanghaiStep reads the game's own results snapshot", () => {
+    const summary = summariseShanghaiStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        score: 24,
+        round: 3,
+        accuracy: "50.00%",
+        trebles: 0,
+        doubles: 0,
+        singles: 3,
+        runs: 2,
+        bestRun: "229",
+        targetAtEnd: "3",
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:SHANGHAI_V4",
+      label: "Shanghai",
+      rows: [
+        { label: "Runs", value: "2" },
+        { label: "Best run", value: "229" },
+        { label: "Accuracy", value: "50.00%" },
+      ],
+    });
+  });
+
   it("summariseBobs27Step reads the game's own results snapshot", () => {
     const summary = summariseBobs27Step(
       ctxWithSeat({
@@ -420,6 +450,57 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseBull500Step reads the game's own results snapshot", () => {
+    const summary = summariseBull500Step(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        usefulUnlockRate: "58%",
+        runs: 2,
+        bestRun: "7 visits",
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:BULL_500_V2",
+      label: "Bull 500",
+      rows: [
+        { label: "Runs completed", value: "2" },
+        { label: "Best run", value: "7 visits" },
+        { label: "Useful unlocks", value: "58%" },
+      ],
+    });
+  });
+
+  it("summariseDoublesTrainingStep reads the game's own results snapshot", () => {
+    const summary = summariseDoublesTrainingStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        hits: 29,
+        on1st: 10,
+        on2nd: 10,
+        on3rd: 9,
+        accuracy: "32.22%",
+        misses: 12,
+        runs: 1,
+        bestRun: "64 darts",
+        reached: "D9",
+        dartsThrown: 90,
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:DOUBLES_TRAINING_V3",
+      label: "Doubles Training",
+      rows: [
+        { label: "Runs completed", value: "1" },
+        { label: "Best run", value: "64 darts" },
+        { label: "Reached", value: "D9" },
+        { label: "Darts", value: "90" },
+        { label: "Hit rate", value: "32.22%" },
+      ],
+    });
+  });
+
   it("every wrapper returns null when the game recorded no finished seat", () => {
     const ctx = { game: null } as unknown as RoutinePlayContext;
     expect(summariseTuodStep(ctx)).toBeNull();
@@ -427,8 +508,11 @@ describe("summarise*Step wrappers", () => {
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
     expect(summariseBaseballStep(ctx)).toBeNull();
+    expect(summariseShanghaiStep(ctx)).toBeNull();
     expect(summariseBobs27Step(ctx)).toBeNull();
     expect(summariseFiveOhOneStep(ctx)).toBeNull();
     expect(summariseSinglesTrainingStep(ctx)).toBeNull();
+    expect(summariseBull500Step(ctx)).toBeNull();
+    expect(summariseDoublesTrainingStep(ctx)).toBeNull();
   });
 });

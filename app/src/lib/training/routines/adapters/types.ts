@@ -76,4 +76,7 @@ export type StepPanel =
   | "baseball"
   | "bobs27"
   | "five-oh-one"
-  | "singles-training";
+  | "singles-training"
+  | "bull-500"
+  | "shanghai"
+  | "doubles-training";

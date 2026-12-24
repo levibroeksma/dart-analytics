@@ -171,6 +171,18 @@ describe("step adapter registry", () => {
     expect(adapter.panel).toBe("baseball");
   });
 
+  it("resolves the Bull 500 step to its own header and panel", () => {
+    const adapter = resolveStepAdapter("GAME:BULL_500_V2")!;
+    expect(adapter.headerLabel).toBe("bull 500");
+    expect(adapter.panel).toBe("bull-500");
+  });
+
+  it("resolves the Doubles Training step to its own header and panel", () => {
+    const adapter = resolveStepAdapter("GAME:DOUBLES_TRAINING_V3")!;
+    expect(adapter.headerLabel).toBe("doubles");
+    expect(adapter.panel).toBe("doubles-training");
+  });
+
   it("an unknown key resolves to nothing", () => {
     expect(resolveStepAdapter("GAME:501_V1")).toBeUndefined();
   });
@@ -206,7 +218,10 @@ describe("STEP_ADAPTERS titles", () => {
         "GAME:AROUND_THE_CLOCK_V2": "Around the Clock",
         "GAME:BASEBALL_V2": "Baseball Darts",
         "GAME:BOBS27_V3": "Bob's 27",
+        "GAME:BULL_500_V2": "Bull 500",
+        "GAME:DOUBLES_TRAINING_V3": "Doubles Training",
         "GAME:SCORE_TRAINING_V1": "Score Training",
+        "GAME:SHANGHAI_V4": "Shanghai",
         "GAME:SINGLES_V5": "Singles Training",
         "GAME:TUOD_V1": "Ten Up One Down",
         "HALVE_IT": "Halve-It",

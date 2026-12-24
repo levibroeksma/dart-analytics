@@ -20,12 +20,13 @@ import Bull500RecreationalInput from "@components/layout/games/Bull500Recreation
     { label: "Last", value: (c) => c("lastLabel") },
   ]}
   soloCaption="POINTS"
+  countdownDisabled="finished"
   {...props}
 >
   <VisitPreview />
 
   <Bull500RecreationalInput
-    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD' && !$store.game.timerPaused"
     x-cloak
   />
 </SeatedPlayScreen>

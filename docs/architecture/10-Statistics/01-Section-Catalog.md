@@ -126,7 +126,7 @@ aimed at" (D370 decision 1). The target maps to an aim key:
 | Game | `NUMBER` target | `BULL` target |
 | ---- | --------------- | ------------- |
 | Singles Training (V1–V4) | `NUMBER:n` (any ring) | `BULL:25` (either ring); never reached in a V4 run without the bull |
-| Shanghai (V1–V3) | `NUMBER:n` | never reached |
+| Shanghai (V1–V4) | `NUMBER:n` (a timed V4 game walks its range again each run) | never reached |
 | Around the Clock, `segmentRule = ANY` | `NUMBER:n` | `BULL:25` |
 | Around the Clock, `segmentRule = OUTER_SINGLE` | `OUTER_SINGLE:n` | `BULL:25` |
 
@@ -230,8 +230,9 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
   per bucket; `byRound` is keyed by the active number the Shanghai landed on,
   which equals the round on a 1–20 session (D495). A Score-only session
   (`instantWin` off) can never end on a Shanghai and is left out of
-  `sessions`. `configSensitive: []` — Shanghai V1–V3 pool (Hard mode changes
-  scoring, not the Shanghai rule).
+  `sessions`. `configSensitive: []` — Shanghai V1–V4 pool (Hard mode changes
+  scoring, not the Shanghai rule; a timed V4 game is always score-only and so
+  left out).
 - **`marks`**: `{ darts, marks, wasted, rings: { single, double, treble },
   objectives: { key, marks, darts }[], closeOuts: { games, darts }, duel: {
   games, wins, darts, points } }` per bucket, for the owner's seat only.
@@ -269,13 +270,16 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
 - **`training-result`**: `Record<configGroupKey, { sessions, total, best }>`.
   The headline is the last fold step's `totalPoints` (Singles Training; the
   best run under `SINGLES_V5`, D0654) or the
-  count of different targets hit (Doubles Training); `sessions`/`total` sum and `best`
+  count of different targets hit (Doubles Training; every hit for the timed
+  `DOUBLES_TRAINING_V3`, whose runs repeat); `sessions`/`total` sum and `best`
   takes the max, so the mean (`total / sessions`) is derived client-side and
   higher is better for both games. `configSensitive: ["ruleset_version_key",
-  "difficulty", "scoring_mode", "mode", "target_set"]` — Hard/Extreme, Accuracy
+  "difficulty", "scoring_mode", "mode", "target_set", "duration_value"]` — Hard/Extreme, Accuracy
   and 180 runs never blend into one personal best (D396). `mode` is set for
-  `DOUBLES_TRAINING_V2` only (D0647) and `target_set` for `SINGLES_V4` (D0651)
-  and `SINGLES_V5` only, so Hard and Challenge, and 1–20-only and
+  `DOUBLES_TRAINING_V2` (D0647) and `DOUBLES_TRAINING_V3`, `duration_value`
+  for `DOUBLES_TRAINING_V3` only (D0659), and
+  `target_set` for `SINGLES_V4` (D0651) and `SINGLES_V5` only, so Hard and
+  Challenge, and 1–20-only and
   bull runs, stay apart and older group keys do not change (2026-12-24).
 - **`atc-darts-per-target`**: `Record<configGroupKey, Record<TargetKey, {
   darts, cleared }>>`. A dart counts against the aim before it; a target
@@ -344,7 +348,7 @@ version 1 and `configSensitive: []`; `sampleSize` is the resolved darts
 
 ## 2.2 Ruleset versions
 
-Versions that change scoring or difficulty (Singles V1–V4, Shanghai V1–V3, 121
+Versions that change scoring or difficulty (Singles V1–V4, Shanghai V1–V4, 121
 V1/V2, Around the Clock V1/V2) put `ruleset_version_key` in `configSensitive`:
 results are grouped or filtered per version, never blended. `configSensitive`
 governs **result-shaped** sections — `session-result` and `ladder-progress`,

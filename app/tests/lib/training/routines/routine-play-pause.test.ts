@@ -43,13 +43,13 @@ function gameStepStub(store: RoutinePlayContext) {
   const game = {
     hasActiveSession: true,
     finished: false,
-    remainingLabel: () => "04:30",
     togglePause: vi.fn(() => {
       store.$store.game.timerPaused = !store.$store.game.timerPaused;
     }),
   };
   store.game = game as unknown as RoutinePlayContext["game"];
   store.$store.game.configSnapshot = { durationType: "MINUTES" };
+  store.$store.game.timerRemainingMs = 270_000;
   return game;
 }
 

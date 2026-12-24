@@ -45,9 +45,12 @@ import type {
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
   BaseballSeatResult,
+  ShanghaiSeatResult,
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
+  Bull500SeatResult,
+  DoublesTrainingSeatResult,
 } from "@lib/types";
 
 const NO_VALUE = "—";
@@ -541,6 +544,21 @@ export function summariseBaseball(
   };
 }
 
+/** Reads Shanghai's own results snapshot: finished runs, the best of them and accuracy. */
+export function summariseShanghai(
+  seat: ShanghaiSeatResult,
+): RoutineStepSummary {
+  return {
+    stepKey: "GAME:SHANGHAI_V4",
+    label: "Shanghai",
+    rows: [
+      { label: "Runs", value: String(seat.runs ?? 0) },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
+      { label: "Accuracy", value: seat.accuracy },
+    ],
+  };
+}
+
 /** Reuses Bob's 27's own results snapshot: the final score, the double reached and the hit rate. */
 export function summariseBobs27(seat: Bobs27SeatResult): RoutineStepSummary {
   return {
@@ -594,6 +612,46 @@ export function summariseSinglesTraining(
       },
       { label: "Best run", value: timed ? String(timed.bestRun) : NO_VALUE },
       { label: "Accuracy", value: accuracy },
+    ],
+  };
+}
+
+/**
+ * Reuses Bull 500's own results snapshot. A routine step is always timed, so
+ * the runs completed and the best run are the result; an untimed seat reads
+ * as a dash.
+ */
+export function summariseBull500(seat: Bull500SeatResult): RoutineStepSummary {
+  return {
+    stepKey: "GAME:BULL_500_V2",
+    label: "Bull 500",
+    rows: [
+      {
+        label: "Runs completed",
+        value: seat.runs === null ? NO_VALUE : String(seat.runs),
+      },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
+      { label: "Useful unlocks", value: seat.usefulUnlockRate },
+    ],
+  };
+}
+
+/**
+ * Reuses Doubles Training's own results snapshot. A routine step is always
+ * timed, so its completed runs lead and the best of them follows.
+ */
+export function summariseDoublesTraining(
+  seat: DoublesTrainingSeatResult,
+): RoutineStepSummary {
+  return {
+    stepKey: "GAME:DOUBLES_TRAINING_V3",
+    label: "Doubles Training",
+    rows: [
+      { label: "Runs completed", value: String(seat.runs ?? 0) },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
+      { label: "Reached", value: seat.reached ?? NO_VALUE },
+      { label: "Darts", value: String(seat.dartsThrown ?? 0) },
+      hitRateRow(seat.hits, seat.dartsThrown ?? 0),
     ],
   };
 }
@@ -701,7 +759,7 @@ export function summariseSetupFinish(
     stepKey: "SETUP_FINISH",
     label: "Frustration",
     rows: [
-      { label: "Cleared", value: `${metrics.cleared}/21` },
+      { label: "Cleared", value: `${metrics.cleared}/${state.pathLength}` },
       finishedRow(metrics),
       { label: "Attempts", value: String(metrics.attempts) },
       {
