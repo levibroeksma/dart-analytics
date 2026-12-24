@@ -17,6 +17,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | No dart input | V1 | All | |
 | Standard sections: Upper, Lower, Right, Left, Bull | V1 | All | |
 | Warm-Up Advanced: one number per section — 20, 3, 6, 11, then bull | V1 | All | Added 2026-09-23 by the author as a second template on the same rules; only the section targets differ, so it needs no new ruleset |
+| Twenties Warm-Up: one section, the 20 | V1 | All | Added 2026-12-24 as a third template on the same rules, for the Pre-Match Warm-Up routine |
 | Performance metrics | Dropped | All | Decided against: the warm-up "should not invent artificial performance metrics" (`docs/architecture/09-Training/01-Routines.md` §16) |
 
 ## Identity
@@ -54,8 +55,8 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Duration | 5 minutes (Warm-Up routine), 10 minutes (Balanced Training step) | Routine step configuration |
-| Sections | Template: Warm-Up or Warm-Up Advanced (below) | Chosen by template, not edited |
+| Duration | 5 minutes (Warm-Up routine), 10 minutes (Balanced Training and Pre-Match Warm-Up steps) | Routine step configuration |
+| Sections | Template: Warm-Up, Warm-Up Advanced or Twenties Warm-Up (below) | Chosen by template, not edited |
 
 Section lists, each section weight 1
 (`database/seeds/0017_balanced_training_routine.sql`, and the Warm-Up Advanced
@@ -68,6 +69,9 @@ seed):
 | Right | 13, 6, 10 | 6 |
 | Left | 8, 11, 14 | 11 |
 | Bull | bull | bull |
+
+Twenties Warm-Up has one section, Twenties, on the 20
+(`database/seeds/20261224183849_pre_match_warm_up_routine.sql`).
 
 A section holds 1–6 targets (`1`–`20`, or `25` for the bull); a template holds
 1–12 sections (`WarmUpPhaseConfig`/`WarmUpV1Config`,
@@ -128,6 +132,7 @@ A section holds 1–6 targets (`1`–`20`, or `25` for the bull); a template hol
 | **Target highlight** | V1 | The outline around the current section's targets |
 | **Section time split by weight** | V1 | A section's share of the step duration, by weight |
 | **Warm-Up Advanced** | V1 | The template whose sections each aim at one number, then the bull |
+| **Twenties Warm-Up** | V1 | The template with one section, on the 20 |
 
 ## Open questions
 

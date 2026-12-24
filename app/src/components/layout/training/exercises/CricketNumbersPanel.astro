@@ -1,0 +1,15 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="cricketNumbersMarks()"
+  caption="MARKS"
+  path="cricketNumbers"
+  tiles={[
+    { label: "Target", value: "cricketNumbersTargetMarks()" },
+    { label: "Lap", value: "cricketNumbersLaps() + 1" },
+    { label: "Marks/visit", value: "cricketNumbersMarksPerVisit()" },
+  ]}
+/>

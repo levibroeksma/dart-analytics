@@ -373,6 +373,30 @@ describe("startTraining", () => {
     });
   });
 
+  it("mints a draw seed into a DOUBLE_DOWN step", async () => {
+    vi.mocked(trainingRepo.findRoutineTemplateSteps).mockResolvedValue({
+      ...RESOLVED,
+      steps: [
+        {
+          sequenceNumber: 1,
+          exerciseTypeKey: "DOUBLE_DOWN",
+          exerciseRulesetVersionKey: "DOUBLE_DOWN_V1",
+          gameTypeKey: null,
+          gameRulesetVersionKey: null,
+          durationTypeKey: "MINUTES",
+          durationValue: 5,
+          defaultConfiguration: {},
+          stepConfiguration: null,
+        },
+      ],
+    } as any);
+    vi.mocked(sessionRepo.findGameStatusId).mockResolvedValue(1);
+    const result = await startTraining("p1", "rt-1");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.steps[0].configuration).toEqual({ drawSeed: 123 });
+  });
+
   it("adds no draw seed to other step kinds", async () => {
     vi.mocked(trainingRepo.findRoutineTemplateSteps).mockResolvedValue(
       RESOLVED as any,
@@ -1283,6 +1307,8 @@ describe("startTrainingStep", () => {
     "JDC_CHALLENGE",
     "CLOSE_SEQUENCE",
     "EXACT_TOTAL",
+    "CRICKET_NUMBERS",
+    "DOUBLE_DOWN",
   ])(
     "inserts %s under the ANALYTICS/VISUAL_BOARD capture pair",
     async (key) => {

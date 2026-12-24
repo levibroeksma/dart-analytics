@@ -1,0 +1,19 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="doubleDownLeft()"
+  caption="LEFT"
+  chip={{
+    routeExpr:
+      "doubleDownLastResult() === '—' ? '' : 'LAST\u00a0' + doubleDownLastResult()",
+  }}
+  tiles={[
+    { label: "Outshot", value: "doubleDownOutshot()" },
+    { label: "Try", value: "doubleDownTry()" },
+    { label: "Checkouts", value: "doubleDownCheckouts()" },
+    { label: "Rate", value: "doubleDownRate()" },
+  ]}
+/>

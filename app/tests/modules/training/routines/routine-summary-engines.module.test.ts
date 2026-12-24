@@ -25,6 +25,8 @@ import {
   summariseJdcChallenge,
   summariseCloseSequence,
   summariseExactTotal,
+  summariseCricketNumbers,
+  summariseDoubleDown,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -48,6 +50,8 @@ import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout
 import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
 import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
+import { cricketNumbersEngineFactory } from "@modules/training/exercises/cricket-numbers.engine.module";
+import { doubleDownEngineFactory } from "@modules/training/exercises/double-down.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -838,6 +842,46 @@ describe("summariseExactTotal", () => {
       { label: "Success rate", value: "50.00%" },
       { label: "Darts per success", value: "2.0" },
       { label: "Darts", value: "5" },
+    ]);
+  });
+});
+
+describe("summariseCricketNumbers", () => {
+  it("reads numbers closed over every lap, full laps, marks per visit and darts", () => {
+    const engine = cricketNumbersEngineFactory.create({});
+    [20, 19, 18, 17, 16, 15].forEach((n) => engine.record(dart(n, "TREBLE")));
+    [
+      dart(25, "INNER_BULL"),
+      dart(25, "OUTER_BULL"),
+      dart(20, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    expect(summariseCricketNumbers(engine.state())).toEqual({
+      stepKey: "CRICKET_NUMBERS",
+      label: "Cricket Numbers",
+      rows: [
+        { label: "Closed", value: "7" },
+        { label: "Laps", value: "1" },
+        { label: "Marks per visit", value: "7.3" },
+        { label: "Darts", value: "9" },
+      ],
+    });
+  });
+});
+
+describe("summariseDoubleDown", () => {
+  it("reads checkouts and the rate over judged tries", () => {
+    const engine = doubleDownEngineFactory.create({ drawSeed: 1 });
+    [1, 2, 3].forEach(() => engine.record(dart(null, "MISS")));
+
+    const summary = summariseDoubleDown(engine.state());
+    expect(summary.stepKey).toBe("DOUBLE_DOWN");
+    expect(summary.label).toBe("Double Down");
+    expect(summary.rows).toEqual([
+      { label: "Checkouts", value: "0" },
+      { label: "Attempts", value: "1" },
+      { label: "Checkout rate", value: "0.00%" },
+      { label: "Darts", value: "3" },
     ]);
   });
 });
