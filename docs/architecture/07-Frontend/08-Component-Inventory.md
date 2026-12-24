@@ -83,6 +83,7 @@ evaluated in the page's own Alpine scope.
 | `BottomNav.astro` | The floating `glass-raised` pill five-tab main navigation (D416, D419) (Home, Games, Training, Stats, Profile), one `NavBtn` per `NAV_TABS` entry (2026-10-06) | none |
 | `NavBtn.astro` | One bottom-nav tab: icon slot plus label; `aria-current="page"`, accent colour and `glass-tinted-raised` pill (D419, 2026-10-06) when `isNavActive()` matches the current path | `href`, `label`, `matchPrefix` (defaults to `href + "/"`, none for `/`), `class` |
 | `PageHeader.astro` | Page header row: glass back link, centred title, optional trailing `actions` slot (40px/1fr/40px grid without it, three equal columns with it); extracted from `SetupShell` (D476, 2026-10-21) | `backHref`, `backLabel`, `title`, `class` |
+| `ScreenHeader.astro` | First row of every bottom-nav screen: Michroma `text-title` title (or the `lead` slot, the logo on Home) and optional trailing actions in the default slot. Owns the distance to the top of the page; its 44px minimum row keeps every title at the same height (2026-12-24) | `title`, slot `lead` |
 | `GameLayout.astro` (`app/src/layouts/`) | Play-screen shell: 56px `glass` header pill (exit, display title, live subtitle, `header-end` slot) over the padded play column; leftover attributes (the page's play `x-data`, `@confirm-exit.window`) land on the header+main wrapper (D432, 2026-10-08) | `title`, `gameTitle`, `gameTitleExpr`, `gameSubtitleExpr`, `exitDescription`, slot `header-end` |
 
 ## `components/layout/games/` (shared across rulesets)
