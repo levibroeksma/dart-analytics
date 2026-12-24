@@ -22,9 +22,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Running total of points; 500 or more ends the game | V1 | All | |
 | Result readouts: visits and darts to target, best visit, Useful unlock rate | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Timed session: 3 to 30 minutes, a new Run after each 500 until time is up | V2 | Single | Shipped 2026-12-24 ([pending:bull-500-timed-runs]): V1 has no clock, and a routine step needs one |
-| Timed result: runs completed and the Best run | V2 | Single | Shipped 2026-12-24 ([pending:bull-500-timed-runs]): a timed session has several runs, so one total cannot describe it |
-| Playable as a routine step, timed by the step's minutes | V2 | Single | Shipped 2026-12-24 ([pending:bull-500-timed-runs]): needs the V2 clock |
+| Timed session: 3 to 30 minutes, a new Run after each 500 until time is up | V2 | Single | Shipped 2026-12-24 (D0658): V1 has no clock, and a routine step needs one |
+| Timed result: runs completed and the Best run | V2 | Single | Shipped 2026-12-24 (D0658): a timed session has several runs, so one total cannot describe it |
+| Playable as a routine step, timed by the step's minutes | V2 | Single | Shipped 2026-12-24 (D0658): needs the V2 clock |
 | Multiplayer (2–4 seats) | V2+ | 2+ | Wanted, unscheduled: V1 is the single-player cut; a new ruleset defaults to one seat until it has an entry in `SEAT_CAPS` (`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`), and a session seats at most four (`#MAX_SEATS`) |
 | 19 Only | V2+ | All | Wanted, unscheduled: a rule switch of which segment is live; V1 locks it to 20 |
 | 19 and 20 | V2+ | All | Wanted, unscheduled: a rule switch of which segments are live; V1 locks it to 20 |
