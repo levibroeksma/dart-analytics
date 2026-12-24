@@ -29,7 +29,10 @@ import {
   shanghaiEngineFactory,
   shanghaiV3EngineFactory,
 } from "@modules/game/shanghai.engine.module";
-import { singlesTrainingEngineFactory } from "@modules/game/singles-training.engine.module";
+import {
+  singlesTrainingEngineFactory,
+  singlesTrainingV5EngineFactory,
+} from "@modules/game/singles-training.engine.module";
 import { tacticsV2EngineFactory } from "@modules/game/tactics.engine.module";
 import { tuodEngineFactory } from "@modules/game/tuod.engine.module";
 import type { GameEngineFactory } from "@modules/interfaces";
@@ -386,6 +389,31 @@ export function playSingles(): ScriptedGame {
   );
 }
 
+/** Timed Hard Singles: a hit visit on 1, a blank on 2 that ends run 1, then a hit visit on 1 of run 2. */
+export function playTimedSingles(): ScriptedGame {
+  return scripted(
+    singlesTrainingV5EngineFactory,
+    {
+      orderMode: "LOW_TO_HIGH",
+      targetSet: "NUMBERS_AND_BULL",
+      targetOrder: LOW_TO_HIGH,
+      difficulty: "HARD",
+      scoringMode: "STANDARD",
+      pointsSingle: 1,
+      pointsDouble: 2,
+      pointsTreble: 3,
+      durationType: "MINUTES",
+      durationValue: 10,
+      seats: SOLO_SEATS,
+    },
+    [
+      [dart(1, "TREBLE"), dart(1, "TREBLE"), MISS],
+      [MISS, MISS, MISS],
+      [dart(1, "OUTER_SINGLE"), MISS, MISS],
+    ],
+  );
+}
+
 /** Three Doubles visits: D1 on the second dart, three misses at D2, D3 first dart. */
 export function playDoubles(): ScriptedGame {
   return scripted(
@@ -635,6 +663,7 @@ export const SCRIPTED_GAMES: [string, () => ScriptedGame][] = [
   ["Score Training", playScoreTraining],
   ["Multiple Count-Up", playMultipleCountUp],
   ["Singles", playSingles],
+  ["Singles, timed", playTimedSingles],
   ["Doubles", playDoubles],
   ["Bob's 27", playBobs27],
   ["Shanghai", playShanghai],

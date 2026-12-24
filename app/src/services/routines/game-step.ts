@@ -1,15 +1,11 @@
 import { tuodDurationBounds } from "@lib/game/tuod-duration";
 import { scoreTrainingDurationBounds } from "@lib/game/score-training-duration";
 import { oneTwentyOneDurationBounds } from "@lib/game/one-twenty-one-duration";
-import { aroundTheClockDurationBounds } from "@lib/game/around-the-clock-duration";
-import {
-  BOBS27_MINUTES_MAX,
-  BOBS27_MINUTES_MIN,
-} from "@lib/game/bobs27-duration";
 import {
   SPEED_MINUTES_MAX,
   SPEED_MINUTES_MIN,
 } from "@lib/game/five-oh-one-speed";
+import { timedRunMinuteBounds } from "@lib/game/timed-run-duration";
 import type { RoutineGameStepHook } from "./types";
 
 /** The capture pair every routine step records under (01-Routines.md §13). */
@@ -53,12 +49,17 @@ export const ROUTINE_GAME_STEPS: Record<string, RoutineGameStepHook> = {
   AROUND_THE_CLOCK_V2: {
     rulesetVersionKey: "AROUND_THE_CLOCK_V2",
     applyStepDuration: minutesInto,
-    minuteBounds: aroundTheClockDurationBounds(),
+    minuteBounds: timedRunMinuteBounds(),
+  },
+  SINGLES_V5: {
+    rulesetVersionKey: "SINGLES_V5",
+    applyStepDuration: minutesInto,
+    minuteBounds: timedRunMinuteBounds(),
   },
   BOBS27_V3: {
     rulesetVersionKey: "BOBS27_V3",
     applyStepDuration: minutesInto,
-    minuteBounds: { min: BOBS27_MINUTES_MIN, max: BOBS27_MINUTES_MAX },
+    minuteBounds: timedRunMinuteBounds(),
   },
   "501_V3": {
     rulesetVersionKey: "501_V3",

@@ -1223,6 +1223,7 @@ describe("timed sessions (BOBS27_V3)", () => {
     const play = makeTimed();
     await play.init.call(play);
     expect(play.timer).not.toBeNull();
+    expect(play.isTimed()).toBe(true);
     expect(play.remainingLabel()).toBe("10:00");
     play.destroy();
   });
@@ -1230,6 +1231,7 @@ describe("timed sessions (BOBS27_V3)", () => {
   it("starts no clock for an untimed run", async () => {
     const play = makePlay();
     await play.init.call(play);
+    expect(play.isTimed()).toBe(false);
     expect(play.timer).toBeNull();
   });
 

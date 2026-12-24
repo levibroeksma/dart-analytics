@@ -10,16 +10,15 @@ import {
 import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import {
   activeSeatStateOf,
-  boardClockActions,
   boardPlayActions,
   botVisualBoardData,
   playScreenActions,
   playScreenState,
-  resumeBoardClock,
   timedPlayData,
   forActiveSeat,
   seatStateFor,
 } from "@lib/game/play-screen.data";
+import { resumeTimedRun, timedRunActions } from "@lib/game/timed-run-play";
 import {
   playUploadAndCompleteSession,
   runPlayAgain,
@@ -38,7 +37,7 @@ import type {
   DartObservation,
   TurnFact,
 } from "@modules/types";
-import type { BotPacing, CountdownConfig } from "./types";
+import type { BotPacing } from "./types";
 import type {
   Bobs27PlayContext,
   Bobs27PreviewSegment,
@@ -61,16 +60,6 @@ const RESUMABLE = new Set<RulesetVersionKey>([
   "BOBS27_V2",
   "BOBS27_V3",
 ]);
-
-/** V3's clock in the shape `play-countdown.ts` reads; null for an untimed run. */
-function clockOf(config: Bobs27Snapshot | null): CountdownConfig | null {
-  return config?.durationType === "MINUTES"
-    ? {
-        durationType: config.durationType,
-        durationValue: config.durationValue ?? null,
-      }
-    : null;
-}
 
 function statsFor(
   seat: Bobs27SeatState,
@@ -250,13 +239,12 @@ export function bobs27Play() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: (context: Bobs27PlayContext) =>
-        resumeBoardClock(context, clockOf(context.$store.game.configSnapshot)),
+      afterInit: (context: Bobs27PlayContext) => resumeTimedRun(context),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
     ...timedPlayData(),
-    ...boardClockActions(),
+    ...timedRunActions(),
     ...bobs27PlayMethods,
   };
 }

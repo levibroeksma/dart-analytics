@@ -30,7 +30,7 @@ A player starts one routine and gets 30 minutes: Around the Clock (5), Score Tra
 
 ## Engine
 
-`foldBobs27State` takes `timerExpired`. An expired timed seat is done once it has a closed visit and no open one (`hasOnlyClosedVisits`, shared with Around the Clock). The run then has status `WON`, as an Easy run after the bull has.
+`foldBobs27State` takes `timerExpired`. An expired timed seat is done once it has a closed visit and no open one (`isVisitsClosed`, shared with Around the Clock and Singles Training). The run then has status `WON`, as an Easy run after the bull has.
 
 ## Play and summary
 

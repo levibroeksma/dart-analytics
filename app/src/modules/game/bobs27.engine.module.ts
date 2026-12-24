@@ -11,7 +11,7 @@ import { activeSeatState, seatedRefusal } from "./seat-state.module";
 import {
   doubleTargetIntent,
   endedRefusal,
-  hasOnlyClosedVisits,
+  isVisitsClosed,
   visitOpenUnder,
 } from "./turn-log.module";
 import { eliminationWinner, scoreCompareOutcome } from "./match-outcome.module";
@@ -204,6 +204,7 @@ export function foldBobs27State(
   timerExpired = false,
 ): Bobs27State {
   const expired = config.durationType === "MINUTES" && timerExpired;
+  const isTimeUp = expired && isVisitsClosed(facts.turns);
   const seats = foldTrackSeats(
     facts.turns,
     config.seats,
@@ -211,11 +212,7 @@ export function foldBobs27State(
     bobs27Rules(config),
   )
     .map(toBobs27Seat)
-    .map((seat) =>
-      expired && hasOnlyClosedVisits(seat.participantRef, facts.turns)
-        ? { ...seat, status: "WON" as const }
-        : seat,
-    );
+    .map((seat) => (isTimeUp ? { ...seat, status: "WON" as const } : seat));
 
   const anyLost = seats.some((seat) => seat.status === "LOST");
   const {

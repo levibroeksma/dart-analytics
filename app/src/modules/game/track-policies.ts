@@ -21,6 +21,7 @@ import type {
   PassTrackExt,
   PointsTable,
   RoundTallyExt,
+  RunsTrackExt,
   SequenceTrackExt,
   TargetTallyExt,
   TrackSeat,
@@ -282,6 +283,32 @@ export function lapOnWrap<TExt extends { laps: number }>(
     ...ext,
     laps: ext.laps + 1,
   }));
+}
+
+/**
+ * Visit-close policy for a game that plays runs against a clock: a seat that
+ * ended its run, `DONE` or `OUT`, books it in `ext.runs` and starts the next
+ * one from the first target at zero.
+ */
+export function restartOnEnd<TExt extends RunsTrackExt>(
+  seat: TrackSeat<TExt>,
+): TrackSeat<TExt> {
+  const { runs } = seat.ext;
+  if (runs === null || seat.status === "IN_PROGRESS") return seat;
+  return {
+    ...seat,
+    targetIndex: 0,
+    score: 0,
+    status: "IN_PROGRESS",
+    ext: {
+      ...seat.ext,
+      runs: {
+        ended: runs.ended + 1,
+        completed: runs.completed + (seat.status === "DONE" ? 1 : 0),
+        best: Math.max(runs.best, seat.score),
+      },
+    },
+  };
 }
 
 /** Per-dart policy: a hit sets the visit-hit flag the lives rule reads; a no-lives seat is untouched. */

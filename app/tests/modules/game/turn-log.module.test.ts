@@ -10,8 +10,8 @@ import {
   endVisitActions,
   endedRefusal,
   exerciseBlockStage,
-  hasOnlyClosedVisits,
   isDartObservationInput,
+  isVisitsClosed,
   NO_INTENT,
   openOrCreateTurn,
   openVisit,
@@ -652,30 +652,12 @@ describe("visitOpenUnder", () => {
   });
 });
 
-describe("hasOnlyClosedVisits", () => {
-  function visitBy(
-    participantRef: string,
-    completedAt: string | null,
-  ): TurnFact {
-    return {
-      clientKey: `turn-${participantRef}`,
-      stageClientKey: "block-1",
-      participantRef,
-      sequence: 1,
-      completedAt,
-      totalScore: 0,
-      darts: [],
-    };
-  }
+describe("isVisitsClosed", () => {
+  const visit = (completedAt: string | null) => ({ completedAt }) as TurnFact;
 
-  it("is false before the first visit and while one is open", () => {
-    expect(hasOnlyClosedVisits("p1", [])).toBe(false);
-    expect(hasOnlyClosedVisits("p1", [visitBy("p1", null)])).toBe(false);
-  });
-
-  it("is true once every visit of that seat is closed, whatever others do", () => {
-    const turns = [visitBy("p1", "2026-12-24T10:00:00Z"), visitBy("p2", null)];
-    expect(hasOnlyClosedVisits("p1", turns)).toBe(true);
-    expect(hasOnlyClosedVisits("p2", turns)).toBe(false);
+  it("is true only when a visit was thrown and none is open", () => {
+    expect(isVisitsClosed([])).toBe(false);
+    expect(isVisitsClosed([visit("now"), visit(null)])).toBe(false);
+    expect(isVisitsClosed([visit("now"), visit("now")])).toBe(true);
   });
 });

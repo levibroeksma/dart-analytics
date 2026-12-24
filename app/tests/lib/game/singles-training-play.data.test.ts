@@ -11,6 +11,17 @@ vi.mock("@client/api/sessions", () => ({
   createSession: vi.fn(),
 }));
 
+const timers: { onComplete: () => void }[] = [];
+
+vi.mock("@modules/ui/segment-timer.module", () => ({
+  SegmentTimer: vi.fn().mockImplementation(function (options: {
+    onComplete: () => void;
+  }) {
+    timers.push(options);
+    return { start: vi.fn(), stop: vi.fn(), unlockAudio: vi.fn() };
+  }),
+}));
+
 import {
   appendBatch,
   completeSession,
@@ -26,6 +37,7 @@ import {
   singlesTrainingV2EngineFactory,
   singlesTrainingV3EngineFactory,
   singlesTrainingV4EngineFactory,
+  singlesTrainingV5EngineFactory,
 } from "@modules/game/singles-training.engine.module";
 import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
 import { BOT_PACING } from "@lib/game/play-bot-seat";
@@ -33,6 +45,7 @@ import type {
   SinglesSnapshot,
   SinglesV3Snapshot,
   SinglesV4Snapshot,
+  SinglesV5Snapshot,
   Seated,
   SeatFact,
   SinglesTrainingPlayContext,
@@ -186,6 +199,7 @@ function makePlay(
       game: gameStub(gameOverrides),
       settings: settingsStub(settingsOverrides),
     },
+    $watch: vi.fn(),
   } as SinglesTrainingPlayContext;
 }
 
@@ -196,6 +210,8 @@ beforeEach(() => {
   registerEngineFactory(singlesTrainingV2EngineFactory);
   registerEngineFactory(singlesTrainingV3EngineFactory);
   registerEngineFactory(singlesTrainingV4EngineFactory);
+  registerEngineFactory(singlesTrainingV5EngineFactory);
+  timers.length = 0;
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -322,6 +338,7 @@ describe("singlesTrainingPlay — per-seat accessors", () => {
         }),
         settings: settingsStub(),
       },
+      $watch: vi.fn(),
     } as SinglesTrainingPlayContext;
     play.engine = null;
 
@@ -512,6 +529,7 @@ describe("recordTap on the BULL visit", () => {
           doubles: 1, // 1 INNER_BULL
           trebles: 0,
           accuracy: "98.41%", // (62/63 * 100).toFixed(2)
+          timed: null,
           status: "COMPLETE",
         },
       ],
@@ -963,6 +981,7 @@ describe("completion", () => {
           doubles: 1, // 1 INNER_BULL
           trebles: 0,
           accuracy: "96.83%", // (61/63 * 100).toFixed(2)
+          timed: null,
           status: "COMPLETE",
         },
       ],
@@ -995,6 +1014,7 @@ describe("completion", () => {
           doubles: 0,
           trebles: 0,
           accuracy: "0.00%",
+          timed: null,
           status: "COMPLETE",
         },
       ],
@@ -1565,6 +1585,171 @@ describe("SINGLES_V4 sessions", () => {
     );
     expect(overrides.target_order).toHaveLength(20);
     expect(overrides.target_order).not.toContain(25);
+  });
+});
+
+describe("SINGLES_V5 sessions (timed)", () => {
+  function makeTimed(
+    turns: TurnFact[] = [],
+    over: Partial<SinglesV5Snapshot> = {},
+  ) {
+    vi.mocked(appendBatch).mockResolvedValue({
+      created: { stages: 1, turns: 1, darts: 1 },
+    });
+    vi.mocked(completeSession).mockResolvedValue({
+      sessionId: "s1",
+      statusKey: "COMPLETED",
+      completedAt: "now",
+    });
+    return makePlay({
+      rulesetVersionKey: "SINGLES_V5",
+      turns,
+      configSnapshot: {
+        ...v4Config(),
+        durationType: "MINUTES",
+        durationValue: 10,
+        ...over,
+      },
+      timerExpired: false,
+    });
+  }
+
+  async function visit(
+    play: SinglesTrainingPlayContext,
+    ring: "SINGLE" | "MISS",
+  ) {
+    for (let i = 0; i < 3; i += 1) await play.recordTap.call(play, ring);
+  }
+
+  function expire(play: SinglesTrainingPlayContext) {
+    timers[0]!.onComplete();
+    const [, callback] = vi.mocked(play.$watch).mock.calls[0]!;
+    return callback() as unknown as Promise<void>;
+  }
+
+  it("starts the clock and names the run", async () => {
+    const play = makeTimed();
+    await play.init.call(play);
+    expect(timers).toHaveLength(1);
+    expect(play.isTimed.call(play)).toBe(true);
+    expect(play.remainingLabel.call(play)).toBe("10:00");
+    expect(play.subtitle.call(play)).toBe("RUN 1 · LOW → HIGH");
+  });
+
+  it("starts the next run at 1 after number 20, keeping the best run", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(19));
+    await play.init.call(play);
+    await visit(play, "SINGLE");
+
+    expect(play.finished).toBe(false);
+    expect(play.subtitle.call(play)).toBe("RUN 2 · LOW → HIGH");
+    expect(play.currentTargetLabel.call(play)).toBe("1");
+    expect(play.currentPoints.call(play)).toBe("0");
+    expect(play.bestRun.call(play)).toBe("60");
+  });
+
+  it("marks the visit that ended a run against its own target", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(19));
+    await play.init.call(play);
+    await visit(play, "SINGLE");
+    expect(play.previewSegments.call(play)).toEqual([
+      { status: "hit" },
+      { status: "hit" },
+      { status: "hit" },
+    ]);
+  });
+
+  it("counts only the run in progress in the readouts", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(20));
+    await play.init.call(play);
+    expect(play.singleCount.call(play)).toBe("0");
+    await play.recordTap.call(play, "SINGLE");
+    await play.recordTap.call(play, "MISS");
+    expect(play.singleCount.call(play)).toBe("1");
+  });
+
+  it("restarts, not ends, on a failed Hard visit", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(2), { difficulty: "HARD" });
+    await play.init.call(play);
+    await visit(play, "MISS");
+    expect(play.finished).toBe(false);
+    expect(play.currentTargetLabel.call(play)).toBe("1");
+    expect(play.bestRun.call(play)).toBe("6");
+  });
+
+  it("finishes on expiry between visits, with the runs in the result", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(20));
+    await play.init.call(play);
+    await visit(play, "SINGLE");
+    await expire(play);
+
+    expect(play.finished).toBe(true);
+    expect(completeSession).toHaveBeenCalledWith("s1", "COMPLETED");
+    expect(play.resultsSnapshot?.seats[0]).toMatchObject({
+      singles: 63,
+      accuracy: "100.00%",
+      timed: {
+        runsCompleted: 1,
+        bestRun: 60,
+        runNumber: 2,
+        targetAtEnd: "2",
+      },
+    });
+    expect(play.resultsTitle.call(play)).toBe("Time — run 2, on 2");
+  });
+
+  it("plays the open visit out after expiry", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(1));
+    await play.init.call(play);
+    await play.recordTap.call(play, "SINGLE");
+    await expire(play);
+    expect(play.finished).toBe(false);
+    await play.recordTap.call(play, "SINGLE");
+    await play.recordTap.call(play, "SINGLE");
+    expect(play.finished).toBe(true);
+  });
+
+  it("undo steps back into the run that just ended", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(19));
+    await play.init.call(play);
+    await visit(play, "SINGLE");
+    await play.undoVisit.call(play);
+    expect(play.currentTargetLabel.call(play)).toBe("20");
+    expect(play.currentPoints.call(play)).toBe("59");
+    expect(play.subtitle.call(play)).toBe("RUN 1 · LOW → HIGH");
+  });
+
+  it("play again repeats the clock", async () => {
+    const play = makeTimed(priorTurnsThroughNumber(1), { durationValue: 12 });
+    play.finished = true;
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "new-session",
+      participants: [
+        {
+          ref: "new-participant",
+          displayName: "Player",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    } as any);
+    await play.playAgain.call(play);
+
+    const body = vi.mocked(createSession).mock.calls[0]![0] as any;
+    expect(body.rulesetVersionKey).toBe("SINGLES_V5");
+    expect(body.config.overrides).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 12,
+    });
+    expect(timers).toHaveLength(1);
+  });
+
+  it("reads as untimed under V4", () => {
+    const play = makePlay({
+      rulesetVersionKey: "SINGLES_V4",
+      configSnapshot: v4Config(),
+    });
+    expect(play.isTimed.call(play)).toBe(false);
+    expect(play.bestRun.call(play)).toBe("");
   });
 });
 

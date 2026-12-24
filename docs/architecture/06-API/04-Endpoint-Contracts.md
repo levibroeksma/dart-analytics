@@ -798,7 +798,7 @@ const ShanghaiCountMetrics = z.object({
 "miss_penalty_multiplier", "bull_hit_value"]`); `shanghai-count` to Shanghai
 (no `configSensitive` — V1–V3 pool; Score-only sessions are skipped); `training-result` to Singles and Doubles
 Training (`configSensitive: ["ruleset_version_key", "difficulty",
-"scoring_mode", "mode", "target_set"]`; `mode` is set for `DOUBLES_TRAINING_V2` only and `target_set` for `SINGLES_V4` only (2026-12-24), metrics `GroupRecord<{ sessions, total, best }>`, D396). All four are `server`-site, bucketable,
+"scoring_mode", "mode", "target_set"]`; `mode` is set for `DOUBLES_TRAINING_V2` only and `target_set` for `SINGLES_V4` and `SINGLES_V5` only (2026-12-24), metrics `GroupRecord<{ sessions, total, best }>`, D396). All four are `server`-site, bucketable,
 and gated by `MAX_FOLD_DARTS` the same way as the phase-3 folds.
 `skippedSessions` (added to `SeriesEnvelope` above) is set on every
 server-site response in phase 4 and later, optional so phase 1-3 results

@@ -48,6 +48,7 @@ exports[`bobs27Play shape > keeps its keys, in order 1`] = `
   "timer",
   "togglePause()",
   "destroy()",
+  "isTimed()",
   "remainingLabel()",
   "finishIfExpired()",
   "state()",

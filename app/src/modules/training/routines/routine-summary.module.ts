@@ -43,6 +43,7 @@ import type {
   AroundTheClockSeatResult,
   Bobs27SeatResult,
   FiveOhOneSeatResult,
+  SinglesTrainingSeatResult,
 } from "@lib/types";
 
 const NO_VALUE = "—";
@@ -544,6 +545,28 @@ export function summariseFiveOhOne(
         value: seat.bestLeg === "—" ? NO_VALUE : `${seat.bestLeg} darts`,
       },
       { label: "Checkout %", value: seat.checkoutPercentage ?? NO_VALUE },
+    ],
+  };
+}
+
+/**
+ * Reuses Singles Training's own results snapshot. A routine step is always
+ * timed, so its runs are the result; an untimed seat reads as a dash.
+ */
+export function summariseSinglesTraining(
+  seat: SinglesTrainingSeatResult,
+): RoutineStepSummary {
+  const { timed, accuracy } = seat;
+  return {
+    stepKey: "GAME:SINGLES_V5",
+    label: "Singles Training",
+    rows: [
+      {
+        label: "Runs completed",
+        value: timed ? String(timed.runsCompleted) : NO_VALUE,
+      },
+      { label: "Best run", value: timed ? String(timed.bestRun) : NO_VALUE },
+      { label: "Accuracy", value: accuracy },
     ],
   };
 }

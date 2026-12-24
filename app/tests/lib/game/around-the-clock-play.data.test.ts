@@ -1297,12 +1297,12 @@ describe("V2", () => {
       expect(play.remainingLabel.call(play)).toBe("10:00");
     });
 
-    it("starts no countdown for an untimed run", async () => {
+    it("starts no countdown and no expiry watch when untimed", async () => {
       const play = makeV2();
       await play.init.call(play);
       expect(segmentTimerInstances).toHaveLength(0);
-      expect(play.timer).toBeNull();
       expect(play.$watch).not.toHaveBeenCalled();
+      expect(play.isTimed.call(play)).toBe(false);
     });
 
     it("finishes on expiry between visits", async () => {

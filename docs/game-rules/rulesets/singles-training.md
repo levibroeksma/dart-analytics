@@ -1,7 +1,7 @@
 # Singles Training
 
-Current version: V4 (shipped 2026-12-24)
-Entry points: standalone
+Current version: V5 (shipped 2026-12-24)
+Entry points: standalone, routine step
 Game type: `SINGLES_TRAINING`
 Kernel: TRACK
 
@@ -29,6 +29,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Standard dartboard layout (assumed) | V1 | All | |
 | PAW (numbers 1–20 only, no bull round) | V4 | All | Shipped as `SinglesV4Config.target_set = NUMBERS_ONLY`: up to V3 `target_order` must hold exactly 21 targets |
 | 180 Around the Clock: S=1, D=1, T=3 per dart, numbers 1–20 only | V4 | All | Shipped as `SinglesV4Config.scoring_mode = ONE_EIGHTY`: up to V3 `scoring_mode` admits `STANDARD`/`ACCURACY` only and the bull is always played |
+| Timed: runs repeat until 3 to 30 minutes are up | V5 | Single | Shipped as `SinglesV5Config`: a routine step needs a native timed mode, and up to V4 a run ends at its last target |
+| Best run: the most training points of any run | V5 | Single | A timed game holds several runs, so it needs one comparable number |
+| Routine step | V5 | Single | Needs the timed mode above |
 | 180 Around the Clock tiebreak round | Deferred | 1v1 | Blocked on: the round's target is "mutually agreed" in the source, a judgement the app cannot make; the variant reports a tie meanwhile |
 
 ## Identity
@@ -36,6 +39,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 Section training: one target at a time, three darts each, scoring by ring quality (single / double / treble) rather than face value. Builds consistency around the board. Standard board layout is assumed; point values here are **training points**, not X01 points.
 
 ## Tags
+
+### Standalone
 
 | Axis | Tags |
 | --- | --- |
@@ -46,6 +51,17 @@ Section training: one target at a time, three darts each, scoring by ring qualit
 | Mechanic | SEQUENTIAL, FIXED_COUNT, ACCUMULATION |
 | Pressure | NONE |
 | Family | STANDARD |
+
+### Routine step
+
+| Axis | Tags |
+| --- | --- |
+| Skill | ACCURACY (primary) |
+| Session role | WARM_UP, CORE |
+| Format | SOLO |
+| Difficulty | BEGINNER |
+| Mechanic | SEQUENTIAL, FIXED_COUNT, ACCUMULATION |
+| Pressure | NONE |
 
 ## Objective
 
@@ -65,6 +81,7 @@ Before play, a **config screen** shows the session presets. In V1 most values ar
 | Points     | Single = 1, Double = 2, Treble = 3 (only on the current target) | Shown, locked         |
 | Scoring    | Standard (default), Accuracy (V3), 180 Around the Clock (V4)     | Editable (V3+)         |
 | Targets    | 1–20 and bull (default), or 1–20 only (PAW, V4); fixed at 1–20 under 180 Around the Clock | Editable (V4)         |
+| Duration   | Untimed (default), or 3 to 30 minutes for one player (V5)       | Editable (V5)         |
 
 ## How to play
 
@@ -98,7 +115,8 @@ N/A.
 
 Every target in the order has been visited once — all 21, the numbers 1–20 and
 the bull, or the 20 numbers when the bull is not played (V4). Nothing else
-bounds a run: no clock, no visit budget. From V2, a Hard or Extreme run can also
+bounds an untimed run: no clock, no visit budget. A timed game (V5) ends when
+its minutes are up, see Timed below. From V2, a Hard or Extreme run can also
 end early, the moment a visit fails its mandatory-hit requirement; from V4 a
 Professional run can too.
 
@@ -109,7 +127,7 @@ failed mandatory hit under Hard/Extreme/Professional.
 ends once both are done, and the higher training-point total wins, with equal
 totals a tie and no tiebreak. Under Hard/Extreme/Professional a failed mandatory
 hit instead ends the match immediately and the other seat wins, whatever the points. Every
-new session is V4, 1v1 included, so every difficulty, target set and scoring
+new untimed session is V4, 1v1 included, so every difficulty, target set and scoring
 applies to a guest or DartBot seat (2026-12-24); V1, V2 and V3 sessions still
 resume and replay under their own rules.
 
@@ -172,6 +190,24 @@ Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture 
   single target number the two players agree on, scored as the variant. Deferred
   (see Features): the target is agreed, not derived.
 
+### Timed
+
+One player plays runs against the clock, for 3 to 30 minutes (V5, 2026-12-24).
+
+- A run that ends starts the next one at the first target with 0 points. A run
+  ends when its last target has been visited, or when a visit fails the
+  mandatory hits of Hard, Extreme or Professional. The match does not end on
+  either.
+- Only a run that visited its last target counts as **completed**.
+- When time is up between visits, the game ends. When time is up during a
+  visit, that visit is thrown in full first.
+- The result is the **best run**: the most training points of any run,
+  including a failed run and the run that time stopped. Beside it are runs
+  completed and the accuracy over every dart.
+- Random order is drawn once; each run of the game repeats it.
+- Every order, target set, difficulty and scoring value applies unchanged.
+- A routine step always plays timed, with the step's minutes.
+
 ### Match structure
 
 - Multiplayer / online multiplayer
@@ -186,6 +222,7 @@ Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture 
 | **Random**          | V1      | All 21 targets (1–20 and bull) shuffled together per session; bull can land anywhere. |
 | **PAW**             | V4      | Singles Training over 1–20 with no bull round; also called Points Around the World. |
 | **180 Around the Clock** | V4 | Singles Training scored treble 3, single 1, double 1 on the numbers 1–20 only, no bull; a perfect run totals 180. |
+| **Best run** | V5 | The most training points of any run of a timed game, finished or not. |
 | **180 Around the Clock tiebreak round** | Deferred | One extra round at a mutually agreed target number when 180 Around the Clock totals are equal. |
 
 ## Capture
@@ -201,6 +238,9 @@ Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture 
   selects; never stored.
 - **PAW (V4):** dart facts are unchanged; the snapshot's `target_set` and
   `target_order` name the 20 targets.
+- **Timed (V5):** dart facts and the one stage are unchanged. Where a run ended
+  is derived by replaying the darts, never stored. The intended target is
+  recovered from that replay, not from the visit index.
 
 ## Open questions
 

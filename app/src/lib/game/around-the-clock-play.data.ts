@@ -13,7 +13,12 @@ import {
   targetAt,
 } from "@modules/game/board-progression.module";
 import { dartsInBed } from "@modules/game/track-policies";
-import { startCountdown } from "@lib/game/play-countdown";
+import {
+  resumeTimedRun,
+  startTimedRun,
+  timedRunActions,
+  timedRunConfig,
+} from "@lib/game/timed-run-play";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
@@ -23,13 +28,11 @@ import {
 } from "@lib/game/play-lifecycle";
 import {
   activeSeatStateOf,
-  boardClockActions,
   boardPlayActions,
   botVisualBoardData,
   playScreenActions,
   playScreenState,
   resetTimerForPlayAgain,
-  resumeBoardClock,
   timedPlayData,
   forActiveSeat,
   seatStateFor,
@@ -38,10 +41,7 @@ import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module";
 import type {
   AroundTheClockEngineConfig,
-  AroundTheClockV2Snapshot,
-  AroundTheClockV5Snapshot,
   RulesetVersionKey,
-  Seated,
   DartbotSeat,
 } from "@lib/types";
 import type {
@@ -81,23 +81,6 @@ const RESUMABLE = new Set<RulesetVersionKey>([
   "AROUND_THE_CLOCK_V3",
   "AROUND_THE_CLOCK_V5",
 ]);
-
-type TimedConfig = Seated<
-  AroundTheClockV2Snapshot | AroundTheClockV5Snapshot
-> & {
-  durationValue: number;
-};
-
-/** The snapshot of a timed run, or null for an untimed one. */
-function timedConfig(
-  config: AroundTheClockEngineConfig | null,
-): TimedConfig | null {
-  if (!config || !("durationType" in config)) return null;
-  if (config.durationType !== "MINUTES" || config.durationValue === null) {
-    return null;
-  }
-  return { ...config, durationValue: config.durationValue };
-}
 
 function labelOf(rules: AroundTheClockRules, index: number): string {
   return boardTargetLabel(targetAt(rules.path, index));
@@ -225,7 +208,7 @@ function targetAtEndOf(
 ): string | null {
   if (!config) return null;
   const isShown =
-    timedConfig(config) !== null ||
+    timedRunConfig(config) !== null ||
     hasClockLives(config) ||
     showsReachedRow(config);
   return isShown ? reachedLabel(rulesOf(config), seat) : null;
@@ -239,7 +222,7 @@ function statsFor(
   const seatTurns = turns.filter(
     (turn) => turn.participantRef === seat.participantRef,
   );
-  const timed = timedConfig(config) !== null;
+  const timed = timedRunConfig(config) !== null;
   return {
     ...(seat.lives === undefined ? {} : { lives: seat.lives }),
     ...(seat.lives === undefined && seat.status !== "OUT"
@@ -375,10 +358,6 @@ const aroundTheClockPlayMethods = {
     return config !== null && !this.hasLives() && showsReachedRow(config);
   },
 
-  isTimed(this: AroundTheClockPlayContext): boolean {
-    return timedConfig(this.$store.game.configSnapshot) !== null;
-  },
-
   laps(this: AroundTheClockPlayContext): number {
     return this.activeSeatState()?.laps ?? 0;
   },
@@ -502,16 +481,7 @@ const aroundTheClockPlayMethods = {
       (engine) => (engine instanceof AroundTheClockEngine ? engine : null),
       key === "AROUND_THE_CLOCK_V1" ? undefined : variantsPlayAgain(key),
       () => resetTimerForPlayAgain(this),
-      (engine) => {
-        const timed = timedConfig(this.$store.game.configSnapshot);
-        if (timed) {
-          this.timer = startCountdown(
-            this.$store.game,
-            timed.durationValue,
-            engine,
-          );
-        }
-      },
+      (engine) => startTimedRun(this, engine),
     );
   },
 };
@@ -527,15 +497,12 @@ export function aroundTheClockPlay() {
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
       afterInit: (context: AroundTheClockPlayContext) =>
-        resumeBoardClock(
-          context,
-          timedConfig(context.$store.game.configSnapshot),
-        ),
+        resumeTimedRun(context),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
     ...timedPlayData(),
-    ...boardClockActions(),
+    ...timedRunActions(),
     ...aroundTheClockPlayMethods,
   };
 }

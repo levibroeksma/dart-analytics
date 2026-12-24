@@ -34,27 +34,32 @@ const completionStates = read(
   "../../../src/components/layout/training/routines/RoutineCompletionStates.astro",
 );
 
+const gameStepPanel = read(
+  "../../../src/components/layout/training/routines/GameStepPanel.astro",
+);
+
 /**
- * The `<GameStepPanel panel="…">` element that mounts one game: only markup
- * inside it can reach that game's own store methods.
+ * The one `GameStepPanel` that mounts TUOD's own interface. The panel is the
+ * step's `x-data="game"` scope (asserted below), so only markup slotted into
+ * it, or rendered by it, can reach that game's own store methods.
  */
-function panelScope(source: string, panel: string): string {
-  const scope = [
-    ...source.matchAll(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g),
-  ]
-    .map((match) => match[0])
-    .find((candidate) => candidate.includes(`panel="${panel}"`));
-  if (!scope) throw new Error(`GameStepPanel for ${panel} not found`);
+function tuodScope(source: string): string {
+  const panels = source.match(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g);
+  const scope = panels?.find((panel) => panel.includes("<TenUpOneDown"));
+  if (!scope) {
+    throw new Error("GameStepPanel containing TenUpOneDown not found");
+  }
   return scope;
 }
 
 /**
- * TUOD's scope as rendered: `GameStepPanel` hands its
- * `description` to `RoutineCompletionStates`, which renders the
- * `showFinishConfirm` dialog only when it has one, so that component's markup counts as part of the scope only in that case.
+ * TUOD's scope as rendered: `RoutineCompletionStates` renders its
+ * `showFinishConfirm` dialog only when given a non-empty `description`, which
+ * `GameStepPanel` passes on, so the component's markup counts as part of the
+ * scope only in that case.
  */
 function tuodGateMarkup(source: string): string {
-  const scope = panelScope(source, "tuod");
+  const scope = tuodScope(source);
   return /<GameStepPanel\b[^>]*\bdescription="[^"]+"/.test(scope)
     ? scope + completionStates
     : scope;
@@ -72,6 +77,15 @@ const GATES = [
 ];
 
 describe("Balanced Training's Finishing step", () => {
+  it("wraps the slot in the game scope and passes the description on", () => {
+    const scope = gameStepPanel.indexOf('x-data="game"');
+    expect(scope).toBeGreaterThan(-1);
+    expect(gameStepPanel.indexOf("<slot />")).toBeGreaterThan(scope);
+    expect(gameStepPanel).toMatch(
+      /<RoutineCompletionStates\s+description=\{description\}/,
+    );
+  });
+
   it.each(GATES)(
     "answers the $flag gate the standalone TUOD page answers",
     ({ flag, dialog }) => {
@@ -95,10 +109,11 @@ describe("Balanced Training's Finishing step", () => {
 describe("the Speed 501 step", () => {
   it("mounts the same confirms the standalone 501 page mounts", () => {
     const standalone = read("../../../src/pages/games/501/play/index.astro");
+    const step = routinePage
+      .match(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g)
+      ?.find((panel) => panel.includes("<FiveOhOne\n"));
     expect(standalone).toContain("<FiveOhOneConfirms");
-    expect(panelScope(routinePage, "five-oh-one")).toContain(
-      "<FiveOhOneConfirms",
-    );
+    expect(step).toContain("<FiveOhOneConfirms");
   });
 
   it("answers both gates 501 can raise", () => {
