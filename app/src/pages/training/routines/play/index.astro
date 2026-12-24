@@ -32,6 +32,7 @@ import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.ast
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
 import AroundTheClock from "@components/layout/games/interfaces/AroundTheClock.astro";
 import Cricket from "@components/layout/games/interfaces/Cricket.astro";
+import SinglesTraining from "@components/layout/games/interfaces/SinglesTraining.astro";
 import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import CountdownResumePrompt from "@components/layout/games/CountdownResumePrompt.astro";
 import CheckoutConfirm from "@components/layout/games/CheckoutConfirm.astro";
@@ -243,6 +244,15 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         <template x-if="adapter?.panel === 'cricket' && game">
           <GameStepPanel savingText="Saving your Cricket session…">
             <Cricket
+              x-show="!finished"
+              x-cloak
+            />
+          </GameStepPanel>
+        </template>
+
+        <template x-if="adapter?.panel === 'singles-training' && game">
+          <GameStepPanel savingText="Saving your Singles Training session…">
+            <SinglesTraining
               x-show="!finished"
               x-cloak
             />

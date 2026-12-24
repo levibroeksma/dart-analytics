@@ -6,6 +6,7 @@ import {
   summariseOneTwentyOne,
   summariseAroundTheClock,
   summariseMarksRuns,
+  summariseSinglesTraining,
 } from "@modules/training/routines/routine-summary.module";
 import { gameStep } from "../game-step.data";
 import type { StepAdapter } from "./interfaces";
@@ -19,6 +20,7 @@ import type {
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
   CricketSeatResult,
+  SinglesTrainingSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
 
@@ -66,6 +68,13 @@ export function summariseCricketStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as CricketSeatResult | undefined;
   return seat ? summariseMarksRuns("GAME:CRICKET_V3", "Cricket", seat) : null;
+}
+
+export function summariseSinglesTrainingStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as SinglesTrainingSeatResult | undefined;
+  return seat ? summariseSinglesTraining(seat) : null;
 }
 
 /**

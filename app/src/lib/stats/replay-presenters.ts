@@ -51,6 +51,7 @@ import { activeTargetOf as shanghaiTargetOf } from "@modules/game/shanghai.engin
 import {
   activeTargetOf as singlesTargetOf,
   applySinglesTrainingDart,
+  bestRunOf,
 } from "@modules/game/singles-training.engine.module";
 import type {
   AroundTheClockEngineConfig,
@@ -340,19 +341,26 @@ const BOBS27: ReplayPresenter = {
 /**
  * Singles Training, read as `singles-training-play.data.ts` does
  * (`currentTargetLabelFor`; a dart is a hit when it scored, as its preview
- * marks it), each dart replayed from the seat's state before the visit.
+ * marks it), each dart replayed from the seat's state before the visit. The
+ * replay drops a timed seat's `runs`, so a run that ends on the visit keeps
+ * its points instead of restarting at zero.
  */
 const SINGLES: ReplayPresenter = {
   turn({ turn, before, after }, snapshot) {
     const config = snapshot as unknown as SinglesConfig;
-    const steps = foldSeatSteps(
+    const { runs, ...run } = seatIn<SinglesTrainingSeatState>(
+      before,
+      turn.participantRef,
+    );
+    const steps = foldSeatSteps<SinglesTrainingSeatState>(
       observationsOf(turn),
-      seatIn<SinglesTrainingSeatState>(before, turn.participantRef),
+      run,
       (state, observation) =>
         applySinglesTrainingDart(config, state, observation),
     );
     const seat = seatIn<SinglesTrainingSeatState>(after, turn.participantRef);
     return [
+      ...(runs ? [valueCell("Run", runs.ended + 1)] : []),
       valueCell("Target", boardTargetLabel(singlesTargetOf(seat, config))),
       hitsCell(
         steps.map((step) => step.after.totalPoints > step.before.totalPoints),
@@ -361,6 +369,9 @@ const SINGLES: ReplayPresenter = {
   },
   session(steps, snapshot) {
     const config = snapshot as unknown as SinglesConfig;
+    const last = steps.at(-1)?.after;
+    if (last && seatsOf<SinglesTrainingSeatState>(last)[0]?.runs)
+      return finalLine<SinglesTrainingSeatState>(steps, "Best run", bestRunOf);
     return finalLine<SinglesTrainingSeatState>(steps, "Progress", (seat) =>
       progressLabel(
         seat.status,

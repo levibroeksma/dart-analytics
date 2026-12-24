@@ -1,20 +1,22 @@
 ---
 /**
- * The solo FORMAT section of a marks game's setup form: close out once, or
- * against the clock with a MINUTES slider. Hidden once a guest or DartBot is
- * seated. Binds `durationType` and `durationValue` from the setup scope.
+ * The solo DURATION section of a marks game's setup form: close out once, or
+ * run after run against the clock. Hidden once a guest or DartBot is seated.
+ * Binds `durationType` and `durationValue` from the setup scope.
  */
 
 // Components
-import DurationSoloFields from "./DurationSoloFields.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
+import TimedRunFields from "./TimedRunFields.astro";
 
 // Lib
-import { marksDurationBounds } from "@lib/game/marks-duration";
-import { MARKS_FORMATS } from "@lib/game/marks-options.data";
+import {
+  timedRunMinuteBounds,
+  TIMED_RUN_DEFAULT_MINUTES,
+} from "@lib/game/timed-run-duration";
 
 // Data
-const minutes = marksDurationBounds();
+const minutes = timedRunMinuteBounds();
 ---
 
 <div
@@ -22,10 +24,10 @@ const minutes = marksDurationBounds();
   x-cloak
 >
   <SettingSectionShell>
-    <DurationSoloFields
-      formatOptions={MARKS_FORMATS}
+    <TimedRunFields
       minutes={minutes}
-      soloHint="Close out as often as you can before time is up."
+      defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+      hint={`${minutes.min}–${minutes.max} minutes, solo only. A new run starts when you close out.`}
     />
   </SettingSectionShell>
 </div>

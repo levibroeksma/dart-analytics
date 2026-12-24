@@ -24,7 +24,7 @@ This spec is for the builder of ruleset version `CRICKET_V3`, which makes Cricke
 
 | Screen | Change |
 | --- | --- |
-| Setup | A Format choice (Close out, Time) with a minutes slider. Hidden once an opponent is seated. |
+| Setup | A Duration choice (Untimed, Timed) with a minutes slider. Hidden once an opponent is seated. |
 | Play | The clock with pause in the header, the run number in the subtitle, "Darts this run" as the caption. The board keeps its size. |
 | Result | Runs as the large number, best run and marks per round beside it, darts and trebles, then the best run's closing darts. |
 | Routine step | The play screen in `GameStepPanel`. |

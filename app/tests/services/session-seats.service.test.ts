@@ -337,6 +337,13 @@ describe("rejectSeatRequest with a DARTBOT seat", () => {
     expect(rejectSeatRequest([player, bot], "SINGLES_V4")).toBeNull();
   });
 
+  it("keeps Singles Training V5 solo", () => {
+    expect(rejectSeatRequest([player], "SINGLES_V5")).toBeNull();
+    expect(rejectSeatRequest([player, guest], "SINGLES_V5")).toContain(
+      "supports at most 1 seat",
+    );
+  });
+
   it("counts a DARTBOT seat toward the ruleset's own SEAT_CAPS entry", () => {
     const threeSeats = [player, bot, { ...guest, sideKey: "C" }];
     expect(rejectSeatRequest(threeSeats, "BOBS27_V1")).toContain(

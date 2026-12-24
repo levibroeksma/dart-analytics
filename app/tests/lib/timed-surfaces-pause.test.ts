@@ -3,8 +3,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const LIB = join(__dirname, "../../src/lib");
-const TIMER_START = /new SegmentTimer\(|\b(?:re)?startCountdown\(/;
-const HELPER = "game/play-countdown.ts";
+const TIMER_START =
+  /new SegmentTimer\(|\b(?:re)?startCountdown\(|\bstartTimedRun\(/;
+/** The files that define the timer starters; the pages that call them are the ones checked. */
+const HELPERS = ["game/play-countdown.ts", "game/timed-run-play.ts"];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -20,7 +22,9 @@ describe("timed surfaces pause", () => {
       file: relative(LIB, path),
       source: readFileSync(path, "utf8"),
     }))
-    .filter(({ file, source }) => file !== HELPER && TIMER_START.test(source));
+    .filter(
+      ({ file, source }) => !HELPERS.includes(file) && TIMER_START.test(source),
+    );
 
   it("finds the known timed play files", () => {
     expect(timed.map(({ file }) => file).sort()).toEqual([
@@ -29,6 +33,7 @@ describe("timed surfaces pause", () => {
       "game/marks-timed-play.ts",
       "game/one-twenty-one-play.data.ts",
       "game/score-training-play.data.ts",
+      "game/singles-training-play.data.ts",
       "game/tuod-play.data.ts",
       "training/routines/routine-play.data.ts",
       "training/trivia/quick-subtract-play.data.ts",

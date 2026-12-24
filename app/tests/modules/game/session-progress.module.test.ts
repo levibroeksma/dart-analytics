@@ -666,6 +666,18 @@ describe("summarizeProgress — SINGLES / DOUBLES_TRAINING", () => {
     });
   });
 
+  it("SINGLES_V5 shares the summary", () => {
+    const timed = {
+      ...singlesConfig,
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    expect(summarizeProgress("SINGLES_V5", timed, EMPTY_FACTS)).toEqual({
+      detail: "Low → High",
+      big: { value: "1", label: "TARGET" },
+    });
+  });
+
   it("leaves the detail blank for an order mode it does not know", () => {
     expect(
       summarizeProgress(

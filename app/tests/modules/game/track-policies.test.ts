@@ -28,6 +28,7 @@ import {
   pointsTable,
   recordVisitZone,
   resetOnMiss,
+  restartOnEnd,
   sectionOf,
   isShanghai,
   shanghaiWin,
@@ -832,5 +833,38 @@ describe("Around the Clock V5 policies", () => {
   ] as const)("dartsInBed %j: wedge %i, strict %i", (rings, wedge, strict) => {
     expect(dartsInBed(rings, "WEDGE")).toBe(wedge);
     expect(dartsInBed(rings, "STRICT")).toBe(strict);
+  });
+});
+
+describe("restartOnEnd", () => {
+  const runs = { ended: 1, completed: 1, best: 40 };
+  const played = {
+    ...initialTrackSeat(SEAT, { runs }),
+    targetIndex: 5,
+    score: 50,
+  };
+
+  it("books a cleared run and restarts at zero", () => {
+    expect(restartOnEnd({ ...played, status: "DONE" })).toMatchObject({
+      targetIndex: 0,
+      score: 0,
+      status: "IN_PROGRESS",
+      ext: { runs: { ended: 2, completed: 2, best: 50 } },
+    });
+  });
+
+  it("books a failed run without completing it", () => {
+    expect(
+      restartOnEnd({ ...played, score: 10, status: "OUT" }).ext.runs,
+    ).toEqual({ ended: 2, completed: 1, best: 40 });
+  });
+
+  it("leaves a run in progress, and a seat that plays one run, alone", () => {
+    expect(restartOnEnd(played)).toBe(played);
+    const single = {
+      ...initialTrackSeat(SEAT, { runs: null }),
+      status: "DONE" as const,
+    };
+    expect(restartOnEnd(single)).toBe(single);
   });
 });

@@ -1,5 +1,5 @@
 import { createPresetSetupController } from "@lib/game/setup-controller";
-import { MARKS_DEFAULT_MINUTES, marksMinutesOf } from "./marks-duration";
+import { takeTimedRunMinutes } from "./timed-run-duration";
 import type { RulesetVersionKey } from "@lib/types";
 import type { TimedMarksSetupContext } from "./types";
 
@@ -23,7 +23,7 @@ export function marksSetupController(options: {
   const { versions, ...shared } = options;
   return {
     durationType: "UNTIMED" as TimedMarksSetupContext["durationType"],
-    durationValue: MARKS_DEFAULT_MINUTES as number | string | null,
+    durationValue: null as TimedMarksSetupContext["durationValue"],
     ...createPresetSetupController<TimedMarksSetupContext>({
       ...shared,
       rulesetVersionKey: (ctx) => {
@@ -32,10 +32,9 @@ export function marksSetupController(options: {
       },
       configOverrides: (ctx) => {
         if (!isTimed(ctx)) return undefined;
-        ctx.durationValue = marksMinutesOf(ctx.durationValue);
         return {
           duration_type: "MINUTES",
-          duration_value: ctx.durationValue,
+          duration_value: takeTimedRunMinutes(ctx),
         };
       },
     }),

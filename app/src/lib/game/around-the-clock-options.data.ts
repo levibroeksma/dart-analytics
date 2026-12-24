@@ -57,11 +57,6 @@ export const CLOCK_ON_FAIL = {
   hint: "onFail === 'GAME_OVER' ? 'One failed visit ends your run.' : 'A failed visit drops you back one.'",
 };
 
-export const CLOCK_DURATIONS = [
-  { value: "UNTIMED", label: "Untimed" },
-  { value: "MINUTES", label: "Timed" },
-];
-
 /** Which darts share a bed in Three in a Bed, as `ToggleSetting` props. */
 export const CLOCK_BED_RULE = {
   label: "BED",

@@ -88,7 +88,7 @@ Before play, a **config screen** shows the session presets.
 | Setting    | V1 preset                                                   | On config screen (V1) |
 | ---------- | ----------------------------------------------------------- | --------------------- |
 | Players    | 1 seat, solo practice; V2 adds a second seat (1v1)          | Shown, chosen by seat |
-| Format     | Close out, or Time (V3, 3 to 30 minutes, 10 by default)     | Editable, solo only   |
+| Duration   | Untimed, or Timed (V3, 3 to 30 minutes, 10 by default)      | Editable, solo only   |
 | Objectives | 20–15 + Bull                                                | Shown, locked         |
 | Variant    | Classic (highest score wins with all closed)                | Shown, locked         |
 

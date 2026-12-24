@@ -12,8 +12,8 @@ import {
   marksClockActions,
   marksRunsResult,
   playMarksAgain,
-  resumeMarksCountdown,
 } from "@lib/game/marks-timed-play";
+import { resumeTimedRun } from "@lib/game/timed-run-play";
 import {
   duelWinningSideKey,
   marksObjectiveLabel,
@@ -177,7 +177,7 @@ export function cricketPlay() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: resumeMarksCountdown<CricketEngine>,
+      afterInit: (context: CricketPlayContext) => resumeTimedRun(context),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),

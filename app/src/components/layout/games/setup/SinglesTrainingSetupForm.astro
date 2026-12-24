@@ -3,16 +3,23 @@
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
+import TimedRunFields from "./TimedRunFields.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 import UserSection from "./UserSection.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
 import { ORDER_MODE_LABELS } from "@lib/game/play-subtitle";
+import {
+  timedRunMinuteBounds,
+  TIMED_RUN_DEFAULT_MINUTES,
+} from "@lib/game/timed-run-duration";
 
 // Data
+const minutes = timedRunMinuteBounds();
+
 const infoSection = {
   title: "Singles training rules",
   description:
-    "One target at a time, three darts each: 1 through 20 and bull (or 1-20 only), in the order you choose below. Single = 1 point, double = 2, treble = 3 — only on the current target. On the bull, outer = 1 point, inner = 2, no treble. Misses score 0. The session ends once every target has been visited once. Hard requires at least 1 dart on target each visit, Extreme at least 2, Pro (Professional) all 3 — miss the requirement and it's game over. Accuracy mode only scores the outer (large) single ring on a number target, or either bull ring — misses, doubles, trebles, the inner single, and the wrong target all score nothing. 180 plays 1-20 only and scores single 1, double 1, treble 3, so a perfect run is 180.",
+    "One target at a time, three darts each: 1 through 20 and bull (or 1-20 only), in the order you choose below. Single = 1 point, double = 2, treble = 3 — only on the current target. On the bull, outer = 1 point, inner = 2, no treble. Misses score 0. The session ends once every target has been visited once. Hard requires at least 1 dart on target each visit, Extreme at least 2, Pro (Professional) all 3 — miss the requirement and it's game over. Accuracy mode only scores the outer (large) single ring on a number target, or either bull ring — misses, doubles, trebles, the inner single, and the wrong target all score nothing. 180 plays 1-20 only and scores single 1, double 1, treble 3, so a perfect run is 180. Timed (solo only) starts a new run each time one ends, until the clock runs out; your best run counts.",
 };
 
 const orderModeOpts = Object.entries(ORDER_MODE_LABELS).map(
@@ -83,6 +90,13 @@ const boardScoringModeOpts = [
           label="SCORING"
           model="scoringMode"
           options={keypadScoringModeOpts}
+        />
+      </template>
+      <template x-if="guests.length === 0 && !bot">
+        <TimedRunFields
+          minutes={minutes}
+          defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+          hint={`${minutes.min}–${minutes.max} minutes, solo only. A new run starts when one ends.`}
         />
       </template>
     </div>
