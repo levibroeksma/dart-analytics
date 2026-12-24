@@ -592,7 +592,7 @@ A game is routine-eligible only when all of the following hold at once:
 - its ruleset version declares both `ANALYTICS` and `VISUAL_BOARD` in `RULESET_CAPABILITIES` (§13);
 - the ruleset version key is listed in **both** `ROUTINE_GAME_STEPS` (server) and `STEP_ADAPTERS` (client).
 
-Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `BASEBALL_V2` (2026-12-24, [pending:baseball-v2-timed]), `BOBS27_V3` and `501_V3` (2026-12-24, [pending:bobs27-v3-timed-routine-step]). `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
+Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `BASEBALL_V2` (2026-12-24, [pending:baseball-v2-timed]), `BOBS27_V3` and `501_V3` (2026-12-24, D0655). `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
 
 ---
 
