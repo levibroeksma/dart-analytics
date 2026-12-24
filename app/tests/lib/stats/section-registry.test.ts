@@ -310,8 +310,13 @@ describe("statistics section registry", () => {
       computeSite: "server",
       bucketable: true,
       includesAbandoned: false,
-      configSensitive: ["ruleset_version_key", "difficulty", "scoring_mode"],
-      version: 1,
+      configSensitive: [
+        "ruleset_version_key",
+        "difficulty",
+        "scoring_mode",
+        "target_set",
+      ],
+      version: 2,
     });
     expect(SECTIONS["shanghai-count"]).toMatchObject({
       requires: ["intent-derived"],

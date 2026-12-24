@@ -11,14 +11,15 @@ import type {
 
 /**
  * `training-result`'s grouping fields (#738), mirroring `section-registry.ts`'s
- * `configSensitive` for this section. Doubles Training has neither
- * `difficulty` nor `scoring_mode`, so both render empty for it and its
- * groups split on ruleset version alone.
+ * `configSensitive` for this section. A field a config lacks renders empty:
+ * Doubles Training has none but the ruleset version, and Singles Training has
+ * `target_set` from V4 on.
  */
 const CONFIG_SENSITIVE = [
   "ruleset_version_key",
   "difficulty",
   "scoring_mode",
+  "target_set",
 ] as const;
 
 type BucketAccumulator = {

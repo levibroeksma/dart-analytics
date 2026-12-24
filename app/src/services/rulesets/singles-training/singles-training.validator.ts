@@ -1,4 +1,9 @@
-import { SinglesConfig, SinglesV2Config, SinglesV3Config } from "@lib/types";
+import {
+  SinglesConfig,
+  SinglesV2Config,
+  SinglesV3Config,
+  SinglesV4Config,
+} from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import { createThreeDartValidator } from "../three-dart.validator";
 import { isVisualBoardCapture } from "../visual-board.validator";
@@ -29,17 +34,18 @@ export const singlesTrainingV2Validator: RulesetValidator =
   });
 
 /**
- * V3 adds one rule V1/V2 have no need for: ACCURACY only means anything
- * under coordinate capture — only VISUAL_BOARD can tell an outer single
- * from an inner one, while DETAILED_DARTS's per-dart keypad only ever
- * emits a generic "SINGLE" zone key. Composes `createThreeDartValidator`'s
- * base validator (per `three-dart.validator.ts`'s own guidance) rather
- * than forking it.
+ * ACCURACY only means anything under coordinate capture: VISUAL_BOARD can
+ * tell an outer single from an inner one, while DETAILED_DARTS's per-dart
+ * keypad only ever emits a generic "SINGLE" zone key. Composes
+ * `createThreeDartValidator`'s base validator (per
+ * `three-dart.validator.ts`'s own guidance) rather than forking it.
  */
-export const singlesTrainingV3Validator: RulesetValidator = (() => {
+function createScoringModeValidator(
+  configSchema: typeof SinglesV3Config | typeof SinglesV4Config,
+): RulesetValidator {
   const base = createThreeDartValidator({
     label: "Singles Training",
-    configSchema: SinglesV3Config,
+    configSchema,
     dartlessIssue: DARTLESS_ISSUE,
   });
   return {
@@ -61,4 +67,10 @@ export const singlesTrainingV3Validator: RulesetValidator = (() => {
       return result;
     },
   };
-})();
+}
+
+export const singlesTrainingV3Validator =
+  createScoringModeValidator(SinglesV3Config);
+
+export const singlesTrainingV4Validator =
+  createScoringModeValidator(SinglesV4Config);

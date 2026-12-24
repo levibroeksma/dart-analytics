@@ -2,12 +2,12 @@
 status: canonical
 scope: architecture/statistics/sections
 read-when: adding, changing, or choosing insight sections for a statistics game page
-updated: 2026-11-26
+updated: 2026-12-24
 -->
 
 # Statistics — Section Catalog
 
-> **Version:** 1.18.0 (2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
+> **Version:** 1.19.0 (2026-12-24, `training-result` groups by `target_set`, [pending:singles-training-v4]; prior 1.18.0 2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
 >
 > The shared insight-section library and the section list of each game page.
 > Registry fields, tags, compute sites and the query contract are defined once in
@@ -125,7 +125,7 @@ aimed at" (D370 decision 1). The target maps to an aim key:
 
 | Game | `NUMBER` target | `BULL` target |
 | ---- | --------------- | ------------- |
-| Singles Training (V1–V3) | `NUMBER:n` (any ring) | `BULL:25` (either ring) |
+| Singles Training (V1–V4) | `NUMBER:n` (any ring) | `BULL:25` (either ring); never reached in a V4 run without the bull |
 | Shanghai (V1–V3) | `NUMBER:n` | never reached |
 | Around the Clock, `segmentRule = ANY` | `NUMBER:n` | `BULL:25` |
 | Around the Clock, `segmentRule = OUTER_SINGLE` | `OUTER_SINGLE:n` | `BULL:25` |
@@ -269,8 +269,9 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
   count of hit visits (Doubles Training); `sessions`/`total` sum and `best`
   takes the max, so the mean (`total / sessions`) is derived client-side and
   higher is better for both games. `configSensitive: ["ruleset_version_key",
-  "difficulty", "scoring_mode"]` — Hard/Extreme and Accuracy runs never blend
-  into one personal best (D396).
+  "difficulty", "scoring_mode", "target_set"]` — Hard/Extreme, Accuracy, 180 and
+  1–20-only runs never blend into one personal best (D396,
+  [pending:singles-training-v4]). Section version 2 (2026-12-24).
 - **`atc-darts-per-target`**: `Record<configGroupKey, Record<TargetKey, {
   darts, cleared }>>`. A dart counts against the aim before it; a target
   *clears* when the fold moves past it (next path index, a lap, or
@@ -338,7 +339,7 @@ version 1 and `configSensitive: []`; `sampleSize` is the resolved darts
 
 ## 2.2 Ruleset versions
 
-Versions that change scoring or difficulty (Singles V1–V3, Shanghai V1–V3, 121
+Versions that change scoring or difficulty (Singles V1–V4, Shanghai V1–V3, 121
 V1/V2, Around the Clock V1/V2) put `ruleset_version_key` in `configSensitive`:
 results are grouped or filtered per version, never blended. `configSensitive`
 governs **result-shaped** sections — `session-result` and `ladder-progress`,

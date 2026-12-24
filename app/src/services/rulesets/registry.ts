@@ -57,6 +57,7 @@ import { shanghaiV3Validator } from "./shanghai/shanghai.validator";
 import { singlesTrainingValidator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV2Validator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV3Validator } from "./singles-training/singles-training.validator";
+import { singlesTrainingV4Validator } from "./singles-training/singles-training.validator";
 import { tuodValidator } from "./tuod/tuod.validator";
 
 const REGISTRY: Record<string, RulesetValidator> = {
@@ -66,6 +67,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SINGLES_V1: singlesTrainingValidator,
   SINGLES_V2: singlesTrainingV2Validator,
   SINGLES_V3: singlesTrainingV3Validator,
+  SINGLES_V4: singlesTrainingV4Validator,
   DOUBLES_TRAINING_V1: doublesTrainingValidator,
   "501_V1": fiveOhOneValidator,
   "501_V2": fiveOhOneV2Validator,

@@ -67,6 +67,7 @@ const EVERY_RULESET = [
   "SINGLES_V1",
   "SINGLES_V2",
   "SINGLES_V3",
+  "SINGLES_V4",
   "SNOOKER_DARTS_V1",
   "STEEPLECHASE_V1",
   "TACTICS_V1",
@@ -132,6 +133,7 @@ const VISUAL_RULESETS = [
   "SINGLES_V1",
   "SINGLES_V2",
   "SINGLES_V3",
+  "SINGLES_V4",
   "SNOOKER_DARTS_V1",
   "STEEPLECHASE_V1",
   "TACTICS_V1",
@@ -295,6 +297,7 @@ describe("RULESET_DARTBOT", () => {
       "SHANGHAI_V3",
       "SINGLES_V1",
       "SINGLES_V3",
+      "SINGLES_V4",
       "TUOD_V1",
     ]);
   });
@@ -350,6 +353,10 @@ describe("supportsDartbot", () => {
 
   it("accepts Singles Training V3, now that its 2-seat admission is wired (#290)", () => {
     expect(supportsDartbot("SINGLES_V3")).toBe(true);
+  });
+
+  it("accepts Singles Training V4", () => {
+    expect(supportsDartbot("SINGLES_V4")).toBe(true);
   });
 
   it("rejects Singles V2, which no setup screen creates a session on", () => {

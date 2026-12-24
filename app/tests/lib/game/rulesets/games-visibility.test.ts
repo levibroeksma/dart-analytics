@@ -352,6 +352,9 @@ describe("cardForRuleset", () => {
     expect(cardForRuleset(GAME_CARDS, "SINGLES_V3")?.rulesetVersionKey).toBe(
       "SINGLES_V1",
     );
+    expect(cardForRuleset(GAME_CARDS, "SINGLES_V4")?.rulesetVersionKey).toBe(
+      "SINGLES_V1",
+    );
   });
 
   it("keeps a ruleset's own card over the primary one", () => {
