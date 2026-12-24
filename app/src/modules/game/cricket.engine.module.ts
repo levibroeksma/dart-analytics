@@ -21,12 +21,7 @@ import type {
   MarksRules,
 } from "./types";
 
-export {
-  bestMarksRun,
-  effectiveMarks,
-  marksPerRound,
-  marksTotals,
-} from "./marks-close.module";
+export { effectiveMarks, marksPerRound } from "./marks-close.module";
 
 /** The seven Classic Cricket objectives in display order; the bull is `BULL_TARGET_NUMBER`. */
 export const CRICKET_OBJECTIVES: readonly number[] = [

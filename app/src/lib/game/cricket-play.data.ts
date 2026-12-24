@@ -3,7 +3,6 @@ import {
   boardPlayActions,
   botVisualBoardData,
   playScreenActions,
-  timedPlayData,
 } from "@lib/game/play-screen.data";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { botThrowObservation } from "@lib/game/play-bot-seat";
@@ -182,7 +181,6 @@ export function cricketPlay() {
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
-    ...timedPlayData(),
     ...marksClockActions(),
 
     ring: "SINGLE" as CricketRing,
