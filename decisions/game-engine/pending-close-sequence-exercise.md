@@ -6,9 +6,9 @@ origin: contemporaneous
 original-date:
 tags: [game-engine, training, exercise, track]
 scope: repository
-decision-makers: [agent]
+decision-makers: [owner, agent]
 consulted: []
-informed: [owner]
+informed: []
 supersedes:
 superseded-by:
 ---
@@ -38,7 +38,7 @@ Chosen option: "Every visit is three darts at one target, also after it closed",
 * Bad, because the darts after a burn-dart close count without being able to help.
 
 ### Confidence
-Medium: the 60-dart figure supports it, but no source states the rule. The owner is asked on the design approval card.
+High: the 60-dart figure supports it, and the owner approved the reading with the screens on 2026-12-24.
 
 ### Revisit When
 The owner prefers the leftover dart at the next target, or wants the short train or an untimed run.
@@ -60,4 +60,4 @@ The owner prefers the leftover dart at the next target, or wants the short train
 * Bad, because a perfect run is 40 darts and visits differ in length.
 
 ## Evidence / More Information
-Decided: 2026-12-24 (agent, on the owner's standing instruction to build the unbuilt exercises and ask only when unclear). Rules: `docs/game-rules/training/exercises/mikkos-megatrain.md`. Sources: https://dolfdarts.com/games/mikkos-megatrain, https://dartsworld.com/2022/07/mikkos-megatrain/. Engine: `app/src/modules/training/exercises/close-sequence.engine.module.ts`. Seed: `database/seeds/0102_close_sequence_exercise_type.sql`.
+Decided: 2026-12-24 (agent, on the owner's standing instruction to build the unbuilt exercises and ask only when unclear; approved by the owner the same day). Rules: `docs/game-rules/training/exercises/mikkos-megatrain.md`. Sources: https://dolfdarts.com/games/mikkos-megatrain, https://dartsworld.com/2022/07/mikkos-megatrain/. Engine: `app/src/modules/training/exercises/close-sequence.engine.module.ts`. Seed: `database/seeds/0102_close_sequence_exercise_type.sql`.
