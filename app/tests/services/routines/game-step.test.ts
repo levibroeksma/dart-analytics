@@ -6,7 +6,11 @@ import {
 } from "@services/routines/game-step";
 import { RULESET_CAPABILITIES } from "@lib/game/rulesets/capabilities";
 import { getRulesetValidator } from "@services/rulesets/registry";
-import { AroundTheClockV2Config, SinglesV5Config } from "@lib/types";
+import {
+  AroundTheClockV2Config,
+  ShanghaiV4Config,
+  SinglesV5Config,
+} from "@lib/types";
 
 describe("routine game steps", () => {
   it("lists exactly the timed-mode games", () => {
@@ -17,6 +21,7 @@ describe("routine game steps", () => {
       "BOBS27_V3",
       "CRICKET_V3",
       "SCORE_TRAINING_V1",
+      "SHANGHAI_V4",
       "SINGLES_V5",
       "TUOD_V1",
     ]);
@@ -76,6 +81,23 @@ describe("routine game steps", () => {
     expect(singles).toMatchObject({
       duration_type: "MINUTES",
       duration_value: 12,
+    });
+  });
+
+  it("applies the step's minutes to Shanghai, leaving a config its schema accepts", () => {
+    const config: Record<string, unknown> = {
+      difficulty: "NORMAL",
+      range_start: 1,
+      range_end: 10,
+      instant_win: false,
+      duration_type: "MINUTES",
+      duration_value: 10,
+    };
+    ROUTINE_GAME_STEPS.SHANGHAI_V4.applyStepDuration(config, 8);
+    expect(ShanghaiV4Config.safeParse(config).success).toBe(true);
+    expect(config).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 8,
     });
   });
 

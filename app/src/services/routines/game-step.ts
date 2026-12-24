@@ -61,6 +61,11 @@ export const ROUTINE_GAME_STEPS: Record<string, RoutineGameStepHook> = {
     applyStepDuration: minutesInto,
     minuteBounds: timedRunMinuteBounds(),
   },
+  SHANGHAI_V4: {
+    rulesetVersionKey: "SHANGHAI_V4",
+    applyStepDuration: minutesInto,
+    minuteBounds: timedRunMinuteBounds(),
+  },
   BOBS27_V3: {
     rulesetVersionKey: "BOBS27_V3",
     applyStepDuration: minutesInto,

@@ -3,13 +3,13 @@
   "rows": {
     "health_score": {
       "dir": "min",
-      "now": 94.4,
+      "now": 94.6,
       "target": 95.0
     },
     "mi_average": {
       "dir": "min",
       "margin": 0.2,
-      "now": 90.9,
+      "now": 90.8,
       "target": 91.0
     },
     "mi_lowest_file": {
@@ -34,12 +34,12 @@
     },
     "dup_pct_weak": {
       "dir": "max",
-      "now": 1.7,
+      "now": 1.5,
       "target": 1.0
     },
     "dup_pct_semantic": {
       "dir": "max",
-      "now": 15.6,
+      "now": 15.8,
       "target": 12.0
     }
   }

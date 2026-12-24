@@ -33,6 +33,7 @@ describe("timed surfaces pause", () => {
       "game/marks-timed-play.ts",
       "game/one-twenty-one-play.data.ts",
       "game/score-training-play.data.ts",
+      "game/shanghai-play.data.ts",
       "game/singles-training-play.data.ts",
       "game/tuod-play.data.ts",
       "training/routines/routine-play.data.ts",

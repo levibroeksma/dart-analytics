@@ -222,11 +222,16 @@ export type ShanghaiSeatState = SeatState & {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  /** A timed game's finished runs, and the sum of their scores; absent when untimed. */
+  runs?: RunTally;
+  banked?: number;
 };
 
 export type ShanghaiState = MultiSeatState<ShanghaiSeatState> & {
   status: "IN_PROGRESS" | "SHANGHAI" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Set once a timed game's clock has ended. */
+  timerExpired?: boolean;
 };
 
 /** Shanghai's Track extras: the open visit's hit zones (`null` per miss) and whether the seat hit a Shanghai. */
@@ -236,6 +241,8 @@ export type ShanghaiTrackExt = {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  runs: RunTally | null;
+  banked: number;
 };
 
 /**

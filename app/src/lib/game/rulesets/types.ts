@@ -615,6 +615,36 @@ export const ShanghaiV3Config = z
   });
 
 /**
+ * Shanghai V4 adds a timed game over V3: runs of the range repeat until the
+ * clock ends. A timed game is always score-only, since a Shanghai would end
+ * it before the clock does.
+ */
+export const ShanghaiV4Config = z
+  .object({
+    ...ShanghaiV3Config.shape,
+    duration_type: z.enum(["UNTIMED", "MINUTES"]),
+    duration_value: z.number().int().nullable(),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    refineClockDuration(val, ctx);
+    if (val.range_start > val.range_end) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["range_start"],
+        message: "range_start must not exceed range_end",
+      });
+    }
+    if (val.duration_type === "MINUTES" && val.instant_win) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["instant_win"],
+        message: "instant_win needs an untimed game",
+      });
+    }
+  });
+
+/**
  * 121 v1 locks every rule (start target, cap, dart budget, fail rule) with
  * nothing left to configure — a genuinely empty `.strict()` object, exactly
  * like `ShanghaiConfig`. The selectable rules live in the later versions.
@@ -1163,6 +1193,7 @@ export type RulesetVersionKey =
   | "SHANGHAI_V1"
   | "SHANGHAI_V2"
   | "SHANGHAI_V3"
+  | "SHANGHAI_V4"
   | "121_V1"
   | "121_V2"
   | "121_V3"
@@ -1249,6 +1280,7 @@ export const RULESET_CONFIGS: Record<
   SHANGHAI_V1: ShanghaiConfig,
   SHANGHAI_V2: ShanghaiV2Config,
   SHANGHAI_V3: ShanghaiV3Config,
+  SHANGHAI_V4: ShanghaiV4Config,
   "121_V1": OneTwentyOneConfig,
   "121_V2": OneTwentyOneV2Config,
   "121_V3": OneTwentyOneV3Config,
@@ -1344,6 +1376,7 @@ export type FiveOhOneV3ConfigData = z.infer<typeof FiveOhOneV3Config>;
 export type TuodConfigData = z.infer<typeof TuodConfig>;
 export type ShanghaiV2ConfigData = z.infer<typeof ShanghaiV2Config>;
 export type ShanghaiV3ConfigData = z.infer<typeof ShanghaiV3Config>;
+export type ShanghaiV4ConfigData = z.infer<typeof ShanghaiV4Config>;
 
 export type KillerConfigData = z.infer<typeof KillerConfig>;
 
@@ -1538,6 +1571,12 @@ export type ShanghaiV3Snapshot = ShanghaiV2Snapshot & {
   rangeStart: ShanghaiV3ConfigData["range_start"];
   rangeEnd: ShanghaiV3ConfigData["range_end"];
   instantWin: ShanghaiV3ConfigData["instant_win"];
+};
+
+/** Shanghai V4 carries V3's fields plus the clock; `durationValue` is null for an untimed game. */
+export type ShanghaiV4Snapshot = ShanghaiV3Snapshot & {
+  durationType: ShanghaiV4ConfigData["duration_type"];
+  durationValue: ShanghaiV4ConfigData["duration_value"];
 };
 
 /** 121 v1 has nothing to configure — no fields to carry. */
@@ -1770,104 +1809,107 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                               ? ShanghaiV2Snapshot
                               : K extends "SHANGHAI_V3"
                                 ? ShanghaiV3Snapshot
-                                : K extends "121_V1"
-                                  ? OneTwentyOneSnapshot
-                                  : K extends "121_V2"
-                                    ? OneTwentyOneV2Snapshot
-                                    : K extends "121_V3"
-                                      ? OneTwentyOneV3Snapshot
-                                      : K extends "AROUND_THE_CLOCK_V1"
-                                        ? AroundTheClockSnapshot
-                                        : K extends "AROUND_THE_CLOCK_V2"
-                                          ? AroundTheClockV2Snapshot
-                                          : K extends "AROUND_THE_CLOCK_V3"
-                                            ? AroundTheClockV3Snapshot
-                                            : K extends "AROUND_THE_CLOCK_V5"
-                                              ? AroundTheClockV5Snapshot
-                                              : K extends
-                                                    "CRICKET_V1" | "CRICKET_V2"
-                                                ? CricketSnapshot
-                                                : K extends "CRICKET_V3"
-                                                  ? MarksTimedSnapshot
-                                                  : K extends
-                                                        | "TACTICS_V1"
-                                                        | "TACTICS_V2"
-                                                    ? TacticsSnapshot
-                                                    : K extends "KILLER_V1"
-                                                      ? KillerSnapshot
-                                                      : K extends "FOLLOW_THE_LEADER_V1"
-                                                        ? FollowTheLeaderSnapshot
-                                                        : K extends "MICKEY_MOUSE_V1"
-                                                          ? MickeyMouseSnapshot
-                                                          : K extends "PRISONER_V1"
-                                                            ? PrisonerSnapshot
-                                                            : K extends "FIVES_V1"
-                                                              ? FivesSnapshot
-                                                              : K extends "ACE_V1"
-                                                                ? AceSnapshot
-                                                                : K extends "BULL_500_V1"
-                                                                  ? Bull500Snapshot
-                                                                  : K extends "GOTCHA_V1"
-                                                                    ? GotchaSnapshot
-                                                                    : K extends "INDY_500_V1"
-                                                                      ? Indy500Snapshot
-                                                                      : K extends "CASTLE_V1"
-                                                                        ? CastleSnapshot
-                                                                        : K extends "ENGLISH_CRICKET_V1"
-                                                                          ? EnglishCricketSnapshot
-                                                                          : K extends "HARE_AND_HOUNDS_V1"
-                                                                            ? HareAndHoundsSnapshot
-                                                                            : K extends "FOOTBALL_DARTS_V1"
-                                                                              ? FootballDartsSnapshot
-                                                                              : K extends "WARFARE_V1"
-                                                                                ? WarfareSnapshot
-                                                                                : K extends "GOLD_HUNT_V1"
-                                                                                  ? GoldHuntSnapshot
-                                                                                  : K extends "GOLF_DARTS_V1"
-                                                                                    ? GolfDartsSnapshot
-                                                                                    : K extends "BOWLING_DARTS_V1"
-                                                                                      ? BowlingDartsSnapshot
-                                                                                      : K extends "DOLF_V1"
-                                                                                        ? DolfSnapshot
-                                                                                        : K extends "OVERS_V1"
-                                                                                          ? OversSnapshot
-                                                                                          : K extends "KNOCKOUT_V1"
-                                                                                            ? KnockoutSnapshot
-                                                                                            : K extends "HIGH_AND_LOW_V1"
-                                                                                              ? HighAndLowSnapshot
-                                                                                              : K extends "SHOOT_OUT_V1"
-                                                                                                ? ShootOutSnapshot
-                                                                                                : K extends "STEEPLECHASE_V1"
-                                                                                                  ? SteeplechaseSnapshot
-                                                                                                  : K extends "MULLIGAN_V1"
-                                                                                                    ? MulliganSnapshot
-                                                                                                    : K extends "SCRAM_V1"
-                                                                                                      ? ScramSnapshot
-                                                                                                      : K extends "BINGO_DARTS_V1"
-                                                                                                        ? BingoDartsSnapshot
-                                                                                                        : K extends "BLACKJACK_DARTS_V1"
-                                                                                                          ? BlackjackDartsSnapshot
-                                                                                                          : K extends "SHOVE_HAPENNY_V1"
-                                                                                                            ? ShoveHapennySnapshot
-                                                                                                            : K extends "NOUGHTS_AND_CROSSES_V1"
-                                                                                                              ? NoughtsAndCrossesSnapshot
-                                                                                                              : K extends "TENNIS_DARTS_V1"
-                                                                                                                ? TennisDartsSnapshot
-                                                                                                                : K extends "ACES_V1"
-                                                                                                                  ? AcesSnapshot
-                                                                                                                  : K extends "BOWLS_DARTS_V1"
-                                                                                                                    ? BowlsDartsSnapshot
-                                                                                                                    : K extends "LAWN_DARTS_V1"
-                                                                                                                      ? LawnDartsSnapshot
-                                                                                                                      : K extends "NEIGHBOURS_V1"
-                                                                                                                        ? NeighboursSnapshot
-                                                                                                                        : K extends "BATTLESHIP_DARTS_V1"
-                                                                                                                          ? BattleshipDartsSnapshot
-                                                                                                                          : K extends "SNOOKER_DARTS_V1"
-                                                                                                                            ? SnookerDartsSnapshot
-                                                                                                                            : K extends "POKER_DARTS_V1"
-                                                                                                                              ? PokerDartsSnapshot
-                                                                                                                              : BaseballSnapshot;
+                                : K extends "SHANGHAI_V4"
+                                  ? ShanghaiV4Snapshot
+                                  : K extends "121_V1"
+                                    ? OneTwentyOneSnapshot
+                                    : K extends "121_V2"
+                                      ? OneTwentyOneV2Snapshot
+                                      : K extends "121_V3"
+                                        ? OneTwentyOneV3Snapshot
+                                        : K extends "AROUND_THE_CLOCK_V1"
+                                          ? AroundTheClockSnapshot
+                                          : K extends "AROUND_THE_CLOCK_V2"
+                                            ? AroundTheClockV2Snapshot
+                                            : K extends "AROUND_THE_CLOCK_V3"
+                                              ? AroundTheClockV3Snapshot
+                                              : K extends "AROUND_THE_CLOCK_V5"
+                                                ? AroundTheClockV5Snapshot
+                                                : K extends
+                                                      | "CRICKET_V1"
+                                                      | "CRICKET_V2"
+                                                  ? CricketSnapshot
+                                                  : K extends "CRICKET_V3"
+                                                    ? MarksTimedSnapshot
+                                                    : K extends
+                                                          | "TACTICS_V1"
+                                                          | "TACTICS_V2"
+                                                      ? TacticsSnapshot
+                                                      : K extends "KILLER_V1"
+                                                        ? KillerSnapshot
+                                                        : K extends "FOLLOW_THE_LEADER_V1"
+                                                          ? FollowTheLeaderSnapshot
+                                                          : K extends "MICKEY_MOUSE_V1"
+                                                            ? MickeyMouseSnapshot
+                                                            : K extends "PRISONER_V1"
+                                                              ? PrisonerSnapshot
+                                                              : K extends "FIVES_V1"
+                                                                ? FivesSnapshot
+                                                                : K extends "ACE_V1"
+                                                                  ? AceSnapshot
+                                                                  : K extends "BULL_500_V1"
+                                                                    ? Bull500Snapshot
+                                                                    : K extends "GOTCHA_V1"
+                                                                      ? GotchaSnapshot
+                                                                      : K extends "INDY_500_V1"
+                                                                        ? Indy500Snapshot
+                                                                        : K extends "CASTLE_V1"
+                                                                          ? CastleSnapshot
+                                                                          : K extends "ENGLISH_CRICKET_V1"
+                                                                            ? EnglishCricketSnapshot
+                                                                            : K extends "HARE_AND_HOUNDS_V1"
+                                                                              ? HareAndHoundsSnapshot
+                                                                              : K extends "FOOTBALL_DARTS_V1"
+                                                                                ? FootballDartsSnapshot
+                                                                                : K extends "WARFARE_V1"
+                                                                                  ? WarfareSnapshot
+                                                                                  : K extends "GOLD_HUNT_V1"
+                                                                                    ? GoldHuntSnapshot
+                                                                                    : K extends "GOLF_DARTS_V1"
+                                                                                      ? GolfDartsSnapshot
+                                                                                      : K extends "BOWLING_DARTS_V1"
+                                                                                        ? BowlingDartsSnapshot
+                                                                                        : K extends "DOLF_V1"
+                                                                                          ? DolfSnapshot
+                                                                                          : K extends "OVERS_V1"
+                                                                                            ? OversSnapshot
+                                                                                            : K extends "KNOCKOUT_V1"
+                                                                                              ? KnockoutSnapshot
+                                                                                              : K extends "HIGH_AND_LOW_V1"
+                                                                                                ? HighAndLowSnapshot
+                                                                                                : K extends "SHOOT_OUT_V1"
+                                                                                                  ? ShootOutSnapshot
+                                                                                                  : K extends "STEEPLECHASE_V1"
+                                                                                                    ? SteeplechaseSnapshot
+                                                                                                    : K extends "MULLIGAN_V1"
+                                                                                                      ? MulliganSnapshot
+                                                                                                      : K extends "SCRAM_V1"
+                                                                                                        ? ScramSnapshot
+                                                                                                        : K extends "BINGO_DARTS_V1"
+                                                                                                          ? BingoDartsSnapshot
+                                                                                                          : K extends "BLACKJACK_DARTS_V1"
+                                                                                                            ? BlackjackDartsSnapshot
+                                                                                                            : K extends "SHOVE_HAPENNY_V1"
+                                                                                                              ? ShoveHapennySnapshot
+                                                                                                              : K extends "NOUGHTS_AND_CROSSES_V1"
+                                                                                                                ? NoughtsAndCrossesSnapshot
+                                                                                                                : K extends "TENNIS_DARTS_V1"
+                                                                                                                  ? TennisDartsSnapshot
+                                                                                                                  : K extends "ACES_V1"
+                                                                                                                    ? AcesSnapshot
+                                                                                                                    : K extends "BOWLS_DARTS_V1"
+                                                                                                                      ? BowlsDartsSnapshot
+                                                                                                                      : K extends "LAWN_DARTS_V1"
+                                                                                                                        ? LawnDartsSnapshot
+                                                                                                                        : K extends "NEIGHBOURS_V1"
+                                                                                                                          ? NeighboursSnapshot
+                                                                                                                          : K extends "BATTLESHIP_DARTS_V1"
+                                                                                                                            ? BattleshipDartsSnapshot
+                                                                                                                            : K extends "SNOOKER_DARTS_V1"
+                                                                                                                              ? SnookerDartsSnapshot
+                                                                                                                              : K extends "POKER_DARTS_V1"
+                                                                                                                                ? PokerDartsSnapshot
+                                                                                                                                : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

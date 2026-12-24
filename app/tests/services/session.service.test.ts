@@ -183,6 +183,33 @@ describe("createSession", () => {
     expect(repo.insertSessionRecords).not.toHaveBeenCalled();
   });
 
+  it("refuses a second seat in timed Shanghai and writes nothing", async () => {
+    const result = await createSession("player-1", {
+      gameTypeKey: "SHANGHAI",
+      rulesetVersionKey: "SHANGHAI_V4",
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "DETAILED_DARTS",
+      config: {
+        source: "inline" as const,
+        config: {
+          difficulty: "NORMAL",
+          range_start: 1,
+          range_end: 10,
+          instant_win: false,
+          duration_type: "MINUTES",
+          duration_value: 10,
+        },
+      },
+      participants: [
+        { participantTypeKey: "PLAYER", sideKey: "A" },
+        { participantTypeKey: "GUEST", displayName: "Guest", sideKey: "B" },
+      ],
+    });
+    expect(result).toMatchObject({ ok: false, code: "VALIDATION_FAILED" });
+    expect(JSON.stringify(result)).toContain("Timed Shanghai is a solo game.");
+    expect(repo.insertSessionRecords).not.toHaveBeenCalled();
+  });
+
   it("mints one PLAYER participant when participants is omitted", async () => {
     const result = await createSession("player-1", inlineRequest);
 

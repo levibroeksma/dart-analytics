@@ -18,6 +18,7 @@ import {
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
   summariseCricketStep,
+  summariseShanghaiStep,
   summariseBobs27Step,
   summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
@@ -343,6 +344,33 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseShanghaiStep reads the game's own results snapshot", () => {
+    const summary = summariseShanghaiStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        score: 24,
+        round: 3,
+        accuracy: "50.00%",
+        trebles: 0,
+        doubles: 0,
+        singles: 3,
+        runs: 2,
+        bestRun: "229",
+        targetAtEnd: "3",
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:SHANGHAI_V4",
+      label: "Shanghai",
+      rows: [
+        { label: "Runs", value: "2" },
+        { label: "Best run", value: "229" },
+        { label: "Accuracy", value: "50.00%" },
+      ],
+    });
+  });
+
   it("summariseBobs27Step reads the game's own results snapshot", () => {
     const summary = summariseBobs27Step(
       ctxWithSeat({
@@ -423,6 +451,7 @@ describe("summarise*Step wrappers", () => {
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
     expect(summariseCricketStep(ctx)).toBeNull();
+    expect(summariseShanghaiStep(ctx)).toBeNull();
     expect(summariseBobs27Step(ctx)).toBeNull();
     expect(summariseFiveOhOneStep(ctx)).toBeNull();
     expect(summariseSinglesTrainingStep(ctx)).toBeNull();
