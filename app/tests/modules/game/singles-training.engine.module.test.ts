@@ -8,6 +8,7 @@ import {
   singlesTrainingEngineFactory,
   singlesTrainingV2EngineFactory,
   singlesTrainingV3EngineFactory,
+  singlesTrainingV4EngineFactory,
 } from "@modules/game/singles-training.engine.module";
 import { numbersPath, targetAt } from "@modules/game/board-progression.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
@@ -21,6 +22,7 @@ import type {
   SinglesSnapshot,
   SinglesV2Snapshot,
   SinglesV3Snapshot,
+  SinglesV4Snapshot,
   Seated,
 } from "@lib/types";
 
@@ -1961,5 +1963,246 @@ describe("SinglesTrainingEngine — three-dart visit boundary", () => {
     expect(reopened).toHaveLength(2);
     expect(reopened[1].darts).toHaveLength(1);
     expect(reopened[1].completedAt).toBeNull();
+  });
+});
+
+describe("Singles Training V4", () => {
+  const NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1);
+  const DUO = [
+    SEATS[0],
+    {
+      ...SEATS[0],
+      participantRef: "participant-2",
+      displayName: "P2",
+      sideKey: "B",
+    },
+  ];
+  const v4 = (
+    over: Partial<Seated<SinglesV4Snapshot>> = {},
+  ): Seated<SinglesV4Snapshot> => ({
+    ...config,
+    targetSet: "NUMBERS_AND_BULL",
+    difficulty: "EASY",
+    scoringMode: "STANDARD",
+    ...over,
+  });
+  const numbersOnly = (
+    over: Partial<Seated<SinglesV4Snapshot>> = {},
+  ): Seated<SinglesV4Snapshot> =>
+    v4({ targetSet: "NUMBERS_ONLY", targetOrder: NUMBERS, ...over });
+  const dart = (
+    hitTargetNumber: number | null,
+    hitZoneKey: DartZoneKey,
+  ): DartObservation => ({
+    hitTargetNumber,
+    hitZoneKey,
+    locationX: null,
+    locationY: null,
+  });
+  type Engine = ReturnType<typeof singlesTrainingV4EngineFactory.create>;
+  /** Records one visit per target, all three darts in `zone`. */
+  const throwVisits = (
+    engine: Engine,
+    targets: number[],
+    zone: DartZoneKey,
+  ) => {
+    for (const target of targets)
+      for (let thrown = 0; thrown < 3; thrown++)
+        engine.record(dart(target, zone));
+  };
+
+  it("registers the shared engine class under SINGLES_V4", () => {
+    expect(getEngineFactory("SINGLES_V4")).toBe(singlesTrainingV4EngineFactory);
+    const engine = singlesTrainingV4EngineFactory.create(v4());
+    expect(engine).toBeInstanceOf(SinglesTrainingEngine);
+    expect(engine.rulesetVersionKey).toBe("SINGLES_V4");
+  });
+
+  it("folds one log under a default V4 exactly as V3 does", () => {
+    const v3: Seated<SinglesV3Snapshot> = {
+      ...config,
+      difficulty: "EASY",
+      scoringMode: "STANDARD",
+    };
+    const zones: DartZoneKey[] = ["SINGLE", "DOUBLE", "TREBLE", "MISS"];
+    const engine = singlesTrainingV3EngineFactory.create(v3);
+    config.targetOrder.forEach((target, index) => {
+      for (let thrown = 0; thrown < 3; thrown++)
+        engine.record(
+          target === 25
+            ? dart(25, "INNER_BULL")
+            : dart(target, zones[(index + thrown) % 4]!),
+        );
+    });
+    expect(engine.state().status).toBe("COMPLETE");
+    expect(foldSinglesTrainingState(engine.facts(), v4())).toEqual(
+      foldSinglesTrainingState(engine.facts(), v3),
+    );
+  });
+
+  describe("PROFESSIONAL", () => {
+    it("advances a visit whose three darts all hit, in any ring", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        v4({ difficulty: "PROFESSIONAL" }),
+      );
+      for (const zone of ["SINGLE", "DOUBLE", "TREBLE"] as const)
+        engine.record(dart(1, zone));
+      expect(engine.state().seats[0]).toMatchObject({
+        status: "IN_PROGRESS",
+        targetIndex: 1,
+        totalPoints: 6,
+      });
+    });
+
+    it("ends the run on two hits and a bounce-out, keeping the points", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        v4({ difficulty: "PROFESSIONAL" }),
+      );
+      engine.record(dart(1, "SINGLE"));
+      engine.record(dart(1, "SINGLE"));
+      expect(engine.wouldComplete(dart(null, "MISS"))).toBe(true);
+      expect(engine.record(dart(null, "MISS")).seats[0]).toMatchObject({
+        status: "LOST",
+        targetIndex: 0,
+        totalPoints: 2,
+      });
+    });
+
+    it("plays out all three darts of a visit that opened with a miss", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        v4({ difficulty: "PROFESSIONAL" }),
+      );
+      engine.record(dart(null, "MISS"));
+      engine.record(dart(1, "SINGLE"));
+      expect(engine.state().status).toBe("IN_PROGRESS");
+    });
+
+    it("gives a duo match to the seat that is still in", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        v4({ difficulty: "PROFESSIONAL", seats: DUO }),
+      );
+      throwVisits(engine, [1], "SINGLE");
+      engine.record(dart(1, "TREBLE"));
+      engine.record(dart(1, "TREBLE"));
+      const state = engine.record(dart(20, "SINGLE"));
+      expect(state.status).toBe("COMPLETE");
+      expect(state.winningSideKey).toBe("A");
+    });
+  });
+
+  describe("NUMBERS_ONLY", () => {
+    it("ends after 20 visits, with a perfect standard run at 180", () => {
+      const engine = singlesTrainingV4EngineFactory.create(numbersOnly());
+      throwVisits(engine, NUMBERS.slice(0, 19), "TREBLE");
+      expect(engine.state().status).toBe("IN_PROGRESS");
+      throwVisits(engine, [20], "TREBLE");
+      expect(engine.state().status).toBe("COMPLETE");
+      expect(engine.state().seats[0].totalPoints).toBe(180);
+    });
+
+    it("scores a perfect accuracy run at 60", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        numbersOnly({ scoringMode: "ACCURACY" }),
+      );
+      throwVisits(engine, NUMBERS, "OUTER_SINGLE");
+      expect(engine.state().seats[0].totalPoints).toBe(60);
+    });
+
+    it("runs High to Low from 20 down to 1", () => {
+      const descending = [...NUMBERS].reverse();
+      const engine = singlesTrainingV4EngineFactory.create(
+        numbersOnly({ orderMode: "HIGH_TO_LOW", targetOrder: descending }),
+      );
+      throwVisits(engine, descending, "SINGLE");
+      expect(engine.state().status).toBe("COMPLETE");
+      expect(engine.state().seats[0].totalPoints).toBe(60);
+    });
+
+    it("reopens number 20 when the last dart is undone, and rebuilds alike", () => {
+      const cfg = numbersOnly({ difficulty: "PROFESSIONAL" });
+      const engine = singlesTrainingV4EngineFactory.create(cfg);
+      throwVisits(engine, NUMBERS, "SINGLE");
+      engine.undo();
+      const { seats, status } = engine.state();
+      expect(status).toBe("IN_PROGRESS");
+      expect(activeTargetOf(seats[0], cfg)).toEqual({
+        kind: "NUMBER",
+        number: 20,
+      });
+      const resumed = singlesTrainingV4EngineFactory.create(
+        cfg,
+        engine.facts(),
+      );
+      expect(resumed.state()).toEqual(engine.state());
+    });
+
+    it.each(["EASY", "HARD", "EXTREME", "PROFESSIONAL"] as const)(
+      "completes under %s with every scoring value",
+      (difficulty) => {
+        for (const [scoringMode, total] of [
+          ["STANDARD", 60],
+          ["ACCURACY", 60],
+          ["ONE_EIGHTY", 60],
+        ] as const) {
+          const engine = singlesTrainingV4EngineFactory.create(
+            numbersOnly({ difficulty, scoringMode }),
+          );
+          throwVisits(engine, NUMBERS, "OUTER_SINGLE");
+          expect(engine.state().status).toBe("COMPLETE");
+          expect(engine.state().seats[0].totalPoints).toBe(total);
+        }
+      },
+    );
+  });
+
+  describe("ONE_EIGHTY", () => {
+    it.each([
+      ["SINGLE", 1],
+      ["INNER_SINGLE", 1],
+      ["OUTER_SINGLE", 1],
+      ["DOUBLE", 1],
+      ["TREBLE", 3],
+      ["MISS", 0],
+    ] as const)("scores a %s on the target %i", (zone, points) => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        numbersOnly({ scoringMode: "ONE_EIGHTY" }),
+      );
+      expect(engine.record(dart(1, zone)).seats[0].totalPoints).toBe(points);
+    });
+
+    it("scores nothing for another number", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        numbersOnly({ scoringMode: "ONE_EIGHTY" }),
+      );
+      expect(engine.record(dart(20, "TREBLE")).seats[0].totalPoints).toBe(0);
+    });
+
+    it("keeps its fixed values whatever ring points the config holds", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        numbersOnly({ scoringMode: "ONE_EIGHTY", pointsDouble: 9 }),
+      );
+      expect(engine.record(dart(1, "DOUBLE")).seats[0].totalPoints).toBe(1);
+    });
+
+    it("totals 180 for a perfect run", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        numbersOnly({ scoringMode: "ONE_EIGHTY" }),
+      );
+      throwVisits(engine, NUMBERS, "TREBLE");
+      expect(engine.state().status).toBe("COMPLETE");
+      expect(engine.state().seats[0].totalPoints).toBe(180);
+    });
+
+    it("reports equal duo totals as a tie", () => {
+      const engine = singlesTrainingV4EngineFactory.create(
+        numbersOnly({ scoringMode: "ONE_EIGHTY", seats: DUO }),
+      );
+      for (const target of NUMBERS)
+        throwVisits(engine, [target, target], "SINGLE");
+      const state = engine.state();
+      expect(state.status).toBe("TIE");
+      expect(state.seats.map((seat) => seat.totalPoints)).toEqual([60, 60]);
+      expect(state.winningSideKey).toBeNull();
+    });
   });
 });

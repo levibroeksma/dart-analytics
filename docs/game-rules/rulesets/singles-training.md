@@ -1,6 +1,6 @@
 # Singles Training
 
-Current version: V3 (shipped 2026-09-12)
+Current version: V4 (shipped 2026-12-24)
 Entry points: standalone
 Game type: `SINGLES_TRAINING`
 Kernel: TRACK
@@ -23,12 +23,12 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Hard: at least 1 dart must hit the target | V2 | All | Shipped as `SinglesV2Config.difficulty = HARD`: V1 had no bust condition at all, so nothing made a visit cost anything |
 | Extreme: at least 2 darts must hit | V2 | All | Shipped as `SinglesV2Config.difficulty = EXTREME`, alongside Hard and for the same reason |
 | Accuracy mode: only outer single / either bull ring scores | V3 | All | Shipped as `SinglesV3Config`: it needs coordinate capture to tell an outer single from an inner one, which only arrived with ANALYTICS + VISUAL_BOARD |
-| Professional: all 3 darts must hit | V2+ | All | Wanted, unscheduled: `SinglesV3Config.difficulty` admits `EASY`/`HARD`/`EXTREME` only, so a fourth level is a new ruleset version |
+| Professional: all 3 darts must hit | V4 | All | Shipped as `SinglesV4Config.difficulty = PROFESSIONAL`: the V3 schema admits 3 levels only, so a fourth needed a new ruleset version |
 | Visit = 3 darts per target | V1 | All | |
 | Track score / hit quality | V1 | All | |
 | Standard dartboard layout (assumed) | V1 | All | |
-| PAW (numbers 1–20 only, no bull round) | V2+ | All | Wanted, unscheduled: `target_order` must hold exactly 21 targets (`app/src/lib/game/rulesets/types.ts:66-70`), so a 20-target run is a new config shape and a new ruleset version |
-| 180 Around the Clock: S=1, D=1, T=3 per dart, numbers 1–20 only | V2+ | All | Wanted, unscheduled: the ladder fits the configured `points_single`/`points_double`/`points_treble` (`app/src/lib/game/rulesets/types.ts:151-153`), but `target_order` is fixed at 21 entries, 1–20 plus the bull (`types.ts:148`), so a bull-less run is a new ruleset version; `scoring_mode` admits `STANDARD`/`ACCURACY` only (`types.ts:150`) |
+| PAW (numbers 1–20 only, no bull round) | V4 | All | Shipped as `SinglesV4Config.target_set = NUMBERS_ONLY`: up to V3 `target_order` must hold exactly 21 targets |
+| 180 Around the Clock: S=1, D=1, T=3 per dart, numbers 1–20 only | V4 | All | Shipped as `SinglesV4Config.scoring_mode = ONE_EIGHTY`: up to V3 `scoring_mode` admits `STANDARD`/`ACCURACY` only and the bull is always played |
 | 180 Around the Clock tiebreak round | Deferred | 1v1 | Blocked on: the round's target is "mutually agreed" in the source, a judgement the app cannot make; the variant reports a tie meanwhile |
 
 ## Identity
@@ -61,11 +61,10 @@ Before play, a **config screen** shows the session presets. In V1 most values ar
 | ---------- | --------------------------------------------------------------- | --------------------- |
 | Players    | 1 seat, plus an optional guest or DartBot seat (every version)  | Editable              |
 | Order      | Low → high, high → low, or randomized — player's choice         | Editable              |
-| Difficulty | Easy — score hits; misses just score 0 for that dart            | Shown, locked         |
+| Difficulty | Easy (default), Hard, Extreme (V2), Professional (V4) — see Later versions | Editable (V2+) |
 | Points     | Single = 1, Double = 2, Treble = 3 (only on the current target) | Shown, locked         |
-| Scoring    | Standard (default) or Accuracy — editable from V3 onward         | Editable (V3+)         |
-| Targets    | 1–20 and bull (21 targets); PAW (V2+) drops the bull             | Editable (V2+)         |
-| Scoring: 180 Around the Clock value (V2+) | 180 Around the Clock as one more Scoring value: S = 1, D = 1, T = 3, numbers 1–20 only — see Open questions | Editable (V2+) |
+| Scoring    | Standard (default), Accuracy (V3), 180 Around the Clock (V4)     | Editable (V3+)         |
+| Targets    | 1–20 and bull (default), or 1–20 only (PAW, V4); fixed at 1–20 under 180 Around the Clock | Editable (V4)         |
 
 ## How to play
 
@@ -98,20 +97,21 @@ N/A.
 ### Ends when
 
 Every target in the order has been visited once — all 21, the numbers 1–20 and
-the bull. Nothing else bounds a run: no clock, no visit budget. From V2, a Hard
-or Extreme run can also end early, the moment a visit fails its mandatory-hit
-requirement.
+the bull, or the 20 numbers when the bull is not played (V4). Nothing else
+bounds a run: no clock, no visit budget. From V2, a Hard or Extreme run can also
+end early, the moment a visit fails its mandatory-hit requirement; from V4 a
+Professional run can too.
 
 **Single:** the one seat plays its own order to the end, or ends early on a
-failed mandatory hit under Hard/Extreme.
+failed mandatory hit under Hard/Extreme/Professional.
 
 **1v1:** both seats play their full order and neither is cut short; the match
 ends once both are done, and the higher training-point total wins, with equal
-totals a tie and no tiebreak. Under Hard/Extreme a failed mandatory hit instead
-ends the match immediately and the other seat wins, whatever the points. Every
-new session is V3, 1v1 included, so Hard/Extreme and Accuracy both apply to a
-guest or DartBot seat (2026-09-19, D329); V1 and V2 sessions still resume and
-replay under their own rules.
+totals a tie and no tiebreak. Under Hard/Extreme/Professional a failed mandatory
+hit instead ends the match immediately and the other seat wins, whatever the points. Every
+new session is V4, 1v1 included, so every difficulty, target set and scoring
+applies to a guest or DartBot seat (2026-12-24); V1, V2 and V3 sessions still
+resume and replay under their own rules.
 
 ### Result
 
@@ -120,13 +120,14 @@ beside both seats' totals, or a tie.
 
 ## Later versions
 
-### Hard / Extreme difficulty
+### Hard / Extreme / Professional difficulty
 
-A difficulty toggle, **Easy** (default), **Hard**, or **Extreme**, editable on the config screen alongside order:
+A difficulty toggle, **Easy** (default), **Hard**, **Extreme**, or **Professional** (V4), editable on the config screen alongside order:
 
 - **Easy:** identical to V1 — score whatever ring is hit; misses just score 0 for that dart. No bust condition.
 - **Hard:** a visit must land at least 1 of its 3 darts on the current section (single, double, or treble on a NUMBER target; outer or inner on BULL) — independent of the ring's point value. Failing at the visit's 3rd dart ends the run immediately: solo, the session ends as a loss; 1v1, the match ends immediately and the other player wins, regardless of either player's own progress or points (Bob's 27-style elimination).
 - **Extreme:** same rule, but at least 2 of the visit's 3 darts must land on the current section.
+- **Professional (V4):** same rule, but all 3 darts must land on the current section, any ring. The check stays at the visit's 3rd dart, so a visit whose 1st dart misses is still thrown in full.
 
 Available under both Recreational and Analytical capture modes, same as V1.
 
@@ -137,21 +138,23 @@ A scoring-mode toggle, **Standard** (default, identical to V1/V2's ring-quality 
 - **Standard:** identical to V1/V2 — single = 1, double = 2, treble = 3 on a NUMBER target; outer bull = 1, inner bull = 2.
 - **Accuracy:** only the outer (large) single ring on a NUMBER target scores — 1 point. A miss, a double, a treble, the inner single, or a hit on the wrong target all score 0 for that dart. On the BULL, either ring (outer or inner) scores 1 point — the bull has no "outer single" equivalent, so the whole segment counts.
 
-Accuracy mode is combinable with Hard/Extreme: the mandatory-hit bust check still counts a dart as "hit" whenever it lands anywhere in the current section (any ring), independent of whether that ring actually scores under Accuracy.
+Accuracy mode is combinable with Hard/Extreme/Professional: the mandatory-hit bust check still counts a dart as "hit" whenever it lands anywhere in the current section (any ring), independent of whether that ring actually scores under Accuracy.
 
-Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture is the only way to distinguish an outer single from an inner one) — the per-dart keypad (`RECREATIONAL` + `DETAILED_DARTS`) only ever records a generic single hit, so the setup screen hides the Accuracy toggle under keypad capture, and the toggle defaults to Standard.
+Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture is the only way to distinguish an outer single from an inner one) — the per-dart keypad (`RECREATIONAL` + `DETAILED_DARTS`) only ever records a generic single hit, so the setup screen offers no Accuracy choice under keypad capture, and the toggle defaults to Standard. From V4 the keypad does show the toggle, with Standard and 180 Around the Clock (2026-12-24).
 
 ### Variants
 
-- **Professional:** all 3 darts must hit
-- **PAW** (Points Around the World): Singles Training Easy over the numbers
+- **Professional:** all 3 darts must hit; see the difficulty section above.
+- **PAW** (Points Around the World): Singles Training over the numbers
   1–20 only — no bull round, so 20 visits and 60 darts. Single 1, double 2,
   treble 3 on the current number: at most 9 a number and 180 a run (186 with
   the bull). Source: dolfdarts.com, "PAW" (https://dolfdarts.com/games/paw,
   read 2026-10-12). Its Reverse PAW is High → low without the bull; its PAW
   with Bull is the 21-target run above, though the source scores the bull
   outer 1 or 2 and inner 3 against this file's outer 1, inner 2. The source is
-  solo; seats follow Singles Training.
+  solo; seats follow Singles Training. PAW combines with every difficulty, every
+  order and Accuracy, where a perfect run is 60 (2026-12-24): each of those
+  rules reads the current number alone.
 - **180 Around the Clock:** the same one-target-per-visit run with another points
   ladder and target set. Per dart on the current number: treble 3, single 1
   (outer or inner), double 1, anything else 0 — a double scores no more than a
@@ -159,6 +162,10 @@ Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture 
   bull: 20 visits, 60 darts, at most 9 a visit and 180 a run. Visits are thrown
   in full and a miss just scores 0, as Easy. In 1v1 the higher total wins and
   equal totals tie, as above; the source's extra tiebreak round is deferred.
+  180 is one of the Scoring values, so it never combines with Accuracy: both
+  redefine the points. It fixes the targets at 1–20. Order stays editable (the
+  source plays 1 → 20, the default) and every difficulty applies; the
+  mandatory-hit check counts any ring, as under Accuracy (2026-12-24).
   Seats stay as this file's — the source allows up to eight, but the cap is 2
   (`app/src/services/session-seats.service.ts#SEAT_CAPS`).
 - **180 Around the Clock tiebreak round:** on equal totals, one more round at a
@@ -177,8 +184,8 @@ Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture 
 | **Low → high**      | V1      | 1, 2, … 20, bull.                                                               |
 | **High → low**      | V1      | Bull, 20, 19, … 1.                                                              |
 | **Random**          | V1      | All 21 targets (1–20 and bull) shuffled together per session; bull can land anywhere. |
-| **PAW**             | V2+     | Singles Training over 1–20 with no bull round; also called Points Around the World. |
-| **180 Around the Clock** | V2+ | Singles Training scored treble 3, single 1, double 1 on the numbers 1–20 only, no bull; a perfect run totals 180. |
+| **PAW**             | V4      | Singles Training over 1–20 with no bull round; also called Points Around the World. |
+| **180 Around the Clock** | V4 | Singles Training scored treble 3, single 1, double 1 on the numbers 1–20 only, no bull; a perfect run totals 180. |
 | **180 Around the Clock tiebreak round** | Deferred | One extra round at a mutually agreed target number when 180 Around the Clock totals are equal. |
 
 ## Capture
@@ -187,23 +194,18 @@ Accuracy mode requires `ANALYTICS` + `VISUAL_BOARD` capture (coordinate capture 
 - **One dart's fact:** intended = **nothing stored** — both the target number and the ring are null; single, double and treble on the current segment are all valid intentional outcomes, so recording either half of the pair would fabricate an intent the player never held (and a target number with no ring is rejected by `chk_dart_target_consistency` regardless). The intended target is recoverable from the visit index instead, since Singles plays one fixed target per visit. Hit = whatever landed; `score` = the **board** score of that dart (T1 = 3, S20 = 20, inner bull = 50) — never the 1/2/3 training points.
 - **Stage type:** one `EXERCISE_BLOCK` for the whole run.
 - **Derived, never stored:** training points. They follow from the hit segment and ring against the visit's target.
-- **180 Around the Clock (V2+):** dart facts are unchanged — intended stays
+- **180 Around the Clock (V4):** dart facts are unchanged — intended stays
   nothing stored, `score` stays the board score. The intended target is still
   recovered from the visit index, over 20 visits rather than 21. Training points
-  are derived with the 1/1/3 ladder, which the config snapshot would carry with
-  the target list; never stored.
+  are derived with a fixed 1/1/3 ladder that the snapshot's `scoring_mode`
+  selects; never stored.
+- **PAW (V4):** dart facts are unchanged; the snapshot's `target_set` and
+  `target_order` name the 20 targets.
 
 ## Open questions
 
 - Training-point values for outer vs inner bull resolved 2026-07-26 (outer 1, inner 2).
 - **Blocked:** a dart fact with a target number and no intended ring is currently rejected by `chk_dart_target_consistency` (migration `0007`). Needs a decision before Singles Training sessions can be uploaded — see `docs/architecture/05-Database/06-Spec/04-Runtime-Layer.md` § darts.
-- PAW (V2+): do Hard, Extreme and Accuracy combine with the 20-target run? The
-  source has plain ring scoring only.
-- 180 Around the Clock: is it one more value of Scoring (so never combined with
-  Accuracy, which also redefines points) or a separate toggle? The source plays
-  1 → 20 only: does Order stay editable? It has no bust, so Hard/Extreme
-  combinations are unstated; if allowed, the mandatory-hit check counts any ring,
-  as Accuracy's does.
 - 180 Around the Clock tiebreak round: the source plays "a single additional
   round at a mutually agreed target number". Who proposes the number, and does
   a number already played count? Unstated. Until settled, the variant

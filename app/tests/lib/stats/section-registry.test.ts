@@ -315,6 +315,7 @@ describe("statistics section registry", () => {
         "difficulty",
         "scoring_mode",
         "mode",
+        "target_set",
       ],
       version: 1,
     });

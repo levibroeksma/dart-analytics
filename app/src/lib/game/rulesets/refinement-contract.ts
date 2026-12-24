@@ -14,6 +14,7 @@ import {
   SinglesConfig,
   SinglesV2Config,
   SinglesV3Config,
+  SinglesV4Config,
   TuodConfig,
 } from "./types";
 import type { SchemaRefinementContract } from "./types";
@@ -273,6 +274,73 @@ const singlesTrainingV3Contract: SchemaRefinementContract<SinglesV3Input> = {
               1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
               20,
             ],
+          },
+        },
+      ],
+    },
+  ],
+};
+
+type SinglesV4Input = z.input<typeof SinglesV4Config>;
+
+const NUMBER_TARGET_ORDER = ASCENDING_TARGET_ORDER.filter(
+  (target) => target !== 25,
+);
+
+const singlesV4Base = {
+  ...singlesV3Base,
+  target_set: "NUMBERS_ONLY",
+  target_order: NUMBER_TARGET_ORDER,
+} satisfies SinglesV4Input;
+
+/** Probes `target_order` against each `target_set`, and `ONE_EIGHTY` against the bull. */
+const singlesTrainingV4Contract: SchemaRefinementContract<SinglesV4Input> = {
+  schemaName: "SinglesV4Config",
+  schema: SinglesV4Config,
+  fields: [
+    {
+      field: "target_order",
+      accept: [
+        { label: "1..20 under NUMBERS_ONLY", config: singlesV4Base },
+        {
+          label: "1..20 and 25 under NUMBERS_AND_BULL",
+          config: {
+            ...singlesV4Base,
+            target_set: "NUMBERS_AND_BULL",
+            target_order: ASCENDING_TARGET_ORDER,
+          },
+        },
+      ],
+      reject: [
+        {
+          label: "a bull in place of 20 under NUMBERS_ONLY",
+          config: {
+            ...singlesV4Base,
+            target_order: [...NUMBER_TARGET_ORDER.slice(0, 19), 25],
+          },
+        },
+        {
+          label: "a missing bull under NUMBERS_AND_BULL",
+          config: { ...singlesV4Base, target_set: "NUMBERS_AND_BULL" },
+        },
+      ],
+    },
+    {
+      field: "scoring_mode",
+      accept: [
+        {
+          label: "ONE_EIGHTY under NUMBERS_ONLY",
+          config: { ...singlesV4Base, scoring_mode: "ONE_EIGHTY" },
+        },
+      ],
+      reject: [
+        {
+          label: "ONE_EIGHTY with the bull in the target set",
+          config: {
+            ...singlesV4Base,
+            target_set: "NUMBERS_AND_BULL",
+            target_order: ASCENDING_TARGET_ORDER,
+            scoring_mode: "ONE_EIGHTY",
           },
         },
       ],
@@ -924,6 +992,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   singlesTrainingContract,
   singlesTrainingV2Contract,
   singlesTrainingV3Contract,
+  singlesTrainingV4Contract,
   doublesTrainingContract,
   doublesTrainingV2Contract,
   oneTwentyOneV2Contract,

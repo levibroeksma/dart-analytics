@@ -25,12 +25,14 @@ import {
   singlesTrainingEngineFactory,
   singlesTrainingV2EngineFactory,
   singlesTrainingV3EngineFactory,
+  singlesTrainingV4EngineFactory,
 } from "@modules/game/singles-training.engine.module";
 import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
 import { BOT_PACING } from "@lib/game/play-bot-seat";
 import type {
   SinglesSnapshot,
   SinglesV3Snapshot,
+  SinglesV4Snapshot,
   Seated,
   SeatFact,
   SinglesTrainingPlayContext,
@@ -85,6 +87,18 @@ function defaultV3Config(
   scoringMode: "STANDARD" | "ACCURACY" = "STANDARD",
 ): Seated<SinglesV3Snapshot> {
   return { ...defaultConfig(), scoringMode };
+}
+
+function v4Config(
+  overrides: Partial<SinglesV4Snapshot> = {},
+): Seated<SinglesV4Snapshot> {
+  return {
+    ...defaultConfig(),
+    targetSet: "NUMBERS_ONLY",
+    targetOrder: Array.from({ length: 20 }, (_, i) => i + 1),
+    scoringMode: "STANDARD",
+    ...overrides,
+  };
 }
 
 /** `n` prior turns (targets 1..n), each 3 SINGLE hits, so a fresh engine
@@ -181,6 +195,7 @@ beforeEach(() => {
   registerEngineFactory(singlesTrainingEngineFactory);
   registerEngineFactory(singlesTrainingV2EngineFactory);
   registerEngineFactory(singlesTrainingV3EngineFactory);
+  registerEngineFactory(singlesTrainingV4EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -1439,6 +1454,117 @@ describe("playAgain — scoring_mode presence", () => {
       config: { overrides: Record<string, unknown> };
     };
     expect(call.config.overrides).not.toHaveProperty("scoring_mode");
+  });
+});
+
+describe("SINGLES_V4 sessions", () => {
+  async function tap(
+    play: SinglesTrainingPlayContext,
+    ring: "SINGLE" | "DOUBLE" | "TREBLE" | "MISS",
+    times: number,
+  ) {
+    for (let i = 0; i < times; i += 1) await play.recordTap.call(play, ring);
+  }
+
+  async function overridesOfPlayAgain(config: Seated<SinglesV4Snapshot>) {
+    const play = makePlay({
+      rulesetVersionKey: "SINGLES_V4",
+      turns: priorTurnsThroughNumber(20),
+      configSnapshot: config,
+    });
+    play.completionStatus = "succeeded";
+    play.finished = true;
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "new-session",
+      participants: [
+        {
+          ref: "new-participant",
+          displayName: "Player",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    } as any);
+    await play.playAgain.call(play);
+    const body = vi.mocked(createSession).mock.calls[0][0] as any;
+    expect(body.rulesetVersionKey).toBe("SINGLES_V4");
+    return { overrides: body.config.overrides, play };
+  }
+
+  it("ends a 1-20 run after number 20, with no bull visit", async () => {
+    const play = makePlay({
+      rulesetVersionKey: "SINGLES_V4",
+      turns: priorTurnsThroughNumber(19),
+      configSnapshot: v4Config(),
+    });
+    await play.init.call(play);
+    expect(play.currentTargetLabel.call(play)).toBe("20");
+    await tap(play, "SINGLE", 3);
+    expect(play.finished).toBe(true);
+  });
+
+  it("reopens number 20 when the last dart of a 1-20 run is undone", async () => {
+    const play = makePlay({
+      rulesetVersionKey: "SINGLES_V4",
+      turns: priorTurnsThroughNumber(19),
+      configSnapshot: v4Config(),
+    });
+    await play.init.call(play);
+    await tap(play, "SINGLE", 2);
+    await play.undoVisit.call(play);
+    expect(play.$store.game.turns.at(-1)?.darts).toHaveLength(1);
+    expect(play.currentTargetLabel.call(play)).toBe("20");
+    expect(play.isBullVisit.call(play)).toBe(false);
+  });
+
+  it("counts a double as 1 point under 180 and shows it as a hit", async () => {
+    const play = makePlay({
+      rulesetVersionKey: "SINGLES_V4",
+      configSnapshot: v4Config({ scoringMode: "ONE_EIGHTY" }),
+    });
+    await play.init.call(play);
+    await tap(play, "DOUBLE", 1);
+    await tap(play, "MISS", 1);
+    expect(play.currentPoints.call(play)).toBe("1");
+    expect(play.previewSegments.call(play)).toEqual([
+      { status: "hit" },
+      { status: "miss" },
+      { status: "empty" },
+    ]);
+  });
+
+  it("shows a hit under 180 even when the unused ring points are 0", async () => {
+    const play = makePlay({
+      rulesetVersionKey: "SINGLES_V4",
+      configSnapshot: v4Config({ scoringMode: "ONE_EIGHTY", pointsSingle: 0 }),
+    });
+    await play.init.call(play);
+    await tap(play, "SINGLE", 1);
+    expect(play.previewSegments.call(play)[0]).toEqual({ status: "hit" });
+  });
+
+  it("play again repeats every V4 option", async () => {
+    const { overrides, play } = await overridesOfPlayAgain(
+      v4Config({ scoringMode: "ONE_EIGHTY", difficulty: "PROFESSIONAL" }),
+    );
+    expect(overrides).toEqual({
+      order_mode: "LOW_TO_HIGH",
+      target_set: "NUMBERS_ONLY",
+      target_order: Array.from({ length: 20 }, (_, i) => i + 1),
+      difficulty: "PROFESSIONAL",
+      scoring_mode: "ONE_EIGHTY",
+    });
+    expect(play.$store.game.configSnapshot).toMatchObject({
+      targetSet: "NUMBERS_ONLY",
+      scoringMode: "ONE_EIGHTY",
+    });
+  });
+
+  it("play again draws 20 fresh targets for a random 1-20 run", async () => {
+    const { overrides } = await overridesOfPlayAgain(
+      v4Config({ orderMode: "RANDOM" }),
+    );
+    expect(overrides.target_order).toHaveLength(20);
+    expect(overrides.target_order).not.toContain(25);
   });
 });
 

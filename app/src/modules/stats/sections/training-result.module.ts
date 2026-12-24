@@ -13,7 +13,8 @@ import type {
  * `training-result`'s grouping fields (#738), mirroring `section-registry.ts`'s
  * `configSensitive` for this section. Doubles Training has neither
  * `difficulty` nor `scoring_mode`, so both render empty for it and its
- * groups split on ruleset version and, for V2, on `mode`.
+ * groups split on ruleset version. `groupFieldsFor` adds the fields only one
+ * ruleset version has.
  */
 const CONFIG_SENSITIVE = [
   "ruleset_version_key",
@@ -22,14 +23,19 @@ const CONFIG_SENSITIVE = [
 ] as const;
 
 /**
- * The grouping fields of one session: `mode` joins them for Doubles Training
- * V2 only, whose Hard and Challenge runs must not blend. Every other group key
- * keeps the shape clients already hold in their cache.
+ * Fields only one ruleset version groups on: Doubles Training V2's Hard and
+ * Challenge runs must not blend, nor Singles Training V4's 20- and 21-target
+ * runs. Every other group key keeps the shape clients already hold in their
+ * cache.
  */
+const VERSION_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  DOUBLES_TRAINING_V2: ["mode"],
+  SINGLES_V4: ["target_set"],
+};
+
+/** The grouping fields of one session. */
 function groupFieldsFor(rulesetVersionKey: string): readonly string[] {
-  return rulesetVersionKey === "DOUBLES_TRAINING_V2"
-    ? [...CONFIG_SENSITIVE, "mode"]
-    : CONFIG_SENSITIVE;
+  return [...CONFIG_SENSITIVE, ...(VERSION_FIELDS[rulesetVersionKey] ?? [])];
 }
 
 type BucketAccumulator = {

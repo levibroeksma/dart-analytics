@@ -46,6 +46,7 @@ export const RULESET_CAPABILITIES: Readonly<
   SINGLES_V1: [DETAILED_DARTS, VISUAL_BOARD],
   SINGLES_V2: [DETAILED_DARTS, VISUAL_BOARD],
   SINGLES_V3: [DETAILED_DARTS, VISUAL_BOARD],
+  SINGLES_V4: [DETAILED_DARTS, VISUAL_BOARD],
   BOBS27_V1: [DETAILED_DARTS, VISUAL_BOARD],
   BOBS27_V2: [DETAILED_DARTS, VISUAL_BOARD],
   DOUBLES_TRAINING_V1: [DETAILED_DARTS, VISUAL_BOARD],
@@ -127,6 +128,7 @@ export const STATS_TAGS: Readonly<
   SINGLES_V1: ["board", "intent-derived", "target-sequence"],
   SINGLES_V2: ["board", "intent-derived", "target-sequence"],
   SINGLES_V3: ["board", "intent-derived", "target-sequence"],
+  SINGLES_V4: ["board", "intent-derived", "target-sequence"],
   DOUBLES_TRAINING_V1: ["board", "intent-stored", "target-sequence"],
   DOUBLES_TRAINING_V2: ["board", "intent-stored", "target-sequence"],
   BOBS27_V1: ["board", "intent-stored", "target-sequence"],
@@ -201,6 +203,7 @@ export const GAME_TYPE_BY_RULESET: Readonly<
   SINGLES_V1: "SINGLES_TRAINING",
   SINGLES_V2: "SINGLES_TRAINING",
   SINGLES_V3: "SINGLES_TRAINING",
+  SINGLES_V4: "SINGLES_TRAINING",
   DOUBLES_TRAINING_V1: "DOUBLES_TRAINING",
   DOUBLES_TRAINING_V2: "DOUBLES_TRAINING",
   BOBS27_V1: "BOBS27",
@@ -327,7 +330,7 @@ export function capableRulesets(
  * always aims treble 20. `CRICKET_V2` is on `MarksStrategy` (`marks.strategy.module.ts`), the first
  * strategy that chooses its own target. `SINGLES_V2` is absent because no setup screen
  * creates a session on it — Singles Training's own screen resolves every new
- * session to `SINGLES_V3` (issue #290), which is wired here and in
+ * session to `SINGLES_V4`, which like `SINGLES_V3` (issue #290) is wired here and in
  * `SEAT_CAPS` exactly as D259 wired Shanghai V2. `121_V2` is solo-only for
  * its own reason — a bot seat exists on `121_V1` and `121_V3` only. Absent
  * keys read as unsupported, exactly like `SEAT_CAPS`'s own "no entry"
@@ -347,6 +350,7 @@ export const RULESET_DARTBOT: Readonly<
   SHANGHAI_V3: true,
   SINGLES_V1: true,
   SINGLES_V3: true,
+  SINGLES_V4: true,
   "501_V1": true,
   "501_V2": true,
   "501_V3": true,

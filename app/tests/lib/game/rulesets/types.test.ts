@@ -59,6 +59,7 @@ import {
   SinglesConfig,
   SinglesV2Config,
   SinglesV3Config,
+  SinglesV4Config,
   TuodConfig,
 } from "@lib/types";
 import { toSnapshot } from "@lib/game/rulesets/config-codec";
@@ -675,6 +676,70 @@ describe("SinglesV3Config scoring_mode", () => {
       SinglesV3Config.safeParse({ ...validRest, scoring_mode: "PRECISE" })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("SinglesV4Config", () => {
+  const numbers = Array.from({ length: 20 }, (_, i) => i + 1);
+  const withBull = {
+    order_mode: "LOW_TO_HIGH",
+    target_set: "NUMBERS_AND_BULL",
+    target_order: [...numbers, 25],
+    difficulty: "EASY",
+    scoring_mode: "STANDARD",
+  };
+  const numbersOnly = {
+    ...withBull,
+    target_set: "NUMBERS_ONLY",
+    target_order: numbers,
+  };
+  const accepts = (config: unknown) =>
+    SinglesV4Config.safeParse(config).success;
+
+  it("is the schema of SINGLES_V4", () => {
+    expect(RULESET_CONFIGS.SINGLES_V4).toBe(SinglesV4Config);
+  });
+
+  it.each(["EASY", "HARD", "EXTREME", "PROFESSIONAL"])(
+    "accepts %s with every target set and scoring value it can meet",
+    (difficulty) => {
+      for (const scoring_mode of ["STANDARD", "ACCURACY"])
+        expect(accepts({ ...withBull, difficulty, scoring_mode })).toBe(true);
+      for (const scoring_mode of ["STANDARD", "ACCURACY", "ONE_EIGHTY"])
+        expect(accepts({ ...numbersOnly, difficulty, scoring_mode })).toBe(
+          true,
+        );
+    },
+  );
+
+  it("refuses ONE_EIGHTY with the bull, on scoring_mode", () => {
+    const result = SinglesV4Config.safeParse({
+      ...withBull,
+      scoring_mode: "ONE_EIGHTY",
+    });
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([
+      ["scoring_mode"],
+    ]);
+  });
+
+  it("refuses a target_order that does not match its target_set", () => {
+    expect(accepts({ ...withBull, target_order: numbers })).toBe(false);
+    expect(accepts({ ...numbersOnly, target_order: [...numbers, 25] })).toBe(
+      false,
+    );
+    expect(
+      accepts({ ...numbersOnly, target_order: [...numbers.slice(0, 19), 25] }),
+    ).toBe(false);
+    expect(
+      accepts({ ...numbersOnly, target_order: [...numbers.slice(0, 19), 1] }),
+    ).toBe(false);
+  });
+
+  it("refuses a config without target_set, and an unknown value", () => {
+    const { target_set: _omitted, ...rest } = withBull;
+    expect(accepts(rest)).toBe(false);
+    expect(accepts({ ...withBull, difficulty: "WORLD_CLASS" })).toBe(false);
+    expect(accepts({ ...withBull, scoring_mode: "PRECISE" })).toBe(false);
   });
 });
 

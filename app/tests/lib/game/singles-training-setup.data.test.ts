@@ -189,7 +189,7 @@ describe("singlesTrainingSetup", () => {
       ];
       expect(sessionsApi.createSession).toHaveBeenCalledWith({
         gameTypeKey: "SINGLES_TRAINING",
-        rulesetVersionKey: "SINGLES_V3",
+        rulesetVersionKey: "SINGLES_V4",
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",
         config: {
@@ -197,6 +197,7 @@ describe("singlesTrainingSetup", () => {
           templateRef: "tmpl-singles-standard",
           overrides: {
             order_mode: "LOW_TO_HIGH",
+            target_set: "NUMBERS_AND_BULL",
             target_order: ascending,
             difficulty: "EASY",
             scoring_mode: "STANDARD",
@@ -208,6 +209,7 @@ describe("singlesTrainingSetup", () => {
           templateRef: "tmpl-singles-standard",
           configSnapshot: expect.objectContaining({
             orderMode: "LOW_TO_HIGH",
+            targetSet: "NUMBERS_AND_BULL",
             targetOrder: ascending,
             difficulty: "EASY",
             scoringMode: "STANDARD",
@@ -248,6 +250,7 @@ describe("singlesTrainingSetup", () => {
           config: expect.objectContaining({
             overrides: {
               order_mode: "HIGH_TO_LOW",
+              target_set: "NUMBERS_AND_BULL",
               target_order: descending,
               difficulty: "EASY",
               scoring_mode: "STANDARD",
@@ -286,6 +289,10 @@ describe("singlesTrainingSetup", () => {
     });
 
     it("sends the selected scoring mode override", async () => {
+      store.settings = {
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      };
       const setup = createSetup({
         presets: [STANDARD_PRESET],
         scoringMode: "ACCURACY",
@@ -306,7 +313,7 @@ describe("singlesTrainingSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "SINGLES_V3",
+          rulesetVersionKey: "SINGLES_V4",
           config: expect.objectContaining({
             overrides: expect.objectContaining({ scoring_mode: "ACCURACY" }),
           }),
@@ -315,6 +322,10 @@ describe("singlesTrainingSetup", () => {
     });
 
     it("keeps the selected difficulty and scoring mode once a guest is added", async () => {
+      store.settings = {
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      };
       const setup = createSetup({
         presets: [STANDARD_PRESET],
         difficulty: "HARD",
@@ -346,7 +357,7 @@ describe("singlesTrainingSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "SINGLES_V3",
+          rulesetVersionKey: "SINGLES_V4",
           config: expect.objectContaining({
             overrides: expect.objectContaining({
               difficulty: "HARD",
@@ -358,6 +369,10 @@ describe("singlesTrainingSetup", () => {
     });
 
     it("keeps the selected difficulty and scoring mode once a DartBot is seated", async () => {
+      store.settings = {
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      };
       const setup = createSetup({
         presets: [STANDARD_PRESET],
         difficulty: "EXTREME",
@@ -390,7 +405,7 @@ describe("singlesTrainingSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "SINGLES_V3",
+          rulesetVersionKey: "SINGLES_V4",
           config: expect.objectContaining({
             overrides: expect.objectContaining({
               difficulty: "EXTREME",
@@ -427,6 +442,76 @@ describe("singlesTrainingSetup", () => {
           inputModeKey: "DETAILED_DARTS",
         }),
       );
+    });
+
+    describe("V4 options", () => {
+      const NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1);
+
+      async function sentOverrides(
+        overrides: Partial<SinglesTrainingSetupContext>,
+      ) {
+        const setup = createSetup({
+          presets: [STANDARD_PRESET],
+          ...overrides,
+        });
+        vi.mocked(sessionsApi.createSession).mockResolvedValue({
+          sessionId: "new-session-id",
+          participants: [
+            {
+              ref: "participant-1",
+              displayName: "Player",
+              participantTypeKey: "PLAYER",
+            },
+          ],
+        } as any);
+        vi.stubGlobal("location", { href: "" });
+        await setup.start();
+        expect(sessionsApi.createSession).toHaveBeenCalledTimes(1);
+        const [body] = vi.mocked(sessionsApi.createSession).mock.calls[0]!;
+        return (body as any).config.overrides;
+      }
+
+      it("sends PROFESSIONAL as the difficulty", async () => {
+        expect(await sentOverrides({ difficulty: "PROFESSIONAL" })).toEqual(
+          expect.objectContaining({ difficulty: "PROFESSIONAL" }),
+        );
+      });
+
+      it("sends 20 targets for 1-20 only, in the selected order", async () => {
+        expect(
+          await sentOverrides({
+            targetSet: "NUMBERS_ONLY",
+            orderMode: "HIGH_TO_LOW",
+          }),
+        ).toEqual({
+          order_mode: "HIGH_TO_LOW",
+          target_set: "NUMBERS_ONLY",
+          target_order: [...NUMBERS].reverse(),
+          difficulty: "EASY",
+          scoring_mode: "STANDARD",
+        });
+      });
+
+      it("sends 20 targets for 180 even while the target set still holds the bull", async () => {
+        expect(
+          await sentOverrides({
+            targetSet: "NUMBERS_AND_BULL",
+            scoringMode: "ONE_EIGHTY",
+          }),
+        ).toEqual({
+          order_mode: "LOW_TO_HIGH",
+          target_set: "NUMBERS_ONLY",
+          target_order: NUMBERS,
+          difficulty: "EASY",
+          scoring_mode: "ONE_EIGHTY",
+        });
+      });
+
+      it("sends STANDARD when Accuracy is left over from the board and the keypad is in use", async () => {
+        expect(await sentOverrides({ scoringMode: "ACCURACY" })).toEqual(
+          expect.objectContaining({ scoring_mode: "STANDARD" }),
+        );
+      });
     });
 
     it("errors when no preset is available", async () => {

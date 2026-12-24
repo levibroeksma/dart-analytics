@@ -3,8 +3,7 @@
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
-import SettingLabel from "./SettingLabel.astro";
-import Toggle from "./Toggle.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 import UserSection from "./UserSection.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
 import { ORDER_MODE_LABELS } from "@lib/game/play-subtitle";
@@ -13,29 +12,41 @@ import { ORDER_MODE_LABELS } from "@lib/game/play-subtitle";
 const infoSection = {
   title: "Singles training rules",
   description:
-    "One target at a time, three darts each: 1 through 20 and bull, in the order you choose below. Single = 1 point, double = 2, treble = 3 — only on the current target. On the bull, outer = 1 point, inner = 2, no treble. Misses score 0. The session ends once every target has been visited once. Hard requires at least 1 dart on target each visit, Extreme at least 2 — miss the requirement and it's game over. Accuracy mode only scores the outer (large) single ring on a number target, or either bull ring — misses, doubles, trebles, the inner single, and the wrong target all score nothing.",
+    "One target at a time, three darts each: 1 through 20 and bull (or 1-20 only), in the order you choose below. Single = 1 point, double = 2, treble = 3 — only on the current target. On the bull, outer = 1 point, inner = 2, no treble. Misses score 0. The session ends once every target has been visited once. Hard requires at least 1 dart on target each visit, Extreme at least 2, Pro (Professional) all 3 — miss the requirement and it's game over. Accuracy mode only scores the outer (large) single ring on a number target, or either bull ring — misses, doubles, trebles, the inner single, and the wrong target all score nothing. 180 plays 1-20 only and scores single 1, double 1, treble 3, so a perfect run is 180.",
 };
 
 const orderModeOpts = Object.entries(ORDER_MODE_LABELS).map(
   ([value, label]) => ({ value, label }),
 );
 
+const targetSetOpts = [
+  { value: "NUMBERS_AND_BULL", label: "1-20 + Bull" },
+  { value: "NUMBERS_ONLY", label: "1-20" },
+];
+
 const difficultyOpts = [
   { value: "EASY", label: "Easy" },
   { value: "HARD", label: "Hard" },
   { value: "EXTREME", label: "Extreme" },
+  { value: "PROFESSIONAL", label: "Pro" },
 ];
 
-const scoringModeOpts = [
+const keypadScoringModeOpts = [
+  { value: "STANDARD", label: "Standard" },
+  { value: "ONE_EIGHTY", label: "180" },
+];
+
+const boardScoringModeOpts = [
   { value: "STANDARD", label: "Standard" },
   { value: "ACCURACY", label: "Accuracy" },
+  { value: "ONE_EIGHTY", label: "180" },
 ];
 ---
 
 <SetupShell title="Singles training">
   <UserSection
     allowGuests
-    allowDartbot={supportsDartbot("SINGLES_V3")}
+    allowDartbot={supportsDartbot("SINGLES_V4")}
   />
   <InfoSection
     title={infoSection.title}
@@ -43,40 +54,37 @@ const scoringModeOpts = [
   />
   <SettingSectionShell>
     <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-2">
-        <SettingLabel text="TARGET ORDER" />
-        <Toggle
-          orientation="horizontal"
-          options={orderModeOpts}
-          x-model="orderMode"
-          class="w-full"
+      <ToggleSetting
+        label="TARGET ORDER"
+        model="orderMode"
+        options={orderModeOpts}
+      />
+      <template x-if="scoringMode !== 'ONE_EIGHTY'">
+        <ToggleSetting
+          label="TARGETS"
+          model="targetSet"
+          options={targetSetOpts}
         />
-      </div>
-      <div class="flex flex-col gap-2">
-        <SettingLabel text="DIFFICULTY" />
-        <Toggle
-          orientation="horizontal"
-          options={difficultyOpts}
-          x-model="difficulty"
-          class="w-full"
+      </template>
+      <ToggleSetting
+        label="DIFFICULTY"
+        model="difficulty"
+        options={difficultyOpts}
+      />
+      <template x-if="$store.settings.captureModeKey === 'ANALYTICS'">
+        <ToggleSetting
+          label="SCORING"
+          model="scoringMode"
+          options={boardScoringModeOpts}
         />
-      </div>
-      <div
-        class="flex flex-col gap-2"
-        x-show="$store.settings.captureModeKey === 'ANALYTICS'"
-        x-cloak
-      >
-        <SettingLabel
-          text="SCORING"
-          badge="ANALYTICS"
+      </template>
+      <template x-if="$store.settings.captureModeKey !== 'ANALYTICS'">
+        <ToggleSetting
+          label="SCORING"
+          model="scoringMode"
+          options={keypadScoringModeOpts}
         />
-        <Toggle
-          orientation="horizontal"
-          options={scoringModeOpts}
-          x-model="scoringMode"
-          class="w-full"
-        />
-      </div>
+      </template>
     </div>
   </SettingSectionShell>
 </SetupShell>

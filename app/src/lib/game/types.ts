@@ -185,6 +185,8 @@ import type {
   PrisonerSnapshot,
   SinglesSnapshot,
   SinglesV2Snapshot,
+  SinglesV3Snapshot,
+  SinglesV4Snapshot,
   DoublesTrainingSnapshot,
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
@@ -896,10 +898,18 @@ export type PokerDartsSetupContext = GotchaSetupContext & {
 /** Indy 500 setup: Start needs a guest seated (two to four seats). */
 export type Indy500SetupContext = GotchaSetupContext;
 
+/** Which targets a Singles Training run plays: 1..20 with or without BULL. */
+export type SinglesTargetSet = SinglesV4Snapshot["targetSet"];
+
+/** Every Singles Training config the play page can hold, one per ruleset version. */
+export type SinglesConfigSnapshot =
+  SinglesSnapshot | SinglesV2Snapshot | SinglesV3Snapshot | SinglesV4Snapshot;
+
 export type SinglesTrainingSetupContext = PresetSetupContext & {
   orderMode: TargetOrderMode;
-  difficulty: "EASY" | "HARD" | "EXTREME";
-  scoringMode: "STANDARD" | "ACCURACY";
+  targetSet: SinglesTargetSet;
+  difficulty: SinglesV4Snapshot["difficulty"];
+  scoringMode: SinglesV4Snapshot["scoringMode"];
 };
 
 /** One seat's own results stats, replayed from its own completed visits in
@@ -3048,7 +3058,7 @@ export type SinglesTrainingResultsSnapshot = {
 };
 
 export type SinglesTrainingPlayContext = PlayLifecycleContext<
-  SinglesSnapshot | SinglesV2Snapshot,
+  SinglesConfigSnapshot,
   SinglesTrainingEngine,
   SinglesTrainingResultsSnapshot
 > & {
