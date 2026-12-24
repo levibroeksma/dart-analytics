@@ -304,6 +304,8 @@ export type SeatFoldStep<TSeat> = {
 /** One seat's score in the leg being played. */
 export type FiveOhOneSeatState = SeatState & {
   remainingScore: number;
+  /** Set while the seat still has to open the leg under double or master in. */
+  isClosed?: true;
 };
 
 /**
@@ -882,6 +884,15 @@ export type RaceSpec = { mode: "FIRST_TO" | "BEST_OF"; count: number };
 
 /** Win by 2 legs, bounded by sudden death at `cap`-`cap`. */
 export type WinByTwo = { cap: number; scope: "EVERY_SET" | "DECIDING_SET" };
+
+/** Which dart opens a leg; darts thrown before it score nothing. */
+export type X01InRule = "STRAIGHT_IN" | "DOUBLE_IN" | "MASTER_IN";
+
+/** Which dart may finish a leg. */
+export type X01OutRule = "DOUBLE_OUT" | "MASTER_OUT" | "STRAIGHT_OUT";
+
+/** The pair of rules a 501 session plays: how a leg opens and how it finishes. */
+export type X01Rules = { inRule: X01InRule; outRule: X01OutRule };
 
 /** A 501 match format, normalised across ruleset versions (`matchFormatOf`). */
 export type MatchFormat = {

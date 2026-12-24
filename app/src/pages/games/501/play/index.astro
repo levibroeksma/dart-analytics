@@ -2,6 +2,7 @@
 export const prerender = true;
 import GameLayout from "@layouts/GameLayout.astro";
 import FiveOhOne from "@components/layout/games/interfaces/FiveOhOne.astro";
+import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import CheckoutConfirm from "@components/layout/games/CheckoutConfirm.astro";
 import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
 import InlayRow from "@components/ui/InlayRow.astro";
@@ -16,6 +17,10 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
   x-data="fiveOhOnePlay()"
   @confirm-exit.window="abandonAndExit()"
 >
+  <CountdownPauseControl
+    slot="header-end"
+    disabledExpr="finished || showDoubleConfirm || showMatchFinishConfirm"
+  />
   <PlayPageShell setupHref="/games/501/setup">
     {/* Gameplay view */}
     <FiveOhOne
@@ -23,17 +28,17 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
       x-cloak
     />
 
-    {/* Double-out confirm — 501 can only know a checkout from a bust by asking */}
+    {/* Double-out or master-out confirm — 501 can only know a checkout from a bust by asking */}
     <div
       x-show="showDoubleConfirm"
       x-cloak
     >
-      <CheckoutConfirm />
+      <CheckoutConfirm masterOutExpr="isMasterOut()" />
     </div>
 
     {/* Match-finish confirm — a "Yes" here uploads and completes the session, so it gets its own irreversible-action confirm rather than recording straight from the first dialog */}
     <div
-      x-show="showMatchFinishConfirm"
+      x-show="showMatchFinishConfirm && !isSpeed()"
       x-cloak
     >
       <ConfirmDialog
@@ -42,6 +47,28 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
         description="This checkout wins the match. Confirm to save and finish, or cancel to reconsider."
         cancelLabel="Cancel"
         confirmLabel="Finish match"
+        onCancel="cancelMatchFinish()"
+        onConfirm="confirmMatchFinish()"
+        dismissible={false}
+      >
+        <InlayRow
+          slot="context"
+          rowExpr="$store.game.contextRow()"
+        />
+      </ConfirmDialog>
+    </div>
+
+    {/* The same confirm once the Speed 501 clock has run out */}
+    <div
+      x-show="showMatchFinishConfirm && isSpeed()"
+      x-cloak
+    >
+      <ConfirmDialog
+        titleId="speed-finish-confirm-title"
+        title="Finish Speed 501?"
+        description="Time is up and this checkout ends the session. Confirm to save and finish, or cancel to reconsider."
+        cancelLabel="Cancel"
+        confirmLabel="Finish session"
         onCancel="cancelMatchFinish()"
         onConfirm="confirmMatchFinish()"
         dismissible={false}

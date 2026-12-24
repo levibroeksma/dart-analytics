@@ -20,8 +20,19 @@ import ScoreInput from "@components/layout/games/ScoreInput.astro";
     { label: "Prev", value: (c) => c("previousScore") },
     { label: "Darts", value: (c) => c("dartsThrownThisLeg") },
   ]}
+  countdownDisabled="finished || showDoubleConfirm || showMatchFinishConfirm"
   {...props}
 >
+  <template
+    slot="between"
+    x-if="needsOpening()"
+  >
+    <p
+      class="text-center text-sm font-medium text-muted-foreground"
+      role="status"
+      x-text="openingHint()"
+    ></p>
+  </template>
   <template
     slot="between"
     x-if="setsTally()"
@@ -37,11 +48,11 @@ import ScoreInput from "@components/layout/games/ScoreInput.astro";
     digitHandler="scoreInput.appendDigit"
     onDelete="scoreInput.deleteLast($event)"
     onSubmit="submitVisit()"
-    submitDisabled="!scoreInput.value || showDoubleConfirm || showMatchFinishConfirm || finished"
-    padDisabled="showDoubleConfirm || showMatchFinishConfirm || finished"
+    submitDisabled="!scoreInput.value || showDoubleConfirm || showMatchFinishConfirm || finished || $store.game.timerPaused"
+    padDisabled="showDoubleConfirm || showMatchFinishConfirm || finished || $store.game.timerPaused"
     undoClick="undoVisit()"
-    undoDisabled="!$store.game.turns.length || showDoubleConfirm || showMatchFinishConfirm || finished"
-    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    undoDisabled="!$store.game.turns.length || showDoubleConfirm || showMatchFinishConfirm || finished || $store.game.timerPaused"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD' && !$store.game.timerPaused"
     x-cloak
   />
 </SeatedPlayScreen>

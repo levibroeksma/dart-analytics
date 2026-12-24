@@ -1,3 +1,6 @@
+import { x01OpeningDart } from "@modules/game/x01-rules.module";
+import type { X01Rules } from "@modules/types";
+
 /**
  * `starting_score` bounds for the custom setup input, the 301/501/701/Custom
  * picker in `docs/game-rules/rulesets/501.md`, `FiveOhOneConfig` and the
@@ -29,4 +32,21 @@ export function clampFiveOhOneStartingScore(value: unknown): {
     Math.max(FIVE_OH_ONE_STARTING_SCORE_MIN, floored),
   );
   return { value: clampedValue, clamped: clampedValue !== numeric };
+}
+
+export const FIVE_OH_ONE_UNWINNABLE_START =
+  "Nobody can finish from this start score with these in and out rules.";
+
+/**
+ * Whether a leg from `startingScore` can be won at all. A start of 3 with
+ * double in and double or master out cannot: the only opening double leaves 1.
+ */
+export function isWinnableStart(
+  startingScore: number,
+  rules: X01Rules,
+): boolean {
+  return (
+    rules.inRule === "STRAIGHT_IN" ||
+    x01OpeningDart(startingScore, rules) !== null
+  );
 }

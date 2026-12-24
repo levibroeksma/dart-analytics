@@ -93,7 +93,7 @@ describe("gamesIndex", () => {
     await page.init();
 
     expect(page.isVisible("SCORE_TRAINING_V1")).toBe(true);
-    expect(page.isVisible("501_V2")).toBe(true);
+    expect(page.isVisible("501_V3")).toBe(true);
     expect(page.isVisible("BOBS27_V1")).toBe(true);
     expect(page.noneVisible()).toBe(false);
     expect(page.analyticsMode()).toBe(false);
@@ -113,54 +113,54 @@ describe("gamesIndex", () => {
     await page.init();
 
     expect(page.isVisible("SCORE_TRAINING_V1")).toBe(false);
-    expect(page.isVisible("501_V2")).toBe(false);
+    expect(page.isVisible("501_V3")).toBe(false);
     expect(page.isVisible("BOBS27_V1")).toBe(false);
     expect(page.noneVisible()).toBe(true);
   });
 
   it("keeps a card whose session is active under an unsupported capture mode", async () => {
     vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([
-      activeSession("501_V2"),
+      activeSession("501_V3"),
     ]);
     store.settings.captureModeKey = "UNKNOWN_CAPTURE_MODE";
     const page = createPage();
     await page.init();
 
-    expect(page.isVisible("501_V2")).toBe(true);
+    expect(page.isVisible("501_V3")).toBe(true);
     expect(page.isVisible("SCORE_TRAINING_V1")).toBe(false);
     expect(page.noneVisible()).toBe(false);
   });
 
   it("keeps every active game's card, not only the first", async () => {
     vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([
-      activeSession("501_V2"),
+      activeSession("501_V3"),
       activeSession("SCORE_TRAINING_V1"),
     ]);
     store.settings.captureModeKey = "UNKNOWN_CAPTURE_MODE";
     const page = createPage();
     await page.init();
 
-    expect(page.isVisible("501_V2")).toBe(true);
+    expect(page.isVisible("501_V3")).toBe(true);
     expect(page.isVisible("SCORE_TRAINING_V1")).toBe(true);
   });
 
   it("drops a training step session, which has no ruleset version to gate a card", async () => {
     vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([
       trainingStepSession(),
-      activeSession("501_V2"),
+      activeSession("501_V3"),
     ]);
     store.settings.captureModeKey = "UNKNOWN_CAPTURE_MODE";
     const page = createPage();
     await page.init();
 
-    expect(page.activeRulesetKeys).toEqual(["501_V2"]);
-    expect(page.isVisible("501_V2")).toBe(true);
+    expect(page.activeRulesetKeys).toEqual(["501_V3"]);
+    expect(page.isVisible("501_V3")).toBe(true);
     expect(page.isVisible("SCORE_TRAINING_V1")).toBe(false);
   });
 
   it("hides a group only when every one of its games is hidden", () => {
     const page = createPage({
-      isVisible: (key: string) => key !== "501_V2",
+      isVisible: (key: string) => key !== "501_V3",
     });
 
     expect(page.groupVisible("MATCH")).toBe(true);
@@ -175,7 +175,7 @@ describe("gamesIndex", () => {
     await page.init();
 
     page.filter = { ...page.filter, players: 1 };
-    expect(page.isShown("501_V2")).toBe(true);
+    expect(page.isShown("501_V3")).toBe(true);
     expect(page.isShown("KILLER_V1")).toBe(false);
     expect(page.isVisible("KILLER_V1")).toBe(true);
     expect(page.sectionVisible("SOLO_OR_VERSUS")).toBe(true);
@@ -281,7 +281,7 @@ describe("gamesIndex", () => {
     expect(page.leadRow("121_V1")).toBe(true);
     page.filter = { ...page.filter, players: 3 };
     expect(page.leadRow("121_V1")).toBe(false);
-    expect(page.leadRow("501_V2")).toBe(true);
+    expect(page.leadRow("501_V3")).toBe(true);
   });
 
   it("counts the draft's matches for the sheet's apply button", async () => {
@@ -304,7 +304,7 @@ describe("gamesIndex", () => {
     await page.init();
 
     expect(page.activeRulesetKeys).toEqual([]);
-    expect(page.isVisible("501_V2")).toBe(true);
+    expect(page.isVisible("501_V3")).toBe(true);
   });
 
   it("is loading until the active sessions resolve", async () => {

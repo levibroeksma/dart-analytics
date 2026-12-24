@@ -30,6 +30,7 @@ exports[`gameStore shape > keeps its keys, in order 1`] = `
   "timerRemainingMs get",
   "timerStartedAt get",
   "timerExpired get",
+  "timerExpiredAtVisit get",
   "timerPaused get",
   "idempotencyKey get",
   "sessionId get",

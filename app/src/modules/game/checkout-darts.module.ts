@@ -25,13 +25,14 @@ function range(from: number, to: number): DartCount[] {
  * a double; every dart beyond that minimum is one the player may have spent
  * bouncing off the double, so the two lists move against each other — 41 needs
  * two darts, so it finishes in two or three and lands one or two at a double,
- * while 170 needs all three and can only ever have thrown one.
+ * while 170 needs all three and can only ever have thrown one. A caller whose
+ * visit must also open the leg passes its own, higher `minimum`.
  */
 export function checkoutDartOptions(
   remainingScore: number,
   maxDarts: number,
+  minimum = minimumDarts(remainingScore, maxDarts),
 ): CheckoutDartOptions {
-  const minimum = minimumDarts(remainingScore, maxDarts);
   return {
     toFinish: range(minimum, maxDarts),
     atDouble: range(1, maxDarts - minimum + 1),
@@ -50,12 +51,12 @@ export function checkoutDartsRejection(
   dartsUsed: DartCount | undefined,
   dartsAtDouble: DartCount | undefined,
   maxDarts: number,
+  minimum = minimumDarts(remainingScore, maxDarts),
 ): string | null {
   if (dartsUsed !== undefined) {
     if (dartsUsed > maxDarts) {
       return `A checkout uses at most ${maxDarts} darts.`;
     }
-    const minimum = minimumDarts(remainingScore, maxDarts);
     if (dartsUsed < minimum) {
       return `Checking out ${remainingScore} takes at least ${minimum} darts.`;
     }

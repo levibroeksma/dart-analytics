@@ -12,7 +12,11 @@ import {
 } from "@modules/game/session-progress.module";
 import { snapshotOf } from "@modules/stats/x01-checkout-sessions.module";
 import { matchesConstraintError } from "./db-errors";
-import { composeSeatFacts, rejectSeatRequest } from "./session-seats.service";
+import {
+  composeSeatFacts,
+  rejectSeatRequest,
+  rejectSpeedSeats,
+} from "./session-seats.service";
 import {
   countTurnsForSession,
   findActiveSessions,
@@ -195,6 +199,13 @@ async function resolveSessionConfiguration(
       details: { issues: validated.issues },
     };
   }
+
+  const speedRejection = rejectSpeedSeats(
+    input.rulesetVersionKey,
+    validated.config,
+    input.participants,
+  );
+  if (speedRejection) return validationFailed(speedRejection);
 
   return { ok: true, data: { config: validated.config } };
 }

@@ -11,7 +11,11 @@ export const NEAR_MISS_MM = 20;
 export const MAX_LANDING_DARTS = 50_000;
 
 /** Ruleset versions whose `/statistics` view is the 501 layout (`X01StatsOverview.astro`): averages, tiles, aim cards, heatmap and session list. */
-export const X01_LAYOUTS: ReadonlySet<string> = new Set(["501_V1", "501_V2"]);
+export const X01_LAYOUTS: ReadonlySet<string> = new Set([
+  "501_V1",
+  "501_V2",
+  "501_V3",
+]);
 
 /** Ruleset versions whose `/statistics` view is the Doubles Training layout (`DoublesTrainingStatsOverview.astro`): the doubles card, then the heatmap and session list. */
 export const DOUBLES_TRAINING_LAYOUTS: ReadonlySet<string> = new Set([
