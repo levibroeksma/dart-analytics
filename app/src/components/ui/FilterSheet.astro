@@ -1,0 +1,54 @@
+---
+/**
+ * The filter sheet: its facets over the host scope's `draft`, applied by
+ * `FilterSheetActions`. Opens while the scope's `sheetOpen`; the scope also
+ * provides `closeSheet()`, `applySheet()`, `resetDraft()`, `draftCount()` and
+ * the draft setters the groups name. Render it outside any glass surface: a
+ * backdrop filter would trap its fixed scrim.
+ * @param {string} titleId Stable unique heading id
+ * @param {string} noun Plural of what is filtered ("games")
+ * @param {readonly FilterSheetGroup[]} groups The facets, in sheet order
+ * @param {string} pendingExpr Alpine expression, true while the count is unknown
+ */
+import type { FilterSheetGroup } from "@lib/types";
+
+interface Props {
+  titleId: string;
+  noun: string;
+  groups: readonly FilterSheetGroup[];
+  pendingExpr: string;
+}
+
+// Props
+const { titleId, noun, groups, pendingExpr }: Props = Astro.props;
+
+// Components
+import Modal from "@components/ui/Modal.astro";
+import FilterOptionGroup from "@components/ui/FilterOptionGroup.astro";
+import FilterSheetHeader from "@components/ui/FilterSheetHeader.astro";
+import FilterSheetActions from "@components/ui/FilterSheetActions.astro";
+---
+
+<div
+  x-show="sheetOpen"
+  x-cloak
+>
+  <Modal
+    titleId={titleId}
+    onDismiss="closeSheet()"
+  >
+    <FilterSheetHeader
+      slot="header"
+      titleId={titleId}
+      noun={noun}
+    />
+    {groups.map((group) => (
+      <FilterOptionGroup group={group} />
+    ))}
+    <FilterSheetActions
+      slot="footer"
+      noun={noun}
+      pendingExpr={pendingExpr}
+    />
+  </Modal>
+</div>

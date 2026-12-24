@@ -11,9 +11,9 @@ import {
   filterChips,
   matchesFilter,
   orderRanks,
-  toggled,
   withoutChip,
 } from "@lib/game/games-filter";
+import { toggled } from "@lib/catalog/filter";
 import { fetchCatalogTags } from "@client/api/catalog";
 import { cardTags } from "@lib/catalog/tags";
 import type {

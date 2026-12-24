@@ -1,0 +1,40 @@
+---
+/**
+ * The applied filters as chips that remove themselves (`filterChips()`,
+ * `removeChip(key)`), then "Clear all" (`clearFilter()`), from the host scope.
+ */
+
+// Components
+import Button from "@components/forms/Button.astro";
+
+// Icons
+import CrossIcon from "@icons/cross.svg";
+---
+
+<div class="flex flex-wrap items-center gap-1.5">
+  <template
+    x-for="chip in filterChips()"
+    :key="chip.key"
+  >
+    <button
+      type="button"
+      class="filter-chip h-7.5 px-3 text-xs"
+      aria-pressed="true"
+      :aria-label="'Remove filter ' + chip.label"
+      @click="removeChip(chip.key)"
+    >
+      <span x-text="chip.label"></span>
+      <CrossIcon
+        class="size-3"
+        aria-hidden="true"
+      />
+    </button>
+  </template>
+  <Button
+    variant="ghost"
+    title="Clear all"
+    loadingExpr="false"
+    class="px-2 py-1 text-xs text-accent"
+    @click="clearFilter()"
+  />
+</div>
