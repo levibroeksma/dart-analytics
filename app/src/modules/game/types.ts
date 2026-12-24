@@ -57,6 +57,8 @@ export type Bobs27TrackExt = { hits: boolean[] };
 export type Bobs27State = MultiSeatState<Bobs27SeatState> & {
   status: "IN_PROGRESS" | "WON" | "LOST" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Set once a timed run's clock has run out; absent otherwise. */
+  timerExpired?: boolean;
 };
 
 /**

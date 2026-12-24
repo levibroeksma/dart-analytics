@@ -141,6 +141,19 @@ export const Bobs27V2Config = Bobs27Config.extend({
 });
 
 /**
+ * Bob's 27 V3: V2's Easy run against a clock. The run ends after the bull
+ * visit or when the minutes run out, whichever comes first.
+ */
+export const Bobs27V3Config = Bobs27V2Config.extend({
+  duration_type: z.literal("MINUTES"),
+  duration_value: z
+    .number()
+    .int()
+    .min(timedRunMinuteBounds().min)
+    .max(timedRunMinuteBounds().max),
+});
+
+/**
  * `target_order` is the concrete, already-resolved 21-target sequence a
  * Singles/Doubles Training session actually plays — a permutation of the 20
  * numbered targets (1..20) and BULL (25, the same sentinel
@@ -1139,6 +1152,7 @@ export type RulesetVersionKey =
   | "SCORE_TRAINING_V2"
   | "BOBS27_V1"
   | "BOBS27_V2"
+  | "BOBS27_V3"
   | "SINGLES_V1"
   | "SINGLES_V2"
   | "SINGLES_V3"
@@ -1224,6 +1238,7 @@ export const RULESET_CONFIGS: Record<
   SCORE_TRAINING_V2: ScoreTrainingV2Config,
   BOBS27_V1: Bobs27Config,
   BOBS27_V2: Bobs27V2Config,
+  BOBS27_V3: Bobs27V3Config,
   SINGLES_V1: SinglesConfig,
   SINGLES_V2: SinglesV2Config,
   SINGLES_V3: SinglesV3Config,
@@ -1317,6 +1332,7 @@ type CoreGameTypeKey =
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
 export type Bobs27ConfigData = z.infer<typeof Bobs27Config>;
 export type Bobs27V2ConfigData = z.infer<typeof Bobs27V2Config>;
+export type Bobs27V3ConfigData = z.infer<typeof Bobs27V3Config>;
 export type SinglesConfigData = z.infer<typeof SinglesConfig>;
 export type SinglesV2ConfigData = z.infer<typeof SinglesV2Config>;
 export type SinglesV3ConfigData = z.infer<typeof SinglesV3Config>;
@@ -1399,6 +1415,8 @@ export type Bobs27Snapshot = {
   bullHitValue: Bobs27ConfigData["bull_hit_value"];
   missPenaltyMultiplier: Bobs27ConfigData["miss_penalty_multiplier"];
   mode?: Bobs27V2ConfigData["mode"];
+  durationType?: Bobs27V3ConfigData["duration_type"];
+  durationValue?: Bobs27V3ConfigData["duration_value"];
 };
 
 export type SinglesSnapshot = {
@@ -1735,7 +1753,7 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
     ? ScoreTrainingSnapshot
     : K extends "SCORE_TRAINING_V2"
       ? ScoreTrainingV2Snapshot
-      : K extends "BOBS27_V1" | "BOBS27_V2"
+      : K extends "BOBS27_V1" | "BOBS27_V2" | "BOBS27_V3"
         ? Bobs27Snapshot
         : K extends "SINGLES_V1"
           ? SinglesSnapshot

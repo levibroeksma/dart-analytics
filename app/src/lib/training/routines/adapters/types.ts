@@ -69,5 +69,7 @@ export type StepPanel =
   | "score-training"
   | "one-twenty-one"
   | "around-the-clock"
+  | "bobs27"
+  | "five-oh-one"
   | "singles-training"
   | "bull-500";
