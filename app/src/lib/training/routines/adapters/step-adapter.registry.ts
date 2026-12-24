@@ -2,6 +2,8 @@ import { tuodPlay } from "@lib/game/tuod-play.data";
 import { scoreTrainingPlay } from "@lib/game/score-training-play.data";
 import { oneTwentyOnePlay } from "@lib/game/one-twenty-one-play.data";
 import { aroundTheClockPlay } from "@lib/game/around-the-clock-play.data";
+import { bobs27Play } from "@lib/game/bobs27-play.data";
+import { fiveOhOnePlay } from "@lib/game/five-oh-one-play.data";
 import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
 import { doublesTrainingPlay } from "@lib/game/doubles-training-play.data";
 import { warmUpAdapter } from "./warm-up.adapter";
@@ -36,6 +38,8 @@ import {
   summariseScoreTrainingStep,
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
+  summariseBobs27Step,
+  summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
   summariseDoublesTrainingStep,
 } from "./game.adapter";
@@ -107,6 +111,22 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
     panel: "around-the-clock",
     playFactory: aroundTheClockPlay,
     summarise: summariseAroundTheClockStep,
+  }),
+  "GAME:BOBS27_V3": gameAdapter({
+    rulesetVersionKey: "BOBS27_V3",
+    headerLabel: "doubles",
+    title: "Bob's 27",
+    panel: "bobs27",
+    playFactory: bobs27Play,
+    summarise: summariseBobs27Step,
+  }),
+  "GAME:501_V3": gameAdapter({
+    rulesetVersionKey: "501_V3",
+    headerLabel: "501",
+    title: "Speed 501",
+    panel: "five-oh-one",
+    playFactory: fiveOhOnePlay,
+    summarise: summariseFiveOhOneStep,
   }),
   "GAME:SINGLES_V5": gameAdapter({
     rulesetVersionKey: "SINGLES_V5",

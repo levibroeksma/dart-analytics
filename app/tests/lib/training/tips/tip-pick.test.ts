@@ -41,6 +41,8 @@ describe("tip copy", () => {
       "AROUND_THE_CLOCK",
       "DOUBLES_TRAINING",
       "121",
+      "501",
+      "BOBS27",
       "SCORE_TRAINING",
       "TUOD",
       "QUICK_SUBTRACT",

@@ -592,7 +592,7 @@ A game is routine-eligible only when all of the following hold at once:
 - its ruleset version declares both `ANALYTICS` and `VISUAL_BOARD` in `RULESET_CAPABILITIES` (§13);
 - the ruleset version key is listed in **both** `ROUTINE_GAME_STEPS` (server) and `STEP_ADAPTERS` (client).
 
-Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `DOUBLES_TRAINING_V3` (2026-12-24, [pending:doubles-training-timed-version]). `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
+Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `BOBS27_V3` and `501_V3` (2026-12-24, D0655), `DOUBLES_TRAINING_V3` (2026-12-24, [pending:doubles-training-timed-version]). `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
 
 ---
 
@@ -1200,6 +1200,8 @@ The exercise engine orchestrates the exercise while delegating game mechanics to
 **Implemented (seed `0028`; 2026-09-24):** three more GAME templates pin `AROUND_THE_CLOCK_V2` — Around the Clock 1, 2 and 3 darts: outer single only, low → high, the matching Intermediate/Hard/Pro difficulty, 10 minutes by default (the step's minutes replace it). The step reuses the standalone play surface (`app/src/components/layout/games/interfaces/AroundTheClock.astro`) and summarises laps, target reached and accuracy.
 
 **Implemented (seed `20261224183915`; 2026-12-24, D0654):** three GAME templates pin `SINGLES_V5` — Singles Training (1–20 and bull), PAW (1–20) and 180, all Easy and low → high, 10 minutes by default. A run that ends before the step's time is up starts the next one; the summary shows runs completed, best run and accuracy. The game panels on the play page share `GameStepPanel.astro`.
+
+**Implemented (seed `20261224182554_thirty_minute_session_routine.sql`; 2026-12-24):** two more GAME templates — Bob's 27 (timed), pinned to `BOBS27_V3`, and Speed 501, pinned to `501_V3` — and the system routine "Thirty-Minute Session" that uses them (`docs/game-rules/training/routines/thirty-minute-session.md`).
 
 **Implemented (seed `20261224194728_alex_roy_finishing_routine`; 2026-12-24):** one GAME template pins `DOUBLES_TRAINING_V3` — Doubles Round: Hard, low → high, ending on the bull, 10 minutes by default. A run finished within the step starts again at the first target. The summary shows completed runs, the best run in darts, the target reached, darts and hit rate. The same seed adds the system routine "Alex Roy's Finishing Routine" (55 minutes), whose other steps are Catch 40 from 80 to 100 and Frustration on D1 to D20, both without a bull finish.
 

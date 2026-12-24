@@ -1018,6 +1018,21 @@ describe("summarizeProgress — BOBS27_V2", () => {
   });
 });
 
+describe("summarizeProgress — BOBS27_V3", () => {
+  it("summarises a timed run like an untimed one", () => {
+    const config = {
+      ...bobs27Config,
+      mode: "EASY" as const,
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    expect(summarizeProgress("BOBS27_V3", config, EMPTY_FACTS)).toEqual({
+      detail: "Double 1 of 21",
+      big: { value: "27", label: "POINTS" },
+    });
+  });
+});
+
 describe("summarizeProgress — BULL_500_V1", () => {
   const config = {
     target: 500 as const,

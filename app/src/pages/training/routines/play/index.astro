@@ -31,6 +31,9 @@ import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
 import AroundTheClock from "@components/layout/games/interfaces/AroundTheClock.astro";
+import Bobs27 from "@components/layout/games/interfaces/Bobs27.astro";
+import FiveOhOne from "@components/layout/games/interfaces/FiveOhOne.astro";
+import FiveOhOneConfirms from "@components/layout/games/FiveOhOneConfirms.astro";
 import SinglesTraining from "@components/layout/games/interfaces/SinglesTraining.astro";
 import DoublesTraining from "@components/layout/games/interfaces/DoublesTraining.astro";
 import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
@@ -59,7 +62,7 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
     showExpr="pausable()"
     labelExpr="pauseLabel()"
     toggleExpr="togglePause()"
-    disabledExpr="routineFinished || game?.finished || game?.showDoubleConfirm || game?.showFinishConfirm || game?.showSessionFinishConfirm"
+    disabledExpr="routineFinished || game?.finished || game?.showDoubleConfirm || game?.showFinishConfirm || game?.showSessionFinishConfirm || game?.showMatchFinishConfirm"
   />
   <div class="flex flex-col flex-1 min-h-0">
     <ErrorAlert />
@@ -238,6 +241,25 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
               x-show="!finished"
               x-cloak
             />
+          </GameStepPanel>
+        </template>
+
+        <template x-if="adapter?.panel === 'bobs27' && game">
+          <GameStepPanel savingText="Saving your Bob's 27 session…">
+            <Bobs27
+              x-show="!finished"
+              x-cloak
+            />
+          </GameStepPanel>
+        </template>
+
+        <template x-if="adapter?.panel === 'five-oh-one' && game">
+          <GameStepPanel savingText="Saving your Speed 501 session…">
+            <FiveOhOne
+              x-show="!finished"
+              x-cloak
+            />
+            <FiveOhOneConfirms contextRowExpr="stepContextRow()" />
           </GameStepPanel>
         </template>
 

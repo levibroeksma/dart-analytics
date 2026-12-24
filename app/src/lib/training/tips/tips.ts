@@ -27,6 +27,16 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Leave yourself a double you like, even if it costs a dart.",
     "Count your remaining darts before every visit.",
   ],
+  501: [
+    "Get to a finish in as few visits as you can, then slow down.",
+    "Leave an even number, so a single miss still leaves a double.",
+    "Decide on your double before you start the visit.",
+  ],
+  BOBS27: [
+    "One hit keeps the score climbing. Throw for the first one.",
+    "Forget the last double. Only the next one counts.",
+    "Miss outside the wire rather than inside.",
+  ],
   SCORE_TRAINING: [
     "Stay on the treble 20 bed. Switch only when it is blocked.",
     "Group your darts tight. Tight groups score more than lucky trebles.",

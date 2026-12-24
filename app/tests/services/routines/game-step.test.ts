@@ -12,7 +12,9 @@ describe("routine game steps", () => {
   it("lists exactly the timed-mode games", () => {
     expect(Object.keys(ROUTINE_GAME_STEPS).sort()).toEqual([
       "121_V2",
+      "501_V3",
       "AROUND_THE_CLOCK_V2",
+      "BOBS27_V3",
       "DOUBLES_TRAINING_V3",
       "SCORE_TRAINING_V1",
       "SINGLES_V5",
@@ -77,31 +79,10 @@ describe("routine game steps", () => {
     expect(doubles).toEqual({ duration_type: "MINUTES", duration_value: 10 });
   });
 
-  it("bounds come from each game's own duration helper, and agree across all of them (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
-    expect(ROUTINE_GAME_STEPS.TUOD_V1.minuteBounds).toEqual({
-      min: 3,
-      max: 30,
-    });
-    expect(ROUTINE_GAME_STEPS.SCORE_TRAINING_V1.minuteBounds).toEqual({
-      min: 3,
-      max: 30,
-    });
-    expect(ROUTINE_GAME_STEPS["121_V2"].minuteBounds).toEqual({
-      min: 3,
-      max: 30,
-    });
-    expect(ROUTINE_GAME_STEPS.DOUBLES_TRAINING_V3.minuteBounds).toEqual({
-      min: 3,
-      max: 30,
-    });
-    expect(ROUTINE_GAME_STEPS.AROUND_THE_CLOCK_V2.minuteBounds).toEqual({
-      min: 3,
-      max: 30,
-    });
-    expect(ROUTINE_GAME_STEPS.SINGLES_V5.minuteBounds).toEqual({
-      min: 3,
-      max: 30,
-    });
+  it("bounds come from each game's own duration helper, and agree across every game (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
+    for (const hook of Object.values(ROUTINE_GAME_STEPS)) {
+      expect(hook.minuteBounds).toEqual({ min: 3, max: 30 });
+    }
   });
 
   it("an unknown or null key is not eligible", () => {

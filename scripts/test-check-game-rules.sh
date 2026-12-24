@@ -49,7 +49,7 @@ expect() {
 
 EX=docs/game-rules/training/exercises/warm-up.md
 GAME_RS=docs/game-rules/rulesets/around-the-clock.md
-GAME=docs/game-rules/rulesets/501.md
+GAME=docs/game-rules/rulesets/killer.md
 ROUTINE=docs/game-rules/training/routines/pre-match-warm-up.md
 
 FLAT_EX='## Tags

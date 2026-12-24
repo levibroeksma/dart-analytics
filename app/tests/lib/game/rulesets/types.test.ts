@@ -45,6 +45,7 @@ import {
   PrisonerConfig,
   Bobs27Config,
   Bobs27V2Config,
+  Bobs27V3Config,
   CricketConfig,
   TacticsConfig,
   MickeyMouseConfig,
@@ -1032,6 +1033,34 @@ describe("Bobs27V2Config", () => {
 
   it("leaves V1 refusing a mode key", () => {
     expect(Bobs27Config.safeParse({ mode: "EASY" }).success).toBe(false);
+  });
+});
+
+describe("Bobs27V3Config", () => {
+  const timed = { mode: "EASY", duration_type: "MINUTES", duration_value: 10 };
+
+  it("is the config registered for BOBS27_V3", () => {
+    expect(RULESET_CONFIGS.BOBS27_V3).toBe(Bobs27V3Config);
+  });
+
+  it.each([3, 30])("accepts a clock of %i minutes", (duration_value) => {
+    expect(Bobs27V3Config.safeParse({ ...timed, duration_value }).success).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    ["2 minutes", { ...timed, duration_value: 2 }],
+    ["31 minutes", { ...timed, duration_value: 31 }],
+    ["no minutes", { mode: "EASY", duration_type: "MINUTES" }],
+    ["rounds", { ...timed, duration_type: "ROUNDS" }],
+    ["no mode", { duration_type: "MINUTES", duration_value: 10 }],
+  ])("refuses %s", (_name, config) => {
+    expect(Bobs27V3Config.safeParse(config).success).toBe(false);
+  });
+
+  it("leaves V2 refusing a clock", () => {
+    expect(Bobs27V2Config.safeParse(timed).success).toBe(false);
   });
 });
 

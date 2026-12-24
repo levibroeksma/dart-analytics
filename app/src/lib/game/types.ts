@@ -1191,6 +1191,13 @@ export type Bobs27PlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: Bobs27PlayContext): boolean;
+  remainingLabel(this: Bobs27PlayContext): string;
+  finishIfExpired(this: Bobs27PlayContext): Promise<void>;
+  togglePause(this: Bobs27PlayContext): void;
+  destroy(this: Bobs27PlayContext): void;
   visitMarkers(this: Bobs27PlayContext): BoardMarker[];
   state(this: Bobs27PlayContext): Bobs27State | null;
   subtitle(this: Bobs27PlayContext): string;
