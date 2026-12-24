@@ -10,6 +10,7 @@ import {
   endVisitActions,
   endedRefusal,
   exerciseBlockStage,
+  hasOnlyClosedVisits,
   isDartObservationInput,
   NO_INTENT,
   openOrCreateTurn,
@@ -648,5 +649,33 @@ describe("visitOpenUnder", () => {
       false,
       false,
     ]);
+  });
+});
+
+describe("hasOnlyClosedVisits", () => {
+  function visitBy(
+    participantRef: string,
+    completedAt: string | null,
+  ): TurnFact {
+    return {
+      clientKey: `turn-${participantRef}`,
+      stageClientKey: "block-1",
+      participantRef,
+      sequence: 1,
+      completedAt,
+      totalScore: 0,
+      darts: [],
+    };
+  }
+
+  it("is false before the first visit and while one is open", () => {
+    expect(hasOnlyClosedVisits("p1", [])).toBe(false);
+    expect(hasOnlyClosedVisits("p1", [visitBy("p1", null)])).toBe(false);
+  });
+
+  it("is true once every visit of that seat is closed, whatever others do", () => {
+    const turns = [visitBy("p1", "2026-12-24T10:00:00Z"), visitBy("p2", null)];
+    expect(hasOnlyClosedVisits("p1", turns)).toBe(true);
+    expect(hasOnlyClosedVisits("p2", turns)).toBe(false);
   });
 });

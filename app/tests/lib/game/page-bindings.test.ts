@@ -228,18 +228,17 @@ type Calls = { own: Set<string>; nested: Map<string, Set<string>> };
 
 const OWN: Scope = { kind: "own" };
 const SKIP: Scope = { kind: "skip" };
-const PANEL = /panel === '([\w-]+)'/;
 
 /**
- * Element nesting plus the nested-`x-data` scope state while walking one file. A nested
- * `x-data="game"` is a routine step's game scope, resolved by the enclosing `panel === '…'`
- * template; any other nested `x-data` is a scope the test cannot resolve and is skipped.
+ * Element nesting plus the nested-scope state while walking one file. A
+ * `<GameStepPanel panel="…">` is a routine step's game scope for its slotted
+ * content, and the panel's own `x-data="game"` keeps the panel it is rendered for;
+ * any other nested `x-data` is a scope the test cannot resolve and is skipped.
  */
 class ScopeWalk {
   private stack: string[] = [];
   private scopeBelow = -1; // stack length at which a nested scope ends; -1 = not nested
   private scope: Scope = OWN;
-  private panel = "";
   private rootSeen: boolean;
   constructor(private isPage: boolean) {
     this.rootSeen = !isPage;
@@ -254,18 +253,16 @@ class ScopeWalk {
     }
   }
 
-  private declaresNestedScope(tag: Tag): Attr | null {
-    const data = tag.attrs.find((a) => a.name === "x-data") ?? null;
-    const nested = data !== null && (this.rootSeen || !this.isPage);
+  private nestedScope(tag: Tag): Scope | null {
+    if (tag.name === "GameStepPanel") {
+      const panel = tag.attrs.find((a) => a.name === "panel")?.value;
+      return { kind: "game", panel: panel ?? "" };
+    }
+    const data = tag.attrs.find((a) => a.name === "x-data");
+    const nested = data !== undefined && (this.rootSeen || !this.isPage);
     if (data) this.rootSeen = true;
-    return nested ? data : null;
-  }
-
-  private trackPanel(tag: Tag): void {
-    const match = PANEL.exec(
-      tag.attrs.find((a) => a.name === "x-if")?.value ?? "",
-    );
-    if (match) this.panel = match[1];
+    if (!nested) return null;
+    return data.value === "game" ? { kind: "game", panel: "" } : SKIP;
   }
 
   /** The scope the tag's attributes and component import belong to; null for a closing tag. */
@@ -274,15 +271,13 @@ class ScopeWalk {
       this.close(tag);
       return null;
     }
-    this.trackPanel(tag);
     const inherited = this.scopeBelow >= 0 ? this.scope : null;
-    const nested = this.declaresNestedScope(tag);
+    const nested = this.nestedScope(tag);
     const open = !tag.selfClose && !VOID.has(tag.name);
     if (open) this.stack.push(tag.name);
     if (inherited) return inherited;
     if (!nested) return OWN;
-    this.scope =
-      nested.value === "game" ? { kind: "game", panel: this.panel } : SKIP;
+    this.scope = nested;
     if (open) this.scopeBelow = this.stack.length;
     return this.scope;
   }
@@ -300,7 +295,7 @@ function callsFor(scope: Scope, out: Calls): Set<string> | null {
 /**
  * Alpine call names (`foo(` not `.foo(`) in x-* / @* / :* / *Expr attribute values of a
  * page and every .astro component reached through its imports, split by scope: the page's
- * own, and each routine step's nested `x-data="game"` (keyed by panel). Any other nested
+ * own, and each routine step's `GameStepPanel` (keyed by panel). Any other nested
  * `x-data` starts a scope whose attributes, children and component import are skipped.
  */
 function collectCalls(

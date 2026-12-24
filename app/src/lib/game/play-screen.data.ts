@@ -6,7 +6,10 @@ import {
   x01BotIntent,
 } from "@lib/game/play-bot-seat";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
-import { maybeResumeCountdown } from "@lib/game/play-countdown";
+import {
+  formatRemaining,
+  maybeResumeCountdown,
+} from "@lib/game/play-countdown";
 import { ScoreInputBuffer } from "@modules/game/score-input.module";
 import {
   playAbandonAndExit,
@@ -292,6 +295,52 @@ export function timedPlayData() {
       return playAbandonAndExit(this, () => this.timer?.stop());
     },
   };
+}
+
+/** The clock a timed board run shows and what its expiry does; spread beside `timedPlayData()`. */
+export function boardClockActions() {
+  return {
+    remainingLabel(this: {
+      $store: { game: { timerRemainingMs: number | null } };
+    }): string {
+      return formatRemaining(this.$store.game.timerRemainingMs);
+    },
+
+    async finishIfExpired(this: ScreenContext) {
+      if (this.finished || !this.engine?.isComplete()) return;
+      this.finished = true;
+      this.completionStatus = "pending";
+      await this.uploadAndCompleteSession();
+    },
+  };
+}
+
+/**
+ * A timed board run's countdown, resumed after `playInit`; `config` is null
+ * for an untimed run. Expiry lands in the store flag the `$watch` reads: a run
+ * whose open visit is already closed finishes there; one mid-visit finishes
+ * on that visit's last dart, via `playCommitDart`'s own `isComplete()` check.
+ */
+export async function resumeBoardClock<
+  TConfig,
+  TEngine extends GameEngine<DartObservation, unknown> & ExpirableEngine,
+  TResults,
+>(
+  context: PlayLifecycleContext<TConfig, TEngine, TResults> & {
+    timer: SegmentTimer | null;
+    $watch(key: "$store.game.timerExpired", callback: () => void): void;
+    finishIfExpired(): Promise<void>;
+  },
+  config: CountdownConfig | null,
+): Promise<void> {
+  if (!config || !context.engine || context.finished) return;
+  context.timer = maybeResumeCountdown(
+    context.$store.game,
+    config,
+    context.engine,
+  );
+  context.$watch("$store.game.timerExpired", () => context.finishIfExpired());
+  await context.finishIfExpired();
 }
 
 /**

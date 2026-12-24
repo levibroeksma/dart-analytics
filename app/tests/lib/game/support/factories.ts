@@ -209,4 +209,6 @@ export const ROUTINE_GAME_FACTORIES: Record<string, () => object> = {
   "score-training": scoreTrainingPlay,
   "one-twenty-one": oneTwentyOnePlay,
   "around-the-clock": aroundTheClockPlay,
+  bobs27: bobs27Play,
+  "five-oh-one": fiveOhOnePlay,
 };

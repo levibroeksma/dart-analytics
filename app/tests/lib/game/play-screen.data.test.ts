@@ -35,6 +35,7 @@ import {
 } from "@lib/game/play-lifecycle";
 import {
   activeSeatStateOf,
+  boardClockActions,
   boardPlayActions,
   boundBoardInput,
   checkoutDartCounts,
@@ -1001,5 +1002,42 @@ describe("seat label helpers", () => {
   it("visitAverageLabel averages to one decimal, dash before a visit", () => {
     expect(visitAverageLabel({ total: 0, visits: 0 })).toBe("—");
     expect(visitAverageLabel({ total: 163, visits: 3 })).toBe("54.3");
+  });
+});
+
+describe("boardClockActions", () => {
+  function screen(complete: boolean) {
+    return {
+      ...boardClockActions(),
+      $store: { game: { timerRemainingMs: 65_000 } },
+      engine: { isComplete: () => complete },
+      finished: false,
+      completionStatus: "idle",
+      uploadAndCompleteSession: vi.fn(async () => {}),
+    } as unknown as {
+      finished: boolean;
+      uploadAndCompleteSession: Mock;
+      finishIfExpired(): Promise<void>;
+      remainingLabel(): string;
+    };
+  }
+
+  it("shows the time left", () => {
+    expect(screen(false).remainingLabel()).toBe("01:05");
+  });
+
+  it("uploads a run its expired clock completed, once", async () => {
+    const play = screen(true);
+    await play.finishIfExpired();
+    await play.finishIfExpired();
+    expect(play.finished).toBe(true);
+    expect(play.uploadAndCompleteSession).toHaveBeenCalledOnce();
+  });
+
+  it("leaves an open visit running", async () => {
+    const play = screen(false);
+    await play.finishIfExpired();
+    expect(play.finished).toBe(false);
+    expect(play.uploadAndCompleteSession).not.toHaveBeenCalled();
   });
 });

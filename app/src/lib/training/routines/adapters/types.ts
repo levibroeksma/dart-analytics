@@ -68,4 +68,6 @@ export type StepPanel =
   | "tuod"
   | "score-training"
   | "one-twenty-one"
-  | "around-the-clock";
+  | "around-the-clock"
+  | "bobs27"
+  | "five-oh-one";

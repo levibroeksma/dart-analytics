@@ -11,6 +11,7 @@ import { activeSeatState, seatedRefusal } from "./seat-state.module";
 import {
   doubleTargetIntent,
   endedRefusal,
+  hasOnlyClosedVisits,
   visitOpenUnder,
 } from "./turn-log.module";
 import { eliminationWinner, scoreCompareOutcome } from "./match-outcome.module";
@@ -193,17 +194,28 @@ function elimination(
  * bust loses and the match ends immediately, the other seat winning. When
  * every seat survives the bull, the higher final score wins and equal scores
  * are a `TIE`.
+ *
+ * Timed (V3): once `timerExpired`, a seat with no open visit has finished its
+ * run where it stands, so the visit in hand when time runs out still counts.
  */
 export function foldBobs27State(
   facts: EngineFacts,
   config: Seated<Bobs27Snapshot>,
+  timerExpired = false,
 ): Bobs27State {
+  const expired = config.durationType === "MINUTES" && timerExpired;
   const seats = foldTrackSeats(
     facts.turns,
     config.seats,
     () => ({ hits: [] }),
     bobs27Rules(config),
-  ).map(toBobs27Seat);
+  )
+    .map(toBobs27Seat)
+    .map((seat) =>
+      expired && hasOnlyClosedVisits(seat.participantRef, facts.turns)
+        ? { ...seat, status: "WON" as const }
+        : seat,
+    );
 
   const anyLost = seats.some((seat) => seat.status === "LOST");
   const {
@@ -230,17 +242,19 @@ export function foldBobs27State(
     status,
     winningSideKey,
     seats,
+    ...(expired ? { timerExpired } : {}),
   };
 }
 
 /**
- * Bob's 27's rules for the dart engine shell, serving V1 and V2: three darts
+ * Bob's 27's rules for the dart engine shell, serving V1 to V3: three darts
  * at each double in turn, D1 to BULL; elimination when a seat's derived score drops to zero
- * or below. Only a visit's 3rd dart can end a seat.
+ * or below. Only a visit's 3rd dart can end a seat, and under V3 any 3rd dart
+ * does once the clock has run out.
  */
 const bobs27Spec: DartGameSpec<Seated<Bobs27Snapshot>, Bobs27State> = {
   rulesetVersionKey: "BOBS27_V1",
-  rulesetVersionKeys: ["BOBS27_V2"],
+  rulesetVersionKeys: ["BOBS27_V2", "BOBS27_V3"],
   stageOwnership: "PER_SEAT",
   fold: foldBobs27State,
   refusal: seatedRefusal(MATCH_ENDED, GAME_ENDED),
@@ -254,11 +268,12 @@ const bobs27Spec: DartGameSpec<Seated<Bobs27Snapshot>, Bobs27State> = {
     const seat = activeSeatState(state);
     if (seat.status !== "IN_PROGRESS") return false;
     if (seat.dartsThisVisit.length < 2) return false;
+    if (state.timerExpired) return true;
     return applyBobs27Dart(config, seat, observation).status !== "IN_PROGRESS";
   },
 };
 
-/** Bob's 27 engine (Pattern 18), built by the dart engine shell; one class for V1 and V2. */
+/** Bob's 27 engine (Pattern 18), built by the dart engine shell; one class for V1 to V3. */
 export class Bobs27Engine extends dartGameEngineClass(bobs27Spec) {}
 
 export const bobs27EngineFactory = dartGameEngineFactory(
@@ -275,3 +290,11 @@ export const bobs27V2EngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(bobs27V2EngineFactory);
+
+export const bobs27V3EngineFactory = dartGameEngineFactory(
+  bobs27Spec,
+  Bobs27Engine,
+  "BOBS27_V3",
+);
+
+registerEngineFactory(bobs27V3EngineFactory);

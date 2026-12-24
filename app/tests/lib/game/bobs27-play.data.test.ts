@@ -7,6 +7,12 @@ vi.mock("@client/api/sessions", () => ({
   createSession: vi.fn(),
 }));
 
+vi.mock("@modules/ui/segment-timer.module", () => ({
+  SegmentTimer: vi.fn().mockImplementation(function () {
+    return { start: vi.fn(), stop: vi.fn(), unlockAudio: vi.fn() };
+  }),
+}));
+
 import {
   appendBatch,
   completeSession,
@@ -20,6 +26,7 @@ import {
 import {
   bobs27EngineFactory,
   bobs27V2EngineFactory,
+  bobs27V3EngineFactory,
 } from "@modules/game/bobs27.engine.module";
 import { bobs27Play } from "@lib/game/bobs27-play.data";
 import { BOT_PACING, botDartObservationAt } from "@lib/game/play-bot-seat";
@@ -188,6 +195,7 @@ function makePlay(
 ) {
   return {
     ...bobs27Play(),
+    $watch: vi.fn(),
     $store: {
       game: gameStub(gameOverrides),
       settings: settingsStub(settingsOverrides),
@@ -200,6 +208,7 @@ beforeEach(() => {
   resetEngineRegistry();
   registerEngineFactory(bobs27EngineFactory);
   registerEngineFactory(bobs27V2EngineFactory);
+  registerEngineFactory(bobs27V3EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -940,6 +949,7 @@ describe("bobs27Play — per-seat accessors", () => {
     ];
     const play = {
       ...bobs27Play(),
+      $watch: vi.fn(),
       $store: {
         game: gameStub({
           configSnapshot: { ...defaultConfig(), seats: TWO_SEATS },
@@ -960,6 +970,7 @@ describe("bobs27Play — per-seat accessors", () => {
   it("currentScoreFor returns an empty string for an unknown seat", () => {
     const play = {
       ...bobs27Play(),
+      $watch: vi.fn(),
       $store: { game: { configSnapshot: null }, settings: settingsStub() },
     } as unknown as Bobs27PlayContext;
     expect(play.currentScoreFor("nobody")).toBe("");
@@ -1183,6 +1194,84 @@ describe("Easy sessions", () => {
         }),
       }),
     );
+  });
+});
+
+describe("timed sessions (BOBS27_V3)", () => {
+  function makeTimed(overrides: Partial<GameStub> = {}) {
+    return makePlay({
+      rulesetVersionKey: "BOBS27_V3",
+      configSnapshot: {
+        ...defaultConfig(),
+        mode: "EASY",
+        durationType: "MINUTES",
+        durationValue: 10,
+      },
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+      ...overrides,
+    });
+  }
+
+  async function expire(play: Bobs27PlayContext) {
+    play.engine!.expireTimer();
+    play.$store.game.timerExpired = true;
+    await play.finishIfExpired();
+  }
+
+  it("starts the clock and shows it", async () => {
+    const play = makeTimed();
+    await play.init.call(play);
+    expect(play.timer).not.toBeNull();
+    expect(play.remainingLabel()).toBe("10:00");
+    play.destroy();
+  });
+
+  it("starts no clock for an untimed run", async () => {
+    const play = makePlay();
+    await play.init.call(play);
+    expect(play.timer).toBeNull();
+  });
+
+  it("finishes on expiry between visits, keeping the score reached", async () => {
+    const play = makeTimed();
+    await play.init.call(play);
+    const upload = vi
+      .spyOn(play, "uploadAndCompleteSession")
+      .mockResolvedValue(undefined);
+    for (let i = 0; i < 3; i += 1) await play.recordDart(hitAt(1));
+    await expire(play);
+    expect(play.finished).toBe(true);
+    expect(upload).toHaveBeenCalledOnce();
+    expect(play.currentScore()).toBe("33");
+    play.destroy();
+  });
+
+  it("finishes a reloaded run whose clock already ran out", async () => {
+    vi.mocked(completeSession).mockClear();
+    const play = makeTimed({
+      timerExpired: true,
+      turns: priorTurnsThroughBull(),
+    });
+    await play.init.call(play);
+    expect(play.finished).toBe(true);
+    expect(play.timer).toBeNull();
+  });
+
+  it("waits for the open visit after expiry", async () => {
+    const play = makeTimed();
+    await play.init.call(play);
+    const upload = vi
+      .spyOn(play, "uploadAndCompleteSession")
+      .mockResolvedValue(undefined);
+    await play.recordDart(hitAt(1));
+    await expire(play);
+    expect(play.finished).toBe(false);
+    await play.recordDart(missAt(1));
+    await play.recordDart(missAt(1));
+    expect(play.finished).toBe(true);
+    expect(upload).toHaveBeenCalledOnce();
+    play.destroy();
   });
 });
 

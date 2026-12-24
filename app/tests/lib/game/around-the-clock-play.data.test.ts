@@ -1297,6 +1297,14 @@ describe("V2", () => {
       expect(play.remainingLabel.call(play)).toBe("10:00");
     });
 
+    it("starts no countdown for an untimed run", async () => {
+      const play = makeV2();
+      await play.init.call(play);
+      expect(segmentTimerInstances).toHaveLength(0);
+      expect(play.timer).toBeNull();
+      expect(play.$watch).not.toHaveBeenCalled();
+    });
+
     it("finishes on expiry between visits", async () => {
       mockCompletion();
       const play = makeV2(TIMED);

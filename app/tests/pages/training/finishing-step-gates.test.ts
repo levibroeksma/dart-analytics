@@ -35,55 +35,27 @@ const completionStates = read(
 );
 
 /**
- * Every `x-data="game"` subtree in the routine page — one per routine-
- * eligible game (TUOD, Score Training, 121) — since only markup inside one
- * of those subtrees can reach that game's own store methods.
+ * The `<GameStepPanel panel="…">` element that mounts one game: only markup
+ * inside it can reach that game's own store methods.
  */
-function gameScopes(source: string): string[] {
-  const marker = 'x-data="game"';
-  const scopes: string[] = [];
-  let searchFrom = 0;
-  for (;;) {
-    const start = source.indexOf(marker, searchFrom);
-    if (start === -1) return scopes;
-    const openTag = source.lastIndexOf("<div", start);
-    const tagPattern = /<div\b|<\/div>/g;
-    tagPattern.lastIndex = openTag;
-    let depth = 0;
-    let match: RegExpExecArray | null;
-    let closed = false;
-    while ((match = tagPattern.exec(source))) {
-      depth += match[0] === "</div>" ? -1 : 1;
-      if (depth === 0) {
-        scopes.push(source.slice(openTag, tagPattern.lastIndex));
-        searchFrom = tagPattern.lastIndex;
-        closed = true;
-        break;
-      }
-    }
-    if (!closed) throw new Error('unterminated x-data="game" element');
-  }
-}
-
-/** The one `x-data="game"` subtree that mounts TUOD's own interface. */
-function tuodScope(source: string): string {
-  const scope = gameScopes(source).find((candidate) =>
-    candidate.includes("<TenUpOneDown"),
-  );
-  if (!scope) {
-    throw new Error('x-data="game" scope containing TenUpOneDown not found');
-  }
+function panelScope(source: string, panel: string): string {
+  const scope = [
+    ...source.matchAll(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g),
+  ]
+    .map((match) => match[0])
+    .find((candidate) => candidate.includes(`panel="${panel}"`));
+  if (!scope) throw new Error(`GameStepPanel for ${panel} not found`);
   return scope;
 }
 
 /**
- * TUOD's scope as rendered: `RoutineCompletionStates` renders its
- * `showFinishConfirm` dialog only when given a non-empty `description`, so the
- * component's markup counts as part of the scope only in that case.
+ * TUOD's scope as rendered: `GameStepPanel` hands its
+ * `description` to `RoutineCompletionStates`, which renders the
+ * `showFinishConfirm` dialog only when it has one, so that component's markup counts as part of the scope only in that case.
  */
 function tuodGateMarkup(source: string): string {
-  const scope = tuodScope(source);
-  return /<RoutineCompletionStates\b[^>]*\bdescription="[^"]+"/.test(scope)
+  const scope = panelScope(source, "tuod");
+  return /<GameStepPanel\b[^>]*\bdescription="[^"]+"/.test(scope)
     ? scope + completionStates
     : scope;
 }
@@ -117,5 +89,24 @@ describe("Balanced Training's Finishing step", () => {
 
     expect(scope).toContain('onConfirm="confirmFinish()"');
     expect(scope).toContain('onCancel="cancelFinish()"');
+  });
+});
+
+describe("the Speed 501 step", () => {
+  it("mounts the same confirms the standalone 501 page mounts", () => {
+    const standalone = read("../../../src/pages/games/501/play/index.astro");
+    expect(standalone).toContain("<FiveOhOneConfirms");
+    expect(panelScope(routinePage, "five-oh-one")).toContain(
+      "<FiveOhOneConfirms",
+    );
+  });
+
+  it("answers both gates 501 can raise", () => {
+    const confirms = read(
+      "../../../src/components/layout/games/FiveOhOneConfirms.astro",
+    );
+    expect(confirms).toContain('x-show="showDoubleConfirm"');
+    expect(confirms).toContain('onConfirm="confirmMatchFinish()"');
+    expect(confirms).toContain('onCancel="cancelMatchFinish()"');
   });
 });

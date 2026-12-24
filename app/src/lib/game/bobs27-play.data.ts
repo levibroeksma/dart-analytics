@@ -10,10 +10,13 @@ import {
 import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import {
   activeSeatStateOf,
+  boardClockActions,
   boardPlayActions,
   botVisualBoardData,
   playScreenActions,
   playScreenState,
+  resumeBoardClock,
+  timedPlayData,
   forActiveSeat,
   seatStateFor,
 } from "@lib/game/play-screen.data";
@@ -35,7 +38,7 @@ import type {
   DartObservation,
   TurnFact,
 } from "@modules/types";
-import type { BotPacing } from "./types";
+import type { BotPacing, CountdownConfig } from "./types";
 import type {
   Bobs27PlayContext,
   Bobs27PreviewSegment,
@@ -53,7 +56,21 @@ import {
 } from "@modules/game/bobs27.engine.module";
 
 const GAME_TYPE_KEY = "BOBS27";
-const RESUMABLE = new Set<RulesetVersionKey>(["BOBS27_V1", "BOBS27_V2"]);
+const RESUMABLE = new Set<RulesetVersionKey>([
+  "BOBS27_V1",
+  "BOBS27_V2",
+  "BOBS27_V3",
+]);
+
+/** V3's clock in the shape `play-countdown.ts` reads; null for an untimed run. */
+function clockOf(config: Bobs27Snapshot | null): CountdownConfig | null {
+  return config?.durationType === "MINUTES"
+    ? {
+        durationType: config.durationType,
+        durationValue: config.durationValue ?? null,
+      }
+    : null;
+}
 
 function statsFor(
   seat: Bobs27SeatState,
@@ -140,6 +157,7 @@ const bobs27PlayMethods = {
     return foldBobs27State(
       { stages: this.$store.game.stages, turns: this.$store.game.turns },
       config,
+      this.$store.game.timerExpired ?? false,
     );
   },
 
@@ -229,9 +247,16 @@ export function bobs27Play() {
   return {
     ...playScreenState<Bobs27Engine, Bobs27ResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
+    ...boardPlayActions({
+      gameTypeKey: GAME_TYPE_KEY,
+      resume: resumeEngine,
+      afterInit: (context: Bobs27PlayContext) =>
+        resumeBoardClock(context, clockOf(context.$store.game.configSnapshot)),
+    }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
+    ...timedPlayData(),
+    ...boardClockActions(),
     ...bobs27PlayMethods,
   };
 }

@@ -13,11 +13,7 @@ import {
   targetAt,
 } from "@modules/game/board-progression.module";
 import { dartsInBed } from "@modules/game/track-policies";
-import {
-  formatRemaining,
-  maybeResumeCountdown,
-  startCountdown,
-} from "@lib/game/play-countdown";
+import { startCountdown } from "@lib/game/play-countdown";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
@@ -27,11 +23,13 @@ import {
 } from "@lib/game/play-lifecycle";
 import {
   activeSeatStateOf,
+  boardClockActions,
   boardPlayActions,
   botVisualBoardData,
   playScreenActions,
   playScreenState,
   resetTimerForPlayAgain,
+  resumeBoardClock,
   timedPlayData,
   forActiveSeat,
   seatStateFor,
@@ -295,27 +293,6 @@ function throwBotDart(
   );
 }
 
-/**
- * A timed run resumes its countdown after `playInit`. Expiry lands in the
- * store flag the `$watch` reads: a run whose open visit is already closed
- * finishes there; one mid-visit finishes on that visit's last dart, via
- * `playCommitDart`'s own `isComplete()` check.
- */
-async function resumeCountdown(
-  context: AroundTheClockPlayContext,
-): Promise<void> {
-  const timed = timedConfig(context.$store.game.configSnapshot);
-  if (timed && context.engine && !context.finished) {
-    context.timer = maybeResumeCountdown(
-      context.$store.game,
-      timed,
-      context.engine,
-    );
-    context.$watch("$store.game.timerExpired", () => context.finishIfExpired());
-    await context.finishIfExpired();
-  }
-}
-
 /** `aroundTheClockPlay`'s methods; each reads its instance through `this`. */
 const aroundTheClockPlayMethods = {
   state(this: AroundTheClockPlayContext): AroundTheClockState | null {
@@ -411,10 +388,6 @@ const aroundTheClockPlayMethods = {
     return lives === undefined ? "" : String(lives);
   },
 
-  remainingLabel(this: AroundTheClockPlayContext): string {
-    return formatRemaining(this.$store.game.timerRemainingMs);
-  },
-
   /** Play-header title: the variant's name, Nine Lives when lives are on, else the game's own. */
   title(this: AroundTheClockPlayContext): string {
     const config = this.$store.game.configSnapshot;
@@ -473,13 +446,6 @@ const aroundTheClockPlayMethods = {
       (turn) => turn.participantRef === lastParticipantRef,
     );
     return previewSegmentsFor(config, seatTurns, this.hiddenTurnKey);
-  },
-
-  async finishIfExpired(this: AroundTheClockPlayContext) {
-    if (this.finished || !this.engine?.isComplete()) return;
-    this.finished = true;
-    this.completionStatus = "pending";
-    await this.uploadAndCompleteSession();
   },
 
   async recordTap(
@@ -560,11 +526,16 @@ export function aroundTheClockPlay() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: resumeCountdown,
+      afterInit: (context: AroundTheClockPlayContext) =>
+        resumeBoardClock(
+          context,
+          timedConfig(context.$store.game.configSnapshot),
+        ),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
     ...timedPlayData(),
+    ...boardClockActions(),
     ...aroundTheClockPlayMethods,
   };
 }

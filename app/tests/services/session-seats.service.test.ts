@@ -360,6 +360,18 @@ describe("rejectSeatRequest for Bob's 27 V2", () => {
   });
 });
 
+describe("rejectSeatRequest for Bob's 27 V3", () => {
+  it("is solo: one seat passes, a guest or DartBot does not", () => {
+    expect(rejectSeatRequest([player], "BOBS27_V3")).toBeNull();
+    expect(rejectSeatRequest([player, guest], "BOBS27_V3")).toContain(
+      "supports at most 1 seat",
+    );
+    expect(rejectSeatRequest([player, bot], "BOBS27_V3")).toContain(
+      "does not support a DartBot",
+    );
+  });
+});
+
 describe("rejectSeatRequest for Tactics", () => {
   it("accepts two seats under V2", () => {
     expect(rejectSeatRequest([player, guest], "TACTICS_V2")).toBeNull();

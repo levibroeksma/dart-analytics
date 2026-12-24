@@ -62,6 +62,18 @@ export function dartsThrownBy(
 }
 
 /**
+ * Whether a timed seat stops here once its clock has run out: it has thrown a
+ * visit and none is open, so the visit in hand at expiry still finishes.
+ */
+export function hasOnlyClosedVisits(
+  participantRef: string,
+  turns: readonly TurnFact[],
+): boolean {
+  const own = turns.filter((turn) => turn.participantRef === participantRef);
+  return own.length > 0 && own.every((turn) => turn.completedAt !== null);
+}
+
+/**
  * The visit the next dart belongs to: the log's last turn when `isReusable`
  * accepts it, otherwise a freshly appended one stamped with a new
  * `clientKey` and the next `sequence`.
