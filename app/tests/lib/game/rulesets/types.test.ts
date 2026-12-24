@@ -1390,6 +1390,30 @@ describe("DolfConfig", () => {
   });
 });
 
+describe("501_V3 start score", () => {
+  const config = {
+    starting_score: 3,
+    check_in: "STRAIGHT_IN",
+    check_out: "DOUBLE_OUT",
+    max_darts_per_turn: 3,
+    max_visit_score: 180,
+    duration_type: "MATCH",
+    duration_value: null,
+    legs: { mode: "FIRST_TO", count: 1 },
+    sets: null,
+    win_by_two: null,
+  };
+
+  it("refuses only the in rules that make a start of 3 unwinnable", () => {
+    const schema = RULESET_CONFIGS["501_V3"];
+    expect(schema.safeParse(config).success).toBe(true);
+    const refused = schema.safeParse({ ...config, check_in: "DOUBLE_IN" });
+    expect(refused.error?.issues.map((issue) => issue.path)).toEqual([
+      ["starting_score"],
+    ]);
+  });
+});
+
 describe("DoublesTrainingV2Config", () => {
   const order = {
     order_mode: "LOW_TO_HIGH",

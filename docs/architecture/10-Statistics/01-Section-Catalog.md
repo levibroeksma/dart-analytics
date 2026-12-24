@@ -7,7 +7,7 @@ updated: 2026-11-26
 
 # Statistics — Section Catalog
 
-> **Version:** 1.18.0 (2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
+> **Version:** 1.19.0 (2026-12-24, [pending:501-v3-in-out-speed]: 501 standard-rules filter; prior 1.18.0 2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
 >
 > The shared insight-section library and the section list of each game page.
 > Registry fields, tags, compute sites and the query contract are defined once in
@@ -206,6 +206,8 @@ decision 6).
 
 **501 variation filter (D556).** The `variation` parameter (`00-Overview.md` §5) applies to every 501 section on the page, the aim-filtered heatmap and the session list: each reads only sessions whose `COALESCE(configuration->>'starting_score', 501)` equals the selected variation, `501` by default. It is a read-time filter on the stored starting score, not a section tag or a stored column; routine-step reads (§3) are exempt because a step key never mixes configurations. Entries come from `GET games/501/variations`.
 
+**501 standard-rules filter ([pending:501-v3-in-out-speed]).** Every 501 section and heatmap reads only sessions whose snapshot says straight in, double out and no clock; a missing key counts as standard, so each V1 and V2 session does. Double in, master in, master out, straight out and Speed 501 would otherwise change what an average, a bust or a checkout attempt means. The session list, its count and the variation list keep every session.
+
 `SectionMeta.games` gates each of these to exactly the named game(s), on top
 of its tags (D370 decision 10); `PAGE_ORDER_OVERRIDES` places `shanghai-count`
 and `session-result` in Shanghai's page order (decision 11). The five
@@ -272,7 +274,7 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
   "difficulty", "scoring_mode", "mode"]` — Hard/Extreme and Accuracy runs never
   blend into one personal best (D396). `mode` is set for `DOUBLES_TRAINING_V2`
   only, so Hard and Challenge stay apart and V1 group keys do not change
-  [pending:doubles-training-v2-modes].
+  D0647.
 - **`atc-darts-per-target`**: `Record<configGroupKey, Record<TargetKey, {
   darts, cleared }>>`. A dart counts against the aim before it; a target
   *clears* when the fold moves past it (next path index, a lap, or

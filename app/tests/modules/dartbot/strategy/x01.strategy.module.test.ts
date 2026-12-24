@@ -70,4 +70,16 @@ describe("chooseTarget", () => {
     );
     expect(intent).toEqual({ targetNumber: 20, zoneKey: "TREBLE" });
   });
+
+  it("aims at the opening target while the seat is closed, at every decision quality", () => {
+    const openingTarget = { targetNumber: 20, zoneKey: "DOUBLE" as const };
+    for (const quality of [0, HIGH_DECISION]) {
+      expect(
+        chooseTarget(
+          { remaining: 40, checkoutPath: ["T20"], openingTarget },
+          quality,
+        ),
+      ).toEqual(openingTarget);
+    }
+  });
 });

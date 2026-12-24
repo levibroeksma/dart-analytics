@@ -13,6 +13,7 @@ import {
 import { chooseTarget } from "@modules/dartbot/strategy/x01.strategy.module";
 import { checkoutPathFor } from "@modules/game/checkout-path.module";
 import { skillProfileForLevel } from "@modules/dartbot/skill-profile.module";
+import type { X01InRule, X01OutRule } from "@modules/types";
 import type { DartbotSeat, SeatFact } from "@lib/types";
 import type { TurnFact } from "@modules/types";
 
@@ -179,6 +180,64 @@ describe("x01BotIntent", () => {
       dartbot: { level: 10, seed: 1 },
     } as unknown as DartbotSeat;
     expect(x01BotIntent(40, seat)).not.toEqual(x01BotIntent(501, seat));
+  });
+});
+
+describe("x01BotIntent under in and out rules", () => {
+  const seatAt = (level: number) =>
+    ({ ...botSeat, dartbot: { level, seed: 1 } }) as unknown as DartbotSeat;
+  const rules = (inRule: X01InRule, outRule: X01OutRule) => ({
+    inRule,
+    outRule,
+  });
+
+  it("aims a closed seat at double 20 or treble 20, at every level", () => {
+    for (const level of [1, 10]) {
+      expect(
+        x01BotIntent(
+          501,
+          seatAt(level),
+          rules("DOUBLE_IN", "DOUBLE_OUT"),
+          true,
+        ),
+      ).toEqual({ targetNumber: 20, zoneKey: "DOUBLE" });
+      expect(
+        x01BotIntent(
+          501,
+          seatAt(level),
+          rules("MASTER_IN", "DOUBLE_OUT"),
+          true,
+        ),
+      ).toEqual({ targetNumber: 20, zoneKey: "TREBLE" });
+    }
+  });
+
+  it.each([
+    [2, "DOUBLE_IN", "DOUBLE_OUT", 1, "DOUBLE"],
+    [20, "DOUBLE_IN", "DOUBLE_OUT", 10, "DOUBLE"],
+    [32, "DOUBLE_IN", "DOUBLE_OUT", 16, "DOUBLE"],
+    [41, "DOUBLE_IN", "DOUBLE_OUT", 19, "DOUBLE"],
+    [41, "DOUBLE_IN", "STRAIGHT_OUT", 20, "DOUBLE"],
+    [60, "MASTER_IN", "DOUBLE_OUT", 19, "TREBLE"],
+    [60, "MASTER_IN", "MASTER_OUT", 20, "TREBLE"],
+    [61, "MASTER_IN", "MASTER_OUT", 19, "TREBLE"],
+    [2, "MASTER_IN", "MASTER_OUT", 1, "DOUBLE"],
+  ] as const)(
+    "opens %i under %s and %s on number %i, %s",
+    (start, inRule, outRule, targetNumber, zoneKey) => {
+      expect(
+        x01BotIntent(start, seatAt(15), rules(inRule, outRule), true),
+      ).toEqual({ targetNumber, zoneKey });
+    },
+  );
+
+  it("finishes 60 on treble 20 under master out and 1 on a single under straight out", () => {
+    expect(
+      x01BotIntent(60, seatAt(10), rules("STRAIGHT_IN", "MASTER_OUT")),
+    ).toEqual({ targetNumber: 20, zoneKey: "TREBLE" });
+    expect(
+      x01BotIntent(1, seatAt(10), rules("STRAIGHT_IN", "STRAIGHT_OUT")),
+    ).toEqual({ targetNumber: 1, zoneKey: "OUTER_SINGLE" });
   });
 });
 

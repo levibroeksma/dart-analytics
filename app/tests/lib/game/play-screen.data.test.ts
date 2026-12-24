@@ -417,6 +417,7 @@ describe("resetTimerForPlayAgain", () => {
     expect(ctx.$store.game.timerRemainingMs).toBeNull();
     expect(ctx.$store.game.timerStartedAt).toBeNull();
     expect(ctx.$store.game.timerExpired).toBe(false);
+    expect(ctx.$store.game.timerExpiredAtVisit).toBeNull();
     expect(ctx.$store.game.timerPaused).toBe(false);
   });
 
@@ -439,6 +440,7 @@ describe("resetTimerStoreFields", () => {
     expect(ctx.$store.game.timerRemainingMs).toBeNull();
     expect(ctx.$store.game.timerStartedAt).toBeNull();
     expect(ctx.$store.game.timerExpired).toBe(false);
+    expect(ctx.$store.game.timerExpiredAtVisit).toBeNull();
     expect(ctx.$store.game.timerPaused).toBe(false);
   });
 });
@@ -827,6 +829,43 @@ describe("playX01BotVisit", () => {
     vi.mocked(playBotQuickScoreVisit).mockResolvedValueOnce(null);
     await playX01BotVisit(ctx, BOT, spec);
     expect(ctx.recordVisit).not.toHaveBeenCalled();
+  });
+});
+
+describe("playX01BotVisit under in and out rules", () => {
+  const rules = { inRule: "DOUBLE_IN", outRule: "MASTER_OUT" } as const;
+  const spec = {
+    factory: { create: vi.fn() } as never,
+    remainingFor: () => 501,
+    scratchRemaining: () => 501,
+    rules,
+    isClosed: vi.fn(() => true),
+    scratchIsClosed: vi.fn(() => true),
+  };
+  function screen(inputModeKey: string) {
+    const ctx = Object.assign(lifecycle([PLAYER, BOT]), {
+      botThrowing: false,
+      botFlight: null,
+      recordVisit: vi.fn(async () => {}),
+    });
+    ctx.$store.game.inputModeKey = inputModeKey;
+    return ctx;
+  }
+
+  it("aims a closed bot at the opening target in both modes", async () => {
+    const board = screen("VISUAL_BOARD");
+    await playX01BotVisit(board, BOT, spec);
+    const thrower = vi.mocked(playRunBotVisualBoardVisit).mock.calls[0][2];
+    const opening = x01BotIntent(501, BOT, rules, true);
+    expect(opening).toEqual({ targetNumber: 20, zoneKey: "DOUBLE" });
+    expect(thrower()).toEqual(
+      botThrowObservation(BOT, board.$store.game.turns, opening),
+    );
+
+    vi.mocked(playBotQuickScoreVisit).mockResolvedValueOnce(0);
+    await playX01BotVisit(screen("QUICK_SCORE"), BOT, spec);
+    const throwDart = vi.mocked(playBotQuickScoreVisit).mock.calls[0][3];
+    expect(throwDart({}, 4)).toEqual(botDartObservationAt(BOT, 4, opening));
   });
 });
 

@@ -90,6 +90,7 @@ const RECORD = {
   timerRemainingMs: null,
   timerStartedAt: null,
   timerExpired: false,
+  timerExpiredAtVisit: null,
   timerPaused: false,
   idempotencyKey: null,
 };

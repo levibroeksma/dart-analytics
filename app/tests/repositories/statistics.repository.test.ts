@@ -12,6 +12,7 @@ import {
   findMissSectors,
   findHeatmapCells,
   findHomeScoring,
+  findLegFacts,
   findHomeHeatmapCells,
   findScopeDartCount,
   findX01CheckoutDarts,
@@ -3911,7 +3912,7 @@ describe("findHomeHeatmapCells", () => {
 
 describe("home 501 pin", () => {
   const pinned =
-    /"game_type_key" <> '501' or coalesce\(.*'starting_score'.*501\) = 501\)/is;
+    /"game_type_key" <> '501' or \(coalesce\(.*'starting_score'.*501\) = 501 and .*'check_in'.*'check_out'.*'duration_type'/is;
 
   it("findHomeScoring pins 501-game sessions to starting score 501 only", async () => {
     const { db, statements } = renderingDb([]);
@@ -3937,6 +3938,41 @@ describe("home 501 pin", () => {
     expect(sql).toMatch(/coalesce\(.*'starting_score'.*501\)/is);
     expect(statements[0].params).toEqual(expect.arrayContaining(["p1", 501]));
     expect(statements[0].params).toContain("SCORE_TRAINING");
+  });
+});
+
+describe("501 standard-rules filter", () => {
+  const rules =
+    /coalesce\([^)]*'check_in', 'STRAIGHT_IN'\) = 'STRAIGHT_IN' and coalesce\([^)]*'check_out', 'DOUBLE_OUT'\) = 'DOUBLE_OUT' and coalesce\([^)]*'duration_type', 'MATCH'\) = 'MATCH'/i;
+  const aggregates = (gameTypeKey: "501" | "ONE_TWENTY_ONE") => ({
+    playerId: "p1",
+    gameTypeKey,
+    from: "2026-01-01T00:00:00.000Z",
+    to: "2026-02-01T00:00:00.000Z",
+    bucket: "none" as const,
+    tz: undefined,
+    statuses: ["COMPLETED"],
+    context: "all" as const,
+  });
+
+  it("limits 501 session aggregates to standard rules", async () => {
+    const { db, statements } = renderingDb([]);
+    await findBucketedSessionAggregates(db, aggregates("501"));
+    expect(onlyStatement(statements)).toMatch(rules);
+  });
+
+  it("leaves the aggregates of every other game alone", async () => {
+    const { db, statements } = renderingDb([]);
+    await findBucketedSessionAggregates(db, aggregates("ONE_TWENTY_ONE"));
+    expect(onlyStatement(statements)).not.toMatch(/check_in/i);
+  });
+
+  it("limits career legs to standard 501 rules, other games passing", async () => {
+    const { db, statements } = renderingDb([]);
+    await findLegFacts(db, "p1");
+    const sql = onlyStatement(statements);
+    expect(sql).toMatch(rules);
+    expect(sql).toMatch(/"game_type_key" <> '501' or/i);
   });
 });
 
