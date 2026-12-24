@@ -126,6 +126,16 @@ export interface CheckoutRunDefinition<TExt, TOwn> {
   intent(state: CheckoutRunState & TOwn): DartIntent;
 }
 
+/** A checkout run whose first target and rules come from its configuration. */
+export type ConfiguredCheckoutRunDefinition<TConfig, TExt, TOwn> = Omit<
+  CheckoutRunDefinition<TExt, TOwn>,
+  "firstTarget" | "rules"
+> & {
+  parse(config: unknown): TConfig;
+  firstTarget(config: TConfig): number;
+  rules(config: TConfig): CheckoutRunRules<TExt>;
+};
+
 /** A shell-built exercise; `spec` brands it so `instanceof` narrows to it. */
 export interface TimedDartExerciseEngine<
   TConfig,

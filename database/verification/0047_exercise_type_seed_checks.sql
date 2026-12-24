@@ -6,7 +6,8 @@
 -- 0047 HALVE_IT, 0048 DOUBLES_SNAKES_LADDERS), and the hand-written
 -- 0093 VISIT_PATH and 0095 MARKS_TO_CLOSE, and the Track 0094
 -- DOUBLES_COUNTDOWN and 0096 BULL_RUN, and the Checkout 0097
--- CHECKOUT_PYRAMID, 0098 SETUP_FINISH, 0099 HALVING_DOUBLES and 0100 CHECKOUT_TIERS, and the Track 0101 JDC_CHALLENGE and 0102 CLOSE_SEQUENCE, and the Checkout 0106 EXACT_TOTAL, can only claim locally: the type is published,
+-- CHECKOUT_PYRAMID, 0098 SETUP_FINISH, 0099 HALVING_DOUBLES and 0100 CHECKOUT_TIERS, and the Track 0101 JDC_CHALLENGE and 0102 CLOSE_SEQUENCE, and the Checkout 0106 EXACT_TOTAL, and
+-- the timestamped Track CRICKET_NUMBERS and Checkout DOUBLE_DOWN, can only claim locally: the type is published,
 -- its v1 ruleset belongs to it, the system template pins that
 -- ruleset with its default configuration, and the template
 -- reaches the routine builder through v_exercise_template_catalog, and
@@ -52,7 +53,9 @@ INSERT INTO expected VALUES
     ('CHECKOUT_TIERS', 'CHECKOUT_TIERS_V1', '{}'),
     ('JDC_CHALLENGE', 'JDC_CHALLENGE_V1', '{}'),
     ('CLOSE_SEQUENCE', 'CLOSE_SEQUENCE_V1', '{}'),
-    ('EXACT_TOTAL', 'EXACT_TOTAL_V1', '{}');
+    ('EXACT_TOTAL', 'EXACT_TOTAL_V1', '{}'),
+    ('CRICKET_NUMBERS', 'CRICKET_NUMBERS_V1', '{}'),
+    ('DOUBLE_DOWN', 'DOUBLE_DOWN_V1', '{}');
 
 INSERT INTO verification_results
 SELECT '1',

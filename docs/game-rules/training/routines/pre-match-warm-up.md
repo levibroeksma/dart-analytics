@@ -1,6 +1,6 @@
 # Pre-Match Warm-Up
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-24)
 
 ## Features
 
@@ -10,13 +10,12 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | --- | --- | --- | --- |
 | Single player | V1 | Single | |
 | Steps run in order: twenties, cricket numbers, double down | V1 | All | |
-| Step 1: Score Training (timed), 10 minutes | V1 | All | |
-| Step 2: Cricket numbers, 5 minutes | Deferred | All | Blocked on: no exercise type walks 20 → 15 then the bull; Around the Clock walks all of 1–20 (`../../rulesets/around-the-clock.md` §Config & presets). Cricket walks those numbers but is standalone only and not routine-eligible (`../../rulesets/cricket.md`, §11) |
-| Step 3: Double down, remaining minutes | Deferred | All | Blocked on: no exercise type repeats one outshot until it is checked out in one visit, and the source gives this step no duration — see Open questions |
+| Step 1: the twenties, a Warm-Up section with nothing recorded, 10 minutes | V1 | All | |
+| Step 2: Cricket Numbers, 5 minutes | V1 | All | |
+| Step 3: Double Down, 5 minutes | V1 | All | |
 | Training ends when step 3 ends | V1 | All | |
-
-The routine as a whole cannot ship above its weakest step: while steps 2 and 3
-are `Deferred`, so is the routine.
+| System routine | V1 | All | |
+| Editable step durations | V2+ | All | Wanted, unscheduled: a system routine is not player-owned; a player builds their own from the same exercise templates |
 
 ## Identity
 
@@ -24,7 +23,7 @@ are `Deferred`, so is the routine.
   loosen the arm on the twenties, pick off the cricket numbers, then a few
   common outshots. Source: Shot Darts, "Darts warm up routine", by Scotty
   Burnett (https://www.shotdarts.com/blog/darts-warm-up-routine, read
-  2026-10-06).
+  2026-12-24).
 - System routine.
 
 ## Objective
@@ -37,29 +36,33 @@ are `Deferred`, so is the routine.
 
 | # | Exercise type | Configuration | Duration |
 | --- | --- | --- | --- |
-| 1 | `GAME` — template "Score Training (timed)" (`database/seeds/0022_routine_game_templates.sql`) | none | 10 minutes |
-| 2 | Cricket numbers (no exercise type; see Features) | 20, 19, 18, 17, 16, 15, bull | 5 minutes |
-| 3 | Double down (no exercise type; see Features) | Outshots 41–80, finishing on D16, D8, D4, D20 or D10 | Open |
+| 1 | `WARM_UP` — template "Twenties Warm-Up" | one section, the 20 | 10 minutes |
+| 2 | `CRICKET_NUMBERS` — template "Cricket Numbers" | none | 5 minutes |
+| 3 | `DOUBLE_DOWN` — template "Double Down" | none | 5 minutes |
 
-Step 1's rules live in `../../rulesets/score-training.md`; it overrides
-nothing (the template's default is 10 minutes, seed `0022`). The source asks
-the player to mind extension and follow-through here rather than where the
-dart lands.
+Seed: `database/seeds/20261224183849_pre_match_warm_up_routine.sql`. The
+steps' rules live in `../exercises/warm-up.md`,
+`../exercises/cricket-numbers.md` and `../exercises/double-down.md`; the
+routine overrides none of them.
+
+Step 1 takes no dart input. The source asks the player to mind extension and
+follow-through here rather than where the dart lands, so its darts stay out of
+the statistics.
 
 ## Total duration
 
-- 10 + 5 + step 3. The source calls the whole warm-up about 15 minutes, which
-  leaves step 3 near 0 — see Open questions. The total is not stated until
-  step 3 has a duration.
-- Any value up to 45 minutes for step 3 keeps `0 < duration <= 60 minutes`
-  (§7). As a system routine it has no 30-minute floor (D305).
+- 10 + 5 + 5 = **20 minutes**. The source calls the whole warm-up about 15
+  minutes and gives step 3 "the remaining time"; step 3 gets 5 minutes of its
+  own instead.
+- Satisfies `0 < duration <= 60 minutes` (§7). As a system routine it has no
+  30-minute floor (D305).
 
 ## Config & presets
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Steps and order | As Steps | Shown, locked |
-| Step durations | 10, 5, open minutes | Shown, locked |
+| Step durations | 10, 5, 5 minutes | Shown, locked |
 
 ## Ends when
 
@@ -68,9 +71,9 @@ dart lands.
 
 ## Result
 
-- The training summary, one line per step. Score Training's points come from
-  step 1; steps 2 and 3 report what their exercise types report once written.
-  The routine adds no number of its own.
+- The training summary, one block per step: step 1 has no numbers, step 2
+  shows closed numbers, laps, marks per visit and darts, step 3 checkouts,
+  attempts, checkout rate and darts. The routine adds no number of its own.
 
 ## Later versions
 
@@ -80,23 +83,20 @@ dart lands.
 
 ### Other
 
-- Steps 2 and 3 land once their exercise types are written under
-  `training/exercises/` and reach V1.
+- **Editable step durations** — see Features row.
+- The source's optional closer, one visit on the 20 for at least seven marks,
+  is a later version of `../exercises/cricket-numbers.md`.
 
 ## Glossary
 
 | Term | Version | Meaning |
 | --- | --- | --- |
-| **Cricket numbers** | Deferred | 20, 19, 18, 17, 16, 15 and the bull, in that order |
-| **Double down** | Deferred | One common outshot at a time, kept until checked out in one visit |
+| **Cricket Numbers** | V1 | Step 2: 20 down to 15 and the bull, three marks each |
+| **Double Down** | V1 | Step 3: one outshot at a time, kept until checked out in one visit |
 
 ## Open questions
 
-- Step 3's duration: the source says "remaining time" inside a ~15-minute
-  warm-up. Fixed minutes (5?) or the whole step dropped?
-- Step 2: what advances the aim — any hit, or a mark count? The source
-  mentions "a minimum of 7 marks" without saying where it applies.
-- Step 1: should the twenties be a recorded Score Training step at all, given
-  the source says to ignore where the dart lands? A Warm-Up template with one
-  section of `20` (`../exercises/warm-up.md` §Config & presets) records
-  nothing.
+- ~~Step 3's duration?~~ **Resolved (2026-12-24):** 5 minutes.
+- ~~Step 2: what advances the aim?~~ **Resolved (2026-12-24):** three marks.
+- ~~Step 1: recorded Score Training or an unrecorded warm-up?~~ **Resolved
+  (2026-12-24):** unrecorded; chosen by the owner.

@@ -35,6 +35,8 @@ export type StepAdapterKey =
   | "JDC_CHALLENGE"
   | "CLOSE_SEQUENCE"
   | "EXACT_TOTAL"
+  | "CRICKET_NUMBERS"
+  | "DOUBLE_DOWN"
   | `GAME:${string}`;
 
 /** The play page's own `x-if` switch — one template block per panel. */
@@ -65,6 +67,8 @@ export type StepPanel =
   | "jdc-challenge"
   | "close-sequence"
   | "exact-total"
+  | "cricket-numbers"
+  | "double-down"
   | "tuod"
   | "score-training"
   | "one-twenty-one"

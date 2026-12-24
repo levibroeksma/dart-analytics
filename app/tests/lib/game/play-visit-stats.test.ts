@@ -7,6 +7,7 @@ import {
   accuracyDisplay,
   checkoutPercentageDisplay,
   dartsPerSuccessDisplay,
+  marksPerVisitDisplay,
   firstNineAverageDisplay,
   highestVisitScore,
   visitScoreBandCounts,
@@ -464,5 +465,13 @@ describe("dartsPerSuccessDisplay", () => {
   it("averages to one decimal, and is a dash without a success", () => {
     expect(dartsPerSuccessDisplay(13, 2)).toBe("6.5");
     expect(dartsPerSuccessDisplay(0, 0)).toBe("—");
+  });
+});
+
+describe("marksPerVisitDisplay", () => {
+  it("scales marks to three darts, one decimal, and is a dash before a dart", () => {
+    expect(marksPerVisitDisplay(6, 5)).toBe("3.6");
+    expect(marksPerVisitDisplay(0, 3)).toBe("0.0");
+    expect(marksPerVisitDisplay(0, 0)).toBe("—");
   });
 });

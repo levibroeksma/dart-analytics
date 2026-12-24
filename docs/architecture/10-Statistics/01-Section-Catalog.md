@@ -424,6 +424,8 @@ key — `exerciseKind` only selects `step-result`'s chunk merger, so
 | BULL_UP | throws, bullseyes, bulls (sum) | bullseyes ↑ | bullseyes/throws, bulls/throws |
 | CHECKOUT_SEQUENCE | points, checkouts, attempts, darts (sum) | points ↑ | checkouts/attempts |
 | RANDOM_CHECKOUT | checkouts, attempts, darts (sum) | checkouts ↑ | checkouts/attempts |
+| DOUBLE_DOWN | checkouts, attempts, darts (sum) | checkouts ↑ | checkouts/attempts |
+| CRICKET_NUMBERS | closed, marks, hits, darts (sum) | closed ↑ | hits/darts |
 | HIT_COUNT | hits, darts (sum) | hits ↑ | hits/darts |
 | SWITCHBLADE | points, darts, hits (sum) | points ↑ | hits/darts |
 | DOUBLES_LOCK | bonus, locks, darts, hits (sum) | bonus ↑ | hits/darts |
