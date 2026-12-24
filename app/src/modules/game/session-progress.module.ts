@@ -826,7 +826,10 @@ function shanghai(
   const seat = activeOf(foldShanghaiState(facts, config));
   if (!seat) return { detail: "", big: null };
   return {
-    detail: `Round ${Math.min(roundOf(seat), roundCountOf(seat))} of ${roundCountOf(seat)}`,
+    detail: joinSubtitle([
+      ...(seat.runs ? [`Run ${seat.runs.completed + 1}`] : []),
+      `Round ${Math.min(roundOf(seat), roundCountOf(seat))} of ${roundCountOf(seat)}`,
+    ]),
     big: big(activeNumberOf(seat), "TARGET"),
   };
 }
@@ -949,6 +952,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   SHANGHAI_V1: shanghai,
   SHANGHAI_V2: shanghai,
   SHANGHAI_V3: shanghai,
+  SHANGHAI_V4: shanghai,
   AROUND_THE_CLOCK_V1: aroundTheClock,
   AROUND_THE_CLOCK_V2: aroundTheClock,
   AROUND_THE_CLOCK_V3: aroundTheClock,

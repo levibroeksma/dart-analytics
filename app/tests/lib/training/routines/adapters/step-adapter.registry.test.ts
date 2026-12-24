@@ -207,6 +207,7 @@ describe("STEP_ADAPTERS titles", () => {
         "GAME:BOBS27_V3": "Bob's 27",
         "GAME:BULL_500_V2": "Bull 500",
         "GAME:SCORE_TRAINING_V1": "Score Training",
+        "GAME:SHANGHAI_V4": "Shanghai",
         "GAME:SINGLES_V5": "Singles Training",
         "GAME:TUOD_V1": "Ten Up One Down",
         "HALVE_IT": "Halve-It",

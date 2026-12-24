@@ -7,6 +7,17 @@ vi.mock("@client/api/sessions", () => ({
   createSession: vi.fn(),
 }));
 
+const segmentTimerInstances: Array<{ options: Record<string, unknown> }> = [];
+
+vi.mock("@modules/ui/segment-timer.module", () => ({
+  SegmentTimer: vi.fn().mockImplementation(function (
+    options: Record<string, unknown>,
+  ) {
+    segmentTimerInstances.push({ options });
+    return { start: vi.fn(), stop: vi.fn(), unlockAudio: vi.fn() };
+  }),
+}));
+
 import {
   appendBatch,
   completeSession,
@@ -21,6 +32,7 @@ import {
   shanghaiEngineFactory,
   shanghaiV2EngineFactory,
   shanghaiV3EngineFactory,
+  shanghaiV4EngineFactory,
 } from "@modules/game/shanghai.engine.module";
 import { shanghaiPlay } from "@lib/game/shanghai-play.data";
 import { BOT_PACING } from "@lib/game/play-bot-seat";
@@ -32,6 +44,7 @@ import type {
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
   ShanghaiV3Snapshot,
+  ShanghaiV4Snapshot,
   Seated,
   SeatFact,
   ShanghaiPlayContext,
@@ -163,6 +176,7 @@ function makePlay(
       game: gameStub(gameOverrides),
       settings: settingsStub(settingsOverrides),
     },
+    $watch: vi.fn(),
   } as ShanghaiPlayContext;
 }
 
@@ -172,6 +186,8 @@ beforeEach(() => {
   registerEngineFactory(shanghaiEngineFactory);
   registerEngineFactory(shanghaiV2EngineFactory);
   registerEngineFactory(shanghaiV3EngineFactory);
+  registerEngineFactory(shanghaiV4EngineFactory);
+  segmentTimerInstances.length = 0;
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -474,6 +490,7 @@ describe("shanghaiPlay — per-seat accessors", () => {
         game: gameStub({ configSnapshot: { seats: twoSeats } }),
         settings: settingsStub(),
       },
+      $watch: vi.fn(),
     } as ShanghaiPlayContext;
     play.engine = null;
 
@@ -1459,6 +1476,154 @@ describe("SHANGHAI_V3 range on the play screen", () => {
   });
 });
 
+describe("SHANGHAI_V4 timed on the play screen", () => {
+  const timedConfig = (): Seated<ShanghaiV4Snapshot> => ({
+    ...v3Config(19, 20, { instantWin: false }),
+    durationType: "MINUTES",
+    durationValue: 10,
+  });
+
+  function makeTimed(turns: TurnFact[] = [], patch: Partial<GameStub> = {}) {
+    vi.mocked(fetchActiveSessions).mockResolvedValue([
+      { ...ACTIVE_SESSION, rulesetVersionKey: "SHANGHAI_V4" },
+    ]);
+    vi.mocked(appendBatch).mockResolvedValue({ accepted: 1 } as never);
+    vi.mocked(completeSession).mockResolvedValue({} as never);
+    return makePlay({
+      rulesetVersionKey: "SHANGHAI_V4",
+      configSnapshot: timedConfig(),
+      timerExpired: false,
+      turns,
+      ...patch,
+    });
+  }
+
+  /** Runs the clock out and fires the watcher the page registered for it. */
+  function expire(play: ShanghaiPlayContext) {
+    (segmentTimerInstances[0].options.onComplete as () => void)();
+    const watchCall = vi
+      .mocked(play.$watch)
+      .mock.calls.find(([key]) => key === "$store.game.timerExpired");
+    return (watchCall?.[1] as () => Promise<void>)();
+  }
+
+  async function tapSingles(play: ShanghaiPlayContext, count: number) {
+    for (let dart = 0; dart < count; dart += 1) await play.recordTap("SINGLE");
+  }
+
+  it("starts the countdown and reads as timed, with no best run yet", async () => {
+    const play = makeTimed();
+    await play.init();
+    expect(segmentTimerInstances).toHaveLength(1);
+    expect(play.isTimed()).toBe(true);
+    expect(play.remainingLabel()).toBe("10:00");
+    expect(play.subtitle()).toBe("RUN 1 · ROUND 1 OF 2");
+    expect(play.bestRun()).toBe("–");
+  });
+
+  it("starts the next run after the range and shows the best one", async () => {
+    const play = makeTimed(priorRoundsOver(19, 2));
+    await play.init();
+    expect(play.finished).toBe(false);
+    expect(play.subtitle()).toBe("RUN 2 · ROUND 1 OF 2");
+    expect(play.currentTargetLabel()).toBe("19");
+    expect(play.currentScore()).toBe("0");
+    expect(play.bestRun()).toBe("117");
+  });
+
+  it("shows a finished run of no points as the best run, not as a dash", async () => {
+    const play = makeTimed();
+    await play.init();
+    for (let dart = 0; dart < 6; dart += 1) await play.recordTap("MISS");
+    expect(play.subtitle()).toBe("RUN 2 · ROUND 1 OF 2");
+    expect(play.bestRun()).toBe("0");
+  });
+
+  it("judges the second run's darts against its own numbers", async () => {
+    const play = makeTimed(priorRoundsOver(19, 2));
+    await play.init();
+    await play.recordTap("SINGLE");
+    expect(play.previewSegments()[0]).toMatchObject({ status: "hit" });
+  });
+
+  it("finishes on expiry between visits, naming runs, best run and number", async () => {
+    const play = makeTimed(priorRoundsOver(19, 2));
+    await play.init();
+    await tapSingles(play, 3);
+    await expire(play);
+    expect(play.finished).toBe(true);
+    expect(play.resultsSnapshot?.seats[0]).toMatchObject({
+      score: 57,
+      accuracy: "100.00%",
+      runs: 1,
+      bestRun: "117",
+      targetAtEnd: "20",
+    });
+    expect(play.resultsTitle()).toBe("Time — 1 run, on 20");
+  });
+
+  it("waits for the open visit to close after expiry", async () => {
+    const play = makeTimed();
+    await play.init();
+    await tapSingles(play, 1);
+    await expire(play);
+    expect(play.finished).toBe(false);
+    await tapSingles(play, 2);
+    expect(play.finished).toBe(true);
+    expect(play.resultsTitle()).toBe("Time — 0 runs, on 20");
+  });
+
+  it("finishes a reloaded session whose clock already ran out", async () => {
+    const play = makeTimed(priorRoundsOver(19, 1), { timerExpired: true });
+    await play.init();
+    expect(play.finished).toBe(true);
+  });
+
+  it("shows no best run and starts no clock in an untimed game", async () => {
+    const play = makeTimed([], {
+      configSnapshot: {
+        ...timedConfig(),
+        durationType: "UNTIMED",
+        durationValue: null,
+      },
+    });
+    await play.init();
+    expect(segmentTimerInstances).toHaveLength(0);
+    expect(play.isTimed()).toBe(false);
+    expect(play.bestRun()).toBe("");
+    expect(play.subtitle()).toBe("ROUND 1 OF 2");
+  });
+
+  it("plays again with the same clock, restarted", async () => {
+    const play = makeTimed();
+    play.finished = true;
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "s2",
+      participants: [
+        {
+          ref: "new-participant",
+          displayName: "Player",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    } as never);
+    await play.playAgain();
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rulesetVersionKey: "SHANGHAI_V4",
+        config: expect.objectContaining({
+          overrides: expect.objectContaining({
+            instant_win: false,
+            duration_type: "MINUTES",
+            duration_value: 10,
+          }),
+        }),
+      }),
+    );
+    expect(segmentTimerInstances).toHaveLength(1);
+  });
+});
+
 describe("playAgain — DartBot opponent", () => {
   it("replays with the bot seat and re-seats the snapshot onto the new participants", async () => {
     const play = makePlay({ configSnapshot: botConfig() });
@@ -1581,6 +1746,7 @@ describe("shanghai active-seat accessors", () => {
     ["currentTargetLabel", "currentTargetLabelFor", ""],
     ["roundLabel", "roundLabelFor", ""],
     ["currentScore", "currentScoreFor", ""],
+    ["bestRun", "bestRunFor", ""],
   ] as const;
 
   it.each(pairs)(

@@ -2,6 +2,7 @@ import { tuodPlay } from "@lib/game/tuod-play.data";
 import { scoreTrainingPlay } from "@lib/game/score-training-play.data";
 import { oneTwentyOnePlay } from "@lib/game/one-twenty-one-play.data";
 import { aroundTheClockPlay } from "@lib/game/around-the-clock-play.data";
+import { shanghaiPlay } from "@lib/game/shanghai-play.data";
 import { bobs27Play } from "@lib/game/bobs27-play.data";
 import { fiveOhOnePlay } from "@lib/game/five-oh-one-play.data";
 import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
@@ -40,6 +41,7 @@ import {
   summariseScoreTrainingStep,
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
+  summariseShanghaiStep,
   summariseBobs27Step,
   summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
@@ -147,6 +149,14 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
     panel: "bull-500",
     playFactory: bull500Play,
     summarise: summariseBull500Step,
+  }),
+  "GAME:SHANGHAI_V4": gameAdapter({
+    rulesetVersionKey: "SHANGHAI_V4",
+    headerLabel: "shanghai",
+    title: "Shanghai",
+    panel: "shanghai",
+    playFactory: shanghaiPlay,
+    summarise: summariseShanghaiStep,
   }),
 };
 

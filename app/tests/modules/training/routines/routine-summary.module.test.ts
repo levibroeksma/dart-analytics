@@ -11,6 +11,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseShanghai,
   summariseBobs27,
   summariseFiveOhOne,
   summariseSinglesTraining,
@@ -33,6 +34,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  ShanghaiSeatResult,
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
@@ -320,6 +322,42 @@ describe("summariseAroundTheClock", () => {
     expect(summariseAroundTheClock(seat).rows.slice(0, 2)).toEqual([
       { label: "Laps", value: "—" },
       { label: "Reached", value: "—" },
+    ]);
+  });
+});
+
+describe("summariseShanghai", () => {
+  const SEAT: ShanghaiSeatResult = {
+    participantRef: "pt1",
+    sideKey: "A",
+    score: 12,
+    round: 2,
+    accuracy: "41.67%",
+    trebles: 1,
+    doubles: 2,
+    singles: 9,
+    runs: 2,
+    bestRun: "229",
+    targetAtEnd: "2",
+  };
+
+  it("reports the finished runs, the best of them and accuracy", () => {
+    expect(summariseShanghai(SEAT)).toEqual({
+      stepKey: "GAME:SHANGHAI_V4",
+      label: "Shanghai",
+      rows: [
+        { label: "Runs", value: "2" },
+        { label: "Best run", value: "229" },
+        { label: "Accuracy", value: "41.67%" },
+      ],
+    });
+  });
+
+  it("falls back to no runs and an em dash when the game was not timed", () => {
+    const untimed = { ...SEAT, runs: undefined, bestRun: undefined };
+    expect(summariseShanghai(untimed).rows.slice(0, 2)).toEqual([
+      { label: "Runs", value: "0" },
+      { label: "Best run", value: "—" },
     ]);
   });
 });

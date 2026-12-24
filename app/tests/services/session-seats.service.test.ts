@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   composeSeatFacts,
   rejectSeatRequest,
-  rejectSpeedSeats,
+  rejectTimedSeats,
 } from "@services/session-seats.service";
 import { SEAT_CAPS, SEAT_FLOORS } from "@lib/game/rulesets/seat-limits";
 
@@ -224,6 +224,7 @@ describe("rejectSeatRequest with the seven new rulesets", () => {
     "SHANGHAI_V1",
     "SHANGHAI_V2",
     "SHANGHAI_V3",
+    "SHANGHAI_V4",
     "SCORE_TRAINING_V1",
     "SCORE_TRAINING_V2",
     "SINGLES_V1",
@@ -244,6 +245,7 @@ describe("rejectSeatRequest with the seven new rulesets", () => {
     "SHANGHAI_V1",
     "SHANGHAI_V2",
     "SHANGHAI_V3",
+    "SHANGHAI_V4",
     "SCORE_TRAINING_V1",
     "SCORE_TRAINING_V2",
     "SINGLES_V1",
@@ -322,7 +324,7 @@ describe("rejectSeatRequest with a DARTBOT seat", () => {
     );
   });
 
-  it.each(["SHANGHAI_V2", "SHANGHAI_V3"])(
+  it.each(["SHANGHAI_V2", "SHANGHAI_V3", "SHANGHAI_V4"])(
     "accepts a DARTBOT seat for %s, now that it's wired (D259)",
     (rulesetVersionKey) => {
       expect(rejectSeatRequest([player, bot], rulesetVersionKey)).toBeNull();
@@ -1248,26 +1250,37 @@ describe("rejectSeatRequest — DOLF_V1", () => {
   });
 });
 
-describe("rejectSpeedSeats", () => {
+describe("rejectTimedSeats", () => {
   const speed = { duration_type: "MINUTES", duration_value: 10 };
 
   it("refuses a second seat in Speed 501", () => {
-    expect(rejectSpeedSeats("501_V3", speed, [player, guest])).toBe(
+    expect(rejectTimedSeats("501_V3", speed, [player, guest])).toBe(
       "Speed 501 is a solo game.",
     );
-    expect(rejectSpeedSeats("501_V3", speed, [player, bot])).not.toBeNull();
+    expect(rejectTimedSeats("501_V3", speed, [player, bot])).not.toBeNull();
   });
 
   it("admits a solo Speed 501, with or without a seat list", () => {
-    expect(rejectSpeedSeats("501_V3", speed, [player])).toBeNull();
-    expect(rejectSpeedSeats("501_V3", speed, undefined)).toBeNull();
+    expect(rejectTimedSeats("501_V3", speed, [player])).toBeNull();
+    expect(rejectTimedSeats("501_V3", speed, undefined)).toBeNull();
+  });
+
+  it("refuses a second seat in timed Shanghai, and admits it untimed", () => {
+    const untimed = { duration_type: "UNTIMED", duration_value: null };
+    expect(rejectTimedSeats("SHANGHAI_V4", speed, [player, guest])).toBe(
+      "Timed Shanghai is a solo game.",
+    );
+    expect(rejectTimedSeats("SHANGHAI_V4", speed, [player])).toBeNull();
+    expect(
+      rejectTimedSeats("SHANGHAI_V4", untimed, [player, guest]),
+    ).toBeNull();
   });
 
   it("leaves match play and other rulesets alone", () => {
     expect(
-      rejectSpeedSeats("501_V3", { duration_type: "MATCH" }, [player, guest]),
+      rejectTimedSeats("501_V3", { duration_type: "MATCH" }, [player, guest]),
     ).toBeNull();
-    expect(rejectSpeedSeats("121_V1", speed, [player, guest])).toBeNull();
+    expect(rejectTimedSeats("121_V1", speed, [player, guest])).toBeNull();
   });
 });
 

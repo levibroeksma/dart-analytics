@@ -271,6 +271,10 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("SHANGHAI_V3")).toBeDefined();
   });
 
+  it("returns the Shanghai V4 validator for SHANGHAI_V4", () => {
+    expect(getRulesetValidator("SHANGHAI_V4")).toBeDefined();
+  });
+
   it("returns the Singles Training V4 validator for SINGLES_V4", () => {
     expect(getRulesetValidator("SINGLES_V4")).toBeDefined();
   });

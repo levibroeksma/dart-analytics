@@ -9,6 +9,7 @@ import { getRulesetValidator } from "@services/rulesets/registry";
 import {
   AroundTheClockV2Config,
   Bull500V2Config,
+  ShanghaiV4Config,
   SinglesV5Config,
 } from "@lib/types";
 
@@ -21,6 +22,7 @@ describe("routine game steps", () => {
       "BOBS27_V3",
       "BULL_500_V2",
       "SCORE_TRAINING_V1",
+      "SHANGHAI_V4",
       "SINGLES_V5",
       "TUOD_V1",
     ]);
@@ -89,6 +91,23 @@ describe("routine game steps", () => {
     expect(singles).toMatchObject({
       duration_type: "MINUTES",
       duration_value: 12,
+    });
+  });
+
+  it("applies the step's minutes to Shanghai, leaving a config its schema accepts", () => {
+    const config: Record<string, unknown> = {
+      difficulty: "NORMAL",
+      range_start: 1,
+      range_end: 10,
+      instant_win: false,
+      duration_type: "MINUTES",
+      duration_value: 10,
+    };
+    ROUTINE_GAME_STEPS.SHANGHAI_V4.applyStepDuration(config, 8);
+    expect(ShanghaiV4Config.safeParse(config).success).toBe(true);
+    expect(config).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 8,
     });
   });
 

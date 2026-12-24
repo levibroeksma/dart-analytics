@@ -2,6 +2,7 @@
 export const prerender = true;
 import GameLayout from "@layouts/GameLayout.astro";
 import Shanghai from "@components/layout/games/interfaces/Shanghai.astro";
+import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import ShanghaiResults from "@components/layout/games/result-modals/ShanghaiResults.astro";
 import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
 ---
@@ -13,6 +14,10 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
   x-data="shanghaiPlay()"
   @confirm-exit.window="abandonAndExit()"
 >
+  <CountdownPauseControl
+    slot="header-end"
+    disabledExpr="finished"
+  />
   <PlayPageShell setupHref="/games/shanghai/setup">
     {/* Gameplay view */}
     <Shanghai

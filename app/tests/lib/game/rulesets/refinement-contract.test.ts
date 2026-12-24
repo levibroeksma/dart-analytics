@@ -63,6 +63,17 @@ describe("ruleset refinement contract", () => {
     ).toContain("ShanghaiV3Config");
   });
 
+  it("covers ShanghaiV4Config's range, clock and win rule refinements", () => {
+    const contract = REFINEMENT_CONTRACTS.find(
+      (entry) => entry.schemaName === "ShanghaiV4Config",
+    );
+    expect(contract?.fields.map((field) => field.field).sort()).toEqual([
+      "duration_value",
+      "instant_win",
+      "range_start",
+    ]);
+  });
+
   it("names ShanghaiV3Config's wire field, range_start, as the refined one", () => {
     const contract = REFINEMENT_CONTRACTS.find(
       (entry) => entry.schemaName === "ShanghaiV3Config",

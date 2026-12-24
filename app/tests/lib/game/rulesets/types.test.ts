@@ -61,6 +61,7 @@ import {
   ScoreTrainingV2Config,
   ShanghaiV2Config,
   ShanghaiV3Config,
+  ShanghaiV4Config,
   SinglesConfig,
   SinglesV2Config,
   SinglesV3Config,
@@ -822,6 +823,44 @@ describe("SinglesV4Config", () => {
 describe("RULESET_CONFIGS SHANGHAI_V2", () => {
   it("registers SHANGHAI_V2", () => {
     expect(RULESET_CONFIGS.SHANGHAI_V2).toBe(ShanghaiV2Config);
+  });
+});
+
+describe("ShanghaiV4Config", () => {
+  const timed = {
+    difficulty: "NORMAL",
+    range_start: 1,
+    range_end: 10,
+    instant_win: false,
+    duration_type: "MINUTES",
+    duration_value: 10,
+  };
+  const issuePaths = (config: unknown) =>
+    ShanghaiV4Config.safeParse(config).error?.issues.map((issue) => issue.path);
+
+  it("registers SHANGHAI_V4", () => {
+    expect(RULESET_CONFIGS.SHANGHAI_V4).toBe(ShanghaiV4Config);
+  });
+
+  it("accepts 3 and 30 minutes, and either win rule without a clock", () => {
+    for (const duration_value of [3, 30])
+      expect(issuePaths({ ...timed, duration_value })).toBeUndefined();
+    const untimed = { duration_type: "UNTIMED", duration_value: null };
+    for (const instant_win of [true, false])
+      expect(issuePaths({ ...timed, ...untimed, instant_win })).toBeUndefined();
+  });
+
+  it("refuses a timed game with instant win, on instant_win", () => {
+    expect(issuePaths({ ...timed, instant_win: true })).toEqual([
+      ["instant_win"],
+    ]);
+  });
+
+  it("refuses minutes outside the bounds, on duration_value", () => {
+    for (const duration_value of [2, 31, null])
+      expect(issuePaths({ ...timed, duration_value })).toEqual([
+        ["duration_value"],
+      ]);
   });
 });
 
