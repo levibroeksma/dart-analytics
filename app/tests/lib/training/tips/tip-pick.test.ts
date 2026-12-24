@@ -71,6 +71,8 @@ describe("tip copy", () => {
       "JDC_CHALLENGE",
       "CLOSE_SEQUENCE",
       "EXACT_TOTAL",
+      "CRICKET_NUMBERS",
+      "DOUBLE_DOWN",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

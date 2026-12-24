@@ -27,6 +27,8 @@ import CheckoutTiersPanel from "@components/layout/training/exercises/CheckoutTi
 import JdcChallengePanel from "@components/layout/training/exercises/JdcChallengePanel.astro";
 import CloseSequencePanel from "@components/layout/training/exercises/CloseSequencePanel.astro";
 import ExactTotalPanel from "@components/layout/training/exercises/ExactTotalPanel.astro";
+import CricketNumbersPanel from "@components/layout/training/exercises/CricketNumbersPanel.astro";
+import DoubleDownPanel from "@components/layout/training/exercises/DoubleDownPanel.astro";
 import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro";
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
@@ -162,6 +164,12 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         </template>
         <template x-if="adapter?.panel === 'exact-total' && exactTotalEngine">
           <ExactTotalPanel />
+        </template>
+        <template x-if="adapter?.panel === 'cricket-numbers' && cricketNumbersEngine">
+          <CricketNumbersPanel />
+        </template>
+        <template x-if="adapter?.panel === 'double-down' && doubleDownEngine">
+          <DoubleDownPanel />
         </template>
 
         <template x-if="adapter?.panel === 'tuod' && game">

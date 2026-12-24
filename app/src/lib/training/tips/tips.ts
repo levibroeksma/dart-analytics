@@ -167,6 +167,16 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Over 100 fails the attempt. Near the end, aim at a safe single.",
     "No double needed. Any bed that makes exactly 100 will do.",
   ],
+  CRICKET_NUMBERS: [
+    "Three marks and you move on. A treble closes a number in one dart.",
+    "Closed it early? The next dart already goes at the next number.",
+    "Aim at the treble. A single beside it still counts.",
+  ],
+  DOUBLE_DOWN: [
+    "Missed it? The same outshot comes back. Fix the route, not the throw.",
+    "Leave D20, D16 or D8. They give you a second chance.",
+    "Pick your route before the first dart, then trust it.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",
