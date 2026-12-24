@@ -1,0 +1,21 @@
+---
+/**
+ * Presentational — the Score Training step on the routine play page
+ */
+
+// Components
+import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:SCORE_TRAINING_V1' && game">
+  <GameStepPanel
+    description="This visit completes the session. Confirm to save and finish, or cancel to reconsider."
+    savingText="Saving your scoring session…"
+  >
+    <ScoreTraining
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

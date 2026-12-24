@@ -11,19 +11,7 @@ vi.mock("@client/api/sessions", () => ({
 
 import { abandonTraining } from "@client/api/training-sessions";
 import { completeSession } from "@client/api/sessions";
-import {
-  gameAdapter,
-  summariseTuodStep,
-  summariseScoreTrainingStep,
-  summariseOneTwentyOneStep,
-  summariseAroundTheClockStep,
-  summariseShanghaiStep,
-  summariseBobs27Step,
-  summariseFiveOhOneStep,
-  summariseSinglesTrainingStep,
-  summariseBull500Step,
-  summariseDoublesTrainingStep,
-} from "@lib/training/routines/adapters/game.adapter";
+import { gameAdapter } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
 import { gameStore } from "@stores/game.store";
@@ -111,16 +99,18 @@ describe("gameAdapter", () => {
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",
     title: "Ten Up One Down",
-    panel: "tuod",
     playFactory: playFactoryStub,
-    summarise: () => null,
+    summarise: (seat: { target: number }) => ({
+      label: "Finishing",
+      rows: [{ label: "Target", value: String(seat.target) }],
+    }),
   });
 
   it("declares its key, header label, panel and that it completes its own session", () => {
     expect(adapter.key).toBe("GAME:TUOD_V1");
     expect(adapter.headerLabel).toBe("finishing");
     expect(adapter.title).toBe("Ten Up One Down");
-    expect(adapter.panel).toBe("tuod");
+    expect(adapter.panel).toBe("GAME:TUOD_V1");
     expect(adapter.completesOwnSession).toBe(true);
   });
 
@@ -233,257 +223,24 @@ describe("gameAdapter", () => {
 
     expect(ctx.game).toBeNull();
   });
-});
 
-describe("summarise*Step wrappers", () => {
-  function ctxWithSeat(seat: unknown): RoutinePlayContext {
-    return {
-      game: { resultsSnapshot: { seats: [seat] } },
+  it("summarise() puts the step key on what the game reports for its finished seat", () => {
+    const ctx = {
+      game: { resultsSnapshot: { seats: [{ target: 47 }] } },
     } as unknown as RoutinePlayContext;
-  }
-
-  it("summariseTuodStep reads the game's own results snapshot", () => {
-    const summary = summariseTuodStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        target: 47,
-        checkoutPercentage: "31.25%",
-      }),
-    );
-    expect(summary).toEqual({
+    expect(adapter.summarise(ctx)).toEqual({
       stepKey: "GAME:TUOD_V1",
       label: "Finishing",
-      rows: [
-        { label: "Target reached", value: "47" },
-        { label: "Checkout %", value: "31.25%" },
-      ],
+      rows: [{ label: "Target", value: "47" }],
     });
   });
 
-  it("summariseScoreTrainingStep reads the game's own results snapshot", () => {
-    const summary = summariseScoreTrainingStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        total: 180,
-        threeDartAverage: "60.00",
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:SCORE_TRAINING_V1",
-      label: "Scoring",
-      rows: [
-        { label: "Points", value: "180" },
-        { label: "Average", value: "60.00" },
-      ],
-    });
-  });
-
-  it("summariseOneTwentyOneStep reads the game's own results snapshot", () => {
-    const summary = summariseOneTwentyOneStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        target: 105,
-        checkoutPercentage: null,
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:121_V2",
-      label: "121",
-      rows: [
-        { label: "Target reached", value: "105" },
-        { label: "Checkout %", value: "—" },
-      ],
-    });
-  });
-
-  it("summariseAroundTheClockStep reads the game's own results snapshot", () => {
-    const summary = summariseAroundTheClockStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        turns: 10,
-        accuracy: "50.00%",
-        totalDarts: 30,
-        laps: 0,
-        targetAtEnd: "BULL",
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:AROUND_THE_CLOCK_V2",
-      label: "Around the Clock",
-      rows: [
-        { label: "Laps", value: "0" },
-        { label: "Reached", value: "BULL" },
-        { label: "Accuracy", value: "50.00%" },
-      ],
-    });
-  });
-
-  it("summariseShanghaiStep reads the game's own results snapshot", () => {
-    const summary = summariseShanghaiStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        score: 24,
-        round: 3,
-        accuracy: "50.00%",
-        trebles: 0,
-        doubles: 0,
-        singles: 3,
-        runs: 2,
-        bestRun: "229",
-        targetAtEnd: "3",
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:SHANGHAI_V4",
-      label: "Shanghai",
-      rows: [
-        { label: "Runs", value: "2" },
-        { label: "Best run", value: "229" },
-        { label: "Accuracy", value: "50.00%" },
-      ],
-    });
-  });
-
-  it("summariseBobs27Step reads the game's own results snapshot", () => {
-    const summary = summariseBobs27Step(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        score: -12,
-        darts: 63,
-        doubleHitRate: "14.29%",
-        highestNumberReached: "BULL",
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:BOBS27_V3",
-      label: "Bob's 27",
-      rows: [
-        { label: "Score", value: "-12" },
-        { label: "Reached", value: "BULL" },
-        { label: "Doubles hit", value: "14.29%" },
-      ],
-    });
-  });
-
-  it.each([
-    ["18", "18 darts"],
-    ["—", "—"],
-  ])("summariseFiveOhOneStep reads a best leg of %s as %s", (bestLeg, text) => {
-    const summary = summariseFiveOhOneStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        legsWon: 2,
-        threeDartAverage: "61.20",
-        checkoutPercentage: null,
-        bestLeg,
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:501_V3",
-      label: "Speed 501",
-      rows: [
-        { label: "Legs", value: "2" },
-        { label: "Average", value: "61.20" },
-        { label: "Best leg", value: text },
-        { label: "Checkout %", value: "—" },
-      ],
-    });
-  });
-
-  it("summariseSinglesTrainingStep reads the game's own results snapshot", () => {
-    const summary = summariseSinglesTrainingStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        accuracy: "68.06%",
-        timed: {
-          runsCompleted: 1,
-          bestRun: 62,
-          runNumber: 2,
-          targetAtEnd: "4",
-        },
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:SINGLES_V5",
-      label: "Singles Training",
-      rows: [
-        { label: "Runs completed", value: "1" },
-        { label: "Best run", value: "62" },
-        { label: "Accuracy", value: "68.06%" },
-      ],
-    });
-  });
-
-  it("summariseBull500Step reads the game's own results snapshot", () => {
-    const summary = summariseBull500Step(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        usefulUnlockRate: "58%",
-        runs: 2,
-        bestRun: "7 visits",
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:BULL_500_V2",
-      label: "Bull 500",
-      rows: [
-        { label: "Runs completed", value: "2" },
-        { label: "Best run", value: "7 visits" },
-        { label: "Useful unlocks", value: "58%" },
-      ],
-    });
-  });
-
-  it("summariseDoublesTrainingStep reads the game's own results snapshot", () => {
-    const summary = summariseDoublesTrainingStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        hits: 29,
-        on1st: 10,
-        on2nd: 10,
-        on3rd: 9,
-        accuracy: "32.22%",
-        misses: 12,
-        runs: 1,
-        bestRun: "64 darts",
-        reached: "D9",
-        dartsThrown: 90,
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:DOUBLES_TRAINING_V3",
-      label: "Doubles Training",
-      rows: [
-        { label: "Runs completed", value: "1" },
-        { label: "Best run", value: "64 darts" },
-        { label: "Reached", value: "D9" },
-        { label: "Darts", value: "90" },
-        { label: "Hit rate", value: "32.22%" },
-      ],
-    });
-  });
-
-  it("every wrapper returns null when the game recorded no finished seat", () => {
-    const ctx = { game: null } as unknown as RoutinePlayContext;
-    expect(summariseTuodStep(ctx)).toBeNull();
-    expect(summariseScoreTrainingStep(ctx)).toBeNull();
-    expect(summariseOneTwentyOneStep(ctx)).toBeNull();
-    expect(summariseAroundTheClockStep(ctx)).toBeNull();
-    expect(summariseShanghaiStep(ctx)).toBeNull();
-    expect(summariseBobs27Step(ctx)).toBeNull();
-    expect(summariseFiveOhOneStep(ctx)).toBeNull();
-    expect(summariseSinglesTrainingStep(ctx)).toBeNull();
-    expect(summariseBull500Step(ctx)).toBeNull();
-    expect(summariseDoublesTrainingStep(ctx)).toBeNull();
-  });
+  it.each([{ game: null }, { game: { resultsSnapshot: null } }])(
+    "summarise() is null when the game recorded no finished seat (%o)",
+    (ctx) => {
+      expect(
+        adapter.summarise(ctx as unknown as RoutinePlayContext),
+      ).toBeNull();
+    },
+  );
 });

@@ -1,0 +1,20 @@
+---
+/**
+ * Presentational — the Speed 501 step on the routine play page
+ */
+
+// Components
+import FiveOhOne from "@components/layout/games/interfaces/FiveOhOne.astro";
+import FiveOhOneConfirms from "@components/layout/games/FiveOhOneConfirms.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:501_V3' && game">
+  <GameStepPanel savingText="Saving your Speed 501 session…">
+    <FiveOhOne
+      x-show="!finished"
+      x-cloak
+    />
+    <FiveOhOneConfirms contextRowExpr="stepContextRow()" />
+  </GameStepPanel>
+</template>
