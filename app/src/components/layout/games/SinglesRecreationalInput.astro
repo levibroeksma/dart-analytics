@@ -2,15 +2,17 @@
 /**
  * Tap input for a single-number target, in an `input-well`. Row 1 holds the
  * S/D/T keys for the current number, or BULL / BULLSEYE on the bull. Row 2
- * holds undo and MISS. Reads `isBullVisit()`, `currentTargetLabel()`,
- * `recordTap()`, `undoVisit()` and `finished` from the play scope.
+ * holds undo and MISS. Reads `isBullVisit()`, `recordTap()`,
+ * `undoVisit()` and `finished` from the play scope.
+ * @param {string} [numberExpr] Alpine expression for the number the S/D/T keys name
  */
 interface Props {
+  numberExpr?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { ...props }: Props = Astro.props;
+const { numberExpr = "currentTargetLabel()", ...props }: Props = Astro.props;
 
 // Components
 import InputButton from "./InputButton.astro";
@@ -29,7 +31,7 @@ import UndoIcon from "@icons/undo.svg";
         :disabled="finished"
         @click="recordTap('SINGLE')"
       >
-        <span x-text="'S' + currentTargetLabel()"></span>
+        <span x-text={`'S' + ${numberExpr}`}></span>
       </InputButton>
     </template>
     <template x-if="!isBullVisit()">
@@ -37,7 +39,7 @@ import UndoIcon from "@icons/undo.svg";
         :disabled="finished"
         @click="recordTap('DOUBLE')"
       >
-        <span x-text="'D' + currentTargetLabel()"></span>
+        <span x-text={`'D' + ${numberExpr}`}></span>
       </InputButton>
     </template>
     <template x-if="!isBullVisit()">
@@ -45,7 +47,7 @@ import UndoIcon from "@icons/undo.svg";
         :disabled="finished"
         @click="recordTap('TREBLE')"
       >
-        <span x-text="'T' + currentTargetLabel()"></span>
+        <span x-text={`'T' + ${numberExpr}`}></span>
       </InputButton>
     </template>
     <template x-if="isBullVisit()">

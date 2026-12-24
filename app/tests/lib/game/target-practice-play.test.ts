@@ -47,6 +47,15 @@ describe("ringTapObservation", () => {
     });
   });
 
+  it("an outer-bull target reads the same taps as the bull", () => {
+    const outerBull = { kind: "OUTER_BULL" } as const;
+    for (const ring of ["SINGLE", "DOUBLE", "TREBLE", "MISS"] as const) {
+      expect(ringTapObservation(outerBull, ring)).toEqual(
+        ringTapObservation(BULL_TARGET, ring),
+      );
+    }
+  });
+
   it("a TREBLE tap on the bull stands for no dart", () => {
     expect(ringTapObservation(BULL_TARGET, "TREBLE")).toBeNull();
   });

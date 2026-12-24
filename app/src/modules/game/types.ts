@@ -404,14 +404,39 @@ export type OneTwentyOneState = MultiSeatState<OneTwentyOneSeatState> & {
  * Around the Clock's resolved per-session rules. V1 resolves to the fixed
  * 1..20 path, any segment, Easy, untimed. `hitsRequired` 0 = Easy
  * (mid-visit advance); 1..3 = hits a closed visit needs to move up.
+ * `segmentRule` BED takes exactly the bed the target names, either bull ring
+ * on BULL; EXACT takes only the inner bull on BULL. `gameOver` ends a seat on
+ * a failed visit. `race` ends the match at the first seat to finish.
+ * `sharedClock` ends a timed match on a full round, most targets cleared
+ * wins. `hitsPerTarget` holds the hits each path index needs (Car Rally).
+ * `bedRule` marks Three in a Bed, whose last path index is its tiebreak.
  */
 export type AroundTheClockRules = {
-  path: readonly BoardTarget[];
-  segmentRule: "ANY" | "OUTER_SINGLE";
+  path: readonly ClockTarget[];
+  segmentRule: "ANY" | "OUTER_SINGLE" | "BED" | "EXACT";
   hitsRequired: 0 | 1 | 2 | 3;
   timed: boolean;
   lives?: number;
+  gameOver?: true;
+  race?: true;
+  sharedClock?: true;
+  hitsPerTarget?: readonly number[];
+  bedRule?: "WEDGE" | "STRICT";
 };
+
+/**
+ * Three in a Bed bookkeeping for one seat: the ring of each hit in the open
+ * visit, and the darts (0..3) its tiebreak visit put in one bed, null until
+ * that visit closes.
+ */
+export type BedProgress = {
+  rings: readonly BedRing[];
+  tiebreak: number | null;
+};
+
+/** A ring as Three in a Bed counts it: both singles are one ring. */
+export type BedRing =
+  "SINGLE" | "DOUBLE" | "TREBLE" | "OUTER_BULL" | "INNER_BULL";
 
 /**
  * Around the Clock session state. `targetIndex` is the active index into the
@@ -421,7 +446,9 @@ export type AroundTheClockRules = {
  * open visit (0..2); it reads 0 exactly when the last dart closed a visit.
  * `hitsThisVisit` counts hits in the open visit under a 1/2/3-dart
  * difficulty; `laps` counts timed-run restarts at the bull. Both read 0
- * under V1. Every field is a fold over the fact log, never accumulated.
+ * under V1. `hitsOnTarget` counts hits kept on the active Car Rally target;
+ * `bed` is Three in a Bed's bookkeeping. Every field is a fold over the fact
+ * log, never accumulated.
  */
 export type AroundTheClockSeatState = SeatState & {
   targetIndex: number;
@@ -430,11 +457,17 @@ export type AroundTheClockSeatState = SeatState & {
   laps: number;
   lives?: number;
   visitHit?: boolean;
+  hitsOnTarget?: number;
+  bed?: BedProgress;
   status: "IN_PROGRESS" | "COMPLETE" | "OUT";
 };
 
-/** Around the Clock's Track extras: timed-run laps completed. */
-type AroundTheClockTrackExt = { laps: number };
+/** Around the Clock's Track extras: timed-run laps completed, hits kept on a Car Rally target, Three in a Bed's bookkeeping. */
+type AroundTheClockTrackExt = {
+  laps: number;
+  hitsOnTarget?: number;
+  bed?: BedProgress;
+};
 
 /** Lives bookkeeping for a Track seat: lives left (null = no lives rule) and whether the open visit has hit. */
 export type LivesTrackExt = { lives: number | null; visitHit: boolean };
@@ -533,8 +566,16 @@ export type BoardTarget =
   | { kind: "TREBLE"; number: number }
   | { kind: "BULL" };
 
-/** A number-less Track target: any double (the bullseye included) or any treble. */
-export type ZoneTarget = { kind: "ANY_DOUBLE" } | { kind: "ANY_TREBLE" };
+/** A number-less Track target: any double (the bullseye included), any treble, or the outer bull alone. */
+export type ZoneTarget =
+  { kind: "ANY_DOUBLE" } | { kind: "ANY_TREBLE" } | { kind: "OUTER_BULL" };
+
+/** An Around the Clock path entry: one bed of the board, or the outer bull alone. */
+export type ClockTarget = BoardTarget | { kind: "OUTER_BULL" };
+
+/** The order an Around the Clock path takes its numbers in. */
+export type ClockDirection =
+  "LOW_TO_HIGH" | "HIGH_TO_LOW" | "CLOCKWISE" | "COUNTER_CLOCKWISE";
 
 /** A Track path entry: one bed of the board, or a whole zone. */
 export type TrackTarget = BoardTarget | ZoneTarget;

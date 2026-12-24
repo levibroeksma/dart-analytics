@@ -1,6 +1,6 @@
 # Around the Clock
 
-Current version: V4 (shipped 2026-10-26)
+Current version: V5 (shipped 2026-12-24)
 Entry points: standalone, routine step
 Game type: `AROUND_THE_CLOCK`
 Kernel: TRACK
@@ -17,10 +17,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Clock path: low → high (1…20, then bull) | V1 | All | |
 | Clock path: high → low | V2 | All | Scheduled for V2 (2026-09-23): the training drill needs it, and `AroundTheClockConfig` is an empty `.strict()` object, so the toggle arrives as a new ruleset version |
 | Clock path: Odds first (1, 3 … 19, then 2, 4 … 20, then bull) | V2 | All | Scheduled for V2 (2026-09-23), with high → low and for the same reason: the fixed 1…20 path cannot express it |
-| Other directions / paths | V2+ | All | Wanted, unscheduled: same fixed-path schema gap as high → low, and no path other than 1…20 + bull has been defined |
+| Other directions / paths | V5 | All | Scheduled for V5 (2026-12-24): clockwise and counter-clockwise round the board from 20, bull last — the only common orders the existing direction and odds-first settings cannot express |
 | Any segment counts (single/double/treble of the number) | V1 | All | |
 | Outer single only (segment lock) | V2 | All | Scheduled for V2 (2026-09-23): the training drill counts only the outer single. Needs ANALYTICS + VISUAL_BOARD — keypad capture records an unbanded `SINGLE` (`app/src/modules/game/types.ts:391-393`) |
-| Doubles-only / trebles-only path | V2+ | All | Wanted, unscheduled: a segment lock is a second fixed rule the empty config cannot express |
+| Doubles-only / trebles-only path | V5 | All | Scheduled for V5 (2026-12-24): two more values of the segment rule; both work on keypad capture, which records doubles and trebles |
 | Bull once (single or double bull) | V1 | All | |
 | Easy: advance on any hit in the visit | V1 | All | |
 | Intermediate: at least 1 dart on target per visit | V2 | All | Scheduled for V2 (2026-09-23): no difficulty key exists in V1; the fail behaviour is now settled as a step back |
@@ -29,20 +29,21 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Step back one target on a failed visit | V2 | All | Scheduled for V2 (2026-09-23): the fail behaviour the harder modes take — answers the open question below |
 | Nine Lives: three lives, a visit with no hit costs one, out at zero | V3 | Single | Scheduled for V3 (2026-10-21): Nine Lives ships as this setting, not its own ruleset (`nine-lives.md` §Open questions). Path settings combine with it; difficulty stays Easy and the run is untimed, so it is not a routine step |
 | Nine Lives in 1v1: first to the bull wins, else last standing | V4 | 1v1 | Scheduled for V4 (2026-10-26): lifts the `AROUND_THE_CLOCK_V3` seat cap from one to two in place, with no new ruleset version; the match ends at the first bull or when one seat is out, replacing the fewest-darts finish for this setting only (`nine-lives.md` §Ends when) |
-| Fail / lose the game on missed visit (harder modes) | V2+ | All | Wanted, unscheduled: depends on Intermediate/Hard/Pro, and the open question below is exactly which fail behaviour it takes |
+| Fail / lose the game on missed visit (harder modes) | V5 | All | Scheduled for V5 (2026-12-24): an on-fail choice beside Step back; needs Intermediate, Hard or Pro and an untimed run, because Easy has no failed visit and a timed run ends only on its clock |
 | Timed run (3–30 minutes) | V2 | Single | Scheduled for V2 (2026-09-23): the drill asks how far you get in a set time; V1 has no clock (see Ends when) |
-| Timed run in 1v1 | V2+ | 1v1 | Wanted, unscheduled: one device alternates seats, and whether the clock is shared or per seat is undecided — Ten Up One Down keeps its timer single-player for the same reason (`ten-up-one-down.md` Ends when) |
+| Timed run in 1v1 | V5 | 1v1 | Scheduled for V5 (2026-12-24): one shared clock, because one device alternates seats and a clock per seat would need a pause at each change |
 | Clock restart when time remains | V2 | Single | Scheduled for V2 (2026-09-23), with the timed run: finishing the path early must not end a timed run |
 | Runs as a routine step (timed) | V2 | Single | Scheduled for V2 (2026-09-23): the point of this version is use in training routines, via the `GAME` exercise type |
-| Car Rally (player-set course, two-hit obstacles) | V2+ | 1v1 | Wanted, unscheduled (2026-10-12): the variant stacks three switches on the shipped clock, kept here as one variant because the path/hit-advance structure is unchanged. The path comes only from `clockPath(pathDirection, oddsFirst)` (`app/src/modules/game/around-the-clock.engine.module.ts:62`), so a player-set course, a per-target hit count and a first-to-finish end (the engine resolves by fewest darts, `:269-277`) have nowhere to live. The source plays 2–6 players, so no Single; the repo caps this ruleset at 2 seats (`app/src/services/session-seats.service.ts#SEAT_CAPS`) and rejects teams (`#Only one seat per side`), so the source's Team Relay is out |
-| Three in a Bed (all 3 darts in one bed to advance) | V2+ | All | Wanted, unscheduled (2026-10-12): the variant stacks several switches, kept here as one variant because it is still a walk along an ordered list. It needs a stay-put fail (V2 only steps back), a strict same-ring bed, a 1…20 path with no bull, and a race end with a tiebreak — none of which `rulesOf` expresses (`around-the-clock.engine.module.ts:57-67`). The source plays 1–8 players; the repo caps this ruleset at 2 seats |
+| Car Rally (player-set course, two-hit obstacles) | V5 | All | Scheduled for V5 (2026-12-24): the course is a list of number and hits in the configuration snapshot. Also playable alone, as darts to finish. The source's Team Relay stays out: this ruleset seats 2 and has no teams |
+| Three in a Bed (all 3 darts in one bed to advance) | V5 | All | Scheduled for V5 (2026-12-24): a stay-put fail, a wedge or strict bed, a 1…20 path with no bull, and one tiebreak visit at the bull |
+| Three in a Bed on outer singles only (the source's Big Singles Only) | Deferred | All | Blocked on a third bed rule that only ANALYTICS + VISUAL_BOARD can record; the wedge and strict beds work on both inputs |
 | Track turns to completion | V1 | All | |
 | Track hit ratio | V1 | All | |
 | Track what was hit per target (S/D/T) | V1 | All | |
 | Visit = up to 3 darts | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
 | Entry type per dart (e.g. target = 1, d1=miss, d2=s1, d3=s2) | V1 | All | |
-| Chase the Dragon: trebles 10–20, outer bull, inner bull; first seat to finish wins | V2+ | 1v1 | Wanted, unscheduled: four things the engine cannot express — a path other than 1…20 + bull (`AroundTheClockV2Config` has direction and odds-first only, `app/src/lib/game/rulesets/types.ts:406-407`), a treble-only rule (`segment_rule` is `ANY`/`OUTER_SINGLE`, `types.ts:408`; see the Doubles-only / trebles-only row), a bull split into outer then inner (either ring counts, `app/src/modules/game/around-the-clock.engine.module.ts:121-126`), and a race ending (the engine is score-compare, both seats play out, `around-the-clock.engine.module.ts:237-243`) |
+| Chase the Dragon: trebles 10–20, outer bull, inner bull; first seat to finish wins | V5 | All | Scheduled for V5 (2026-12-24): a fixed path of 13 targets, each taking only its own ring. Also playable alone, as darts to finish |
 
 ## Identity
 
@@ -98,9 +99,14 @@ From V2 (single player only for the timed settings), the player picks:
 | Path          | Low → high (default), high → low, odds first; odds first combines with high → low | Editable |
 | Segment rule  | Any (default) or outer single only                            | Editable         |
 | Difficulty    | Easy (default), Intermediate, Hard or Pro                     | Editable         |
-| Duration      | Untimed (default) or timed: **10** minutes (min **3**, max **30**) | Editable (Single) |
+| Duration      | Untimed (default) or timed: **10** minutes (min **3**, max **30**) | Editable (Single; 1v1 from V5) |
 | Nine Lives (V3) | Off (default) or on; on fixes Easy, untimed, three lives | Editable (Single; 1v1 from V4) |
-| Chase the Dragon (V2+) | Off (default) or on; on fixes the path, treble-only rule and race ending together | Editable (V2+) |
+| Game (V5) | Clock (default), Three in a Bed, Chase the Dragon or Car Rally; the last three replace every clock setting above | Editable |
+| Path (V5) | Adds clockwise and counter-clockwise from 20; odds first does not combine with them | Editable |
+| Segment rule (V5) | Adds doubles only and trebles only | Editable |
+| On fail (V5) | Step back (default) or game over; Intermediate, Hard and Pro, untimed only | Editable |
+| Bed (V5) | Wedge (default) or strict; Three in a Bed only | Editable |
+| Course (V5) | 5 to 20 segments, each 1–20 or bull, one hit or two; Car Rally only | Editable |
 
 As a routine step the duration is the step's allocation and replaces this setting.
 
@@ -140,6 +146,19 @@ tiebreak.
 **Timed run (V2):** the run ends when the clock reaches 0, and nothing else;
 the visit in progress finishes first. Completing the path does not end it — see
 Clock restart.
+**1v1 (V5):** both seats share one clock. At 0 the round in progress is
+finished, so both seats have equal visits.
+
+**Game over (V5):** a seat's run ends on its first failed visit. **1v1:** the
+first seat to hit the bull wins at once, else the seat still in wins — the Nine
+Lives ending.
+
+**Three in a Bed (V5):** the run ends when 20 is cleared. **1v1:** the round is
+finished; one seat clear of 20 wins, and two seats clear play one tiebreak visit
+each at the bull.
+
+**Chase the Dragon and Car Rally (V5):** the dart that clears the last target
+ends the game. **1v1:** that seat wins; there is no equalising visit.
 
 ### Result
 
@@ -151,11 +170,17 @@ dart counts, or a tie.
 the target stood on when the clock hit 0 — beside darts thrown and the hit
 ratio.
 
+**1v1:** a timed run (V5) is won on targets cleared, laps included; equal
+targets is a tie. The Three in a Bed tiebreak (V5) is won on darts in one bed;
+equal is a tie. Chase the Dragon, Car Rally and game over (V5) cannot tie.
+
 ## Later versions
 
 ### Variants
 
 - **Directions:** high → low; other configurable paths
+- **Clockwise and counter-clockwise (V5):** round the board from 20 — 20, 1, 18
+  … 5, or 20, 5, 12 … 1 — then bull. Odds first does not combine with them.
 - **Clock path: high → low (V2):** 20 → 1, then bull.
 - **Odds first (V2):** 1, 3 … 19, then 2, 4 … 20, then bull. With high → low:
   19, 17 … 1, then 20, 18 … 2, then bull.
@@ -175,15 +200,18 @@ ratio.
   the path again from its first target (1 low → high, 20 high → low, 1 or 19 odds
   first) and counts one lap; the lap-closing dart ends that visit. An untimed
   run still ends on the bull.
-- **Segment locks:** doubles-only or trebles-only (same difficulty ladder)
+- **Segment locks (V5):** doubles-only or trebles-only (same difficulty ladder).
+  Only that ring of the current number counts; on the bull, either ring counts,
+  as under Outer single only.
 - **Difficulty:**
   - **Intermediate:** at least **1** dart of the visit must hit the current target (or the player fails that requirement)
   - **Hard:** at least **2 of 3** darts on the current target
   - **Pro:** all **3** darts on the current target
-- Harder modes can make the player **lose** the game on failure (not only stall)
-- **Car Rally (V2+):** a race along a **course** the players agree before play —
-  an ordered list of board segments (source: typically 10–20, e.g. ending on the
-  bull). A **normal** segment clears on one hit; an **obstacle**, marked before
+- **Game over (V5):** under Intermediate, Hard or Pro, a failed visit ends that
+  seat's run unfinished instead of stepping back. Untimed only.
+- **Car Rally (V5):** a race along a **course** the players agree before play —
+  an ordered list of 5 to 20 board segments, free of choice; a segment may repeat
+  and the bull takes either ring. A **normal** segment clears on one hit; an **obstacle**, marked before
   play, needs two hits, and a single hit is kept between visits. Any ring of the
   number is a hit; a dart on any other segment is a miss. Darts resolve one at a
   time as in Easy, so one visit can clear several segments; there is no bust and
@@ -192,7 +220,8 @@ ratio.
   **1v1:** the first seat to clear the course wins at once — no tie is
   possible, unlike the shipped clock's fewest-darts-after-both-finish. A seat
   never skips ahead: only the current segment counts.
-- **Three in a Bed (V2+):** walk 1 → 20 (no bull). To clear a number, all three
+  **Single:** the result is darts to clear the course.
+- **Three in a Bed (V5):** walk 1 → 20 (no bull). To clear a number, all three
   darts of the visit must land in the same **bed** of it; all three are always
   thrown. Fewer than three in the bed fails the visit and the player **stays**
   on that number — no step back (unlike V2's Step back). A dart on another
@@ -201,15 +230,15 @@ ratio.
   segment); **strict** — all three in the same ring (all singles, all doubles or
   all trebles; inner and outer single count as one ring). The source's "Big
   Singles Only" is strict with the existing Outer single only lock (V2; needs
-  ANALYTICS + VISUAL_BOARD, `app/src/modules/game/types.ts:391-393`). Clearing
+  ANALYTICS + VISUAL_BOARD, `app/src/modules/game/types.ts:391-393`) and is
+  deferred. Clearing
   20 ends that seat's circuit.
   **Single:** the session ends when 20 is cleared; the result is darts and
   visits taken.
   **1v1:** the round is played out so both seats have equal visits; seats that
-  clear 20 in the same round tie. The source breaks a tie with one sudden-death
-  round of three-in-a-bed on an agreed target (the bull suggested) — see Open
-  questions.
-- **Chase the Dragon (V2+):** a race over thirteen fixed targets — the treble of
+  clear 20 in the same round play one tiebreak visit each at the bull. More darts
+  in one bed wins, counted by the picked bed rule; equal is a tie.
+- **Chase the Dragon (V5):** a race over thirteen fixed targets — the treble of
   10, 11 … 20 in order, then the outer bull, then the inner bull. Only the
   current target counts: the single or double of the number, or the other bull
   ring, is a miss. A hit advances at once and the visit's remaining darts go at
@@ -217,7 +246,8 @@ ratio.
   bust, no step back. **1v1:** the first seat to hit the inner bull wins on that
   dart and the match ends there, darts unthrown and the other seat's visits
   unequalised; this replaces the fewest-darts finish for this variant only.
-  Seats are 1v1 only — the source allows up to eight, the cap is 2
+  **Single:** the result is darts to finish. The source allows up to eight
+  seats, the cap is 2
   (`app/src/services/session-seats.service.ts#SEAT_CAPS`).
 - **Nine Lives (V3):** the player starts with three lives. A visit with no
   hit on the current target costs one life; a visit with any hit costs none,
@@ -232,8 +262,8 @@ ratio.
 ### Match structure
 
 - Multiplayer races / shared clock sessions
-- **Timed run in 1v1** (V2+): undecided whether one clock is shared or each seat
-  has its own on a single device.
+- **Timed run in 1v1** (V5): both seats share one clock; the round in progress is
+  finished and more targets cleared wins.
 
 ### Other
 
@@ -245,7 +275,7 @@ ratio.
 | ------------------------------------ | -------- | ----------------------------------------------------------------- |
 | **Clock path**                       | V1       | Ordered list of targets (default 1…20, bull).                     |
 | **Any segment**                      | V1       | Single, double, or treble of the current number counts.           |
-| **Doubles-only / trebles-only**      | V2+      | Only that ring of the current number counts.                      |
+| **Doubles-only / trebles-only**      | V5       | Only that ring of the current number counts.                      |
 | **Easy**                             | V1       | Any dart of the visit that hits the current target advances it.   |
 | **Intermediate**                     | V2       | At least 1 dart of the visit must hit the current target.         |
 | **Hard**                             | V2       | At least 2 of the visit's 3 darts must hit the current target.    |
@@ -255,13 +285,16 @@ ratio.
 | **Outer single only**                | V2       | Only the outer single of the number counts; either bull ring on bull. |
 | **Step back**                        | V2       | A failed Intermediate/Hard/Pro visit moves back one target, never below the first. |
 | **Timed run**                        | V2       | Session bounded by 3–30 minutes; result is how far the player got. |
-| **Timed run in 1v1**                 | V2+      | A timed run with two seats on one device.                         |
+| **Timed run in 1v1**                 | V5       | A timed run with two seats on one device.                         |
 | **Clock restart**                    | V2       | In a timed run, the bull with time left restarts the path; one lap. |
 | **Runs as a routine step**           | V2       | Played as a `GAME` exercise step; the routine sets the duration.  |
-| **Car Rally**                        | V2+      | Race along a player-set course; obstacle segments need two hits; first to clear it wins. |
-| **Three in a Bed**                   | V2+      | Clear a number only when all 3 darts of the visit share a bed; a failed visit stays put. |
+| **Car Rally**                        | V5       | Race along a player-set course; obstacle segments need two hits; first to clear it wins. |
+| **Three in a Bed**                   | V5       | Clear a number only when all 3 darts of the visit share a bed; a failed visit stays put. |
 | **Nine Lives**                       | V3       | Three lives; a visit with no hit costs one; out at zero. Single in V3; 1v1 in V4. |
-| **Chase the Dragon**                 | V2+      | Trebles 10–20, outer bull, inner bull in order; first seat to finish wins at once. |
+| **Other directions / paths**         | V5       | Clockwise or counter-clockwise round the board from 20, then bull. |
+| **Fail / lose the game**             | V5       | A failed Intermediate/Hard/Pro visit ends the seat's run.         |
+| **Big Singles Only**                 | Deferred | Strict Three in a Bed on the outer single alone.                  |
+| **Chase the Dragon**                 | V5       | Trebles 10–20, outer bull, inner bull in order; first seat to finish wins at once. |
 
 ## Capture
 
@@ -287,46 +320,61 @@ ratio.
   Down's does (`TuodState.timerExpired`, `app/src/modules/game/types.ts`).
   Outer single only needs ANALYTICS + VISUAL_BOARD: keypad capture records an
   unbanded `SINGLE` and cannot tell an outer single from an inner one.
-- **Chase the Dragon (V2+):** every dart has exactly one possible intent (the
-  current treble, outer bull or inner bull), unlike the "nothing stored" answer
-  above, so an intended target and ring could be recorded; whether to is open.
-  `score` stays the board score. The current target is folded from the darts
-  against the 13-target path in the config snapshot. The winner is the seat
-  whose completing dart came first across seats — see Open questions. Stage type
-  unchanged: one `EXERCISE_BLOCK` per seat.
+- **V5:** every new setting, the bed rule and the course come from the
+  configuration snapshot. The current target, hits kept on an obstacle, a game
+  over, the bed count and the tiebreak are folded from the darts; no new stage,
+  turn or dart field exists. The tiebreak visit is the turn after the visit that
+  cleared 20.
+- **Chase the Dragon and Car Rally (V5):** no intent is stored, as above: the
+  current target is folded from the darts against the path. The dart that clears
+  the last target ends the session, so only one seat has a complete path and
+  that seat is the winner. Stage type unchanged: one `EXERCISE_BLOCK` per seat.
 
 ## Open questions
 
 - ~~Exact fail behaviour for Intermediate/Hard/Pro (retry visit vs game over) when those modes ship.~~
   **Resolved (2026-09-23):** step back one target — see Step back. Losing the
-  game on a failed visit stays V2+.
-- Timed run in 1v1: one shared clock or a clock per seat, on a single device?
-- Car Rally: does the bull, as a course segment, take either ring as in the
-  shipped clock? The source lists "Bull" in its example course with no ring rule.
-- Car Rally: are courses presets or free lists — may a segment repeat, and what
+  game on a failed visit ships in V5 as a choice beside it.
+- ~~Timed run in 1v1: one shared clock or a clock per seat, on a single device?~~
+  **Resolved (2026-12-24):** one shared clock; the round in progress is finished.
+- ~~Car Rally: does the bull, as a course segment, take either ring as in the
+  shipped clock? The source lists "Bull" in its example course with no ring rule.~~
+  **Resolved (2026-12-24):** either ring, as in the shipped clock.
+- ~~Car Rally: are courses presets or free lists — may a segment repeat, and what
   length bounds apply? The source says only "agree a course", typically 10–20
-  segments.
-- Car Rally: is the round played out after the first seat clears the course? The
+  segments.~~ **Resolved (2026-12-24):** a free list of 5 to 20 segments; a
+  segment may repeat.
+- ~~Car Rally: is the round played out after the first seat clears the course? The
   source's same-round sentence reads either way; the winner is the same (the
-  earlier finisher), only the darts recorded differ.
-- Three in a Bed: when the tiebreak round does not separate the seats (none or
+  earlier finisher), only the darts recorded differ.~~ **Resolved (2026-12-24):**
+  no; the clearing dart ends the match.
+- ~~Three in a Bed: when the tiebreak round does not separate the seats (none or
   all land three in the bed), what happens next? The source says only "a single
-  sudden-death round on a mutually agreed target".
-- Three in a Bed: do inner and outer single count as one ring under Strict? The
+  sudden-death round on a mutually agreed target".~~ **Resolved (2026-12-24):**
+  the target is the bull, more darts in one bed wins, and equal is a tie, so the
+  match always ends.
+- ~~Three in a Bed: do inner and outer single count as one ring under Strict? The
   source's objective speaks of "the single 14 segment", its Strict variation of
-  "all singles".
-- Chase the Dragon: the source says only the current target counts, so a dart in
+  "all singles".~~ **Resolved (2026-12-24):** one ring; keypad capture cannot
+  tell them apart.
+- ~~Chase the Dragon: the source says only the current target counts, so a dart in
   the inner bull while the outer bull is needed reads as a miss here. Is that
-  intended, or does the inner bull also clear the outer?
-- Chase the Dragon: the seat that throws first has an edge in a race and the
-  source offers no equalising visit. Accept it, or add one?
-- Chase the Dragon: "first to finish" needs cross-seat order, but this file's
+  intended, or does the inner bull also clear the outer?~~ **Resolved
+  (2026-12-24):** it is a miss.
+- ~~Chase the Dragon: the seat that throws first has an edge in a race and the
+  source offers no equalising visit. Accept it, or add one?~~ **Resolved
+  (2026-12-24):** accepted, as in Nine Lives.
+- ~~Chase the Dragon: "first to finish" needs cross-seat order, but this file's
   stage ownership is `PER_SEAT` and `turns.sequence_number` is unique per stage
   and participant (`database/migrations/0011_ordering_and_uniqueness.sql:28`).
   How is the first finisher derived? Proposed reading: seat order is fixed and
   visits alternate, so the first finisher is the seat that completes in the
   fewest visits, the earlier seat winning on equal visits — the same per-seat
-  turn count `activeSeat` already folds.
-- Chase the Dragon is solo-unplayable as written (it is a race); a solo
-  darts-to-complete run is not recorded. Source sub-variations (trebles 1–20,
-  trebles 15–20, doubles) are not recorded.
+  turn count `activeSeat` already folds.~~ **Resolved (2026-12-24):** the
+  finishing dart ends the session, so only the winner has a complete path; the
+  proposed reading gives the same seat.
+- ~~Chase the Dragon is solo-unplayable as written (it is a race); a solo
+  darts-to-complete run is not recorded.~~ **Resolved (2026-12-24):** a solo run
+  counts darts to finish.
+- Chase the Dragon: the source's sub-variations (trebles 1–20, trebles 15–20,
+  doubles) are not recorded here.

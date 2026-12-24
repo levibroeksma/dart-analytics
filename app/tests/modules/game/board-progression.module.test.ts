@@ -8,6 +8,9 @@ import {
   numbersPath,
   targetAt,
   boardTargetLabel,
+  BOARD_ORDER,
+  isZoneTarget,
+  treblesPath,
 } from "@modules/game/board-progression.module";
 import type { DartObservation, DartZoneKey } from "@modules/types";
 
@@ -255,5 +258,42 @@ describe("isEitherBull", () => {
     expect(isEitherBull(hit(20, "TREBLE"))).toBe(false);
     expect(isEitherBull(hit(null, "MISS"))).toBe(false);
     expect(isEitherBull(hit(25, "MISS"))).toBe(false);
+  });
+});
+
+describe("paths round the board", () => {
+  it("BOARD_ORDER holds every number once", () => {
+    expect([...BOARD_ORDER].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 20 }, (_, i) => i + 1),
+    );
+  });
+
+  it("both senses start at 20 and mirror each other", () => {
+    const clockwise = clockPath("CLOCKWISE", false);
+    const counter = clockPath("COUNTER_CLOCKWISE", false);
+    expect(clockwise[0]).toBe(20);
+    expect(counter[0]).toBe(20);
+    expect(counter.slice(1, 20)).toEqual(clockwise.slice(1, 20).reverse());
+    expect(clockwise.at(-1)).toBe(counter.at(-1));
+  });
+
+  it("treblesPath builds trebles and ends on BULL", () => {
+    expect(treblesPath([3, 25])).toEqual([
+      { kind: "TREBLE", number: 3 },
+      { kind: "BULL" },
+    ]);
+  });
+
+  it("OUTER_BULL is a zone hit by the outer ring alone", () => {
+    const on = (zone: DartZoneKey): DartObservation => ({
+      hitTargetNumber: 25,
+      hitZoneKey: zone,
+      locationX: null,
+      locationY: null,
+    });
+    expect(isZoneTarget({ kind: "OUTER_BULL" })).toBe(true);
+    expect(isZoneTarget({ kind: "BULL" })).toBe(false);
+    expect(isHitOn({ kind: "OUTER_BULL" }, on("OUTER_BULL"))).toBe(true);
+    expect(isHitOn({ kind: "OUTER_BULL" }, on("INNER_BULL"))).toBe(false);
   });
 });

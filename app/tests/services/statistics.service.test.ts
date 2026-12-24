@@ -2125,7 +2125,7 @@ describe("getGameSection dispatches derived-intent and game-specific sections (p
     if (result.ok) {
       expect(result.data.sectionId).toBe("atc-darts-per-target");
       expect(result.data.buckets[0]!.metrics).toEqual({
-        "AROUND_THE_CLOCK_V1|difficulty=|segment_rule=": {
+        "AROUND_THE_CLOCK_V1|difficulty=|segment_rule=|variant=": {
           "NUMBER:1": { darts: 1, cleared: 1 },
         },
       });

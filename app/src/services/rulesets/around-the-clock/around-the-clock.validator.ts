@@ -2,6 +2,7 @@ import {
   AroundTheClockConfig,
   AroundTheClockV2Config,
   AroundTheClockV3Config,
+  AroundTheClockV5Config,
 } from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import type { ThreeDartValidatorOptions } from "@services/types";
@@ -73,4 +74,9 @@ export const aroundTheClockV2Validator = aroundTheClockVariantValidator(
 /** Around the Clock V3: Nine Lives. */
 export const aroundTheClockV3Validator = aroundTheClockVariantValidator(
   AroundTheClockV3Config,
+);
+
+/** Around the Clock V5: every clock setting plus the three variants. */
+export const aroundTheClockV5Validator = aroundTheClockVariantValidator(
+  AroundTheClockV5Config,
 );

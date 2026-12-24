@@ -117,9 +117,13 @@ import {
   boardTargetLabel,
 } from "@modules/game/board-progression.module";
 import { budgetedRound } from "@modules/game/session-context.module";
+import {
+  clockProgressParts,
+  clockTitle,
+} from "@lib/game/around-the-clock-labels";
 import { joinSubtitle, orderModeSentenceLabel } from "@lib/game/play-subtitle";
 import type {
-  BoardTarget,
+  ClockTarget,
   EngineFacts,
   FiveOhOneSideState,
   MultiSeatState,
@@ -182,7 +186,7 @@ function activeOf<TSeat extends SeatState>(
 
 /** The label of the target at `index` on `path`; null past the path's end. */
 function labelAt(
-  path: readonly BoardTarget[],
+  path: readonly ClockTarget[],
   index: number | undefined,
 ): string | null {
   const target = index === undefined ? undefined : path[index];
@@ -829,13 +833,11 @@ function aroundTheClock(
 ): SessionProgress {
   const seat = activeOf(foldAroundTheClockState(facts, config, false));
   const { path } = rulesOf(config);
-  const numbers = path.flatMap((target) =>
-    target.kind === "BULL" ? [] : [target.number],
-  );
+  const isVariant = "variant" in config && config.variant !== "CLOCK";
   return {
     detail: joinSubtitle([
-      `Lap ${(seat?.laps ?? 0) + 1}`,
-      `${numbers[0]} → ${numbers.at(-1)}`,
+      ...(isVariant ? [clockTitle(config)] : []),
+      ...clockProgressParts(config, seat),
       ...(seat?.lives === undefined ? [] : [`${seat.lives} lives`]),
     ]),
     big: big(labelAt(path, seat?.targetIndex), "TARGET"),
@@ -942,6 +944,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   AROUND_THE_CLOCK_V1: aroundTheClock,
   AROUND_THE_CLOCK_V2: aroundTheClock,
   AROUND_THE_CLOCK_V3: aroundTheClock,
+  AROUND_THE_CLOCK_V5: aroundTheClock,
 };
 
 function isSeatedConfig(config: unknown): config is { seats: SeatFact[] } {

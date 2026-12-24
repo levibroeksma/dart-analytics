@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { aroundTheClockSetup } from "@lib/game/around-the-clock-setup.data";
+import { CLOCK_VARIANTS } from "@lib/game/around-the-clock-options.data";
+import { AroundTheClockV5Config } from "@lib/game/rulesets/types";
 import { AROUND_THE_CLOCK_DEFAULT_MINUTES } from "@lib/game/around-the-clock-duration";
 import type { AroundTheClockSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
@@ -19,13 +21,18 @@ const STANDARD_PRESET = {
   isSystemTemplate: true,
 } as any;
 
-const V2_WIRE_DEFAULTS = {
+const V5_WIRE_DEFAULTS = {
+  variant: "CLOCK",
   path_direction: "LOW_TO_HIGH",
   odds_first: false,
   segment_rule: "ANY",
   difficulty: "EASY",
+  on_fail: "STEP_BACK",
+  lives: null,
   duration_type: "UNTIMED",
   duration_value: null,
+  bed_rule: null,
+  course: null,
 };
 
 describe("aroundTheClockSetup", () => {
@@ -171,7 +178,7 @@ describe("aroundTheClockSetup", () => {
   });
 
   describe("start", () => {
-    it("creates a solo V2 session from the seeded preset with every V2 key and redirects", async () => {
+    it("creates a solo V5 session from the seeded preset with every V5 key and redirects", async () => {
       const setup = createSetup({ presets: [STANDARD_PRESET] });
       vi.mocked(sessionsApi.createSession).mockResolvedValue({
         sessionId: "new-session-id",
@@ -190,25 +197,30 @@ describe("aroundTheClockSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith({
         gameTypeKey: "AROUND_THE_CLOCK",
-        rulesetVersionKey: "AROUND_THE_CLOCK_V2",
+        rulesetVersionKey: "AROUND_THE_CLOCK_V5",
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",
         config: {
           source: "template",
           templateRef: "tmpl-around-the-clock-standard",
-          overrides: V2_WIRE_DEFAULTS,
+          overrides: V5_WIRE_DEFAULTS,
         },
       });
       expect(store.game.startSession).toHaveBeenCalledWith(
         expect.objectContaining({
           templateRef: "tmpl-around-the-clock-standard",
           configSnapshot: {
+            variant: "CLOCK",
             pathDirection: "LOW_TO_HIGH",
             oddsFirst: false,
             segmentRule: "ANY",
             difficulty: "EASY",
+            onFail: "STEP_BACK",
+            lives: null,
             durationType: "UNTIMED",
             durationValue: null,
+            bedRule: null,
+            course: null,
             seats: [
               {
                 participantRef: "participant-1",
@@ -278,7 +290,7 @@ describe("aroundTheClockSetup", () => {
     });
   });
 
-  describe("V2 variants", () => {
+  describe("clock settings", () => {
     function mockCreate() {
       vi.mocked(sessionsApi.createSession).mockResolvedValue({
         sessionId: "new-session-id",
@@ -368,20 +380,143 @@ describe("aroundTheClockSetup", () => {
       expect(sentConfig().config).not.toHaveProperty("overrides");
     });
 
-    it("forces a guest game untimed", async () => {
+    it("keeps a timed game timed when a guest is added", async () => {
       mockCreate();
       const setup = createSetup({ presets: [STANDARD_PRESET] });
       setup.durationType = "MINUTES";
       setup.durationValue = 10;
       setup.newGuestName = "Sam";
       setup.addGuest();
-      expect(setup.guests).toHaveLength(1);
-      expect(setup.durationType).toBe("UNTIMED");
-      expect(setup.durationValue).toBeNull();
       await setup.start();
-      expect(sentConfig().rulesetVersionKey).toBe("AROUND_THE_CLOCK_V2");
+      expect(sentConfig().participants).toHaveLength(2);
       expect(sentConfig().config).toMatchObject({
-        overrides: { duration_type: "UNTIMED", duration_value: null },
+        overrides: { duration_type: "MINUTES", duration_value: 10 },
+      });
+    });
+
+    it.each(["DOUBLES", "TREBLES"] as const)(
+      "sends %s outside ANALYTICS",
+      async (segmentRule) => {
+        mockCreate();
+        const setup = createSetup({ presets: [STANDARD_PRESET] });
+        setup.segmentRule = segmentRule;
+        await setup.start();
+        expect(sentConfig().config).toMatchObject({
+          overrides: { segment_rule: segmentRule },
+        });
+      },
+    );
+
+    it("offers outer single under ANALYTICS only", () => {
+      const setup = createSetup();
+      const values = () => setup.segmentOptions().map(({ value }) => value);
+      expect(values()).toEqual(["ANY", "DOUBLES", "TREBLES"]);
+      store.settings.captureModeKey = "ANALYTICS";
+      expect(values()).toEqual(["ANY", "DOUBLES", "TREBLES", "OUTER_SINGLE"]);
+    });
+
+    it("sends odds first on a number path and drops it on a board path", async () => {
+      mockCreate();
+      const setup = createSetup({ presets: [STANDARD_PRESET] });
+      setup.oddsFirst = true;
+      expect(setup.showsOddsFirst()).toBe(true);
+      setup.pathDirection = "COUNTER_CLOCKWISE";
+      expect(setup.showsOddsFirst()).toBe(false);
+      await setup.start();
+      expect(sentConfig().config).toMatchObject({
+        overrides: { path_direction: "COUNTER_CLOCKWISE", odds_first: false },
+      });
+    });
+
+    it("sends game over with a hit requirement", async () => {
+      mockCreate();
+      const setup = createSetup({ presets: [STANDARD_PRESET] });
+      setup.difficulty = "HARD";
+      setup.onFail = "GAME_OVER";
+      expect(setup.showsOnFail()).toBe(true);
+      await setup.start();
+      expect(sentConfig().config).toMatchObject({
+        overrides: { difficulty: "HARD", on_fail: "GAME_OVER" },
+      });
+    });
+
+    it.each([
+      ["Easy", { difficulty: "EASY" }],
+      ["timed", { difficulty: "PRO", durationType: "MINUTES" }],
+      ["Nine Lives", { difficulty: "PRO", lives: true }],
+    ] as const)("steps back instead of game over when %s", async (_, form) => {
+      mockCreate();
+      const setup = createSetup({ presets: [STANDARD_PRESET] });
+      Object.assign(setup, form, { onFail: "GAME_OVER" });
+      expect(setup.showsOnFail()).toBe(false);
+      await setup.start();
+      expect(sentConfig().config).toMatchObject({
+        overrides: { on_fail: "STEP_BACK" },
+      });
+    });
+
+    describe("other variants", () => {
+      const TOUCHED_CLOCK = {
+        pathDirection: "HIGH_TO_LOW",
+        oddsFirst: true,
+        segmentRule: "TREBLES",
+        difficulty: "PRO",
+        onFail: "GAME_OVER",
+        lives: true,
+      } as const;
+
+      it.each([
+        ["THREE_IN_A_BED", { bed_rule: "STRICT" }],
+        ["CHASE_THE_DRAGON", {}],
+      ] as const)(
+        "%s holds the clock settings at their defaults",
+        async (variant, own) => {
+          mockCreate();
+          const setup = createSetup({ presets: [STANDARD_PRESET] });
+          Object.assign(setup, TOUCHED_CLOCK, { variant, bedRule: "STRICT" });
+          await setup.start();
+          expect(sentConfig().config).toMatchObject({
+            overrides: { ...V5_WIRE_DEFAULTS, variant, ...own },
+          });
+        },
+      );
+
+      it("sends the Car Rally course up to its length", async () => {
+        mockCreate();
+        const setup = createSetup({ presets: [STANDARD_PRESET] });
+        setup.variant = "CAR_RALLY";
+        setup.courseLength = 5;
+        setup.course[0] = { number: 25, obstacle: true };
+        await setup.start();
+        expect(sentConfig().config).toMatchObject({
+          overrides: {
+            ...V5_WIRE_DEFAULTS,
+            variant: "CAR_RALLY",
+            course: [
+              { number: 25, hits: 2 },
+              { number: 5, hits: 1 },
+              { number: 12, hits: 1 },
+              { number: 9, hits: 1 },
+              { number: 14, hits: 2 },
+            ],
+          },
+        });
+      });
+
+      it("every variant's overrides satisfy the V5 schema", async () => {
+        mockCreate();
+        for (const { value } of CLOCK_VARIANTS) {
+          vi.mocked(sessionsApi.createSession).mockClear();
+          const setup = createSetup({ presets: [STANDARD_PRESET] });
+          Object.assign(setup, TOUCHED_CLOCK, { variant: value });
+          await setup.start();
+          const { overrides } = sentConfig().config as {
+            overrides: Record<string, unknown>;
+          };
+          expect(AroundTheClockV5Config.safeParse(overrides).success).toBe(
+            true,
+          );
+        }
       });
     });
 
@@ -456,15 +591,15 @@ describe("aroundTheClockSetup Nine Lives", () => {
 
   const sent = () => vi.mocked(sessionsApi.createSession).mock.calls[0]![0];
 
-  it("lives on selects V3 with lives 3 and Easy untimed overrides", async () => {
+  it("lives on sends lives 3 and Easy untimed overrides", async () => {
     stubRedirect();
     const setup = createSetup();
     setup.lives = true;
     await setup.start();
-    expect(sent().rulesetVersionKey).toBe("AROUND_THE_CLOCK_V3");
+    expect(sent().rulesetVersionKey).toBe("AROUND_THE_CLOCK_V5");
     expect(sent().config).toMatchObject({
       overrides: {
-        ...V2_WIRE_DEFAULTS,
+        ...V5_WIRE_DEFAULTS,
         difficulty: "EASY",
         duration_type: "UNTIMED",
         duration_value: null,
@@ -473,12 +608,12 @@ describe("aroundTheClockSetup Nine Lives", () => {
     });
   });
 
-  it("lives off selects V2 and sends no lives key", async () => {
+  it("lives off sends lives null", async () => {
     stubRedirect();
     const setup = createSetup();
     await setup.start();
-    expect(sent().rulesetVersionKey).toBe("AROUND_THE_CLOCK_V2");
-    expect(sent().config).toMatchObject({ overrides: V2_WIRE_DEFAULTS });
+    expect(sent().rulesetVersionKey).toBe("AROUND_THE_CLOCK_V5");
+    expect(sent().config).toMatchObject({ overrides: V5_WIRE_DEFAULTS });
   });
 
   it("lives on ignores a typed duration and difficulty", async () => {
@@ -499,7 +634,7 @@ describe("aroundTheClockSetup Nine Lives", () => {
     });
   });
 
-  it("keeps Nine Lives on and untimed when a guest is added", () => {
+  it("keeps Nine Lives on when a guest is added", () => {
     const setup = createSetup();
     setup.lives = true;
     setup.newGuestName = "Friend";
@@ -509,14 +644,14 @@ describe("aroundTheClockSetup Nine Lives", () => {
     expect(setup.durationType).toBe("UNTIMED");
   });
 
-  it("starts AROUND_THE_CLOCK_V3 with a guest seated", async () => {
+  it("starts AROUND_THE_CLOCK_V5 with a guest seated", async () => {
     stubRedirect();
     const setup = createSetup();
     setup.lives = true;
     setup.newGuestName = "Friend";
     setup.addGuest();
     await setup.start();
-    expect(sent().rulesetVersionKey).toBe("AROUND_THE_CLOCK_V3");
+    expect(sent().rulesetVersionKey).toBe("AROUND_THE_CLOCK_V5");
     expect(sent().participants).toHaveLength(2);
   });
 

@@ -47,12 +47,14 @@ import {
   aroundTheClockEngineFactory,
   aroundTheClockV2EngineFactory,
   aroundTheClockV3EngineFactory,
+  aroundTheClockV5EngineFactory,
 } from "@modules/game/around-the-clock.engine.module";
 import { aroundTheClockPlay } from "@lib/game/around-the-clock-play.data";
 import { BOT_PACING } from "@lib/game/play-bot-seat";
 import type {
   AroundTheClockSnapshot,
   AroundTheClockV2Snapshot,
+  AroundTheClockV5Snapshot,
   AroundTheClockPlayContext,
   Seated,
   SeatFact,
@@ -210,6 +212,7 @@ beforeEach(() => {
   registerEngineFactory(aroundTheClockEngineFactory);
   registerEngineFactory(aroundTheClockV2EngineFactory);
   registerEngineFactory(aroundTheClockV3EngineFactory);
+  registerEngineFactory(aroundTheClockV5EngineFactory);
   segmentTimerInstances.length = 0;
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
@@ -1669,5 +1672,131 @@ describe("aroundTheClockPlay shape", () => {
     expect(
       sharedStateKeys(aroundTheClockPlay(), aroundTheClockPlay()),
     ).toMatchInlineSnapshot(`[]`);
+  });
+});
+
+describe("V5", () => {
+  const DUEL = [
+    ...SEATS,
+    {
+      participantRef: "participant-2",
+      displayName: "Guest",
+      sideKey: "B",
+      participantTypeKey: "GUEST" as const,
+    },
+  ];
+  const RALLY: Partial<AroundTheClockV5Snapshot> = {
+    variant: "CAR_RALLY",
+    course: [
+      { number: 7, hits: 2 },
+      { number: 8, hits: 1 },
+      { number: 9, hits: 1 },
+      { number: 10, hits: 1 },
+      { number: 25, hits: 1 },
+    ],
+  };
+
+  async function resumed(
+    over: Partial<AroundTheClockV5Snapshot>,
+    seats: SeatFact[] = SEATS,
+  ) {
+    vi.mocked(fetchActiveSessions).mockResolvedValue([
+      { ...ACTIVE_SESSION, rulesetVersionKey: "AROUND_THE_CLOCK_V5" },
+    ]);
+    const play = makePlay({
+      rulesetVersionKey: "AROUND_THE_CLOCK_V5",
+      configSnapshot: {
+        variant: "CLOCK",
+        pathDirection: "LOW_TO_HIGH",
+        oddsFirst: false,
+        segmentRule: "ANY",
+        difficulty: "EASY",
+        onFail: "STEP_BACK",
+        lives: null,
+        durationType: "UNTIMED",
+        durationValue: null,
+        bedRule: null,
+        course: null,
+        ...over,
+        seats,
+      } as Seated<AroundTheClockV5Snapshot>,
+      timerExpired: false,
+    });
+    await play.init.call(play);
+    return play;
+  }
+
+  it.each([
+    [{}, "Around the Clock", "1"],
+    [{ lives: 3 }, "Nine Lives", "1"],
+    [{ segmentRule: "DOUBLES" }, "Around the Clock", "D1"],
+    [{ variant: "THREE_IN_A_BED", bedRule: "WEDGE" }, "Three in a Bed", "1"],
+    [{ variant: "CHASE_THE_DRAGON" }, "Chase the Dragon", "T10"],
+    [RALLY, "Car Rally", "7"],
+  ] as const)("resumes %j under its own title", async (over, title, target) => {
+    const play = await resumed(over as Partial<AroundTheClockV5Snapshot>);
+    expect(play.engine?.rulesetVersionKey).toBe("AROUND_THE_CLOCK_V5");
+    expect(play.title.call(play)).toBe(title);
+    expect(play.currentTargetLabel.call(play)).toBe(target);
+  });
+
+  it("offers the tap input the bare number of a ring target", async () => {
+    const play = await resumed({ segmentRule: "TREBLES" });
+    expect(play.currentTargetLabel.call(play)).toBe("T1");
+    expect(play.currentTargetNumber.call(play)).toBe("1");
+  });
+
+  it("counts a Car Rally obstacle down", async () => {
+    const play = await resumed(RALLY);
+    expect(play.hitsToClear.call(play)).toBe("2 to hit");
+    const clock = await resumed({});
+    expect(clock.hitsToClear.call(clock)).toBe("");
+  });
+
+  it("counts the darts in the bed", async () => {
+    const play = await resumed({ variant: "THREE_IN_A_BED", bedRule: "WEDGE" });
+    expect(play.hitsToGo.call(play)).toBe("0 of 3 in bed");
+  });
+
+  it.each([
+    [{}, false],
+    [{ lives: 3 }, false],
+    [{ difficulty: "PRO", onFail: "GAME_OVER" }, true],
+    [{ variant: "THREE_IN_A_BED", bedRule: "STRICT" }, true],
+    [{ variant: "CHASE_THE_DRAGON" }, true],
+    [RALLY, true],
+  ] as const)("shows how far each seat got: %j → %s", async (over, shown) => {
+    const play = await resumed(over as Partial<AroundTheClockV5Snapshot>);
+    expect(play.showsReached.call(play)).toBe(shown);
+  });
+
+  const result = (participantRef: string, sideKey: string) => ({
+    participantRef,
+    sideKey,
+    turns: 4,
+    accuracy: "0.00%",
+    totalDarts: 12,
+    laps: null,
+    targetAtEnd: "5",
+  });
+  const TIMED = { durationType: "MINUTES", durationValue: 10 } as const;
+
+  it.each([
+    [{}, "Guest wins — fewest darts!", "Tie — same darts!"],
+    [TIMED, "Guest wins — most targets!", "Tie — same progress!"],
+    [{ variant: "CHASE_THE_DRAGON" }, "Guest wins!", null],
+    [
+      { variant: "THREE_IN_A_BED", bedRule: "WEDGE" },
+      "Guest wins!",
+      "Tie — same tiebreak!",
+    ],
+  ] as const)("names the 1v1 result of %j", async (over, win, tie) => {
+    const play = await resumed(over as Partial<AroundTheClockV5Snapshot>, DUEL);
+    const seats = [result("participant-1", "A"), result("participant-2", "B")];
+    play.resultsSnapshot = { status: "COMPLETE", winningSideKey: "B", seats };
+    expect(play.resultsTitle.call(play)).toBe(win);
+    if (tie === null) return;
+    play.resultsSnapshot = { status: "TIE", winningSideKey: null, seats };
+    expect(play.resultsTitle.call(play)).toBe(tie);
   });
 });

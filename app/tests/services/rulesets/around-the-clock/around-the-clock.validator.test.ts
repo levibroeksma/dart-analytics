@@ -3,6 +3,7 @@ import {
   aroundTheClockValidator,
   aroundTheClockV2Validator,
   aroundTheClockV3Validator,
+  aroundTheClockV5Validator,
 } from "@services/rulesets/around-the-clock/around-the-clock.validator";
 import type { DartFactInput } from "@routes/types";
 
@@ -321,5 +322,39 @@ describe("aroundTheClockV3Validator", () => {
       inputModeKey: "DETAILED_DARTS",
     });
     expect(result.valid).toBe(false);
+  });
+});
+
+describe("aroundTheClockV5Validator", () => {
+  const v5Config = {
+    variant: "CLOCK",
+    path_direction: "LOW_TO_HIGH",
+    odds_first: false,
+    segment_rule: "ANY",
+    difficulty: "EASY",
+    on_fail: "STEP_BACK",
+    lives: null,
+    duration_type: "UNTIMED",
+    duration_value: null,
+    bed_rule: null,
+    course: null,
+  };
+  const onKeypad = (over: Record<string, unknown>) =>
+    aroundTheClockV5Validator.validateConfig({
+      config: { ...v5Config, ...over },
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "DETAILED_DARTS",
+    }).valid;
+
+  it.each([
+    [{}, true],
+    [{ segment_rule: "DOUBLES" }, true],
+    [{ segment_rule: "TREBLES" }, true],
+    [{ variant: "CHASE_THE_DRAGON" }, true],
+    [{ variant: "THREE_IN_A_BED", bed_rule: "STRICT" }, true],
+    [{ segment_rule: "OUTER_SINGLE" }, false],
+    [{ variant: "CAR_RALLY" }, false],
+  ])("on keypad capture %j is valid: %s", (over, valid) => {
+    expect(onKeypad(over)).toBe(valid);
   });
 });

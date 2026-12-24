@@ -1157,6 +1157,9 @@ Registered for discoverability, not as reading material — the view contract li
 | `app/src/components/layout/games/setup/SettingLabel.astro` | Mono caps setup label with an optional `setting-badge` chip (D430, 2026-10-08) | canonical |
 | `app/src/components/layout/games/setup/StepperSetting.astro` | A labelled whole-number setup setting: `SettingLabel` over a `Stepper` bound to `model` (Ace, Gold Hunt, Poker Darts, Bowls Darts) (2026-12-23) | canonical |
 | `app/src/components/layout/games/setup/ToggleSetting.astro` | A labelled choice between named modes: `SettingLabel` over a horizontal `Toggle` bound to `model`; `hint` is optional (121, Shanghai, Singles Training) (2026-12-24) | canonical |
+| `app/src/components/layout/games/setup/RallyCourseFields.astro` | The Car Rally course on the Around the Clock setup form: a length stepper, then per segment a number select and a 2-hits switch (2026-12-24) | canonical |
+| `app/src/components/layout/games/setup/ClockFields.astro` | The plain-clock settings of the Around the Clock setup form (2026-12-24) | canonical |
+| `app/src/components/layout/games/setup/ClockRulesCards.astro` | The rules card per Around the Clock game on the setup form (2026-12-24) | canonical |
 | `app/src/components/layout/games/setup/DurationSoloFields.astro` | Solo FORMAT toggle plus ROUNDS/MINUTES sliders bound to `durationType`/`durationValue`; rendered by `DurationField` and `OneTwentyOneSetupForm` (D519, 2026-11-04) | canonical |
 | `app/src/lib/ui/stepper.data.ts` | `stepValue` (coerce, step, clamp) and the `stepperData` Alpine factory; `min`/`max` read live from scope (D430, 2026-10-08; 2026-10-10) | canonical |
 | `app/src/lib/ui/range-slider.data.ts` | `MAX_TICKS`, `valueToFraction`, `normaliseSliderValue`, `tickFractions` and the `rangeSliderData` Alpine factory with its `$nextTick` write-back (D430, 2026-10-08) | canonical |

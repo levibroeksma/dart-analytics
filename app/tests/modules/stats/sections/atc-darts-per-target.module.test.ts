@@ -193,6 +193,42 @@ describe("atcDartsPerTargetBuckets", () => {
 
     expect(Object.keys(bucket!.metrics)).toHaveLength(2);
   });
+
+  it("V5 variants land in different config groups", () => {
+    const v5Rows = (sessionId: string, over: Record<string, unknown>) =>
+      rowsFor(
+        {
+          sessionId,
+          rulesetVersionKey: "AROUND_THE_CLOCK_V5",
+          configuration: atcV2Config({
+            variant: "CLOCK",
+            on_fail: "STEP_BACK",
+            lives: null,
+            bed_rule: null,
+            course: null,
+            ...over,
+          }),
+        },
+        [hit(10, "TREBLE")],
+      );
+
+    const { sessions, skippedSessions } = sessionSteps([
+      ...v5Rows("session-clock", {}),
+      ...v5Rows("session-dragon", { variant: "CHASE_THE_DRAGON" }),
+    ]);
+    expect(skippedSessions).toBe(0);
+
+    const [bucket] = atcDartsPerTargetBuckets(sessions, CTX);
+
+    expect(Object.keys(bucket!.metrics)).toHaveLength(2);
+    expect(bucket!.metrics).toHaveProperty(
+      [
+        "AROUND_THE_CLOCK_V5|difficulty=EASY|segment_rule=ANY|variant=CHASE_THE_DRAGON",
+        "TREBLE:10",
+      ],
+      { darts: 1, cleared: 1 },
+    );
+  });
 });
 
 describe("atcDartsPerTargetBuckets series order", () => {
