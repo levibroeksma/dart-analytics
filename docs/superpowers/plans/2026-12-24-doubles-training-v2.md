@@ -14,7 +14,7 @@
 
 - Failing test first (`app/CLAUDE.md` §TDD). Run `npm test -- <path>` from `app/`.
 - `DOUBLES_TRAINING_V1` keeps its schema, folds and goldens.
-- Seed `0103`; ruleset version id `0198f100-0000-7000-8000-00000000004b`. No migration.
+- Seed `0104`; ruleset version id `0198f100-0000-7000-8000-00000000004b`. No migration.
 - Edits to shared files are additive. 121 and 501 are not touched.
 - Database checks use a throwaway local Postgres only.
 
@@ -27,7 +27,7 @@
 
 ### Task 2: Registration
 
-**Files:** `capabilities.ts`, `seat-limits.ts`, `games-visibility.ts`, `services/rulesets/registry.ts`, `doubles-training.validator.ts`, `session-progress.module.ts`, seeds `0007` and `0103`, `database/verification/0007_capability_seed_checks.sql`, `database/README.md`.
+**Files:** `capabilities.ts`, `seat-limits.ts`, `games-visibility.ts`, `services/rulesets/registry.ts`, `doubles-training.validator.ts`, `session-progress.module.ts`, seeds `0007` and `0104`, `database/verification/0007_capability_seed_checks.sql`, `database/README.md`.
 
 - [ ] Extend the exhaustive-list tests, see them fail, add the rows.
 - [ ] Apply all migrations, seeds and verifications to a throwaway Postgres.

@@ -53,6 +53,7 @@ export const RULESET_CAPABILITIES: Readonly<
   SHANGHAI_V3: [DETAILED_DARTS, VISUAL_BOARD],
   "121_V1": [QUICK_SCORE, VISUAL_BOARD],
   "121_V2": [QUICK_SCORE, VISUAL_BOARD],
+  "121_V3": [QUICK_SCORE, VISUAL_BOARD],
   AROUND_THE_CLOCK_V1: [DETAILED_DARTS, VISUAL_BOARD],
   AROUND_THE_CLOCK_V2: [DETAILED_DARTS, VISUAL_BOARD],
   AROUND_THE_CLOCK_V3: [DETAILED_DARTS, VISUAL_BOARD],
@@ -119,6 +120,7 @@ export const STATS_TAGS: Readonly<
   TUOD_V1: ["board", "checkout", "ladder"],
   "121_V1": ["board", "checkout", "ladder"],
   "121_V2": ["board", "checkout", "ladder"],
+  "121_V3": ["board", "checkout", "ladder"],
   SINGLES_V1: ["board", "intent-derived", "target-sequence"],
   SINGLES_V2: ["board", "intent-derived", "target-sequence"],
   SINGLES_V3: ["board", "intent-derived", "target-sequence"],
@@ -191,6 +193,7 @@ export const GAME_TYPE_BY_RULESET: Readonly<
   NEIGHBOURS_V1: "NEIGHBOURS",
   "121_V1": "ONE_TWENTY_ONE",
   "121_V2": "ONE_TWENTY_ONE",
+  "121_V3": "ONE_TWENTY_ONE",
   SINGLES_V1: "SINGLES_TRAINING",
   SINGLES_V2: "SINGLES_TRAINING",
   SINGLES_V3: "SINGLES_TRAINING",
@@ -311,7 +314,8 @@ export function capableRulesets(
  * Which ruleset versions currently admit a DartBot opponent seat. `08-DartBot.md`
  * §Delivery Phases names the five rulesets `DictatedStrategy` (phase 3) plays:
  * Around the Clock, Bob's 27, Doubles Training, Shanghai, Singles Training —
- * all five are listed here. `501_V1`, `501_V2`, `121_V1` and `TUOD_V1` are on
+ * all five are listed here. `501_V1`, `501_V2`, `121_V1`, `121_V3` and
+ * `TUOD_V1` are on
  * `X01Strategy` (`x01.strategy.module.ts`, reused unchanged — both are
  * checkout-ladder games with 501's identical `{ remaining, checkoutPath }`
  * decision shape). `SCORE_TRAINING_V1` is on `ScoringStrategy`
@@ -321,7 +325,7 @@ export function capableRulesets(
  * creates a session on it — Singles Training's own screen resolves every new
  * session to `SINGLES_V3` (issue #290), which is wired here and in
  * `SEAT_CAPS` exactly as D259 wired Shanghai V2. `121_V2` is solo-only for
- * its own reason — it never gains a bot seat, only `121_V1` does. Absent
+ * its own reason — a bot seat exists on `121_V1` and `121_V3` only. Absent
  * keys read as unsupported, exactly like `SEAT_CAPS`'s own "no entry"
  * default in `seat-limits.ts`.
  */
@@ -342,6 +346,7 @@ export const RULESET_DARTBOT: Readonly<
   "501_V1": true,
   "501_V2": true,
   "121_V1": true,
+  "121_V3": true,
   TUOD_V1: true,
   SCORE_TRAINING_V1: true,
 };

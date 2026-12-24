@@ -50,6 +50,7 @@ import { fiveOhOneV2Validator } from "./five-oh-one/five-oh-one.validator";
 import type { RulesetValidator } from "./interfaces";
 import { oneTwentyOneValidator } from "./one-twenty-one/one-twenty-one.validator";
 import { oneTwentyOneV2Validator } from "./one-twenty-one/one-twenty-one.validator";
+import { oneTwentyOneV3Validator } from "./one-twenty-one/one-twenty-one.validator";
 import { scoreTrainingValidator } from "./score-training/score-training.validator";
 import { shanghaiValidator } from "./shanghai/shanghai.validator";
 import { shanghaiV2Validator } from "./shanghai/shanghai.validator";
@@ -76,6 +77,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SHANGHAI_V3: shanghaiV3Validator,
   "121_V1": oneTwentyOneValidator,
   "121_V2": oneTwentyOneV2Validator,
+  "121_V3": oneTwentyOneV3Validator,
   AROUND_THE_CLOCK_V1: aroundTheClockValidator,
   AROUND_THE_CLOCK_V2: aroundTheClockV2Validator,
   AROUND_THE_CLOCK_V3: aroundTheClockV3Validator,
