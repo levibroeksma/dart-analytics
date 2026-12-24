@@ -15,6 +15,8 @@ import {
   summariseBobs27,
   summariseFiveOhOne,
   summariseSinglesTraining,
+  summariseBull500,
+  summariseDoublesTraining,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
@@ -253,6 +255,37 @@ describe("summariseOneTwentyOne", () => {
   });
 });
 
+describe("summariseBull500", () => {
+  const seat = {
+    participantRef: "pt1",
+    sideKey: "A",
+    total: 120,
+    visits: 9,
+    darts: 27,
+    bestVisit: 120,
+    usefulUnlockRate: "44%",
+    runs: 0,
+    bestRun: "340 of 500",
+  };
+
+  it("reports the runs, the best run and the useful unlocks", () => {
+    expect(summariseBull500(seat)).toEqual({
+      stepKey: "GAME:BULL_500_V2",
+      label: "Bull 500",
+      rows: [
+        { label: "Runs completed", value: "0" },
+        { label: "Best run", value: "340 of 500" },
+        { label: "Useful unlocks", value: "44%" },
+      ],
+    });
+  });
+
+  it("falls back to an em dash when the session was not timed", () => {
+    const rows = summariseBull500({ ...seat, runs: null, bestRun: null }).rows;
+    expect(rows.slice(0, 2).map((row) => row.value)).toEqual(["—", "—"]);
+  });
+});
+
 describe("summariseAroundTheClock", () => {
   it("reports laps, the target reached and accuracy", () => {
     const seat: AroundTheClockSeatResult = {
@@ -376,6 +409,26 @@ describe("summariseSinglesTraining", () => {
 
   it("falls back to an em dash when the run was not timed", () => {
     expect(valuesOf({ ...seat, timed: null })).toEqual(["—", "—", "50.00%"]);
+  });
+});
+
+describe("summariseDoublesTraining", () => {
+  it("shows a dash while no run was completed and no dart was thrown", () => {
+    const { rows } = summariseDoublesTraining({
+      participantRef: "pt1",
+      sideKey: "A",
+      hits: 0,
+      on1st: 0,
+      on2nd: 0,
+      on3rd: 0,
+      accuracy: "0.00%",
+      misses: 0,
+      runs: 0,
+      bestRun: null,
+      reached: "D1",
+      dartsThrown: 0,
+    });
+    expect(rows.map((row) => row.value)).toEqual(["0", "—", "D1", "0", "—"]);
   });
 });
 

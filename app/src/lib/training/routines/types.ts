@@ -148,7 +148,6 @@ export type GameStepPlayContext = {
   timer?: { stop(): void } | null;
   hasActiveSession?: boolean;
   finished?: boolean;
-  remainingLabel?(): string;
   togglePause?(): void;
   uploadAndCompleteSession(): Promise<void>;
   abandonAndExit(): Promise<void>;
@@ -323,6 +322,7 @@ export type RoutinePlayContext = ExerciseReadouts & {
     game: {
       loading: boolean;
       timerPaused?: boolean;
+      timerRemainingMs?: number | null;
       configSnapshot?: { durationType?: string } | null;
       reset(): void;
       startSession(input: unknown): void;

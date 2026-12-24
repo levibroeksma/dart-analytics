@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   DoublesTrainingConfig,
   DoublesTrainingV2Config,
+  DoublesTrainingV3Config,
   AroundTheClockConfig,
   BaseballConfig,
   ACE_ROUNDS_MAX,
   ACE_ROUNDS_MIN,
   AceConfig,
   Bull500Config,
+  Bull500V2Config,
   GotchaConfig,
   OversConfig,
   KnockoutConfig,
@@ -1207,6 +1209,47 @@ describe("FivesConfig", () => {
   });
 });
 
+describe("Bull500V2Config", () => {
+  const untimed = {
+    target: 500,
+    live_number: 20,
+    duration_type: "UNTIMED",
+    duration_value: null,
+  } as const;
+
+  it("is registered as BULL_500_V2 and keeps V1's locked rules", () => {
+    expect(RULESET_CONFIGS.BULL_500_V2).toBe(Bull500V2Config);
+    expect(Bull500V2Config.safeParse(untimed).success).toBe(true);
+    expect(Bull500V2Config.safeParse({ ...untimed, target: 300 }).success).toBe(
+      false,
+    );
+    expect(Bull500V2Config.safeParse({ ...untimed, extra: 1 }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a V1 config, which carries no duration", () => {
+    expect(
+      Bull500V2Config.safeParse({ target: 500, live_number: 20 }).success,
+    ).toBe(false);
+  });
+
+  it("toSnapshot camel-cases every key", () => {
+    expect(
+      toSnapshot("BULL_500_V2", {
+        ...untimed,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      }),
+    ).toEqual({
+      target: 500,
+      liveNumber: 20,
+      durationType: "MINUTES",
+      durationValue: 10,
+    });
+  });
+});
+
 describe("Bull500Config", () => {
   it("is BULL_500_V1's strict locked schema", () => {
     expect(RULESET_CONFIGS.BULL_500_V1).toBe(Bull500Config);
@@ -1763,5 +1806,39 @@ describe("DoublesTrainingV2Config", () => {
       expect(DoublesTrainingConfig.safeParse({ ...order, mode }).success).toBe(
         false,
       );
+  });
+});
+
+describe("DoublesTrainingV3Config", () => {
+  const timed = {
+    mode: "HARD",
+    order_mode: "LOW_TO_HIGH",
+    target_order: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25,
+    ],
+    duration_type: "MINUTES",
+    duration_value: 10,
+  };
+  const accepts = (config: Record<string, unknown>) =>
+    DoublesTrainingV3Config.safeParse(config).success;
+
+  it("is the config registered for DOUBLES_TRAINING_V3", () => {
+    expect(RULESET_CONFIGS.DOUBLES_TRAINING_V3).toBe(DoublesTrainingV3Config);
+  });
+
+  it("accepts Easy and Hard from 3 to 30 whole minutes", () => {
+    expect(accepts({ ...timed, mode: "EASY", duration_value: 3 })).toBe(true);
+    expect(accepts({ ...timed, duration_value: 30 })).toBe(true);
+  });
+
+  it.each([
+    { mode: "CHALLENGE" },
+    { duration_type: "UNTIMED" },
+    { duration_value: 2 },
+    { duration_value: 31 },
+    { duration_value: 5.5 },
+    { duration_value: null },
+  ])("refuses %o", (change) => {
+    expect(accepts({ ...timed, ...change })).toBe(false);
   });
 });

@@ -235,13 +235,17 @@ export type CheckoutPyramidState = CheckoutRunState &
 
 /**
  * Setup Finish ("Frustration") state, derived by replaying `facts()`
- * (`foldSetupFinishState`). `targetIndex` is the double in play and
+ * (`foldSetupFinishState`). `targetIndex` is the double in play,
+ * `pathLength` the number of targets the run clears and
  * `setupTotal` the board score of the open visit's darts. `attempts` counts
  * judged visits, `setups` those whose first two darts made 80, and `cleared`
  * the targets hit after a setup.
  */
 export type SetupFinishState = CheckoutRunState &
-  Record<"targetIndex" | "setupTotal" | "setups" | "cleared", number>;
+  Record<
+    "targetIndex" | "pathLength" | "setupTotal" | "setups" | "cleared",
+    number
+  >;
 
 /**
  * A one-visit checkout run that also keeps exercise points: `targetIndex` is

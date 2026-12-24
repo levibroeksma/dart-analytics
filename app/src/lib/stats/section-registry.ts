@@ -199,6 +199,7 @@ export const SECTIONS: Readonly<Record<SectionId, SectionMeta>> = {
       "difficulty",
       "scoring_mode",
       "mode",
+      "duration_value",
       "target_set",
     ],
     params: [],

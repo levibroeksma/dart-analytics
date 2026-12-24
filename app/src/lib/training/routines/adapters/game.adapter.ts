@@ -9,6 +9,8 @@ import {
   summariseBobs27,
   summariseFiveOhOne,
   summariseSinglesTraining,
+  summariseBull500,
+  summariseDoublesTraining,
 } from "@modules/training/routines/routine-summary.module";
 import { gameStep } from "../game-step.data";
 import type { StepAdapter } from "./interfaces";
@@ -25,6 +27,8 @@ import type {
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
+  Bull500SeatResult,
+  DoublesTrainingSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
 
@@ -93,6 +97,20 @@ export function summariseSinglesTrainingStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as SinglesTrainingSeatResult | undefined;
   return seat ? summariseSinglesTraining(seat) : null;
+}
+
+export function summariseBull500Step(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as Bull500SeatResult | undefined;
+  return seat ? summariseBull500(seat) : null;
+}
+
+export function summariseDoublesTrainingStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as DoublesTrainingSeatResult | undefined;
+  return seat ? summariseDoublesTraining(seat) : null;
 }
 
 /**

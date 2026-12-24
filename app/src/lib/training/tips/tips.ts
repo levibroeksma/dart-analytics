@@ -17,6 +17,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Aim for the fat single, not the edge of the bed.",
     "Shift your feet, not your shoulder, for the far side of the board.",
   ],
+  DOUBLES_TRAINING: [
+    "Aim at the wire side you miss least, not the whole double.",
+    "Take the same pause before every double, hit or miss.",
+    "Missed all three? Reset your feet before the next visit.",
+  ],
   121: [
     "Plan the whole route before your first dart.",
     "Leave yourself a double you like, even if it costs a dart.",

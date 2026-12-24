@@ -5,6 +5,8 @@ import {
   botVisualBoardData,
   playScreenActions,
   forActiveSeat,
+  resetTimerForPlayAgain,
+  timedPlayData,
   seatStateFor,
 } from "@lib/game/play-screen.data";
 import { botSeatState, botThrowObservation } from "@lib/game/play-bot-seat";
@@ -21,13 +23,24 @@ import {
   runPlayAgain,
   resumeVersionedEngine,
 } from "@lib/game/play-lifecycle";
+import {
+  resumeTimedRun,
+  startTimedRun,
+  timedRunActions,
+  timedRunConfig,
+} from "@lib/game/timed-run-play";
 import { targetOrderFor } from "@lib/game/target-order";
 import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module";
 import { joinSubtitle, orderModeLabel } from "@lib/game/play-subtitle";
-import type { RulesetVersionKey, DartbotSeat } from "@lib/types";
+import type {
+  RulesetVersionKey,
+  DartbotSeat,
+  DoublesTrainingSnapshot,
+} from "@lib/types";
 import type {
   DartObservation,
+  DoublesRun,
   DoublesTrainingSeatState,
   DoublesTrainingState,
 } from "@modules/types";
@@ -37,13 +50,16 @@ import type {
   DoublesTrainingPlayContext,
   DoublesTrainingResultsSnapshot,
   DoublesTrainingSeatResult,
+  DoublesTrainingTimedResult,
 } from "./types";
 
 // Value import, not `import type`: the class is the narrowing target below,
 // and importing it also runs the module's side effect, which registers
-// both Doubles Training factories so the registry can resolve every
+// every Doubles Training factories so the registry can resolve every
 // RESUMABLE key.
 import {
+  bestDoublesRun,
+  doublesRuns,
   DoublesTrainingEngine,
   foldDoublesTrainingState,
 } from "@modules/game/doubles-training.engine.module";
@@ -52,9 +68,40 @@ const GAME_TYPE_KEY = "DOUBLES_TRAINING";
 const RESUMABLE = new Set<RulesetVersionKey>([
   "DOUBLES_TRAINING_V1",
   "DOUBLES_TRAINING_V2",
+  "DOUBLES_TRAINING_V3",
 ]);
 
-function statsFor(seat: DoublesTrainingSeatState): DoublesTrainingSeatResult {
+function targetLabelOf(
+  config: DoublesTrainingSnapshot,
+  seat: DoublesTrainingSeatState,
+): string {
+  return doublesPathTargetLabel(
+    targetAt(doublesPath(config.targetOrder), seat.targetIndex),
+  );
+}
+
+/** A timed seat's runs: how many it completed, the best in its mode's measure, where it stood and its darts. */
+function timedStatsFor(
+  seat: DoublesTrainingSeatState,
+  config: DoublesTrainingSnapshot,
+  dartsThrown: number,
+): DoublesTrainingTimedResult {
+  const runs = doublesRuns(seat.outcomes, config.mode);
+  const best = bestDoublesRun(runs, config.mode);
+  const bestLabel = (run: DoublesRun) =>
+    config.mode === "EASY" ? `${run.hits} hits` : `${run.darts} darts`;
+  return {
+    runs: runs.length,
+    bestRun: best && bestLabel(best),
+    reached: targetLabelOf(config, seat),
+    dartsThrown,
+  };
+}
+
+function statsFor(
+  config: DoublesTrainingSnapshot | null,
+  seat: DoublesTrainingSeatState,
+): DoublesTrainingSeatResult {
   const hitOutcomes = seat.outcomes.filter((outcome) => outcome.hit);
   const dartsThrown = seat.outcomes.reduce(
     (sum, outcome) => sum + (outcome.hitDartNumber ?? 3),
@@ -70,6 +117,9 @@ function statsFor(seat: DoublesTrainingSeatState): DoublesTrainingSeatResult {
     accuracy: accuracyDisplay(hitOutcomes.length, dartsThrown),
     misses: seat.outcomes.filter((outcome) => !outcome.hit).length,
     ...(seat.status === "LOST" ? { gameOver: true as const } : {}),
+    ...(config && timedRunConfig(config)
+      ? timedStatsFor(seat, config, dartsThrown)
+      : {}),
   };
 }
 
@@ -127,6 +177,27 @@ function winReason(
     : "most doubles hit";
 }
 
+/** A timed session's title: the runs it completed and the target it stopped on; null when untimed. */
+function timedTitle(
+  seat: DoublesTrainingSeatResult | undefined,
+): string | null {
+  if (seat?.runs === undefined) return null;
+  return `Time — ${seat.runs} ${seat.runs === 1 ? "run" : "runs"}, on ${seat.reached}`;
+}
+
+/** An untimed session's title: a tie, the 1v1 winner and why, or how a solo run ended. */
+function matchTitle(
+  game: DoublesTrainingPlayContext["$store"]["game"],
+  results: DoublesTrainingResultsSnapshot | null,
+): string {
+  if (results?.status === "TIE") return "Tie — same doubles hit!";
+  const winner = matchWinnerName(game.seats, results?.winningSideKey ?? null);
+  const gameOver = results?.seats.find((seat) => seat.gameOver);
+  if (!winner) return gameOver ? "Game over!" : "Session complete";
+  const loser = game.seats.find((seat) => seat.sideKey === gameOver?.sideKey);
+  return `${winner} wins — ${winReason(game.configSnapshot?.mode, loser?.displayName)}!`;
+}
+
 /** `doublesTrainingPlay`'s methods; each reads its instance through `this`. */
 const doublesTrainingPlayMethods = {
   state(this: DoublesTrainingPlayContext): DoublesTrainingState | null {
@@ -135,7 +206,17 @@ const doublesTrainingPlayMethods = {
     return foldDoublesTrainingState(
       { stages: this.$store.game.stages, turns: this.$store.game.turns },
       config,
+      this.$store.game.timerExpired ?? false,
     );
+  },
+
+  /** Runs a timed session has completed so far. */
+  runCount(this: DoublesTrainingPlayContext): string {
+    const { configSnapshot } = this.$store.game;
+    const seat = activeSeatStateOf(this.state());
+    return configSnapshot && seat
+      ? String(doublesRuns(seat.outcomes, configSnapshot.mode).length)
+      : "0";
   },
 
   /** Play-header subtitle: the target order in setup wording (`LOW → HIGH`), after the mode for Hard and Challenge (`HARD · LOW → HIGH`); blank before config loads. */
@@ -154,10 +235,7 @@ const doublesTrainingPlayMethods = {
   ): string {
     const config = this.$store.game.configSnapshot;
     const seat = seatStateFor(this.state(), seatRef);
-    if (!config || !seat) return "";
-    return doublesPathTargetLabel(
-      targetAt(doublesPath(config.targetOrder), seat.targetIndex),
-    );
+    return config && seat ? targetLabelOf(config, seat) : "";
   },
 
   currentTargetLabel(this: DoublesTrainingPlayContext): string {
@@ -204,22 +282,18 @@ const doublesTrainingPlayMethods = {
     return playUploadAndCompleteSession(this, (finalState) => ({
       status: finalState.status === "TIE" ? "TIE" : "COMPLETE",
       winningSideKey: finalState.winningSideKey,
-      seats: finalState.seats.map((seat) => statsFor(seat)),
+      seats: finalState.seats.map(
+        statsFor.bind(null, this.$store.game.configSnapshot),
+      ),
     }));
   },
 
   resultsTitle(this: DoublesTrainingPlayContext): string {
-    if (this.resultsSnapshot?.status === "TIE")
-      return "Tie — same doubles hit!";
-    const { seats, configSnapshot } = this.$store.game;
-    const winner = matchWinnerName(
-      seats,
-      this.resultsSnapshot?.winningSideKey ?? null,
+    const { resultsSnapshot } = this;
+    return (
+      timedTitle(resultsSnapshot?.seats[0]) ??
+      matchTitle(this.$store.game, resultsSnapshot)
     );
-    const gameOver = this.resultsSnapshot?.seats.find((seat) => seat.gameOver);
-    if (!winner) return gameOver ? "Game over!" : "Session complete";
-    const loser = seats.find((seat) => seat.sideKey === gameOver?.sideKey);
-    return `${winner} wins — ${winReason(configSnapshot?.mode, loser?.displayName)}!`;
   },
 
   playAgain(this: DoublesTrainingPlayContext) {
@@ -238,9 +312,17 @@ const doublesTrainingPlayMethods = {
             ...(priorConfig.mode === "EASY" ? {} : { mode: priorConfig.mode }),
             order_mode: priorConfig.orderMode,
             target_order: targetOrder,
+            ...(timedRunConfig(priorConfig)
+              ? {
+                  duration_type: priorConfig.durationType,
+                  duration_value: priorConfig.durationValue,
+                }
+              : {}),
           },
         };
       },
+      () => resetTimerForPlayAgain(this),
+      (engine) => startTimedRun(this, engine),
     );
   },
 };
@@ -249,9 +331,16 @@ export function doublesTrainingPlay() {
   return {
     ...playScreenState<DoublesTrainingEngine, DoublesTrainingResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
+    ...boardPlayActions({
+      gameTypeKey: GAME_TYPE_KEY,
+      resume: resumeEngine,
+      afterInit: (context: DoublesTrainingPlayContext) =>
+        resumeTimedRun(context),
+    }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
+    ...timedPlayData(),
+    ...timedRunActions(),
     ...doublesTrainingPlayMethods,
   };
 }

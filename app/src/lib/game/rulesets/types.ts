@@ -366,6 +366,24 @@ export const DoublesTrainingV2Config = z
   .strict()
   .superRefine(targetOrderRefinement);
 
+/**
+ * Doubles Training V3: Easy or Hard against the clock, one player. A finished
+ * run starts again on the first target until `duration_value` minutes are up.
+ */
+export const DoublesTrainingV3Config = z
+  .object({
+    mode: z.enum(["EASY", "HARD"]),
+    ...doublesOrderFields,
+    duration_type: z.literal("MINUTES"),
+    duration_value: z
+      .number()
+      .int()
+      .min(timedRunMinuteBounds().min)
+      .max(timedRunMinuteBounds().max),
+  })
+  .strict()
+  .superRefine(targetOrderRefinement);
+
 const startingScoreField = z
   .number()
   .int()
@@ -764,6 +782,18 @@ export const Bull500Config = z
   })
   .strict();
 
+/**
+ * Bull 500 V2: V1's locked rules plus a timed mode. `duration_value` is null
+ * for UNTIMED and within the minute bounds for MINUTES. A new version, since
+ * V1's strict schema is live against stored sessions.
+ */
+export const Bull500V2Config = Bull500Config.extend({
+  duration_type: z.enum(["UNTIMED", "MINUTES"]),
+  duration_value: z.number().int().nullable(),
+}).superRefine((config, ctx) =>
+  refineOptionalMinutes(config, ctx, timedRunMinuteBounds()),
+);
+
 /** Gotcha V1 locks its target at 301; the config only carries it. */
 export const GotchaConfig = z.object({ target: z.literal(301) }).strict();
 
@@ -961,10 +991,11 @@ const AroundTheClockV2Fields = z.object({
   duration_value: z.number().int().nullable(),
 });
 
-/** Null for UNTIMED, within the minute bounds for MINUTES. */
-function refineClockDuration(
+/** Null for UNTIMED, within `bounds` for MINUTES. */
+function refineOptionalMinutes(
   val: { duration_type: "UNTIMED" | "MINUTES"; duration_value: number | null },
   ctx: z.RefinementCtx,
+  { min, max }: { min: number; max: number },
 ): void {
   if (val.duration_type === "UNTIMED") {
     if (val.duration_value !== null) {
@@ -976,7 +1007,6 @@ function refineClockDuration(
     }
     return;
   }
-  const { min, max } = timedRunMinuteBounds();
   if (
     val.duration_value === null ||
     val.duration_value < min ||
@@ -988,6 +1018,13 @@ function refineClockDuration(
       message: `duration_value must be between ${min} and ${max} for MINUTES`,
     });
   }
+}
+
+function refineClockDuration(
+  val: { duration_type: "UNTIMED" | "MINUTES"; duration_value: number | null },
+  ctx: z.RefinementCtx,
+): void {
+  refineOptionalMinutes(val, ctx, timedRunMinuteBounds());
 }
 
 /**
@@ -1171,6 +1208,7 @@ export type RulesetVersionKey =
   | "SINGLES_V5"
   | "DOUBLES_TRAINING_V1"
   | "DOUBLES_TRAINING_V2"
+  | "DOUBLES_TRAINING_V3"
   | "501_V1"
   | "501_V2"
   | "501_V3"
@@ -1198,6 +1236,7 @@ export type RulesetVersionKey =
   | "FIVES_V1"
   | "ACE_V1"
   | "BULL_500_V1"
+  | "BULL_500_V2"
   | "GOTCHA_V1"
   | "INDY_500_V1"
   | "CASTLE_V1"
@@ -1257,6 +1296,7 @@ export const RULESET_CONFIGS: Record<
   SINGLES_V5: SinglesV5Config,
   DOUBLES_TRAINING_V1: DoublesTrainingConfig,
   DOUBLES_TRAINING_V2: DoublesTrainingV2Config,
+  DOUBLES_TRAINING_V3: DoublesTrainingV3Config,
   "501_V1": FiveOhOneConfig,
   "501_V2": FiveOhOneV2Config,
   "501_V3": FiveOhOneV3Config,
@@ -1284,6 +1324,7 @@ export const RULESET_CONFIGS: Record<
   FIVES_V1: FivesConfig,
   ACE_V1: AceConfig,
   BULL_500_V1: Bull500Config,
+  BULL_500_V2: Bull500V2Config,
   GOTCHA_V1: GotchaConfig,
   OVERS_V1: OversConfig,
   KNOCKOUT_V1: KnockoutConfig,
@@ -1490,6 +1531,9 @@ export type DoublesTrainingSnapshot = {
   mode: DoublesTrainingConfigData["mode"] | DoublesTrainingV2ConfigData["mode"];
   orderMode: DoublesTrainingConfigData["order_mode"];
   targetOrder: DoublesTrainingConfigData["target_order"];
+  /** Present on a timed session only, with its minutes in `durationValue`. */
+  durationType?: "MINUTES";
+  durationValue?: number;
 };
 
 export type FiveOhOneSnapshot = {
@@ -1644,6 +1688,19 @@ export type FivesSnapshot = Record<string, never>;
 /** Bull 500 V1: target 500 on the 20, both locked. */
 export type Bull500Snapshot = { target: 500; live_number: 20 };
 
+export type Bull500V2ConfigData = z.infer<typeof Bull500V2Config>;
+
+/** Bull 500 V2: V1's locked rules, untimed or on a clock of `durationValue` minutes. */
+export type Bull500V2Snapshot = {
+  target: 500;
+  liveNumber: 20;
+  durationType: Bull500V2ConfigData["duration_type"];
+  durationValue: Bull500V2ConfigData["duration_value"];
+};
+
+/** Every config the Bull 500 engine plays: V1 or V2. */
+export type Bull500EngineConfig = Seated<Bull500Snapshot | Bull500V2Snapshot>;
+
 /** Gotcha V1: count up to exactly 301, locked. */
 export type GotchaSnapshot = { target: 301 };
 
@@ -1768,7 +1825,7 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
               ? SinglesV3Snapshot
               : K extends "SINGLES_V4"
                 ? SinglesV4Snapshot
-                : K extends "DOUBLES_TRAINING_V1" | "DOUBLES_TRAINING_V2"
+                : K extends `DOUBLES_TRAINING_V${number}`
                   ? DoublesTrainingSnapshot
                   : K extends "501_V1"
                     ? FiveOhOneSnapshot
@@ -1882,7 +1939,9 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
                                                                                                                             ? SnookerDartsSnapshot
                                                                                                                             : K extends "POKER_DARTS_V1"
                                                                                                                               ? PokerDartsSnapshot
-                                                                                                                              : BaseballSnapshot;
+                                                                                                                              : K extends "BULL_500_V2"
+                                                                                                                                ? Bull500V2Snapshot
+                                                                                                                                : BaseballSnapshot;
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

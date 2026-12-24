@@ -11,6 +11,28 @@ function isFinishingDart(dart: Pick<DartFact, "hitZoneKey">): boolean {
   return dart.hitZoneKey === "DOUBLE" || dart.hitZoneKey === "INNER_BULL";
 }
 
+/** Walks a visit's darts from the seat's `visitStart`; `finishes` says which darts may end it on zero. */
+function walkDarts(
+  seat: CheckoutSeat<unknown>,
+  turn: TurnFact,
+  finishes: (dart: DartFact) => boolean,
+): VisitVerdict {
+  let remaining = seat.visitStart;
+  for (const [index, dart] of turn.darts.entries()) {
+    const outcome = resolveCheckoutAttempt(
+      remaining,
+      dart.score,
+      finishes(dart),
+    );
+    if (outcome.checkedOut) return { kind: "CHECKOUT", darts: index + 1 };
+    if (outcome.busted) return { kind: "BUST" };
+    remaining = outcome.remainingAfter;
+  }
+  return turn.darts.length === DARTS_PER_VISIT
+    ? { kind: "SPENT", remaining }
+    : { kind: "OPEN", remaining, darts: turn.darts.length };
+}
+
 /**
  * Judges a visit from its darts alone, walking from the seat's
  * `visitStart` under the double-out rule (`resolveCheckoutAttempt`): a
@@ -20,20 +42,15 @@ export function dartWalkJudge<TExt>(
   seat: CheckoutSeat<TExt>,
   turn: TurnFact,
 ): VisitVerdict {
-  let remaining = seat.visitStart;
-  for (const [index, dart] of turn.darts.entries()) {
-    const outcome = resolveCheckoutAttempt(
-      remaining,
-      dart.score,
-      isFinishingDart(dart),
-    );
-    if (outcome.checkedOut) return { kind: "CHECKOUT", darts: index + 1 };
-    if (outcome.busted) return { kind: "BUST" };
-    remaining = outcome.remainingAfter;
-  }
-  return turn.darts.length === DARTS_PER_VISIT
-    ? { kind: "SPENT", remaining }
-    : { kind: "OPEN", remaining, darts: turn.darts.length };
+  return walkDarts(seat, turn, isFinishingDart);
+}
+
+/** `dartWalkJudge` without the bullseye as a finish: a bullseye that reaches zero busts. */
+export function noBullFinishJudge<TExt>(
+  seat: CheckoutSeat<TExt>,
+  turn: TurnFact,
+): VisitVerdict {
+  return walkDarts(seat, turn, (dart) => dart.hitZoneKey === "DOUBLE");
 }
 
 /** Next target: one above the current, until `last` has been attempted. */

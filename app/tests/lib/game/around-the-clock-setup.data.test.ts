@@ -333,6 +333,17 @@ describe("aroundTheClockSetup", () => {
       });
     });
 
+    it("drops the typed minutes when the run is switched back to untimed", async () => {
+      mockCreate();
+      const setup = createSetup({ presets: [STANDARD_PRESET] });
+      setup.durationType = "UNTIMED";
+      setup.durationValue = 12;
+      await setup.start();
+      expect(sentConfig().config).toMatchObject({
+        overrides: { duration_type: "UNTIMED", duration_value: null },
+      });
+    });
+
     it("clamps a timed run past 30 minutes", async () => {
       mockCreate();
       const setup = createSetup({ presets: [STANDARD_PRESET] });

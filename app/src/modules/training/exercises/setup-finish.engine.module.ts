@@ -1,3 +1,5 @@
+import { SetupFinishV1Config } from "@lib/training/exercises/rulesets/types";
+import type { SetupFinishConfigData } from "@lib/types";
 import type {
   BoardTarget,
   CheckoutSeat,
@@ -10,7 +12,7 @@ import {
   NO_INTENT,
   sumDartScores,
 } from "@modules/game/turn-log.module";
-import { checkoutRunExercise } from "./checkout-exercise-spec.module";
+import { configuredCheckoutRun } from "./checkout-exercise-spec.module";
 import type { CheckoutRunRules } from "./interfaces";
 
 /** What the first two darts must total before the finish dart is thrown. */
@@ -19,6 +21,11 @@ const SETUP_DARTS = 2;
 
 /** The doubles a run clears in order: D1 to D20, then the bullseye. */
 export const SETUP_FINISH_PATH: readonly BoardTarget[] = doublesPath();
+
+/** How many of the path's targets a run clears: all 21, or 20 without the bullseye. */
+function pathLengthOf(config: SetupFinishConfigData): number {
+  return SETUP_FINISH_PATH.length - (config.bullFinish === false ? 1 : 0);
+}
 
 /**
  * Judges a visit: two free darts under 80 fail it, a setup leaves it open
@@ -41,20 +48,26 @@ function judgeSetupFinish(
 }
 
 /** One visit per attempt; the targets cleared so far index the next one. */
-const SETUP_FINISH_RULES: CheckoutRunRules<null> = {
-  judge: judgeSetupFinish,
-  onAttemptClose: (seat) => seat,
-  nextTarget: ({ checkouts }) =>
-    checkouts < SETUP_FINISH_PATH.length ? checkouts : null,
-};
+function setupFinishRules(
+  config: SetupFinishConfigData,
+): CheckoutRunRules<null> {
+  return {
+    judge: judgeSetupFinish,
+    onAttemptClose: (seat) => seat,
+    nextTarget: ({ checkouts }) =>
+      checkouts < pathLengthOf(config) ? checkouts : null,
+  };
+}
 
-const run = checkoutRunExercise({
+const run = configuredCheckoutRun({
   exerciseRulesetVersionKey: "SETUP_FINISH_V1",
-  firstTarget: 0,
+  firstTarget: () => 0,
   initialExt: null,
-  rules: SETUP_FINISH_RULES,
-  project: (seat, turns) => ({
+  parse: (config) => SetupFinishV1Config.parse(config),
+  rules: setupFinishRules,
+  project: (seat, turns, config) => ({
     targetIndex: seat.target,
+    pathLength: pathLengthOf(config),
     setupTotal: seat.dartsInVisit > 0 ? seat.remaining : 0,
     setups: turns.filter((turn) => turn.darts.length > SETUP_DARTS).length,
     cleared: seat.checkouts,
@@ -67,8 +80,8 @@ const run = checkoutRunExercise({
 
 /**
  * Setup Finish ("Frustration"): two free darts for 80 or more, then the
- * third at the current double; both in one visit clear it, D1 to D20 and the
- * bullseye (`docs/game-rules/training/exercises/frustration.md`), on the
+ * third at the current double; both in one visit clear it, D1 to D20 and, unless the
+ * config leaves it out, the bullseye (`docs/game-rules/training/exercises/frustration.md`), on the
  * Checkout kernel and the exercise shell. One `TurnFact` is one attempt; a
  * failed setup closes it after two darts, and only a finish dart carries an
  * intent.

@@ -243,18 +243,22 @@ export const BullUpV1Config = EmptyV1Config;
 
 export type BullUpConfigData = z.infer<typeof BullUpV1Config>;
 
+/** Whether a run finishes on the bullseye; left out it does, and `false` is the only other value. */
+const bullFinish = z.literal(false).optional();
+
 /**
  * Checkout Sequence v1 ("Catch 40"): check out each outshot from
  * `firstOutshot` to `lastOutshot` within `dartLimit` darts
  * (`docs/game-rules/training/exercises/catch-40.md`). V1 accepts the Catch
- * 40 values only; the range lives here so Catch 20/70 widen it later
- * without a new exercise type.
+ * 40 range and its last twenty-one outshots, from 80; the range lives here so
+ * Catch 20/70 widen it later without a new exercise type.
  */
 export const CheckoutSequenceV1Config = z
   .object({
-    firstOutshot: z.literal(61),
+    firstOutshot: z.literal([61, 80]),
     lastOutshot: z.literal(100),
     dartLimit: z.literal(6),
+    bullFinish,
   })
   .strict();
 
@@ -404,11 +408,13 @@ export type BullRunConfigData = z.infer<typeof BullRunV1Config>;
 export const CheckoutPyramidV1Config = EmptyV1Config;
 
 /**
- * Setup Finish v1 ("Frustration"): nothing to configure; the targets (D1 to
- * D20, then the bullseye) and the 80-point setup are fixed
+ * Setup Finish v1 ("Frustration"): D1 to D20, then the bullseye unless
+ * `bullFinish` is false; the 80-point setup is fixed
  * (`docs/game-rules/training/exercises/frustration.md`).
  */
-export const SetupFinishV1Config = EmptyV1Config;
+export const SetupFinishV1Config = z.object({ bullFinish }).strict();
+
+export type SetupFinishConfigData = z.infer<typeof SetupFinishV1Config>;
 
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
