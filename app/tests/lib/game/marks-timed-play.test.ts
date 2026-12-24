@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { marksRunsResult, marksTimedConfig } from "@lib/game/marks-timed-play";
+import {
+  marksClockActions,
+  marksRunsResult,
+  marksTimedConfig,
+} from "@lib/game/marks-timed-play";
 import {
   applyMarksDart,
   initialMarksSeat,
@@ -46,5 +50,13 @@ describe("marksRunsResult", () => {
       darts: 1,
       dartsToClose: [null],
     });
+  });
+});
+
+describe("marksClockActions", () => {
+  it("brings the pause control along with the clock it reads", () => {
+    expect(Object.keys(marksClockActions())).toEqual(
+      expect.arrayContaining(["timer", "togglePause", "isTimed"]),
+    );
   });
 });

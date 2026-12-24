@@ -4,7 +4,10 @@ import {
   restartCountdown,
 } from "@lib/game/play-countdown";
 import { runPlayAgain, variantsPlayAgain } from "@lib/game/play-lifecycle";
-import { resetTimerForPlayAgain } from "@lib/game/play-screen.data";
+import {
+  resetTimerForPlayAgain,
+  timedPlayData,
+} from "@lib/game/play-screen.data";
 import { bestMarksRun, marksTotals } from "@modules/game/marks-close.module";
 import type { MarksTimedSnapshot, Seated } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
@@ -61,9 +64,11 @@ export async function resumeMarksCountdown<
   await context.finishIfExpired();
 }
 
-/** The methods a timed marks page adds to `timedPlayData()`. */
+/** `timedPlayData()` plus the methods a timed marks page adds to it. */
 export function marksClockActions() {
   return {
+    ...timedPlayData(),
+
     isTimed(this: TimedMarksPlayContext): boolean {
       return marksTimedConfig(this.$store.game.configSnapshot) !== null;
     },

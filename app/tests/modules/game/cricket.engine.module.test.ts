@@ -74,6 +74,7 @@ describe("cricketV3EngineFactory", () => {
     expect(engine.state().seats[0].runs?.finished).toEqual([
       { darts: 8, closedAtDart: [1, 2, 3, 4, 5, 6, 8] },
     ]);
+    expect(marksPerRound(engine.state().seats[0])).toBe((21 / 8) * 3);
   });
 
   it("folds the same log to the same state with the clock handed in", () => {
