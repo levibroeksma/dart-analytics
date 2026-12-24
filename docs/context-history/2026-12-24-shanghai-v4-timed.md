@@ -1,4 +1,4 @@
-Shanghai V4, a timed solo mode that is also a routine step ([pending:shanghai-v4-timed]):
+Shanghai V4, a timed solo mode that is also a routine step (D0657):
 
 - New ruleset version `SHANGHAI_V4` (seed `20261224183646_shanghai_v4_ruleset.sql`, which holds its own 2 capability rows). Its config is V3's plus `duration_type` (`UNTIMED`, `MINUTES`) and `duration_value` (3 to 30). `SHANGHAI_V1`, `SHANGHAI_V2` and `SHANGHAI_V3` keep their schema and behaviour.
 - A timed game restarts its round range until the minutes are up, always score-only, one seat. The result is the finished runs and the best of them. Stages, turns and darts are stored as before; the runs are derived.
