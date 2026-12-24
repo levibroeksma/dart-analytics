@@ -244,6 +244,18 @@ export const STEP_METRIC_SPECS: Readonly<
   },
 
   CLOSE_SEQUENCE: finishRunSpec("finishDarts", { closed: "max" }),
+
+  EXACT_TOTAL: {
+    metrics: {
+      successes: "sum",
+      attempts: "sum",
+      successDarts: "sum",
+      darts: "sum",
+    },
+    headline: "successes",
+    direction: "higher",
+    rates: [["successes", "attempts"]],
+  },
 };
 
 /**
@@ -391,6 +403,13 @@ const STATE_FIELDS: Readonly<
   },
 
   CLOSE_SEQUENCE: finishRunFields({ closed: "closed" }),
+
+  EXACT_TOTAL: {
+    successes: "successes",
+    attempts: "attempts",
+    successDarts: "successDarts",
+    darts: "dartsThrown",
+  },
 };
 
 /**

@@ -68,6 +68,7 @@ describe("tip copy", () => {
       "CHECKOUT_TIERS",
       "JDC_CHALLENGE",
       "CLOSE_SEQUENCE",
+      "EXACT_TOTAL",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

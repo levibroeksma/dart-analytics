@@ -24,6 +24,7 @@ import {
   summariseCheckoutTiers,
   summariseJdcChallenge,
   summariseCloseSequence,
+  summariseExactTotal,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -46,6 +47,7 @@ import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving
 import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
 import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
+import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -813,5 +815,29 @@ describe("multi-pass closing rows (passRows)", () => {
     expect(
       summariseHalveIt(halveItEngineFactory.create({}).state()).rows.slice(-3),
     ).toEqual(closing);
+  });
+});
+
+describe("summariseExactTotal", () => {
+  it("reads successes, attempts, the rate and the darts a success took", () => {
+    const engine = exactTotalEngineFactory.create({});
+    [
+      dart(20, "TREBLE"),
+      dart(20, "DOUBLE"),
+      dart(20, "TREBLE"),
+      dart(20, "TREBLE"),
+      dart(5, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseExactTotal(engine.state());
+    expect(summary.stepKey).toBe("EXACT_TOTAL");
+    expect(summary.label).toBe("Nine Dart Century");
+    expect(summary.rows).toEqual([
+      { label: "Successes", value: "1" },
+      { label: "Attempts", value: "2" },
+      { label: "Success rate", value: "50.00%" },
+      { label: "Darts per success", value: "2.0" },
+      { label: "Darts", value: "5" },
+    ]);
   });
 });

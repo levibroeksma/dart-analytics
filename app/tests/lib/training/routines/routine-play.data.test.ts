@@ -4991,6 +4991,61 @@ describe("routinePlay — Mikko's Megatrain play", () => {
   });
 });
 
+describe("routinePlay — Nine Dart Century play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "TREBLE" | "DOUBLE" | "OUTER_SINGLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: "EXACT_TOTAL",
+          exerciseRulesetVersionKey: "EXACT_TOTAL_V1",
+        },
+      ] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("builds the total, notes how each attempt ended and starts over", async () => {
+    const store = makeStore();
+    expect(store.exactTotalLastResult()).toBe("—");
+    expect(store.exactTotalSuccesses()).toBe("0/0");
+    expect(store.exactTotalDartsPerSuccess()).toBe("—");
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.exactTotalEngine);
+
+    store.recordExactTotalDart(thrown(20, "TREBLE"));
+    expect(store.exactTotalTotal()).toBe(60);
+    expect(store.exactTotalLeft()).toBe(40);
+    expect(store.exactTotalAttemptDart()).toBe(1);
+
+    store.recordExactTotalDart(thrown(20, "DOUBLE"));
+    expect(store.exactTotalLastResult()).toBe("100");
+    expect(store.exactTotalTotal()).toBe(0);
+    expect(store.exactTotalDartsPerSuccess()).toBe("2.0");
+
+    Array.from({ length: 2 }, () =>
+      store.recordExactTotalDart(thrown(20, "TREBLE")),
+    );
+    expect(store.exactTotalLastResult()).toBe("OVER");
+    expect(store.exactTotalSuccesses()).toBe("1/2");
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();
