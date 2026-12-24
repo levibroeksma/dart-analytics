@@ -721,6 +721,7 @@ export type ScoreTrainingSetupContext = SetupSessionContext & {
   ): void;
   $watch(key: "variant", callback: (value: ScoreTrainingVariant) => void): void;
   selectVariant(this: ScoreTrainingSetupContext): void;
+  startHint(this: ScoreTrainingSetupContext): string | null;
   canStart(this: ScoreTrainingSetupContext): boolean;
   isTimed(this: ScoreTrainingSetupContext): boolean;
   canSetTarget(this: ScoreTrainingSetupContext): boolean;

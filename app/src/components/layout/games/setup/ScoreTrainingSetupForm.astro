@@ -89,7 +89,7 @@ const minutes = scoreTrainingDurationBounds("MINUTES");
           inputmode="numeric"
           placeholder={`1 to ${SCORE_TRAINING_TARGET_MAX}`}
           aria-label="Target score"
-          x-model.number="targetScore"
+          x-model="targetScore"
           x-show="targetOn"
           x-cloak
           class="glass rounded-full mt-2"
@@ -100,8 +100,7 @@ const minutes = scoreTrainingDurationBounds("MINUTES");
       class="text-sm text-muted-foreground"
       x-show="!canStart()"
       x-cloak
-    >
-      Add a guest or DartBot to play Up Down.
-    </p>
+      x-text="startHint()"
+    ></p>
   </SettingSectionShell>
 </SetupShell>

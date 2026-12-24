@@ -4241,6 +4241,7 @@ exports[`factory surface > scoreTrainingSetup 1`] = `
   "showBotLevelPicker:boolean",
   "showOpponentChooser:boolean",
   "start:function",
+  "startHint:function",
   "starterIndex:number",
   "starterOpen:boolean",
   "starterOptions:function",

@@ -1031,16 +1031,53 @@ describe("scoreTrainingSetup — variants and target score", () => {
   });
 
   it.each([
-    [600, 600],
-    [0, 1],
-    ["", 1],
-    [99999, 36000],
-    [450.7, 450],
-  ])("sends a typed target of %s as %i", async (typed, target) => {
-    const sent = await sentBy(
-      setupWith({ targetOn: true, targetScore: typed }),
+    [500, 500],
+    ["600", 600],
+    [" 36000 ", 36000],
+    ["1", 1],
+  ])("sends a typed target of '%s' as %i", async (typed, target) => {
+    const setup = setupWith({ targetOn: true, targetScore: typed });
+    expect(setup.startHint()).toBeNull();
+    expect(await sentBy(setup)).toMatchObject({ target_score: target });
+  });
+
+  it.each(["1,000", "5.000", "", "abc", "0", "-5", "450.7", "1e3", "36001"])(
+    "does not start on a typed target of '%s'",
+    async (typed) => {
+      const setup = setupWith({ targetOn: true, targetScore: typed });
+      expect(setup.canStart()).toBe(false);
+      expect(setup.startHint()).toBe(
+        "Enter a target from 1 to 36000, digits only.",
+      );
+      await setup.start();
+      expect(sessionsApi.createSession).not.toHaveBeenCalled();
+    },
+  );
+
+  it("ignores an unusable target while the target is off or an opponent is seated", () => {
+    expect(setupWith({ targetScore: "1,000" }).canStart()).toBe(true);
+    expect(
+      setupWith({ targetOn: true, targetScore: "1,000", ...guest }).canStart(),
+    ).toBe(true);
+  });
+
+  it("keeps the visits of a variant chosen before the presets load", async () => {
+    vi.mocked(presetsApi.fetchConfigurationPresets).mockResolvedValue([
+      ROUND_PRESET,
+      MINUTES_PRESET,
+    ]);
+    const setup = setupWith({ reconcile: vi.fn() });
+    const loaded = setup.init();
+    setup.variant = "EAGLES_EYE";
+    setup.selectVariant();
+    await loaded;
+    expect(setup.durationValue).toBe(8);
+  });
+
+  it("asks for an opponent before an Up Down", () => {
+    expect(setupWith({ variant: "UP_DOWN" }).startHint()).toBe(
+      "Add a guest or DartBot to play Up Down.",
     );
-    expect(sent).toMatchObject({ target_score: target });
   });
 
   it("sends no target once an opponent is seated", async () => {

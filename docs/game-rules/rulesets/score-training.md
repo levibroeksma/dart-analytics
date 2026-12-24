@@ -80,7 +80,7 @@ Before play, a **config screen** shows the session config. Setup radios select t
 | Visits (N) | Default **10** (min **1**, max **100**)   | Editable when Rounds   |
 | Minutes    | Default **5** (min **3**, max **30**)     | Editable when Timed    |
 | Variant    | **Standard**, or one of the five in §Variants | Editable from V2 (V1 is always Standard) |
-| Target score | Off, or a whole number from 1 to 36,000 | Editable from V2, solo only |
+| Target score | Off, or a whole number from 1 to 36,000 | Editable from V2, solo only; Start waits for a number in range |
 
 The variant limits the other settings (V2):
 
@@ -127,7 +127,7 @@ Whichever bound the chosen mode sets, and nothing else:
 
 **1v1:** Rounds mode only. Both seats play the full round budget and neither is
 cut short; the match ends once both are done. Highest total wins; equal totals
-is is a tie, with no tiebreak. A DartBot seat counts as the opponent seat. as the opponent seat.
+is a tie, with no tiebreak. A DartBot seat counts as the opponent seat.
 
 ### Result
 

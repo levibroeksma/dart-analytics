@@ -131,6 +131,30 @@ function targetTitle(context: ScoreTrainingPlayContext): string | null {
     : `Target missed — ${total} of ${target}`;
 }
 
+/** The tie or winner line of a two-seat match; null for a solo session. */
+function matchTitle(
+  context: ScoreTrainingPlayContext,
+  variant: ScoreTrainingVariant,
+): string | null {
+  const results = context.resultsSnapshot;
+  const streak = variant === "STREAK";
+  if (results?.status === "TIE")
+    return `Tie — same ${streak ? "best streak" : "total"}!`;
+  const winner = matchWinnerName(
+    context.$store.game.seats,
+    results?.winningSideKey ?? null,
+  );
+  return winner
+    ? `${winner} wins — ${streak ? "best streak" : "highest total"}!`
+    : null;
+}
+
+function summaryTitle(variant: ScoreTrainingVariant): string {
+  return variant === "STANDARD"
+    ? "Game Summary"
+    : `${scoreTrainingVariantLabel(variant)} summary`;
+}
+
 const v2PlayAgain =
   variantsPlayAgain<ScoreTrainingV2Snapshot>("SCORE_TRAINING_V2");
 
@@ -497,21 +521,13 @@ const scoreTrainingPlayMethods2 = {
 
   resultsTitle(this: ScoreTrainingPlayContext): string {
     const variant = variantOf(this);
-    const streak = variant === "STREAK";
-    if (this.resultsSnapshot?.status === "TIE")
-      return streak ? "Tie — same best streak!" : "Tie — same total!";
-    const winner = matchWinnerName(
-      this.$store.game.seats,
-      this.resultsSnapshot?.winningSideKey ?? null,
+    return (
+      matchTitle(this, variant) ?? targetTitle(this) ?? summaryTitle(variant)
     );
-    if (winner)
-      return `${winner} wins — ${streak ? "best streak" : "highest total"}!`;
-    if (variant === "STANDARD") return targetTitle(this) ?? "Game Summary";
-    return targetTitle(this) ?? `${scoreTrainingVariantLabel(variant)} summary`;
   },
 
   /**
-   * Replays the same configuration template the first session used, with
+   * Replays the same configuration template the first session used,
    * under the session's own ruleset version and options. Delegates to
    * `play-lifecycle.ts`'s shared `runPlayAgain`.
    */

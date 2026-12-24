@@ -284,6 +284,17 @@ describe("results", () => {
     );
     expect(page.resultsTitle()).toBe("p1 wins — best streak!");
   });
+
+  it.each([
+    ["STANDARD", "Tie — same total!"],
+    ["STREAK", "Tie — same best streak!"],
+  ] as const)("an even %s duel ends as '%s'", async (variant, title) => {
+    const page = await finish(
+      config(variant, { durationValue: 20, seats: DUEL }),
+      Array.from({ length: 40 }, () => 60),
+    );
+    expect(page.resultsTitle()).toBe(title);
+  });
 });
 
 describe("play again", () => {

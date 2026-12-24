@@ -229,6 +229,22 @@ describe("durationSetupData", () => {
   });
 });
 
+/** The stores Start reads and fills, with nothing in progress and Quick Score chosen. */
+function sessionStores() {
+  return {
+    game: {
+      ...singleSlotRecords(),
+      sessionId: null,
+      reset: vi.fn(),
+      startSession: vi.fn(),
+    },
+    settings: {
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "QUICK_SCORE",
+    },
+  };
+}
+
 describe("durationSetupController", () => {
   it("joins the setup session, the duration picker and a clamping Start", async () => {
     const clamp = vi.fn((_type: Mode, value: unknown) => ({
@@ -273,18 +289,7 @@ describe("durationSetupController", () => {
         clamp: () => ({ value: 7 }),
         sessionSpec,
       }),
-      $store: {
-        game: {
-          ...singleSlotRecords(),
-          sessionId: null,
-          reset: vi.fn(),
-          startSession: vi.fn(),
-        },
-        settings: {
-          captureModeKey: "RECREATIONAL",
-          inputModeKey: "QUICK_SCORE",
-        },
-      },
+      $store: sessionStores(),
     } as unknown as DurationSetupContext<Mode>;
     setup.presets = [
       {
