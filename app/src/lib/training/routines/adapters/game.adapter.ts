@@ -19,6 +19,7 @@ import type {
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
   CricketSeatResult,
+  TacticsSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
 
@@ -66,6 +67,13 @@ export function summariseCricketStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as CricketSeatResult | undefined;
   return seat ? summariseMarksRuns("GAME:CRICKET_V3", "Cricket", seat) : null;
+}
+
+export function summariseTacticsStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as TacticsSeatResult | undefined;
+  return seat ? summariseMarksRuns("GAME:TACTICS_V3", "Tactics", seat) : null;
 }
 
 /**

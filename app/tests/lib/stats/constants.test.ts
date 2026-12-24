@@ -201,6 +201,7 @@ describe("MARKS_LAYOUTS", () => {
       "MICKEY_MOUSE_V1",
       "TACTICS_V1",
       "TACTICS_V2",
+      "TACTICS_V3",
     ]);
     for (const other of [
       HEATMAP_ONLY_LAYOUTS,

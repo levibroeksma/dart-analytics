@@ -18,6 +18,7 @@ import {
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
   summariseCricketStep,
+  summariseTacticsStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
@@ -317,6 +318,29 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseTacticsStep shows a dash when no run was closed out", () => {
+    const summary = summariseTacticsStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        darts: 30,
+        marksPerRound: "2.10",
+        runs: 0,
+        bestRun: null,
+      }),
+    );
+    expect(summary).toMatchObject({
+      stepKey: "GAME:TACTICS_V3",
+      label: "Tactics",
+      rows: [
+        { label: "Runs completed", value: "0" },
+        { label: "Best run", value: "—" },
+        { label: "Marks / round", value: "2.10" },
+        { label: "Darts", value: "30" },
+      ],
+    });
+  });
+
   it("summariseCricketStep reads the game's own results snapshot", () => {
     const summary = summariseCricketStep(
       ctxWithSeat({
@@ -347,5 +371,6 @@ describe("summarise*Step wrappers", () => {
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
     expect(summariseCricketStep(ctx)).toBeNull();
+    expect(summariseTacticsStep(ctx)).toBeNull();
   });
 });

@@ -26,6 +26,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Eligibility: the ruleset version is listed on both the server and the client | V1 | Single | |
 | A step whose game is not eligible is refused, at build time and at start | V1 | Single | |
 | Eligible games: Ten Up One Down, Score Training, 121, Around the Clock | V1 | Single | |
+| Eligible game: Tactics (timed run) | V1 | Single | |
 | The step's minutes are bounded by the wrapped game's own range | V1 | Single | |
 | Generated catalog tags | Dropped | All | `app/scripts/generate-tag-seed.ts` skips the `GAME` key by design, so this file's Tags table produces no `exercise_type_tags` rows. A routine step's tags come from the wrapped game's own `### Routine step` block instead — see Exercise type |
 | Standalone entry | Dropped | All | A game played on its own is simply that game, reached from `app/src/pages/games/`. The wrapper exists only to make a game a routine step; there is nothing for it to do outside a routine |
@@ -40,21 +41,22 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Tags
 
-**Derived, and never generated.** Every value below is the union of the four
+**Derived, and never generated.** Every value below is the union of the
 routine-eligible games' own `### Routine step` tag blocks
 (`../../rulesets/ten-up-one-down.md`, `../../rulesets/score-training.md`,
-`../../rulesets/121.md`, `../../rulesets/around-the-clock.md`). It describes
+`../../rulesets/121.md`, `../../rulesets/around-the-clock.md`,
+`../../rulesets/tactics.md`). It describes
 what a GAME step can be, not what one is: no single step is all of these, and
 the wrapper itself has no skill, mechanic or difficulty. See Exercise type for
 why nothing reads it.
 
 | Axis | Tags |
 | --- | --- |
-| Skill | CHECKOUT (primary), DOUBLES, SCORING, ACCURACY |
+| Skill | CHECKOUT (primary), DOUBLES, SCORING, ACCURACY, BULL |
 | Session role | CORE, FINISHER, WARM_UP |
 | Format | SOLO |
-| Difficulty | BEGINNER (Score Training), INTERMEDIATE (Around the Clock — 1 dart), ADVANCED (Ten Up One Down / 121 / Around the Clock — 2 darts), EXPERT (Around the Clock — 3 darts) |
-| Mechanic | COUNTDOWN, LADDER, ACCUMULATION, SEQUENTIAL |
+| Difficulty | BEGINNER (Score Training), INTERMEDIATE (Around the Clock — 1 dart), ADVANCED (Ten Up One Down / 121 / Tactics / Around the Clock — 2 darts), EXPERT (Around the Clock — 3 darts) |
+| Mechanic | COUNTDOWN, LADDER, ACCUMULATION, SEQUENTIAL, TERRITORIAL |
 | Pressure | SETBACK |
 
 Two rows are narrower than the union, for reasons in the vocabulary rather
@@ -92,8 +94,9 @@ than the rules:
 rule kernel, because it holds no rules to fold. **It is not a claim about the
 game a step wraps.** Each eligible game's kernel is its own row in
 `scripts/engine-kernels.txt` — Ten Up One Down and 121 are `CHECKOUT`, Score
-Training is `VISIT_POINTS`, Around the Clock is `TRACK` — and reading this
-file's header as the step's kernel would be wrong for all four.
+Training is `VISIT_POINTS`, Around the Clock is `TRACK`, Tactics is `MARKS` —
+and reading this file's header as the step's kernel would be wrong for all of
+them.
 
 The field cannot be left out: `scripts/check-game-rules.sh` requires a
 `Kernel:` header wherever `Entry points:` is required, and its six legal
@@ -120,7 +123,7 @@ The table still has to be here and still has to be valid: the gate requires a
   minutes. The routine adds no goal on top.
 - A good run is a good run of that game. Every number in the step summary is
   the game's — Ten Up One Down's ladder, Score Training's points, 121's
-  ladder, Around the Clock's laps and accuracy (§17 Game Exercise).
+  ladder, Around the Clock's laps and accuracy, Tactics' runs (§17 Game Exercise).
 
 ## Config & presets
 
@@ -134,9 +137,10 @@ A routine step may override the duration (`routine_steps.duration_value`);
 the step's minutes replace the template's and are written into the game's own
 `duration_type` / `duration_value` keys at start (`injectGameStepDuration`,
 `app/src/services/training-session.service.ts`). The minutes are rejected
-outside the wrapped game's own timed range — 3 to 30 for all four today
+outside the wrapped game's own timed range — 3 to 30 for all of them today
 (`tuodDurationBounds`, `scoreTrainingDurationBounds`,
-`oneTwentyOneDurationBounds`, `aroundTheClockDurationBounds`).
+`oneTwentyOneDurationBounds`, `aroundTheClockDurationBounds`,
+`marksDurationBounds`).
 
 ## How to practise
 
@@ -179,7 +183,7 @@ even where the game supports 1v1 standalone.
   not by the type system. A key added to one and not the other is a test
   failure, and nothing else catches it.
 - **Currently eligible:** `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`,
-  `AROUND_THE_CLOCK_V2` (D360, `decisions/game-engine/`). `121_V1` is
+  `AROUND_THE_CLOCK_V2` (D360, `decisions/game-engine/`), `TACTICS_V3`. `121_V1` is
   **not**: it is TARGET-only, with no timed mode, even though it declares the
   same capture pair as `121_V2`. Declaring the pair is necessary and not
   sufficient.

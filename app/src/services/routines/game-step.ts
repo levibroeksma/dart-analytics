@@ -53,6 +53,11 @@ export const ROUTINE_GAME_STEPS: Record<string, RoutineGameStepHook> = {
     applyStepDuration: minutesInto,
     minuteBounds: marksDurationBounds(),
   },
+  TACTICS_V3: {
+    rulesetVersionKey: "TACTICS_V3",
+    applyStepDuration: minutesInto,
+    minuteBounds: marksDurationBounds(),
+  },
 };
 
 export function routineGameStepHook(

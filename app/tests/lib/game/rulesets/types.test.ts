@@ -384,8 +384,9 @@ describe("RULESET_CONFIGS", () => {
     expect(RULESET_CONFIGS.CRICKET_V1).toBe(CricketConfig);
   });
 
-  it("registers CRICKET_V3 on the timed marks config", () => {
+  it("registers CRICKET_V3 and TACTICS_V3 on the timed marks config", () => {
     expect(RULESET_CONFIGS.CRICKET_V3).toBe(MarksTimedConfig);
+    expect(RULESET_CONFIGS.TACTICS_V3).toBe(MarksTimedConfig);
     expect(
       toSnapshot("CRICKET_V3", {
         duration_type: "MINUTES",

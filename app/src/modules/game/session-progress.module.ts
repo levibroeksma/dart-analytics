@@ -856,6 +856,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   CRICKET_V3: cricket,
   TACTICS_V1: tactics,
   TACTICS_V2: tactics,
+  TACTICS_V3: tactics,
   MICKEY_MOUSE_V1: mickeyMouse,
   BASEBALL_V1: baseball,
   KILLER_V1: killer,

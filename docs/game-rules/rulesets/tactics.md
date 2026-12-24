@@ -1,7 +1,7 @@
 # Tactics
 
-Current version: V1 (shipped 2026-10-06)
-Entry points: standalone
+Current version: V3 (shipped 2026-12-24)
+Entry points: standalone, routine step
 Game type: `TACTICS`
 Kernel: MARKS
 
@@ -34,9 +34,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Cut-throat / other cricket variants | V2+ | All | Wanted, unscheduled: each variant's win and scoring rules are undecided, and V2's 1v1 points fold would need a second scoring mode |
 | Minnesota Cricket (a tenth objective, Three-in-a-bed) | V2+ | All | Wanted, unscheduled: the nine objectives are an engine constant (`TACTICS_OBJECTIVES`, `app/src/modules/game/tactics.engine.module.ts:36`), so a tenth is a new engine branch and a config field V1 does not have; the rules also leave gaps (see Open questions) |
 | Three-in-a-bed bonus (points on closing) | V2+ | 2+ | Wanted, unscheduled: depends on Minnesota Cricket's tenth objective, and the source leaves open whether an opponent's closed state gates it |
-| Timed run (3–30 minutes) | V3 | Single | Scheduled for V3 (2026-12-24): a routine step needs a native clock, and V1 ends only on a close-out |
-| New run when time remains | V3 | Single | Scheduled for V3 (2026-12-24), with the timed run: closing out early must not end a timed run; the summary then shows runs completed and the best run |
-| Runs as a routine step (timed) | V3 | Single | Scheduled for V3 (2026-12-24): the point of this version is use in training routines, via the `GAME` exercise type |
+| Timed run (3–30 minutes) | V3 | Single | Ruleset version `TACTICS_V3` (2026-12-24): a routine step needs a native clock, and V1 ends only on a close-out |
+| New run when time remains | V3 | Single | `TACTICS_V3` (2026-12-24), with the timed run: closing out early must not end a timed run; the summary then shows runs completed and the best run |
+| Runs as a routine step (timed) | V3 | Single | `TACTICS_V3` (2026-12-24): the point of this version is use in training routines, via the `GAME` exercise type |
 | Timed run in 1v1 | V2+ | 1v1 | Wanted, unscheduled: a routine step seats one player, and a clock would need its own rule for two seats that both have open objectives |
 | Visit = up to 3 darts | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
@@ -47,6 +47,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 ## Tags
 
+### Standalone
+
 | Axis | Tags |
 | --- | --- |
 | Skill | SCORING (primary), DOUBLES, BULL |
@@ -56,6 +58,17 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Mechanic | TERRITORIAL |
 | Pressure | NONE |
 | Family | STANDARD |
+
+### Routine step
+
+| Axis | Tags |
+| --- | --- |
+| Skill | SCORING (primary), DOUBLES, BULL |
+| Session role | CORE |
+| Format | SOLO |
+| Difficulty | ADVANCED |
+| Mechanic | TERRITORIAL |
+| Pressure | NONE |
 
 ## Objective
 
@@ -207,9 +220,6 @@ With no completed run, the best run is blank.
 | **Three-in-a-bed bonus** | V2+ | Points added on closing it: the face values of the three darts.        |
 
 ## Capture
-
-Tactics is unbuilt; this is the capture shape its V1 is designed for, not an
-as-built description.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS and
   ANALYTICS + VISUAL_BOARD — a mark is read off

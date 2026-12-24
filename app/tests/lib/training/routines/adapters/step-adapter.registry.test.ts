@@ -169,6 +169,12 @@ describe("step adapter registry", () => {
     expect(adapter.panel).toBe("cricket");
   });
 
+  it("resolves the Tactics step to its own header and panel", () => {
+    const adapter = resolveStepAdapter("GAME:TACTICS_V3")!;
+    expect(adapter.headerLabel).toBe("tactics");
+    expect(adapter.panel).toBe("tactics");
+  });
+
   it("an unknown key resolves to nothing", () => {
     expect(resolveStepAdapter("GAME:501_V1")).toBeUndefined();
   });
@@ -201,6 +207,7 @@ describe("STEP_ADAPTERS titles", () => {
         "GAME:AROUND_THE_CLOCK_V2": "Around the Clock",
         "GAME:CRICKET_V3": "Cricket",
         "GAME:SCORE_TRAINING_V1": "Score Training",
+        "GAME:TACTICS_V3": "Tactics",
         "GAME:TUOD_V1": "Ten Up One Down",
         "HALVE_IT": "Halve-It",
         "HALVING_DOUBLES": "Halving Doubles",

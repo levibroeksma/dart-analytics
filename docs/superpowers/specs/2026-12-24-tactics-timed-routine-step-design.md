@@ -37,7 +37,7 @@ waits for the owner's approval of those frames.
 - Stage: one `EXERCISE_BLOCK`. Each visit is one `turns` row of 1–3 `darts` rows
   with no intent; `score` is the board score. Runs are folded, never stored.
 - No migration. One timestamp-named seed: the ruleset version, its capability
-  rows, a configuration template and one `GAME` exercise template.
+  rows and one `GAME` exercise template. Setup reuses the existing preset.
 
 ## Surfaces
 

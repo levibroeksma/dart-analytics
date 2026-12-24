@@ -25,6 +25,7 @@ import { pokerDartsValidator } from "@services/rulesets/poker-darts/poker-darts.
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
 import { cricketV3Validator } from "@services/rulesets/cricket/cricket.validator";
+import { tacticsV3Validator } from "@services/rulesets/tactics/tactics.validator";
 import { englishCricketValidator } from "@services/rulesets/english-cricket/english-cricket.validator";
 import { hareAndHoundsValidator } from "@services/rulesets/hare-and-hounds/hare-and-hounds.validator";
 import { footballDartsValidator } from "@services/rulesets/football-darts/football-darts.validator";
@@ -256,6 +257,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the timed Cricket validator for CRICKET_V3", () => {
     expect(getRulesetValidator("CRICKET_V3")).toBe(cricketV3Validator);
+  });
+
+  it("returns the timed Tactics validator for TACTICS_V3", () => {
+    expect(getRulesetValidator("TACTICS_V3")).toBe(tacticsV3Validator);
   });
 
   it("returns the Around the Clock V2 validator for AROUND_THE_CLOCK_V2", () => {

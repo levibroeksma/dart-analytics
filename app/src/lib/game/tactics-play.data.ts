@@ -6,9 +6,12 @@ import {
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
 import {
-  playUploadAndCompleteSession,
-  runPlayAgain,
-} from "@lib/game/play-lifecycle";
+  marksClockActions,
+  marksRunsResult,
+  playMarksAgain,
+  resumeMarksCountdown,
+} from "@lib/game/marks-timed-play";
+import { playUploadAndCompleteSession } from "@lib/game/play-lifecycle";
 import {
   duelWinningSideKey,
   marksNumberTargets,
@@ -41,10 +44,14 @@ import {
   TACTICS_OBJECTIVES,
   TacticsEngine,
 } from "@modules/game/tactics.engine.module";
-import { marksPerRound } from "@modules/game/marks-close.module";
+import { marksPerRound, marksTotals } from "@modules/game/marks-close.module";
 
 const GAME_TYPE_KEY = "TACTICS";
-const RESUMABLE = new Set<RulesetVersionKey>(["TACTICS_V1", "TACTICS_V2"]);
+const RESUMABLE = new Set<RulesetVersionKey>([
+  "TACTICS_V1",
+  "TACTICS_V2",
+  "TACTICS_V3",
+]);
 
 const NUMBER_TARGETS: TacticsTapTarget[] =
   marksNumberTargets(TACTICS_OBJECTIVES);
@@ -54,16 +61,20 @@ const LOW_TARGETS: TacticsTapTarget[] = Array.from({ length: 14 }, (_, i) => ({
   label: String(14 - i),
 }));
 
-/** One seat's results row: darts, MPR to 2 dp, bull hits, the dart each objective closed on. */
+/** One seat's results row: darts, MPR to 2 dp, bull hits, the dart each objective closed on; against the clock, over every run (`marksRunsResult`). */
 export function tacticsSeatResult(seat: TacticsSeatState): TacticsSeatResult {
   return {
     participantRef: seat.participantRef,
     sideKey: seat.sideKey,
     darts: seat.dartsThrown,
     marksPerRound: marksPerRound(seat).toFixed(2),
-    bulls: seat.objectiveHits[TACTICS_OBJECTIVES.indexOf(BULL_TARGET_NUMBER)],
+    bulls:
+      marksTotals(seat).objectiveHits[
+        TACTICS_OBJECTIVES.indexOf(BULL_TARGET_NUMBER)
+      ],
     points: seat.points,
     dartsToClose: [...seat.closedAtDart],
+    ...marksRunsResult(seat),
   };
 }
 
@@ -93,6 +104,7 @@ const tacticsPlayMethods1 = {
     return foldTacticsState(
       { stages: this.$store.game.stages, turns: this.$store.game.turns },
       config,
+      this.$store.game.timerExpired ?? false,
     );
   },
 };
@@ -136,14 +148,9 @@ const tacticsPlayMethods2 = {
     return playUploadAndCompleteSession(this, computeStats);
   },
 
-  /**
-   * Replays the same configuration template the first session used, under
-   * the session's own ruleset key, with no overrides.
-   */
+  /** Replays under the session's own ruleset key, with its minutes when timed. */
   playAgain(this: TacticsPlayContext) {
-    const key = this.$store.game.rulesetVersionKey;
-    if (!key) return Promise.resolve();
-    return runPlayAgain(this, GAME_TYPE_KEY, key, (engine) =>
+    return playMarksAgain(this, GAME_TYPE_KEY, (engine) =>
       engine instanceof TacticsEngine ? engine : null,
     );
   },
@@ -153,8 +160,13 @@ export function tacticsPlay() {
   return {
     ...playScreenState<TacticsEngine, TacticsResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
+    ...boardPlayActions({
+      gameTypeKey: GAME_TYPE_KEY,
+      resume: resumeEngine,
+      afterInit: resumeMarksCountdown<TacticsEngine>,
+    }),
     ...playScreenActions(),
+    ...marksClockActions(),
 
     ring: "SINGLE" as TacticsRing,
     ...tacticsPlayMethods1,

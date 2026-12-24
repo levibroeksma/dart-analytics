@@ -15,6 +15,7 @@ describe("routine game steps", () => {
       "AROUND_THE_CLOCK_V2",
       "CRICKET_V3",
       "SCORE_TRAINING_V1",
+      "TACTICS_V3",
       "TUOD_V1",
     ]);
   });
@@ -50,6 +51,9 @@ describe("routine game steps", () => {
     const cricket: Record<string, unknown> = {};
     ROUTINE_GAME_STEPS.CRICKET_V3.applyStepDuration(cricket, 12);
     expect(cricket).toEqual({ duration_type: "MINUTES", duration_value: 12 });
+    const tactics: Record<string, unknown> = {};
+    ROUTINE_GAME_STEPS.TACTICS_V3.applyStepDuration(tactics, 12);
+    expect(tactics).toEqual({ duration_type: "MINUTES", duration_value: 12 });
     const atc: Record<string, unknown> = {
       path_direction: "LOW_TO_HIGH",
       odds_first: false,
@@ -77,6 +81,10 @@ describe("routine game steps", () => {
       max: 30,
     });
     expect(ROUTINE_GAME_STEPS.CRICKET_V3.minuteBounds).toEqual({
+      min: 3,
+      max: 30,
+    });
+    expect(ROUTINE_GAME_STEPS.TACTICS_V3.minuteBounds).toEqual({
       min: 3,
       max: 30,
     });
