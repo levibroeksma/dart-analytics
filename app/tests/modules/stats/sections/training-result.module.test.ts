@@ -166,6 +166,41 @@ describe("trainingResultBuckets", () => {
       },
     });
   });
+
+  it("keeps a 1-20 run and a 1-20 plus bull run in separate groups", () => {
+    const numbers = Array.from({ length: 20 }, (_, i) => i + 1);
+    const v4Rows = (
+      sessionId: string,
+      targetSet: string,
+      targetOrder: number[],
+    ) =>
+      rowsFor(
+        {
+          sessionId,
+          rulesetVersionKey: "SINGLES_V4",
+          configuration: {
+            ...SINGLES_CONFIG,
+            target_set: targetSet,
+            target_order: targetOrder,
+          },
+        },
+        [hit(1, "TREBLE")],
+      );
+
+    const { sessions } = sessionSteps([
+      ...v4Rows("numbers", "NUMBERS_ONLY", numbers),
+      ...v4Rows("bull", "NUMBERS_AND_BULL", [...numbers, 25]),
+    ]);
+    const [bucket] = trainingResultBuckets(sessions, CTX);
+    const group = { sessions: 1, total: 3, best: 3 };
+
+    expect(bucket!.metrics).toEqual({
+      "SINGLES_V4|difficulty=EASY|scoring_mode=STANDARD|target_set=NUMBERS_ONLY":
+        group,
+      "SINGLES_V4|difficulty=EASY|scoring_mode=STANDARD|target_set=NUMBERS_AND_BULL":
+        group,
+    });
+  });
 });
 
 describe("trainingResultBuckets bucket series", () => {

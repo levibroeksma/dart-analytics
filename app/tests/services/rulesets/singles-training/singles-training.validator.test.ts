@@ -3,6 +3,7 @@ import {
   singlesTrainingValidator,
   singlesTrainingV2Validator,
   singlesTrainingV3Validator,
+  singlesTrainingV4Validator,
 } from "@services/rulesets/singles-training/singles-training.validator";
 import type { DartFactInput } from "@routes/types";
 
@@ -349,5 +350,55 @@ describe("singlesTrainingV3Validator.validateConfig", () => {
       inputModeKey: "VISUAL_BOARD",
     });
     expect(result.valid).toBe(true);
+  });
+});
+
+describe("singlesTrainingV4Validator.validateConfig", () => {
+  const numbersOnly = {
+    ...validConfigV3,
+    target_set: "NUMBERS_ONLY",
+    target_order: validConfig.target_order.slice(0, 20),
+  };
+  const KEYPAD = {
+    captureModeKey: "RECREATIONAL",
+    inputModeKey: "DETAILED_DARTS",
+  } as const;
+  const BOARD = {
+    captureModeKey: "ANALYTICS",
+    inputModeKey: "VISUAL_BOARD",
+  } as const;
+
+  it("accepts STANDARD and ONE_EIGHTY under both capture modes", () => {
+    for (const scoring_mode of ["STANDARD", "ONE_EIGHTY"])
+      for (const mode of [KEYPAD, BOARD])
+        expect(
+          singlesTrainingV4Validator.validateConfig({
+            config: { ...numbersOnly, scoring_mode },
+            ...mode,
+          }).valid,
+        ).toBe(true);
+  });
+
+  it("accepts ACCURACY on the board and refuses it on the keypad", () => {
+    const config = { ...numbersOnly, scoring_mode: "ACCURACY" };
+    expect(
+      singlesTrainingV4Validator.validateConfig({ config, ...BOARD }).valid,
+    ).toBe(true);
+    expect(
+      singlesTrainingV4Validator.validateConfig({ config, ...KEYPAD }).valid,
+    ).toBe(false);
+  });
+
+  it("refuses ONE_EIGHTY with the bull in the target set", () => {
+    expect(
+      singlesTrainingV4Validator.validateConfig({
+        config: {
+          ...validConfigV3,
+          target_set: "NUMBERS_AND_BULL",
+          scoring_mode: "ONE_EIGHTY",
+        },
+        ...BOARD,
+      }).valid,
+    ).toBe(false);
   });
 });

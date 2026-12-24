@@ -9,6 +9,7 @@ import type {
   SinglesSnapshot,
   SinglesV2Snapshot,
   SinglesV3Snapshot,
+  SinglesV4Snapshot,
 } from "@lib/types";
 
 const seat = (n: number, side: string) => ({
@@ -31,7 +32,8 @@ const CONFIGS: Record<
     config:
       | Seated<SinglesSnapshot>
       | Seated<SinglesV2Snapshot>
-      | Seated<SinglesV3Snapshot>;
+      | Seated<SinglesV3Snapshot>
+      | Seated<SinglesV4Snapshot>;
   }
 > = {
   "v1 duo": {
@@ -63,6 +65,18 @@ const CONFIGS: Record<
       scoringMode: "ACCURACY",
       ...POINTS,
       seats: seats(3),
+    },
+  },
+  "v4 one-eighty duo": {
+    key: "SINGLES_V4",
+    config: {
+      orderMode: "LOW_TO_HIGH",
+      targetSet: "NUMBERS_ONLY",
+      targetOrder: ASCENDING.slice(0, 20),
+      difficulty: "EASY",
+      scoringMode: "ONE_EIGHTY",
+      ...POINTS,
+      seats: seats(2),
     },
   },
 };

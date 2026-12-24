@@ -4,6 +4,7 @@ import type {
   SinglesSnapshot,
   SinglesV2Snapshot,
   SinglesV3Snapshot,
+  SinglesV4Snapshot,
 } from "@lib/types";
 import { numbersPath, targetAt } from "./board-progression.module";
 import { registerEngineFactory } from "./engine.registry";
@@ -39,7 +40,8 @@ import { endedRefusal, visitOpenUnder } from "./turn-log.module";
 type SinglesEngineConfig =
   | Seated<SinglesSnapshot>
   | Seated<SinglesV2Snapshot>
-  | Seated<SinglesV3Snapshot>;
+  | Seated<SinglesV3Snapshot>
+  | Seated<SinglesV4Snapshot>;
 
 function initialSeatState(seat: SeatFact): SinglesTrainingSeatState {
   return {
@@ -65,17 +67,19 @@ export function initialSinglesTrainingState(
   };
 }
 
-function requiredHitsFor(
-  difficulty: SinglesEngineConfig["difficulty"],
-): number {
-  if (difficulty === "HARD") return 1;
-  if (difficulty === "EXTREME") return 2;
-  return 0;
-}
+/** How many of a visit's three darts must hit the target to stay in the match. */
+const REQUIRED_HITS: Record<SinglesEngineConfig["difficulty"], number> = {
+  EASY: 0,
+  HARD: 1,
+  EXTREME: 2,
+  PROFESSIONAL: 3,
+};
 
 /** `scoringMode` is absent on every V1/V2 config; reads as `"STANDARD"` —
  * the ring-quality point ladder both those versions have always used. */
-function scoringModeOf(config: SinglesEngineConfig): "STANDARD" | "ACCURACY" {
+function scoringModeOf(
+  config: SinglesEngineConfig,
+): SinglesV4Snapshot["scoringMode"] {
   return "scoringMode" in config ? config.scoringMode : "STANDARD";
 }
 
@@ -100,6 +104,18 @@ const ACCURACY_POINTS: PointsTable = {
   bull: { OUTER_BULL: 1, INNER_BULL: 1 },
 };
 
+/** One-eighty scoring: single 1, double 1, treble 3, whatever the config's ring points; the bull is never a target. */
+const ONE_EIGHTY_POINTS: PointsTable = {
+  number: {
+    SINGLE: 1,
+    INNER_SINGLE: 1,
+    OUTER_SINGLE: 1,
+    DOUBLE: 1,
+    TREBLE: 3,
+  },
+  bull: {},
+};
+
 /** Standard scoring: the configured single/double/treble values; outer bull as a single, inner as a double. */
 function standardPoints(config: SinglesEngineConfig): PointsTable {
   const { pointsSingle: s, pointsDouble: d, pointsTreble: t } = config;
@@ -115,6 +131,14 @@ function standardPoints(config: SinglesEngineConfig): PointsTable {
   };
 }
 
+/** The points table the config's scoring mode names. */
+function pointsFor(config: SinglesEngineConfig): PointsTable {
+  const mode = scoringModeOf(config);
+  if (mode === "ACCURACY") return ACCURACY_POINTS;
+  if (mode === "ONE_EIGHTY") return ONE_EIGHTY_POINTS;
+  return standardPoints(config);
+}
+
 const TO_TRACK = {
   IN_PROGRESS: "IN_PROGRESS",
   COMPLETE: "DONE",
@@ -127,24 +151,20 @@ const FROM_TRACK = {
 } as const;
 
 /**
- * Singles Training as Track policies: the configured 21-target path, any
- * ring or either bull is a hit, points from the STANDARD or ACCURACY table,
- * three-dart visits; a visit below the difficulty's mandatory hits is out,
- * before clearing BULL is checked.
+ * Singles Training as Track policies: the configured path (21 targets, or
+ * 20 without the bull), any ring or either bull is a hit, points from the
+ * scoring mode's table, three-dart visits; a visit below the difficulty's
+ * mandatory hits is out, before clearing the last target is checked.
  */
 function singlesRules(config: SinglesEngineConfig): TrackRules<null> {
   const path = numbersPath(config.targetOrder);
-  const judge = outBelowHits<null>(requiredHitsFor(config.difficulty));
+  const judge = outBelowHits<null>(REQUIRED_HITS[config.difficulty]);
   const advance = advanceToEnd<null>(path.length - 1);
   return {
     doneMessage: SESSION_DONE,
     target: pathTarget(path),
     hit: anyRingEitherBull,
-    points: pointsTable(
-      scoringModeOf(config) === "ACCURACY"
-        ? ACCURACY_POINTS
-        : standardPoints(config),
-    ),
+    points: pointsTable(pointsFor(config)),
     visitOpen: closeAfter(3),
     onVisitClose: (seat) => {
       const judged = judge(seat);
@@ -196,7 +216,7 @@ export function applySinglesTrainingDart(
  * Folds the whole fact log into the session's state, mirroring
  * `foldAroundTheClockState`. Under EASY, score-compare (highest
  * training-point total) decides the match exactly as before. Under
- * HARD/EXTREME, the instant any seat fails its mandatory-hit requirement
+ * every other difficulty, the instant any seat fails its mandatory-hit requirement
  * (`status: "LOST"`), the match ends immediately via `eliminationWinner` —
  * the same Bob's-27 pattern — regardless of any other seat's own progress.
  */
@@ -259,13 +279,13 @@ const NO_INTENT: DartIntent = {
 };
 
 /**
- * Singles Training's rules for the dart engine shell, serving V1–V3: 21
- * targets, three darts each, scored per ring. Refused once the match has
+ * Singles Training's rules for the dart engine shell, serving V1–V4: one
+ * visit of three darts per target, scored per ring. Refused once the match has
  * ended.
  */
 const singlesSpec: DartGameSpec<SinglesEngineConfig, SinglesTrainingState> = {
   rulesetVersionKey: "SINGLES_V1",
-  rulesetVersionKeys: ["SINGLES_V2", "SINGLES_V3"],
+  rulesetVersionKeys: ["SINGLES_V2", "SINGLES_V3", "SINGLES_V4"],
   stageOwnership: "PER_SEAT",
   fold: foldSinglesTrainingState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : MATCH_ENDED),
@@ -287,8 +307,8 @@ const singlesSpec: DartGameSpec<SinglesEngineConfig, SinglesTrainingState> = {
 
 /**
  * Singles Training engine (Pattern 18), built by the dart engine shell; one
- * class for V1–V3, the key passed per factory. EASY decides by
- * score-compare; HARD/EXTREME can end the match by elimination.
+ * class for V1–V4, the key passed per factory. EASY decides by
+ * score-compare; the other difficulties can end the match by elimination.
  */
 export class SinglesTrainingEngine extends dartGameEngineClass(singlesSpec) {}
 
@@ -314,3 +334,11 @@ export const singlesTrainingV3EngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(singlesTrainingV3EngineFactory);
+
+export const singlesTrainingV4EngineFactory = dartGameEngineFactory(
+  singlesSpec,
+  SinglesTrainingEngine,
+  "SINGLES_V4",
+);
+
+registerEngineFactory(singlesTrainingV4EngineFactory);
