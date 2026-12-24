@@ -1,9 +1,15 @@
+import {
+  DIFFICULTY_GROUP,
+  levelChips,
+  quoted,
+  skillGroup,
+  tagChips,
+} from "@lib/catalog/filter";
 import type {
-  DifficultyLevel,
+  FilterChip,
   FilterSheetGroup,
   GameCardFacts,
   GamesFilter,
-  GamesFilterChip,
   GamesOrder,
   OpponentKey,
   PlayerCount,
@@ -16,17 +22,6 @@ const PLAYER_COUNTS: readonly PlayerCount[] = [1, 2, 3, 4];
 const FILTER_OPPONENTS: readonly { key: OpponentKey; name: string }[] = [
   { key: "GUEST", name: "Guest" },
   { key: "DARTBOT", name: "DartBot" },
-];
-
-/** The difficulty levels the filter sheet offers, with their labels. */
-const FILTER_LEVELS: readonly {
-  level: DifficultyLevel;
-  name: string;
-}[] = [
-  { level: 1, name: "Beginner" },
-  { level: 2, name: "Intermediate" },
-  { level: 3, name: "Advanced" },
-  { level: 4, name: "Expert" },
 ];
 
 /** The skills the filter sheet offers: catalog `SKILL` tag keys with their names. */
@@ -113,8 +108,8 @@ export function activeFilterCount(filter: GamesFilter): number {
 }
 
 /** The applied-filter chips, one per set facet value, in sheet order. */
-export function filterChips(filter: GamesFilter): GamesFilterChip[] {
-  const players: GamesFilterChip[] =
+export function filterChips(filter: GamesFilter): FilterChip[] {
+  const players: FilterChip[] =
     filter.players === null
       ? []
       : [
@@ -129,13 +124,8 @@ export function filterChips(filter: GamesFilter): GamesFilterChip[] {
     ...FILTER_OPPONENTS.filter((o) => filter.opponents.includes(o.key)).map(
       (o) => ({ key: `opponent:${o.key}`, label: o.name }),
     ),
-    ...FILTER_LEVELS.filter((l) => filter.levels.includes(l.level)).map(
-      (l) => ({ key: `level:${l.level}`, label: l.name }),
-    ),
-    ...FILTER_SKILLS.filter((s) => filter.skills.includes(s.key)).map((s) => ({
-      key: `skill:${s.key}`,
-      label: s.name,
-    })),
+    ...levelChips(filter.levels),
+    ...tagChips("skill", FILTER_SKILLS, filter.skills),
   ];
 }
 
@@ -154,13 +144,6 @@ export function withoutChip(filter: GamesFilter, key: string): GamesFilter {
     next.skills = next.skills.filter((skill) => skill !== value);
   }
   return next;
-}
-
-/** `list` with `value` added, or removed when already present. */
-export function toggled<T>(list: readonly T[], value: T): T[] {
-  return list.includes(value)
-    ? list.filter((item) => item !== value)
-    : [...list, value];
 }
 
 /**
@@ -186,8 +169,6 @@ export function orderRanks<T>(
         : [...cards];
   return new Map(sorted.map((card, index) => [keyOf(card), index]));
 }
-
-const quoted = (key: string) => `'${key}'`;
 
 /** The filter sheet's facets, in sheet order, bound to `gamesIndex()`'s draft setters. */
 export const FILTER_SHEET_GROUPS: readonly FilterSheetGroup[] = [
@@ -217,27 +198,8 @@ export const FILTER_SHEET_GROUPS: readonly FilterSheetGroup[] = [
     selectedExpr: "draft.opponents.includes($value)",
     selectExpr: "toggleDraftOpponent($value)",
   },
-  {
-    label: "Difficulty",
-    layout: "chips",
-    options: FILTER_LEVELS.map((level) => ({
-      value: String(level.level),
-      name: level.name,
-      level: level.level,
-    })),
-    selectedExpr: "draft.levels.includes($value)",
-    selectExpr: "toggleDraftLevel($value)",
-  },
-  {
-    label: "Skill",
-    layout: "chips",
-    options: FILTER_SKILLS.map((skill) => ({
-      value: quoted(skill.key),
-      name: skill.name,
-    })),
-    selectedExpr: "draft.skills.includes($value)",
-    selectExpr: "toggleDraftSkill($value)",
-  },
+  DIFFICULTY_GROUP,
+  skillGroup(FILTER_SKILLS),
   {
     label: "Order",
     layout: "track",
@@ -249,8 +211,3 @@ export const FILTER_SHEET_GROUPS: readonly FilterSheetGroup[] = [
     selectExpr: "setDraftOrder($value)",
   },
 ];
-
-/** An option's Alpine expression: `template` with `$value` replaced by the option's literal. */
-export function bindOption(template: string, value: string): string {
-  return template.replaceAll("$value", value);
-}

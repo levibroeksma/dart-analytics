@@ -584,15 +584,17 @@ Game Ruleset
 
 The exercise remains responsible for the exercise lifecycle and duration, while the game engine remains responsible for game mechanics.
 
-**Delegation boundary (implemented, migration `0040`; 2026-09-20):** a GAME step's own duration *is* the game's native timed-mode clock — not a separate step timer running alongside it — so the step's `ExerciseEngine` layer never wraps or races the `GameEngine`'s own expiry; the game ends the way its standalone timer would, and that end is the step's end. The server resolves this per step from a small eligibility table (`ROUTINE_GAME_STEPS`, `app/src/services/routines/game-step.ts`), keyed by the game ruleset version the step's template pins (`exercise_templates.game_ruleset_version_id`, §7's Template Layer chapter); the client mirrors it with its own adapter table (`STEP_ADAPTERS`, `app/src/lib/training/routines/adapters/step-adapter.registry.ts`, `07-Frontend/04-Modules-And-OOP.md`). The two tables are hand-mirrored, never a shared import — the client may never import server code — and are kept in agreement only by `step-adapter.registry.test.ts`, not by the type system.
+**Delegation boundary (implemented, migration `0040`; 2026-09-20):** a GAME step's own duration *is* the game's native timed-mode clock — not a separate step timer running alongside it — so the step's `ExerciseEngine` layer never wraps or races the `GameEngine`'s own expiry; the game ends the way its standalone timer would, and that end is the step's end. The server resolves this per step from a small eligibility table (`ROUTINE_GAME_STEPS`, `app/src/services/routines/game-step.ts`, collected from the files in `games/` beside it), keyed by the game ruleset version the step's template pins (`exercise_templates.game_ruleset_version_id`, §7's Template Layer chapter); the client mirrors it with its own adapter table (`STEP_ADAPTERS`, `app/src/lib/training/routines/adapters/step-adapter.registry.ts`, `07-Frontend/04-Modules-And-OOP.md`). The client may never import server code, so the two halves are never a shared import; `game-step.registry.test.ts` keeps them and the play page's panels equal.
+
+**One file per game (2026-12-24, D0661):** a routine game is three new files and one test, and edits no shared list: `app/src/lib/training/routines/games/<game>.game-step.ts` (labels, play factory, summary rows), `app/src/services/routines/games/<game>.game-step.ts` (minute bounds), `app/src/components/layout/training/routines/games/<Game>Step.astro` (its panel, for panel key `GAME:<ruleset version>`) and `app/tests/lib/training/routines/games/<game>.game-step.test.ts`. `import.meta.glob` collects each folder.
 
 A game is routine-eligible only when all of the following hold at once:
 
 - it has a native timed mode, so a step's minutes translate into that mode's own duration keys rather than a bolt-on clock;
 - its ruleset version declares both `ANALYTICS` and `VISUAL_BOARD` in `RULESET_CAPABILITIES` (§13);
-- the ruleset version key is listed in **both** `ROUTINE_GAME_STEPS` (server) and `STEP_ADAPTERS` (client).
+- the ruleset version has its file in each of the three `games/` folders.
 
-Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `BOBS27_V3` and `501_V3` (2026-12-24, D0655), `SHANGHAI_V4` (2026-12-24, D0657), `CRICKET_V3` (2026-12-24, [pending:cricket-v3-timed-runs]). `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
+The eligible games are the files in those folders; no document lists them. `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
 
 ---
 
@@ -893,7 +895,7 @@ duration: 30m
 
 Check out 61, then 62, up to 100 — six darts (two visits) each, X01 double-out. Two darts score 3, three score 2 (99 in three scores 3), four to six score 1, a miss scores 0. Rules: `docs/game-rules/training/exercises/catch-40.md`.
 
-**Implemented** (`CHECKOUT_SEQUENCE_V1`, `app/src/modules/training/exercises/checkout-sequence.engine.module.ts`, seed `0035`): configuration `{firstOutshot: 61, lastOutshot: 100, dartLimit: 6}`, each locked. Free aim — no dart carries an intended target; `score` is the board score. One `turns` row per visit; a visit closes on a checkout, a bust or its third dart, read from its darts via `resolveCheckoutAttempt`. A bust ends the visit and counts its unthrown darts toward the six. State carries points, checkouts, attempts, the current outshot, what is left and darts used in the attempt. The run completes itself once 100 is attempted, without waiting for the step timer; an attempt open at expiry is not scored. Every run starts at 61. Capture pair and upload path match 65 or More (D277). Routine step only in V1 (D423).
+**Implemented** (`CHECKOUT_SEQUENCE_V1`, `app/src/modules/training/exercises/checkout-sequence.engine.module.ts`, seed `0035`): configuration `{firstOutshot: 61, lastOutshot: 100, dartLimit: 6}`, each locked. Free aim — no dart carries an intended target; `score` is the board score. One `turns` row per visit; a visit closes on a checkout, a bust or its third dart, read from its darts via `resolveCheckoutAttempt`. A bust ends the visit and counts its unthrown darts toward the six. State carries points, checkouts, attempts, the current outshot, what is left and darts used in the attempt. The run completes itself once 100 is attempted, without waiting for the step timer; an attempt open at expiry is not scored. Every run starts at the first outshot. Two optional settings on the same key: `firstOutshot: 80`, and `bullFinish: false`, which makes a finish on the bullseye a bust (2026-12-24, D0660). Capture pair and upload path match 65 or More (D277). Routine step only in V1 (D423).
 
 ---
 
@@ -1094,7 +1096,7 @@ setup (fixed): 80 or more with darts 1 and 2
 
 Two free darts must total 80 or more; only then is the third thrown, at the current double. Setup and finish dart in the same visit clear the target; anything else retries it. A failed setup ends the visit after two darts. The run ends when the bullseye is cleared; the outer bull does not count. Rules: `docs/game-rules/training/exercises/frustration.md`.
 
-**Implemented** (`SETUP_FINISH_V1`, `app/src/modules/training/exercises/setup-finish.engine.module.ts`, seed `0098`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with its own judge, the kernel target being an index into the path (D0640). Darts 1 and 2 carry no intent; the finish dart carries the number and `DOUBLE`, or 25 and `INNER_BULL`. One `turns` row per attempt, two darts long when the setup failed. `ends` finishes the run on the bullseye and the step completes through `COMPLETES_ON_DART`; the step headline is `cleared`, with a setup rate (setups over attempts) and a finish rate (targets hit over setups). A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
+**Implemented** (`SETUP_FINISH_V1`, `app/src/modules/training/exercises/setup-finish.engine.module.ts`, seed `0098`): optional configuration `bullFinish: false`, which drops the bullseye from the path so the run ends on D20 (2026-12-24, D0660); folds through the Checkout kernel's `foldCheckoutVisits` with its own judge, the kernel target being an index into the path (D0640). Darts 1 and 2 carry no intent; the finish dart carries the number and `DOUBLE`, or 25 and `INNER_BULL`. One `turns` row per attempt, two darts long when the setup failed. `ends` finishes the run on the last target and the step completes through `COMPLETES_ON_DART`; the step headline is `cleared`, with a setup rate (setups over attempts) and a finish rate (targets hit over setups). A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
 
 ---
 
@@ -1230,17 +1232,21 @@ game:
 
 The exercise engine orchestrates the exercise while delegating game mechanics to the 501 `GameEngine`.
 
+A new game's GAME templates are described in that game's own rules file (`docs/game-rules/rulesets/`), not here, so parallel game branches do not edit the same place. The paragraphs below cover the templates seeded before that rule (2026-12-24).
+
 **Implemented (seed `0022`; 2026-09-20):** three GAME templates are seeded, each pinning one routine-eligible ruleset version (§11) — Finishing, pinned to `TUOD_V1` (seed `0021`); Score Training (timed), pinned to `SCORE_TRAINING_V1`; and 121 (timed), pinned to game type `ONE_TWENTY_ONE`'s `121_V2`. See §11 for the eligibility rule these three satisfy and `05-Database/06-Spec/02-Template-Layer.md` for the schema.
 
 **Implemented (seed `0028`; 2026-09-24):** three more GAME templates pin `AROUND_THE_CLOCK_V2` — Around the Clock 1, 2 and 3 darts: outer single only, low → high, the matching Intermediate/Hard/Pro difficulty, 10 minutes by default (the step's minutes replace it). The step reuses the standalone play surface (`app/src/components/layout/games/interfaces/AroundTheClock.astro`) and summarises laps, target reached and accuracy.
 
 **Implemented (seed `20261224183915`; 2026-12-24, D0654):** three GAME templates pin `SINGLES_V5` — Singles Training (1–20 and bull), PAW (1–20) and 180, all Easy and low → high, 10 minutes by default. A run that ends before the step's time is up starts the next one; the summary shows runs completed, best run and accuracy. The game panels on the play page share `GameStepPanel.astro`.
 
+**Implemented (seed `20261224183547`; 2026-12-24):** one GAME template pins `BULL_500_V2` — Bull 500, 10 minutes by default (the step's minutes replace it). A run that reaches 500 is followed by a new one until time is up. The step reuses `app/src/components/layout/games/interfaces/Bull500.astro` and summarises the runs completed, the best run and the useful unlock rate D0658.
+
 **Implemented (seed `20261224183646`; 2026-12-24):** two GAME templates pin `SHANGHAI_V4` — Shanghai 1 to 10 and Shanghai 11 to 20: Normal, score-only, 10 minutes by default (the step's minutes replace it). A run that finishes early starts over until the minutes are up; the step reuses the standalone play surface (`app/src/components/layout/games/interfaces/Shanghai.astro`) and summarises runs, best run and accuracy (D0657).
 
 **Implemented (seed `20261224182554_thirty_minute_session_routine.sql`; 2026-12-24):** two more GAME templates — Bob's 27 (timed), pinned to `BOBS27_V3`, and Speed 501, pinned to `501_V3` — and the system routine "Thirty-Minute Session" that uses them (`docs/game-rules/training/routines/thirty-minute-session.md`).
 
-**Implemented (seed `20261224183828`; 2026-12-24, [pending:cricket-v3-timed-runs]):** one GAME template pins `CRICKET_V3`, 10 minutes by default. Closing all seven objectives starts a new run until the step's time is up; the summary shows runs completed, best run, marks per round and darts.
+**Implemented (seed `20261224194728_alex_roy_finishing_routine`; 2026-12-24):** one GAME template pins `DOUBLES_TRAINING_V3` — Doubles Round: Hard, low → high, ending on the bull, 10 minutes by default. A run finished within the step starts again at the first target. The summary shows completed runs, the best run in darts, the target reached, darts and hit rate. The same seed adds the system routine "Alex Roy's Finishing Routine" (55 minutes), whose other steps are Catch 40 from 80 to 100 and Frustration on D1 to D20, both without a bull finish.
 
 ---
 
@@ -1562,7 +1568,7 @@ Adding a new game should continue to follow the existing GameEngine architecture
 
 A game-backed exercise should compose the existing game engine rather than duplicating its mechanics.
 
-A new game does not automatically become a routine step: §11's eligibility rule — native timed mode, `ANALYTICS`+`VISUAL_BOARD` capabilities, and an entry in both `ROUTINE_GAME_STEPS` and `STEP_ADAPTERS` — is what a game must additionally satisfy, and both tables are a deliberate manual step, not something the game-wiring pipeline (`07-Frontend/09-Adding-A-Game.md`) does for it. <!-- 2026-09-20 -->
+A new game does not automatically become a routine step: §11's eligibility rule — native timed mode, `ANALYTICS`+`VISUAL_BOARD` capabilities, and its files in the three `games/` folders — is what a game must additionally satisfy, and adding them is a deliberate manual step, not something the game-wiring pipeline (`07-Frontend/09-Adding-A-Game.md`) does for it. <!-- 2026-09-20 -->
 
 ---
 

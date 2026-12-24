@@ -1,4 +1,7 @@
-import { doublesTrainingV2Validator } from "@services/rulesets/doubles-training/doubles-training.validator";
+import {
+  doublesTrainingV2Validator,
+  doublesTrainingV3Validator,
+} from "@services/rulesets/doubles-training/doubles-training.validator";
 import { describe, it, expect } from "vitest";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import { mickeyMouseValidator } from "@services/rulesets/mickey-mouse/mickey-mouse.validator";
@@ -207,6 +210,12 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("MICKEY_MOUSE_V1")).toBe(mickeyMouseValidator);
   });
 
+  it("returns the Doubles Training V3 validator for DOUBLES_TRAINING_V3", () => {
+    expect(getRulesetValidator("DOUBLES_TRAINING_V3")).toBe(
+      doublesTrainingV3Validator,
+    );
+  });
+
   it("returns the Doubles Training V2 validator for DOUBLES_TRAINING_V2", () => {
     expect(getRulesetValidator("DOUBLES_TRAINING_V2")).toBe(
       doublesTrainingV2Validator,
@@ -247,6 +256,25 @@ describe("getRulesetValidator", () => {
 
   it("returns the Shanghai V2 validator for SHANGHAI_V2", () => {
     expect(getRulesetValidator("SHANGHAI_V2")).toBeDefined();
+  });
+
+  it("returns a Bull 500 V2 validator that takes the clock V1 refuses", () => {
+    const start = {
+      config: {
+        target: 500,
+        live_number: 20,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      },
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    };
+    expect(
+      getRulesetValidator("BULL_500_V2")?.validateConfig(start).valid,
+    ).toBe(true);
+    expect(
+      getRulesetValidator("BULL_500_V1")?.validateConfig(start).valid,
+    ).toBe(false);
   });
 
   it("returns the Shanghai V3 validator for SHANGHAI_V3", () => {

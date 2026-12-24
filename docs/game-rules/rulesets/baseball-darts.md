@@ -1,7 +1,7 @@
 # Baseball Darts
 
-Current version: V2 (shipped 2026-10-26)
-Entry points: standalone
+Current version: V3 (shipped 2026-12-24)
+Entry points: standalone, routine step
 Game type: `BASEBALL`
 Kernel: TRACK
 
@@ -20,6 +20,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Runs: single 1, double 2, treble 3 on the inning's number | V1 | All | |
 | Any other number, or the bull, scores no runs | V1 | All | |
 | Run ends after inning 9 | V1 | All | |
+| Timed: games of nine innings repeat until the clock ends; the best finished game counts | V3 | Single | Owner, 2026-12-24: a finished run starts a new one until the step's time is up. Ruleset `BASEBALL_V2`; nine innings stays on `BASEBALL_V1`, so the two totals never share a personal best |
+| Routine step | V3 | Single | The timed mode is the native clock a step needs (`../training/exercises/game.md`) |
 | Extra innings | V2+ | 2+ | Wanted, unscheduled: Multiplayer (V2) now yields ties, but V2 ends a tie as a tie; extra innings need a path past inning 9 and an answer to the inning-21 question (Open questions) |
 | Bullseye Tiebreaker | V2+ | 2+ | Wanted, unscheduled: V2 ends a tie as a tie; the tiebreaker needs a bull-only phase after inning 9 that the nine-number path has no place for |
 | 7th Inning Stretch | V2+ | All | Wanted, unscheduled: a scoring switch V1 does not need |
@@ -39,6 +41,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 ## Tags
 
+### Standalone
+
 | Axis | Tags |
 | --- | --- |
 | Skill | ACCURACY (primary) |
@@ -49,10 +53,22 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Pressure | NONE |
 | Family | NOVELTY |
 
+### Routine step
+
+| Axis | Tags |
+| --- | --- |
+| Skill | ACCURACY (primary) |
+| Session role | WARM_UP, CORE |
+| Format | SOLO |
+| Difficulty | BEGINNER |
+| Mechanic | SEQUENTIAL, ACCUMULATION |
+| Pressure | NONE |
+
 ## Objective
 
 **Single:** score as many runs as possible over nine innings. The maximum is
-81 (three trebles every inning).
+81 (three trebles every inning). Timed (V3): the best finished game before
+time runs out.
 
 **1v1:** most runs after nine innings wins; equal runs is a tie (V2).
 
@@ -63,6 +79,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 1 seat; 1v1 (V2) | Shown |
+| Duration | Nine innings; Time, 3 to 30 minutes, 10 by default (V3) | Shown with 1 seat |
 | Innings | 9 | Shown, locked |
 | Scoring | Runs by ring | Shown, locked |
 
@@ -82,12 +99,20 @@ Three darts at the inning's number; one visit per inning.
 
 **Single:** after inning 9.
 
+**Single, timed (V3):** inning 9 starts the next game at inning 1 with no
+runs. When time runs out, the visit at the board is played out and the session
+ends. With no dart thrown, one visit is played.
+
 **1v1:** after both seats close inning 9; seats alternate visits within an
 inning. Most runs wins; equal runs is a tie, with no tiebreak (V2).
 
 ### Result
 
 Total runs, and runs per inning.
+
+**Single, timed (V3):** the best finished game, games completed, and the runs,
+runs per inning and accuracy of every game. An unfinished game counts in the
+totals, never as a completed or best game.
 
 **1v1:** the winning seat beside both seats' runs, or a tie (V2).
 
@@ -130,6 +155,11 @@ V1's capture shape, as built (2026-10-18), taken from Shanghai's. Ruleset
   landed; `score` = the dart's **board** score — never its runs.
 - **Stage type:** one `EXERCISE_BLOCK` per seat for the whole game
   (`PER_SEAT`), as Shanghai. An inning is a turn, not a stage.
+- **Timed (V3):** ruleset `BASEBALL_V2` (seed `20261224183516`), config
+  `duration_type` `MINUTES` and `duration_value`. The same facts: turn n
+  (from 0) is inning n mod 9 + 1 of game n ÷ 9 + 1, rounded down. The same
+  seed adds one routine step template, 10 minutes by default; the step's
+  minutes replace it.
 - **Derived, never stored:** runs per dart, per inning and in total.
 
 ## Glossary
@@ -137,6 +167,7 @@ V1's capture shape, as built (2026-10-18), taken from Shanghai's. Ruleset
 | Term | Version | Meaning |
 | --- | --- | --- |
 | **Innings** | V1 | Nine visits, inning n at number n |
+| **Timed** | V3 | Games of nine innings repeat until the clock ends; the best finished game counts |
 | **Runs** | V1 | 1, 2 or 3 per dart in the inning's number, by ring |
 | **Bullseye Baseball** | V2+ | Runs count only if a dart in the inning hit the bull |
 | **Extra innings** | V2+ | Innings 10, 11, … to break a tie |

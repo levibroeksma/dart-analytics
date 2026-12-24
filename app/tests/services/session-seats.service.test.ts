@@ -571,6 +571,23 @@ describe("rejectSeatRequest for Baseball", () => {
   });
 });
 
+describe("rejectSeatRequest — BASEBALL_V2", () => {
+  it("seats one player: the timed session is solo", () => {
+    const seat = (sideKey: string) => ({
+      participantTypeKey: "PLAYER" as const,
+      sideKey,
+      displayName: `Seat ${sideKey}`,
+    });
+    expect(rejectSeatRequest([seat("A")], "BASEBALL_V2")).toBeNull();
+    expect(
+      rejectSeatRequest(
+        [seat("A"), { ...seat("B"), participantTypeKey: "GUEST" }],
+        "BASEBALL_V2",
+      ),
+    ).toContain("supports at most 1 seat");
+  });
+});
+
 describe("rejectSeatRequest — KILLER_V1", () => {
   const seat = (sideKey: string) => ({
     participantTypeKey: "GUEST" as const,
@@ -1288,6 +1305,15 @@ describe("rejectTimedSeats", () => {
       rejectTimedSeats("501_V3", { duration_type: "MATCH" }, [player, guest]),
     ).toBeNull();
     expect(rejectTimedSeats("121_V1", speed, [player, guest])).toBeNull();
+  });
+});
+
+describe("rejectSeatRequest for Doubles Training V3", () => {
+  it("refuses a second seat", () => {
+    expect(rejectSeatRequest([player], "DOUBLES_TRAINING_V3")).toBeNull();
+    expect(rejectSeatRequest([player, guest], "DOUBLES_TRAINING_V3")).toContain(
+      "supports at most 1 seat",
+    );
   });
 });
 

@@ -16,6 +16,26 @@ const STAT_ROWS = [
   },
 ] as const;
 
+/** A timed run's rows: whole games only for the best, every dart for the total. */
+const TIMED_ROWS = [
+  {
+    label: "Best game",
+    key: "bestGame",
+    hero: true,
+    skeletonWidth: "w-30",
+    fallback: "'—'",
+  },
+  {
+    label: "Games completed",
+    key: "gamesCompleted",
+    side: true,
+    skeletonWidth: "w-6",
+  },
+  { label: "Accuracy", key: "accuracy", side: true, skeletonWidth: "w-11" },
+  { label: "Total runs", key: "totalRuns", skeletonWidth: "w-7" },
+  { label: "Darts thrown", key: "totalDarts", skeletonWidth: "w-7" },
+] as const;
+
 const WINNER_EXPR =
   "resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1";
 
@@ -23,14 +43,26 @@ const INNING_LABELS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 ---
 
 <ResultsModalShell overline="Baseball Darts · Summary">
-  <SinglePlayerSummary statRows={STAT_ROWS}>
-    <TargetGrid
-      title="Runs per inning"
-      labels={INNING_LABELS}
-      valuesExpr="resultsSnapshot?.seats?.[0]?.runsPerInning"
-      cols={3}
-    />
-  </SinglePlayerSummary>
+  <template x-if="isTimed()">
+    <SinglePlayerSummary statRows={TIMED_ROWS}>
+      <TargetGrid
+        title="Runs per inning · all games"
+        labels={INNING_LABELS}
+        valuesExpr="resultsSnapshot?.seats?.[0]?.runsPerInning"
+        cols={3}
+      />
+    </SinglePlayerSummary>
+  </template>
+  <template x-if="!isTimed()">
+    <SinglePlayerSummary statRows={STAT_ROWS}>
+      <TargetGrid
+        title="Runs per inning"
+        labels={INNING_LABELS}
+        valuesExpr="resultsSnapshot?.seats?.[0]?.runsPerInning"
+        cols={3}
+      />
+    </SinglePlayerSummary>
+  </template>
   <ComparisonSummary
     statRows={STAT_ROWS}
     winnerExpr={WINNER_EXPR}

@@ -46,6 +46,8 @@ import type {
   BoardMarker,
   CatalogTag,
   CatalogTagsResponse,
+  DifficultyLevel,
+  FilterChip,
   PreviewSegment,
   SectionRingPaths,
 } from "@lib/types";
@@ -146,7 +148,6 @@ export type GameStepPlayContext = {
   timer?: { stop(): void } | null;
   hasActiveSession?: boolean;
   finished?: boolean;
-  remainingLabel?(): string;
   togglePause?(): void;
   uploadAndCompleteSession(): Promise<void>;
   abandonAndExit(): Promise<void>;
@@ -321,6 +322,7 @@ export type RoutinePlayContext = ExerciseReadouts & {
     game: {
       loading: boolean;
       timerPaused?: boolean;
+      timerRemainingMs?: number | null;
       configSnapshot?: { durationType?: string } | null;
       reset(): void;
       startSession(input: unknown): void;
@@ -548,6 +550,17 @@ export type CatalogGroup = {
   })[];
 };
 
+/** How the exercise picker orders its cards. */
+export type ExerciseOrder = "A_Z" | "EASIEST" | "HARDEST";
+
+/** The exercise picker's filter: every set facet must hold; within a facet, any value does. */
+export type ExerciseFilter = {
+  roles: string[];
+  levels: DifficultyLevel[];
+  skills: string[];
+  order: ExerciseOrder;
+};
+
 /**
  * Hand-written rather than `ReturnType<typeof routineBuilder>`: every method
  * below already types its own `this` as `RoutineBuilderContext`, so deriving
@@ -575,7 +588,30 @@ export type RoutineBuilderContext = {
   stepMaxMinutes: number;
   maxNameLength: number;
   maxDescriptionLength: number;
+  /** The applied exercise filter. */
+  filter: ExerciseFilter;
+  /** The filter sheet's working copy, applied by `applySheet`. */
+  draft: ExerciseFilter;
+  sheetOpen: boolean;
   groups(this: RoutineBuilderContext): CatalogGroup[];
+  /** `groups()` that pass the applied filter, in its order. */
+  shownGroups(this: RoutineBuilderContext): CatalogGroup[];
+  noMatches(this: RoutineBuilderContext): boolean;
+  /** "35 exercises", or "4 of 35 exercises" while a filter is applied. */
+  countLabel(this: RoutineBuilderContext): string;
+  filterCount(this: RoutineBuilderContext): number;
+  filterChips(this: RoutineBuilderContext): FilterChip[];
+  removeChip(this: RoutineBuilderContext, key: string): void;
+  clearFilter(this: RoutineBuilderContext): void;
+  openSheet(this: RoutineBuilderContext): void;
+  closeSheet(this: RoutineBuilderContext): void;
+  applySheet(this: RoutineBuilderContext): void;
+  resetDraft(this: RoutineBuilderContext): void;
+  toggleDraftRole(this: RoutineBuilderContext, role: string): void;
+  toggleDraftLevel(this: RoutineBuilderContext, level: DifficultyLevel): void;
+  toggleDraftSkill(this: RoutineBuilderContext, skill: string): void;
+  setDraftOrder(this: RoutineBuilderContext, order: ExerciseOrder): void;
+  draftCount(this: RoutineBuilderContext): number;
   clearServerIssues(): void;
   navigate(path: string): void;
   init(this: RoutineBuilderContext): Promise<void>;

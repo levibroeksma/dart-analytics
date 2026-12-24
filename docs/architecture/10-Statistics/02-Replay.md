@@ -198,7 +198,7 @@ rebuilding the ruleset's engine over the loaded facts (decision 8).
   | Singles, Doubles, Shanghai, Around the Clock | active target, hit marks | final progress |
   | Bob's 27 | running score | final score (its per-visit score curve is computed but no longer drawn) |
   | Cricket, Tactics | marks, closed objectives | darts thrown |
-  | Baseball Darts | inning, runs, total | runs |
+  | Baseball Darts | game (`BASEBALL_V2` only), inning, runs, total over every game | runs |
 
   The session line shows only once every page is loaded.
 - **Step presenters** (`STEP_REPLAY_PRESENTERS`, D372 decision 11), one per

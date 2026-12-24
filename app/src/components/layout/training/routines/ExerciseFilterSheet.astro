@@ -1,0 +1,20 @@
+---
+/**
+ * The exercise picker's filter sheet over the host's `routineBuilder()` scope.
+ * Every page that mounts `RoutineBuilder` mounts this too, after any modal
+ * that holds the builder and never inside it: the sheet must overlay the glass.
+ */
+
+// Components
+import FilterSheet from "@components/ui/FilterSheet.astro";
+
+// Lib
+import { EXERCISE_FILTER_GROUPS } from "@lib/training/routines/exercise-filter";
+---
+
+<FilterSheet
+  titleId="exercise-filter-title"
+  noun="exercises"
+  groups={EXERCISE_FILTER_GROUPS}
+  pendingExpr="loading"
+/>

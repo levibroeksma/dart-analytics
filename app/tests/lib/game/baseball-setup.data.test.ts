@@ -84,6 +84,72 @@ describe("baseballSetup", () => {
     expect(locationSpy.href).toBe("/games/baseball/play");
   });
 
+  it("defaults to nine innings, with no minutes typed", () => {
+    const setup = createSetup();
+    expect(setup.durationType).toBe("UNTIMED");
+    expect(setup.durationValue).toBeNull();
+    expect(setup.isTimed()).toBe(false);
+  });
+
+  it.each([
+    [12, 12],
+    [1, 3],
+    [45, 30],
+    [null, 10],
+  ])(
+    "starts BASEBALL_V2 for a timed game of %s minutes as %s",
+    async (typed, sent) => {
+      vi.mocked(sessionsApi.createSession).mockResolvedValue({
+        sessionId: "new-session-id",
+        participants: [],
+      } as any);
+      vi.stubGlobal("location", { href: "" });
+      const setup = createSetup({
+        presets: [PRESET],
+        durationType: "MINUTES",
+        durationValue: typed,
+      });
+
+      await setup.start();
+
+      expect(sessionsApi.createSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rulesetVersionKey: "BASEBALL_V2",
+          config: {
+            source: "template",
+            templateRef: "tmpl-baseball",
+            overrides: { duration_type: "MINUTES", duration_value: sent },
+          },
+        }),
+      );
+      expect(store.game.startSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          configSnapshot: expect.objectContaining({
+            durationType: "MINUTES",
+            durationValue: sent,
+          }),
+        }),
+      );
+    },
+  );
+
+  it("plays nine innings once a guest is seated, whatever the duration", async () => {
+    vi.mocked(sessionsApi.createSession).mockResolvedValue({
+      sessionId: "new-session-id",
+      participants: [],
+    } as any);
+    vi.stubGlobal("location", { href: "" });
+    const setup = createSetup({ presets: [PRESET], durationType: "MINUTES" });
+    setup.newGuestName = "Friend";
+    setup.addGuest();
+
+    await setup.start();
+
+    const [input] = vi.mocked(sessionsApi.createSession).mock.calls[0];
+    expect(input.rulesetVersionKey).toBe("BASEBALL_V1");
+    expect(input.config).not.toHaveProperty("overrides");
+  });
+
   it("adds a guest and still creates BASEBALL_V1", async () => {
     const setup = createSetup({ presets: [PRESET] });
     setup.newGuestName = "Friend";

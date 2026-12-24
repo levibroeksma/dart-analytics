@@ -6,7 +6,11 @@ import { closedBeds } from "@modules/game/shove-hapenny.engine.module";
 import { bedMarks } from "@lib/game/shove-hapenny-seats";
 import { blackjackRankLabel } from "@lib/game/blackjack-darts-seats";
 import { pokerHandLabel } from "@lib/game/poker-darts-seats";
-import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
+import { sessionRunsOf } from "@modules/game/baseball.engine.module";
+import {
+  bull500Unlocked,
+  bull500VisitPoints,
+} from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
 import { knockoutResultLabel } from "@lib/game/knockout-seats";
@@ -411,17 +415,18 @@ function visitOutcome(
  * Doubles Training, read as `doubles-training-play.data.ts` does
  * (`currentTargetLabelFor`, the seat's `outcomes`): the hit dart is the one
  * the visit's own recorded outcome names, and a visit that recorded none
- * marks every dart a miss. Easy shows the target the seat moved on to; Hard
- * and Challenge show the target the visit was thrown at.
+ * marks every dart a miss. Untimed Easy shows the target the seat moved on
+ * to; every other session shows the target the visit was thrown at.
  */
 const DOUBLES: ReplayPresenter = {
   turn(step, snapshot) {
     const { turn, after } = step;
     const seat = seatIn<DoublesTrainingSeatState>(after, turn.participantRef);
     const outcome = visitOutcome(step, seat);
-    const { mode } = snapshot as unknown as DoublesTrainingSnapshot;
+    const { mode, durationType } =
+      snapshot as unknown as DoublesTrainingSnapshot;
     const shown =
-      mode === "EASY" || !outcome
+      (mode === "EASY" && !durationType) || !outcome
         ? seat
         : { ...seat, targetIndex: outcome.targetIndex };
     return [
@@ -554,18 +559,23 @@ const MICKEY_MOUSE = marksPresenter(MICKEY_MOUSE_OBJECTIVES.length);
 
 /**
  * Baseball Darts, read off the play page: the inning just played, the runs
- * it scored and the running total; the session line is the run total.
+ * it scored and the running total; the session line is the run total. A timed
+ * session leads with the game, and its total runs on over every game.
  */
 const BASEBALL = seatPresenter<BaseballSeatState>(
   (prior, seat) => {
+    const total = sessionRunsOf(seat);
     return [
+      ...(prior.games
+        ? [["Game", prior.games.completed + 1] as [string, number]]
+        : []),
       ["Inning", prior.targetIndex + 1],
-      ["Runs", seat.runs - prior.runs],
-      ["Total", seat.runs],
+      ["Runs", total - sessionRunsOf(prior)],
+      ["Total", total],
     ];
   },
   "Runs",
-  (seat) => seat.runs,
+  sessionRunsOf,
 );
 
 /**
@@ -1082,11 +1092,11 @@ const INDY_500 = totalRacePresenter<Indy500SeatState>(
  * hit but no scoring dart followed, else `Scored`.
  */
 const BULL_500 = totalRacePresenter<Bull500SeatState>(
-  (turn, prior, seat) => {
-    if (seat.total > prior.total) return "Scored";
+  (turn) => {
+    if (bull500VisitPoints(turn.darts) > 0) return "Scored";
     return bull500Unlocked(turn.darts) ? "Bull" : "Locked";
   },
-  (_turn, prior, seat) => seat.total - prior.total,
+  (turn) => bull500VisitPoints(turn.darts),
 );
 
 /**

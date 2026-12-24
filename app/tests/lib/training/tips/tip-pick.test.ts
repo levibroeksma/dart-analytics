@@ -39,6 +39,7 @@ describe("tip copy", () => {
   it("covers every family", () => {
     for (const k of [
       "AROUND_THE_CLOCK",
+      "DOUBLES_TRAINING",
       "121",
       "501",
       "BOBS27",

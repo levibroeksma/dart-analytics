@@ -3,6 +3,7 @@ import { aroundTheClockV2Validator } from "./around-the-clock/around-the-clock.v
 import { aroundTheClockV3Validator } from "./around-the-clock/around-the-clock.validator";
 import { aroundTheClockV5Validator } from "./around-the-clock/around-the-clock.validator";
 import { baseballValidator } from "./baseball/baseball.validator";
+import { baseballV2Validator } from "./baseball/baseball.validator";
 import { bobs27Validator } from "./bobs27/bobs27.validator";
 import { bobs27V2Validator } from "./bobs27/bobs27.validator";
 import { bobs27V3Validator } from "./bobs27/bobs27.validator";
@@ -12,6 +13,7 @@ import { killerValidator } from "./killer/killer.validator";
 import { aceValidator } from "./ace/ace.validator";
 import { fivesValidator } from "./fives/fives.validator";
 import { bull500Validator } from "./bull-500/bull-500.validator";
+import { bull500V2Validator } from "./bull-500/bull-500.validator";
 import { indy500Validator } from "./indy-500/indy-500.validator";
 import { castleValidator } from "./castle/castle.validator";
 import { englishCricketValidator } from "./english-cricket/english-cricket.validator";
@@ -46,6 +48,7 @@ import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.
 import { prisonerValidator } from "./prisoner/prisoner.validator";
 import { doublesTrainingValidator } from "./doubles-training/doubles-training.validator";
 import { doublesTrainingV2Validator } from "./doubles-training/doubles-training.validator";
+import { doublesTrainingV3Validator } from "./doubles-training/doubles-training.validator";
 import { tacticsValidator } from "./tactics/tactics.validator";
 import { mickeyMouseValidator } from "./mickey-mouse/mickey-mouse.validator";
 import { fiveOhOneValidator } from "./five-oh-one/five-oh-one.validator";
@@ -81,6 +84,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SINGLES_V5: singlesTrainingV5Validator,
   DOUBLES_TRAINING_V1: doublesTrainingValidator,
   DOUBLES_TRAINING_V2: doublesTrainingV2Validator,
+  DOUBLES_TRAINING_V3: doublesTrainingV3Validator,
   "501_V1": fiveOhOneValidator,
   "501_V2": fiveOhOneV2Validator,
   "501_V3": fiveOhOneV3Validator,
@@ -103,10 +107,12 @@ const REGISTRY: Record<string, RulesetValidator> = {
   TACTICS_V2: tacticsValidator,
   MICKEY_MOUSE_V1: mickeyMouseValidator,
   BASEBALL_V1: baseballValidator,
+  BASEBALL_V2: baseballV2Validator,
   KILLER_V1: killerValidator,
   FIVES_V1: fivesValidator,
   ACE_V1: aceValidator,
   BULL_500_V1: bull500Validator,
+  BULL_500_V2: bull500V2Validator,
   INDY_500_V1: indy500Validator,
   CASTLE_V1: castleValidator,
   ENGLISH_CRICKET_V1: englishCricketValidator,

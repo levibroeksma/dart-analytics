@@ -250,6 +250,25 @@ describe("gamesIndex", () => {
     expect(page.filter.players).toBe(2);
   });
 
+  it("unsets a draft option on its second press", () => {
+    const page = createPage();
+    page.openSheet();
+    page.toggleDraftOpponent("GUEST");
+    page.toggleDraftLevel(2);
+    page.toggleDraftSkill("DOUBLES");
+    page.toggleDraftSkill("BULL");
+
+    page.toggleDraftOpponent("GUEST");
+    page.toggleDraftLevel(2);
+    page.toggleDraftSkill("DOUBLES");
+
+    expect(page.draft).toMatchObject({
+      opponents: [],
+      levels: [],
+      skills: ["BULL"],
+    });
+  });
+
   it("removes one chip, and clears every filter but keeps the order", () => {
     const page = createPage();
     page.filter = {

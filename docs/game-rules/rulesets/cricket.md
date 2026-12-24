@@ -16,7 +16,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Multiplayer (2+ players) | V2+ | 2+ | Wanted, unscheduled: more than two seats — V2 caps a session at two seats, and the win and dead-number rules are written for one opponent |
 | Against the clock (3 to 30 minutes) | V3 | Single | Ruleset version `CRICKET_V3` (2026-12-24), always timed and solo; the untimed close-out stays `CRICKET_V1` |
 | Run: one close-out; the next one starts at once until time is up | V3 | Single | Fills the minutes of a session or a routine step; V1 ends at its one close-out |
-| Playable as a routine step | V3 | Single | The step's minutes are the V3 clock (`app/src/services/routines/game-step.ts`) |
+| Playable as a routine step | V3 | Single | The step's minutes are the V3 clock; one template (seed `20261224183828`), 10 minutes by default |
 | Vs DartBot | V2 | 1v1 | Unblocked 2026-10-24: a marks strategy exists (`app/src/modules/dartbot/strategy/marks.strategy.module.ts`) and `RULESET_DARTBOT` admits `CRICKET_V2`; the bot is a seat on `CRICKET_V2`, not a new ruleset key |
 | Config screen (presets shown) | V1 | All | |
 | Objectives: 20–15 + bull (Classic Cricket) | V1 | All | |

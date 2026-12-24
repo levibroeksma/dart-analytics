@@ -1,0 +1,32 @@
+---
+/**
+ * Presentational — the Ten Up One Down step on the routine play page
+ */
+
+// Components
+import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro";
+import CheckoutConfirm from "@components/layout/games/CheckoutConfirm.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:TUOD_V1' && game">
+  <GameStepPanel
+    description="This attempt completes the session. Confirm to save and finish, or cancel to reconsider."
+    savingText="Saving your finishing session…"
+  >
+    <TenUpOneDown
+      x-show="!finished"
+      x-cloak
+    />
+    {/* TUOD's own confirm gates, same wiring as `games/tuod/play`. The
+    store raises these instead of recording: a session-ending dart sets
+    `showFinishConfirm` and waits, so without the dialog the step can
+    never finish and the routine hangs. */}
+    <div
+      x-show="showDoubleConfirm"
+      x-cloak
+    >
+      <CheckoutConfirm />
+    </div>
+  </GameStepPanel>
+</template>

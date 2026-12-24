@@ -8,8 +8,8 @@ export const TIMED_RUN_DURATIONS = [
 
 /**
  * A timed run's minute bounds, shared by the config schemas, the setup forms
- * and the routine hooks of Around the Clock, Singles Training, Shanghai and
- * the marks games. MINUTES is the only clampable mode.
+ * and the routine hooks of Around the Clock, Singles Training, Shanghai,
+ * Baseball Darts and the marks games. MINUTES is the only clampable mode.
  */
 export function timedRunMinuteBounds(): { min: number; max: number } {
   return { min: 3, max: 30 };

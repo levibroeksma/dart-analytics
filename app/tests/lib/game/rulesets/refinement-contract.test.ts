@@ -39,6 +39,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("AroundTheClockV5Config");
   });
 
+  it("covers Bull500V2Config's optional clock", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("Bull500V2Config");
+  });
+
   it("covers TuodConfig's ROUNDS/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
@@ -129,6 +135,12 @@ describe("ruleset refinement contract", () => {
       "sets",
       "win_by_two",
     ]);
+  });
+
+  it("covers DoublesTrainingV3Config's target_order refinement", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("DoublesTrainingV3Config");
   });
 
   it("covers DoublesTrainingV2Config's target_order refinement", () => {

@@ -160,7 +160,7 @@ describe("bull500Setup", () => {
   });
 
   describe("start", () => {
-    it("creates a session from the seeded preset with no overrides and redirects", async () => {
+    it("creates a session from the seeded preset as an untimed V2 session and redirects", async () => {
       const setup = createSetup({ presets: [STANDARD_PRESET] });
       vi.mocked(sessionsApi.createSession).mockResolvedValue({
         sessionId: "new-session-id",
@@ -179,12 +179,13 @@ describe("bull500Setup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith({
         gameTypeKey: "BULL_500",
-        rulesetVersionKey: "BULL_500_V1",
+        rulesetVersionKey: "BULL_500_V2",
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",
         config: {
           source: "template",
           templateRef: "tmpl-standard",
+          overrides: { duration_type: "UNTIMED", duration_value: null },
         },
       });
       expect(store.game.startSession).toHaveBeenCalledWith(
@@ -196,6 +197,34 @@ describe("bull500Setup", () => {
         }),
       );
       expect(locationSpy.href).toBe("/games/bull-500/play");
+    });
+
+    it.each([
+      ["blank", null, 10],
+      ["below the floor", 1, 3],
+      ["past the ceiling", 45, 30],
+      ["in range", 15, 15],
+      ["emptied", "", 10],
+    ])("starts a timed session: %s minutes", async (_label, typed, sent) => {
+      const setup = createSetup({ presets: [STANDARD_PRESET] });
+      setup.durationType = "MINUTES";
+      setup.durationValue = typed;
+      vi.mocked(sessionsApi.createSession).mockResolvedValue({
+        sessionId: "new-session-id",
+        participants: [],
+      } as any);
+      vi.stubGlobal("location", { href: "" });
+
+      await setup.start();
+
+      expect(sessionsApi.createSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          config: expect.objectContaining({
+            overrides: { duration_type: "MINUTES", duration_value: sent },
+          }),
+        }),
+      );
+      expect(setup.durationValue).toBe(sent);
     });
 
     it("sends the player's chosen supported pair from settings instead of a hardcoded one", async () => {
