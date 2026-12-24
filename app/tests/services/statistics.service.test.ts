@@ -2332,7 +2332,7 @@ describe("getGameSection dispatches derived-intent and game-specific sections (p
     if (result.ok) {
       expect(result.data.sectionId).toBe("training-result");
       expect(result.data.buckets[0]!.metrics).toEqual({
-        "SINGLES_V3|difficulty=EASY|scoring_mode=STANDARD|target_set=": {
+        "SINGLES_V3|difficulty=EASY|scoring_mode=STANDARD": {
           sessions: 1,
           total: 3,
           best: 3,

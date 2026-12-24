@@ -183,7 +183,7 @@ export const SECTIONS: Readonly<Record<SectionId, SectionMeta>> = {
   },
   "training-result": {
     id: "training-result",
-    version: 2,
+    version: 1,
     requires: [INTENT_ANY_OF],
     games: ["SINGLES_TRAINING", "DOUBLES_TRAINING"],
     computeSite: "server",
@@ -193,6 +193,7 @@ export const SECTIONS: Readonly<Record<SectionId, SectionMeta>> = {
       "ruleset_version_key",
       "difficulty",
       "scoring_mode",
+      "mode",
       "target_set",
     ],
     params: [],

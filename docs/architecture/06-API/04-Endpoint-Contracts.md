@@ -127,9 +127,10 @@ Sessions are created with a ruleset and a configuration source. The configuratio
   | `SINGLES_V3`             | 2        |
   | `SINGLES_V4`             | 2        |
   | `DOUBLES_TRAINING_V1`    | 2        |
+  | `DOUBLES_TRAINING_V2`    | 2        |
   | *(any other ruleset)*   | 1 (default — reject) |
 
-  <!-- 2026-08-22; `501_V2` row 2026-10-10; `AROUND_THE_CLOCK_V3` and `BASEBALL_V1` rows 2026-10-26, D497; `AROUND_THE_CLOCK_V2`, `SHANGHAI_V2`, `SINGLES_V3` rows and count reworded 2026-10-26; `KILLER_V1` row 2026-10-27, D501; `FIVES_V1` row 2026-11-08, D538; `FOLLOW_THE_LEADER_V1` row 2026-10-30; `SINGLES_V4` row 2026-12-24 -->
+  <!-- 2026-08-22; `501_V2` row 2026-10-10; `AROUND_THE_CLOCK_V3` and `BASEBALL_V1` rows 2026-10-26, D497; `AROUND_THE_CLOCK_V2`, `SHANGHAI_V2`, `SINGLES_V3` rows and count reworded 2026-10-26; `KILLER_V1` row 2026-10-27, D501; `FIVES_V1` row 2026-11-08, D538; `FOLLOW_THE_LEADER_V1` row 2026-10-30; `DOUBLES_TRAINING_V2` and `SINGLES_V4` rows 2026-12-24 -->
 
   `SEAT_FLOORS` (same file) is the fewest seats: `KILLER_V1` 2, `FIVES_V1` 2, `ACE_V1` 2 and `FOLLOW_THE_LEADER_V1` 2 (an omitted `participants[]` counts as one seat and is rejected), any other ruleset 1. A request below the floor fails with `<key> needs at least <floor> seats.`
 - The events batch endpoint is unchanged: a turn's `participantRef` may now vary within one batch, which `validateBatchReferences` already allowed. <!-- 2026-08-21 -->
@@ -785,8 +786,7 @@ const ShanghaiCountMetrics = z.object({
 "miss_penalty_multiplier", "bull_hit_value"]`); `shanghai-count` to Shanghai
 (no `configSensitive` — V1–V3 pool; Score-only sessions are skipped); `training-result` to Singles and Doubles
 Training (`configSensitive: ["ruleset_version_key", "difficulty",
-"scoring_mode", "target_set"]`, metrics `GroupRecord<{ sessions, total, best }>`, D396; section
-version 2 since `target_set`, 2026-12-24). All four are `server`-site, bucketable,
+"scoring_mode", "mode", "target_set"]`; `mode` is set for `DOUBLES_TRAINING_V2` only and `target_set` for `SINGLES_V4` only (2026-12-24), metrics `GroupRecord<{ sessions, total, best }>`, D396). All four are `server`-site, bucketable,
 and gated by `MAX_FOLD_DARTS` the same way as the phase-3 folds.
 `skippedSessions` (added to `SeriesEnvelope` above) is set on every
 server-site response in phase 4 and later, optional so phase 1-3 results

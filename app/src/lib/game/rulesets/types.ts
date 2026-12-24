@@ -227,11 +227,29 @@ export const SinglesV4Config = z
   .strict()
   .superRefine(singlesV4Refinement);
 
+/** The fields Doubles Training V1 and V2 share after `mode`, in schema order. */
+const doublesOrderFields = {
+  order_mode: z.enum(["LOW_TO_HIGH", "HIGH_TO_LOW", "RANDOM"]),
+  target_order: z.array(z.number().int()).length(21),
+};
+
 export const DoublesTrainingConfig = z
   .object({
     mode: z.enum(["EASY"]),
-    order_mode: z.enum(["LOW_TO_HIGH", "HIGH_TO_LOW", "RANDOM"]),
-    target_order: z.array(z.number().int()).length(21),
+    ...doublesOrderFields,
+  })
+  .strict()
+  .superRefine(targetOrderRefinement);
+
+/**
+ * Doubles Training V2: Hard (stay on a double until it is hit) and Challenge
+ * (three misses step back; on the first target they end the run). Easy stays
+ * on V1.
+ */
+export const DoublesTrainingV2Config = z
+  .object({
+    mode: z.enum(["HARD", "CHALLENGE"]),
+    ...doublesOrderFields,
   })
   .strict()
   .superRefine(targetOrderRefinement);
@@ -796,6 +814,7 @@ export type RulesetVersionKey =
   | "SINGLES_V3"
   | "SINGLES_V4"
   | "DOUBLES_TRAINING_V1"
+  | "DOUBLES_TRAINING_V2"
   | "501_V1"
   | "501_V2"
   | "TUOD_V1"
@@ -875,6 +894,7 @@ export const RULESET_CONFIGS: Record<
   SINGLES_V3: SinglesV3Config,
   SINGLES_V4: SinglesV4Config,
   DOUBLES_TRAINING_V1: DoublesTrainingConfig,
+  DOUBLES_TRAINING_V2: DoublesTrainingV2Config,
   "501_V1": FiveOhOneConfig,
   "501_V2": FiveOhOneV2Config,
   TUOD_V1: TuodConfig,
@@ -963,6 +983,9 @@ export type SinglesV2ConfigData = z.infer<typeof SinglesV2Config>;
 export type SinglesV3ConfigData = z.infer<typeof SinglesV3Config>;
 export type SinglesV4ConfigData = z.infer<typeof SinglesV4Config>;
 export type DoublesTrainingConfigData = z.infer<typeof DoublesTrainingConfig>;
+export type DoublesTrainingV2ConfigData = z.infer<
+  typeof DoublesTrainingV2Config
+>;
 export type FiveOhOneConfigData = z.infer<typeof FiveOhOneConfig>;
 export type FiveOhOneV2ConfigData = z.infer<typeof FiveOhOneV2Config>;
 export type TuodConfigData = z.infer<typeof TuodConfig>;
@@ -1073,7 +1096,7 @@ export type SinglesV4Snapshot = {
 };
 
 export type DoublesTrainingSnapshot = {
-  mode: DoublesTrainingConfigData["mode"];
+  mode: DoublesTrainingConfigData["mode"] | DoublesTrainingV2ConfigData["mode"];
   orderMode: DoublesTrainingConfigData["order_mode"];
   targetOrder: DoublesTrainingConfigData["target_order"];
 };
@@ -1315,7 +1338,7 @@ export type ConfigSnapshotFor<K extends RulesetVersionKey> =
             ? SinglesV3Snapshot
             : K extends "SINGLES_V4"
               ? SinglesV4Snapshot
-              : K extends "DOUBLES_TRAINING_V1"
+              : K extends "DOUBLES_TRAINING_V1" | "DOUBLES_TRAINING_V2"
                 ? DoublesTrainingSnapshot
                 : K extends "501_V1"
                   ? FiveOhOneSnapshot

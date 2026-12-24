@@ -1822,7 +1822,7 @@ describe("RoutineStepSessionListResponse", () => {
           closed: true,
           sampleSize: 3,
           metrics: {
-            "SINGLES_V3|difficulty=EASY|scoring_mode=STANDARD|target_set=": {
+            "SINGLES_V3|difficulty=EASY|scoring_mode=STANDARD": {
               sessions: 3,
               total: 90,
               best: 41,

@@ -1,6 +1,6 @@
 # Doubles Training
 
-Current version: V1 (shipped 2026-08-13)
+Current version: V2 (shipped 2026-12-24)
 Entry points: standalone
 Game type: `DOUBLES_TRAINING`
 Kernel: TRACK
@@ -15,8 +15,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Multiplayer (1v1) | V1 | 1v1 | |
 | Config screen (presets shown) | V1 | All | |
 | Easy mode (advance after visit even on miss) | V1 | All | |
-| Hard mode (stay until hit) | V2+ | All | Wanted, unscheduled: `DoublesTrainingConfig.mode` admits only `EASY`, so a second mode is a schema change plus an engine branch |
-| Challenge mode (miss all 3 → step back; D1 miss → game over) | V2+ | All | Wanted, unscheduled: same single-value `mode` enum as Hard mode, and it adds a step-back rule the engine has no notion of |
+| Hard mode (stay until hit) | V2 | All | V1's `DoublesTrainingConfig.mode` admits only `EASY`, so the mode needs its own ruleset version |
+| Challenge mode (miss all 3 → step back; D1 miss → game over) | V2 | All | Same single-value `mode` enum in V1 as Hard mode; it also adds a step-back rule |
 | Order: Low → high (ending on bull) | V1 | All | |
 | Order: High → low (bull leads) | V1 | All | |
 | Order: Random (all 21 targets shuffled) | V1 | All | |
@@ -47,7 +47,9 @@ Doubles practice: work through each double (and bull) with three darts per targe
 
 - **Target:** hit the current double within the visit rules for the active mode.
 - **Session (V1 easy):** visit every double once in order (1…20, then bull), whether or not you hit.
+- **Session (V2 Hard, Challenge):** hit all 21 targets in the chosen order. Under Challenge the run can also end early in a game over.
 - **1v1:** most doubles hit across all 21 targets wins; ties possible, no tiebreak in this version.
+- **1v1 (V2 Hard, Challenge):** first to hit the last target wins. Under Challenge the last seat standing also wins.
 
 ## Config & presets
 
@@ -57,6 +59,7 @@ Before play, a **config screen** shows the session presets.
 | ------- | --------------------------- | --------------------- |
 | Players | 1 seat, or 2 (guest or DartBot) | Editable          |
 | Mode    | Easy                        | Shown, locked         |
+| Mode (V2) | Easy, Hard or Challenge; Easy is the default | Editable |
 | Order   | Low → high, high → low, or randomized — player's choice | Editable |
 
 ## How to play — Easy mode
@@ -111,9 +114,27 @@ seats' hit counts, or a tie.
 
 Same three darts per target and early end on hit, but the player **stays on the double until it is hit**. Missed visits repeat the same target.
 
+**Ends when (Hard):** the last target of the chosen order is hit. A visit with 3 misses never moves the target, so a run has no visit limit.
+
+**Single:** the run completes on the hit at the last target.
+
+**1v1:** first to hit the last target wins and the match ends at once. A tie cannot happen. A DartBot seat counts as the opponent seat.
+
 ### Variants — Challenge mode
 
 Same as hard for hits, but if the player **misses with all three darts**, they **move back** one double. On **D1**, missing all three is **game over**.
+
+**D1 in the other orders:** D1 stands for the first target of the chosen order. That is the bull for high → low, and the first shuffled target for random. "Move back" means the previous target in that same order.
+
+**Ends when (Challenge):** the last target of the chosen order is hit, or a visit at the first target has 3 misses.
+
+**Single:** the hit at the last target completes the run. 3 misses at the first target end it as a game over.
+
+**1v1:** first to hit the last target wins. If one seat is game over, the other seat wins and the match ends at once. A tie cannot happen. A DartBot seat counts as the opponent seat.
+
+### Result — Hard and Challenge
+
+Targets hit, missed visits, accuracy, and which dart of each visit scored the hit. A target can be visited more than once, so every visit counts in the per-target ratio. Under Challenge the result also shows a game over.
 
 ### Other — Tracks
 
@@ -126,8 +147,8 @@ Same as hard for hits, but if the player **misses with all three darts**, they *
 | Term          | Version | Meaning                                                |
 | ------------- | ------- | ------------------------------------------------------ |
 | **Easy**      | V1      | One visit per double; advance even after three misses. |
-| **Hard**      | V2+     | Remain on a double until hit.                          |
-| **Challenge** | V2+     | Three misses → previous double; D1 wipe → game over.   |
+| **Hard**      | V2      | Remain on a double until hit.                          |
+| **Challenge** | V2      | Three misses → previous double; D1 wipe → game over.   |
 | **Hit**       | V1      | Dart in the required double; on the bull target, the inner bull only. |
 | **Low → high**  | V1    | D1, D2, … D20, bull.                                   |
 | **High → low**  | V1    | Bull, D20, D19, … D1.                                  |

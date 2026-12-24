@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { doublesTrainingEngineFactory } from "@modules/game/doubles-training.engine.module";
+import {
+  doublesTrainingEngineFactory,
+  doublesTrainingV2EngineFactory,
+} from "@modules/game/doubles-training.engine.module";
 import { doublesPath, targetAt } from "@modules/game/board-progression.module";
 import type { DoublesTrainingState } from "@modules/types";
 import { playDictatedSessionToCompletion } from "./play-dictated-session";
@@ -54,5 +57,36 @@ describe("Doubles Training — dictated strategy plays a full solo round", () =>
     );
     expect(level15.state.status).toBe("COMPLETE");
     expect(level15.dartsThrown).toBeLessThanOrEqual(level1.dartsThrown);
+  });
+});
+
+describe("Doubles Training V2 — dictated strategy", () => {
+  it.each([
+    [1, 5000],
+    [15, 500],
+  ] as const)(
+    "finishes a Hard run at level %i within %i darts",
+    (level, maxDarts) => {
+      const { state } = playDictatedSessionToCompletion(
+        doublesTrainingV2EngineFactory.create({ ...config, mode: "HARD" }),
+        targetForState,
+        level,
+        1,
+        maxDarts,
+      );
+      expect(state.status).toBe("COMPLETE");
+      expect(state.seats[0]!.status).toBe("COMPLETE");
+    },
+  );
+
+  it.each([1, 15] as const)("ends a Challenge run at level %i", (level) => {
+    const { state } = playDictatedSessionToCompletion(
+      doublesTrainingV2EngineFactory.create({ ...config, mode: "CHALLENGE" }),
+      targetForState,
+      level,
+      1,
+    );
+    expect(state.status).toBe("COMPLETE");
+    expect(["COMPLETE", "LOST"]).toContain(state.seats[0]!.status);
   });
 });

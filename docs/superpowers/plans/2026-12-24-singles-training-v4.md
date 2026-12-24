@@ -14,7 +14,7 @@
 
 - The V1, V2 and V3 schemas and results do not change.
 - Defaults: `target_set` `NUMBERS_AND_BULL`, `difficulty` `EASY`, `scoring_mode` `STANDARD`.
-- Seed `0104_singles_training_v4_ruleset.sql`; `ruleset_versions` id `0198f100-0000-7000-8000-000000000050`.
+- Seed `0105_singles_training_v4_ruleset.sql`; `ruleset_versions` id `0198f100-0000-7000-8000-000000000050`.
 - No migration. No new preset. Doubles Training does not change.
 - The engine, the validator, the registries and the play data land in 1 commit (`check-game-wiring.sh`).
 
@@ -30,7 +30,7 @@
 
 **Files:**
 - Modify: `app/src/lib/game/rulesets/{types,refinement-contract,seat-limits,capabilities}.ts`, `app/src/lib/types.ts` if the barrel needs it, `app/src/services/rulesets/{registry,singles-training/singles-training.validator}.ts`, `app/src/modules/game/{singles-training.engine,session-progress}.module.ts`
-- Create: `database/seeds/0104_singles_training_v4_ruleset.sql`. Modify: `database/seeds/0007*`, `database/verification/0007*`, `database/README.md`
+- Create: `database/seeds/0105_singles_training_v4_ruleset.sql`. Modify: `database/seeds/0007*`, `database/verification/0007*`, `database/README.md`
 - Test: the matching files under `app/tests/`
 
 **Interfaces (produces):**
@@ -65,7 +65,7 @@
 
 **Files:** `app/src/modules/stats/sections/training-result.module.ts`, `app/src/lib/stats/section-registry.ts` and their tests.
 
-- [ ] **Step 1:** Write a failing test: a `NUMBERS_ONLY` run and a `NUMBERS_AND_BULL` run fill 2 groups. Section version is 2.
+- [ ] **Step 1:** Write a failing test: a `NUMBERS_ONLY` run and a `NUMBERS_AND_BULL` run fill 2 groups. Only `SINGLES_V4` keys gain the field; section version stays 1.
 - [ ] **Step 2:** Run it. Expected: FAIL. Implement. Run it again. Expected: PASS.
 
 ### Task 4: Verification and context

@@ -1,5 +1,5 @@
 -- ============================================================
--- Seed: 0104_singles_training_v4_ruleset.sql
+-- Seed: 0105_singles_training_v4_ruleset.sql
 --
 -- Purpose:
 -- Seed reference data for Singles Training V4: V3's order, difficulty

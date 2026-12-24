@@ -221,7 +221,8 @@ export type DoublesTrainingSeatState = SeatState & {
   targetIndex: number;
   dartsThisVisit: number;
   outcomes: DoublesVisitOutcome[];
-  status: "IN_PROGRESS" | "COMPLETE";
+  /** `LOST` is Challenge's game over: a blank visit at the first target. */
+  status: "IN_PROGRESS" | "COMPLETE" | "LOST";
 };
 
 export type DoublesTrainingState = MultiSeatState<DoublesTrainingSeatState> & {

@@ -314,9 +314,10 @@ describe("statistics section registry", () => {
         "ruleset_version_key",
         "difficulty",
         "scoring_mode",
+        "mode",
         "target_set",
       ],
-      version: 2,
+      version: 1,
     });
     expect(SECTIONS["shanghai-count"]).toMatchObject({
       requires: ["intent-derived"],

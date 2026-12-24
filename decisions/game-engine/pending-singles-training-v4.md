@@ -36,7 +36,7 @@ Chosen option: "One `SINGLES_V4` with a target set and one more scoring value, o
 * `ONE_EIGHTY` is a scoring value, because it and Accuracy both redefine the points. The schema refuses it with the bull. It combines with every difficulty and order. Equal totals tie.
 * Both new options work under both capture modes. Accuracy still needs board capture.
 * V4 seats 1 or 2 players and admits a DartBot. Setup starts every new session on V4.
-* `training-result` also groups by `target_set`, so its section version is 2.
+* `training-result` also groups `SINGLES_V4` runs by `target_set`. Group keys of older versions do not change, so its section version stays 1.
 
 The owner delegated these choices to the recommended option. The setup form was not drawn in the Design System artifact first (D0599), because the artifact could not be reached. The owner checks the form in the PR.
 

@@ -67,7 +67,7 @@ No combination is refused except 180 with the bull, and Accuracy with the keypad
 
 ## Registration
 
-Key union, schema map, snapshot type, capability rows (modes, stats tags, game type, DartBot), `SEAT_CAPS` 2, validator registry, session progress, play data. Seed `0104_singles_training_v4_ruleset.sql` adds the `ruleset_versions` row. Seed `0007` adds the 2 mode rows. There is no migration and no new preset: setup lays the V4 keys over the existing preset, as V3 does.
+Key union, schema map, snapshot type, capability rows (modes, stats tags, game type, DartBot), `SEAT_CAPS` 2, validator registry, session progress, play data. Seed `0105_singles_training_v4_ruleset.sql` adds the `ruleset_versions` row. Seed `0007` adds the 2 mode rows. There is no migration and no new preset: setup lays the V4 keys over the existing preset, as V3 does.
 
 ## Setup and play
 
@@ -79,7 +79,7 @@ Key union, schema map, snapshot type, capability rows (modes, stats tags, game t
 
 ## Statistics
 
-`training-result` groups runs by version, difficulty and scoring. It gains `target_set`, so a 20-target run never shares an average or a best with a 21-target run. Every group key changes, so the section version goes from 1 to 2 and cached rows are dropped.
+`training-result` groups runs by version, difficulty and scoring. It gains `target_set` for `SINGLES_V4`, so a 20-target run never shares an average or a best with a 21-target run. Group keys of older versions do not change, so the section version stays 1, as `mode` does for `DOUBLES_TRAINING_V2`.
 
 ## Testing
 
