@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { DoublesTrainingEngine } from "@modules/game/doubles-training.engine.module";
+import {
+  DoublesTrainingEngine,
+  doublesTrainingV2EngineFactory,
+} from "@modules/game/doubles-training.engine.module";
 import {
   goldenTrace,
   normalise,
@@ -67,5 +70,28 @@ describe("Doubles Training — golden trace", () => {
         }),
       ).toMatchSnapshot();
     });
+  }
+});
+
+describe("Doubles Training V2 — golden trace", () => {
+  for (const mode of ["HARD", "CHALLENGE"] as const) {
+    for (const [name, base] of Object.entries(CONFIGS)) {
+      it(`${mode} ${name}: seed 7 step trace with rehydration is unchanged`, () => {
+        const config = { ...base, mode };
+        expect(
+          goldenTrace({
+            build: (prior) =>
+              doublesTrainingV2EngineFactory.create(
+                config,
+                prior,
+              ) as DoublesTrainingEngine,
+            seed: 7,
+            steps: 260,
+            undoRate: 0.1,
+            rehydrateEvery: 17,
+          }),
+        ).toMatchSnapshot();
+      });
+    }
   }
 });

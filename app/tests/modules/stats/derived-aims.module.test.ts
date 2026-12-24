@@ -787,3 +787,60 @@ describe("sessionSteps + aimedDarts — Baseball", () => {
     expect(sessionSteps(rowsFor(meta, darts)).skippedSessions).toBe(1);
   });
 });
+
+describe("sessionSteps — Doubles Training Hard and Challenge", () => {
+  const targetsAfter = (
+    mode: "HARD" | "CHALLENGE",
+    darts: Parameters<typeof rowsFor>[1],
+  ) => {
+    const { sessions, skippedSessions } = sessionSteps(
+      rowsFor(
+        {
+          sessionId: `session-doubles-${mode}`,
+          gameTypeKey: "DOUBLES_TRAINING",
+          rulesetVersionKey: "DOUBLES_TRAINING_V2",
+          configuration: {
+            mode,
+            order_mode: "LOW_TO_HIGH",
+            target_order: [
+              1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+              20, 25,
+            ],
+            seats: SEATS,
+          },
+        },
+        darts,
+      ),
+    );
+    expect(skippedSessions).toBe(0);
+    const { outcomes } = sessions[0]!.steps.at(-1)!.after as {
+      outcomes: { targetIndex: number; hit: boolean }[];
+    };
+    return outcomes.map(({ targetIndex, hit }) => [targetIndex, hit]);
+  };
+
+  it("keeps every visit to a repeated Hard target", () => {
+    expect(
+      targetsAfter("HARD", [miss(), miss(), miss(), hit(1, "DOUBLE")]),
+    ).toEqual([
+      [0, false],
+      [0, true],
+    ]);
+  });
+
+  it("keeps the visit that steps a Challenge seat back", () => {
+    expect(
+      targetsAfter("CHALLENGE", [
+        hit(1, "DOUBLE"),
+        miss(),
+        miss(),
+        miss(),
+        hit(1, "DOUBLE"),
+      ]),
+    ).toEqual([
+      [0, true],
+      [1, false],
+      [0, true],
+    ]);
+  });
+});

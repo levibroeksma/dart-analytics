@@ -45,7 +45,7 @@ CREATE TEMP TABLE verification_results (
 
 -- The one count a new ruleset edits: how many triples 0007 declares.
 CREATE TEMP TABLE expected_triples (n INTEGER NOT NULL) ON COMMIT DROP;
-INSERT INTO expected_triples VALUES (117);
+INSERT INTO expected_triples VALUES (119);
 
 -- ------------------------------------------------------------
 -- Step 1: the seed inserted a non-zero, exact row count.
@@ -113,6 +113,8 @@ FROM (
             ('BOBS27_V2', 'ANALYTICS', 'VISUAL_BOARD'),
             ('DOUBLES_TRAINING_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
             ('DOUBLES_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('DOUBLES_TRAINING_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
+            ('DOUBLES_TRAINING_V2', 'ANALYTICS', 'VISUAL_BOARD'),
             ('SHANGHAI_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
             ('SHANGHAI_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('SHANGHAI_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
@@ -317,6 +319,8 @@ WHERE NOT EXISTS (
                     ('BOBS27_V2', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('DOUBLES_TRAINING_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
                     ('DOUBLES_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
+                    ('DOUBLES_TRAINING_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
+                    ('DOUBLES_TRAINING_V2', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('SHANGHAI_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
                     ('SHANGHAI_V1', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('SHANGHAI_V2', 'RECREATIONAL', 'DETAILED_DARTS'),

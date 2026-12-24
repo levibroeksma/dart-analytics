@@ -189,7 +189,12 @@ export const SECTIONS: Readonly<Record<SectionId, SectionMeta>> = {
     computeSite: "server",
     bucketable: true,
     includesAbandoned: false,
-    configSensitive: ["ruleset_version_key", "difficulty", "scoring_mode"],
+    configSensitive: [
+      "ruleset_version_key",
+      "difficulty",
+      "scoring_mode",
+      "mode",
+    ],
     params: [],
   },
   "target-accuracy": {
