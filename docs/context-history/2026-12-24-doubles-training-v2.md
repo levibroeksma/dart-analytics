@@ -1,4 +1,4 @@
-Doubles Training V2: Hard and Challenge modes [pending:doubles-training-v2-modes]:
+Doubles Training V2: Hard and Challenge modes D0647:
 
 - `doubles-training.engine.module.ts` serves V1 and V2 from one class; the mode decides where a visit moves. Seats gain the status `LOST` for a Challenge game over.
 - `DOUBLES_TRAINING_V2` accepts `HARD` and `CHALLENGE`; Easy stays on V1. 1v1 is a race: first to finish, or last seat standing.
