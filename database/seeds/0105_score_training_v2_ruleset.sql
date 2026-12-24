@@ -1,5 +1,5 @@
 -- ============================================================
--- Seed: 0104_score_training_v2_ruleset.sql
+-- Seed: 0105_score_training_v2_ruleset.sql
 --
 -- Purpose:
 -- Seed reference data for Score Training V2: V1 plus a scoring variant

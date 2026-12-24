@@ -3094,6 +3094,7 @@ export type SinglesTrainingPlayContext = PlayLifecycleContext<
 export type DoublesPreviewSegment = { status: "hit" | "miss" | "empty" };
 
 export type DoublesTrainingSetupContext = PresetSetupContext & {
+  mode: DoublesTrainingSnapshot["mode"];
   orderMode: TargetOrderMode;
 };
 
@@ -3160,6 +3161,8 @@ export type DoublesTrainingSeatResult = {
   on3rd: number;
   accuracy: string;
   misses: number;
+  /** Present on a seat that ended game over; absent on every other seat. */
+  gameOver?: true;
 };
 
 export type DoublesTrainingResultsSnapshot = {

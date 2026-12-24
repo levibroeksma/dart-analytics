@@ -19,12 +19,12 @@ import {
 import {
   playUploadAndCompleteSession,
   runPlayAgain,
-  resumeGameEngine,
+  resumeVersionedEngine,
 } from "@lib/game/play-lifecycle";
 import { targetOrderFor } from "@lib/game/target-order";
 import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module";
-import { orderModeLabel } from "@lib/game/play-subtitle";
+import { joinSubtitle, orderModeLabel } from "@lib/game/play-subtitle";
 import type { RulesetVersionKey, DartbotSeat } from "@lib/types";
 import type {
   DartObservation,
@@ -41,15 +41,18 @@ import type {
 
 // Value import, not `import type`: the class is the narrowing target below,
 // and importing it also runs the module's side effect, which registers
-// doublesTrainingEngineFactory so the registry can resolve this page's own
-// RULESET_VERSION_KEY.
+// both Doubles Training factories so the registry can resolve every
+// RESUMABLE key.
 import {
   DoublesTrainingEngine,
   foldDoublesTrainingState,
 } from "@modules/game/doubles-training.engine.module";
 
 const GAME_TYPE_KEY = "DOUBLES_TRAINING";
-const RULESET_VERSION_KEY: RulesetVersionKey = "DOUBLES_TRAINING_V1";
+const RESUMABLE = new Set<RulesetVersionKey>([
+  "DOUBLES_TRAINING_V1",
+  "DOUBLES_TRAINING_V2",
+]);
 
 function statsFor(seat: DoublesTrainingSeatState): DoublesTrainingSeatResult {
   const hitOutcomes = seat.outcomes.filter((outcome) => outcome.hit);
@@ -66,6 +69,7 @@ function statsFor(seat: DoublesTrainingSeatState): DoublesTrainingSeatResult {
     on3rd: hitOutcomes.filter((outcome) => outcome.hitDartNumber === 3).length,
     accuracy: accuracyDisplay(hitOutcomes.length, dartsThrown),
     misses: seat.outcomes.filter((outcome) => !outcome.hit).length,
+    ...(seat.status === "LOST" ? { gameOver: true as const } : {}),
   };
 }
 
@@ -77,9 +81,9 @@ function statsFor(seat: DoublesTrainingSeatState): DoublesTrainingSeatResult {
 function resumeEngine(
   game: DoublesTrainingPlayContext["$store"]["game"],
 ): DoublesTrainingEngine | null {
-  return resumeGameEngine(
+  return resumeVersionedEngine(
     game,
-    RULESET_VERSION_KEY,
+    RESUMABLE,
     (engine): engine is DoublesTrainingEngine =>
       engine instanceof DoublesTrainingEngine,
   );
@@ -112,6 +116,17 @@ function throwBotDart(
   );
 }
 
+/** The results title's reason a 1v1 was won: a game over, the race of Hard and Challenge, or Easy's higher hit count. */
+function winReason(
+  mode: string | undefined,
+  gameOverName: string | undefined,
+): string {
+  if (gameOverName) return `${gameOverName} is game over`;
+  return mode === "HARD" || mode === "CHALLENGE"
+    ? "first to finish"
+    : "most doubles hit";
+}
+
 /** `doublesTrainingPlay`'s methods; each reads its instance through `this`. */
 const doublesTrainingPlayMethods = {
   state(this: DoublesTrainingPlayContext): DoublesTrainingState | null {
@@ -123,10 +138,14 @@ const doublesTrainingPlayMethods = {
     );
   },
 
-  /** Play-header subtitle: the session's target order in setup wording (`LOW → HIGH`); blank before config loads. */
+  /** Play-header subtitle: the target order in setup wording (`LOW → HIGH`), after the mode for Hard and Challenge (`HARD · LOW → HIGH`); blank before config loads. */
   subtitle(this: DoublesTrainingPlayContext): string {
     const config = this.$store.game.configSnapshot;
-    return config ? orderModeLabel(config.orderMode) : "";
+    if (!config) return "";
+    const order = orderModeLabel(config.orderMode);
+    return config.mode === "HARD" || config.mode === "CHALLENGE"
+      ? joinSubtitle([config.mode, order])
+      : order;
   },
 
   currentTargetLabelFor(
@@ -192,24 +211,31 @@ const doublesTrainingPlayMethods = {
   resultsTitle(this: DoublesTrainingPlayContext): string {
     if (this.resultsSnapshot?.status === "TIE")
       return "Tie — same doubles hit!";
+    const { seats, configSnapshot } = this.$store.game;
     const winner = matchWinnerName(
-      this.$store.game.seats,
+      seats,
       this.resultsSnapshot?.winningSideKey ?? null,
     );
-    return winner ? `${winner} wins — most doubles hit!` : "Session complete";
+    const gameOver = this.resultsSnapshot?.seats.find((seat) => seat.gameOver);
+    if (!winner) return gameOver ? "Game over!" : "Session complete";
+    const loser = seats.find((seat) => seat.sideKey === gameOver?.sideKey);
+    return `${winner} wins — ${winReason(configSnapshot?.mode, loser?.displayName)}!`;
   },
 
   playAgain(this: DoublesTrainingPlayContext) {
+    const key = this.$store.game.rulesetVersionKey;
+    if (!key || !RESUMABLE.has(key)) return Promise.resolve();
     return runPlayAgain(
       this,
       GAME_TYPE_KEY,
-      RULESET_VERSION_KEY,
+      key,
       (engine) => (engine instanceof DoublesTrainingEngine ? engine : null),
       (priorConfig) => {
         const targetOrder = targetOrderFor(priorConfig.orderMode);
         return {
           snapshot: { ...priorConfig, targetOrder },
           wire: {
+            ...(priorConfig.mode === "EASY" ? {} : { mode: priorConfig.mode }),
             order_mode: priorConfig.orderMode,
             target_order: targetOrder,
           },

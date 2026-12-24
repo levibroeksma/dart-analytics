@@ -266,11 +266,13 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
   scoringVisits − voids − busts`. Skips as for `marks`. `configSensitive: []`.
 - **`training-result`**: `Record<configGroupKey, { sessions, total, best }>`.
   The headline is the last fold step's `totalPoints` (Singles Training) or the
-  count of hit visits (Doubles Training); `sessions`/`total` sum and `best`
+  count of different targets hit (Doubles Training); `sessions`/`total` sum and `best`
   takes the max, so the mean (`total / sessions`) is derived client-side and
   higher is better for both games. `configSensitive: ["ruleset_version_key",
-  "difficulty", "scoring_mode"]` — Hard/Extreme and Accuracy runs never blend
-  into one personal best (D396).
+  "difficulty", "scoring_mode", "mode"]` — Hard/Extreme and Accuracy runs never
+  blend into one personal best (D396). `mode` is set for `DOUBLES_TRAINING_V2`
+  only, so Hard and Challenge stay apart and V1 group keys do not change
+  D0647.
 - **`atc-darts-per-target`**: `Record<configGroupKey, Record<TargetKey, {
   darts, cleared }>>`. A dart counts against the aim before it; a target
   *clears* when the fold moves past it (next path index, a lap, or

@@ -2154,3 +2154,15 @@ describe("summarizeProgress — DOLF_V1", () => {
     });
   });
 });
+
+describe("summarizeProgress — DOUBLES_TRAINING_V2", () => {
+  it("summarises like V1", () => {
+    const config = { ...doublesConfig, mode: "CHALLENGE" as const };
+    expect(
+      summarizeProgress("DOUBLES_TRAINING_V2", config, EMPTY_FACTS),
+    ).toEqual({
+      detail: "High → Low",
+      big: { value: "D20", label: "TARGET" },
+    });
+  });
+});

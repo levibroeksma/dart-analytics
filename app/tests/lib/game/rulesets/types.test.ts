@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  DoublesTrainingConfig,
+  DoublesTrainingV2Config,
   AroundTheClockConfig,
   BaseballConfig,
   ACE_ROUNDS_MAX,
@@ -1457,5 +1459,47 @@ describe("DolfConfig", () => {
     expect(DolfConfig.safeParse({ holes: 9 }).success).toBe(false);
     expect(DolfConfig.safeParse({}).success).toBe(false);
     expect(DolfConfig.safeParse({ holes: 20, par: 0 }).success).toBe(false);
+  });
+});
+
+describe("DoublesTrainingV2Config", () => {
+  const order = {
+    order_mode: "LOW_TO_HIGH",
+    target_order: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25,
+    ],
+  };
+
+  it("is the config registered for DOUBLES_TRAINING_V2", () => {
+    expect(RULESET_CONFIGS.DOUBLES_TRAINING_V2).toBe(DoublesTrainingV2Config);
+  });
+
+  it.each(["HARD", "CHALLENGE"])("accepts %s", (mode) => {
+    expect(DoublesTrainingV2Config.safeParse({ ...order, mode }).success).toBe(
+      true,
+    );
+  });
+
+  it.each(["EASY", undefined])("refuses mode %s", (mode) => {
+    expect(DoublesTrainingV2Config.safeParse({ ...order, mode }).success).toBe(
+      false,
+    );
+  });
+
+  it("refuses a target order that repeats a target", () => {
+    expect(
+      DoublesTrainingV2Config.safeParse({
+        ...order,
+        mode: "HARD",
+        target_order: [1, ...order.target_order.slice(1, -1), 1],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("leaves V1 refusing Hard and Challenge", () => {
+    for (const mode of ["HARD", "CHALLENGE"])
+      expect(DoublesTrainingConfig.safeParse({ ...order, mode }).success).toBe(
+        false,
+      );
   });
 });
