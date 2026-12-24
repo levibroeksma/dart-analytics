@@ -39,7 +39,7 @@ for (table, ident), names in sorted(clashes.items()):
     print(f"{table} {ident} defined in {', '.join(sorted(names))}", file=sys.stderr)
 if clashes:
     print(
-        "check-seed-ids: FAIL - ON CONFLICT DO NOTHING drops the later row; give it the next free id",
+        "check-seed-ids: FAIL - ON CONFLICT DO NOTHING drops the later row; give it a freshly generated UUIDv7 (npm run db:new prints some)",
         file=sys.stderr,
     )
     sys.exit(1)
