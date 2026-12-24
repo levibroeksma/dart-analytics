@@ -934,6 +934,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   FOLLOW_THE_LEADER_V1: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,
+  SCORE_TRAINING_V2: scoreTraining,
   SINGLES_V1: singles,
   SINGLES_V2: singles,
   SINGLES_V3: singles,

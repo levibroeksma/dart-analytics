@@ -62,6 +62,7 @@ const EVERY_RULESET = [
   "POKER_DARTS_V1",
   "PRISONER_V1",
   "SCORE_TRAINING_V1",
+  "SCORE_TRAINING_V2",
   "SCRAM_V1",
   "SHANGHAI_V1",
   "SHANGHAI_V2",
@@ -132,6 +133,7 @@ const VISUAL_RULESETS = [
   "POKER_DARTS_V1",
   "PRISONER_V1",
   "SCORE_TRAINING_V1",
+  "SCORE_TRAINING_V2",
   "SCRAM_V1",
   "SHANGHAI_V1",
   "SHANGHAI_V2",
@@ -168,11 +170,13 @@ describe("supportsMode", () => {
     expect(supportsMode("501_V1", "ANALYTICS", "VISUAL_BOARD")).toBe(true);
   });
 
-  it("accepts visual board for Score Training", () => {
-    expect(supportsMode("SCORE_TRAINING_V1", "ANALYTICS", "VISUAL_BOARD")).toBe(
-      true,
-    );
-  });
+  it.each(["SCORE_TRAINING_V1", "SCORE_TRAINING_V2"] as const)(
+    "accepts visual board and quick score for %s",
+    (key) => {
+      expect(supportsMode(key, "ANALYTICS", "VISUAL_BOARD")).toBe(true);
+      expect(supportsMode(key, "RECREATIONAL", "QUICK_SCORE")).toBe(true);
+    },
+  );
 
   it("accepts visual board for Bob's 27", () => {
     expect(supportsMode("BOBS27_V1", "ANALYTICS", "VISUAL_BOARD")).toBe(true);
@@ -304,6 +308,7 @@ describe("RULESET_DARTBOT", () => {
       "DOUBLES_TRAINING_V1",
       "DOUBLES_TRAINING_V2",
       "SCORE_TRAINING_V1",
+      "SCORE_TRAINING_V2",
       "SHANGHAI_V1",
       "SHANGHAI_V2",
       "SHANGHAI_V3",
@@ -354,6 +359,7 @@ describe("supportsDartbot", () => {
 
   it("accepts Score Training, now that ScoringStrategy exists (D-G)", () => {
     expect(supportsDartbot("SCORE_TRAINING_V1")).toBe(true);
+    expect(supportsDartbot("SCORE_TRAINING_V2")).toBe(true);
   });
 
   it.each(["SHANGHAI_V2", "SHANGHAI_V3"] as const)(

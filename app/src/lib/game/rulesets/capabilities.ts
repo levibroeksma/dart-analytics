@@ -42,6 +42,7 @@ export const RULESET_CAPABILITIES: Readonly<
   "501_V2": [QUICK_SCORE, VISUAL_BOARD],
   "501_V3": [QUICK_SCORE, VISUAL_BOARD],
   SCORE_TRAINING_V1: [QUICK_SCORE, VISUAL_BOARD],
+  SCORE_TRAINING_V2: [QUICK_SCORE, VISUAL_BOARD],
   TUOD_V1: [QUICK_SCORE, VISUAL_BOARD],
   SINGLES_V1: [DETAILED_DARTS, VISUAL_BOARD],
   SINGLES_V2: [DETAILED_DARTS, VISUAL_BOARD],
@@ -123,6 +124,7 @@ export const STATS_TAGS: Readonly<
   "501_V2": ["board", "scoring", "checkout", "leg", "intent-inferred"],
   "501_V3": ["board", "scoring", "checkout", "leg", "intent-inferred"],
   SCORE_TRAINING_V1: ["board", "scoring"],
+  SCORE_TRAINING_V2: ["board", "scoring"],
   TUOD_V1: ["board", "checkout", "ladder"],
   "121_V1": ["board", "checkout", "ladder"],
   "121_V2": ["board", "checkout", "ladder"],
@@ -195,6 +197,7 @@ export const GAME_TYPE_BY_RULESET: Readonly<
   "501_V2": "501",
   "501_V3": "501",
   SCORE_TRAINING_V1: "SCORE_TRAINING",
+  SCORE_TRAINING_V2: "SCORE_TRAINING",
   TUOD_V1: "TUOD",
   BOWLS_DARTS_V1: "BOWLS_DARTS",
   LAWN_DARTS_V1: "LAWN_DARTS",
@@ -331,10 +334,12 @@ export function capableRulesets(
  * and `TUOD_V1` are on
  * `X01Strategy` (`x01.strategy.module.ts`, reused unchanged — both are
  * checkout-ladder games with 501's identical `{ remaining, checkoutPath }`
- * decision shape). `SCORE_TRAINING_V1` is on `ScoringStrategy`
+ * decision shape). `SCORE_TRAINING_V1` and
+ * `SCORE_TRAINING_V2` are on `ScoringStrategy`
  * (`scoring.strategy.module.ts`, D-G) — no checkout to route on, so it
- * always aims treble 20. `CRICKET_V2` is on `MarksStrategy` (`marks.strategy.module.ts`), the first
- * strategy that chooses its own target. `SINGLES_V2` is absent because no setup screen
+ * aims treble 20, or the variant's own scoring target. `CRICKET_V2` is on
+ * `MarksStrategy` (`marks.strategy.module.ts`), the first strategy that
+ * chooses its own target. `SINGLES_V2` is absent because no setup screen
  * creates a session on it — Singles Training's own screen resolves every new
  * session to `SINGLES_V4`, which like `SINGLES_V3` (issue #290) is wired here and in
  * `SEAT_CAPS` exactly as D259 wired Shanghai V2. `121_V2` is solo-only for
@@ -364,6 +369,7 @@ export const RULESET_DARTBOT: Readonly<
   "121_V3": true,
   TUOD_V1: true,
   SCORE_TRAINING_V1: true,
+  SCORE_TRAINING_V2: true,
 };
 
 /** Whether this ruleset version currently admits a DartBot opponent seat. */

@@ -1329,6 +1329,6 @@ Registered for discoverability — regenerate committed outputs via `npm run ico
 | `.github/workflows/release.yml` | Push-to-`main` release: `scripts/release/release.mjs` tags the pushed commit `v<version>` and publishes a GitHub Release for everything since the highest `v*` tag, at the highest bump among those merges; nothing while no tag exists; concurrency group `release` shared with the replay (2026-12-12, D0588) | canonical |
 | `.github/workflows/release-backfill.yml` | Manual one-off replay of the release rules over every merged PR (`scripts/release/backfill.mjs`): `dry-run` uploads `versions.tsv` + notes, `apply` pushes tags then creates releases at 1 per 7.5 s, `undo` deletes them (2026-12-12, D0588) | canonical |
 | `scripts/refresh-schema.sh` | Regenerates `app/src/db/schema.ts` from the database at `DATABASE_URL`: drizzle-kit introspect to a temp dir, `normalize-schema.ts`, Prettier, then copy (2026-10-03; D391) | canonical |
-| `app/scripts/normalize-schema.ts` | Sorts drizzle-kit introspect output's declarations and import specifiers by name, so the file does not depend on catalog row order (2026-10-03; D391) | canonical |
+| `app/scripts/normalize-schema.ts` | Sorts drizzle-kit introspect output's declarations and import specifiers by name, so the file does not depend on catalog row order (2026-10-03; D391); restores the `.array()` drizzle-kit leaves off a view's array column, reading those columns from `DATABASE_URL` (2026-12-24) | canonical |
 
 ---

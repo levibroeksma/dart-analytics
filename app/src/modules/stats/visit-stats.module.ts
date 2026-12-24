@@ -1,4 +1,5 @@
 import { tallyScoreBands } from "@lib/game/play-visit-stats";
+import { countsAsScoring } from "@lib/game/rulesets/score-training-variants";
 import type { PlayerVisitFactRow, ScoreBandCounts } from "./types";
 
 /** The real dart count where it's known, else the visit's configured max, else 3. */
@@ -9,6 +10,17 @@ export function effectiveDartsForVisit(row: PlayerVisitFactRow): number {
 
 export function totalDartsThrown(rows: readonly PlayerVisitFactRow[]): number {
   return rows.reduce((sum, row) => sum + effectiveDartsForVisit(row), 0);
+}
+
+/** The visits a scoring figure may read: every visit but those of a Score Training variant that does not aim for a high score. */
+export function scoringVisits(
+  rows: readonly PlayerVisitFactRow[],
+): PlayerVisitFactRow[] {
+  return rows.filter(
+    (row) =>
+      row.gameTypeKey !== "SCORE_TRAINING" ||
+      countsAsScoring(row.configuration),
+  );
 }
 
 const SCORE_BANDS = [

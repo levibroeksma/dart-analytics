@@ -3,12 +3,20 @@ import type { BoardHit, SeatFact } from "@lib/types";
 /**
  * One seat's Score Training progress, folded from the fact log — never
  * accumulated. `turnCount` is how many visits it has closed; `totalScore` is
- * the running total across every one of its turns, including a still-open
- * visit's darts so far (#168) — it does not wait for a visit to close.
+ * its result in game points (the variant's scoring, not the board's),
+ * including a still-open visit's darts so far (#168) — it does not wait for a
+ * visit to close.
  */
 export type ScoreTrainingSeatState = SeatState & {
   turnCount: number;
   totalScore: number;
+};
+
+/** One seat's progress in game points, which a variant may count differently from the board. */
+export type ScoreTrainingSeatPoints = {
+  visits: number;
+  result: number;
+  lastVisitPoints: number | null;
 };
 
 /**

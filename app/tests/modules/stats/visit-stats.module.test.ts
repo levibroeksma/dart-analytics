@@ -5,6 +5,7 @@ import {
   highestGameAverage,
   medianVisitScore,
   scoreBandCounts,
+  scoringVisits,
   totalDartsThrown,
   isStandardRulesVisit,
 } from "@modules/stats/visit-stats.module";
@@ -213,6 +214,33 @@ describe("scoreBandCounts key order and bounds", () => {
       oneFortyPlus: 2,
       oneEighties: 2,
     });
+  });
+});
+
+describe("scoringVisits", () => {
+  const scoreTraining = (configuration: Record<string, unknown> | null) =>
+    visit({ gameTypeKey: "SCORE_TRAINING", configuration });
+
+  it("keeps V1, Standard and Streak Score Training visits", () => {
+    const rows = [
+      scoreTraining(null),
+      scoreTraining({ rounds: 10 }),
+      scoreTraining({ variant: "STANDARD" }),
+      scoreTraining({ variant: "STREAK" }),
+    ];
+    expect(scoringVisits(rows)).toEqual(rows);
+  });
+
+  it.each(["BIG_BULL", "MULTIPLE_COUNT_UP", "EAGLES_EYE", "UP_DOWN"])(
+    "leaves out %s visits",
+    (variant) => {
+      expect(scoringVisits([scoreTraining({ variant })])).toEqual([]);
+    },
+  );
+
+  it("keeps every other game, whatever its variant", () => {
+    const rows = [visit({ configuration: { variant: "UP_DOWN" } })];
+    expect(scoringVisits(rows)).toEqual(rows);
   });
 });
 
