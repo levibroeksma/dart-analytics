@@ -20,6 +20,7 @@ import type {
   MoveTable,
   PassTrackExt,
   PointsTable,
+  RepeatTally,
   RoundTallyExt,
   SequenceTrackExt,
   TargetTallyExt,
@@ -54,6 +55,35 @@ export function advanceToEnd<TExt>(
     seat.targetIndex === lastIndex
       ? { ...seat, status: "DONE" }
       : { ...seat, targetIndex: seat.targetIndex + 1 };
+}
+
+/** A timed game's tally before its first finished run. */
+export const NO_REPEATS: RepeatTally = { completed: 0, best: null, banked: 0 };
+
+/**
+ * Visit-close policy of a game repeated until its clock ends: a `DONE` seat's
+ * score joins the tally and the seat restarts at the first target on zero.
+ * Run it after `advanceToEnd`; a seat still in progress is untouched.
+ */
+export function restartAfterEnd<TExt extends { repeats?: RepeatTally }>(
+  seat: TrackSeat<TExt>,
+): TrackSeat<TExt> {
+  if (seat.status === "IN_PROGRESS") return seat;
+  const { completed, best, banked } = seat.ext.repeats ?? NO_REPEATS;
+  return {
+    ...seat,
+    status: "IN_PROGRESS",
+    targetIndex: 0,
+    score: 0,
+    ext: {
+      ...seat.ext,
+      repeats: {
+        completed: completed + 1,
+        best: best === null ? seat.score : Math.max(best, seat.score),
+        banked: banked + seat.score,
+      },
+    },
+  };
 }
 
 /** Visit policy: open until `darts` darts are thrown, hits or not. */

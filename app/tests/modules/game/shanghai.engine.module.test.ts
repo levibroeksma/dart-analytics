@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   activeNumberOf,
   activeTargetOf,
-  numberAtRound,
+  numberAtVisit,
   roundCountOf,
   roundOf,
   applyShanghaiDart,
@@ -12,6 +12,7 @@ import {
   shanghaiEngineFactory,
   shanghaiV2EngineFactory,
   shanghaiV3EngineFactory,
+  shanghaiV4EngineFactory,
   zoneBucketOf,
 } from "@modules/game/shanghai.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
@@ -27,6 +28,7 @@ import type {
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
   ShanghaiV3Snapshot,
+  ShanghaiV4Snapshot,
   Seated,
 } from "@lib/types";
 
@@ -123,9 +125,14 @@ describe("range helpers on seat state", () => {
     ]);
   });
 
-  it("numberAtRound offsets the range start by the round index", () => {
-    expect(numberAtRound(1, 0)).toBe(1);
-    expect(numberAtRound(13, 7)).toBe(20);
+  it("numberAtVisit offsets the range start by the visit index", () => {
+    expect(numberAtVisit({ rangeStart: 1, rangeEnd: 20 }, 0)).toBe(1);
+    expect(numberAtVisit({ rangeStart: 13, rangeEnd: 20 }, 7)).toBe(20);
+  });
+
+  it("numberAtVisit starts the range over for a timed game's next run", () => {
+    expect(numberAtVisit({ rangeStart: 13, rangeEnd: 20 }, 8)).toBe(13);
+    expect(numberAtVisit({ rangeStart: 1, rangeEnd: 10 }, 23)).toBe(4);
   });
 
   it("derives number, round and count from the seat", () => {
@@ -303,6 +310,174 @@ describe("SHANGHAI_V3 score-only", () => {
     const state = engine.state();
     expect(state.status).toBe("TIE");
     expect(state.winningSideKey).toBeNull();
+  });
+});
+
+const v4Config = (
+  patch: Partial<ShanghaiV4Snapshot> = {},
+): Seated<ShanghaiV4Snapshot> => ({
+  seats: SEATS,
+  difficulty: "NORMAL",
+  rangeStart: 19,
+  rangeEnd: 20,
+  instantWin: false,
+  durationType: "MINUTES",
+  durationValue: 10,
+  ...patch,
+});
+
+type Ring = "SINGLE" | "DOUBLE" | "TREBLE" | "MISS";
+
+/** Records one visit on the engine, each dart at the number then in play. */
+function recordVisit(engine: ShanghaiEngine, rings: Ring[]) {
+  for (const ring of rings) {
+    engine.record(
+      ring === "MISS"
+        ? missObservation()
+        : hitObservationFor(engine.state().seats[0], ring),
+    );
+  }
+}
+
+/** The registered V4 engine, narrowed to the class so a test can expire its clock. */
+function v4Engine(patch: Partial<ShanghaiV4Snapshot> = {}): ShanghaiEngine {
+  return shanghaiV4EngineFactory.create(v4Config(patch)) as ShanghaiEngine;
+}
+
+const SINGLES: Ring[] = ["SINGLE", "SINGLE", "SINGLE"];
+const BLANK: Ring[] = ["MISS", "MISS", "MISS"];
+
+describe("SHANGHAI_V4 untimed", () => {
+  it("registers under SHANGHAI_V4 and plays exactly like V3", () => {
+    expect(getEngineFactory("SHANGHAI_V4")).toBe(shanghaiV4EngineFactory);
+    const engine = v4Engine({ durationType: "UNTIMED", durationValue: null });
+    recordVisit(engine, SINGLES);
+    expect(engine.isComplete()).toBe(false);
+    recordVisit(engine, SINGLES);
+    expect(engine.isComplete()).toBe(true);
+    expect(engine.state().seats[0]).toMatchObject({ totalScore: 117 });
+    expect(engine.state().seats[0]).not.toHaveProperty("repeats");
+  });
+});
+
+describe("SHANGHAI_V4 timed", () => {
+  it("starts the next run at the range start, keeping the finished run as the best", () => {
+    const engine = v4Engine();
+    recordVisit(engine, SINGLES);
+    recordVisit(engine, SINGLES);
+    expect(engine.isComplete()).toBe(false);
+    expect(engine.state().seats[0]).toMatchObject({
+      targetIndex: 0,
+      totalScore: 0,
+      status: "IN_PROGRESS",
+      repeats: { completed: 1, best: 117, banked: 117 },
+    });
+  });
+
+  it("keeps the highest finished run, not the latest", () => {
+    const engine = v4Engine();
+    for (const visit of [SINGLES, SINGLES, SINGLES, BLANK]) {
+      recordVisit(engine, visit);
+    }
+    expect(engine.state().seats[0].repeats).toEqual({
+      completed: 2,
+      best: 117,
+      banked: 174,
+    });
+  });
+
+  it("counts a run of no points as the best until another beats it", () => {
+    const engine = v4Engine();
+    recordVisit(engine, BLANK);
+    recordVisit(engine, BLANK);
+    expect(engine.state().seats[0].repeats).toMatchObject({
+      completed: 1,
+      best: 0,
+    });
+  });
+
+  it("scores a single, double and treble without ending the game", () => {
+    const engine = v4Engine();
+    recordVisit(engine, ["SINGLE", "DOUBLE", "TREBLE"]);
+    expect(engine.state().seats[0]).toMatchObject({
+      totalScore: 114,
+      targetIndex: 1,
+      status: "IN_PROGRESS",
+    });
+  });
+
+  it("persists each visit's own points across a restart, and a Hard halving as a loss", () => {
+    const engine = v4Engine({ difficulty: "HARD" });
+    for (const visit of [SINGLES, SINGLES, SINGLES, BLANK]) {
+      recordVisit(engine, visit);
+    }
+    expect(engine.facts().turns.map((turn) => turn.totalScore)).toEqual([
+      57, 60, 57, -28,
+    ]);
+    expect(engine.state().seats[0].repeats).toEqual({
+      completed: 2,
+      best: 117,
+      banked: 146,
+    });
+  });
+
+  it("undo steps back over a restart into the finished run's last visit", () => {
+    const engine = v4Engine();
+    recordVisit(engine, SINGLES);
+    recordVisit(engine, SINGLES);
+    engine.undo();
+    expect(engine.state().seats[0]).toMatchObject({
+      targetIndex: 1,
+      totalScore: 97,
+      repeats: { completed: 0, best: null, banked: 0 },
+    });
+  });
+
+  it("rehydrates mid-run from its facts", () => {
+    const engine = v4Engine();
+    for (const visit of [SINGLES, SINGLES, SINGLES]) recordVisit(engine, visit);
+    const resumed = shanghaiV4EngineFactory.create(v4Config(), engine.facts());
+    expect(resumed.state()).toEqual(engine.state());
+  });
+
+  it("ends when the clock runs out between visits", () => {
+    const engine = v4Engine();
+    recordVisit(engine, SINGLES);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(true);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: null,
+    });
+    expect(() => engine.record(missObservation())).toThrow();
+  });
+
+  it("plays out the visit in hand when the clock runs out during it", () => {
+    const engine = v4Engine();
+    recordVisit(engine, ["SINGLE"]);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    expect(engine.wouldComplete(missObservation())).toBe(false);
+    recordVisit(engine, ["SINGLE"]);
+    expect(engine.wouldComplete(missObservation())).toBe(true);
+    recordVisit(engine, ["MISS"]);
+    expect(engine.isComplete()).toBe(true);
+    expect(engine.state().seats[0].totalScore).toBe(38);
+  });
+
+  it("allows the first visit when the clock ran out before any dart", () => {
+    const engine = v4Engine();
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    recordVisit(engine, SINGLES);
+    expect(engine.isComplete()).toBe(true);
+  });
+
+  it("no closing dart completes the game while the clock runs", () => {
+    const engine = v4Engine();
+    recordVisit(engine, SINGLES);
+    recordVisit(engine, ["SINGLE", "SINGLE"]);
+    expect(engine.wouldComplete(missObservation())).toBe(false);
   });
 });
 

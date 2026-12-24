@@ -63,6 +63,7 @@ import { tuodEngineFactory } from "@modules/game/tuod.engine.module";
 import {
   shanghaiEngineFactory,
   shanghaiV3EngineFactory,
+  shanghaiV4EngineFactory,
 } from "@modules/game/shanghai.engine.module";
 import {
   aroundTheClockEngineFactory,
@@ -758,6 +759,27 @@ describe("summarizeProgress — SHANGHAI", () => {
     expect(summarizeProgress("SHANGHAI_V3", config, facts)).toEqual({
       detail: "Round 3 of 8",
       big: { value: "15", label: "TARGET" },
+    });
+  });
+
+  it("SHANGHAI_V4 names the run of a timed game", () => {
+    const config = {
+      seats: DUO.slice(0, 1),
+      difficulty: "NORMAL" as const,
+      rangeStart: 19,
+      rangeEnd: 20,
+      instantWin: false,
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    const facts = factsAfter(
+      shanghaiV4EngineFactory,
+      config,
+      Array<typeof MISS>(9).fill(MISS),
+    );
+    expect(summarizeProgress("SHANGHAI_V4", config, facts)).toEqual({
+      detail: "Run 2 · Round 2 of 2",
+      big: { value: "20", label: "TARGET" },
     });
   });
 

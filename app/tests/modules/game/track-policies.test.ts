@@ -18,6 +18,8 @@ import {
   lockCheckpoint,
   moveTable,
   noPoints,
+  NO_REPEATS,
+  restartAfterEnd,
   noteVisitHit,
   outAtOrBelowZero,
   outBelowHits,
@@ -95,6 +97,30 @@ describe("track policies", () => {
       targetIndex: 20,
       status: "DONE",
     });
+  });
+
+  it("restartAfterEnd leaves a seat in progress alone", () => {
+    const open = {
+      ...seat({ targetIndex: 5 }),
+      ext: { repeats: NO_REPEATS },
+    };
+    expect(restartAfterEnd(open)).toBe(open);
+  });
+
+  it("restartAfterEnd tallies a done seat and starts it over on zero", () => {
+    const first = restartAfterEnd({
+      ...seat({ targetIndex: 9, score: 40, status: "DONE" }),
+      ext: { repeats: NO_REPEATS },
+    });
+    expect(first).toMatchObject({
+      targetIndex: 0,
+      score: 0,
+      status: "IN_PROGRESS",
+      ext: { repeats: { completed: 1, best: 40, banked: 40 } },
+    });
+    expect(
+      restartAfterEnd({ ...first, score: 25, status: "DONE" }).ext.repeats,
+    ).toEqual({ completed: 2, best: 40, banked: 65 });
   });
 
   it("closeAfter(3): open until the third dart, hits or not", () => {

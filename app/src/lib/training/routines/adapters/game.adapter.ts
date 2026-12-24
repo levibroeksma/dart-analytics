@@ -5,6 +5,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseShanghai,
 } from "@modules/training/routines/routine-summary.module";
 import { gameStep } from "../game-step.data";
 import type { StepAdapter } from "./interfaces";
@@ -17,6 +18,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  ShanghaiSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
 
@@ -57,6 +59,13 @@ export function summariseAroundTheClockStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as AroundTheClockSeatResult | undefined;
   return seat ? summariseAroundTheClock(seat) : null;
+}
+
+export function summariseShanghaiStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as ShanghaiSeatResult | undefined;
+  return seat ? summariseShanghai(seat) : null;
 }
 
 /**

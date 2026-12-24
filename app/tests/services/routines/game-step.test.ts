@@ -6,7 +6,7 @@ import {
 } from "@services/routines/game-step";
 import { RULESET_CAPABILITIES } from "@lib/game/rulesets/capabilities";
 import { getRulesetValidator } from "@services/rulesets/registry";
-import { AroundTheClockV2Config } from "@lib/types";
+import { AroundTheClockV2Config, ShanghaiV4Config } from "@lib/types";
 
 describe("routine game steps", () => {
   it("lists exactly the timed-mode games", () => {
@@ -14,6 +14,7 @@ describe("routine game steps", () => {
       "121_V2",
       "AROUND_THE_CLOCK_V2",
       "SCORE_TRAINING_V1",
+      "SHANGHAI_V4",
       "TUOD_V1",
     ]);
   });
@@ -59,7 +60,24 @@ describe("routine game steps", () => {
     expect(atc).toMatchObject({ duration_type: "MINUTES", duration_value: 8 });
   });
 
-  it("bounds come from each game's own duration helper, and agree across all three (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
+  it("applies the step's minutes to Shanghai, leaving a config its schema accepts", () => {
+    const config: Record<string, unknown> = {
+      difficulty: "NORMAL",
+      range_start: 1,
+      range_end: 10,
+      instant_win: false,
+      duration_type: "MINUTES",
+      duration_value: 10,
+    };
+    ROUTINE_GAME_STEPS.SHANGHAI_V4.applyStepDuration(config, 8);
+    expect(ShanghaiV4Config.safeParse(config).success).toBe(true);
+    expect(config).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 8,
+    });
+  });
+
+  it("bounds come from each game's own duration helper, and agree across all of them (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
     expect(ROUTINE_GAME_STEPS.TUOD_V1.minuteBounds).toEqual({
       min: 3,
       max: 30,
@@ -73,6 +91,10 @@ describe("routine game steps", () => {
       max: 30,
     });
     expect(ROUTINE_GAME_STEPS.AROUND_THE_CLOCK_V2.minuteBounds).toEqual({
+      min: 3,
+      max: 30,
+    });
+    expect(ROUTINE_GAME_STEPS.SHANGHAI_V4.minuteBounds).toEqual({
       min: 3,
       max: 30,
     });

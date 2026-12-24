@@ -61,6 +61,15 @@ export function dartsThrownBy(
     .reduce((sum, turn) => sum + turn.darts.length, 0);
 }
 
+/** Whether `participantRef` has at least one closed visit and none open — when a timed solo seat may stop. */
+export function hasClosedEveryVisit(
+  participantRef: string,
+  turns: readonly TurnFact[],
+): boolean {
+  const own = turns.filter((turn) => turn.participantRef === participantRef);
+  return own.length > 0 && own.every((turn) => turn.completedAt !== null);
+}
+
 /**
  * The visit the next dart belongs to: the log's last turn when `isReusable`
  * accepts it, otherwise a freshly appended one stamped with a new

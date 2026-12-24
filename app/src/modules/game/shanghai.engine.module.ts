@@ -4,6 +4,7 @@ import type {
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
   ShanghaiV3Snapshot,
+  ShanghaiV4Snapshot,
 } from "@lib/types";
 import { numbersPath, targetAt } from "./board-progression.module";
 import {
@@ -25,7 +26,9 @@ import {
   closeAfter,
   halveOnBlank,
   pathTarget,
+  NO_REPEATS,
   recordVisitZone,
+  restartAfterEnd,
   shanghaiWin,
 } from "./track-policies";
 import { raceWinner, scoreCompareWinner } from "./match-outcome.module";
@@ -39,7 +42,12 @@ import type {
   ShanghaiTrackExt,
   TrackSeat,
 } from "./types";
-import { endedRefusal, NO_INTENT, visitOpenUnder } from "./turn-log.module";
+import {
+  endedRefusal,
+  hasClosedEveryVisit,
+  NO_INTENT,
+  visitOpenUnder,
+} from "./turn-log.module";
 
 export { zoneBucketOf } from "./track-policies";
 
@@ -48,7 +56,8 @@ const PATH = numbersPath();
 type ShanghaiEngineConfig =
   | Seated<ShanghaiSnapshot>
   | Seated<ShanghaiV2Snapshot>
-  | Seated<ShanghaiV3Snapshot>;
+  | Seated<ShanghaiV3Snapshot>
+  | Seated<ShanghaiV4Snapshot>;
 
 type ShanghaiDifficulty = ShanghaiV2Snapshot["difficulty"];
 
@@ -57,12 +66,13 @@ type ShanghaiSettings = {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  timed: boolean;
 };
 
 /**
  * Reads the settings off any ruleset version's config. A key a version's
- * schema lacks falls back to the full board with instant win and Normal
- * difficulty, so a V1 or V2 engine folds exactly as it always did.
+ * schema lacks falls back to the full board, untimed, with instant win and
+ * Normal difficulty, so a V1 or V2 engine folds exactly as it always did.
  */
 function settingsOf(config: ShanghaiEngineConfig): ShanghaiSettings {
   return {
@@ -70,6 +80,7 @@ function settingsOf(config: ShanghaiEngineConfig): ShanghaiSettings {
     rangeStart: "rangeStart" in config ? config.rangeStart : 1,
     rangeEnd: "rangeEnd" in config ? config.rangeEnd : 20,
     instantWin: "instantWin" in config ? config.instantWin : true,
+    timed: "durationType" in config && config.durationType === "MINUTES",
   };
 }
 
@@ -87,6 +98,7 @@ function initialSeatState(
     rangeStart: settings.rangeStart,
     rangeEnd: settings.rangeEnd,
     instantWin: settings.instantWin,
+    ...(settings.timed ? { repeats: NO_REPEATS } : {}),
   };
 }
 
@@ -103,14 +115,17 @@ export function initialShanghaiState(
   };
 }
 
-/** The number thrown at in a 0-based round of a range starting at `rangeStart`. */
-export function numberAtRound(rangeStart: number, roundIndex: number): number {
-  return rangeStart + roundIndex;
+/** The number of a seat's `visitIndex`th visit (0-based); a timed game's next run starts the range over. */
+export function numberAtVisit(
+  seat: Pick<ShanghaiSeatState, "rangeStart" | "rangeEnd">,
+  visitIndex: number,
+): number {
+  return seat.rangeStart + (visitIndex % roundCountOf(seat));
 }
 
 /** The number a seat is throwing at: its range start plus its round index. */
 export function activeNumberOf(seat: ShanghaiSeatState): number {
-  return numberAtRound(seat.rangeStart, seat.targetIndex);
+  return seat.rangeStart + seat.targetIndex;
 }
 
 /** The seat's 1-based round within its range. */
@@ -119,7 +134,9 @@ export function roundOf(seat: ShanghaiSeatState): number {
 }
 
 /** How many rounds the seat's range holds. */
-export function roundCountOf(seat: ShanghaiSeatState): number {
+export function roundCountOf(
+  seat: Pick<ShanghaiSeatState, "rangeStart" | "rangeEnd">,
+): number {
   return seat.rangeEnd - seat.rangeStart + 1;
 }
 
@@ -137,13 +154,16 @@ const MATCH_ENDED = endedRefusal("match has ended");
  * round's number scores its board value, three-dart visits. On close a Hard
  * blank visit halves the score, a single/double/treble finishes the seat as a
  * Shanghai when instant win is on, otherwise the seat advances, finishing
- * after the range's last round.
+ * after the range's last round, where a timed game starts the next run.
  */
 function shanghaiRules(
   settings: ShanghaiSettings,
 ): TrackRules<ShanghaiTrackExt> {
   const path = PATH.slice(settings.rangeStart - 1, settings.rangeEnd);
-  const advance = advanceToEnd<ShanghaiTrackExt>(path.length - 1);
+  const step = advanceToEnd<ShanghaiTrackExt>(path.length - 1);
+  const advance: typeof step = settings.timed
+    ? (seat) => restartAfterEnd(step(seat))
+    : step;
   const halve: (
     seat: TrackSeat<ShanghaiTrackExt>,
   ) => TrackSeat<ShanghaiTrackExt> =
@@ -184,6 +204,7 @@ function toTrackSeat(state: ShanghaiSeatState): TrackSeat<ShanghaiTrackExt> {
       rangeStart: state.rangeStart,
       rangeEnd: state.rangeEnd,
       instantWin: state.instantWin,
+      repeats: state.repeats,
     },
   };
 }
@@ -200,6 +221,7 @@ function toShanghaiSeat(seat: TrackSeat<ShanghaiTrackExt>): ShanghaiSeatState {
     rangeStart: seat.ext.rangeStart,
     rangeEnd: seat.ext.rangeEnd,
     instantWin: seat.ext.instantWin,
+    ...(seat.ext.repeats === undefined ? {} : { repeats: seat.ext.repeats }),
   };
 }
 
@@ -217,7 +239,7 @@ function seatStatus(
  * `"HARD"`, a visit with zero target hits halves `totalScore` (round half
  * up); a visit with a hit is never penalized. A single/double/treble visit
  * is a Shanghai when the seat's instant win is on; otherwise the range's last
- * round closing completes the seat.
+ * round closing completes the seat, or starts a timed seat's next run.
  * @throws when `state.status` is not `IN_PROGRESS`; undo first to correct it.
  */
 export function applyShanghaiDart(
@@ -234,6 +256,7 @@ export function applyShanghaiDart(
         rangeStart: state.rangeStart,
         rangeEnd: state.rangeEnd,
         instantWin: state.instantWin,
+        timed: state.repeats !== undefined,
       }),
     ),
   );
@@ -246,13 +269,18 @@ export function applyShanghaiDart(
  * one, whatever the other seat's own round is — this is score-compare's own
  * race-shaped exception. Absent that, the match resolves only once both
  * seats reach `COMPLETE` (the whole range, no Shanghai), by total score.
+ *
+ * Timed: no seat completes on darts. Once `timerExpired`, the seat is
+ * `COMPLETE` when it has a closed visit and none open, so the visit in hand
+ * still finishes.
  */
 export function foldShanghaiState(
   facts: EngineFacts,
   config: ShanghaiEngineConfig,
+  timerExpired = false,
 ): ShanghaiState {
   const settings = settingsOf(config);
-  const seats = foldTrackSeats(
+  const folded = foldTrackSeats(
     facts.turns,
     config.seats,
     () => ({
@@ -261,9 +289,18 @@ export function foldShanghaiState(
       rangeStart: settings.rangeStart,
       rangeEnd: settings.rangeEnd,
       instantWin: settings.instantWin,
+      repeats: settings.timed ? NO_REPEATS : undefined,
     }),
     shanghaiRules(settings),
   ).map(toShanghaiSeat);
+  const seats =
+    settings.timed && timerExpired
+      ? folded.map((seat) =>
+          hasClosedEveryVisit(seat.participantRef, facts.turns)
+            ? { ...seat, status: "COMPLETE" as const }
+            : seat,
+        )
+      : folded;
 
   const raceResult =
     seats.length === 1
@@ -303,6 +340,7 @@ export function foldShanghaiState(
       .participantRef,
     status,
     winningSideKey: raceResult ?? compareResult,
+    ...(settings.timed ? { timerExpired } : {}),
     seats,
   };
 }
@@ -316,7 +354,8 @@ const shanghaiRefusal = seatedRefusal<ShanghaiState>(
 /**
  * Whether `observation` would end the WHOLE match: it completes a Shanghai,
  * or closes the active seat's last round while every other seat has ended.
- * False once the match has already ended.
+ * A timed game completes on the dart that closes a visit after the clock
+ * ended. False once the match has already ended.
  */
 function wouldCompleteMatch(
   state: ShanghaiState,
@@ -326,6 +365,7 @@ function wouldCompleteMatch(
   const seat = activeSeatState(state);
   if (seat.status !== "IN_PROGRESS" || seat.dartsThisVisit.length < 2)
     return false;
+  if (seat.repeats !== undefined) return state.timerExpired === true;
   const after = applyShanghaiDart(seat, observation);
   if (after.status === "SHANGHAI") return true;
   return (
@@ -338,23 +378,23 @@ function wouldCompleteMatch(
   );
 }
 
-/** A seat's running score in `state`; 0 for a participant not seated. */
+/** Everything a seat has scored in `state`, a timed game's finished runs included; 0 for a participant not seated. */
 function scoreOf(state: ShanghaiState, participantRef: string): number {
-  return (
-    state.seats.find((seat) => seat.participantRef === participantRef)
-      ?.totalScore ?? 0
+  const seat = state.seats.find(
+    (candidate) => candidate.participantRef === participantRef,
   );
+  return seat ? seat.totalScore + (seat.repeats?.banked ?? 0) : 0;
 }
 
 /**
- * Shanghai's rules for the dart engine shell, V1 to V3. A closed visit
+ * Shanghai's rules for the dart engine shell, V1 to V4. A closed visit
  * persists its counted total — the change it made to the seat's score — so
  * a Hard halving is a negative visit total and a seat's turn totals sum to
  * its score.
  */
 const shanghaiSpec: DartGameSpec<ShanghaiEngineConfig, ShanghaiState> = {
   rulesetVersionKey: "SHANGHAI_V1",
-  rulesetVersionKeys: ["SHANGHAI_V2", "SHANGHAI_V3"],
+  rulesetVersionKeys: ["SHANGHAI_V2", "SHANGHAI_V3", "SHANGHAI_V4"],
   stageOwnership: "PER_SEAT",
   fold: foldShanghaiState,
   refusal: shanghaiRefusal,
@@ -371,11 +411,14 @@ const shanghaiSpec: DartGameSpec<ShanghaiEngineConfig, ShanghaiState> = {
  * round's own number, per seat. A single/double/treble
  * Shanghai on any seat's visit ends the whole match immediately —
  * score-compare's own race-shaped exception. Otherwise every seat plays the
- * whole range, then the higher total score wins.
+ * whole range, then the higher total score wins. A timed game repeats the
+ * range and ends only through `expireTimer()`.
  */
 export class ShanghaiEngine extends dartGameEngineClass(shanghaiSpec) {}
 
-function factoryFor(key: "SHANGHAI_V1" | "SHANGHAI_V2" | "SHANGHAI_V3") {
+function factoryFor(
+  key: "SHANGHAI_V1" | "SHANGHAI_V2" | "SHANGHAI_V3" | "SHANGHAI_V4",
+) {
   return dartGameEngineFactory(shanghaiSpec, ShanghaiEngine, key);
 }
 
@@ -385,6 +428,9 @@ export const shanghaiV2EngineFactory = factoryFor("SHANGHAI_V2");
 
 export const shanghaiV3EngineFactory = factoryFor("SHANGHAI_V3");
 
+export const shanghaiV4EngineFactory = factoryFor("SHANGHAI_V4");
+
 registerEngineFactory(shanghaiEngineFactory);
 registerEngineFactory(shanghaiV2EngineFactory);
 registerEngineFactory(shanghaiV3EngineFactory);
+registerEngineFactory(shanghaiV4EngineFactory);

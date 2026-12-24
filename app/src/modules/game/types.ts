@@ -165,6 +165,13 @@ export type SinglesTrainingState = MultiSeatState<SinglesTrainingSeatState> & {
   winningSideKey: string | null;
 };
 
+/** A timed game's finished runs: how many, the highest score, and the sum of their scores. */
+export type RepeatTally = {
+  completed: number;
+  best: number | null;
+  banked: number;
+};
+
 /**
  * `dartsThisVisit` is the raw zone each of this visit's darts hit on the
  * round's own number, or `null` for a miss/off-target dart — not a
@@ -179,11 +186,15 @@ export type ShanghaiSeatState = SeatState & {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  /** Present in a timed game only. */
+  repeats?: RepeatTally;
 };
 
 export type ShanghaiState = MultiSeatState<ShanghaiSeatState> & {
   status: "IN_PROGRESS" | "SHANGHAI" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Set once a timed game's clock has ended. */
+  timerExpired?: boolean;
 };
 
 /** Shanghai's Track extras: the open visit's hit zones (`null` per miss) and whether the seat hit a Shanghai. */
@@ -193,6 +204,7 @@ export type ShanghaiTrackExt = {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  repeats?: RepeatTally;
 };
 
 /**

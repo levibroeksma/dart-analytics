@@ -17,6 +17,7 @@ import {
   summariseScoreTrainingStep,
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
+  summariseShanghaiStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
@@ -316,11 +317,39 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseShanghaiStep reads the game's own results snapshot", () => {
+    const summary = summariseShanghaiStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        score: 24,
+        round: 3,
+        accuracy: "50.00%",
+        trebles: 0,
+        doubles: 0,
+        singles: 3,
+        runs: 2,
+        bestRun: "229",
+        targetAtEnd: "3",
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:SHANGHAI_V4",
+      label: "Shanghai",
+      rows: [
+        { label: "Runs", value: "2" },
+        { label: "Best run", value: "229" },
+        { label: "Accuracy", value: "50.00%" },
+      ],
+    });
+  });
+
   it("every wrapper returns null when the game recorded no finished seat", () => {
     const ctx = { game: null } as unknown as RoutinePlayContext;
     expect(summariseTuodStep(ctx)).toBeNull();
     expect(summariseScoreTrainingStep(ctx)).toBeNull();
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
+    expect(summariseShanghaiStep(ctx)).toBeNull();
   });
 });

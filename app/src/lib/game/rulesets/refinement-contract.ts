@@ -13,6 +13,7 @@ import {
   ScoreTrainingConfig,
   ScoreTrainingV2Config,
   ShanghaiV3Config,
+  ShanghaiV4Config,
   SinglesConfig,
   SinglesV2Config,
   SinglesV3Config,
@@ -476,6 +477,80 @@ const shanghaiV3Contract: SchemaRefinementContract<ShanghaiV3Input> = {
         {
           label: "start one past end — load-bearing, both fields in bounds",
           config: { ...shanghaiV3Base, range_start: 14, range_end: 13 },
+        },
+      ],
+    },
+  ],
+};
+
+type ShanghaiV4Input = z.input<typeof ShanghaiV4Config>;
+
+const shanghaiV4Base = {
+  ...shanghaiV3Base,
+  duration_type: "UNTIMED",
+  duration_value: null,
+} satisfies ShanghaiV4Input;
+
+const shanghaiV4Minutes = (duration_value: number | null): ShanghaiV4Input => ({
+  ...shanghaiV4Base,
+  instant_win: false,
+  duration_type: "MINUTES",
+  duration_value,
+});
+
+/**
+ * `ShanghaiV4Config` re-declares V3's range order and adds two rules of the
+ * clock: minutes only when timed, and no instant win when timed.
+ */
+const shanghaiV4Contract: SchemaRefinementContract<ShanghaiV4Input> = {
+  schemaName: "ShanghaiV4Config",
+  schema: ShanghaiV4Config,
+  fields: [
+    {
+      field: "range_start",
+      accept: [
+        {
+          label: "a single-round range, start equal to end",
+          config: { ...shanghaiV4Base, range_start: 13, range_end: 13 },
+        },
+      ],
+      reject: [
+        {
+          label: "start one past end — load-bearing, both fields in bounds",
+          config: { ...shanghaiV4Base, range_start: 14, range_end: 13 },
+        },
+      ],
+    },
+    {
+      field: "duration_value",
+      accept: [
+        { label: "UNTIMED with null", config: shanghaiV4Base },
+        { label: "3 minutes, the floor", config: shanghaiV4Minutes(3) },
+        { label: "30 minutes, the ceiling", config: shanghaiV4Minutes(30) },
+      ],
+      reject: [
+        {
+          label: "UNTIMED with minutes",
+          config: { ...shanghaiV4Base, duration_value: 10 },
+        },
+        { label: "2 minutes, below the floor", config: shanghaiV4Minutes(2) },
+        {
+          label: "31 minutes, over the ceiling",
+          config: shanghaiV4Minutes(31),
+        },
+        { label: "MINUTES with null", config: shanghaiV4Minutes(null) },
+      ],
+    },
+    {
+      field: "instant_win",
+      accept: [
+        { label: "instant win untimed", config: shanghaiV4Base },
+        { label: "score-only timed", config: shanghaiV4Minutes(10) },
+      ],
+      reject: [
+        {
+          label: "instant win on the clock",
+          config: { ...shanghaiV4Minutes(10), instant_win: true },
         },
       ],
     },
@@ -1347,6 +1422,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   fiveOhOneV2Contract,
   fiveOhOneV3Contract,
   shanghaiV3Contract,
+  shanghaiV4Contract,
   mulliganContract,
   bingoDartsContract,
 ];

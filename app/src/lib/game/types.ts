@@ -192,6 +192,8 @@ import type {
   DoublesTrainingSnapshot,
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
+  ShanghaiV3Snapshot,
+  ShanghaiV4Snapshot,
   OneTwentyOneSnapshot,
   AroundTheClockV2Snapshot,
   AroundTheClockV3Snapshot,
@@ -446,6 +448,18 @@ export type ExpirableEngine = {
 export type CountdownConfig = {
   durationType: string;
   durationValue: number | null;
+};
+
+/** What a timed board game's page lends `timedBoardData` and `resumeBoardCountdown`. */
+export type TimedBoardContext = {
+  engine: (ExpirableEngine & { isComplete(): boolean }) | null;
+  finished: boolean;
+  completionStatus: "pending" | "saving" | "succeeded" | "failed";
+  timer: SegmentTimer | null;
+  $store: { game: CountdownGame };
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  finishIfExpired(): Promise<void>;
+  uploadAndCompleteSession(): Promise<void>;
 };
 
 /**
@@ -3138,7 +3152,17 @@ export type ShanghaiSetupContext = PresetSetupContext & {
   difficulty: "NORMAL" | "HARD";
   range: "1-20" | "1-10" | "1-7" | "11-20" | "13-20";
   winRule: "INSTANT" | "SCORE_ONLY";
+  durationType: ShanghaiV4Snapshot["durationType"];
+  durationValue: number | null;
+  isTimed(): boolean;
 };
+
+/** The play snapshot of any Shanghai ruleset version. */
+export type ShanghaiConfigSnapshot =
+  | ShanghaiSnapshot
+  | ShanghaiV2Snapshot
+  | ShanghaiV3Snapshot
+  | ShanghaiV4Snapshot;
 
 /**
  * 121 keeps a hand-written setup context, like `501`/Score Training, rather
@@ -3289,6 +3313,10 @@ export type ShanghaiSeatResult = {
   trebles: number;
   doubles: number;
   singles: number;
+  /** Finished runs, the best of them and the number reached: a timed game only. */
+  runs?: number;
+  bestRun?: string;
+  targetAtEnd?: string;
 };
 
 /** `status` mirrors the match-level `ShanghaiState.status`, not any one
@@ -3303,7 +3331,7 @@ export type ShanghaiResultsSnapshot = {
 };
 
 export type ShanghaiPlayContext = PlayLifecycleContext<
-  ShanghaiSnapshot | ShanghaiV2Snapshot,
+  ShanghaiConfigSnapshot,
   ShanghaiEngine,
   ShanghaiResultsSnapshot
 > & {
@@ -3313,6 +3341,13 @@ export type ShanghaiPlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  remainingLabel(this: ShanghaiPlayContext): string;
+  finishIfExpired(): Promise<void>;
+  isTimed(this: ShanghaiPlayContext): boolean;
+  bestRunFor(this: ShanghaiPlayContext, seatRef: string): string;
+  bestRun(this: ShanghaiPlayContext): string;
   visitMarkers(this: ShanghaiPlayContext): BoardMarker[];
   recordDart(
     this: ShanghaiPlayContext,
@@ -3408,7 +3443,7 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
   hitsToGoFor(this: AroundTheClockPlayContext, seatRef: string): string;
   hitsToGo(this: AroundTheClockPlayContext): string;
   hitsToClear(this: AroundTheClockPlayContext): string;
-  finishIfExpired(this: AroundTheClockPlayContext): Promise<void>;
+  finishIfExpired(): Promise<void>;
   togglePause(this: AroundTheClockPlayContext): void;
   destroy(this: AroundTheClockPlayContext): void;
   visitMarkers(this: AroundTheClockPlayContext): BoardMarker[];

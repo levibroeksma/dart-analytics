@@ -34,58 +34,36 @@ const completionStates = read(
   "../../../src/components/layout/training/routines/RoutineCompletionStates.astro",
 );
 
-/**
- * Every `x-data="game"` subtree in the routine page — one per routine-
- * eligible game (TUOD, Score Training, 121) — since only markup inside one
- * of those subtrees can reach that game's own store methods.
- */
-function gameScopes(source: string): string[] {
-  const marker = 'x-data="game"';
-  const scopes: string[] = [];
-  let searchFrom = 0;
-  for (;;) {
-    const start = source.indexOf(marker, searchFrom);
-    if (start === -1) return scopes;
-    const openTag = source.lastIndexOf("<div", start);
-    const tagPattern = /<div\b|<\/div>/g;
-    tagPattern.lastIndex = openTag;
-    let depth = 0;
-    let match: RegExpExecArray | null;
-    let closed = false;
-    while ((match = tagPattern.exec(source))) {
-      depth += match[0] === "</div>" ? -1 : 1;
-      if (depth === 0) {
-        scopes.push(source.slice(openTag, tagPattern.lastIndex));
-        searchFrom = tagPattern.lastIndex;
-        closed = true;
-        break;
-      }
-    }
-    if (!closed) throw new Error('unterminated x-data="game" element');
-  }
-}
+const gameStepPanel = read(
+  "../../../src/components/layout/training/routines/GameStepPanel.astro",
+);
 
-/** The one `x-data="game"` subtree that mounts TUOD's own interface. */
-function tuodScope(source: string): string {
-  const scope = gameScopes(source).find((candidate) =>
+/**
+ * The routine page's `GameStepPanel` that mounts TUOD's own interface. The
+ * panel puts its slot inside `x-data="game"`, and only markup in there can
+ * reach the game's own store methods.
+ */
+function tuodPanel(source: string): string {
+  const panels = source.match(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g);
+  const panel = panels?.find((candidate) =>
     candidate.includes("<TenUpOneDown"),
   );
-  if (!scope) {
-    throw new Error('x-data="game" scope containing TenUpOneDown not found');
-  }
-  return scope;
+  if (!panel)
+    throw new Error("GameStepPanel containing TenUpOneDown not found");
+  return panel;
 }
 
 /**
- * TUOD's scope as rendered: `RoutineCompletionStates` renders its
- * `showFinishConfirm` dialog only when given a non-empty `description`, so the
- * component's markup counts as part of the scope only in that case.
+ * TUOD's panel as rendered: `GameStepPanel` hands its `description` to
+ * `RoutineCompletionStates`, which renders its `showFinishConfirm` dialog only
+ * when that is non-empty, so the component's markup counts as part of the
+ * scope only in that case.
  */
 function tuodGateMarkup(source: string): string {
-  const scope = tuodScope(source);
-  return /<RoutineCompletionStates\b[^>]*\bdescription="[^"]+"/.test(scope)
-    ? scope + completionStates
-    : scope;
+  const panel = tuodPanel(source);
+  return /^<GameStepPanel\b[^>]*\bdescription="[^"]+"/.test(panel)
+    ? panel + completionStates
+    : panel;
 }
 
 /**
@@ -100,6 +78,17 @@ const GATES = [
 ];
 
 describe("Balanced Training's Finishing step", () => {
+  it("renders its slot and completion states inside the game's scope", () => {
+    const scope = gameStepPanel.slice(
+      gameStepPanel.indexOf('x-data="game"'),
+      gameStepPanel.lastIndexOf("</div>"),
+    );
+    expect(scope).toContain("<slot />");
+    expect(scope).toMatch(
+      /<RoutineCompletionStates\b[^>]*\bdescription=\{description\}/,
+    );
+  });
+
   it.each(GATES)(
     "answers the $flag gate the standalone TUOD page answers",
     ({ flag, dialog }) => {

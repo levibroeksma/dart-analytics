@@ -58,6 +58,7 @@ import { scoreTrainingV2Validator } from "./score-training/score-training.valida
 import { shanghaiValidator } from "./shanghai/shanghai.validator";
 import { shanghaiV2Validator } from "./shanghai/shanghai.validator";
 import { shanghaiV3Validator } from "./shanghai/shanghai.validator";
+import { shanghaiV4Validator } from "./shanghai/shanghai.validator";
 import { singlesTrainingValidator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV2Validator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV3Validator } from "./singles-training/singles-training.validator";
@@ -82,6 +83,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SHANGHAI_V1: shanghaiValidator,
   SHANGHAI_V2: shanghaiV2Validator,
   SHANGHAI_V3: shanghaiV3Validator,
+  SHANGHAI_V4: shanghaiV4Validator,
   "121_V1": oneTwentyOneValidator,
   "121_V2": oneTwentyOneV2Validator,
   "121_V3": oneTwentyOneV3Validator,

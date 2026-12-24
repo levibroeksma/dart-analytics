@@ -1330,6 +1330,17 @@ describe("V2", () => {
       expect(completeSession).toHaveBeenCalled();
     });
 
+    it("keeps playing while the clock runs, however often it is asked to finish", async () => {
+      const play = makeV2(TIMED);
+      await play.init.call(play);
+      for (let i = 0; i < 3; i += 1) {
+        await play.recordDart.call(play, board(1, "OUTER_SINGLE"));
+      }
+      await play.finishIfExpired();
+      expect(play.finished).toBe(false);
+      expect(completeSession).not.toHaveBeenCalled();
+    });
+
     it("finishes a reloaded session whose timer already ran out", async () => {
       mockCompletion();
       const play = makeV2(TIMED);

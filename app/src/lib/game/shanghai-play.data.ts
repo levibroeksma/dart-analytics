@@ -4,6 +4,9 @@ import {
   boardPlayActions,
   botVisualBoardData,
   playScreenActions,
+  resetTimerForPlayAgain,
+  resumeBoardCountdown,
+  timedBoardData,
   forActiveSeat,
   seatStateFor,
 } from "@lib/game/play-screen.data";
@@ -21,14 +24,11 @@ import {
   variantsPlayAgain,
   resumeVersionedEngine,
 } from "@lib/game/play-lifecycle";
+import { restartCountdown } from "@lib/game/play-countdown";
+import { joinSubtitle } from "@lib/game/play-subtitle";
 import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module";
-import type {
-  RulesetVersionKey,
-  DartbotSeat,
-  ShanghaiSnapshot,
-  ShanghaiV2Snapshot,
-} from "@lib/types";
+import type { RulesetVersionKey, DartbotSeat } from "@lib/types";
 import type {
   DartObservation,
   ShanghaiSeatState,
@@ -37,8 +37,10 @@ import type {
 } from "@modules/types";
 import type {
   BotPacing,
+  CountdownConfig,
   ShanghaiPlayContext,
   ShanghaiPreviewSegment,
+  ShanghaiResultsSnapshot,
   ShanghaiSeatResult,
 } from "./types";
 
@@ -51,7 +53,7 @@ import {
   activeNumberOf,
   activeTargetOf,
   foldShanghaiState,
-  numberAtRound,
+  numberAtVisit,
   roundCountOf,
   roundOf,
   zoneBucketOf,
@@ -63,7 +65,26 @@ const RESUMABLE_RULESET_VERSIONS = new Set<RulesetVersionKey>([
   "SHANGHAI_V1",
   "SHANGHAI_V2",
   "SHANGHAI_V3",
+  "SHANGHAI_V4",
 ]);
+
+const NO_RUN = "–";
+
+/** The clock of a timed game, or null for an untimed one. */
+function clockOf(
+  config: ShanghaiPlayContext["$store"]["game"]["configSnapshot"],
+): CountdownConfig | null {
+  return config && "durationType" in config && config.durationType === "MINUTES"
+    ? { durationType: config.durationType, durationValue: config.durationValue }
+    : null;
+}
+
+/** The title of a timed game's results, null for any other. */
+function timedTitle(snapshot: ShanghaiResultsSnapshot): string | null {
+  const seat = snapshot.seats[0];
+  if (seat?.runs === undefined) return null;
+  return `Time — ${seat.runs} ${seat.runs === 1 ? "run" : "runs"}, on ${seat.targetAtEnd}`;
+}
 
 /**
  * The last resolved turn maps 1:1 to the round at its own array index within
@@ -78,13 +99,19 @@ const RESUMABLE_RULESET_VERSIONS = new Set<RulesetVersionKey>([
 function previewSegmentsFor(
   turns: readonly TurnFact[],
   hiddenTurnKey: string | null,
-  rangeStart: number,
+  seat: Pick<ShanghaiSeatState, "rangeStart" | "rangeEnd">,
 ): ShanghaiPreviewSegment[] {
   const seatRoundIndex = lastTurnSeatRound(turns);
   return playPreviewSegments(turns, hiddenTurnKey, (dart) => {
-    const targetNumber = numberAtRound(rangeStart, seatRoundIndex);
+    const targetNumber = numberAtVisit(seat, seatRoundIndex);
     return dart.hitTargetNumber === targetNumber ? "hit" : "miss";
   });
+}
+
+/** A timed seat's highest finished run; a dash before the first, blank in an untimed game. */
+function bestRunLabel(seat: ShanghaiSeatState): string {
+  if (seat.repeats === undefined) return "";
+  return seat.repeats.best === null ? NO_RUN : String(seat.repeats.best);
 }
 
 /**
@@ -110,7 +137,7 @@ function statsFor(
   let doubles = 0;
   let singles = 0;
   seatDarts.forEach((dart, index) => {
-    const targetNumber = numberAtRound(seat.rangeStart, Math.floor(index / 3));
+    const targetNumber = numberAtVisit(seat, Math.floor(index / 3));
     if (dart.hitTargetNumber === targetNumber) hits += 1;
     const bucket = zoneBucketOf(dart.hitZoneKey);
     if (bucket === "TREBLE") trebles += 1;
@@ -129,13 +156,20 @@ function statsFor(
     trebles,
     doubles,
     singles,
+    ...(seat.repeats === undefined
+      ? {}
+      : {
+          runs: seat.repeats.completed,
+          bestRun: bestRunLabel(seat),
+          targetAtEnd: String(activeNumberOf(seat)),
+        }),
   };
 }
 
 /**
  * Rebuilds the engine for the persisted session, replaying the store's fact
- * log so a reload restores the game exactly. Accepts either ruleset version
- * — both build the same `ShanghaiEngine` class (Pattern 18) — since
+ * log so a reload restores the game exactly. Accepts every ruleset version
+ * — all build the same `ShanghaiEngine` class (Pattern 18) — since
  * `/games/shanghai/play` is shared between them.
  */
 function resumeEngine(
@@ -176,14 +210,22 @@ const shanghaiPlayMethods = {
     return foldShanghaiState(
       { stages: this.$store.game.stages, turns: this.$store.game.turns },
       config,
+      this.$store.game.timerExpired ?? false,
     );
   },
 
-  /** Play-header subtitle: `ROUND 7 OF 20` (the range's length);  blank before config loads. */
+  isTimed(this: ShanghaiPlayContext): boolean {
+    return clockOf(this.$store.game.configSnapshot) !== null;
+  },
+
+  /** Play-header subtitle: `ROUND 7 OF 20` (the range's length), after `RUN 2` in a timed game; blank before config loads. */
   subtitle(this: ShanghaiPlayContext): string {
     const seat = activeSeatStateOf(this.state());
     if (!seat) return "";
-    return `ROUND ${Math.min(roundOf(seat), roundCountOf(seat))} OF ${roundCountOf(seat)}`;
+    return joinSubtitle([
+      ...(seat.repeats ? [`RUN ${seat.repeats.completed + 1}`] : []),
+      `ROUND ${Math.min(roundOf(seat), roundCountOf(seat))} OF ${roundCountOf(seat)}`,
+    ]);
   },
 
   currentTargetLabelFor(this: ShanghaiPlayContext, seatRef: string): string {
@@ -213,15 +255,25 @@ const shanghaiPlayMethods = {
     return forActiveSeat(this, (ref) => this.currentScoreFor(ref), "");
   },
 
+  bestRunFor(this: ShanghaiPlayContext, seatRef: string): string {
+    const seat = seatStateFor(this.state(), seatRef);
+    return seat ? bestRunLabel(seat) : "";
+  },
+
+  bestRun(this: ShanghaiPlayContext): string {
+    return forActiveSeat(this, (ref) => this.bestRunFor(ref), "");
+  },
+
   isBullVisit(this: ShanghaiPlayContext): boolean {
     return false;
   },
 
   previewSegments(this: ShanghaiPlayContext): ShanghaiPreviewSegment[] {
+    const seat = this.state()?.seats[0];
     return previewSegmentsFor(
       this.$store.game.turns,
       this.hiddenTurnKey,
-      this.state()?.seats[0]?.rangeStart ?? 1,
+      seat ?? { rangeStart: 1, rangeEnd: 20 },
     );
   },
 
@@ -229,7 +281,7 @@ const shanghaiPlayMethods = {
     this: ShanghaiPlayContext,
     ring: "SINGLE" | "DOUBLE" | "TREBLE" | "MISS",
   ) {
-    if (!this.engine) return;
+    if (!this.engine || this.finished) return;
     const activeSeat = activeSeatStateOf(this.state());
     if (!activeSeat) return;
     const observation = ringTapObservation(
@@ -252,6 +304,8 @@ const shanghaiPlayMethods = {
     if (!(this.completionStatus === "succeeded" && this.resultsSnapshot)) {
       return "Session complete";
     }
+    const timed = timedTitle(this.resultsSnapshot);
+    if (timed) return timed;
     if (this.resultsSnapshot.status === "TIE") return "Tie — same score!";
     const winner = matchWinnerName(
       this.$store.game.seats,
@@ -277,6 +331,13 @@ const shanghaiPlayMethods = {
       rulesetVersionKey === "SHANGHAI_V1"
         ? undefined
         : variantsPlayAgain(rulesetVersionKey),
+      () => resetTimerForPlayAgain(this),
+      (engine) =>
+        restartCountdown(
+          this,
+          clockOf(this.$store.game.configSnapshot),
+          engine,
+        ),
     );
   },
 };
@@ -288,12 +349,18 @@ export function shanghaiPlay() {
       ShanghaiPlayContext["resultsSnapshot"]
     >(),
     ...playAgainStarterData(),
-    ...boardPlayActions<ShanghaiSnapshot | ShanghaiV2Snapshot, ShanghaiEngine>({
+    ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
+      afterInit: (context: ShanghaiPlayContext) =>
+        resumeBoardCountdown(
+          context,
+          clockOf(context.$store.game.configSnapshot),
+        ),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
+    ...timedBoardData(),
     ...shanghaiPlayMethods,
   };
 }

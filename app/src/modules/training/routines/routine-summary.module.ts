@@ -41,6 +41,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  ShanghaiSeatResult,
 } from "@lib/types";
 
 const NO_VALUE = "—";
@@ -506,6 +507,21 @@ export function summariseAroundTheClock(
         value: seat.laps === null ? NO_VALUE : String(seat.laps),
       },
       { label: "Reached", value: seat.targetAtEnd ?? NO_VALUE },
+      { label: "Accuracy", value: seat.accuracy },
+    ],
+  };
+}
+
+/** Reads Shanghai's own results snapshot: finished runs, the best of them and accuracy. */
+export function summariseShanghai(
+  seat: ShanghaiSeatResult,
+): RoutineStepSummary {
+  return {
+    stepKey: "GAME:SHANGHAI_V4",
+    label: "Shanghai",
+    rows: [
+      { label: "Runs", value: String(seat.runs ?? 0) },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
       { label: "Accuracy", value: seat.accuracy },
     ],
   };

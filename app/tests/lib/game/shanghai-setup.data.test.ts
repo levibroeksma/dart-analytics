@@ -23,6 +23,8 @@ const FULL_BOARD_NORMAL = {
   range_start: 1,
   range_end: 20,
   instant_win: true,
+  duration_type: "UNTIMED",
+  duration_value: null,
 };
 
 describe("shanghaiSetup", () => {
@@ -173,7 +175,7 @@ describe("shanghaiSetup", () => {
   });
 
   describe("start", () => {
-    it("creates a SHANGHAI_V3 session on the full board with instant win by default and redirects", async () => {
+    it("creates a SHANGHAI_V4 session on the full board with instant win by default and redirects", async () => {
       const setup = createSetup({ presets: [STANDARD_PRESET] });
       vi.mocked(sessionsApi.createSession).mockResolvedValue({
         sessionId: "new-session-id",
@@ -192,7 +194,7 @@ describe("shanghaiSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith({
         gameTypeKey: "SHANGHAI",
-        rulesetVersionKey: "SHANGHAI_V3",
+        rulesetVersionKey: "SHANGHAI_V4",
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",
         config: {
@@ -209,6 +211,8 @@ describe("shanghaiSetup", () => {
             rangeStart: 1,
             rangeEnd: 20,
             instantWin: true,
+            durationType: "UNTIMED",
+            durationValue: null,
             seats: [
               {
                 participantRef: "participant-1",
@@ -330,6 +334,55 @@ describe("shanghaiSetup", () => {
       );
     });
 
+    async function overridesOf(setup: ShanghaiSetupContext) {
+      vi.mocked(sessionsApi.createSession).mockRejectedValue(new Error("stop"));
+      await setup.start();
+      const [body] = vi.mocked(sessionsApi.createSession).mock.calls[0]!;
+      return (body.config as { overrides: Record<string, unknown> }).overrides;
+    }
+
+    it("a timed game sends its minutes and turns instant win off", async () => {
+      const setup = createSetup({
+        presets: [STANDARD_PRESET],
+        durationType: "MINUTES",
+        durationValue: 12,
+      });
+      expect(setup.isTimed()).toBe(true);
+      expect(await overridesOf(setup)).toEqual({
+        ...FULL_BOARD_NORMAL,
+        instant_win: false,
+        duration_type: "MINUTES",
+        duration_value: 12,
+      });
+    });
+
+    it.each([
+      [1, 3],
+      [45, 30],
+    ])("clamps %i minutes to %i", async (minutes, sent) => {
+      const setup = createSetup({
+        presets: [STANDARD_PRESET],
+        durationType: "MINUTES",
+        durationValue: minutes,
+      });
+      expect(await overridesOf(setup)).toMatchObject({ duration_value: sent });
+    });
+
+    it.each(["a guest", "a DartBot"])(
+      "plays untimed, with the chosen win rule, once %s joins",
+      async (opponent) => {
+        const setup = createSetup({
+          presets: [STANDARD_PRESET],
+          durationType: "MINUTES",
+        });
+        setup.newGuestName = "Friend";
+        if (opponent === "a guest") setup.addGuest();
+        else setup.addBot();
+        expect(setup.isTimed()).toBe(false);
+        expect(await overridesOf(setup)).toEqual(FULL_BOARD_NORMAL);
+      },
+    );
+
     it("defaults to the first preset of the shared range list", () => {
       expect(createSetup().range).toBe(SHANGHAI_RANGES[0].value);
     });
@@ -375,7 +428,7 @@ describe("shanghaiSetup", () => {
       expect(setup.error).toBe("Could not find a preset for Shanghai.");
     });
 
-    it("keeps HARD difficulty and creates SHANGHAI_V3 once a guest is added", async () => {
+    it("keeps HARD difficulty and creates SHANGHAI_V4 once a guest is added", async () => {
       const setup = createSetup({
         presets: [STANDARD_PRESET],
         difficulty: "HARD",
@@ -405,7 +458,7 @@ describe("shanghaiSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "SHANGHAI_V3",
+          rulesetVersionKey: "SHANGHAI_V4",
           config: expect.objectContaining({
             overrides: { ...FULL_BOARD_NORMAL, difficulty: "HARD" },
           }),
@@ -413,13 +466,13 @@ describe("shanghaiSetup", () => {
       );
       expect(store.game.startSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "SHANGHAI_V3",
+          rulesetVersionKey: "SHANGHAI_V4",
           configSnapshot: expect.objectContaining({ difficulty: "HARD" }),
         }),
       );
     });
 
-    it("keeps HARD difficulty and creates SHANGHAI_V3 once a DartBot is seated", async () => {
+    it("keeps HARD difficulty and creates SHANGHAI_V4 once a DartBot is seated", async () => {
       const setup = createSetup({
         presets: [STANDARD_PRESET],
         difficulty: "HARD",
@@ -450,7 +503,7 @@ describe("shanghaiSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "SHANGHAI_V3",
+          rulesetVersionKey: "SHANGHAI_V4",
           config: expect.objectContaining({
             overrides: { ...FULL_BOARD_NORMAL, difficulty: "HARD" },
           }),
@@ -458,7 +511,7 @@ describe("shanghaiSetup", () => {
       );
       expect(store.game.startSession).toHaveBeenCalledWith(
         expect.objectContaining({
-          rulesetVersionKey: "SHANGHAI_V3",
+          rulesetVersionKey: "SHANGHAI_V4",
           configSnapshot: expect.objectContaining({ difficulty: "HARD" }),
         }),
       );

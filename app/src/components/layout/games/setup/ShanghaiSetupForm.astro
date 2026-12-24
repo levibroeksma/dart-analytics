@@ -5,14 +5,19 @@ import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 import UserSection from "./UserSection.astro";
+import RangeSlider from "@components/forms/RangeSlider.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
 import { SHANGHAI_RANGES } from "@lib/game/shanghai-ranges.data";
+import {
+  SHANGHAI_DEFAULT_MINUTES,
+  SHANGHAI_MINUTES,
+} from "@lib/game/shanghai-duration";
 
 // Data
 const infoSection = {
   title: "Shanghai rules",
   description:
-    "One round per number in the range you pick (1–20 by default), three darts each: the first round targets the range's first number, the next the one after, and so on. Only hits on the round's own number score — single is face value, double is 2x, treble is 3x. Anything else scores 0. Hit single, double and treble of the round's number in one visit, in any order, for a Shanghai — an instant win. Otherwise the session ends after the last round with your total score. With Score-only, a Shanghai is just a big visit and the highest total after the last round wins.",
+    "One round per number in the range you pick (1–20 by default), three darts each: the first round targets the range's first number, the next the one after, and so on. Only hits on the round's own number score — single is face value, double is 2x, treble is 3x. Anything else scores 0. Hit single, double and treble of the round's number in one visit, in any order, for a Shanghai — an instant win. Otherwise the session ends after the last round with your total score. With Score-only, a Shanghai is just a big visit and the highest total after the last round wins. Timed is solo and always score-only: finish the range and the next run starts at once, until time is up. Your best run counts.",
 };
 
 const difficultyOpts = [
@@ -30,12 +35,19 @@ const winRuleOpts = [
   { value: "SCORE_ONLY", label: "Score only" },
 ];
 
+const durationOpts = [
+  { value: "UNTIMED", label: "Untimed" },
+  { value: "MINUTES", label: "Timed" },
+];
+
 const hints = {
   NORMAL: "Aim for the highest score.",
   HARD: "Just like normal, but miss a target completely and your score is halved",
   RANGE: "Play only these numbers, one round each.",
   INSTANT:
     "Single, double and treble of the target number in one visit wins at once.",
+  UNTIMED: "Play the range once, at your own pace.",
+  MINUTES: "New runs start until time is up. Your best run counts.",
   SCORE_ONLY: "No instant win — the highest total after the last round wins.",
 };
 
@@ -52,19 +64,27 @@ const settings = [
     options: rangeOpts,
     hint: `'${hints.RANGE}'`,
   },
-  {
-    label: "WIN RULE",
-    model: "winRule",
-    options: winRuleOpts,
-    hint: `winRule === 'SCORE_ONLY' ? '${hints.SCORE_ONLY}' : '${hints.INSTANT}'`,
-  },
 ];
+
+const durationSetting = {
+  label: "DURATION",
+  model: "durationType",
+  options: durationOpts,
+  hint: `durationType === 'MINUTES' ? '${hints.MINUTES}' : '${hints.UNTIMED}'`,
+};
+
+const winRuleSetting = {
+  label: "WIN RULE",
+  model: "winRule",
+  options: winRuleOpts,
+  hint: `winRule === 'SCORE_ONLY' ? '${hints.SCORE_ONLY}' : '${hints.INSTANT}'`,
+};
 ---
 
 <SetupShell title="Shanghai">
   <UserSection
     allowGuests
-    allowDartbot={supportsDartbot("SHANGHAI_V3")}
+    allowDartbot={supportsDartbot("SHANGHAI_V4")}
   />
   <InfoSection
     title={infoSection.title}
@@ -74,5 +94,27 @@ const settings = [
     {settings.map((setting) => (
       <ToggleSetting {...setting} />
     ))}
+    <div
+      x-show="guests.length === 0 && !bot"
+      x-cloak
+    >
+      <ToggleSetting {...durationSetting} />
+    </div>
+    <template x-if="isTimed()">
+      <RangeSlider
+        min={SHANGHAI_MINUTES.min}
+        max={SHANGHAI_MINUTES.max}
+        fallback={SHANGHAI_DEFAULT_MINUTES}
+        label="MINUTES"
+        ariaLabel="Number of minutes"
+        x-model="durationValue"
+      />
+    </template>
+    <div
+      x-show="!isTimed()"
+      x-cloak
+    >
+      <ToggleSetting {...winRuleSetting} />
+    </div>
   </SettingSectionShell>
 </SetupShell>

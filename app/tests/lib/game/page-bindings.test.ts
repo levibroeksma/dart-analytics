@@ -221,6 +221,21 @@ function addCalls(tag: Tag, out: Set<string>): void {
   }
 }
 
+/**
+ * Component names among `imports` that wrap their slot in `x-data="game"`: a tag's
+ * children there belong to the game scope, though the page itself declares none.
+ */
+function gameShells(imports: Map<string, string>): Set<string> {
+  const shells = new Set<string>();
+  for (const [name, file] of imports) {
+    if (!existsSync(file)) continue;
+    const { body } = splitFrontmatter(readFileSync(file, "utf8"));
+    const scoped = body.indexOf('x-data="game"');
+    if (scoped >= 0 && body.indexOf("<slot", scoped) >= 0) shells.add(name);
+  }
+  return shells;
+}
+
 type Scope =
   { kind: "own" } | { kind: "skip" } | { kind: "game"; panel: string };
 
@@ -232,8 +247,8 @@ const PANEL = /panel === '([\w-]+)'/;
 
 /**
  * Element nesting plus the nested-`x-data` scope state while walking one file. A nested
- * `x-data="game"` is a routine step's game scope, resolved by the enclosing `panel === '…'`
- * template; any other nested `x-data` is a scope the test cannot resolve and is skipped.
+ * `x-data="game"`, or a component that wraps its slot in one, is a routine step's game
+ * scope, resolved by the enclosing `panel === '…'` template; any other nested `x-data` is a scope the test cannot resolve and is skipped.
  */
 class ScopeWalk {
   private stack: string[] = [];
@@ -241,7 +256,10 @@ class ScopeWalk {
   private scope: Scope = OWN;
   private panel = "";
   private rootSeen: boolean;
-  constructor(private isPage: boolean) {
+  constructor(
+    private isPage: boolean,
+    private shells: Set<string>,
+  ) {
     this.rootSeen = !isPage;
   }
 
@@ -255,6 +273,7 @@ class ScopeWalk {
   }
 
   private declaresNestedScope(tag: Tag): Attr | null {
+    if (this.shells.has(tag.name)) return { name: "x-data", value: "game" };
     const data = tag.attrs.find((a) => a.name === "x-data") ?? null;
     const nested = data !== null && (this.rootSeen || !this.isPage);
     if (data) this.rootSeen = true;
@@ -315,7 +334,7 @@ function collectCalls(
   seen.add(key);
   const { front, body } = splitFrontmatter(readFileSync(file, "utf8"));
   const imports = astroImports(file, front);
-  const walk = new ScopeWalk(isPage);
+  const walk = new ScopeWalk(isPage, gameShells(imports));
   for (const tag of tags(body)) {
     const own = walk.visit(tag);
     if (!own) continue;
