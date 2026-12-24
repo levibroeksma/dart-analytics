@@ -18,6 +18,7 @@ const CONFIG_SENSITIVE = [
   "ruleset_version_key",
   "difficulty",
   "segment_rule",
+  "variant",
 ] as const;
 
 type TargetMetrics = Record<string, { darts: number; cleared: number }>;
@@ -25,7 +26,8 @@ type TargetMetrics = Record<string, { darts: number; cleared: number }>;
 /**
  * Folds one session's steps into `group`: a dart counts against the `before`
  * aim, and clears the target when the fold moves past it — the next index, a
- * lap, or `COMPLETE` (phase-4 decision 14). A V2 step-back dart still counts
+ * lap, or `COMPLETE` (phase-4 decision 14). A tiebreak dart thrown after the
+ * path is cleared counts toward `darts` only. A V2 step-back dart still counts
  * toward `darts`, never `cleared`, since it never advances past its aim.
  */
 function foldSessionIntoGroup(
@@ -43,7 +45,7 @@ function foldSessionIntoGroup(
     const cleared =
       step.after.targetIndex === step.before.targetIndex + 1 ||
       step.after.laps > step.before.laps ||
-      step.after.status === "COMPLETE";
+      (step.before.status !== "COMPLETE" && step.after.status === "COMPLETE");
     if (cleared) existing.cleared += 1;
     group[aim] = existing;
   }

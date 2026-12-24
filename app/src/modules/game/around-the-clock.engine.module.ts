@@ -1,9 +1,17 @@
 import type {
   AroundTheClockEngineConfig,
+  AroundTheClockV5Snapshot,
   RulesetVersionKey,
   SeatFact,
 } from "@lib/types";
-import { clockPath, numbersPath, targetAt } from "./board-progression.module";
+import {
+  clockPath,
+  doublesPath,
+  isHitOn,
+  numbersPath,
+  targetAt,
+  treblesPath,
+} from "./board-progression.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
@@ -13,14 +21,20 @@ import { activeSeat } from "./seat-rota.module";
 import { activeSeatState, otherSeatsComplete } from "./seat-state.module";
 import { applyTrackDart, foldTrackSeats } from "./track-kernel.module";
 import {
+  advanceAfterHits,
   advanceOnHit,
   anyRingEitherBull,
+  clearBed,
+  closeAfter,
   closeAfterOrPastEnd,
   doneOnWrap,
+  exactBedEitherBull,
   lapOnWrap,
   loseLifeOnBlank,
   noPoints,
+  noteBedRing,
   noteVisitHit,
+  outBelowHits,
   outerSingleOnly,
   pathTarget,
   stepBackBelowHits,
@@ -33,10 +47,11 @@ import type {
   AroundTheClockSeatState,
   AroundTheClockState,
   AroundTheClockLivesExt,
-  BoardTarget,
+  ClockTarget,
   DartIntent,
   DartObservation,
   EngineFacts,
+  MatchOutcome,
   TrackSeat,
   TurnFact,
 } from "./types";
@@ -50,36 +65,107 @@ const V1_RULES: AroundTheClockRules = {
   timed: false,
 };
 
+const SEGMENT_PATHS = {
+  ANY: numbersPath,
+  OUTER_SINGLE: numbersPath,
+  DOUBLES: doublesPath,
+  TREBLES: treblesPath,
+} as const;
+
+const HIT_RULE = {
+  ANY: "ANY",
+  OUTER_SINGLE: "OUTER_SINGLE",
+  DOUBLES: "BED",
+  TREBLES: "BED",
+} as const;
+
+/** Chase the Dragon's path: T10 to T20, the outer bull, the inner bull. */
+const DRAGON_PATH: readonly ClockTarget[] = [
+  ...treblesPath(Array.from({ length: 11 }, (_, i) => i + 10)),
+  { kind: "OUTER_BULL" },
+  { kind: "BULL" },
+];
+
+/** Index of Three in a Bed's bull, thrown at only in a tiebreak. */
+const BED_TIEBREAK_INDEX = 20;
+
+const VARIANT_BASE = { hitsRequired: 0, timed: false } as const;
+
+/** The fixed rules of a V5 variant other than the clock itself. */
+function variantRules(
+  config: AroundTheClockV5Snapshot,
+): AroundTheClockRules | null {
+  if (config.bedRule !== null)
+    return {
+      ...VARIANT_BASE,
+      path: numbersPath(),
+      segmentRule: "ANY",
+      bedRule: config.bedRule,
+    };
+  if (config.course !== null)
+    return {
+      ...VARIANT_BASE,
+      path: numbersPath(config.course.map((segment) => segment.number)),
+      segmentRule: "ANY",
+      race: true,
+      hitsPerTarget: config.course.map((segment) => segment.hits),
+    };
+  return config.variant === "CHASE_THE_DRAGON"
+    ? { ...VARIANT_BASE, path: DRAGON_PATH, segmentRule: "EXACT", race: true }
+    : null;
+}
+
+/** The settings V5 adds to the clock itself, present only when on. */
+function clockV5Extras(
+  config: AroundTheClockV5Snapshot,
+  seatCount: number,
+): Partial<AroundTheClockRules> {
+  return {
+    ...(config.onFail === "GAME_OVER"
+      ? { gameOver: true as const, race: true as const }
+      : {}),
+    ...(config.durationType === "MINUTES" && seatCount > 1
+      ? { sharedClock: true as const }
+      : {}),
+  };
+}
+
 /**
  * Resolves a snapshot to its rules. Presence check: a snapshot without
  * `pathDirection` is V1 (mirrors Singles' `scoringModeOf`), so V1 folds
- * exactly as before.
+ * exactly as before, and one with `variant` is V5.
  */
 export function rulesOf(
   config: AroundTheClockEngineConfig,
 ): AroundTheClockRules {
   if (!("pathDirection" in config)) return V1_RULES;
+  const variant = "variant" in config ? variantRules(config) : null;
+  if (variant !== null) return variant;
   const rules: AroundTheClockRules = {
-    path: numbersPath(clockPath(config.pathDirection, config.oddsFirst)),
-    segmentRule: config.segmentRule,
+    path: SEGMENT_PATHS[config.segmentRule](
+      clockPath(config.pathDirection, config.oddsFirst),
+    ),
+    segmentRule: HIT_RULE[config.segmentRule],
     hitsRequired: HITS_REQUIRED[config.difficulty],
     timed: config.durationType === "MINUTES",
+    ...("variant" in config ? clockV5Extras(config, config.seats.length) : {}),
   };
-  return "lives" in config ? { ...rules, lives: config.lives } : rules;
+  return "lives" in config && config.lives !== null
+    ? { ...rules, lives: config.lives }
+    : rules;
 }
 
 /** The target at `targetIndex` of an already-resolved rule set's path. */
 function targetOnPath(
   rules: AroundTheClockRules,
   targetIndex: number,
-): BoardTarget {
+): ClockTarget {
   return targetAt(rules.path, targetIndex);
 }
 
 /**
  * The seat's active target: `targetIndex` of the path `rulesOf(config)`
- * resolves — V1's fixed 1..20 path, or V2's direction/odds-first order, both
- * ending in BULL. The reducer already carries its own resolved `rules`
+ * resolves. The reducer already carries its own resolved `rules`
  * rather than the raw `config` (resolved once per fold, not per dart), so it
  * reads the target through the same `targetOnPath` this delegates to, one
  * source of truth for the path-index lookup.
@@ -87,7 +173,7 @@ function targetOnPath(
 export function activeTargetOf(
   state: AroundTheClockSeatState,
   config: AroundTheClockEngineConfig,
-): BoardTarget {
+): ClockTarget {
   return targetOnPath(rulesOf(config), state.targetIndex);
 }
 
@@ -124,59 +210,102 @@ export function initialAroundTheClockState(
 
 /** Any ring on a NUMBER target's number, either bull on BULL (`anyRingEitherBull`). */
 export function isAroundTheClockHit(
-  target: BoardTarget,
+  target: ClockTarget,
   observation: DartObservation,
 ): boolean {
   return anyRingEitherBull(target, observation);
 }
 
-/** The hit policy `rules.segmentRule` selects: any ring, or the outer single only; either bull on BULL. */
-function hitPolicy(
-  rules: AroundTheClockRules,
-): (target: BoardTarget, observation: DartObservation) => boolean {
-  return rules.segmentRule === "ANY" ? anyRingEitherBull : outerSingleOnly;
-}
+const HIT_POLICIES: Record<
+  AroundTheClockRules["segmentRule"],
+  (target: ClockTarget, observation: DartObservation) => boolean
+> = {
+  ANY: anyRingEitherBull,
+  OUTER_SINGLE: outerSingleOnly,
+  BED: exactBedEitherBull,
+  EXACT: isHitOn,
+};
 
 /** Whether `observation` hits `target` under `rules.segmentRule`. */
 export function isClockHit(
   rules: AroundTheClockRules,
-  target: BoardTarget,
+  target: ClockTarget,
   observation: DartObservation,
 ): boolean {
-  return hitPolicy(rules)(target, observation);
+  return HIT_POLICIES[rules.segmentRule](target, observation);
 }
 
 const SESSION_ENDED = endedRefusal("session has ended");
 
 /**
+ * Three in a Bed as Track policies: always three darts a visit, the target
+ * cleared by three in one bed. A seat that has cleared the path still takes
+ * darts, its tiebreak visit; the match-level refusal says when.
+ */
+function bedRules(
+  rules: AroundTheClockRules,
+  bedRule: "WEDGE" | "STRICT",
+): TrackRules<AroundTheClockLivesExt, ClockTarget> {
+  return {
+    target: pathTarget(rules.path),
+    hit: HIT_POLICIES[rules.segmentRule],
+    points: noPoints,
+    onDart: noteBedRing,
+    visitOpen: closeAfter(3),
+    onVisitClose: clearBed(bedRule, BED_TIEBREAK_INDEX),
+  };
+}
+
+/**
  * Around the Clock as Track policies: the resolved path, the segment rule's
  * hit test, no points, three-dart visits that also close when the seat moves
- * past BULL. Easy advances on each hit mid-visit; a 1/2/3-dart difficulty
- * judges the visit on close and steps back below the bar. Past BULL a timed
+ * past the path's end. Easy advances on each hit mid-visit, a Car Rally
+ * target on its last required one; a 1/2/3-dart difficulty judges the visit
+ * on close and, below the bar, steps back or ends the run. Past the end a timed
  * seat laps and an untimed one is done. With lives, a visit that never hit
  * costs a life and the last life lost puts the seat out.
  */
 function clockRules(
   rules: AroundTheClockRules,
-): TrackRules<AroundTheClockLivesExt> {
+): TrackRules<AroundTheClockLivesExt, ClockTarget> {
+  if (rules.bedRule !== undefined) return bedRules(rules, rules.bedRule);
   const lastIndex = rules.path.length - 1;
   const wrap = rules.timed
     ? lapOnWrap<AroundTheClockLivesExt>(lastIndex)
     : doneOnWrap<AroundTheClockLivesExt>(lastIndex);
-  const judge = stepBackBelowHits<AroundTheClockLivesExt>(rules.hitsRequired);
+  const judge = visitJudge(rules);
   const easy = rules.hitsRequired === 0;
+  const advance = rules.hitsPerTarget
+    ? advanceAfterHits<AroundTheClockLivesExt>(rules.hitsPerTarget)
+    : advanceOnHit<AroundTheClockLivesExt>;
   return {
     doneMessage: SESSION_ENDED,
     target: pathTarget(rules.path),
-    hit: hitPolicy(rules),
+    hit: HIT_POLICIES[rules.segmentRule],
     points: noPoints,
     onDart: easy
-      ? (seat, dart) => advanceOnHit(noteVisitHit(seat, dart), dart)
+      ? (seat, dart) => advance(noteVisitHit(seat, dart), dart)
       : noteVisitHit,
     visitOpen: closeAfterOrPastEnd(3, lastIndex),
     onVisitClose: easy
       ? (seat) => wrap(loseLifeOnBlank(seat))
       : (seat) => wrap(judge(loseLifeOnBlank(seat))),
+  };
+}
+
+/** What a closed 1/2/3-dart visit does: up one at the bar; below it, back one or `OUT`. */
+function visitJudge({
+  hitsRequired,
+  gameOver,
+}: AroundTheClockRules): (
+  seat: TrackSeat<AroundTheClockLivesExt>,
+) => TrackSeat<AroundTheClockLivesExt> {
+  const step = stepBackBelowHits<AroundTheClockLivesExt>(hitsRequired);
+  if (!gameOver) return step;
+  const out = outBelowHits<AroundTheClockLivesExt>(hitsRequired);
+  return (seat) => {
+    const judged = out(seat);
+    return judged.status === "OUT" ? judged : step(judged);
   };
 }
 
@@ -196,16 +325,23 @@ const CLOCK_STATUS = {
 function toTrackSeat(
   state: AroundTheClockSeatState,
 ): TrackSeat<AroundTheClockLivesExt> {
-  const { laps, lives, visitHit, status, ...progress } = state;
+  const { laps, lives, visitHit, hitsOnTarget, bed, status, ...progress } =
+    state;
   return {
     ...progress,
     score: 0,
     status: TRACK_STATUS[status],
-    ext: { laps, lives: lives ?? null, visitHit: visitHit ?? false },
+    ext: {
+      laps,
+      lives: lives ?? null,
+      visitHit: visitHit ?? false,
+      hitsOnTarget,
+      bed,
+    },
   };
 }
 
-/** Projects a kernel seat back to the clock's seat state; `lives` rides along only under the lives rule. */
+/** Projects a kernel seat back to the clock's seat state; each optional field rides along only under the rule that sets it. */
 function toClockSeat(
   seat: TrackSeat<AroundTheClockLivesExt>,
 ): AroundTheClockSeatState {
@@ -219,6 +355,10 @@ function toClockSeat(
     ...(seat.ext.lives === null
       ? {}
       : { lives: seat.ext.lives, visitHit: seat.ext.visitHit }),
+    ...(seat.ext.hitsOnTarget === undefined
+      ? {}
+      : { hitsOnTarget: seat.ext.hitsOnTarget }),
+    ...(seat.ext.bed === undefined ? {} : { bed: seat.ext.bed }),
     status: CLOCK_STATUS[seat.status],
   };
 }
@@ -232,7 +372,9 @@ function toClockSeat(
  * end (BULL) an untimed seat completes; a timed seat adds a lap and restarts
  * at the first target, and that dart closes the visit. `dartsThisVisit`
  * reads 0 after a dart exactly when that dart closed the visit.
- * @throws when `state.status` is not `IN_PROGRESS`; undo first to correct it.
+ * Under Three in a Bed a `COMPLETE` seat's next three darts are its tiebreak.
+ * @throws when `state.status` is not `IN_PROGRESS`, except under Three in a
+ *   Bed; undo first to correct it.
  */
 export function applyAroundTheClockDart(
   state: AroundTheClockSeatState,
@@ -254,8 +396,10 @@ export function applyAroundTheClockDart(
  * full circuit — a completed seat is skipped by `activeSeat`'s completion
  * predicate, handing every remaining turn to the other, so a miss's extra
  * visit never steals a turn from a seat that has already finished. The
- * match resolves once both seats are `COMPLETE`; a lives snapshot ends at the
- * first bull, or as soon as a seat is out.
+ * match resolves once both seats are `COMPLETE`; a lives, game-over or race
+ * snapshot ends at the first seat to finish, or as soon as a seat is out.
+ * Three in a Bed and a shared clock alternate strictly and resolve only on a
+ * full round, so every seat has had equal visits.
  *
  * Timed (V2 MINUTES): no seat completes on darts — the bull restarts the lap.
  * Once `timerExpired`, a seat is `COMPLETE` when it has at least one closed
@@ -277,32 +421,12 @@ export function foldAroundTheClockState(
   const seats =
     rules.timed && timerExpired
       ? folded.map((seat) =>
-          timedSeatDone(seat.participantRef, facts.turns)
+          timedSeatDone(rules, seat.participantRef, facts.turns, folded.length)
             ? { ...seat, status: "COMPLETE" as const }
             : seat,
         )
       : folded;
-
-  const soloStatus = seats[0].status === "OUT" ? "COMPLETE" : seats[0].status;
-  const outcome =
-    rules.lives === undefined
-      ? scoreCompareOutcome(
-          seats.map((seat) => ({
-            sideKey: seat.sideKey,
-            completed: seat.status === "COMPLETE",
-            metric: dartsThrownBy(seat.participantRef, facts.turns),
-          })),
-          "LOWEST",
-          soloStatus,
-        )
-      : livesOutcome(
-          seats.map((seat) => ({
-            sideKey: seat.sideKey,
-            finished: seat.status === "COMPLETE",
-            out: seat.status === "OUT",
-          })),
-          soloStatus,
-        );
+  const outcome = clockOutcome(rules, seats, facts.turns);
 
   return {
     activeParticipantRef: activeSeat(
@@ -310,6 +434,7 @@ export function foldAroundTheClockState(
       config.seats,
       "PER_SEAT",
       (candidate) =>
+        rules.bedRule === undefined &&
         seats.find((seat) => seat.participantRef === candidate.participantRef)
           ?.status !== "IN_PROGRESS",
     ).participantRef,
@@ -320,11 +445,100 @@ export function foldAroundTheClockState(
   };
 }
 
-/** A timed seat is done after expiry once it has a closed visit and no open one. */
+/** Whether the match ends at the first seat to finish or go out. */
+function endsAtFirstFinish(rules: AroundTheClockRules): boolean {
+  return rules.lives !== undefined || rules.race === true;
+}
+
+/** Targets cleared so far: whole laps plus the position on the path. */
+export function targetsCleared(
+  rules: AroundTheClockRules,
+  seat: Pick<AroundTheClockSeatState, "laps" | "targetIndex">,
+): number {
+  return seat.laps * rules.path.length + seat.targetIndex;
+}
+
+/** Whether every seat has closed the same number of visits, at least one each. */
+function isRoundClosed(turns: readonly TurnFact[], seatCount: number): boolean {
+  const last = turns.at(-1);
+  return (
+    last !== undefined &&
+    last.completedAt !== null &&
+    turns.length % seatCount === 0
+  );
+}
+
+/** The match's outcome under the ending `rules` selects; a solo run reports its seat's own status. */
+function clockOutcome(
+  rules: AroundTheClockRules,
+  seats: readonly AroundTheClockSeatState[],
+  turns: readonly TurnFact[],
+): MatchOutcome {
+  const soloStatus = seats[0].status === "OUT" ? "COMPLETE" : seats[0].status;
+  if (rules.bedRule !== undefined && seats.length > 1)
+    return bedOutcome(seats, isRoundClosed(turns, seats.length));
+  if (endsAtFirstFinish(rules))
+    return livesOutcome(
+      seats.map((seat) => ({
+        sideKey: seat.sideKey,
+        finished: seat.status === "COMPLETE",
+        out: seat.status === "OUT",
+      })),
+      soloStatus,
+    );
+  return scoreCompareOutcome(
+    seats.map((seat) => ({
+      sideKey: seat.sideKey,
+      completed: seat.status === "COMPLETE",
+      metric: rules.sharedClock
+        ? targetsCleared(rules, seat)
+        : dartsThrownBy(seat.participantRef, turns),
+    })),
+    rules.sharedClock ? "HIGHEST" : "LOWEST",
+    soloStatus,
+  );
+}
+
+const OPEN_MATCH: MatchOutcome = {
+  status: "IN_PROGRESS",
+  winningSideKey: null,
+};
+
+/**
+ * Three in a Bed between seats, decided on a full round only: a lone seat
+ * that cleared the path wins; when all cleared in the same round, the most
+ * tiebreak darts in one bed win and an equal count is a tie.
+ */
+function bedOutcome(
+  seats: readonly AroundTheClockSeatState[],
+  roundClosed: boolean,
+): MatchOutcome {
+  const cleared = seats.filter((seat) => seat.status === "COMPLETE");
+  if (!roundClosed || cleared.length === 0) return OPEN_MATCH;
+  if (cleared.length === 1)
+    return { status: "COMPLETE", winningSideKey: cleared[0].sideKey };
+  return scoreCompareOutcome(
+    cleared.map((seat) => ({
+      sideKey: seat.sideKey,
+      completed: (seat.bed?.tiebreak ?? null) !== null,
+      metric: seat.bed?.tiebreak ?? 0,
+    })),
+    "HIGHEST",
+    "COMPLETE",
+  );
+}
+
+/**
+ * A timed seat is done after expiry once it has a closed visit and no open
+ * one; under a shared clock, once the round is closed.
+ */
 function timedSeatDone(
+  rules: AroundTheClockRules,
   participantRef: string,
   turns: readonly TurnFact[],
+  seatCount: number,
 ): boolean {
+  if (rules.sharedClock) return isRoundClosed(turns, seatCount);
   const own = turns.filter((turn) => turn.participantRef === participantRef);
   return (
     own.some((turn) => turn.completedAt !== null) &&
@@ -349,23 +563,25 @@ function isClockVisitOpen(turn: TurnFact, state: AroundTheClockState): boolean {
   return activeSeatState(state).dartsThisVisit > 0;
 }
 
-/**
- * Whether `observation` would complete the WHOLE session, not merely the
- * active seat's circuit: solo, those are the same; 1v1, every other seat
- * must already be finished. A timed seat completes only on the dart that
- * closes its visit after expiry.
- */
-function wouldCompleteSession(
+/** Whether the bed game is decided once `seat` stands at `after`. */
+function bedDecidedBy(
   state: AroundTheClockState,
-  observation: DartObservation,
-  config: AroundTheClockEngineConfig,
+  seat: AroundTheClockSeatState,
+  after: AroundTheClockSeatState,
+  closesRound: boolean,
 ): boolean {
-  const seat = activeSeatState(state);
-  if (seat.status !== "IN_PROGRESS") return false;
-  const rules = rulesOf(config);
-  const after = applyAroundTheClockDart(seat, observation, rules);
-  if (rules.lives !== undefined) return after.status !== "IN_PROGRESS";
-  const seatDone = rules.timed
+  const seats = state.seats.map((other) => (other === seat ? after : other));
+  return bedOutcome(seats, closesRound).status !== "IN_PROGRESS";
+}
+
+/** Whether every seat is through its own path or timed run once `seat` stands at `after`. */
+function allSeatsDone(
+  state: AroundTheClockState,
+  seat: AroundTheClockSeatState,
+  after: AroundTheClockSeatState,
+  isTimed: boolean,
+): boolean {
+  const seatDone = isTimed
     ? state.timerExpired && after.dartsThisVisit === 0
     : after.status !== "IN_PROGRESS";
   return (
@@ -378,27 +594,61 @@ function wouldCompleteSession(
   );
 }
 
-/** Around the Clock's rules for the dart engine shell, V1 to V3; refused once the active seat has finished its own circuit or, with lives, the match is decided. */
+/**
+ * Whether `observation` would complete the WHOLE session, not merely the
+ * active seat's circuit: solo, those are the same; 1v1, every other seat
+ * must already be finished. A timed seat completes only on the dart that
+ * closes its visit after expiry. Under a shared clock and Three in a Bed the
+ * dart must also close the round.
+ */
+function wouldCompleteSession(
+  state: AroundTheClockState,
+  observation: DartObservation,
+  config: AroundTheClockEngineConfig,
+): boolean {
+  if (!isClockOpen(state)) return false;
+  const seat = activeSeatState(state);
+  const rules = rulesOf(config);
+  const after = applyAroundTheClockDart(seat, observation, rules);
+  if (endsAtFirstFinish(rules)) return after.status !== "IN_PROGRESS";
+  const closesRound = after.dartsThisVisit === 0 && state.seats.at(-1) === seat;
+  if (rules.sharedClock) return state.timerExpired && closesRound;
+  if (rules.bedRule !== undefined && state.seats.length > 1)
+    return bedDecidedBy(state, seat, after, closesRound);
+  return allSeatsDone(state, seat, after, rules.timed);
+}
+
+/** Whether the session takes a dart: the match is open and the active seat still plays, or owes a Three in a Bed tiebreak. */
+function isClockOpen(state: AroundTheClockState): boolean {
+  const seat = activeSeatState(state);
+  return (
+    state.status === "IN_PROGRESS" &&
+    (seat.status === "IN_PROGRESS" || seat.bed !== undefined)
+  );
+}
+
+/** Around the Clock's rules for the dart engine shell, every version; refused once the active seat has finished its own circuit or the match is decided. */
 const clockSpec: DartGameSpec<AroundTheClockEngineConfig, AroundTheClockState> =
   {
     rulesetVersionKey: "AROUND_THE_CLOCK_V1",
-    rulesetVersionKeys: ["AROUND_THE_CLOCK_V2", "AROUND_THE_CLOCK_V3"],
+    rulesetVersionKeys: [
+      "AROUND_THE_CLOCK_V2",
+      "AROUND_THE_CLOCK_V3",
+      "AROUND_THE_CLOCK_V5",
+    ],
     stageOwnership: "PER_SEAT",
     fold: foldAroundTheClockState,
-    refusal: (state) =>
-      state.status === "IN_PROGRESS" &&
-      activeSeatState(state).status === "IN_PROGRESS"
-        ? null
-        : SESSION_ENDED,
+    refusal: (state) => (isClockOpen(state) ? null : SESSION_ENDED),
     intent: () => NO_INTENT,
     isVisitOpen: isClockVisitOpen,
     wouldComplete: wouldCompleteSession,
   };
 
-/** The ruleset key a snapshot's shape names: a `pathDirection` field is V2, a `lives` field V3. */
+/** The ruleset key a snapshot's shape names: a `variant` field is V5, else a `lives` field V3, else a `pathDirection` field V2. */
 export function rulesetKeyOf(
   config: AroundTheClockEngineConfig,
 ): RulesetVersionKey {
+  if ("variant" in config) return "AROUND_THE_CLOCK_V5";
   if ("lives" in config) return "AROUND_THE_CLOCK_V3";
   return "pathDirection" in config
     ? "AROUND_THE_CLOCK_V2"
@@ -408,9 +658,11 @@ export function rulesetKeyOf(
 /**
  * Around the Clock (Pattern 18), built by the dart engine shell: a 21-target
  * path (V1: 1..20, then BULL; V2: direction and odds-first order, BULL last;
- * V3: V2 on Easy with three lives) walked per seat under the snapshot's rules. Score-compare: both seats
- * always play their whole circuit, then whichever finished in fewer darts
- * wins. A timed V2 run ends only through `expireTimer()`. The key is read
+ * V3: V2 on Easy with three lives; V5: every setting, plus Three in a Bed,
+ * Chase the Dragon and Car Rally) walked per seat under the snapshot's rules.
+ * Score-compare by default: both seats always play their whole circuit, then
+ * whichever finished in fewer darts wins. A timed run ends only through
+ * `expireTimer()`. The key is read
  * off the snapshot's shape, whatever key a factory passes.
  */
 export class AroundTheClockEngine extends dartGameEngineClass(clockSpec) {
@@ -436,6 +688,13 @@ export const aroundTheClockV3EngineFactory = dartGameEngineFactory(
   "AROUND_THE_CLOCK_V3",
 );
 
+export const aroundTheClockV5EngineFactory = dartGameEngineFactory(
+  clockSpec,
+  AroundTheClockEngine,
+  "AROUND_THE_CLOCK_V5",
+);
+
 registerEngineFactory(aroundTheClockEngineFactory);
 registerEngineFactory(aroundTheClockV2EngineFactory);
 registerEngineFactory(aroundTheClockV3EngineFactory);
+registerEngineFactory(aroundTheClockV5EngineFactory);

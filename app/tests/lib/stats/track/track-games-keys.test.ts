@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { trackRowKeys } from "@lib/stats/heatmap-targets";
 import { formatTargetKey } from "@lib/stats/target-key";
+import { rulesOf } from "@modules/game/around-the-clock.engine.module";
 import { aimPairFor } from "@modules/stats/derived-aims.module";
 import type { BoardTarget } from "@modules/types";
+import type { AroundTheClockV5Snapshot, Seated } from "@lib/types";
 
 const NUMBERS = Array.from({ length: 20 }, (_, i) => i + 1);
 const OUTER_SINGLE_CLOCK = {
-  pathDirection: "UP",
+  pathDirection: "LOW_TO_HIGH",
   oddsFirst: false,
   segmentRule: "OUTER_SINGLE",
-  difficulty: "NORMAL",
+  difficulty: "EASY",
   durationType: "UNTIL_DONE",
 } as never;
 
@@ -54,4 +56,36 @@ describe("track row keys against the aims the derived folds emit", () => {
     expect(keys).toContain("OUTER_SINGLE:7");
     for (const key of keys) expect(rows.has(key)).toBe(true);
   });
+
+  it.each([
+    [{ segmentRule: "DOUBLES" }, "DOUBLE:20", "BULL:25"],
+    [{ segmentRule: "TREBLES" }, "TREBLE:20", "BULL:25"],
+    [{ variant: "CHASE_THE_DRAGON" }, "OUTER_BULL:25", "INNER_BULL:25"],
+  ] as const)(
+    "holds every Around the Clock V5 aim: %o",
+    (over, ...expected) => {
+      const config = {
+        variant: "CLOCK",
+        pathDirection: "LOW_TO_HIGH",
+        oddsFirst: false,
+        segmentRule: "ANY",
+        difficulty: "EASY",
+        onFail: "STEP_BACK",
+        lives: null,
+        durationType: "UNTIMED",
+        durationValue: null,
+        bedRule: null,
+        course: null,
+        ...over,
+        seats: [],
+      } as unknown as Seated<AroundTheClockV5Snapshot>;
+      const rows = trackRowKeys("AROUND_THE_CLOCK");
+      const keys = rulesOf(config).path.map((target) => {
+        const aim = aimPairFor("AROUND_THE_CLOCK", target, config);
+        return formatTargetKey(aim.number, aim.zone);
+      });
+      expect(keys).toEqual(expect.arrayContaining(expected));
+      for (const key of keys) expect(rows.has(key)).toBe(true);
+    },
+  );
 });

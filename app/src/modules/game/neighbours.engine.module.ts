@@ -1,4 +1,5 @@
 import type { NeighboursSnapshot, Seated } from "@lib/types";
+import { BOARD_ORDER } from "./board-progression.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
@@ -18,11 +19,6 @@ const DARTS_PER_VISIT = 3;
 
 /** Targets on a full scorecard: 1-20, Red Bull, Green Bull and Triple 20 (§Objective). */
 export const NEIGHBOURS_TARGETS = 23;
-
-/** The board clockwise from the top (§How to play). */
-const BOARD_ORDER = [
-  20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5,
-];
 
 /** A number's two neighbours on the board, anticlockwise first. */
 export function neighboursOf(number: number): [number, number] {

@@ -3,6 +3,7 @@ import { activeSeatState } from "@modules/game/seat-state.module";
 import { randomObservation, type OracleEngine } from "./engine-oracle";
 import type {
   BoardTarget,
+  ClockTarget,
   TrackTarget,
   DartObservation,
   DartZoneKey,
@@ -35,6 +36,8 @@ function observationOn(
       hitTargetNumber: 1 + Math.floor(rand() * 20),
       hitZoneKey: target.kind === "ANY_DOUBLE" ? "DOUBLE" : "TREBLE",
     };
+  if (target.kind === "OUTER_BULL")
+    return { ...base, hitTargetNumber: 25, hitZoneKey: "OUTER_BULL" };
   if (target.kind === "BULL")
     return {
       ...base,
@@ -47,7 +50,7 @@ function observationOn(
 /** A dart on the active seat's target along `path`; see `observationOn`. */
 export function onActiveTarget(
   engine: OracleEngine,
-  path: readonly BoardTarget[],
+  path: readonly ClockTarget[],
   rand: () => number,
   numberZone: () => DartZoneKey,
 ): DartObservation {

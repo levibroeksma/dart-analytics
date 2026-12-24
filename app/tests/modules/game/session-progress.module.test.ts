@@ -789,6 +789,45 @@ describe("summarizeProgress — AROUND_THE_CLOCK", () => {
     });
   });
 
+  it.each([
+    ["clock", {}, "Lap 1 · 20 → 1", "20"],
+    ["trebles", { segmentRule: "TREBLES" }, "Lap 1 · T20 → T1", "T20"],
+    [
+      "dragon",
+      { variant: "CHASE_THE_DRAGON" },
+      "Chase the Dragon · T10 → T20",
+      "T10",
+    ],
+    [
+      "bed",
+      { variant: "THREE_IN_A_BED", bedRule: "WEDGE" },
+      "Three in a Bed · 1 → 20",
+      "1",
+    ],
+    [
+      "rally",
+      {
+        variant: "CAR_RALLY",
+        course: [7, 8, 9, 10, 11].map((number) => ({ number, hits: 1 })),
+      },
+      "Car Rally · Segment 1 of 5",
+      "7",
+    ],
+  ] as const)("AROUND_THE_CLOCK_V5 %s", (_, over, detail, value) => {
+    const config = {
+      variant: "CLOCK",
+      ...clockV2Config,
+      onFail: "STEP_BACK",
+      lives: null,
+      bedRule: null,
+      course: null,
+      ...over,
+    } as never;
+    expect(
+      summarizeProgress("AROUND_THE_CLOCK_V5", config, EMPTY_FACTS),
+    ).toEqual({ detail, big: { value, label: "TARGET" } });
+  });
+
   it("AROUND_THE_CLOCK_V1 reads the lap and the 1 → 20 path", () => {
     expect(
       summarizeProgress("AROUND_THE_CLOCK_V1", { seats: DUO }, EMPTY_FACTS),

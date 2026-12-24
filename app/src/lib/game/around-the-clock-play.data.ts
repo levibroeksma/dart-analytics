@@ -4,9 +4,15 @@ import { ringTapObservation } from "@lib/game/target-practice-play";
 import { matchWinnerName } from "@lib/game/match-result-text";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
+  clockProgressParts,
+  clockTitle,
+  hasClockLives,
+} from "@lib/game/around-the-clock-labels";
+import {
   boardTargetLabel,
   targetAt,
 } from "@modules/game/board-progression.module";
+import { dartsInBed } from "@modules/game/track-policies";
 import {
   formatRemaining,
   maybeResumeCountdown,
@@ -35,6 +41,7 @@ import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module
 import type {
   AroundTheClockEngineConfig,
   AroundTheClockV2Snapshot,
+  AroundTheClockV5Snapshot,
   RulesetVersionKey,
   Seated,
   DartbotSeat,
@@ -58,7 +65,7 @@ import type {
 // Value import, not `import type`: the class is the narrowing target below,
 // and importing it also runs the module's side effect, which registers
 // aroundTheClockEngineFactory so the registry can resolve this page's own
-// V1, V2 and V3 keys.
+// keys.
 import {
   applyAroundTheClockDart,
   AroundTheClockEngine,
@@ -74,12 +81,19 @@ const RESUMABLE = new Set<RulesetVersionKey>([
   "AROUND_THE_CLOCK_V1",
   "AROUND_THE_CLOCK_V2",
   "AROUND_THE_CLOCK_V3",
+  "AROUND_THE_CLOCK_V5",
 ]);
 
-/** A timed V2 snapshot, or null for V1 and untimed V2. */
+type TimedConfig = Seated<
+  AroundTheClockV2Snapshot | AroundTheClockV5Snapshot
+> & {
+  durationValue: number;
+};
+
+/** The snapshot of a timed run, or null for an untimed one. */
 function timedConfig(
   config: AroundTheClockEngineConfig | null,
-): (Seated<AroundTheClockV2Snapshot> & { durationValue: number }) | null {
+): TimedConfig | null {
   if (!config || !("durationType" in config)) return null;
   if (config.durationType !== "MINUTES" || config.durationValue === null) {
     return null;
@@ -113,7 +127,8 @@ function dartObservation(dart: DartFact): DartObservation {
  * always aims at whichever target is active, so every non-MISS tap is a
  * genuine hit — but a VISUAL_BOARD dart lands wherever the player touched
  * the board, so `hitZoneKey !== "MISS"` alone cannot tell a hit on the
- * active target from a hit on the wrong number.
+ * active target from a hit on the wrong number. A Three in a Bed seat that
+ * cleared its path keeps replaying: its tiebreak darts aim at the bull.
  */
 function replayHits(
   config: AroundTheClockEngineConfig,
@@ -124,7 +139,7 @@ function replayHits(
   const hits: boolean[] = [];
   for (const turn of turns) {
     for (const dart of turn.darts) {
-      if (state.status !== "IN_PROGRESS") break;
+      if (state.status !== "IN_PROGRESS" && !rules.bedRule) break;
       const observation = dartObservation(dart);
       const target = targetAt(rules.path, state.targetIndex);
       hits.push(isClockHit(rules, target, observation));
@@ -159,7 +174,7 @@ function countDarts(turns: readonly TurnFact[]): number {
   return turns.reduce((total, turn) => total + turn.darts.length, 0);
 }
 
-/** The title a solo run earns: out of lives, or a timed run's laps; null otherwise. */
+/** The title a solo run earns: out of the run, or a timed run's laps; null otherwise. */
 function soloTitle(
   snapshot: AroundTheClockResultsSnapshot | null,
 ): string | null {
@@ -172,6 +187,52 @@ function soloTitle(
   return null;
 }
 
+/** Whether an untimed run without lives can end with a seat short of its path's end. */
+function showsReachedRow(config: AroundTheClockEngineConfig): boolean {
+  const { gameOver, race, bedRule } = rulesOf(config);
+  return Boolean(gameOver || race || bedRule);
+}
+
+/** Where a seat stood at the end: its target, or its segment on a Car Rally course. */
+function reachedLabel(
+  rules: AroundTheClockRules,
+  seat: AroundTheClockSeatState,
+): string {
+  return rules.hitsPerTarget
+    ? `${Math.min(seat.targetIndex + 1, rules.path.length)} of ${rules.path.length}`
+    : labelOf(rules, seat.targetIndex);
+}
+
+/** The headline of a tied match, by what its seats were compared on. */
+function tieTitle(rules: AroundTheClockRules | null): string {
+  if (rules?.sharedClock) return "Tie — same progress!";
+  if (rules?.bedRule) return "Tie — same tiebreak!";
+  return "Tie — same darts!";
+}
+
+/** What decided a won match: `null` when winning needs no comparison to explain. */
+function winReason(rules: AroundTheClockRules | null): string | null {
+  if (!rules) return "fewest darts";
+  if (rules.sharedClock) return "most targets";
+  const needsNone =
+    rules.lives !== undefined ||
+    [rules.gameOver, rules.race, rules.bedRule].some(Boolean);
+  return needsNone ? null : "fewest darts";
+}
+
+/** The target a seat ended on, for the runs whose results show it; else `null`. */
+function targetAtEndOf(
+  config: AroundTheClockEngineConfig | null,
+  seat: AroundTheClockSeatState,
+): string | null {
+  if (!config) return null;
+  const isShown =
+    timedConfig(config) !== null ||
+    hasClockLives(config) ||
+    showsReachedRow(config);
+  return isShown ? reachedLabel(rulesOf(config), seat) : null;
+}
+
 function statsFor(
   seat: AroundTheClockSeatState,
   turns: readonly TurnFact[],
@@ -180,14 +241,14 @@ function statsFor(
   const seatTurns = turns.filter(
     (turn) => turn.participantRef === seat.participantRef,
   );
-  const timed = timedConfig(config);
-  const reached = timed ?? (seat.lives === undefined ? null : config);
+  const timed = timedConfig(config) !== null;
   return {
-    ...(seat.lives === undefined
+    ...(seat.lives === undefined ? {} : { lives: seat.lives }),
+    ...(seat.lives === undefined && seat.status !== "OUT"
       ? {}
-      : { lives: seat.lives, out: seat.status === "OUT" }),
+      : { out: seat.status === "OUT" }),
     laps: timed ? seat.laps : null,
-    targetAtEnd: reached ? labelOf(rulesOf(reached), seat.targetIndex) : null,
+    targetAtEnd: targetAtEndOf(config, seat),
     participantRef: seat.participantRef,
     sideKey: seat.sideKey,
     turns: seatTurns.length,
@@ -224,6 +285,9 @@ function throwBotDart(
   const seatState = botSeatState(context.state(), botSeat);
   const config = context.$store.game.configSnapshot!;
   const target = targetAt(rulesOf(config).path, seatState.targetIndex);
+  if (target.kind === "OUTER_BULL") {
+    throw new Error("the DartBot plays no path with an outer bull target");
+  }
   return botThrowObservation(
     botSeat,
     context.$store.game.turns,
@@ -310,12 +374,28 @@ const aroundTheClockPlayMethods = {
     const seat = this.activeSeatState();
     if (!seat) return false;
     const config = this.$store.game.configSnapshot!;
-    return targetAt(rulesOf(config).path, seat.targetIndex).kind === "BULL";
+    const { kind } = targetAt(rulesOf(config).path, seat.targetIndex);
+    return kind === "BULL" || kind === "OUTER_BULL";
+  },
+
+  /** The active target's number alone (`20` for `T20`), for the S/D/T keys; blank on a bull. */
+  currentTargetNumber(this: AroundTheClockPlayContext): string {
+    const seat = this.activeSeatState();
+    if (!seat) return "";
+    const config = this.$store.game.configSnapshot!;
+    const target = targetAt(rulesOf(config).path, seat.targetIndex);
+    return "number" in target ? String(target.number) : "";
   },
 
   hasLives(this: AroundTheClockPlayContext): boolean {
     const config = this.$store.game.configSnapshot;
-    return config !== null && "lives" in config;
+    return config !== null && hasClockLives(config);
+  },
+
+  /** Whether the results show how far each seat got: a match one seat can leave unfinished. */
+  showsReached(this: AroundTheClockPlayContext): boolean {
+    const config = this.$store.game.configSnapshot;
+    return config !== null && !this.hasLives() && showsReachedRow(config);
   },
 
   isTimed(this: AroundTheClockPlayContext): boolean {
@@ -335,40 +415,51 @@ const aroundTheClockPlayMethods = {
     return formatRemaining(this.$store.game.timerRemainingMs);
   },
 
-  /** Play-header title: Nine Lives when lives are on, else the game's own. */
+  /** Play-header title: the variant's name, Nine Lives when lives are on, else the game's own. */
   title(this: AroundTheClockPlayContext): string {
-    return this.hasLives() ? "Nine Lives" : "Around the Clock";
+    const config = this.$store.game.configSnapshot;
+    return config ? clockTitle(config) : "Around the Clock";
   },
 
   /**
-   * Play-header subtitle: lap and path ends (`LAP 2 · 1 → 20`). The path
-   * ends in BULL; its last number is the one before it. Blank before
-   * config loads.
+   * Play-header subtitle: where the active seat stands, uppercase
+   * (`LAP 2 · 1 → 20`, `SEGMENT 3 OF 10`, `TIEBREAK`). Blank before config
+   * loads.
    */
   subtitle(this: AroundTheClockPlayContext): string {
     const config = this.$store.game.configSnapshot;
     if (!config) return "";
-    const numbers = rulesOf(config).path.flatMap((target) =>
-      target.kind === "BULL" ? [] : [target.number],
+    return joinSubtitle(
+      clockProgressParts(config, this.activeSeatState()).map((part) =>
+        part.toUpperCase(),
+      ),
     );
-    return joinSubtitle([
-      `LAP ${this.laps() + 1}`,
-      `${numbers[0]} → ${numbers.at(-1)}`,
-    ]);
   },
 
-  /** Hits the seat still needs in its open visit (`2 to hit`); blank on Easy, where any hit advances. */
+  /** Hits the seat still needs in its open visit (`2 to hit`), or its darts in one bed (`1 of 3 in bed`); blank on Easy, where any hit advances. */
   hitsToGoFor(this: AroundTheClockPlayContext, seatRef: string): string {
     const config = this.$store.game.configSnapshot;
     const seat = seatStateFor(this.state(), seatRef);
     if (!config || !seat) return "";
-    const { hitsRequired } = rulesOf(config);
+    const { hitsRequired, bedRule } = rulesOf(config);
+    if (bedRule)
+      return `${dartsInBed(seat.bed?.rings ?? [], bedRule)} of 3 in bed`;
     if (hitsRequired === 0) return "";
     return `${Math.max(hitsRequired - seat.hitsThisVisit, 0)} to hit`;
   },
 
   hitsToGo(this: AroundTheClockPlayContext): string {
     return forActiveSeat(this, (ref) => this.hitsToGoFor(ref), "");
+  },
+
+  /** Hits the active seat still needs to clear its Car Rally segment, kept between visits; blank in every other game. */
+  hitsToClear(this: AroundTheClockPlayContext): string {
+    const config = this.$store.game.configSnapshot;
+    const seat = this.activeSeatState();
+    if (!config || !seat) return "";
+    const needed = rulesOf(config).hitsPerTarget?.[seat.targetIndex];
+    if (needed === undefined) return "";
+    return `${needed - (seat.hitsOnTarget ?? 0)} to hit`;
   },
 
   previewSegments(
@@ -418,20 +509,21 @@ const aroundTheClockPlayMethods = {
   resultsTitle(this: AroundTheClockPlayContext): string {
     const solo = soloTitle(this.resultsSnapshot);
     if (solo) return solo;
-    if (this.resultsSnapshot?.status === "TIE") return "Tie — same darts!";
+    const config = this.$store.game.configSnapshot;
+    const rules = config && rulesOf(config);
+    if (this.resultsSnapshot?.status === "TIE") return tieTitle(rules);
     const winner = matchWinnerName(
       this.$store.game.seats,
       this.resultsSnapshot?.winningSideKey ?? null,
     );
     if (!winner) return "Session complete";
-    return this.hasLives()
-      ? `${winner} wins!`
-      : `${winner} wins — fewest darts!`;
+    const reason = winReason(rules);
+    return reason ? `${winner} wins — ${reason}!` : `${winner} wins!`;
   },
 
   /**
-   * Replays under the session's own key. V2 resends every variant as
-   * overrides (V1 has none) and restarts a timed run's countdown.
+   * Replays under the session's own key. Every key but V1, which has no
+   * settings, resends them as overrides; a timed run restarts its countdown.
    */
   playAgain(this: AroundTheClockPlayContext) {
     const config = this.$store.game.configSnapshot;

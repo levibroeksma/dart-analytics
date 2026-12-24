@@ -33,6 +33,8 @@ import {
   shanghaiWin,
   stepBackBelowHits,
   tallyOnTarget,
+  dartsInBed,
+  exactBedEitherBull,
   tallyRoundPoints,
   zoneBucketOf,
 } from "@modules/game/track-policies";
@@ -802,5 +804,33 @@ describe("lives policies", () => {
     const start = seat({ lives: null, visitHit: false });
     expect(noteVisitHit(start, judged(true))).toBe(start);
     expect(loseLifeOnBlank(start)).toBe(start);
+  });
+});
+
+describe("Around the Clock V5 policies", () => {
+  const obs = (n: number | null, zone: DartZoneKey): DartObservation => ({
+    hitTargetNumber: n,
+    hitZoneKey: zone,
+    locationX: null,
+    locationY: null,
+  });
+
+  it("exactBedEitherBull wants the named bed, and either ring on BULL", () => {
+    const double = { kind: "DOUBLE", number: 7 } as const;
+    expect(exactBedEitherBull(double, obs(7, "DOUBLE"))).toBe(true);
+    expect(exactBedEitherBull(double, obs(7, "SINGLE"))).toBe(false);
+    expect(exactBedEitherBull({ kind: "BULL" }, obs(25, "OUTER_BULL"))).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    [["SINGLE", "DOUBLE", "TREBLE"], 3, 1],
+    [["SINGLE", "DOUBLE", "SINGLE"], 3, 2],
+    [["DOUBLE", "DOUBLE", "DOUBLE"], 3, 3],
+    [[], 0, 0],
+  ] as const)("dartsInBed %j: wedge %i, strict %i", (rings, wedge, strict) => {
+    expect(dartsInBed(rings, "WEDGE")).toBe(wedge);
+    expect(dartsInBed(rings, "STRICT")).toBe(strict);
   });
 });

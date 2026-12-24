@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   AroundTheClockV2Config,
+  AroundTheClockV5Config,
   DoublesTrainingConfig,
   DoublesTrainingV2Config,
   FiveOhOneV2Config,
@@ -737,6 +738,255 @@ const aroundTheClockV2Contract: SchemaRefinementContract<AroundTheClockV2Input> 
     ],
   };
 
+type AroundTheClockV5Input = z.input<typeof AroundTheClockV5Config>;
+
+const aroundTheClockV5Base = {
+  ...aroundTheClockV2Base,
+  variant: "CLOCK",
+  on_fail: "STEP_BACK",
+  lives: null,
+  bed_rule: null,
+  course: null,
+} satisfies AroundTheClockV5Input;
+
+const clockV5With = (
+  over: Partial<AroundTheClockV5Input>,
+): AroundTheClockV5Input => ({ ...aroundTheClockV5Base, ...over });
+
+const rallyCourse = (
+  length: number,
+): NonNullable<AroundTheClockV5Input["course"]> =>
+  Array.from({ length }, () => ({ number: 20, hits: 1 }));
+
+const bedV5With = (over: Partial<AroundTheClockV5Input>) =>
+  clockV5With({ variant: "THREE_IN_A_BED", bed_rule: "WEDGE", ...over });
+
+const minutesV5 = { duration_type: "MINUTES", duration_value: 10 } as const;
+
+/**
+ * `AroundTheClockV5Config` refines which settings combine: a variant fixes
+ * every clock-only field, `bed_rule` and `course` belong to one variant each,
+ * and the fail rules need a run they can end.
+ */
+const aroundTheClockV5Contract: SchemaRefinementContract<AroundTheClockV5Input> =
+  {
+    schemaName: "AroundTheClockV5Config",
+    schema: AroundTheClockV5Config,
+    fields: [
+      {
+        field: "duration_value",
+        accept: [
+          { label: "UNTIMED with null", config: aroundTheClockV5Base },
+          {
+            label: "duration_value 3 for MINUTES, the floor",
+            config: clockV5With({ ...minutesV5, duration_value: 3 }),
+          },
+          {
+            label: "duration_value 30 for MINUTES, the ceiling",
+            config: clockV5With({ ...minutesV5, duration_value: 30 }),
+          },
+        ],
+        reject: [
+          {
+            label: "UNTIMED carrying a duration_value",
+            config: clockV5With({ duration_value: 10 }),
+          },
+          {
+            label: "duration_value 2 for MINUTES, one below the floor",
+            config: clockV5With({ ...minutesV5, duration_value: 2 }),
+          },
+          {
+            label: "duration_value 31 for MINUTES, one past the ceiling",
+            config: clockV5With({ ...minutesV5, duration_value: 31 }),
+          },
+        ],
+      },
+      {
+        field: "path_direction",
+        accept: [
+          {
+            label: "clockwise on the clock",
+            config: clockV5With({ path_direction: "CLOCKWISE" }),
+          },
+        ],
+        reject: [
+          {
+            label: "a path under Three in a Bed",
+            config: bedV5With({ path_direction: "HIGH_TO_LOW" }),
+          },
+        ],
+      },
+      {
+        field: "odds_first",
+        accept: [
+          {
+            label: "odds first, high to low",
+            config: clockV5With({
+              odds_first: true,
+              path_direction: "HIGH_TO_LOW",
+            }),
+          },
+        ],
+        reject: [
+          {
+            label: "odds first round the board",
+            config: clockV5With({
+              odds_first: true,
+              path_direction: "CLOCKWISE",
+            }),
+          },
+          {
+            label: "odds first under Three in a Bed",
+            config: bedV5With({ odds_first: true }),
+          },
+        ],
+      },
+      {
+        field: "segment_rule",
+        accept: [
+          {
+            label: "trebles on a timed Pro clock",
+            config: clockV5With({
+              ...minutesV5,
+              segment_rule: "TREBLES",
+              difficulty: "PRO",
+            }),
+          },
+        ],
+        reject: [
+          {
+            label: "a segment lock under Three in a Bed",
+            config: bedV5With({ segment_rule: "DOUBLES" }),
+          },
+        ],
+      },
+      {
+        field: "difficulty",
+        accept: [
+          {
+            label: "Pro on the clock",
+            config: clockV5With({ difficulty: "PRO" }),
+          },
+        ],
+        reject: [
+          {
+            label: "a difficulty under Three in a Bed",
+            config: bedV5With({ difficulty: "PRO" }),
+          },
+        ],
+      },
+      {
+        field: "on_fail",
+        accept: [
+          {
+            label: "game over with Intermediate",
+            config: clockV5With({
+              on_fail: "GAME_OVER",
+              difficulty: "INTERMEDIATE",
+            }),
+          },
+        ],
+        reject: [
+          {
+            label: "game over with Easy",
+            config: clockV5With({ on_fail: "GAME_OVER" }),
+          },
+          {
+            label: "game over on a timed run",
+            config: clockV5With({
+              ...minutesV5,
+              on_fail: "GAME_OVER",
+              difficulty: "HARD",
+            }),
+          },
+        ],
+      },
+      {
+        field: "lives",
+        accept: [
+          { label: "three lives on Easy", config: clockV5With({ lives: 3 }) },
+        ],
+        reject: [
+          {
+            label: "lives with Hard",
+            config: clockV5With({ lives: 3, difficulty: "HARD" }),
+          },
+          {
+            label: "lives on a timed run",
+            config: clockV5With({ ...minutesV5, lives: 3 }),
+          },
+          {
+            label: "lives under Three in a Bed",
+            config: bedV5With({ lives: 3 }),
+          },
+        ],
+      },
+      {
+        field: "duration_type",
+        accept: [
+          { label: "a timed clock", config: clockV5With({ ...minutesV5 }) },
+        ],
+        reject: [
+          {
+            label: "a timed Three in a Bed",
+            config: bedV5With({ ...minutesV5 }),
+          },
+        ],
+      },
+      {
+        field: "bed_rule",
+        accept: [
+          {
+            label: "a strict bed",
+            config: bedV5With({ bed_rule: "STRICT" }),
+          },
+        ],
+        reject: [
+          {
+            label: "a bed rule on the clock",
+            config: clockV5With({ bed_rule: "WEDGE" }),
+          },
+          {
+            label: "Three in a Bed without a bed rule",
+            config: bedV5With({ bed_rule: null }),
+          },
+        ],
+      },
+      {
+        field: "course",
+        accept: [
+          {
+            label: "a course of 5 segments, the floor",
+            config: clockV5With({
+              variant: "CAR_RALLY",
+              course: rallyCourse(5),
+            }),
+          },
+          {
+            label: "a course of 20 segments, the ceiling",
+            config: clockV5With({
+              variant: "CAR_RALLY",
+              course: rallyCourse(20),
+            }),
+          },
+        ],
+        reject: [
+          {
+            label: "Car Rally without a course",
+            config: clockV5With({ variant: "CAR_RALLY" }),
+          },
+          {
+            label: "a course on Chase the Dragon",
+            config: clockV5With({
+              variant: "CHASE_THE_DRAGON",
+              course: rallyCourse(5),
+            }),
+          },
+        ],
+      },
+    ],
+  };
+
 type FiveOhOneV2Input = z.input<typeof FiveOhOneV2Config>;
 
 const fiveOhOneV2Base = {
@@ -999,6 +1249,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   oneTwentyOneV3Contract,
   tuodContract,
   aroundTheClockV2Contract,
+  aroundTheClockV5Contract,
   fiveOhOneV2Contract,
   fiveOhOneV3Contract,
   shanghaiV3Contract,
