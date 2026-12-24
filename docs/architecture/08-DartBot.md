@@ -397,6 +397,7 @@ The simulation always runs in millimetres. **Capture mode decides how much of it
 | `SHANGHAI_V1`         | DETAILED_DARTS · VISUAL_BOARD      | `PER_SEAT`       | Dictated       | `DartObservation` per dart                                                 |
 | `SINGLES_V1`          | DETAILED_DARTS · VISUAL_BOARD      | `PER_SEAT`       | Dictated       | `DartObservation` per dart                                                 |
 | `SCORE_TRAINING_V1`   | QUICK_SCORE · VISUAL_BOARD         | `PER_SEAT`       | Score Training | `DartObservation`, or a visit total under QUICK_SCORE                      |
+| `SCORE_TRAINING_V2`   | QUICK_SCORE · VISUAL_BOARD, by variant | `PER_SEAT`   | Score Training: bull for Big Bull and Eagle's Eye, single 1 on an Up Down Minus visit | `DartObservation`, or a visit total under QUICK_SCORE |
 | `501_V1`              | QUICK_SCORE · VISUAL_BOARD         | **`SHARED`**     | X01            | `DartObservation`, or `FiveOhOneVisitInput` under QUICK_SCORE              |
 | `121_V1`              | QUICK_SCORE · VISUAL_BOARD         | `PER_SEAT`       | X01 ladder     | `DartObservation`, or `OneTwentyOneVisitInput` under QUICK_SCORE           |
 | `121_V3`              | QUICK_SCORE · VISUAL_BOARD         | `PER_SEAT`       | X01 ladder     | `DartObservation`, or `OneTwentyOneVisitInput` under QUICK_SCORE           |
