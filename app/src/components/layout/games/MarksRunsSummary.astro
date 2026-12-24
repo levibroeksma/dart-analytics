@@ -8,19 +8,13 @@
  * @param {3 | 4} cols Grid columns
  */
 interface Props {
-  statRows?: readonly {
-    label: string;
-    key: string;
-    skeletonWidth: string;
-    fallback?: string;
-    hero?: boolean;
-    side?: boolean;
-  }[];
+  statRows?: ComponentProps<typeof SinglePlayerSummary>["statRows"];
   targetLabels: readonly string[];
   cols: 3 | 4;
 }
 
 // Components
+import type { ComponentProps } from "astro/types";
 import SinglePlayerSummary from "@components/layout/games/SinglePlayerSummary.astro";
 import TargetGrid from "@components/layout/games/TargetGrid.astro";
 

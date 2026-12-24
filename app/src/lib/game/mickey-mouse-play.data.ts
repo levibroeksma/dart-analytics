@@ -1,4 +1,3 @@
-import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import {
   playUploadAndCompleteSession,
@@ -10,25 +9,22 @@ import {
   playScreenState,
 } from "@lib/game/play-screen.data";
 import {
-  duelWinningSideKey,
-  marksNumberTargets,
+  marksBullSeatResult,
+  marksCategoryInput,
+  marksResultsSnapshot,
+} from "@lib/game/marks-category-play";
+import {
   marksObjectiveLabel,
   marksPlayAccessors,
-  marksPreviewSegments,
-  recordMarksMiss,
-  recordMarksTap,
   resumeMarksEngine,
-  toggleMarksRing,
 } from "@lib/game/marks-play.data";
 import type { RulesetVersionKey } from "@lib/types";
 import type { MickeyMouseSeatState, MickeyMouseState } from "@modules/types";
 import type {
-  Bobs27PreviewSegment,
   MickeyMousePlayContext,
   MickeyMouseResultsSnapshot,
   MickeyMouseSeatResult,
   MickeyMouseRing,
-  MickeyMouseTapTarget,
 } from "./types";
 
 // Value import, not `import type`: the class is the narrowing target below,
@@ -41,42 +37,19 @@ import {
   MICKEY_MOUSE_OBJECTIVES,
   MickeyMouseEngine,
 } from "@modules/game/mickey-mouse.engine.module";
-import { marksPerRound } from "@modules/game/marks-close.module";
 
 const GAME_TYPE_KEY = "MICKEY_MOUSE";
 const RESUMABLE = new Set<RulesetVersionKey>(["MICKEY_MOUSE_V1"]);
-
-const NUMBER_TARGETS: MickeyMouseTapTarget[] = marksNumberTargets(
-  MICKEY_MOUSE_OBJECTIVES,
-);
-
-const LOW_TARGETS: MickeyMouseTapTarget[] = Array.from(
-  { length: 11 },
-  (_, i) => ({ number: 11 - i, label: String(11 - i) }),
-);
 
 /** One seat's results row: darts, MPR to 2 dp, bull hits, points, the dart each objective closed on. */
 export function mickeyMouseSeatResult(
   seat: MickeyMouseSeatState,
 ): MickeyMouseSeatResult {
-  return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    darts: seat.dartsThrown,
-    marksPerRound: marksPerRound(seat).toFixed(2),
-    bulls:
-      seat.objectiveHits[MICKEY_MOUSE_OBJECTIVES.indexOf(BULL_TARGET_NUMBER)],
-    points: seat.points,
-    dartsToClose: [...seat.closedAtDart],
-  };
+  return marksBullSeatResult(seat, MICKEY_MOUSE_OBJECTIVES);
 }
 
 function computeStats(state: MickeyMouseState): MickeyMouseResultsSnapshot {
-  return {
-    status: "COMPLETE",
-    winningSideKey: duelWinningSideKey(state),
-    seats: state.seats.map(mickeyMouseSeatResult),
-  };
+  return marksResultsSnapshot(state, mickeyMouseSeatResult);
 }
 
 function resumeEngine(
@@ -104,38 +77,7 @@ const mickeyMousePlayMethods1 = {
 
 /** `mickeyMousePlay`'s methods, group 2 of 2; each reads its instance through `this`. */
 const mickeyMousePlayMethods2 = {
-  previewSegments(this: MickeyMousePlayContext): Bobs27PreviewSegment[] {
-    return marksPreviewSegments(
-      this.$store.game.turns,
-      this.hiddenTurnKey,
-      isMickeyMouseTarget,
-    );
-  },
-
-  /** Tapping the selected ring again returns to SINGLE. */
-  setRing(this: MickeyMousePlayContext, ring: MickeyMouseRing) {
-    toggleMarksRing(this, ring);
-  },
-
-  /** The buttons the recreational input shows: 20–12 and Bull, plus 11…1
-   * once Double or Treble is selected so a D/T on any number can be entered. */
-  tapTargets(this: MickeyMousePlayContext): MickeyMouseTapTarget[] {
-    return this.ring === "SINGLE"
-      ? NUMBER_TARGETS
-      : [...NUMBER_TARGETS, ...LOW_TARGETS];
-  },
-
-  /** The recreational input's entry point: a tap on a board number with the
-   * selected ring. The ring resets after every tap; Treble on the bull
-   * (which has no such ring) records a single bull. */
-  async recordTarget(this: MickeyMousePlayContext, number: number) {
-    await recordMarksTap(this, number);
-  },
-
-  /** A dart off every objective: counts as thrown, marks nothing. */
-  async recordMiss(this: MickeyMousePlayContext) {
-    await recordMarksMiss(this);
-  },
+  ...marksCategoryInput(MICKEY_MOUSE_OBJECTIVES, 11, isMickeyMouseTarget),
 
   uploadAndCompleteSession(this: MickeyMousePlayContext): Promise<void> {
     return playUploadAndCompleteSession(this, computeStats);

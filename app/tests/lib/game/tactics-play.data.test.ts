@@ -193,6 +193,17 @@ describe("tacticsPlay", () => {
     expect(ctx.tapTargets()).toHaveLength(21);
   });
 
+  it("results count a tapped treble bull as one bull hit", async () => {
+    const ctx = await started();
+    ctx.setRing("TREBLE");
+    await ctx.recordTarget(25);
+    await ctx.recordTarget(20);
+    expect(tacticsSeatResult(ctx.state()!.seats[0])).toMatchObject({
+      darts: 2,
+      bulls: 1,
+    });
+  });
+
   it("stores a tapped D7 as a true hit and feeds Doubles", async () => {
     const ctx = await started();
     ctx.setRing("DOUBLE");
