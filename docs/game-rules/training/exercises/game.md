@@ -25,7 +25,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Eligibility: the ruleset declares `ANALYTICS` and `VISUAL_BOARD` | V1 | Single | |
 | Eligibility: the ruleset version is listed on both the server and the client | V1 | Single | |
 | A step whose game is not eligible is refused, at build time and at start | V1 | Single | |
-| Eligible games: Ten Up One Down, Score Training, 121, Around the Clock, Singles Training, Shanghai | V1 | Single | |
+| Eligible games: Ten Up One Down, Score Training, 121, Around the Clock, Singles Training, Bull 500, Shanghai | V1 | Single | |
 | The step's minutes are bounded by the wrapped game's own range | V1 | Single | |
 | Generated catalog tags | Dropped | All | `app/scripts/generate-tag-seed.ts` skips the `GAME` key by design, so this file's Tags table produces no `exercise_type_tags` rows. A routine step's tags come from the wrapped game's own `### Routine step` block instead — see Exercise type |
 | Standalone entry | Dropped | All | A game played on its own is simply that game, reached from `app/src/pages/games/`. The wrapper exists only to make a game a routine step; there is nothing for it to do outside a routine |
@@ -40,28 +40,29 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Tags
 
-**Derived, and never generated.** Every value below is the union of the five
+**Derived, and never generated.** Every value below is the union of the six
 routine-eligible games' own `### Routine step` tag blocks
 (`../../rulesets/ten-up-one-down.md`, `../../rulesets/score-training.md`,
 `../../rulesets/121.md`, `../../rulesets/around-the-clock.md`,
-`../../rulesets/singles-training.md`, `../../rulesets/shanghai.md`). It describes
+`../../rulesets/singles-training.md`, `../../rulesets/bull-500.md`,
+`../../rulesets/shanghai.md`). It describes
 what a GAME step can be, not what one is: no single step is all of these, and
 the wrapper itself has no skill, mechanic or difficulty. See Exercise type for
 why nothing reads it.
 
 | Axis | Tags |
 | --- | --- |
-| Skill | CHECKOUT (primary), DOUBLES, SCORING, ACCURACY |
+| Skill | CHECKOUT (primary), DOUBLES, SCORING, ACCURACY, BULL |
 | Session role | CORE, FINISHER, WARM_UP |
 | Format | SOLO |
-| Difficulty | BEGINNER (Score Training / Singles Training), INTERMEDIATE (Around the Clock — 1 dart / Shanghai), ADVANCED (Ten Up One Down / 121 / Around the Clock — 2 darts), EXPERT (Around the Clock — 3 darts) |
+| Difficulty | BEGINNER (Score Training / Singles Training), INTERMEDIATE (Around the Clock — 1 dart / Shanghai), ADVANCED (Ten Up One Down / 121 / Bull 500 / Around the Clock — 2 darts), EXPERT (Around the Clock — 3 darts) |
 | Mechanic | COUNTDOWN, LADDER, ACCUMULATION, SEQUENTIAL |
 | Pressure | SETBACK |
 
 Two rows are narrower than the union, for reasons in the vocabulary rather
 than the rules:
 
-- **Pressure** should also carry `NONE` (Score Training, 121, Singles Training and Shanghai), but `NONE`
+- **Pressure** should also carry `NONE` (Score Training, 121, Singles Training, Bull 500 and Shanghai), but `NONE`
   is exclusive in `../../TAGS.md` §Axes and may not share a row. The stricter
   value is listed, the same choice Switching made.
 - **Difficulty** takes one value unless every value carries a label (D473,
@@ -81,7 +82,7 @@ than the rules:
   or more `exercise_ruleset_versions` rows; `GAME` seeds none. A GAME step's
   `exercise_ruleset_version_id` is `NULL` and the template pins a *game*
   ruleset version instead (`exercise_templates.game_ruleset_version_id`,
-  seeds `0021`, `0022`, `0028`, `20261224183915`, `20261224183646`).
+  seeds `0021`, `0022`, `0028`, `20261224183547`, `20261224183915`, `20261224183646`).
 - **It has no engine module.** There is no `game.engine.module.ts` under
   `app/src/modules/training/exercises/`, and so no row in
   `scripts/engine-kernels.txt`. The work a dart exercise's engine does is done
@@ -93,7 +94,7 @@ than the rules:
 rule kernel, because it holds no rules to fold. **It is not a claim about the
 game a step wraps.** Each eligible game's kernel is its own row in
 `scripts/engine-kernels.txt` — Ten Up One Down and 121 are `CHECKOUT`, Score
-Training is `VISIT_POINTS`, Around the Clock, Singles Training and Shanghai are
+Training and Bull 500 are `VISIT_POINTS`, Around the Clock, Singles Training and Shanghai are
 `TRACK` — and reading this file's header as the step's kernel would be wrong
 for every one of them.
 
@@ -122,8 +123,8 @@ The table still has to be here and still has to be valid: the gate requires a
   minutes. The routine adds no goal on top.
 - A good run is a good run of that game. Every number in the step summary is
   the game's — Ten Up One Down's ladder, Score Training's points, 121's
-  ladder, Around the Clock's laps and accuracy, Singles Training's and Shanghai's runs
-  and best run (§17 Game Exercise).
+  ladder, Around the Clock's laps and accuracy, Singles Training's, Bull 500's and
+  Shanghai's runs and best run (§17 Game Exercise).
 
 ## Config & presets
 

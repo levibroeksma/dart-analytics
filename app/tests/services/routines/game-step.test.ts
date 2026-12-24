@@ -8,6 +8,7 @@ import { RULESET_CAPABILITIES } from "@lib/game/rulesets/capabilities";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import {
   AroundTheClockV2Config,
+  Bull500V2Config,
   ShanghaiV4Config,
   SinglesV5Config,
 } from "@lib/types";
@@ -19,6 +20,7 @@ describe("routine game steps", () => {
       "501_V3",
       "AROUND_THE_CLOCK_V2",
       "BOBS27_V3",
+      "BULL_500_V2",
       "SCORE_TRAINING_V1",
       "SHANGHAI_V4",
       "SINGLES_V5",
@@ -65,6 +67,18 @@ describe("routine game steps", () => {
     ROUTINE_GAME_STEPS.AROUND_THE_CLOCK_V2.applyStepDuration(atc, 8);
     expect(AroundTheClockV2Config.safeParse(atc).success).toBe(true);
     expect(atc).toMatchObject({ duration_type: "MINUTES", duration_value: 8 });
+    const bull500: Record<string, unknown> = {
+      target: 500,
+      live_number: 20,
+      duration_type: "UNTIMED",
+      duration_value: null,
+    };
+    ROUTINE_GAME_STEPS.BULL_500_V2.applyStepDuration(bull500, 8);
+    expect(Bull500V2Config.safeParse(bull500).success).toBe(true);
+    expect(bull500).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 8,
+    });
     const singles: Record<string, unknown> = {
       order_mode: "LOW_TO_HIGH",
       target_set: "NUMBERS_ONLY",

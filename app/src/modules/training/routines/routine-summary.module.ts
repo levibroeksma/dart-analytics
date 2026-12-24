@@ -48,6 +48,7 @@ import type {
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
+  Bull500SeatResult,
 } from "@lib/types";
 
 const NO_VALUE = "—";
@@ -593,6 +594,26 @@ export function summariseSinglesTraining(
       },
       { label: "Best run", value: timed ? String(timed.bestRun) : NO_VALUE },
       { label: "Accuracy", value: accuracy },
+    ],
+  };
+}
+
+/**
+ * Reuses Bull 500's own results snapshot. A routine step is always timed, so
+ * the runs completed and the best run are the result; an untimed seat reads
+ * as a dash.
+ */
+export function summariseBull500(seat: Bull500SeatResult): RoutineStepSummary {
+  return {
+    stepKey: "GAME:BULL_500_V2",
+    label: "Bull 500",
+    rows: [
+      {
+        label: "Runs completed",
+        value: seat.runs === null ? NO_VALUE : String(seat.runs),
+      },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
+      { label: "Useful unlocks", value: seat.usefulUnlockRate },
     ],
   };
 }

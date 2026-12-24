@@ -6,6 +6,7 @@ import { shanghaiPlay } from "@lib/game/shanghai-play.data";
 import { bobs27Play } from "@lib/game/bobs27-play.data";
 import { fiveOhOnePlay } from "@lib/game/five-oh-one-play.data";
 import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
+import { bull500Play } from "@lib/game/bull-500-play.data";
 import { warmUpAdapter } from "./warm-up.adapter";
 import { switchingAdapter } from "./switching.adapter";
 import { switchingChainAdapter } from "./switching-chain.adapter";
@@ -44,6 +45,7 @@ import {
   summariseBobs27Step,
   summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
+  summariseBull500Step,
 } from "./game.adapter";
 import type { StepAdapter } from "./interfaces";
 import type { StepAdapterKey } from "./types";
@@ -139,6 +141,14 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
     panel: "singles-training",
     playFactory: singlesTrainingPlay,
     summarise: summariseSinglesTrainingStep,
+  }),
+  "GAME:BULL_500_V2": gameAdapter({
+    rulesetVersionKey: "BULL_500_V2",
+    headerLabel: "bull 500",
+    title: "Bull 500",
+    panel: "bull-500",
+    playFactory: bull500Play,
+    summarise: summariseBull500Step,
   }),
   "GAME:SHANGHAI_V4": gameAdapter({
     rulesetVersionKey: "SHANGHAI_V4",

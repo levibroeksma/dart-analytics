@@ -592,7 +592,7 @@ A game is routine-eligible only when all of the following hold at once:
 - its ruleset version declares both `ANALYTICS` and `VISUAL_BOARD` in `RULESET_CAPABILITIES` (§13);
 - the ruleset version key is listed in **both** `ROUTINE_GAME_STEPS` (server) and `STEP_ADAPTERS` (client).
 
-Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `BOBS27_V3` and `501_V3` (2026-12-24, D0655), `SHANGHAI_V4` (2026-12-24, D0657). `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
+Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `BOBS27_V3` and `501_V3` (2026-12-24, D0655), `BULL_500_V2` (2026-12-24, [pending:bull-500-timed-runs]), `SHANGHAI_V4` (2026-12-24, D0657). `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
 
 ---
 
@@ -1235,6 +1235,8 @@ The exercise engine orchestrates the exercise while delegating game mechanics to
 **Implemented (seed `0028`; 2026-09-24):** three more GAME templates pin `AROUND_THE_CLOCK_V2` — Around the Clock 1, 2 and 3 darts: outer single only, low → high, the matching Intermediate/Hard/Pro difficulty, 10 minutes by default (the step's minutes replace it). The step reuses the standalone play surface (`app/src/components/layout/games/interfaces/AroundTheClock.astro`) and summarises laps, target reached and accuracy.
 
 **Implemented (seed `20261224183915`; 2026-12-24, D0654):** three GAME templates pin `SINGLES_V5` — Singles Training (1–20 and bull), PAW (1–20) and 180, all Easy and low → high, 10 minutes by default. A run that ends before the step's time is up starts the next one; the summary shows runs completed, best run and accuracy. The game panels on the play page share `GameStepPanel.astro`.
+
+**Implemented (seed `20261224183547`; 2026-12-24):** one GAME template pins `BULL_500_V2` — Bull 500, 10 minutes by default (the step's minutes replace it). A run that reaches 500 is followed by a new one until time is up. The step reuses `app/src/components/layout/games/interfaces/Bull500.astro` and summarises the runs completed, the best run and the useful unlock rate [pending:bull-500-timed-runs].
 
 **Implemented (seed `20261224183646`; 2026-12-24):** two GAME templates pin `SHANGHAI_V4` — Shanghai 1 to 10 and Shanghai 11 to 20: Normal, score-only, 10 minutes by default (the step's minutes replace it). A run that finishes early starts over until the minutes are up; the step reuses the standalone play surface (`app/src/components/layout/games/interfaces/Shanghai.astro`) and summarises runs, best run and accuracy (D0657).
 

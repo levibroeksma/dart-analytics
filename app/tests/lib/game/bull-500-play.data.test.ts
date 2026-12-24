@@ -1,5 +1,5 @@
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 vi.mock("@client/api/sessions", () => ({
   appendBatch: vi.fn(),
@@ -18,9 +18,18 @@ import {
   registerEngineFactory,
   resetEngineRegistry,
 } from "@modules/game/engine.registry";
-import { bull500EngineFactory } from "@modules/game/bull-500.engine.module";
+import {
+  bull500EngineFactory,
+  bull500V2EngineFactory,
+} from "@modules/game/bull-500.engine.module";
+import { SegmentTimer } from "@modules/ui/segment-timer.module";
 import { bull500Play } from "@lib/game/bull-500-play.data";
-import type { Bull500PlayContext, Bull500Snapshot, Seated } from "@lib/types";
+import type {
+  Bull500PlayContext,
+  Bull500Snapshot,
+  Bull500V2Snapshot,
+  Seated,
+} from "@lib/types";
 import type {
   DartObservation,
   DartZoneKey,
@@ -97,6 +106,7 @@ function gameStub(overrides: Partial<GameStub> = {}): GameStub {
 function makeContext(gameOverrides: Partial<GameStub> = {}) {
   return {
     ...bull500Play(),
+    $watch: vi.fn(),
     $store: {
       game: gameStub(gameOverrides),
       settings: {
@@ -135,6 +145,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetEngineRegistry();
   registerEngineFactory(bull500EngineFactory);
+  registerEngineFactory(bull500V2EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
   vi.mocked(appendBatch).mockResolvedValue({
     created: { stages: 1, turns: 1, darts: 1 },
@@ -265,6 +276,8 @@ describe("bull500Play", () => {
           darts: 18,
           bestVisit: 120,
           usefulUnlockRate: "83%",
+          runs: null,
+          bestRun: null,
         },
       ],
     });
@@ -289,6 +302,105 @@ describe("bull500Play", () => {
     expect(play.visitLabel()).toBe("");
     expect(play.lastLabel()).toBe("");
     expect(play.lockLabel()).toBe("");
+  });
+});
+
+const TIMED_SNAPSHOT = {
+  target: 500,
+  liveNumber: 20,
+  durationType: "MINUTES",
+  durationValue: 10,
+  seats: SEATS,
+} as Seated<Bull500V2Snapshot>;
+
+const TIMED_GAME: Partial<GameStub> = {
+  rulesetVersionKey: "BULL_500_V2",
+  configSnapshot: TIMED_SNAPSHOT,
+  timerRemainingMs: 90_000,
+  timerStartedAt: null,
+  timerExpired: false,
+  timerPaused: false,
+};
+
+describe("bull500Play timed", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(SegmentTimer.prototype, "unlockAudio").mockImplementation(
+      () => {},
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const FULL_RUN = Array.from({ length: 5 }, () => MAX_VISIT).flat();
+
+  /** The clock running out, as the store and the engine both see it. */
+  async function expire(ctx: Bull500PlayContext) {
+    ctx.$store.game.timerExpired = true;
+    ctx.engine!.expireTimer();
+    await ctx.finishIfExpired();
+  }
+
+  it("is timed only on a MINUTES config, and shows the clock left", async () => {
+    expect((await started()).isTimed()).toBe(false);
+    const ctx = await started(TIMED_GAME);
+    expect(ctx.isTimed()).toBe(true);
+    expect(ctx.remainingLabel()).toBe("01:30");
+  });
+
+  it("starts no countdown for a V1 session, which has no clock", async () => {
+    const ctx = await started();
+    expect(ctx.timer).toBeNull();
+    expect(ctx.$watch).not.toHaveBeenCalled();
+  });
+
+  it("names the run and then the best run in the subtitle", async () => {
+    const ctx = await started(TIMED_GAME);
+    expect(ctx.subtitle()).toBe("Run 1 · First to 500");
+    await throwAll(ctx, [...FULL_RUN, bull]);
+    expect(ctx.finished).toBe(false);
+    expect(ctx.totalLabel()).toBe("0");
+    expect(ctx.subtitle()).toBe("Run 2 · Best 5 visits");
+  });
+
+  it("finishes at once when time runs out between visits", async () => {
+    const ctx = await started(TIMED_GAME);
+    await throwAll(ctx, FULL_RUN);
+    await expire(ctx);
+    expect(ctx.finished).toBe(true);
+    expect(ctx.resultsSnapshot).toMatchObject({
+      winningSideKey: null,
+      seats: [{ runs: 1, bestRun: "5 visits" }],
+    });
+    expect(ctx.resultsTitle()).toBe("Time: 1 run completed");
+  });
+
+  it("plays out the visit that is open when time runs out", async () => {
+    const ctx = await started(TIMED_GAME);
+    await throwAll(ctx, [bull]);
+    await expire(ctx);
+    expect(ctx.finished).toBe(false);
+    await throwAll(ctx, [t(20), t(20)]);
+    expect(ctx.finished).toBe(true);
+    expect(ctx.resultsSnapshot?.seats[0].bestRun).toBe("120 of 500");
+    expect(ctx.resultsTitle()).toBe("Time: 0 runs completed");
+  });
+
+  it("replays under V2 with the same minutes", async () => {
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "s2",
+      participants: [SEATS[0]],
+    } as never);
+    const ctx = await started(TIMED_GAME);
+    await ctx.playAgain();
+    expect(vi.mocked(createSession).mock.calls[0][0]).toMatchObject({
+      rulesetVersionKey: "BULL_500_V2",
+      config: {
+        overrides: { duration_type: "MINUTES", duration_value: 10 },
+      },
+    });
   });
 });
 
