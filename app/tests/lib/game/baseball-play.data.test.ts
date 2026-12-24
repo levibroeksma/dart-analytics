@@ -523,10 +523,10 @@ const TIMED_CONFIG: Seated<BaseballV2Snapshot> = {
 };
 
 /** Ends the running countdown, then runs the page's `timerExpired` watcher. */
-async function expire(ctx: BaseballPlayContext) {
+function expire(ctx: BaseballPlayContext): Promise<void> {
   segmentTimers.at(-1)!.onComplete();
   const [, callback] = vi.mocked(ctx.$watch).mock.calls[0];
-  await callback();
+  return callback() as unknown as Promise<void>;
 }
 
 /** A started timed page with its uploads answered. */
