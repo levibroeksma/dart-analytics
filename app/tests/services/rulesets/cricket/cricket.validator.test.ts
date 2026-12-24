@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { cricketValidator } from "@services/rulesets/cricket/cricket.validator";
+import {
+  cricketV3Validator,
+  cricketValidator,
+} from "@services/rulesets/cricket/cricket.validator";
 import type { DartFactInput } from "@routes/types";
 
 const t20: DartFactInput = {
@@ -103,5 +106,39 @@ describe("cricketValidator.validateBatch", () => {
 
   it("rejects a dartless visit", () => {
     expect(validate([[]])).toMatchObject({ valid: false });
+  });
+});
+
+describe("cricketV3Validator", () => {
+  const valid = (config: Record<string, unknown>) =>
+    cricketV3Validator.validateConfig({
+      config,
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    }).valid;
+
+  it.each([3, 10, 30])("accepts %i minutes", (duration_value) => {
+    expect(valid({ duration_type: "MINUTES", duration_value })).toBe(true);
+  });
+
+  it.each([
+    {},
+    { duration_type: "MINUTES" },
+    { duration_type: "MINUTES", duration_value: 2 },
+    { duration_type: "MINUTES", duration_value: 31 },
+    { duration_type: "MINUTES", duration_value: 4.5 },
+    { duration_type: "ROUNDS", duration_value: 10 },
+  ])("rejects %o", (config) => {
+    expect(valid(config)).toBe(false);
+  });
+
+  it("applies the same batch rules", () => {
+    expect(
+      cricketV3Validator.validateBatch({
+        config: { duration_type: "MINUTES", duration_value: 10 },
+        batch: batchWithTurns([[]]),
+        existingTurnCounts: {},
+      }),
+    ).toMatchObject({ valid: false });
   });
 });

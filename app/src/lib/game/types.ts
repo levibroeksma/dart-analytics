@@ -2,6 +2,7 @@ import type {
   CatalogTag,
   CatalogTagsResponse,
   DifficultyLevel,
+  ModePair,
 } from "@lib/types";
 import type { Call } from "./interfaces";
 
@@ -139,12 +140,14 @@ import type {
   PlayerRange,
   SessionModePair,
   RulesetVersionKey,
-  ScoreTrainingSnapshot,
+  AnyScoreTrainingSnapshot,
+  ScoreTrainingVariant,
   SeatFact,
   Seated,
   FiveOhOneAnySnapshot,
   Bobs27Snapshot,
   CricketSnapshot,
+  MarksTimedSnapshot,
   MickeyMouseSnapshot,
   TacticsSnapshot,
   BaseballSnapshot,
@@ -532,11 +535,13 @@ export type PlayLifecycleContext<
  * camelCase) plus the wire-shaped (snake_case) `overrides` sent to
  * `POST /api/sessions`. Both are ruleset-specific, so the caller — not
  * `play-lifecycle.ts` — builds them; this keeps `runPlayAgain` itself
- * generic over `TConfig`.
+ * generic over `TConfig`. `modePair`, when given, replaces the player's
+ * settings for a config only one mode pair can play.
  */
 export type PlayAgainOverrides<TConfig> = {
   snapshot: TConfig;
   wire: Record<string, unknown>;
+  modePair?: ModePair;
 };
 
 /**
@@ -579,7 +584,7 @@ export type ScoreTrainingResultsSnapshot = {
 };
 
 export type ScoreTrainingPlayContext = PlayLifecycleContext<
-  ScoreTrainingSnapshot,
+  AnyScoreTrainingSnapshot,
   ScoreTrainingEngine,
   ScoreTrainingResultsSnapshot
 > & {
@@ -596,6 +601,7 @@ export type ScoreTrainingPlayContext = PlayLifecycleContext<
   visitMarkers(this: ScoreTrainingPlayContext): BoardMarker[];
   state(this: ScoreTrainingPlayContext): ScoreTrainingState | null;
   totalScoreFor(this: ScoreTrainingPlayContext, seatRef: string): number;
+  totalScore(this: ScoreTrainingPlayContext): number;
   subtitle(this: ScoreTrainingPlayContext): string;
   threeDartAverageFor(this: ScoreTrainingPlayContext, seatRef: string): string;
   dartsThrownThisLegFor(
@@ -718,10 +724,19 @@ export type ScoreTrainingSetupContext = SetupSessionContext & {
   presets: ConfigurationPresetData[];
   durationType: ScoreTrainingDurationType;
   durationValue: number | string | null;
+  variant: ScoreTrainingVariant;
+  targetOn: boolean;
+  targetScore: number | string | null;
   $watch(
     key: "durationType",
     callback: (value: ScoreTrainingDurationType) => void,
   ): void;
+  $watch(key: "variant", callback: (value: ScoreTrainingVariant) => void): void;
+  selectVariant(this: ScoreTrainingSetupContext): void;
+  startHint(this: ScoreTrainingSetupContext): string | null;
+  canStart(this: ScoreTrainingSetupContext): boolean;
+  isTimed(this: ScoreTrainingSetupContext): boolean;
+  canSetTarget(this: ScoreTrainingSetupContext): boolean;
   init(this: ScoreTrainingSetupContext): Promise<void>;
   selectMode(
     this: ScoreTrainingSetupContext,
@@ -820,7 +835,13 @@ export type PresetSetupControllerOptions<Ctx extends PresetSetupContext> = {
 export type Bobs27SetupContext = PresetSetupContext & {
   mode: "CLASSIC" | "EASY";
 };
-export type CricketSetupContext = PresetSetupContext;
+/** Setup of a marks game with a timed version: the solo format and its minutes. */
+export type TimedMarksSetupContext = PresetSetupContext & {
+  durationType: "UNTIMED" | "MINUTES";
+  durationValue: number | string | null;
+};
+
+export type CricketSetupContext = TimedMarksSetupContext;
 export type TacticsSetupContext = PresetSetupContext;
 
 export type MickeyMouseSetupContext = PresetSetupContext;
@@ -1203,7 +1224,38 @@ export type CricketSeatResult = {
   trebles: number;
   points: number;
   dartsToClose: (number | null)[];
+} & Partial<Pick<MarksRunsResult, "runs" | "bestRun">>;
+
+/** What a marks seat's results add, or replace, when it played against the clock. */
+export type MarksRunsResult = {
+  runs: number;
+  bestRun: number | null;
+  darts: number;
+  trebles: number;
+  dartsToClose: (number | null)[];
 };
+
+/** A marks play page's countdown: its timer, the store flag it watches and the finish it triggers. */
+export type TimedMarksClock = {
+  timer: SegmentTimer | null;
+  finishIfExpired(): Promise<void>;
+  $watch(
+    key: "$store.game.timerExpired",
+    callback: (value: boolean) => void,
+  ): void;
+};
+
+/** What the timed marks helpers need of a play page. */
+export type TimedMarksPlayContext<
+  TEngine extends GameEngine<DartObservation, unknown> = GameEngine<
+    DartObservation,
+    unknown
+  >,
+> = PlayLifecycleContext<object, TEngine, unknown> &
+  TimedMarksClock & {
+    recordDart(observation: DartObservation): Promise<void>;
+    commitDart(observation: DartObservation): Promise<void>;
+  };
 
 export type CricketResultsSnapshot = {
   status: "COMPLETE";
@@ -1212,50 +1264,53 @@ export type CricketResultsSnapshot = {
 };
 
 export type CricketPlayContext = PlayLifecycleContext<
-  CricketSnapshot,
+  CricketSnapshot | MarksTimedSnapshot,
   CricketEngine,
   CricketResultsSnapshot
-> & {
-  ring: CricketRing;
-  starterOpen: boolean;
-  playAgainStarter: 0 | 1 | null;
-  requestPlayAgain(): unknown;
-  playAgainStarterOptions(): StarterStepOptions;
-  botThrowing: boolean;
-  botFlight: BotFlight | null;
-  maybeRunBotVisit(this: CricketPlayContext): Promise<void>;
-  visitMarkers(this: CricketPlayContext): BoardMarker[];
-  state(this: CricketPlayContext): CricketState | null;
-  subtitle(this: CricketPlayContext): string;
-  objectiveRowsFor(
-    this: CricketPlayContext,
-    ref: string | undefined,
-  ): CricketObjectiveRow[];
-  pointsFor(this: CricketPlayContext, ref: string | undefined): string;
-  closedCountFor(this: CricketPlayContext, ref: string | undefined): string;
-  dartsThrownFor(this: CricketPlayContext, ref: string | undefined): string;
-  dartsThrown(this: CricketPlayContext): string;
-  previewSegments(this: CricketPlayContext): Bobs27PreviewSegment[];
-  init(this: CricketPlayContext): Promise<void>;
-  retryReconciliation(this: CricketPlayContext): Promise<void>;
-  setRing(this: CricketPlayContext, ring: CricketRing): void;
-  recordObjective(this: CricketPlayContext, objective: number): Promise<void>;
-  recordMiss(this: CricketPlayContext): Promise<void>;
-  recordDart(
-    this: CricketPlayContext,
-    observation: DartObservation,
-  ): Promise<void>;
-  commitDart(
-    this: CricketPlayContext,
-    observation: DartObservation,
-  ): Promise<void>;
-  undoVisit(this: CricketPlayContext): Promise<void>;
-  uploadAndCompleteSession(this: CricketPlayContext): Promise<void>;
-  resultsTitle(this: CricketPlayContext): string;
-  back(this: CricketPlayContext): Promise<void>;
-  playAgain(this: CricketPlayContext): Promise<void>;
-  abandonAndExit(this: CricketPlayContext): Promise<void>;
-};
+> &
+  TimedMarksClock & {
+    ring: CricketRing;
+    isTimed(this: CricketPlayContext): boolean;
+    remainingLabel(this: CricketPlayContext): string;
+    starterOpen: boolean;
+    playAgainStarter: 0 | 1 | null;
+    requestPlayAgain(): unknown;
+    playAgainStarterOptions(): StarterStepOptions;
+    botThrowing: boolean;
+    botFlight: BotFlight | null;
+    maybeRunBotVisit(this: CricketPlayContext): Promise<void>;
+    visitMarkers(this: CricketPlayContext): BoardMarker[];
+    state(this: CricketPlayContext): CricketState | null;
+    subtitle(this: CricketPlayContext): string;
+    objectiveRowsFor(
+      this: CricketPlayContext,
+      ref: string | undefined,
+    ): CricketObjectiveRow[];
+    pointsFor(this: CricketPlayContext, ref: string | undefined): string;
+    closedCountFor(this: CricketPlayContext, ref: string | undefined): string;
+    dartsThrownFor(this: CricketPlayContext, ref: string | undefined): string;
+    dartsThrown(this: CricketPlayContext): string;
+    previewSegments(this: CricketPlayContext): Bobs27PreviewSegment[];
+    init(this: CricketPlayContext): Promise<void>;
+    retryReconciliation(this: CricketPlayContext): Promise<void>;
+    setRing(this: CricketPlayContext, ring: CricketRing): void;
+    recordObjective(this: CricketPlayContext, objective: number): Promise<void>;
+    recordMiss(this: CricketPlayContext): Promise<void>;
+    recordDart(
+      this: CricketPlayContext,
+      observation: DartObservation,
+    ): Promise<void>;
+    commitDart(
+      this: CricketPlayContext,
+      observation: DartObservation,
+    ): Promise<void>;
+    undoVisit(this: CricketPlayContext): Promise<void>;
+    uploadAndCompleteSession(this: CricketPlayContext): Promise<void>;
+    resultsTitle(this: CricketPlayContext): string;
+    back(this: CricketPlayContext): Promise<void>;
+    playAgain(this: CricketPlayContext): Promise<void>;
+    abandonAndExit(this: CricketPlayContext): Promise<void>;
+  };
 
 /** The ring the Tactics recreational input applies to the next number tap. */
 export type TacticsRing = MarksRing;

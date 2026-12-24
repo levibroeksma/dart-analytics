@@ -3,8 +3,8 @@ import {
   CRICKET_OBJECTIVES,
   CRICKET_RULES,
 } from "@modules/game/cricket.engine.module";
-import { foldMarks } from "@modules/game/marks-kernel.module";
-import { effectiveMarks } from "@modules/game/marks-close.module";
+import { foldMarks, marksClockOf } from "@modules/game/marks-kernel.module";
+import { MARKS_TO_CLOSE, marksTotals } from "@modules/game/marks-close.module";
 import { seatOf } from "@modules/game/seat-rota.module";
 import {
   MICKEY_MOUSE_OBJECTIVES,
@@ -113,17 +113,38 @@ function ownerSeat(
   return seat;
 }
 
+/** The owner's close-outs and the darts they took: every finished run against the clock, else the one game once closed out. */
+function closeOutsOf(owner: MarksDuelSeat): MarksMetrics["closeOuts"] {
+  if (owner.runs) {
+    const { finished } = owner.runs;
+    return {
+      games: finished.length,
+      darts: finished.reduce((sum, run) => sum + run.darts, 0),
+    };
+  }
+  if (owner.marks.some((count) => count < MARKS_TO_CLOSE)) {
+    return { games: 0, darts: 0 };
+  }
+  return {
+    games: 1,
+    darts: Math.max(...owner.closedAtDart.map((dart) => dart ?? 0)),
+  };
+}
+
 /**
  * Replays one marks session through its game's `foldMarks` once per dart,
  * reading each owner dart's effect off the owner seat before and after it:
  * a dart that adds no effective mark and no points is wasted, and the
- * effective marks a dart adds count toward its ring.
+ * effective marks a dart adds count toward its ring. Against the clock every
+ * count runs over all the session's runs.
  * @throws when a turn's participant or the owner holds no seat, or the
  *   engine refuses a dart.
  */
 export function marksSessionMetrics(session: MarksSession): MarksMetrics {
   const rules = RULES_BY_GAME[session.gameTypeKey];
-  const fold = (facts: EngineFacts) => foldMarks(facts, session.seats, rules);
+  const clock = marksClockOf(session.config, false);
+  const fold = (facts: EngineFacts) =>
+    foldMarks(facts, session.seats, rules, clock);
   const metrics = emptyMarksMetrics(session.gameTypeKey);
   for (const turn of session.facts.turns) seatOf(turn, session.seats);
   let final = fold({ stages: session.facts.stages, turns: [] });
@@ -135,7 +156,7 @@ export function marksSessionMetrics(session: MarksSession): MarksMetrics {
       final = fold(prefixFacts(session.facts, turnIndex, dartIndex + 1));
       if (turn.participantRef !== session.ownerRef) return;
       const after = ownerSeat(final, session.ownerRef);
-      const added = effectiveMarks(after) - effectiveMarks(before);
+      const added = marksTotals(after).marks - marksTotals(before).marks;
       const marked = added > 0;
       const ring = RING_OF[dart.hitZoneKey];
       if (marked && ring) metrics.rings[ring] += added;
@@ -144,21 +165,17 @@ export function marksSessionMetrics(session: MarksSession): MarksMetrics {
   });
 
   const owner = ownerSeat(final, session.ownerRef);
-  metrics.darts = owner.dartsThrown;
-  metrics.marks = effectiveMarks(owner);
+  const totals = marksTotals(owner);
+  metrics.darts = totals.darts;
+  metrics.marks = totals.marks;
   metrics.objectives = OBJECTIVES_BY_GAME[session.gameTypeKey].map(
     (objective, index) => ({
       key: objectiveKey(objective),
-      marks: owner.marks[index]!,
-      darts: owner.objectiveHits[index]!,
+      marks: totals.marksPerObjective[index]!,
+      darts: totals.objectiveHits[index]!,
     }),
   );
-  if (owner.marks.every((count) => count === 3)) {
-    metrics.closeOuts = {
-      games: 1,
-      darts: Math.max(...owner.closedAtDart.map((dart) => dart ?? 0)),
-    };
-  }
+  metrics.closeOuts = closeOutsOf(owner);
   if (session.seats.length === 2) {
     metrics.duel = {
       games: final.status === "COMPLETE" ? 1 : 0,

@@ -24,6 +24,7 @@ import { blackjackDartsValidator } from "@services/rulesets/blackjack-darts/blac
 import { pokerDartsValidator } from "@services/rulesets/poker-darts/poker-darts.validator";
 import { indy500Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { castleValidator } from "@services/rulesets/castle/castle.validator";
+import { cricketV3Validator } from "@services/rulesets/cricket/cricket.validator";
 import { englishCricketValidator } from "@services/rulesets/english-cricket/english-cricket.validator";
 import { hareAndHoundsValidator } from "@services/rulesets/hare-and-hounds/hare-and-hounds.validator";
 import { footballDartsValidator } from "@services/rulesets/football-darts/football-darts.validator";
@@ -38,10 +39,17 @@ import {
   aroundTheClockV3Validator,
   aroundTheClockV5Validator,
 } from "@services/rulesets/around-the-clock/around-the-clock.validator";
+import { scoreTrainingV2Validator } from "@services/rulesets/score-training/score-training.validator";
 
 describe("getRulesetValidator", () => {
   it("returns the Score Training validator for SCORE_TRAINING_V1", () => {
     expect(getRulesetValidator("SCORE_TRAINING_V1")).toBeDefined();
+  });
+
+  it("returns the Score Training V2 validator for SCORE_TRAINING_V2", () => {
+    expect(getRulesetValidator("SCORE_TRAINING_V2")).toBe(
+      scoreTrainingV2Validator,
+    );
   });
 
   it("returns the English Cricket validator for ENGLISH_CRICKET_V1", () => {
@@ -244,6 +252,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the Singles Training V2 validator for SINGLES_V2", () => {
     expect(getRulesetValidator("SINGLES_V2")).toBeDefined();
+  });
+
+  it("returns the timed Cricket validator for CRICKET_V3", () => {
+    expect(getRulesetValidator("CRICKET_V3")).toBe(cricketV3Validator);
   });
 
   it("returns the Around the Clock V2 validator for AROUND_THE_CLOCK_V2", () => {

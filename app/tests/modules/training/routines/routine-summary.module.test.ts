@@ -11,6 +11,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseMarksRuns,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
@@ -283,6 +284,28 @@ describe("summariseAroundTheClock", () => {
       { label: "Laps", value: "—" },
       { label: "Reached", value: "—" },
     ]);
+  });
+});
+
+describe("summariseMarksRuns", () => {
+  it("dashes the best run when none was closed out", () => {
+    expect(
+      summariseMarksRuns("GAME:CRICKET_V3", "Cricket", {
+        runs: 0,
+        bestRun: null,
+        marksPerRound: "1.50",
+        darts: 12,
+      }),
+    ).toEqual({
+      stepKey: "GAME:CRICKET_V3",
+      label: "Cricket",
+      rows: [
+        { label: "Runs completed", value: "0" },
+        { label: "Best run", value: "—" },
+        { label: "Marks / round", value: "1.50" },
+        { label: "Darts", value: "12" },
+      ],
+    });
   });
 });
 

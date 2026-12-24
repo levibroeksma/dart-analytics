@@ -9,7 +9,10 @@ import {
   oneTwentyOneV2EngineFactory,
   oneTwentyOneV3EngineFactory,
 } from "@modules/game/one-twenty-one.engine.module";
-import { cricketEngineFactory } from "@modules/game/cricket.engine.module";
+import {
+  cricketEngineFactory,
+  cricketV3EngineFactory,
+} from "@modules/game/cricket.engine.module";
 import { tacticsEngineFactory } from "@modules/game/tactics.engine.module";
 import { mickeyMouseEngineFactory } from "@modules/game/mickey-mouse.engine.module";
 import {
@@ -52,7 +55,10 @@ import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
 import { baseballEngineFactory } from "@modules/game/baseball.engine.module";
-import { scoreTrainingEngineFactory } from "@modules/game/score-training.engine.module";
+import {
+  scoreTrainingEngineFactory,
+  scoreTrainingV2EngineFactory,
+} from "@modules/game/score-training.engine.module";
 import { singlesTrainingEngineFactory } from "@modules/game/singles-training.engine.module";
 import { doublesTrainingEngineFactory } from "@modules/game/doubles-training.engine.module";
 import { bobs27EngineFactory } from "@modules/game/bobs27.engine.module";
@@ -509,6 +515,24 @@ describe("summarizeProgress — CRICKET_V2", () => {
   });
 });
 
+describe("summarizeProgress — CRICKET_V3", () => {
+  it("reads a run against the clock from its own facts", () => {
+    const config = {
+      seats: [YOU],
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    const facts = factsAfter(cricketV3EngineFactory, config, [
+      single(20),
+      MISS,
+    ]);
+    expect(summarizeProgress("CRICKET_V3", config, facts)).toEqual({
+      detail: "Solo · 7 objectives",
+      big: { value: "2", label: "DARTS" },
+    });
+  });
+});
+
 describe("summarizeProgress — MICKEY_MOUSE_V1", () => {
   it("counts the darts thrown over twelve objectives", () => {
     const config = { seats: [YOU] };
@@ -570,6 +594,25 @@ describe("summarizeProgress — SCORE_TRAINING_V1", () => {
         EMPTY_FACTS,
       )?.detail,
     ).toBe("Round 1");
+  });
+});
+
+describe("summarizeProgress — SCORE_TRAINING_V2", () => {
+  it("reads game points, not the board total", () => {
+    const config = {
+      ...scoreTrainingConfig,
+      variant: "UP_DOWN" as const,
+      targetScore: null,
+    };
+    const facts = factsAfter(
+      scoreTrainingV2EngineFactory,
+      config,
+      [60, 45, 20, 5],
+    );
+    expect(summarizeProgress("SCORE_TRAINING_V2", config, facts)).toEqual({
+      detail: "Round 3 of 10",
+      big: { value: "40", label: "POINTS" },
+    });
   });
 });
 

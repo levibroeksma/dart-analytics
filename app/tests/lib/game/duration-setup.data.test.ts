@@ -229,6 +229,22 @@ describe("durationSetupData", () => {
   });
 });
 
+/** The stores Start reads and fills, with nothing in progress and Quick Score chosen. */
+function sessionStores() {
+  return {
+    game: {
+      ...singleSlotRecords(),
+      sessionId: null,
+      reset: vi.fn(),
+      startSession: vi.fn(),
+    },
+    settings: {
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "QUICK_SCORE",
+    },
+  };
+}
+
 describe("durationSetupController", () => {
   it("joins the setup session, the duration picker and a clamping Start", async () => {
     const clamp = vi.fn((_type: Mode, value: unknown) => ({
@@ -248,5 +264,59 @@ describe("durationSetupController", () => {
     await setup.start();
     expect(setup.error).toBe("Could not find a preset for this mode.");
     expect(clamp).not.toHaveBeenCalled();
+  });
+
+  it("sends the overrides and mode pair a game's sessionSpec builds from the clamped duration", async () => {
+    vi.clearAllMocks();
+    vi.mocked(sessionsApi.createSession).mockRejectedValue(new Error("stop"));
+    const sessionSpec = vi.fn((_ctx: unknown, value: number) => ({
+      overrides: {
+        duration_value: value,
+        variant: "BIG_BULL",
+        target_score: null,
+      },
+      modePair: {
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      } as const,
+    }));
+    const setup = {
+      ...durationSetupController<Mode>({
+        gameTypeKey: "TEST_GAME",
+        rulesetVersionKey: "SCORE_TRAINING_V2",
+        playHref: "/play",
+        fallback: FALLBACK,
+        clamp: () => ({ value: 7 }),
+        sessionSpec,
+      }),
+      $store: sessionStores(),
+    } as unknown as DurationSetupContext<Mode>;
+    setup.presets = [
+      {
+        ...ROUND_PRESET,
+        configuration: {
+          ...ROUND_PRESET.configuration,
+          max_darts_per_turn: 3,
+          max_visit_score: 180,
+        },
+      },
+    ];
+
+    await setup.start();
+
+    expect(sessionSpec).toHaveBeenCalledWith(setup, 7);
+    expect(sessionsApi.createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+        config: expect.objectContaining({
+          overrides: {
+            duration_value: 7,
+            variant: "BIG_BULL",
+            target_score: null,
+          },
+        }),
+      }),
+    );
   });
 });

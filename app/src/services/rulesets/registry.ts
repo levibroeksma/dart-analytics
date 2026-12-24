@@ -6,6 +6,7 @@ import { baseballValidator } from "./baseball/baseball.validator";
 import { bobs27Validator } from "./bobs27/bobs27.validator";
 import { bobs27V2Validator } from "./bobs27/bobs27.validator";
 import { cricketValidator } from "./cricket/cricket.validator";
+import { cricketV3Validator } from "./cricket/cricket.validator";
 import { killerValidator } from "./killer/killer.validator";
 import { aceValidator } from "./ace/ace.validator";
 import { fivesValidator } from "./fives/fives.validator";
@@ -54,6 +55,7 @@ import { oneTwentyOneValidator } from "./one-twenty-one/one-twenty-one.validator
 import { oneTwentyOneV2Validator } from "./one-twenty-one/one-twenty-one.validator";
 import { oneTwentyOneV3Validator } from "./one-twenty-one/one-twenty-one.validator";
 import { scoreTrainingValidator } from "./score-training/score-training.validator";
+import { scoreTrainingV2Validator } from "./score-training/score-training.validator";
 import { shanghaiValidator } from "./shanghai/shanghai.validator";
 import { shanghaiV2Validator } from "./shanghai/shanghai.validator";
 import { shanghaiV3Validator } from "./shanghai/shanghai.validator";
@@ -65,6 +67,7 @@ import { tuodValidator } from "./tuod/tuod.validator";
 
 const REGISTRY: Record<string, RulesetValidator> = {
   SCORE_TRAINING_V1: scoreTrainingValidator,
+  SCORE_TRAINING_V2: scoreTrainingV2Validator,
   BOBS27_V1: bobs27Validator,
   BOBS27_V2: bobs27V2Validator,
   SINGLES_V1: singlesTrainingValidator,
@@ -89,6 +92,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   AROUND_THE_CLOCK_V5: aroundTheClockV5Validator,
   CRICKET_V1: cricketValidator,
   CRICKET_V2: cricketValidator,
+  CRICKET_V3: cricketV3Validator,
   TACTICS_V1: tacticsValidator,
   TACTICS_V2: tacticsValidator,
   MICKEY_MOUSE_V1: mickeyMouseValidator,

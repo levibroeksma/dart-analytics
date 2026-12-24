@@ -8,6 +8,7 @@
  * @param {string} [target] Alpine expression for the big value when `isTarget` is true
  * @param {boolean} [isTarget] Which of `target` / `score` drives the big value
  * @param {string} [caption] Mono eyebrow under the big value (e.g. "DARTS USED")
+ * @param {string} [captionExpr] Alpine expression that replaces `caption` when it reads non-empty
  * @param {string} [class] Extra classes
  * @slot above Over the big value
  * @slot route Under the big value — a `RouteChips`
@@ -19,6 +20,7 @@ interface Props {
   target?: string;
   isTarget?: boolean;
   caption?: string;
+  captionExpr?: string;
   class?: string;
 }
 
@@ -28,6 +30,7 @@ const {
   target,
   isTarget = true,
   caption,
+  captionExpr,
   class: classNameProp = "",
 }: Props = Astro.props;
 
@@ -53,7 +56,10 @@ const className = cn(
       x-text={valueExpr}
     ></p>
     {caption && (
-      <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
+      <span
+        class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
+        x-text={captionExpr && `(${captionExpr}) || '${caption}'`}
+      >
         {caption}
       </span>
     )}

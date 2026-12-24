@@ -79,6 +79,7 @@ import {
   playNineLives,
   playOneTwentyOne,
   playPrisoner,
+  playMultipleCountUp,
   playScoreTraining,
   playShanghai,
   playShanghaiRange,
@@ -177,6 +178,67 @@ describe("REPLAY_PRESENTERS.CRICKET", () => {
     expect(line.entries).toEqual([
       { participantId: "p1", label: "Darts", value: "3" },
     ]);
+  });
+});
+
+describe("REPLAY_PRESENTERS.CRICKET against the clock", () => {
+  const timedConfig = {
+    seats: [
+      {
+        participantRef: "p1",
+        displayName: "L",
+        sideKey: "A",
+        participantTypeKey: "PLAYER" as const,
+      },
+    ],
+    durationType: "MINUTES" as const,
+    durationValue: 10,
+  };
+  const hit = (hitTargetNumber: number, hitZoneKey: DartZoneKey) => ({
+    hitTargetNumber,
+    hitZoneKey,
+    locationX: null,
+    locationY: null,
+  });
+
+  function steps() {
+    const engine = new CricketEngine(timedConfig, undefined, "CRICKET_V3");
+    const states = [engine.state()];
+    const visits = [
+      [20, 19, 18].map((n) => hit(n, "TREBLE")),
+      [17, 16, 15].map((n) => hit(n, "TREBLE")),
+      [hit(25, "INNER_BULL"), hit(25, "INNER_BULL")],
+      [20, 20, 20].map((n) => hit(n, "SINGLE")),
+    ];
+    for (const visit of visits) {
+      visit.forEach((dart) => engine.record(dart));
+      states.push(engine.state());
+    }
+    return engine.facts().turns.map((turn, i) => ({
+      turn,
+      before: states[i]!,
+      after: states[i + 1]!,
+    }));
+  }
+
+  it("names each visit's run and shows the closing visit closed out", () => {
+    const cells = steps().map((step) =>
+      REPLAY_PRESENTERS.CRICKET.turn(step, timedConfig).map((cell) =>
+        cell.kind === "value" ? `${cell.label} ${cell.value}` : "",
+      ),
+    );
+    expect(cells).toEqual([
+      ["Run 1", "Marks 9", "Closed 3/7"],
+      ["Run 1", "Marks 18", "Closed 6/7"],
+      ["Run 1", "Marks 21", "Closed 7/7"],
+      ["Run 2", "Marks 3", "Closed 1/7"],
+    ]);
+  });
+
+  it("ends the session line on the runs finished", () => {
+    expect(
+      REPLAY_PRESENTERS.CRICKET.session(steps(), timedConfig).entries,
+    ).toEqual([{ participantId: "p1", label: "Runs", value: "1" }]);
   });
 });
 
@@ -585,6 +647,19 @@ describe("REPLAY_PRESENTERS", () => {
       "211",
     ]);
     expect(sessionLine(game)).toEqual({ entries: [], curves: [] });
+  });
+
+  it("shows a Score Training variant's points per visit and as the session line, since the summary tiles add up board scores", () => {
+    const game = playMultipleCountUp();
+
+    expect(valuesOf(turnCells(game), "Total")).toEqual(["120", "150"]);
+    expect(sessionLine(game).entries).toEqual([
+      {
+        participantId: PLAYER_ONE.participantId,
+        label: "Points",
+        value: "150",
+      },
+    ]);
   });
 
   it("marks Singles hits against the target each visit was thrown at", () => {

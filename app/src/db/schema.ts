@@ -152,23 +152,6 @@ export const configurationTemplates = pgTable(
   ],
 );
 
-export const dartZones = pgTable(
-  "dart_zones",
-  {
-    id: smallint().primaryKey().notNull(),
-    implementationKey: text("implementation_key").notNull(),
-    name: text().notNull(),
-    description: text(),
-    createdAt: timestamp("created_at", {
-      withTimezone: true,
-      mode: "string",
-    }).notNull(),
-  },
-  (table) => [
-    unique("uq_dart_zones_implementation_key").on(table.implementationKey),
-  ],
-);
-
 export const dartDeclarations = pgTable(
   "dart_declarations",
   {
@@ -185,6 +168,53 @@ export const dartDeclarations = pgTable(
     unique("uq_dart_declarations_implementation_key").on(
       table.implementationKey,
     ),
+  ],
+);
+
+export const dartPicks = pgTable(
+  "dart_picks",
+  {
+    id: uuid().primaryKey().notNull(),
+    dartId: uuid("dart_id").notNull(),
+    pickNumber: smallint("pick_number").notNull(),
+    targetNumber: smallint("target_number").notNull(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+      mode: "string",
+    }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.dartId],
+      foreignColumns: [darts.id],
+      name: "fk_dart_picks_dart",
+    }).onDelete("cascade"),
+    unique("uq_dart_picks_dart_pick").on(table.dartId, table.pickNumber),
+    check(
+      "chk_dart_pick_number",
+      sql`(pick_number >= 1) AND (pick_number <= 2)`,
+    ),
+    check(
+      "chk_dart_pick_target",
+      sql`(target_number >= 1) AND (target_number <= 20)`,
+    ),
+  ],
+);
+
+export const dartZones = pgTable(
+  "dart_zones",
+  {
+    id: smallint().primaryKey().notNull(),
+    implementationKey: text("implementation_key").notNull(),
+    name: text().notNull(),
+    description: text(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+      mode: "string",
+    }).notNull(),
+  },
+  (table) => [
+    unique("uq_dart_zones_implementation_key").on(table.implementationKey),
   ],
 );
 
@@ -262,36 +292,6 @@ export const darts = pgTable(
     check(
       "chk_dart_location_pair",
       sql`((location_x IS NULL) AND (location_y IS NULL)) OR ((location_x IS NOT NULL) AND (location_y IS NOT NULL))`,
-    ),
-  ],
-);
-
-export const dartPicks = pgTable(
-  "dart_picks",
-  {
-    id: uuid().primaryKey().notNull(),
-    dartId: uuid("dart_id").notNull(),
-    pickNumber: smallint("pick_number").notNull(),
-    targetNumber: smallint("target_number").notNull(),
-    createdAt: timestamp("created_at", {
-      withTimezone: true,
-      mode: "string",
-    }).notNull(),
-  },
-  (table) => [
-    foreignKey({
-      columns: [table.dartId],
-      foreignColumns: [darts.id],
-      name: "fk_dart_picks_dart",
-    }).onDelete("cascade"),
-    unique("uq_dart_picks_dart_pick").on(table.dartId, table.pickNumber),
-    check(
-      "chk_dart_pick_number",
-      sql`(pick_number >= 1) AND (pick_number <= 2)`,
-    ),
-    check(
-      "chk_dart_pick_target",
-      sql`(target_number >= 1) AND (target_number <= 20)`,
     ),
   ],
 );

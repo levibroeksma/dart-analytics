@@ -197,6 +197,7 @@ describe("MARKS_LAYOUTS", () => {
     expect([...MARKS_LAYOUTS].sort()).toEqual([
       "CRICKET_V1",
       "CRICKET_V2",
+      "CRICKET_V3",
       "MICKEY_MOUSE_V1",
       "TACTICS_V1",
       "TACTICS_V2",

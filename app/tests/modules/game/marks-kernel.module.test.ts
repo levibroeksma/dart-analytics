@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   foldMarks,
   foldMarksDuel,
+  marksClockOf,
   marksGameSpec,
   marksWouldComplete,
 } from "@modules/game/marks-kernel.module";
@@ -479,5 +480,112 @@ describe("dipOf", () => {
     expect(state.seats[0].marks).toEqual([3, 3, 2]);
     expect(marksWouldComplete(state, obs(20, "TREBLE"), dipRules)).toBe(true);
     expect(marksWouldComplete(state, obs(20, "SINGLE"), dipRules)).toBe(false);
+  });
+});
+
+describe("a marks game against the clock", () => {
+  const minutes = { durationType: "MINUTES" as const, durationValue: 10 };
+  const config = { seats: [A], ...minutes };
+  const timedSpec = marksGameSpec<typeof config, MarksDuelSeat>({
+    rulesetVersionKey: "CRICKET_V3",
+    rulesetVersionKeys: [],
+    rules: spec,
+  });
+  const TimedEngine = dartGameEngineClass(timedSpec);
+  const obs = (
+    hitTargetNumber: number | null,
+    hitZoneKey: DartObservation["hitZoneKey"],
+  ): DartObservation => ({
+    hitTargetNumber,
+    hitZoneKey,
+    locationX: null,
+    locationY: null,
+  });
+  const MISS = obs(null, "MISS");
+  const closeOut = [
+    obs(20, "TREBLE"),
+    obs(19, "TREBLE"),
+    MISS,
+    obs(0, "TREBLE"),
+  ];
+  const after = (...darts: DartObservation[]) => {
+    const engine = new TimedEngine(config, undefined, "CRICKET_V3");
+    darts.forEach((dart) => engine.record(dart));
+    return engine;
+  };
+
+  it("reads the clock off a config with a duration, and none off an untimed one", () => {
+    expect(marksClockOf(config, true)).toEqual({ expired: true });
+    expect(marksClockOf({ seats: [A] }, true)).toBeUndefined();
+  });
+
+  it("banks a closed-out run, ends that visit and opens a clean board", () => {
+    const engine = after(...closeOut);
+    expect(engine.isComplete()).toBe(false);
+    expect(engine.facts().turns.at(-1)).toMatchObject({
+      darts: [{ sequence: 1 }],
+      completedAt: expect.any(String),
+    });
+    expect(engine.state().seats[0]).toMatchObject({
+      marks: [0, 0, 0],
+      dartsThrown: 0,
+      dartsThisVisit: 0,
+      runs: { finished: [{ darts: 4, closedAtDart: [1, 2, 4] }] },
+    });
+  });
+
+  it("starts the next run in a new visit", () => {
+    const engine = after(...closeOut, obs(20, "SINGLE"));
+    expect(engine.facts().turns.map((turn) => turn.darts.length)).toEqual([
+      3, 1, 1,
+    ]);
+    expect(engine.state().seats[0]).toMatchObject({
+      marks: [1, 0, 0],
+      dartsThrown: 1,
+    });
+  });
+
+  it("undoes across a close-out back into the run it ended", () => {
+    const engine = after(...closeOut);
+    engine.undo();
+    expect(engine.state().seats[0]).toMatchObject({
+      marks: [3, 3, 0],
+      dartsThrown: 3,
+      runs: { finished: [] },
+    });
+  });
+
+  it("plays the visit in hand out once the clock expires", () => {
+    const engine = after(obs(20, "SINGLE"));
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    expect(engine.wouldComplete(MISS)).toBe(false);
+    engine.record(MISS);
+    expect(engine.wouldComplete(MISS)).toBe(true);
+    engine.record(MISS);
+    expect(engine.isComplete()).toBe(true);
+    expect(() => engine.record(MISS)).toThrow();
+  });
+
+  it("ends on a close-out thrown after the clock expired", () => {
+    const engine = after(...closeOut.slice(0, 3), obs(0, "DOUBLE"));
+    engine.expireTimer();
+    expect(engine.wouldComplete(obs(0, "SINGLE"))).toBe(true);
+    engine.record(obs(0, "SINGLE"));
+    expect(engine.isComplete()).toBe(true);
+    expect(engine.state().seats[0].runs?.finished).toHaveLength(1);
+  });
+
+  it("is over at once when the clock expires between visits, and not before a first visit", () => {
+    const between = after(MISS, MISS, MISS);
+    between.expireTimer();
+    expect(between.isComplete()).toBe(true);
+    const unstarted = after();
+    unstarted.expireTimer();
+    expect(unstarted.isComplete()).toBe(false);
+  });
+
+  it("does not end while the clock runs", () => {
+    expect(after(MISS, MISS).wouldComplete(MISS)).toBe(false);
   });
 });

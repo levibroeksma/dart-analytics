@@ -24,6 +24,7 @@ type SessionSeed = {
   guestScores: number[];
   status?: string;
   located?: boolean;
+  configuration?: Record<string, unknown>;
 };
 
 /**
@@ -58,6 +59,10 @@ async function seedSession(db: Db, s: SessionSeed) {
         (SELECT id FROM participant_types WHERE implementation_key = 'PLAYER'), ${OWNER}::uuid, 'Itest Owner', now()),
       (${guestSeat}::uuid, ${session}::uuid,
         (SELECT id FROM participant_types WHERE implementation_key = 'GUEST'), NULL, 'Itest Guest', now())`);
+  if (s.configuration)
+    await db.execute(sql`
+      INSERT INTO exercise_configurations (id, exercise_session_id, configuration, created_at)
+      VALUES (${uuid(s.base + 5)}::uuid, ${session}::uuid, ${JSON.stringify(s.configuration)}::jsonb, now())`);
   const turns = [
     ...s.ownerScores.map((score, i) => ({
       seat: ownerSeat,
@@ -213,5 +218,58 @@ describe("Home readers (#808)", () => {
       return findHomeHeatmapCells(db, { ...scope, cellMm: 4 });
     });
     expect(cells).toEqual([{ ix: 0, iy: -7, darts: 8 }]);
+  });
+});
+
+describe("Score Training V2 variants in the scoring figures", () => {
+  const VARIANTS = [
+    "STANDARD",
+    "STREAK",
+    "BIG_BULL",
+    "MULTIPLE_COUNT_UP",
+    "EAGLES_EYE",
+    "UP_DOWN",
+  ];
+
+  async function seedVariants(db: Db) {
+    await seedWorld(db);
+    for (const [i, variant] of VARIANTS.entries())
+      await seedSession(db, {
+        base: 0x90000 + i * 0x1000,
+        ruleset: "SCORE_TRAINING_V2",
+        stageType: "EXERCISE_BLOCK",
+        ownerScores: [10 ** i],
+        guestScores: [],
+        located: true,
+        configuration: { variant, target_score: null },
+      });
+    await seedSession(db, {
+      base: 0x98000,
+      ruleset: "SCORE_TRAINING_V1",
+      stageType: "EXERCISE_BLOCK",
+      ownerScores: [2],
+      guestScores: [],
+      located: true,
+      configuration: { duration_type: "ROUNDS", duration_value: 1 },
+    });
+  }
+
+  it("reads V1, Standard and Streak only, on the game page and on Home", async () => {
+    const home = {
+      playerId: OWNER,
+      gameTypeKeys: ["SCORE_TRAINING"] as "SCORE_TRAINING"[],
+      ...RANGE,
+    };
+    const [page, homeRows, cells] = await inRolledBackTx(async (db: Db) => {
+      await seedVariants(db);
+      return [
+        await scoring(db, "SCORE_TRAINING"),
+        await findHomeScoring(db, { ...home, tz: "UTC", bands: BANDS }),
+        await findHomeHeatmapCells(db, { ...home, cellMm: 4 }),
+      ] as const;
+    });
+    expect(page[0]).toMatchObject({ points: 13, darts: 3 });
+    expect(homeRows[0]).toMatchObject({ points: 13 });
+    expect(cells).toEqual([{ ix: 0, iy: -7, darts: 3 }]);
   });
 });

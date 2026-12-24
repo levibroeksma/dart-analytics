@@ -14,10 +14,7 @@ import ScoreInput from "@components/layout/games/ScoreInput.astro";
 <SeatedPlayScreen
   big={{
     isTarget: false,
-    value: (c) =>
-      c.solo
-        ? "$store.game.turns.reduce((sum, t) => sum + t.totalScore, 0).toLocaleString('en-US')"
-        : `${c("totalScore")}.toLocaleString('en-US')`,
+    value: (c) => `${c("totalScore")}.toLocaleString('en-US')`,
   }}
   tiles={[
     { label: "Avg", value: (c) => c("threeDartAverage") },

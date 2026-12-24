@@ -3,7 +3,8 @@
 # sit at the head of database/migrations/ (and be seeded). Run by
 # .github/workflows/schema.yml on a chain-built Postgres; CI owns freshness (#404).
 #
-# Pipeline: drizzle-kit introspect -> prettier -> normalize-schema (stable order).
+# Pipeline: drizzle-kit introspect -> normalize-schema (stable order, and the
+# `.array()` drizzle-kit leaves off a view's array column) -> prettier.
 # Introspect writes to a temp dir so the committed file is replaced only after
 # every step has succeeded. The normalizer is needed because drizzle-kit's
 # declaration order follows catalog row order, which VACUUM FULL changes.

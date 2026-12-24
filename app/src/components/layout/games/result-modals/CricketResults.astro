@@ -15,6 +15,40 @@ const STAT_ROWS = [
   { label: "Trebles", key: "trebles", side: true, skeletonWidth: "w-6" },
 ] as const;
 
+const TIMED_ROWS = [
+  { label: "Runs", key: "runs", hero: true, skeletonWidth: "w-30" },
+  {
+    label: "Best run",
+    key: "bestRun",
+    side: true,
+    skeletonWidth: "w-7",
+    fallback: "'–'",
+  },
+  {
+    label: "Marks / round",
+    key: "marksPerRound",
+    side: true,
+    skeletonWidth: "w-14",
+  },
+  { label: "Darts", key: "darts", skeletonWidth: "w-7" },
+  { label: "Trebles", key: "trebles", skeletonWidth: "w-6" },
+] as const;
+
+/** One solo summary per format (against the clock, one per grid shown); exactly one `when` holds at a time. */
+const SOLO_SUMMARIES = [
+  { when: "!isTimed()", rows: STAT_ROWS, title: "Darts to close" },
+  {
+    when: "isTimed() && resultsSnapshot?.seats?.[0]?.bestRun !== null",
+    rows: TIMED_ROWS,
+    title: "Best run · darts to close",
+  },
+  {
+    when: "isTimed() && resultsSnapshot?.seats?.[0]?.bestRun === null",
+    rows: TIMED_ROWS,
+    title: "Open run · darts to close",
+  },
+] as const;
+
 const DUEL_ROWS = [
   { label: "Points", key: "points" },
   { label: "Darts", key: "darts" },
@@ -26,13 +60,18 @@ const TARGET_LABELS = ["20", "19", "18", "17", "16", "15", "Bull"] as const;
 ---
 
 <ResultsModalShell overline="Cricket · Summary">
-  <SinglePlayerSummary statRows={STAT_ROWS}>
-    <TargetGrid
-      labels={TARGET_LABELS}
-      valuesExpr="resultsSnapshot?.seats?.[0]?.dartsToClose"
-      cols={4}
-    />
-  </SinglePlayerSummary>
+  {SOLO_SUMMARIES.map(({ when, rows, title }) => (
+    <template x-if={when}>
+      <SinglePlayerSummary statRows={rows}>
+        <TargetGrid
+          labels={TARGET_LABELS}
+          valuesExpr="resultsSnapshot?.seats?.[0]?.dartsToClose"
+          cols={4}
+          title={title}
+        />
+      </SinglePlayerSummary>
+    </template>
+  ))}
   <ComparisonSummary
     statRows={DUEL_ROWS}
     winnerExpr="resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1"

@@ -17,6 +17,7 @@ import {
   summariseScoreTrainingStep,
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
+  summariseCricketStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
@@ -316,11 +317,35 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseCricketStep reads the game's own results snapshot", () => {
+    const summary = summariseCricketStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        darts: 47,
+        marksPerRound: "3.00",
+        runs: 2,
+        bestRun: 19,
+      }),
+    );
+    expect(summary).toMatchObject({
+      stepKey: "GAME:CRICKET_V3",
+      label: "Cricket",
+      rows: [
+        { label: "Runs completed", value: "2" },
+        { label: "Best run", value: "19 darts" },
+        { label: "Marks / round", value: "3.00" },
+        { label: "Darts", value: "47" },
+      ],
+    });
+  });
+
   it("every wrapper returns null when the game recorded no finished seat", () => {
     const ctx = { game: null } as unknown as RoutinePlayContext;
     expect(summariseTuodStep(ctx)).toBeNull();
     expect(summariseScoreTrainingStep(ctx)).toBeNull();
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
+    expect(summariseCricketStep(ctx)).toBeNull();
   });
 });

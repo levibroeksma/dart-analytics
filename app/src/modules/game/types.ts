@@ -3,12 +3,20 @@ import type { BoardHit, SeatFact } from "@lib/types";
 /**
  * One seat's Score Training progress, folded from the fact log — never
  * accumulated. `turnCount` is how many visits it has closed; `totalScore` is
- * the running total across every one of its turns, including a still-open
- * visit's darts so far (#168) — it does not wait for a visit to close.
+ * its result in game points (the variant's scoring, not the board's),
+ * including a still-open visit's darts so far (#168) — it does not wait for a
+ * visit to close.
  */
 export type ScoreTrainingSeatState = SeatState & {
   turnCount: number;
   totalScore: number;
+};
+
+/** One seat's progress in game points, which a variant may count differently from the board. */
+export type ScoreTrainingSeatPoints = {
+  visits: number;
+  result: number;
+  lastVisitPoints: number | null;
 };
 
 /**
@@ -66,7 +74,38 @@ export type MarksSeatState = SeatState & {
   dartsThrown: number;
   dartsThisVisit: number;
   status: "IN_PROGRESS" | "COMPLETE";
+  /** The finished runs of a timed seat; absent on every untimed one. */
+  runs?: MarksRuns;
 };
+
+/** One closed-out run of a timed marks game: its darts and the dart each objective closed on. */
+export type MarksRun = {
+  darts: number;
+  closedAtDart: readonly (number | null)[];
+};
+
+/**
+ * What a timed marks seat carries over from its finished runs. The seat's own
+ * fields always describe the run in hand; `objectiveHits` and `trebleHits`
+ * here sum the finished runs.
+ */
+export type MarksRuns = {
+  finished: readonly MarksRun[];
+  objectiveHits: readonly number[];
+  trebleHits: number;
+};
+
+/** A marks seat's totals over the whole session: finished runs plus the run in hand. */
+export type MarksTotals = {
+  darts: number;
+  marks: number;
+  trebles: number;
+  marksPerObjective: number[];
+  objectiveHits: number[];
+};
+
+/** A timed marks game's clock: whether it has run out. */
+export type MarksClock = { expired: boolean };
 
 /** The objective one dart marks and by how much; null marks nothing. */
 export type MarksHit = { objectiveIndex: number; marks: number } | null;
@@ -117,6 +156,8 @@ export type MarksGameState<TSeat extends MarksDuelSeat> =
   MultiSeatState<TSeat> & {
     status: "IN_PROGRESS" | "COMPLETE";
     winnerParticipantRef: string | null;
+    /** Set on a timed game only: whether its clock has run out. */
+    timerExpired?: boolean;
   };
 
 /** A Tactics objective: a number 15–20, the bull, or a Doubles / Triples category. */
@@ -134,10 +175,7 @@ export type MickeyMouseSeatState = MarksDuelSeat;
 /** A Mickey Mouse game's state after the seat fold. */
 export type MickeyMouseState = MarksGameState<MickeyMouseSeatState>;
 
-export type CricketState = MultiSeatState<CricketSeatState> & {
-  status: "IN_PROGRESS" | "COMPLETE";
-  winnerParticipantRef: string | null;
-};
+export type CricketState = MarksGameState<CricketSeatState>;
 
 export type TacticsState = MultiSeatState<TacticsSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE";
