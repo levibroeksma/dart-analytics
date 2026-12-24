@@ -22,13 +22,19 @@ import SinglesRecreationalInput from "@components/layout/games/SinglesRecreation
       value: (c) =>
         `${c("singleCount")} + ' · ' + ${c("doubleCount")} + ' · ' + ${c("trebleCount")}`,
     },
+    {
+      label: "Best run",
+      value: () => "bestRun()",
+      showWhen: () => "bestRun()",
+    },
   ]}
+  countdownDisabled="finished"
   {...props}
 >
   <VisitPreview />
 
   <SinglesRecreationalInput
-    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD' && !$store.game.timerPaused"
     x-cloak
   />
 </SeatedPlayScreen>

@@ -10,6 +10,7 @@ import type {
   SinglesV2Snapshot,
   SinglesV3Snapshot,
   SinglesV4Snapshot,
+  SinglesV5Snapshot,
 } from "@lib/types";
 
 const seat = (n: number, side: string) => ({
@@ -33,7 +34,8 @@ const CONFIGS: Record<
       | Seated<SinglesSnapshot>
       | Seated<SinglesV2Snapshot>
       | Seated<SinglesV3Snapshot>
-      | Seated<SinglesV4Snapshot>;
+      | Seated<SinglesV4Snapshot>
+      | Seated<SinglesV5Snapshot>;
   }
 > = {
   "v1 duo": {
@@ -77,6 +79,20 @@ const CONFIGS: Record<
       scoringMode: "ONE_EIGHTY",
       ...POINTS,
       seats: seats(2),
+    },
+  },
+  "v5 hard timed": {
+    key: "SINGLES_V5",
+    config: {
+      orderMode: "LOW_TO_HIGH",
+      targetSet: "NUMBERS_AND_BULL",
+      targetOrder: ASCENDING,
+      difficulty: "HARD",
+      scoringMode: "STANDARD",
+      durationType: "MINUTES",
+      durationValue: 10,
+      ...POINTS,
+      seats: seats(1),
     },
   },
 };

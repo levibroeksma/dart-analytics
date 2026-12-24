@@ -11,6 +11,7 @@ import {
   endedRefusal,
   exerciseBlockStage,
   isDartObservationInput,
+  isVisitsClosed,
   NO_INTENT,
   openOrCreateTurn,
   openVisit,
@@ -648,5 +649,15 @@ describe("visitOpenUnder", () => {
       false,
       false,
     ]);
+  });
+});
+
+describe("isVisitsClosed", () => {
+  const visit = (completedAt: string | null) => ({ completedAt }) as TurnFact;
+
+  it("is true only when a visit was thrown and none is open", () => {
+    expect(isVisitsClosed([])).toBe(false);
+    expect(isVisitsClosed([visit("now"), visit(null)])).toBe(false);
+    expect(isVisitsClosed([visit("now"), visit("now")])).toBe(true);
   });
 });

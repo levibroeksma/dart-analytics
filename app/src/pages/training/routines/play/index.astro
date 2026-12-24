@@ -33,6 +33,7 @@ import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
 import AroundTheClock from "@components/layout/games/interfaces/AroundTheClock.astro";
+import SinglesTraining from "@components/layout/games/interfaces/SinglesTraining.astro";
 import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import CountdownResumePrompt from "@components/layout/games/CountdownResumePrompt.astro";
 import CheckoutConfirm from "@components/layout/games/CheckoutConfirm.astro";
@@ -41,7 +42,7 @@ import InlayRow from "@components/ui/InlayRow.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import RoutineReadyGate from "@components/layout/training/routines/RoutineReadyGate.astro";
 import RoutineSummaryModal from "@components/layout/training/routines/RoutineSummaryModal.astro";
-import RoutineCompletionStates from "@components/layout/training/routines/RoutineCompletionStates.astro";
+import GameStepPanel from "@components/layout/training/routines/GameStepPanel.astro";
 import BlockedStepModal from "@components/layout/training/exercises/BlockedStepModal.astro";
 import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineModal.astro";
 ---
@@ -169,16 +170,10 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         </template>
 
         <template x-if="adapter?.panel === 'tuod' && game">
-          <div
-            x-data="game"
-            class="flex min-h-0 flex-1 flex-col"
+          <GameStepPanel
+            description="This attempt completes the session. Confirm to save and finish, or cancel to reconsider."
+            savingText="Saving your finishing session…"
           >
-            <div class="flex items-center justify-between gap-2">
-              <p
-                class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-                x-text="subtitle()"
-              ></p>
-            </div>
             <TenUpOneDown
               x-show="!finished"
               x-cloak
@@ -193,48 +188,23 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
             >
               <CheckoutConfirm />
             </div>
-            <RoutineCompletionStates
-              description="This attempt completes the session. Confirm to save and finish, or cancel to reconsider."
-              savingText="Saving your finishing session…"
-            />
-          </div>
+          </GameStepPanel>
         </template>
 
         <template x-if="adapter?.panel === 'score-training' && game">
-          <div
-            x-data="game"
-            class="flex min-h-0 flex-1 flex-col"
+          <GameStepPanel
+            description="This visit completes the session. Confirm to save and finish, or cancel to reconsider."
+            savingText="Saving your scoring session…"
           >
-            <div class="flex items-center justify-between gap-2">
-              <p
-                class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-                x-text="subtitle()"
-              ></p>
-            </div>
             <ScoreTraining
               x-show="!finished"
               x-cloak
             />
-            {/* Score Training's own confirm gate, same wiring as
-            `games/score-training/play`. */}
-            <RoutineCompletionStates
-              description="This visit completes the session. Confirm to save and finish, or cancel to reconsider."
-              savingText="Saving your scoring session…"
-            />
-          </div>
+          </GameStepPanel>
         </template>
 
         <template x-if="adapter?.panel === 'one-twenty-one' && game">
-          <div
-            x-data="game"
-            class="flex min-h-0 flex-1 flex-col"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <p
-                class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-                x-text="subtitle()"
-              ></p>
-            </div>
+          <GameStepPanel savingText="Saving your 121 session…">
             <OneTwentyOne
               x-show="!finished"
               x-cloak
@@ -266,27 +236,25 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
                 />
               </ConfirmDialog>
             </div>
-            <RoutineCompletionStates savingText="Saving your 121 session…" />
-          </div>
+          </GameStepPanel>
         </template>
 
         <template x-if="adapter?.panel === 'around-the-clock' && game">
-          <div
-            x-data="game"
-            class="flex min-h-0 flex-1 flex-col"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <p
-                class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-                x-text="subtitle()"
-              ></p>
-            </div>
+          <GameStepPanel savingText="Saving your Around the Clock session…">
             <AroundTheClock
               x-show="!finished"
               x-cloak
             />
-            <RoutineCompletionStates savingText="Saving your Around the Clock session…" />
-          </div>
+          </GameStepPanel>
+        </template>
+
+        <template x-if="adapter?.panel === 'singles-training' && game">
+          <GameStepPanel savingText="Saving your Singles Training session…">
+            <SinglesTraining
+              x-show="!finished"
+              x-cloak
+            />
+          </GameStepPanel>
         </template>
       </div>
     </template>

@@ -40,6 +40,7 @@ describe("statistics capability tags", () => {
       "SINGLES_V2",
       "SINGLES_V3",
       "SINGLES_V4",
+      "SINGLES_V5",
     ]);
     expect(isGameTypeKey("ONE_TWENTY_ONE")).toBe(true);
     expect(isGameTypeKey("121_V1")).toBe(false);

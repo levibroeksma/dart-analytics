@@ -84,6 +84,7 @@ import {
   playShanghai,
   playShanghaiRange,
   playSingles,
+  playTimedSingles,
   playTuod,
   type ScriptedGame,
 } from "./replay-games";
@@ -612,6 +613,21 @@ describe("REPLAY_PRESENTERS", () => {
       ["hit", "hit", "miss"],
       ["miss", "hit", "miss"],
       ["miss", "miss", "miss"],
+    ]);
+  });
+
+  it("names the run of a timed Singles visit and the best run at the end", () => {
+    const game = playTimedSingles();
+    const cells = turnCells(game);
+
+    expect(valuesOf(cells, "Run")).toEqual(["1", "1", "2"]);
+    expect(marksOf(cells)).toEqual([
+      ["hit", "hit", "miss"],
+      ["miss", "miss", "miss"],
+      ["hit", "miss", "miss"],
+    ]);
+    expect(sessionLine(game).entries).toMatchObject([
+      { label: "Best run", value: "6" },
     ]);
   });
 

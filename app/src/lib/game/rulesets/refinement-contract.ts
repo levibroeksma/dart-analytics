@@ -17,6 +17,7 @@ import {
   SinglesV2Config,
   SinglesV3Config,
   SinglesV4Config,
+  SinglesV5Config,
   TuodConfig,
 } from "./types";
 import type { SchemaRefinementContract } from "./types";
@@ -440,6 +441,30 @@ const singlesTrainingV4Contract: SchemaRefinementContract<SinglesV4Input> = {
       ],
     },
   ],
+};
+
+type SinglesV5Input = z.input<typeof SinglesV5Config>;
+
+const inSinglesV5 = ({
+  label,
+  config,
+}: {
+  label: string;
+  config: SinglesV4Input;
+}): { label: string; config: SinglesV5Input } => ({
+  label,
+  config: { ...config, duration_type: "MINUTES", duration_value: 10 },
+});
+
+/** V5 keeps V4's refinement, so it answers V4's own probes. */
+const singlesTrainingV5Contract: SchemaRefinementContract<SinglesV5Input> = {
+  schemaName: "SinglesV5Config",
+  schema: SinglesV5Config,
+  fields: singlesTrainingV4Contract.fields.map(({ field, accept, reject }) => ({
+    field,
+    accept: accept.map(inSinglesV5),
+    reject: reject.map(inSinglesV5),
+  })),
 };
 
 type ShanghaiV3Input = z.input<typeof ShanghaiV3Config>;
@@ -1337,6 +1362,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   singlesTrainingV2Contract,
   singlesTrainingV3Contract,
   singlesTrainingV4Contract,
+  singlesTrainingV5Contract,
   doublesTrainingContract,
   doublesTrainingV2Contract,
   oneTwentyOneV2Contract,
