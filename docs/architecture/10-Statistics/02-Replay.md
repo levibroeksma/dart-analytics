@@ -7,7 +7,7 @@ updated: 2026-10-05
 
 # Statistics — Game Replay
 
-> **Version:** 1.5.0 (2026-12-24, [pending:501-v3-in-out-speed]: 501 marks a visit that did not open; prior 1.4.0 2026-12-08, D0573: list and player follow the Stats design; prior 1.3.0 2026-10-05, D414: no route, the replay opens in a growing card; prior 1.2.2 2026-10-03, D398; prior 1.2.1 2026-10-03, D397; prior 1.2.0 2026-09-29, D372; prior 1.1.0 2026-09-28, D371; prior 1.0.0 2026-09-26, D365)
+> **Version:** 1.5.0 (2026-12-24, D0648: 501 marks a visit that did not open; prior 1.4.0 2026-12-08, D0573: list and player follow the Stats design; prior 1.3.0 2026-10-05, D414: no route, the replay opens in a growing card; prior 1.2.2 2026-10-03, D398; prior 1.2.1 2026-10-03, D397; prior 1.2.0 2026-09-29, D372; prior 1.1.0 2026-09-28, D371; prior 1.0.0 2026-09-26, D365)
 >
 > Full, paginated replay of one session. Shared query rules and caching:
 > `00-Overview.md` §5/§7. Status: **built** (phase 5, D371; training step
