@@ -85,6 +85,8 @@ export type TrainingStepResolved = {
     | "JDC_CHALLENGE"
     | "CLOSE_SEQUENCE"
     | "EXACT_TOTAL"
+    | "CRICKET_NUMBERS"
+    | "DOUBLE_DOWN"
     | "GAME";
   exerciseRulesetVersionKey: string | null;
   gameTypeKey: string | null;

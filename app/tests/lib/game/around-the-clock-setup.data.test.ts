@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { aroundTheClockSetup } from "@lib/game/around-the-clock-setup.data";
 import { CLOCK_VARIANTS } from "@lib/game/around-the-clock-options.data";
 import { AroundTheClockV5Config } from "@lib/game/rulesets/types";
-import { AROUND_THE_CLOCK_DEFAULT_MINUTES } from "@lib/game/around-the-clock-duration";
+import { TIMED_RUN_DEFAULT_MINUTES } from "@lib/game/timed-run-duration";
 import type { AroundTheClockSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
 import * as presetsApi from "@client/api/configuration-templates";
@@ -320,7 +320,7 @@ describe("aroundTheClockSetup", () => {
       });
     });
 
-    it("defaults an empty timed run to AROUND_THE_CLOCK_DEFAULT_MINUTES", async () => {
+    it("defaults an empty timed run to TIMED_RUN_DEFAULT_MINUTES", async () => {
       mockCreate();
       const setup = createSetup({ presets: [STANDARD_PRESET] });
       setup.durationType = "MINUTES";
@@ -328,8 +328,19 @@ describe("aroundTheClockSetup", () => {
       expect(sentConfig().config).toMatchObject({
         overrides: {
           duration_type: "MINUTES",
-          duration_value: AROUND_THE_CLOCK_DEFAULT_MINUTES,
+          duration_value: TIMED_RUN_DEFAULT_MINUTES,
         },
+      });
+    });
+
+    it("drops the typed minutes when the run is switched back to untimed", async () => {
+      mockCreate();
+      const setup = createSetup({ presets: [STANDARD_PRESET] });
+      setup.durationType = "UNTIMED";
+      setup.durationValue = 12;
+      await setup.start();
+      expect(sentConfig().config).toMatchObject({
+        overrides: { duration_type: "UNTIMED", duration_value: null },
       });
     });
 

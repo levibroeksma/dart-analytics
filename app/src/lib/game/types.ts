@@ -151,9 +151,11 @@ import type {
   MickeyMouseSnapshot,
   TacticsSnapshot,
   BaseballSnapshot,
+  BaseballV2Snapshot,
   KillerSnapshot,
   FivesSnapshot,
   Bull500Snapshot,
+  Bull500V2Snapshot,
   GotchaSnapshot,
   OversSnapshot,
   KnockoutSnapshot,
@@ -190,9 +192,12 @@ import type {
   SinglesV2Snapshot,
   SinglesV3Snapshot,
   SinglesV4Snapshot,
+  SinglesV5Snapshot,
   DoublesTrainingSnapshot,
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
+  ShanghaiV3Snapshot,
+  ShanghaiV4Snapshot,
   OneTwentyOneSnapshot,
   AroundTheClockV2Snapshot,
   AroundTheClockV3Snapshot,
@@ -447,6 +452,18 @@ export type ExpirableEngine = {
 export type CountdownConfig = {
   durationType: string;
   durationValue: number | null;
+};
+
+/** The page surface a timed run's clock reads and finishes; every play context that can be timed satisfies it. */
+export type TimedRunContext = {
+  timer: SegmentTimer | null;
+  finished: boolean;
+  completionStatus: "pending" | "saving" | "succeeded" | "failed";
+  engine: (ExpirableEngine & { isComplete(): boolean }) | null;
+  $store: { game: CountdownGame & { configSnapshot: object | null } };
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  finishIfExpired(): Promise<void>;
+  uploadAndCompleteSession(): Promise<void>;
 };
 
 /**
@@ -847,7 +864,10 @@ export type TacticsSetupContext = TimedMarksSetupContext;
 export type MickeyMouseSetupContext = PresetSetupContext;
 
 /** Bull 500 setup: one seat, every rule shown and locked. */
-export type Bull500SetupContext = PresetSetupContext;
+export type Bull500SetupContext = PresetSetupContext & {
+  durationType: Bull500V2Snapshot["durationType"];
+  durationValue: number | string | null;
+};
 
 /** Gotcha setup: Start needs a guest seated (the setup screens seat one guest). */
 export type GotchaSetupContext = PresetSetupContext & {
@@ -925,13 +945,19 @@ export type SinglesTargetSet = SinglesV4Snapshot["targetSet"];
 
 /** Every Singles Training config the play page can hold, one per ruleset version. */
 export type SinglesConfigSnapshot =
-  SinglesSnapshot | SinglesV2Snapshot | SinglesV3Snapshot | SinglesV4Snapshot;
+  | SinglesSnapshot
+  | SinglesV2Snapshot
+  | SinglesV3Snapshot
+  | SinglesV4Snapshot
+  | SinglesV5Snapshot;
 
 export type SinglesTrainingSetupContext = PresetSetupContext & {
   orderMode: TargetOrderMode;
   targetSet: SinglesTargetSet;
   difficulty: SinglesV4Snapshot["difficulty"];
   scoringMode: SinglesV4Snapshot["scoringMode"];
+  durationType: "UNTIMED" | SinglesV5Snapshot["durationType"];
+  durationValue: number | string | null;
 };
 
 /** One seat's own results stats, replayed from its own completed visits in
@@ -1179,6 +1205,13 @@ export type Bobs27PlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: Bobs27PlayContext): boolean;
+  remainingLabel(this: Bobs27PlayContext): string;
+  finishIfExpired(this: Bobs27PlayContext): Promise<void>;
+  togglePause(this: Bobs27PlayContext): void;
+  destroy(this: Bobs27PlayContext): void;
   visitMarkers(this: Bobs27PlayContext): BoardMarker[];
   state(this: Bobs27PlayContext): Bobs27State | null;
   subtitle(this: Bobs27PlayContext): string;
@@ -1236,14 +1269,10 @@ export type MarksRunsResult = {
 };
 
 /** A marks play page's countdown: its timer, the store flag it watches and the finish it triggers. */
-export type TimedMarksClock = {
-  timer: SegmentTimer | null;
-  finishIfExpired(): Promise<void>;
-  $watch(
-    key: "$store.game.timerExpired",
-    callback: (value: boolean) => void,
-  ): void;
-};
+export type TimedMarksClock = Pick<
+  TimedRunContext,
+  "timer" | "$watch" | "finishIfExpired"
+>;
 
 /** What the timed marks helpers need of a play page. */
 export type TimedMarksPlayContext<
@@ -1464,7 +1493,11 @@ export type MickeyMousePlayContext = PlayLifecycleContext<
   abandonAndExit(this: MickeyMousePlayContext): Promise<void>;
 };
 
-export type BaseballSetupContext = PresetSetupContext;
+export type BaseballSetupContext = PresetSetupContext & {
+  durationType: "UNTIMED" | "MINUTES";
+  durationValue: number | null;
+  isTimed(): boolean;
+};
 
 /** One seat's results: total runs, hits on the inning's number over darts thrown, the best inning (1-indexed, null with no runs) and runs per inning. */
 export type BaseballSeatResult = {
@@ -1474,6 +1507,11 @@ export type BaseballSeatResult = {
   accuracy: string;
   bestInning: number | null;
   runsPerInning: number[];
+  /** A timed session only: finished games, the best of them (null before one finishes) and every game's runs and darts. */
+  gamesCompleted?: number;
+  bestGame?: number | null;
+  totalRuns?: number;
+  totalDarts?: number;
 };
 
 export type BaseballResultsSnapshot = {
@@ -1483,10 +1521,18 @@ export type BaseballResultsSnapshot = {
 };
 
 export type BaseballPlayContext = PlayLifecycleContext<
-  BaseballSnapshot,
+  BaseballSnapshot | BaseballV2Snapshot,
   BaseballEngine,
   BaseballResultsSnapshot
 > & {
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  finishIfExpired(): Promise<void>;
+  remainingLabel(): string;
+  destroy(): void;
+  isTimed(this: BaseballPlayContext): boolean;
+  bestGameFor(this: BaseballPlayContext, seatRef: string): string;
+  bestGame(this: BaseballPlayContext): string;
   starterOpen: boolean;
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
@@ -1625,7 +1671,7 @@ export type FivesResultsSnapshot = {
   seats: FivesSeatResult[];
 };
 
-/** One seat's Bull 500 result: final total, visits and darts to the target, best visit and the useful unlock rate (whole percent of visits with a bull on dart 1 or 2). */
+/** One seat's Bull 500 result: final total, visits and darts thrown, best visit and the useful unlock rate (whole percent of visits with a bull on dart 1 or 2); a timed session adds its completed runs and best run, both null untimed. */
 export type Bull500SeatResult = {
   participantRef: string;
   sideKey: string;
@@ -1634,9 +1680,11 @@ export type Bull500SeatResult = {
   darts: number;
   bestVisit: number;
   usefulUnlockRate: string;
+  runs: number | null;
+  bestRun: string | null;
 };
 
-/** Stored final snapshot of a Bull 500 session; `winningSideKey` is the seat that reached 500. */
+/** Stored final snapshot of a Bull 500 session; `winningSideKey` is the seat that reached 500, null when timed. */
 export type Bull500ResultsSnapshot = {
   status: "COMPLETE";
   winningSideKey: string | null;
@@ -2346,10 +2394,17 @@ export type FivesPlayContext = PlayLifecycleContext<
 
 /** Alpine context of the Bull 500 play page: play lifecycle plus the ring picker. */
 export type Bull500PlayContext = PlayLifecycleContext<
-  Bull500Snapshot,
+  Bull500Snapshot | Bull500V2Snapshot,
   Bull500Engine,
   Bull500ResultsSnapshot
 > & {
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: Bull500PlayContext): boolean;
+  remainingLabel(this: Bull500PlayContext): string;
+  finishIfExpired(this: Bull500PlayContext): Promise<void>;
+  togglePause(this: Bull500PlayContext): void;
+  destroy(this: Bull500PlayContext): void;
   starterOpen: boolean;
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
@@ -3108,7 +3163,17 @@ export type SinglesTrainingSeatResult = {
   doubles: number;
   trebles: number;
   accuracy: string;
+  /** A timed run's result; `null` when untimed. */
+  timed: SinglesTimedResult | null;
   status: "COMPLETE" | "TIE" | "WON" | "LOST";
+};
+
+/** What a timed Singles Training seat did: runs that cleared the last target, the best run's points, and where the clock stopped it. */
+export type SinglesTimedResult = {
+  runsCompleted: number;
+  bestRun: number;
+  runNumber: number;
+  targetAtEnd: string;
 };
 
 export type SinglesTrainingResultsSnapshot = {
@@ -3127,6 +3192,14 @@ export type SinglesTrainingPlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: SinglesTrainingPlayContext): boolean;
+  remainingLabel(this: SinglesTrainingPlayContext): string;
+  finishIfExpired(this: SinglesTrainingPlayContext): Promise<void>;
+  togglePause(this: SinglesTrainingPlayContext): void;
+  destroy(this: SinglesTrainingPlayContext): void;
+  bestRun(this: SinglesTrainingPlayContext): string;
   state(this: SinglesTrainingPlayContext): SinglesTrainingState | null;
   subtitle(this: SinglesTrainingPlayContext): string;
   visitMarkers(this: SinglesTrainingPlayContext): BoardMarker[];
@@ -3176,13 +3249,26 @@ export type DoublesPreviewSegment = { status: "hit" | "miss" | "empty" };
 export type DoublesTrainingSetupContext = PresetSetupContext & {
   mode: DoublesTrainingSnapshot["mode"];
   orderMode: TargetOrderMode;
+  durationType: "UNTIMED" | "MINUTES";
+  durationValue: number | string | null;
+  showsDuration(this: DoublesTrainingSetupContext): boolean;
 };
 
 export type ShanghaiSetupContext = PresetSetupContext & {
   difficulty: "NORMAL" | "HARD";
   range: "1-20" | "1-10" | "1-7" | "11-20" | "13-20";
   winRule: "INSTANT" | "SCORE_ONLY";
+  durationType: ShanghaiV4Snapshot["durationType"];
+  durationValue: number | null;
+  isTimed(): boolean;
 };
+
+/** The play snapshot of any Shanghai ruleset version. */
+export type ShanghaiConfigSnapshot =
+  | ShanghaiSnapshot
+  | ShanghaiV2Snapshot
+  | ShanghaiV3Snapshot
+  | ShanghaiV4Snapshot;
 
 /**
  * 121 keeps a hand-written setup context, like `501`/Score Training, rather
@@ -3258,6 +3344,14 @@ export type DoublesTrainingSeatResult = {
   misses: number;
   /** Present on a seat that ended game over; absent on every other seat. */
   gameOver?: true;
+} & Partial<DoublesTrainingTimedResult>;
+
+/** What a timed session adds to its seat's results: completed runs, the best of them in words (null without one), the target it stood on and the darts thrown. */
+export type DoublesTrainingTimedResult = {
+  runs: number;
+  bestRun: string | null;
+  reached: string;
+  dartsThrown: number;
 };
 
 export type DoublesTrainingResultsSnapshot = {
@@ -3279,6 +3373,14 @@ export type DoublesTrainingPlayContext = PlayLifecycleContext<
   playAgainStarterOptions(): StarterStepOptions;
   state(this: DoublesTrainingPlayContext): DoublesTrainingState | null;
   subtitle(this: DoublesTrainingPlayContext): string;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: DoublesTrainingPlayContext): boolean;
+  runCount(this: DoublesTrainingPlayContext): string;
+  remainingLabel(this: DoublesTrainingPlayContext): string;
+  finishIfExpired(): Promise<void>;
+  togglePause(this: DoublesTrainingPlayContext): void;
+  destroy(this: DoublesTrainingPlayContext): void;
   visitMarkers(this: DoublesTrainingPlayContext): BoardMarker[];
   recordDart(
     this: DoublesTrainingPlayContext,
@@ -3333,6 +3435,10 @@ export type ShanghaiSeatResult = {
   trebles: number;
   doubles: number;
   singles: number;
+  /** Finished runs, the best of them and the number reached: a timed game only. */
+  runs?: number;
+  bestRun?: string;
+  targetAtEnd?: string;
 };
 
 /** `status` mirrors the match-level `ShanghaiState.status`, not any one
@@ -3347,7 +3453,7 @@ export type ShanghaiResultsSnapshot = {
 };
 
 export type ShanghaiPlayContext = PlayLifecycleContext<
-  ShanghaiSnapshot | ShanghaiV2Snapshot,
+  ShanghaiConfigSnapshot,
   ShanghaiEngine,
   ShanghaiResultsSnapshot
 > & {
@@ -3357,6 +3463,13 @@ export type ShanghaiPlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  remainingLabel(this: ShanghaiPlayContext): string;
+  finishIfExpired(): Promise<void>;
+  isTimed(this: ShanghaiPlayContext): boolean;
+  bestRunFor(this: ShanghaiPlayContext, seatRef: string): string;
+  bestRun(this: ShanghaiPlayContext): string;
   visitMarkers(this: ShanghaiPlayContext): BoardMarker[];
   recordDart(
     this: ShanghaiPlayContext,
@@ -3542,7 +3655,7 @@ export type FilterSheetGroup = {
 };
 
 /** One applied-filter chip: `key` names the facet value it removes. */
-export type GamesFilterChip = { key: string; label: string };
+export type FilterChip = { key: string; label: string };
 
 /**
  * Games-page state. `activeRulesetKeys` holds every ACTIVE session's ruleset,
@@ -3600,7 +3713,7 @@ export type GamesIndexContext = {
   visibleCount(this: GamesIndexContext): number;
   noMatches(this: GamesIndexContext): boolean;
   filterCount(this: GamesIndexContext): number;
-  filterChips(this: GamesIndexContext): GamesFilterChip[];
+  filterChips(this: GamesIndexContext): FilterChip[];
   removeChip(this: GamesIndexContext, key: string): void;
   clearFilter(this: GamesIndexContext): void;
   openSheet(this: GamesIndexContext): void;

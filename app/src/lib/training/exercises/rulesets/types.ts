@@ -33,7 +33,9 @@ export type ExerciseRulesetVersionKey =
   | "CHECKOUT_TIERS_V1"
   | "JDC_CHALLENGE_V1"
   | "CLOSE_SEQUENCE_V1"
-  | "EXACT_TOTAL_V1";
+  | "EXACT_TOTAL_V1"
+  | "CRICKET_NUMBERS_V1"
+  | "DOUBLE_DOWN_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -241,24 +243,31 @@ export const BullUpV1Config = EmptyV1Config;
 
 export type BullUpConfigData = z.infer<typeof BullUpV1Config>;
 
+/** Whether a run finishes on the bullseye; left out it does, and `false` is the only other value. */
+const bullFinish = z.literal(false).optional();
+
 /**
  * Checkout Sequence v1 ("Catch 40"): check out each outshot from
  * `firstOutshot` to `lastOutshot` within `dartLimit` darts
  * (`docs/game-rules/training/exercises/catch-40.md`). V1 accepts the Catch
- * 40 values only; the range lives here so Catch 20/70 widen it later
- * without a new exercise type.
+ * 40 range and its last twenty-one outshots, from 80; the range lives here so
+ * Catch 20/70 widen it later without a new exercise type.
  */
 export const CheckoutSequenceV1Config = z
   .object({
-    firstOutshot: z.literal(61),
+    firstOutshot: z.literal([61, 80]),
     lastOutshot: z.literal(100),
     dartLimit: z.literal(6),
+    bullFinish,
   })
   .strict();
 
 export type CheckoutSequenceConfigData = z.infer<
   typeof CheckoutSequenceV1Config
 >;
+
+/** The per-run seed the server mints for an exercise that draws its scores (D424). */
+const DrawSeed = z.number().int().min(0).max(0xffffffff);
 
 /**
  * Random Checkout v1: one-visit checkout attempts from a start score drawn
@@ -271,11 +280,19 @@ export const RandomCheckoutV1Config = z
   .object({
     minStart: z.literal(40),
     maxStart: z.literal(170),
-    drawSeed: z.number().int().min(0).max(0xffffffff),
+    drawSeed: DrawSeed,
   })
   .strict();
 
 export type RandomCheckoutConfigData = z.infer<typeof RandomCheckoutV1Config>;
+
+/**
+ * Double Down v1: outshots from 41 to 80, drawn from `drawSeed`
+ * (`docs/game-rules/training/exercises/double-down.md`). The range is fixed.
+ */
+export const DoubleDownV1Config = z.object({ drawSeed: DrawSeed }).strict();
+
+export type DoubleDownConfigData = z.infer<typeof DoubleDownV1Config>;
 
 const BoardNumber = z.number().int().min(1).max(20);
 
@@ -391,11 +408,13 @@ export type BullRunConfigData = z.infer<typeof BullRunV1Config>;
 export const CheckoutPyramidV1Config = EmptyV1Config;
 
 /**
- * Setup Finish v1 ("Frustration"): nothing to configure; the targets (D1 to
- * D20, then the bullseye) and the 80-point setup are fixed
+ * Setup Finish v1 ("Frustration"): D1 to D20, then the bullseye unless
+ * `bullFinish` is false; the 80-point setup is fixed
  * (`docs/game-rules/training/exercises/frustration.md`).
  */
-export const SetupFinishV1Config = EmptyV1Config;
+export const SetupFinishV1Config = z.object({ bullFinish }).strict();
+
+export type SetupFinishConfigData = z.infer<typeof SetupFinishV1Config>;
 
 export const EXERCISE_RULESET_CONFIGS: Record<
   ExerciseRulesetVersionKey,
@@ -427,4 +446,6 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   JDC_CHALLENGE_V1: EmptyV1Config,
   CLOSE_SEQUENCE_V1: EmptyV1Config,
   EXACT_TOTAL_V1: EmptyV1Config,
+  CRICKET_NUMBERS_V1: EmptyV1Config,
+  DOUBLE_DOWN_V1: DoubleDownV1Config,
 };

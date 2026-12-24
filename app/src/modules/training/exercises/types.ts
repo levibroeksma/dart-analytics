@@ -1,5 +1,10 @@
 import type { HitCountTarget } from "@lib/types";
-import type { BoardTarget, DartZoneKey, TrackTarget } from "@modules/types";
+import type {
+  BoardTarget,
+  DartZoneKey,
+  PassTrackExt,
+  TrackTarget,
+} from "@modules/types";
 
 /**
  * Warm-Up state, derived on every `state()` call. It carries no elapsed time:
@@ -230,13 +235,17 @@ export type CheckoutPyramidState = CheckoutRunState &
 
 /**
  * Setup Finish ("Frustration") state, derived by replaying `facts()`
- * (`foldSetupFinishState`). `targetIndex` is the double in play and
+ * (`foldSetupFinishState`). `targetIndex` is the double in play,
+ * `pathLength` the number of targets the run clears and
  * `setupTotal` the board score of the open visit's darts. `attempts` counts
  * judged visits, `setups` those whose first two darts made 80, and `cleared`
  * the targets hit after a setup.
  */
 export type SetupFinishState = CheckoutRunState &
-  Record<"targetIndex" | "setupTotal" | "setups" | "cleared", number>;
+  Record<
+    "targetIndex" | "pathLength" | "setupTotal" | "setups" | "cleared",
+    number
+  >;
 
 /**
  * A one-visit checkout run that also keeps exercise points: `targetIndex` is
@@ -279,6 +288,44 @@ export type ExactTotalExt = {
 export type ExactTotalState = CheckoutRunState &
   ExactTotalExt &
   Record<"total" | "remaining" | "attemptDart" | "successes", number>;
+
+/** Double Down's Checkout extras: the last judged try, and the failed tries on the outshot in play. */
+export type DoubleDownExt = {
+  lastAttempt: RandomCheckoutState["lastAttempt"];
+  failedTries: number;
+};
+
+/**
+ * Double Down state, derived by replaying `facts()` (`foldDoubleDownState`).
+ * `outshot` is the drawn score in play, `remaining` the open visit's walked
+ * score and `currentTry` counts the tries at it from 1. `attempts` counts
+ * judged tries only.
+ */
+export type DoubleDownState = CheckoutRunState &
+  Pick<DoubleDownExt, "lastAttempt"> &
+  Record<"outshot" | "remaining" | "checkouts" | "currentTry", number>;
+
+/** Cricket Numbers' Track extras: laps, darts on target, and marks on the number in play. */
+export type CricketNumbersTrackExt = PassTrackExt &
+  Record<"hits" | "targetMarks", number>;
+
+/**
+ * Cricket Numbers state, derived by replaying `facts()`
+ * (`foldCricketNumbersState`). `marks` counts only marks that closed or are
+ * closing a number; `closed` sums every lap and `laps` counts finished ones.
+ */
+export type CricketNumbersState = Record<
+  | "targetIndex"
+  | "targetMarks"
+  | "marks"
+  | "closed"
+  | "laps"
+  | "hits"
+  | "dartsThrown",
+  number
+> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+};
 
 /** The JDC Challenge's three parts: Shanghai 10 to 15, the doubles, Shanghai 15 to 20. */
 export type JdcChallengePart = "lowNumbers" | "doubles" | "highNumbers";

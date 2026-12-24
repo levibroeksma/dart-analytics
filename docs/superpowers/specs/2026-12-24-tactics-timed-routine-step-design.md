@@ -41,7 +41,7 @@ waits for the owner's approval of those frames.
 
 ## Surfaces
 
-- Setup: a Close out / Time choice with a minutes slider, solo only.
+- Setup: an Untimed / Timed choice with a minutes slider, solo only.
 - Play: the header clock with pause and the run number; the board keeps its size.
 - Routine play page: a Tactics panel through the shared game panel wrapper.
 - `ROUTINE_GAME_STEPS` and `STEP_ADAPTERS` each gain `TACTICS_V3`.

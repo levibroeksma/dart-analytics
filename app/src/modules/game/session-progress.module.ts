@@ -138,7 +138,7 @@ import type {
   FollowTheLeaderSnapshot,
   AceSnapshot,
   FivesSnapshot,
-  Bull500Snapshot,
+  Bull500EngineConfig,
   CastleSnapshot,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
@@ -342,7 +342,10 @@ function baseball(
   const seat = activeOf(foldBaseballState(facts, config));
   const inning = Math.min((seat?.targetIndex ?? 0) + 1, BASEBALL_INNINGS);
   return {
-    detail: `Inning ${inning} of ${BASEBALL_INNINGS}`,
+    detail: joinSubtitle([
+      ...(seat?.games ? [`Game ${seat.games.completed + 1}`] : []),
+      `Inning ${inning} of ${BASEBALL_INNINGS}`,
+    ]),
     big: big(seat?.runs, "RUNS"),
   };
 }
@@ -659,12 +662,16 @@ function pokerDarts(
 }
 
 function bull500(
-  config: Seated<Bull500Snapshot>,
+  config: Bull500EngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
+  const seat = activeOf(foldBull500State(facts, config));
   return {
-    detail: joinSubtitle(["Solo", `First to ${BULL_500_TARGET}`]),
-    big: big(activeOf(foldBull500State(facts, config))?.total, "POINTS"),
+    detail: joinSubtitle([
+      "Solo",
+      seat?.timed ? `Run ${seat.timed.run}` : `First to ${BULL_500_TARGET}`,
+    ]),
+    big: big(seat?.total, "POINTS"),
   };
 }
 
@@ -822,7 +829,10 @@ function shanghai(
   const seat = activeOf(foldShanghaiState(facts, config));
   if (!seat) return { detail: "", big: null };
   return {
-    detail: `Round ${Math.min(roundOf(seat), roundCountOf(seat))} of ${roundCountOf(seat)}`,
+    detail: joinSubtitle([
+      ...(seat.runs ? [`Run ${seat.runs.completed + 1}`] : []),
+      `Round ${Math.min(roundOf(seat), roundCountOf(seat))} of ${roundCountOf(seat)}`,
+    ]),
     big: big(activeNumberOf(seat), "TARGET"),
   };
 }
@@ -859,10 +869,12 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   TACTICS_V3: tactics,
   MICKEY_MOUSE_V1: mickeyMouse,
   BASEBALL_V1: baseball,
+  BASEBALL_V2: baseball,
   KILLER_V1: killer,
   FIVES_V1: fives,
   ACE_V1: ace,
   BULL_500_V1: bull500,
+  BULL_500_V2: bull500,
   GOTCHA_V1: gotcha,
   OVERS_V1: overs,
   KNOCKOUT_V1: knockout,
@@ -936,14 +948,18 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   SINGLES_V2: singles,
   SINGLES_V3: singles,
   SINGLES_V4: singles,
+  SINGLES_V5: singles,
   DOUBLES_TRAINING_V1: doublesTraining,
   DOUBLES_TRAINING_V2: doublesTraining,
+  DOUBLES_TRAINING_V3: doublesTraining,
   BOBS27_V1: bobs27,
   BOBS27_V2: bobs27,
+  BOBS27_V3: bobs27,
   TUOD_V1: tuod,
   SHANGHAI_V1: shanghai,
   SHANGHAI_V2: shanghai,
   SHANGHAI_V3: shanghai,
+  SHANGHAI_V4: shanghai,
   AROUND_THE_CLOCK_V1: aroundTheClock,
   AROUND_THE_CLOCK_V2: aroundTheClock,
   AROUND_THE_CLOCK_V3: aroundTheClock,

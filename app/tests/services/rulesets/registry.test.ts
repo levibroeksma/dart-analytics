@@ -1,4 +1,7 @@
-import { doublesTrainingV2Validator } from "@services/rulesets/doubles-training/doubles-training.validator";
+import {
+  doublesTrainingV2Validator,
+  doublesTrainingV3Validator,
+} from "@services/rulesets/doubles-training/doubles-training.validator";
 import { describe, it, expect } from "vitest";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import { mickeyMouseValidator } from "@services/rulesets/mickey-mouse/mickey-mouse.validator";
@@ -34,7 +37,10 @@ import { goldHuntValidator } from "@services/rulesets/gold-hunt/gold-hunt.valida
 import { golfDartsValidator } from "@services/rulesets/golf-darts/golf-darts.validator";
 import { bowlingDartsValidator } from "@services/rulesets/bowling-darts/bowling-darts.validator";
 import { dolfValidator } from "@services/rulesets/dolf/dolf.validator";
-import { bobs27V2Validator } from "@services/rulesets/bobs27/bobs27.validator";
+import {
+  bobs27V2Validator,
+  bobs27V3Validator,
+} from "@services/rulesets/bobs27/bobs27.validator";
 import {
   aroundTheClockV2Validator,
   aroundTheClockV3Validator,
@@ -205,6 +211,12 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("MICKEY_MOUSE_V1")).toBe(mickeyMouseValidator);
   });
 
+  it("returns the Doubles Training V3 validator for DOUBLES_TRAINING_V3", () => {
+    expect(getRulesetValidator("DOUBLES_TRAINING_V3")).toBe(
+      doublesTrainingV3Validator,
+    );
+  });
+
   it("returns the Doubles Training V2 validator for DOUBLES_TRAINING_V2", () => {
     expect(getRulesetValidator("DOUBLES_TRAINING_V2")).toBe(
       doublesTrainingV2Validator,
@@ -213,6 +225,10 @@ describe("getRulesetValidator", () => {
 
   it("returns the Bob's 27 V2 validator for BOBS27_V2", () => {
     expect(getRulesetValidator("BOBS27_V2")).toBe(bobs27V2Validator);
+  });
+
+  it("returns the Bob's 27 V3 validator for BOBS27_V3", () => {
+    expect(getRulesetValidator("BOBS27_V3")).toBe(bobs27V3Validator);
   });
 
   it("returns the Singles Training validator for SINGLES_V1", () => {
@@ -243,12 +259,39 @@ describe("getRulesetValidator", () => {
     expect(getRulesetValidator("SHANGHAI_V2")).toBeDefined();
   });
 
+  it("returns a Bull 500 V2 validator that takes the clock V1 refuses", () => {
+    const start = {
+      config: {
+        target: 500,
+        live_number: 20,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      },
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    };
+    expect(
+      getRulesetValidator("BULL_500_V2")?.validateConfig(start).valid,
+    ).toBe(true);
+    expect(
+      getRulesetValidator("BULL_500_V1")?.validateConfig(start).valid,
+    ).toBe(false);
+  });
+
   it("returns the Shanghai V3 validator for SHANGHAI_V3", () => {
     expect(getRulesetValidator("SHANGHAI_V3")).toBeDefined();
   });
 
+  it("returns the Shanghai V4 validator for SHANGHAI_V4", () => {
+    expect(getRulesetValidator("SHANGHAI_V4")).toBeDefined();
+  });
+
   it("returns the Singles Training V4 validator for SINGLES_V4", () => {
     expect(getRulesetValidator("SINGLES_V4")).toBeDefined();
+  });
+
+  it("returns the Singles Training V5 validator for SINGLES_V5", () => {
+    expect(getRulesetValidator("SINGLES_V5")).toBeDefined();
   });
 
   it("returns the Singles Training V2 validator for SINGLES_V2", () => {

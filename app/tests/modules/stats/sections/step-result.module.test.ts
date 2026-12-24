@@ -1010,6 +1010,31 @@ describe("foldStepResult Nine Dart Century", () => {
   });
 });
 
+describe("foldStepResult Cricket Numbers", () => {
+  it("sums closed numbers and capped marks, and headlines the best session", () => {
+    const treble = (sessionId: string, dartNumber: number, target: number) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "CRICKET_NUMBERS_V1",
+        configuration: {},
+        turnSequence: 1,
+        dartNumber,
+        intendedTargetNumber: target,
+        intendedZoneKey: null,
+        hitTargetNumber: target,
+        hitZoneKey: "TREBLE",
+        score: target * 3,
+      });
+    const result = foldStepResult("CRICKET_NUMBERS", [
+      treble("a", 1, 20),
+      treble("a", 2, 19),
+      treble("b", 1, 20),
+    ]);
+    expect(result.metrics).toEqual({ closed: 3, marks: 9, hits: 3, darts: 3 });
+    expect(result.headlineMax).toBe(2);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

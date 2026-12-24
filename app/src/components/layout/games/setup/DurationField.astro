@@ -9,9 +9,7 @@
  * @param {{ min: number; max: number }} minutes Minutes slider bounds
  * @param {string} soloHint Hint under the solo sliders
  */
-type Props = ComponentProps<typeof DurationSoloFields> & {
-  rounds: { min: number; max: number };
-};
+type Props = ComponentProps<typeof DurationSoloFields>;
 
 // Props
 const { formatOptions, rounds, minutes, soloHint }: Props = Astro.props;

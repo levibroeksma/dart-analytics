@@ -471,6 +471,33 @@ describe("singlesTrainingSetup", () => {
         return (body as any).config.overrides;
       }
 
+      const sentVersion = () =>
+        vi.mocked(sessionsApi.createSession).mock.calls[0]![0]
+          .rulesetVersionKey;
+
+      it("starts V5 with the minutes when Timed is picked", async () => {
+        expect(
+          await sentOverrides({ durationType: "MINUTES", durationValue: 12 }),
+        ).toMatchObject({ duration_type: "MINUTES", duration_value: 12 });
+        expect(sentVersion()).toBe("SINGLES_V5");
+      });
+
+      it("sends 10 minutes when none were typed", async () => {
+        expect(
+          await sentOverrides({ durationType: "MINUTES", durationValue: null }),
+        ).toMatchObject({ duration_value: 10 });
+      });
+
+      it("ignores Timed once a guest is seated", async () => {
+        const overrides = await sentOverrides({
+          durationType: "MINUTES",
+          durationValue: 10,
+          guests: [{ displayName: "Guest" }] as any,
+        });
+        expect(overrides).not.toHaveProperty("duration_type");
+        expect(sentVersion()).toBe("SINGLES_V4");
+      });
+
       it("sends PROFESSIONAL as the difficulty", async () => {
         expect(await sentOverrides({ difficulty: "PROFESSIONAL" })).toEqual(
           expect.objectContaining({ difficulty: "PROFESSIONAL" }),

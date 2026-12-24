@@ -85,20 +85,27 @@ export function rejectSeatRequest(
   return null;
 }
 
+/** Rulesets whose timed mode seats one player, with the refusal a second seat gets. */
+const SOLO_CLOCKS: Readonly<Record<string, string>> = {
+  "501_V3": "Speed 501 is a solo game.",
+  SHANGHAI_V4: "Timed Shanghai is a solo game.",
+};
+
 /**
- * Why a validated configuration refuses its seat list, or null. Speed 501
- * races the clock alone: legs against a clock have no fair turn order, so a
+ * Why a validated configuration refuses its seat list, or null. A solo-clock
+ * game races time alone: runs against a clock have no fair turn order, so a
  * second seat is refused.
  */
-export function rejectSpeedSeats(
+export function rejectTimedSeats(
   rulesetVersionKey: string,
   config: Record<string, unknown>,
   participants: ParticipantInputData[] | undefined,
 ): string | null {
-  const isSpeed =
-    rulesetVersionKey === "501_V3" && config.duration_type === "MINUTES";
-  return isSpeed && (participants?.length ?? MIN_SEATS) > MIN_SEATS
-    ? "Speed 501 is a solo game."
+  const refusal = SOLO_CLOCKS[rulesetVersionKey];
+  return refusal !== undefined &&
+    config.duration_type === "MINUTES" &&
+    (participants?.length ?? MIN_SEATS) > MIN_SEATS
+    ? refusal
     : null;
 }
 

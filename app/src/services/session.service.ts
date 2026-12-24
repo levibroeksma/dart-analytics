@@ -15,7 +15,7 @@ import { matchesConstraintError } from "./db-errors";
 import {
   composeSeatFacts,
   rejectSeatRequest,
-  rejectSpeedSeats,
+  rejectTimedSeats,
 } from "./session-seats.service";
 import {
   countTurnsForSession,
@@ -200,12 +200,12 @@ async function resolveSessionConfiguration(
     };
   }
 
-  const speedRejection = rejectSpeedSeats(
+  const seatRejection = rejectTimedSeats(
     input.rulesetVersionKey,
     validated.config,
     input.participants,
   );
-  if (speedRejection) return validationFailed(speedRejection);
+  if (seatRejection) return validationFailed(seatRejection);
 
   return { ok: true, data: { config: validated.config } };
 }

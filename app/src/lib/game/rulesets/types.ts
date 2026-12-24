@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { RALLY_COURSE_BOUNDS } from "../around-the-clock-course";
-import { aroundTheClockDurationBounds } from "../around-the-clock-duration";
-import { marksDurationBounds } from "../marks-duration";
+import { timedRunMinuteBounds } from "../timed-run-duration";
 import { SPEED_MINUTES_MAX, SPEED_MINUTES_MIN } from "../five-oh-one-speed";
 import {
   FIVE_OH_ONE_STARTING_SCORE_MAX,
@@ -139,6 +138,19 @@ export const Bobs27Config = z
  */
 export const Bobs27V2Config = Bobs27Config.extend({
   mode: z.literal("EASY"),
+});
+
+/**
+ * Bob's 27 V3: V2's Easy run against a clock. The run ends after the bull
+ * visit or when the minutes run out, whichever comes first.
+ */
+export const Bobs27V3Config = Bobs27V2Config.extend({
+  duration_type: z.literal("MINUTES"),
+  duration_value: z
+    .number()
+    .int()
+    .min(timedRunMinuteBounds().min)
+    .max(timedRunMinuteBounds().max),
 });
 
 /**
@@ -289,6 +301,16 @@ function singlesV4Refinement(
   }
 }
 
+/** The fields Singles Training V4 and V5 share, in schema order. */
+const singlesV4Fields = {
+  order_mode: singlesV2CommonFields.order_mode,
+  target_set: z.enum(["NUMBERS_AND_BULL", "NUMBERS_ONLY"]),
+  target_order: z.array(z.number().int()).min(20).max(21),
+  difficulty: z.enum(["EASY", "HARD", "EXTREME", "PROFESSIONAL"]),
+  scoring_mode: z.enum(["STANDARD", "ACCURACY", "ONE_EIGHTY"]),
+  ...singlesPointsFields,
+};
+
 /**
  * Singles Training V4 adds three options to V3: difficulty `PROFESSIONAL`
  * (all 3 darts of a visit must hit), `target_set` (`NUMBERS_ONLY` drops the
@@ -296,13 +318,23 @@ function singlesV4Refinement(
  * treble 3; the configured ring points are not read).
  */
 export const SinglesV4Config = z
+  .object(singlesV4Fields)
+  .strict()
+  .superRefine(singlesV4Refinement);
+
+/**
+ * Singles Training V5: V4 against the clock. A new run starts each time one
+ * ends, until `duration_value` minutes are up. Solo, by its seat cap.
+ */
+export const SinglesV5Config = z
   .object({
-    order_mode: singlesV2CommonFields.order_mode,
-    target_set: z.enum(["NUMBERS_AND_BULL", "NUMBERS_ONLY"]),
-    target_order: z.array(z.number().int()).min(20).max(21),
-    difficulty: z.enum(["EASY", "HARD", "EXTREME", "PROFESSIONAL"]),
-    scoring_mode: z.enum(["STANDARD", "ACCURACY", "ONE_EIGHTY"]),
-    ...singlesPointsFields,
+    ...singlesV4Fields,
+    duration_type: z.literal("MINUTES"),
+    duration_value: z
+      .number()
+      .int()
+      .min(timedRunMinuteBounds().min)
+      .max(timedRunMinuteBounds().max),
   })
   .strict()
   .superRefine(singlesV4Refinement);
@@ -330,6 +362,24 @@ export const DoublesTrainingV2Config = z
   .object({
     mode: z.enum(["HARD", "CHALLENGE"]),
     ...doublesOrderFields,
+  })
+  .strict()
+  .superRefine(targetOrderRefinement);
+
+/**
+ * Doubles Training V3: Easy or Hard against the clock, one player. A finished
+ * run starts again on the first target until `duration_value` minutes are up.
+ */
+export const DoublesTrainingV3Config = z
+  .object({
+    mode: z.enum(["EASY", "HARD"]),
+    ...doublesOrderFields,
+    duration_type: z.literal("MINUTES"),
+    duration_value: z
+      .number()
+      .int()
+      .min(timedRunMinuteBounds().min)
+      .max(timedRunMinuteBounds().max),
   })
   .strict()
   .superRefine(targetOrderRefinement);
@@ -583,6 +633,36 @@ export const ShanghaiV3Config = z
   });
 
 /**
+ * Shanghai V4 adds a timed game over V3: runs of the range repeat until the
+ * clock ends. A timed game is always score-only, since a Shanghai would end
+ * it before the clock does.
+ */
+export const ShanghaiV4Config = z
+  .object({
+    ...ShanghaiV3Config.shape,
+    duration_type: z.enum(["UNTIMED", "MINUTES"]),
+    duration_value: z.number().int().nullable(),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    refineClockDuration(val, ctx);
+    if (val.range_start > val.range_end) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["range_start"],
+        message: "range_start must not exceed range_end",
+      });
+    }
+    if (val.duration_type === "MINUTES" && val.instant_win) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["instant_win"],
+        message: "instant_win needs an untimed game",
+      });
+    }
+  });
+
+/**
  * 121 v1 locks every rule (start target, cap, dart budget, fail rule) with
  * nothing left to configure — a genuinely empty `.strict()` object, exactly
  * like `ShanghaiConfig`. The selectable rules live in the later versions.
@@ -670,20 +750,21 @@ export const AroundTheClockConfig = z.object({}).strict();
 /** Cricket V1 and V2 lock every rule (objectives, marks, seats) — nothing to configure. */
 export const CricketConfig = z.object({}).strict();
 
+/** The config of a version that is always played against the clock and has nothing else to set. */
+const timedOnlyFields = {
+  duration_type: z.literal("MINUTES"),
+  duration_value: z
+    .number()
+    .int()
+    .min(timedRunMinuteBounds().min)
+    .max(timedRunMinuteBounds().max),
+};
+
 /**
  * A marks game against the clock: minutes and nothing else. Every other rule
  * is locked, and an untimed game stays on its own earlier ruleset version.
  */
-export const MarksTimedConfig = z
-  .object({
-    duration_type: z.literal("MINUTES"),
-    duration_value: z
-      .number()
-      .int()
-      .min(marksDurationBounds().min)
-      .max(marksDurationBounds().max),
-  })
-  .strict();
+export const MarksTimedConfig = z.object(timedOnlyFields).strict();
 
 /** Tactics V1 locks every rule (objectives, marks, D/T rule, solo seat) — nothing to configure. */
 export const TacticsConfig = z.object({}).strict();
@@ -716,6 +797,18 @@ export const Bull500Config = z
     live_number: z.literal(20),
   })
   .strict();
+
+/**
+ * Bull 500 V2: V1's locked rules plus a timed mode. `duration_value` is null
+ * for UNTIMED and within the minute bounds for MINUTES. A new version, since
+ * V1's strict schema is live against stored sessions.
+ */
+export const Bull500V2Config = Bull500Config.extend({
+  duration_type: z.enum(["UNTIMED", "MINUTES"]),
+  duration_value: z.number().int().nullable(),
+}).superRefine((config, ctx) =>
+  refineOptionalMinutes(config, ctx, timedRunMinuteBounds()),
+);
 
 /** Gotcha V1 locks its target at 301; the config only carries it. */
 export const GotchaConfig = z.object({ target: z.literal(301) }).strict();
@@ -905,6 +998,9 @@ export const DolfConfig = z.object({ holes: z.literal(20) }).strict();
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
 
+/** Baseball Darts V2 is the timed mode alone: games of nine innings repeat for `duration_value` minutes, solo. */
+export const BaseballV2Config = z.object(timedOnlyFields).strict();
+
 const AroundTheClockV2Fields = z.object({
   path_direction: z.enum(["LOW_TO_HIGH", "HIGH_TO_LOW"]),
   odds_first: z.boolean(),
@@ -914,10 +1010,11 @@ const AroundTheClockV2Fields = z.object({
   duration_value: z.number().int().nullable(),
 });
 
-/** Null for UNTIMED, within the minute bounds for MINUTES. */
-function refineClockDuration(
+/** Null for UNTIMED, within `bounds` for MINUTES. */
+function refineOptionalMinutes(
   val: { duration_type: "UNTIMED" | "MINUTES"; duration_value: number | null },
   ctx: z.RefinementCtx,
+  { min, max }: { min: number; max: number },
 ): void {
   if (val.duration_type === "UNTIMED") {
     if (val.duration_value !== null) {
@@ -929,7 +1026,6 @@ function refineClockDuration(
     }
     return;
   }
-  const { min, max } = aroundTheClockDurationBounds();
   if (
     val.duration_value === null ||
     val.duration_value < min ||
@@ -941,6 +1037,13 @@ function refineClockDuration(
       message: `duration_value must be between ${min} and ${max} for MINUTES`,
     });
   }
+}
+
+function refineClockDuration(
+  val: { duration_type: "UNTIMED" | "MINUTES"; duration_value: number | null },
+  ctx: z.RefinementCtx,
+): void {
+  refineOptionalMinutes(val, ctx, timedRunMinuteBounds());
 }
 
 /**
@@ -1116,12 +1219,15 @@ export type RulesetVersionKey =
   | "SCORE_TRAINING_V2"
   | "BOBS27_V1"
   | "BOBS27_V2"
+  | "BOBS27_V3"
   | "SINGLES_V1"
   | "SINGLES_V2"
   | "SINGLES_V3"
   | "SINGLES_V4"
+  | "SINGLES_V5"
   | "DOUBLES_TRAINING_V1"
   | "DOUBLES_TRAINING_V2"
+  | "DOUBLES_TRAINING_V3"
   | "501_V1"
   | "501_V2"
   | "501_V3"
@@ -1129,6 +1235,7 @@ export type RulesetVersionKey =
   | "SHANGHAI_V1"
   | "SHANGHAI_V2"
   | "SHANGHAI_V3"
+  | "SHANGHAI_V4"
   | "121_V1"
   | "121_V2"
   | "121_V3"
@@ -1143,6 +1250,7 @@ export type RulesetVersionKey =
   | "TACTICS_V2"
   | "TACTICS_V3"
   | "BASEBALL_V1"
+  | "BASEBALL_V2"
   | "KILLER_V1"
   | "FOLLOW_THE_LEADER_V1"
   | "MICKEY_MOUSE_V1"
@@ -1150,6 +1258,7 @@ export type RulesetVersionKey =
   | "FIVES_V1"
   | "ACE_V1"
   | "BULL_500_V1"
+  | "BULL_500_V2"
   | "GOTCHA_V1"
   | "INDY_500_V1"
   | "CASTLE_V1"
@@ -1201,12 +1310,15 @@ export const RULESET_CONFIGS: Record<
   SCORE_TRAINING_V2: ScoreTrainingV2Config,
   BOBS27_V1: Bobs27Config,
   BOBS27_V2: Bobs27V2Config,
+  BOBS27_V3: Bobs27V3Config,
   SINGLES_V1: SinglesConfig,
   SINGLES_V2: SinglesV2Config,
   SINGLES_V3: SinglesV3Config,
   SINGLES_V4: SinglesV4Config,
+  SINGLES_V5: SinglesV5Config,
   DOUBLES_TRAINING_V1: DoublesTrainingConfig,
   DOUBLES_TRAINING_V2: DoublesTrainingV2Config,
+  DOUBLES_TRAINING_V3: DoublesTrainingV3Config,
   "501_V1": FiveOhOneConfig,
   "501_V2": FiveOhOneV2Config,
   "501_V3": FiveOhOneV3Config,
@@ -1214,6 +1326,7 @@ export const RULESET_CONFIGS: Record<
   SHANGHAI_V1: ShanghaiConfig,
   SHANGHAI_V2: ShanghaiV2Config,
   SHANGHAI_V3: ShanghaiV3Config,
+  SHANGHAI_V4: ShanghaiV4Config,
   "121_V1": OneTwentyOneConfig,
   "121_V2": OneTwentyOneV2Config,
   "121_V3": OneTwentyOneV3Config,
@@ -1228,6 +1341,7 @@ export const RULESET_CONFIGS: Record<
   TACTICS_V2: TacticsConfig,
   TACTICS_V3: MarksTimedConfig,
   BASEBALL_V1: BaseballConfig,
+  BASEBALL_V2: BaseballV2Config,
   KILLER_V1: KillerConfig,
   FOLLOW_THE_LEADER_V1: FollowTheLeaderConfig,
   MICKEY_MOUSE_V1: MickeyMouseConfig,
@@ -1235,6 +1349,7 @@ export const RULESET_CONFIGS: Record<
   FIVES_V1: FivesConfig,
   ACE_V1: AceConfig,
   BULL_500_V1: Bull500Config,
+  BULL_500_V2: Bull500V2Config,
   GOTCHA_V1: GotchaConfig,
   OVERS_V1: OversConfig,
   KNOCKOUT_V1: KnockoutConfig,
@@ -1294,10 +1409,12 @@ type CoreGameTypeKey =
 export type ScoreTrainingConfigData = z.infer<typeof ScoreTrainingConfig>;
 export type Bobs27ConfigData = z.infer<typeof Bobs27Config>;
 export type Bobs27V2ConfigData = z.infer<typeof Bobs27V2Config>;
+export type Bobs27V3ConfigData = z.infer<typeof Bobs27V3Config>;
 export type SinglesConfigData = z.infer<typeof SinglesConfig>;
 export type SinglesV2ConfigData = z.infer<typeof SinglesV2Config>;
 export type SinglesV3ConfigData = z.infer<typeof SinglesV3Config>;
 export type SinglesV4ConfigData = z.infer<typeof SinglesV4Config>;
+export type SinglesV5ConfigData = z.infer<typeof SinglesV5Config>;
 export type DoublesTrainingConfigData = z.infer<typeof DoublesTrainingConfig>;
 export type DoublesTrainingV2ConfigData = z.infer<
   typeof DoublesTrainingV2Config
@@ -1308,6 +1425,7 @@ export type FiveOhOneV3ConfigData = z.infer<typeof FiveOhOneV3Config>;
 export type TuodConfigData = z.infer<typeof TuodConfig>;
 export type ShanghaiV2ConfigData = z.infer<typeof ShanghaiV2Config>;
 export type ShanghaiV3ConfigData = z.infer<typeof ShanghaiV3Config>;
+export type ShanghaiV4ConfigData = z.infer<typeof ShanghaiV4Config>;
 
 export type KillerConfigData = z.infer<typeof KillerConfig>;
 
@@ -1375,6 +1493,8 @@ export type Bobs27Snapshot = {
   bullHitValue: Bobs27ConfigData["bull_hit_value"];
   missPenaltyMultiplier: Bobs27ConfigData["miss_penalty_multiplier"];
   mode?: Bobs27V2ConfigData["mode"];
+  durationType?: Bobs27V3ConfigData["duration_type"];
+  durationValue?: Bobs27V3ConfigData["duration_value"];
 };
 
 export type SinglesSnapshot = {
@@ -1426,10 +1546,19 @@ export type SinglesV4Snapshot = {
   pointsTreble: SinglesV4ConfigData["points_treble"];
 };
 
+/** Singles Training V5: V4's fields plus the clock. */
+export type SinglesV5Snapshot = SinglesV4Snapshot & {
+  durationType: SinglesV5ConfigData["duration_type"];
+  durationValue: SinglesV5ConfigData["duration_value"];
+};
+
 export type DoublesTrainingSnapshot = {
   mode: DoublesTrainingConfigData["mode"] | DoublesTrainingV2ConfigData["mode"];
   orderMode: DoublesTrainingConfigData["order_mode"];
   targetOrder: DoublesTrainingConfigData["target_order"];
+  /** Present on a timed session only, with its minutes in `durationValue`. */
+  durationType?: "MINUTES";
+  durationValue?: number;
 };
 
 export type FiveOhOneSnapshot = {
@@ -1494,6 +1623,12 @@ export type ShanghaiV3Snapshot = ShanghaiV2Snapshot & {
   rangeStart: ShanghaiV3ConfigData["range_start"];
   rangeEnd: ShanghaiV3ConfigData["range_end"];
   instantWin: ShanghaiV3ConfigData["instant_win"];
+};
+
+/** Shanghai V4 carries V3's fields plus the clock; `durationValue` is null for an untimed game. */
+export type ShanghaiV4Snapshot = ShanghaiV3Snapshot & {
+  durationType: ShanghaiV4ConfigData["duration_type"];
+  durationValue: ShanghaiV4ConfigData["duration_value"];
 };
 
 /** 121 v1 has nothing to configure — no fields to carry. */
@@ -1585,6 +1720,19 @@ export type FivesSnapshot = Record<string, never>;
 
 /** Bull 500 V1: target 500 on the 20, both locked. */
 export type Bull500Snapshot = { target: 500; live_number: 20 };
+
+export type Bull500V2ConfigData = z.infer<typeof Bull500V2Config>;
+
+/** Bull 500 V2: V1's locked rules, untimed or on a clock of `durationValue` minutes. */
+export type Bull500V2Snapshot = {
+  target: 500;
+  liveNumber: 20;
+  durationType: Bull500V2ConfigData["duration_type"];
+  durationValue: Bull500V2ConfigData["duration_value"];
+};
+
+/** Every config the Bull 500 engine plays: V1 or V2. */
+export type Bull500EngineConfig = Seated<Bull500Snapshot | Bull500V2Snapshot>;
 
 /** Gotcha V1: count up to exactly 301, locked. */
 export type GotchaSnapshot = { target: 301 };
@@ -1679,6 +1827,14 @@ export type DolfSnapshot = { holes: 20 };
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
 
+export type BaseballV2ConfigData = z.infer<typeof BaseballV2Config>;
+
+/** Baseball Darts V2: the clock's minutes. */
+export type BaseballV2Snapshot = {
+  durationType: BaseballV2ConfigData["duration_type"];
+  durationValue: BaseballV2ConfigData["duration_value"];
+};
+
 /** Killer V1: the lives each seat starts on and each seat's number, in seat order. */
 export type KillerSnapshot = {
   lives: KillerConfigData["lives"];
@@ -1695,137 +1851,86 @@ export type PrisonerSnapshot = {
   darts: PrisonerConfigData["darts"];
 };
 
+/** Each ruleset version's snapshot shape, one line per version, a game's versions together. */
+type ConfigSnapshotByRuleset = {
+  SCORE_TRAINING_V1: ScoreTrainingSnapshot;
+  SCORE_TRAINING_V2: ScoreTrainingV2Snapshot;
+  BOBS27_V1: Bobs27Snapshot;
+  BOBS27_V2: Bobs27Snapshot;
+  BOBS27_V3: Bobs27Snapshot;
+  SINGLES_V1: SinglesSnapshot;
+  SINGLES_V2: SinglesV2Snapshot;
+  SINGLES_V3: SinglesV3Snapshot;
+  SINGLES_V4: SinglesV4Snapshot;
+  SINGLES_V5: SinglesV5Snapshot;
+  DOUBLES_TRAINING_V1: DoublesTrainingSnapshot;
+  DOUBLES_TRAINING_V2: DoublesTrainingSnapshot;
+  DOUBLES_TRAINING_V3: DoublesTrainingSnapshot;
+  "501_V1": FiveOhOneSnapshot;
+  "501_V2": FiveOhOneV2Snapshot;
+  "501_V3": FiveOhOneV3Snapshot;
+  TUOD_V1: TuodSnapshot;
+  SHANGHAI_V1: ShanghaiSnapshot;
+  SHANGHAI_V2: ShanghaiV2Snapshot;
+  SHANGHAI_V3: ShanghaiV3Snapshot;
+  SHANGHAI_V4: ShanghaiV4Snapshot;
+  "121_V1": OneTwentyOneSnapshot;
+  "121_V2": OneTwentyOneV2Snapshot;
+  "121_V3": OneTwentyOneV3Snapshot;
+  AROUND_THE_CLOCK_V1: AroundTheClockSnapshot;
+  AROUND_THE_CLOCK_V2: AroundTheClockV2Snapshot;
+  AROUND_THE_CLOCK_V3: AroundTheClockV3Snapshot;
+  AROUND_THE_CLOCK_V5: AroundTheClockV5Snapshot;
+  CRICKET_V1: CricketSnapshot;
+  CRICKET_V2: CricketSnapshot;
+  CRICKET_V3: MarksTimedSnapshot;
+  TACTICS_V1: TacticsSnapshot;
+  TACTICS_V2: TacticsSnapshot;
+  TACTICS_V3: MarksTimedSnapshot;
+  KILLER_V1: KillerSnapshot;
+  FOLLOW_THE_LEADER_V1: FollowTheLeaderSnapshot;
+  MICKEY_MOUSE_V1: MickeyMouseSnapshot;
+  PRISONER_V1: PrisonerSnapshot;
+  FIVES_V1: FivesSnapshot;
+  ACE_V1: AceSnapshot;
+  BULL_500_V1: Bull500Snapshot;
+  BULL_500_V2: Bull500V2Snapshot;
+  GOTCHA_V1: GotchaSnapshot;
+  INDY_500_V1: Indy500Snapshot;
+  CASTLE_V1: CastleSnapshot;
+  ENGLISH_CRICKET_V1: EnglishCricketSnapshot;
+  HARE_AND_HOUNDS_V1: HareAndHoundsSnapshot;
+  FOOTBALL_DARTS_V1: FootballDartsSnapshot;
+  WARFARE_V1: WarfareSnapshot;
+  GOLD_HUNT_V1: GoldHuntSnapshot;
+  GOLF_DARTS_V1: GolfDartsSnapshot;
+  BOWLING_DARTS_V1: BowlingDartsSnapshot;
+  DOLF_V1: DolfSnapshot;
+  OVERS_V1: OversSnapshot;
+  KNOCKOUT_V1: KnockoutSnapshot;
+  HIGH_AND_LOW_V1: HighAndLowSnapshot;
+  SHOOT_OUT_V1: ShootOutSnapshot;
+  STEEPLECHASE_V1: SteeplechaseSnapshot;
+  MULLIGAN_V1: MulliganSnapshot;
+  SCRAM_V1: ScramSnapshot;
+  BINGO_DARTS_V1: BingoDartsSnapshot;
+  BLACKJACK_DARTS_V1: BlackjackDartsSnapshot;
+  SHOVE_HAPENNY_V1: ShoveHapennySnapshot;
+  NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesSnapshot;
+  TENNIS_DARTS_V1: TennisDartsSnapshot;
+  ACES_V1: AcesSnapshot;
+  BOWLS_DARTS_V1: BowlsDartsSnapshot;
+  LAWN_DARTS_V1: LawnDartsSnapshot;
+  NEIGHBOURS_V1: NeighboursSnapshot;
+  BATTLESHIP_DARTS_V1: BattleshipDartsSnapshot;
+  SNOOKER_DARTS_V1: SnookerDartsSnapshot;
+  POKER_DARTS_V1: PokerDartsSnapshot;
+  BASEBALL_V1: BaseballSnapshot;
+  BASEBALL_V2: BaseballV2Snapshot;
+};
+
 export type ConfigSnapshotFor<K extends RulesetVersionKey> =
-  K extends "SCORE_TRAINING_V1"
-    ? ScoreTrainingSnapshot
-    : K extends "SCORE_TRAINING_V2"
-      ? ScoreTrainingV2Snapshot
-      : K extends "BOBS27_V1" | "BOBS27_V2"
-        ? Bobs27Snapshot
-        : K extends "SINGLES_V1"
-          ? SinglesSnapshot
-          : K extends "SINGLES_V2"
-            ? SinglesV2Snapshot
-            : K extends "SINGLES_V3"
-              ? SinglesV3Snapshot
-              : K extends "SINGLES_V4"
-                ? SinglesV4Snapshot
-                : K extends "DOUBLES_TRAINING_V1" | "DOUBLES_TRAINING_V2"
-                  ? DoublesTrainingSnapshot
-                  : K extends "501_V1"
-                    ? FiveOhOneSnapshot
-                    : K extends "501_V2"
-                      ? FiveOhOneV2Snapshot
-                      : K extends "501_V3"
-                        ? FiveOhOneV3Snapshot
-                        : K extends "TUOD_V1"
-                          ? TuodSnapshot
-                          : K extends "SHANGHAI_V1"
-                            ? ShanghaiSnapshot
-                            : K extends "SHANGHAI_V2"
-                              ? ShanghaiV2Snapshot
-                              : K extends "SHANGHAI_V3"
-                                ? ShanghaiV3Snapshot
-                                : K extends "121_V1"
-                                  ? OneTwentyOneSnapshot
-                                  : K extends "121_V2"
-                                    ? OneTwentyOneV2Snapshot
-                                    : K extends "121_V3"
-                                      ? OneTwentyOneV3Snapshot
-                                      : K extends "AROUND_THE_CLOCK_V1"
-                                        ? AroundTheClockSnapshot
-                                        : K extends "AROUND_THE_CLOCK_V2"
-                                          ? AroundTheClockV2Snapshot
-                                          : K extends "AROUND_THE_CLOCK_V3"
-                                            ? AroundTheClockV3Snapshot
-                                            : K extends "AROUND_THE_CLOCK_V5"
-                                              ? AroundTheClockV5Snapshot
-                                              : K extends
-                                                    "CRICKET_V1" | "CRICKET_V2"
-                                                ? CricketSnapshot
-                                                : K extends
-                                                      | "CRICKET_V3"
-                                                      | "TACTICS_V3"
-                                                  ? MarksTimedSnapshot
-                                                  : K extends
-                                                        | "TACTICS_V1"
-                                                        | "TACTICS_V2"
-                                                    ? TacticsSnapshot
-                                                    : K extends "KILLER_V1"
-                                                      ? KillerSnapshot
-                                                      : K extends "FOLLOW_THE_LEADER_V1"
-                                                        ? FollowTheLeaderSnapshot
-                                                        : K extends "MICKEY_MOUSE_V1"
-                                                          ? MickeyMouseSnapshot
-                                                          : K extends "PRISONER_V1"
-                                                            ? PrisonerSnapshot
-                                                            : K extends "FIVES_V1"
-                                                              ? FivesSnapshot
-                                                              : K extends "ACE_V1"
-                                                                ? AceSnapshot
-                                                                : K extends "BULL_500_V1"
-                                                                  ? Bull500Snapshot
-                                                                  : K extends "GOTCHA_V1"
-                                                                    ? GotchaSnapshot
-                                                                    : K extends "INDY_500_V1"
-                                                                      ? Indy500Snapshot
-                                                                      : K extends "CASTLE_V1"
-                                                                        ? CastleSnapshot
-                                                                        : K extends "ENGLISH_CRICKET_V1"
-                                                                          ? EnglishCricketSnapshot
-                                                                          : K extends "HARE_AND_HOUNDS_V1"
-                                                                            ? HareAndHoundsSnapshot
-                                                                            : K extends "FOOTBALL_DARTS_V1"
-                                                                              ? FootballDartsSnapshot
-                                                                              : K extends "WARFARE_V1"
-                                                                                ? WarfareSnapshot
-                                                                                : K extends "GOLD_HUNT_V1"
-                                                                                  ? GoldHuntSnapshot
-                                                                                  : K extends "GOLF_DARTS_V1"
-                                                                                    ? GolfDartsSnapshot
-                                                                                    : K extends "BOWLING_DARTS_V1"
-                                                                                      ? BowlingDartsSnapshot
-                                                                                      : K extends "DOLF_V1"
-                                                                                        ? DolfSnapshot
-                                                                                        : K extends "OVERS_V1"
-                                                                                          ? OversSnapshot
-                                                                                          : K extends "KNOCKOUT_V1"
-                                                                                            ? KnockoutSnapshot
-                                                                                            : K extends "HIGH_AND_LOW_V1"
-                                                                                              ? HighAndLowSnapshot
-                                                                                              : K extends "SHOOT_OUT_V1"
-                                                                                                ? ShootOutSnapshot
-                                                                                                : K extends "STEEPLECHASE_V1"
-                                                                                                  ? SteeplechaseSnapshot
-                                                                                                  : K extends "MULLIGAN_V1"
-                                                                                                    ? MulliganSnapshot
-                                                                                                    : K extends "SCRAM_V1"
-                                                                                                      ? ScramSnapshot
-                                                                                                      : K extends "BINGO_DARTS_V1"
-                                                                                                        ? BingoDartsSnapshot
-                                                                                                        : K extends "BLACKJACK_DARTS_V1"
-                                                                                                          ? BlackjackDartsSnapshot
-                                                                                                          : K extends "SHOVE_HAPENNY_V1"
-                                                                                                            ? ShoveHapennySnapshot
-                                                                                                            : K extends "NOUGHTS_AND_CROSSES_V1"
-                                                                                                              ? NoughtsAndCrossesSnapshot
-                                                                                                              : K extends "TENNIS_DARTS_V1"
-                                                                                                                ? TennisDartsSnapshot
-                                                                                                                : K extends "ACES_V1"
-                                                                                                                  ? AcesSnapshot
-                                                                                                                  : K extends "BOWLS_DARTS_V1"
-                                                                                                                    ? BowlsDartsSnapshot
-                                                                                                                    : K extends "LAWN_DARTS_V1"
-                                                                                                                      ? LawnDartsSnapshot
-                                                                                                                      : K extends "NEIGHBOURS_V1"
-                                                                                                                        ? NeighboursSnapshot
-                                                                                                                        : K extends "BATTLESHIP_DARTS_V1"
-                                                                                                                          ? BattleshipDartsSnapshot
-                                                                                                                          : K extends "SNOOKER_DARTS_V1"
-                                                                                                                            ? SnookerDartsSnapshot
-                                                                                                                            : K extends "POKER_DARTS_V1"
-                                                                                                                              ? PokerDartsSnapshot
-                                                                                                                              : BaseballSnapshot;
+  ConfigSnapshotByRuleset[K];
 
 /**
  * One boundary probe: a complete, parseable config plus the label the contract

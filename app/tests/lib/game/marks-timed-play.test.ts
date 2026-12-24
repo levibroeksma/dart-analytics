@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  marksClockActions,
-  marksRunsResult,
-  marksTimedConfig,
-} from "@lib/game/marks-timed-play";
+import { marksRunsResult } from "@lib/game/marks-timed-play";
 import {
   applyMarksDart,
   initialMarksSeat,
@@ -19,15 +15,6 @@ const play = (...darts: (typeof TREBLE | null)[]) =>
     (seat, hit) => nextMarksRun(applyMarksDart(seat, hit), fresh),
     fresh,
   );
-
-describe("marksTimedConfig", () => {
-  it("returns only a snapshot that carries a duration", () => {
-    const timed = { seats: [], durationType: "MINUTES", durationValue: 10 };
-    expect(marksTimedConfig(timed)).toBe(timed);
-    expect(marksTimedConfig({ seats: [] })).toBeNull();
-    expect(marksTimedConfig(null)).toBeNull();
-  });
-});
 
 describe("marksRunsResult", () => {
   it("adds nothing to an untimed seat", () => {
@@ -50,13 +37,5 @@ describe("marksRunsResult", () => {
       darts: 1,
       dartsToClose: [null],
     });
-  });
-});
-
-describe("marksClockActions", () => {
-  it("brings the pause control along with the clock it reads", () => {
-    expect(Object.keys(marksClockActions())).toEqual(
-      expect.arrayContaining(["timer", "togglePause", "isTimed"]),
-    );
   });
 });

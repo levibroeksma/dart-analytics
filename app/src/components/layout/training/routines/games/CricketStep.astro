@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — the Cricket step on the routine play page
+ */
+
+// Components
+import Cricket from "@components/layout/games/interfaces/Cricket.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:CRICKET_V3' && game">
+  <GameStepPanel savingText="Saving your Cricket session…">
+    <Cricket
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

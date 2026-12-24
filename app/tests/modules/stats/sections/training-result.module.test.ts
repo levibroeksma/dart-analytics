@@ -203,6 +203,35 @@ describe("trainingResultBuckets", () => {
   });
 });
 
+describe("trainingResultBuckets timed Singles", () => {
+  it("reads the best run, not the run time stopped", () => {
+    const { sessions } = sessionSteps(
+      rowsFor(
+        {
+          rulesetVersionKey: "SINGLES_V5",
+          configuration: {
+            ...SINGLES_CONFIG,
+            target_set: "NUMBERS_AND_BULL",
+            difficulty: "HARD",
+            duration_type: "MINUTES",
+            duration_value: 10,
+          },
+        },
+        [
+          ...[hit(1, "TREBLE"), hit(1, "TREBLE"), miss()],
+          ...[miss(), miss(), miss()],
+          ...[hit(1, "SINGLE"), miss(), miss()],
+        ],
+      ),
+    );
+    const [bucket] = trainingResultBuckets(sessions, CTX);
+    expect(bucket!.metrics).toEqual({
+      "SINGLES_V5|difficulty=HARD|scoring_mode=STANDARD|target_set=NUMBERS_AND_BULL":
+        { sessions: 1, total: 6, best: 6 },
+    });
+  });
+});
+
 describe("trainingResultBuckets bucket series", () => {
   it("returns an empty series for no sessions", () => {
     expect(trainingResultBuckets([], CTX)).toEqual([]);
@@ -284,6 +313,42 @@ describe("trainingResultBuckets — Doubles Training Hard and Challenge", () => 
         total: 1,
         best: 1,
       },
+    });
+  });
+});
+
+describe("trainingResultBuckets — timed Doubles Training", () => {
+  it("counts every double hit, and groups by mode and minutes", () => {
+    const rowsIn = (minutes: number, hits: number) =>
+      rowsFor(
+        {
+          sessionId: `timed-${minutes}`,
+          gameTypeKey: "DOUBLES_TRAINING",
+          rulesetVersionKey: "DOUBLES_TRAINING_V3",
+          configuration: {
+            ...DOUBLES_CONFIG,
+            mode: "HARD",
+            duration_type: "MINUTES",
+            duration_value: minutes,
+          },
+        },
+        Array.from({ length: hits }, (_, index) =>
+          index % 21 === 20
+            ? hit(25, "INNER_BULL")
+            : hit((index % 21) + 1, "DOUBLE"),
+        ),
+      );
+    const { sessions, skippedSessions } = sessionSteps([
+      ...rowsIn(10, 23),
+      ...rowsIn(30, 5),
+    ]);
+    expect(skippedSessions).toBe(0);
+    const [bucket] = trainingResultBuckets(sessions, CTX);
+    const group = (minutes: number) =>
+      `DOUBLES_TRAINING_V3|difficulty=|scoring_mode=|mode=HARD|duration_value=${minutes}`;
+    expect(bucket!.metrics).toEqual({
+      [group(10)]: { sessions: 1, total: 23, best: 23 },
+      [group(30)]: { sessions: 1, total: 5, best: 5 },
     });
   });
 });

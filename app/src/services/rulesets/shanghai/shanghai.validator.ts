@@ -1,4 +1,10 @@
-import { ShanghaiConfig, ShanghaiV2Config, ShanghaiV3Config } from "@lib/types";
+import {
+  ShanghaiConfig,
+  ShanghaiV2Config,
+  ShanghaiV3Config,
+  ShanghaiV4Config,
+} from "@lib/types";
+import { numberAtVisit } from "@modules/game/shanghai.engine.module";
 import type { RulesetValidator } from "@services/interfaces";
 import { createThreeDartValidator } from "../three-dart.validator";
 import type { RoundTotalRule } from "@services/types";
@@ -18,13 +24,18 @@ type ShanghaiConfigSchema = Parameters<
  * A closed visit's `totalScore` is the change it made to the seat's score
  * (`closedVisitTotal`): the points on the round's number, or 0 for a void
  * visit. The round's number counts from the stored config's `range_start`
- * (V3, snake_case as `ShanghaiV3Config` validates it); V1 and V2 start at 1. A visit with no point on the number may instead be negative — the
- * Hard blank halving, which needs the running score the batch lacks.
+ * (V3 on, snake_case as the config schemas validate it); V1 and V2 start at 1.
+ * A timed game (V4) starts the range over after its last number. A visit with
+ * no point on the number may instead be negative — the Hard blank halving,
+ * which needs the running score the batch lacks.
  */
 const rejectWrongPoints: RoundTotalRule = (turn, round, config) => {
-  const rangeStart =
-    typeof config.range_start === "number" ? config.range_start : 1;
-  const points = scoreOnNumber(turn, rangeStart + round - 1);
+  const { range_start, range_end } = config;
+  const range = {
+    rangeStart: typeof range_start === "number" ? range_start : 1,
+    rangeEnd: typeof range_end === "number" ? range_end : 20,
+  };
+  const points = scoreOnNumber(turn, numberAtVisit(range, round - 1));
   if (turn.totalScore === points || turn.totalScore === 0) return null;
   if (points === 0 && turn.totalScore < 0) return null;
   return `is neither the points scored in round ${round} (${points}), 0 for a void visit, nor a Hard halving`;
@@ -59,3 +70,6 @@ export const shanghaiV2Validator: RulesetValidator =
 
 export const shanghaiV3Validator: RulesetValidator =
   shanghaiValidatorFor(ShanghaiV3Config);
+
+export const shanghaiV4Validator: RulesetValidator =
+  shanghaiValidatorFor(ShanghaiV4Config);

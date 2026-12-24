@@ -9,6 +9,7 @@ import {
 import {
   consecutiveTargets,
   dartWalkJudge,
+  noBullFinishJudge,
 } from "@modules/game/checkout-policies";
 import { NO_INTENT } from "@modules/game/turn-log.module";
 import {
@@ -54,7 +55,7 @@ function rules(
 ): CheckoutRules<CheckoutSequenceExt> {
   return {
     visitsPerAttempt: config.dartLimit / DARTS_PER_VISIT,
-    judge: dartWalkJudge,
+    judge: config.bullFinish === false ? noBullFinishJudge : dartWalkJudge,
     onAttemptClose: bookPoints,
     nextTarget: consecutiveTargets(config.lastOutshot),
   };
@@ -109,8 +110,9 @@ const checkoutSequenceSpec: DartExerciseSpec<
 export const foldCheckoutSequenceState = checkoutSequenceSpec.fold;
 
 /**
- * Checkout Sequence ("Catch 40"): check out 61, then 62, … up to 100, each
- * within six darts, X01 double-out
+ * Checkout Sequence ("Catch 40"): check out 61, or 80, then every outshot up
+ * to 100, each within six darts, X01 double-out, the bullseye barred as a
+ * finish when `bullFinish` is false
  * (`docs/game-rules/training/exercises/catch-40.md`), on the Checkout
  * kernel and the exercise shell. One `TurnFact` is one visit; free aim.
  */

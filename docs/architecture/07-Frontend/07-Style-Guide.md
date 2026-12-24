@@ -136,7 +136,7 @@ Press feedback is built into `.btn:active:not(:disabled)` (`transform: scale(0.9
 | Large numeric displays (scores, targets) | `font-display` (Michroma) `tabular-nums text-shadow-glow`; size, line-height and −0.02em tracking from a `text-numeral-*` token picked by `bigValueSize` on the solo card and `seatValueSize` on the active seat card, both a cqw clamp token per length (D451) capped at the design size (solo: ≤2 → 45cqw cap 84px, 3 → 30cqw cap 64px, 4–5 → 18cqw cap 46px; seat: ≤3 → 30cqw cap 64px, 4–5 → 18cqw cap 46px; both from 6+: 6 → 15cqw, 7–8 → 11cqw, 9+ → 10cqw, cap 46px) (D432, 2026-10-08, replaces D262's `fluid`) |
 | Case | No `uppercase` on body, description, or button text. Scope `uppercase` to the specific title/eyebrow element only — never a parent wrapping a modal or body region |
 | Weight | `font-normal`, `font-medium`, `font-semibold`, `font-bold`. Display (Michroma) 400 only; Montserrat 400/500/600/700; JetBrains Mono 500/600. Buttons use `font-semibold` (D428) |
-| Screen / card titles | Screen title `font-display text-title`; card title `font-display text-card-title` — never bold Montserrat |
+| Screen / card titles | Screen title `font-display text-title`, rendered by `ScreenHeader` on every bottom-nav screen (2026-12-24); card title `font-display text-card-title` — never bold Montserrat |
 | Eyebrows | `font-mono font-semibold uppercase text-eyebrow` (or `-sm`, `-lg`); tracking is in the token; no `text-[Npx]` + `tracking-[…]` literals for these labels (D450, 2026-10-11) |
 
 When a parent uses `font-mono` or `uppercase`, reset children that should not inherit it (`font-sans`, `normal-case`).

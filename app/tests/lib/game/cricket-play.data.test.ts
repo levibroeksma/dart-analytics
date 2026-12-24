@@ -380,6 +380,18 @@ describe("Cricket against the clock", () => {
     );
   });
 
+  it("starts a full countdown for the replay, and stops it on leaving", async () => {
+    const ctx = await timed();
+    const { timer: first } = ctx;
+    await ctx.playAgain();
+    expect(ctx.timer).not.toBeNull();
+    expect(ctx.timer).not.toBe(first);
+    expect(ctx.remainingLabel()).toBe("10:00");
+    const stop = vi.spyOn(ctx.timer!, "stop");
+    (ctx as unknown as { destroy(): void }).destroy();
+    expect(stop).toHaveBeenCalled();
+  });
+
   it("has no clock in an untimed game", () => {
     expect(makeContext().isTimed()).toBe(false);
   });

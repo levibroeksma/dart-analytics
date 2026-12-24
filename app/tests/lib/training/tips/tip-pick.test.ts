@@ -39,7 +39,10 @@ describe("tip copy", () => {
   it("covers every family", () => {
     for (const k of [
       "AROUND_THE_CLOCK",
+      "DOUBLES_TRAINING",
       "121",
+      "501",
+      "BOBS27",
       "SCORE_TRAINING",
       "TUOD",
       "QUICK_SUBTRACT",
@@ -69,6 +72,8 @@ describe("tip copy", () => {
       "JDC_CHALLENGE",
       "CLOSE_SEQUENCE",
       "EXACT_TOTAL",
+      "CRICKET_NUMBERS",
+      "DOUBLE_DOWN",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

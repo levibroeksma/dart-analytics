@@ -2,6 +2,7 @@ import {
   accuracyDisplay,
   checkoutPercentageDisplay,
   dartsPerSuccessDisplay,
+  marksPerVisitDisplay,
 } from "@lib/game/play-visit-stats";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { targetScoringTargetLabel } from "@modules/training/exercises/target-scoring.engine.module";
@@ -33,17 +34,13 @@ import type {
   JdcChallengeState,
   CloseSequenceState,
   ExactTotalState,
+  CricketNumbersState,
+  DoubleDownState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
-import type {
-  TuodSeatResult,
-  ScoreTrainingSeatResult,
-  OneTwentyOneSeatResult,
-  AroundTheClockSeatResult,
-} from "@lib/types";
 
-const NO_VALUE = "—";
+export const NO_VALUE = "—";
 
 /**
  * Stands in for `facts` on every kind but Switching Standard, whose hit
@@ -58,7 +55,7 @@ const NO_FACTS: EngineFacts = { stages: [], turns: [] };
  * A rate over no darts is not 0% — it is nothing to report, so an
  * untouched exercise reads as a dash rather than a failed one.
  */
-function hitRateRow(hits: number, darts: number): RoutineStatRow {
+export function hitRateRow(hits: number, darts: number): RoutineStatRow {
   return {
     label: "Hit rate",
     value: checkoutPercentageDisplay(hits, darts),
@@ -312,16 +309,23 @@ export function summariseCheckoutSequence(
 export function summariseRandomCheckout(
   state: RandomCheckoutState,
 ): RoutineStepSummary {
-  const { checkouts, attempts, darts } = stepMetrics(
-    "RANDOM_CHECKOUT",
-    state,
-    NO_FACTS,
-  );
-  return {
-    stepKey: "RANDOM_CHECKOUT",
-    label: "Random Checkout",
-    rows: checkoutRows(checkouts, attempts, darts),
-  };
+  return endlessCheckoutSummary("RANDOM_CHECKOUT", "Random Checkout", state);
+}
+
+/** Double Down's result: its checkouts, with the rate over judged tries. */
+export function summariseDoubleDown(
+  state: DoubleDownState,
+): RoutineStepSummary {
+  return endlessCheckoutSummary("DOUBLE_DOWN", "Double Down", state);
+}
+
+function endlessCheckoutSummary(
+  stepKey: "RANDOM_CHECKOUT" | "DOUBLE_DOWN",
+  label: string,
+  state: RandomCheckoutState | DoubleDownState,
+): RoutineStepSummary {
+  const { checkouts, attempts, darts } = stepMetrics(stepKey, state, NO_FACTS);
+  return { stepKey, label, rows: checkoutRows(checkouts, attempts, darts) };
 }
 
 /**
@@ -438,86 +442,11 @@ export function summariseSnakesLadders(
 }
 
 /**
- * Reuses TUOD's own results snapshot rather than recomputing it;
- * `checkoutPercentage` is null whenever the session was not played on the
- * visual board.
- */
-export function summariseTuod(seat: TuodSeatResult): RoutineStepSummary {
-  return {
-    stepKey: "GAME:TUOD_V1",
-    label: "Finishing",
-    rows: [
-      { label: "Target reached", value: String(seat.target) },
-      { label: "Checkout %", value: seat.checkoutPercentage ?? NO_VALUE },
-    ],
-  };
-}
-
-/**
- * Reuses Score Training's own results snapshot. `ScoreTrainingSeatResult`
- * carries no per-visit dart count (only `total`/`threeDartAverage`/etc.), so
- * — unlike Switching/Double Pattern — this summary has no "Darts" row.
- */
-export function summariseScoreTraining(
-  seat: ScoreTrainingSeatResult,
-): RoutineStepSummary {
-  return {
-    stepKey: "GAME:SCORE_TRAINING_V1",
-    label: "Scoring",
-    rows: [
-      { label: "Points", value: String(seat.total) },
-      { label: "Average", value: seat.threeDartAverage },
-    ],
-  };
-}
-
-/**
- * Reuses 121's own results snapshot rather than recomputing it;
- * `checkoutPercentage` is null whenever the session was not played on the
- * visual board.
- */
-export function summariseOneTwentyOne(
-  seat: OneTwentyOneSeatResult,
-): RoutineStepSummary {
-  return {
-    stepKey: "GAME:121_V2",
-    label: "121",
-    rows: [
-      { label: "Target reached", value: String(seat.target) },
-      { label: "Checkout %", value: seat.checkoutPercentage ?? NO_VALUE },
-    ],
-  };
-}
-
-/**
- * Reuses Around the Clock's own results snapshot. A routine step is always
- * timed, so laps and the target reached are the result; an untimed seat
- * reads as a dash.
- */
-export function summariseAroundTheClock(
-  seat: AroundTheClockSeatResult,
-): RoutineStepSummary {
-  return {
-    stepKey: "GAME:AROUND_THE_CLOCK_V2",
-    label: "Around the Clock",
-    rows: [
-      {
-        label: "Laps",
-        value: seat.laps === null ? NO_VALUE : String(seat.laps),
-      },
-      { label: "Reached", value: seat.targetAtEnd ?? NO_VALUE },
-      { label: "Accuracy", value: seat.accuracy },
-    ],
-  };
-}
-
-/**
- * A timed marks game's own results snapshot: the runs closed out, the fewest
- * darts one took (a dash when none was finished), then marks per round and
- * darts over every run, the unfinished one included.
+ * The result of a timed marks game: the runs closed out, the fewest darts one
+ * took (a dash when none was finished), then marks per round and darts over
+ * every run, the unfinished one included.
  */
 export function summariseMarksRuns(
-  stepKey: string,
   label: string,
   seat: {
     runs?: number;
@@ -525,9 +454,8 @@ export function summariseMarksRuns(
     marksPerRound: string;
     darts: number;
   },
-): RoutineStepSummary {
+): Omit<RoutineStepSummary, "stepKey"> {
   return {
-    stepKey,
     label,
     rows: [
       { label: "Runs completed", value: String(seat.runs ?? 0) },
@@ -644,7 +572,7 @@ export function summariseSetupFinish(
     stepKey: "SETUP_FINISH",
     label: "Frustration",
     rows: [
-      { label: "Cleared", value: `${metrics.cleared}/21` },
+      { label: "Cleared", value: `${metrics.cleared}/${state.pathLength}` },
       finishedRow(metrics),
       { label: "Attempts", value: String(metrics.attempts) },
       {
@@ -762,6 +690,24 @@ export function summariseExactTotal(
         label: "Darts per success",
         value: dartsPerSuccessDisplay(successDarts, successes),
       },
+      { label: "Darts", value: String(darts) },
+    ],
+  };
+}
+
+/** Cricket Numbers' result: numbers closed over every lap, full laps, and the marks scored per visit. */
+export function summariseCricketNumbers(
+  state: CricketNumbersState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CRICKET_NUMBERS", state, NO_FACTS);
+  const { closed, marks, darts } = metrics;
+  return {
+    stepKey: "CRICKET_NUMBERS",
+    label: "Cricket Numbers",
+    rows: [
+      { label: "Closed", value: String(closed) },
+      { label: "Laps", value: String(state.laps) },
+      { label: "Marks per visit", value: marksPerVisitDisplay(marks, darts) },
       { label: "Darts", value: String(darts) },
     ],
   };

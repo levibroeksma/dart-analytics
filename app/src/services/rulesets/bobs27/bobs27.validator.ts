@@ -1,4 +1,4 @@
-import { Bobs27Config, Bobs27V2Config } from "@lib/types";
+import { Bobs27Config, Bobs27V2Config, Bobs27V3Config } from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import type { ThreeDartValidatorOptions } from "@services/types";
 import { createThreeDartValidator } from "../three-dart.validator";
@@ -22,3 +22,6 @@ export const bobs27Validator = bobs27ValidatorFor(Bobs27Config);
 
 /** Bob's 27 V2: Easy. */
 export const bobs27V2Validator = bobs27ValidatorFor(Bobs27V2Config);
+
+/** Bob's 27 V3: Easy against a clock. */
+export const bobs27V3Validator = bobs27ValidatorFor(Bobs27V3Config);

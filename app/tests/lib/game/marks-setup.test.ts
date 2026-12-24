@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { MARKS_FORMATS } from "@lib/game/marks-options.data";
 import { marksSetupController } from "@lib/game/marks-setup";
 
 describe("marksSetupController", () => {
@@ -10,15 +9,8 @@ describe("marksSetupController", () => {
     label: "Cricket",
   });
 
-  it("opens on the first format, untimed, with the default minutes ready", () => {
-    expect(setup.durationType).toBe(MARKS_FORMATS[0].value);
-    expect(setup.durationValue).toBe(10);
-  });
-
-  it("offers close-out and time", () => {
-    expect(MARKS_FORMATS.map((format) => format.value)).toEqual([
-      "UNTIMED",
-      "MINUTES",
-    ]);
+  it("opens untimed, with the minutes left to the default", () => {
+    expect(setup.durationType).toBe("UNTIMED");
+    expect(setup.durationValue).toBeNull();
   });
 });

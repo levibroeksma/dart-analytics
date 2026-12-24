@@ -1,0 +1,52 @@
+---
+/**
+ * The filter sheet's footer: Cancel, and "Show N <noun>" applying the draft.
+ * The count waits behind a skeleton of its own width while `pendingExpr`
+ * holds. Leftover attributes (e.g. `slot`) go on the row.
+ * @param {string} noun Plural of what is filtered ("games")
+ * @param {string} pendingExpr Alpine expression, true while the count is unknown
+ */
+interface Props {
+  noun: string;
+  pendingExpr: string;
+  [key: string]: unknown;
+}
+
+// Props
+const { noun, pendingExpr, ...props }: Props = Astro.props;
+
+// Components
+import SheetActions from "@components/ui/SheetActions.astro";
+import Button from "@components/forms/Button.astro";
+---
+
+<SheetActions {...props}>
+  <Button
+    variant="secondary"
+    size="md"
+    grow
+    title="Cancel"
+    loadingExpr="false"
+    @click="closeSheet()"
+  />
+  <Button
+    size="md"
+    grow
+    loadingExpr="false"
+    @click="applySheet()"
+  >
+    Show
+    <span
+      class="inline-block h-3.5 w-5 animate-pulse rounded-sm bg-black/15 align-middle"
+      aria-hidden="true"
+      x-show={pendingExpr}
+      x-cloak
+    ></span>
+    <span
+      x-show={`!(${pendingExpr})`}
+      x-cloak
+      x-text="draftCount()"
+    ></span>
+    {` ${noun}`}
+  </Button>
+</SheetActions>

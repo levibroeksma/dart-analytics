@@ -1,25 +1,12 @@
 import { abandonTraining } from "@client/api/training-sessions";
 import { toSnapshot } from "@lib/game/rulesets/config-codec";
-import {
-  summariseTuod,
-  summariseScoreTraining,
-  summariseOneTwentyOne,
-  summariseAroundTheClock,
-  summariseMarksRuns,
-} from "@modules/training/routines/routine-summary.module";
 import { gameStep } from "../game-step.data";
-import type { StepAdapter } from "./interfaces";
-import type { StepPanel } from "./types";
-import type { RoutineStepSummary } from "@modules/types";
+import type { StartTrainingStepResponseData } from "@client/api/types";
+import type { GameStepAdapter } from "./interfaces";
+import type { GameStepResult } from "./types";
 import type {
   RoutinePlayContext,
   GameStepPlayContext,
-  TuodSeatResult,
-  ScoreTrainingSeatResult,
-  OneTwentyOneSeatResult,
-  AroundTheClockSeatResult,
-  CricketSeatResult,
-  TacticsSeatResult,
   RulesetVersionKey,
 } from "@lib/types";
 
@@ -27,95 +14,63 @@ import type {
  * Reads a finished game step's own results snapshot. `ctx.game` is typed
  * as the narrow `GameStepPlayContext` `gameStep()` returns, which carries
  * no `resultsSnapshot` — every concrete game store actually has one, so
- * each `summarise*Step` wrapper below casts to its own seat's shape.
+ * the caller names its own seat's shape.
  */
-function finishedSeat(ctx: RoutinePlayContext): unknown {
-  return (ctx.game as { resultsSnapshot?: { seats: unknown[] } } | null)
+function finishedSeat<TSeat>(ctx: RoutinePlayContext): TSeat | undefined {
+  return (ctx.game as { resultsSnapshot?: { seats: TSeat[] } } | null)
     ?.resultsSnapshot?.seats[0];
 }
 
-export function summariseTuodStep(
+/** Seats the server's start-step response, its one player included, into `$store.game`. */
+function seatSoloGame(
   ctx: RoutinePlayContext,
-): RoutineStepSummary | null {
-  const seat = finishedSeat(ctx) as TuodSeatResult | undefined;
-  return seat ? summariseTuod(seat) : null;
-}
-
-export function summariseScoreTrainingStep(
-  ctx: RoutinePlayContext,
-): RoutineStepSummary | null {
-  const seat = finishedSeat(ctx) as ScoreTrainingSeatResult | undefined;
-  return seat ? summariseScoreTraining(seat) : null;
-}
-
-export function summariseOneTwentyOneStep(
-  ctx: RoutinePlayContext,
-): RoutineStepSummary | null {
-  const seat = finishedSeat(ctx) as OneTwentyOneSeatResult | undefined;
-  return seat ? summariseOneTwentyOne(seat) : null;
-}
-
-export function summariseAroundTheClockStep(
-  ctx: RoutinePlayContext,
-): RoutineStepSummary | null {
-  const seat = finishedSeat(ctx) as AroundTheClockSeatResult | undefined;
-  return seat ? summariseAroundTheClock(seat) : null;
-}
-
-export function summariseCricketStep(
-  ctx: RoutinePlayContext,
-): RoutineStepSummary | null {
-  const seat = finishedSeat(ctx) as CricketSeatResult | undefined;
-  return seat ? summariseMarksRuns("GAME:CRICKET_V3", "Cricket", seat) : null;
-}
-
-export function summariseTacticsStep(
-  ctx: RoutinePlayContext,
-): RoutineStepSummary | null {
-  const seat = finishedSeat(ctx) as TacticsSeatResult | undefined;
-  return seat ? summariseMarksRuns("GAME:TACTICS_V3", "Tactics", seat) : null;
+  result: StartTrainingStepResponseData,
+  rulesetVersionKey: RulesetVersionKey,
+): void {
+  ctx.$store.game.startSession({
+    gameTypeKey: result.gameTypeKey,
+    rulesetVersionKey: result.rulesetVersionKey,
+    sessionId: result.sessionId,
+    templateRef: null,
+    configSnapshot: {
+      ...toSnapshot(rulesetVersionKey, result.configuration),
+      seats: [
+        {
+          participantRef: result.participant.ref,
+          displayName: result.participant.displayName,
+          sideKey: "A",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    },
+    captureModeKey: result.captureModeKey,
+    inputModeKey: result.inputModeKey,
+  });
 }
 
 /**
- * Builds the `StepAdapter` for one routine-eligible game ruleset. `open` is
- * the old `startFinishingStep`, generalised over any of the three: it seats
+ * Builds the `StepAdapter` for one routine-eligible game ruleset. `open` seats
  * the server's start-step response into `$store.game`, starts the routine's
  * own session clock, and wraps `playFactory` in `gameStep` so the game's own
- * completion advances the routine.
+ * completion advances the routine. `summarise` turns the finished seat into
+ * the step's summary rows; a run without one has no summary.
  */
-export function gameAdapter(input: {
+export function gameAdapter<TSeat>(input: {
   rulesetVersionKey: RulesetVersionKey;
   headerLabel: string;
   title: string;
-  panel: StepPanel;
   playFactory: () => GameStepPlayContext;
-  summarise: (ctx: RoutinePlayContext) => RoutineStepSummary | null;
-}): StepAdapter {
+  summarise: (seat: TSeat) => GameStepResult;
+}): GameStepAdapter {
+  const key = `GAME:${input.rulesetVersionKey}` as const;
   return {
-    key: `GAME:${input.rulesetVersionKey}`,
+    key,
     headerLabel: input.headerLabel,
     title: input.title,
-    panel: input.panel,
+    panel: key,
+    playFactory: input.playFactory,
     open(ctx, result) {
-      ctx.$store.game.startSession({
-        gameTypeKey: result.gameTypeKey,
-        rulesetVersionKey: result.rulesetVersionKey,
-        sessionId: result.sessionId,
-        templateRef: null,
-        configSnapshot: {
-          ...toSnapshot(input.rulesetVersionKey, result.configuration),
-          seats: [
-            {
-              participantRef: result.participant.ref,
-              displayName: result.participant.displayName,
-              sideKey: "A",
-              participantTypeKey: "PLAYER",
-            },
-          ],
-        },
-        captureModeKey: result.captureModeKey,
-        inputModeKey: result.inputModeKey,
-      });
+      seatSoloGame(ctx, result, input.rulesetVersionKey);
       ctx.$store.trainingSession.setGameSession(result.sessionId);
       ctx.startSessionClock();
       ctx.game = gameStep(
@@ -130,7 +85,10 @@ export function gameAdapter(input: {
       return null;
     },
     completesOwnSession: true,
-    summarise: input.summarise,
+    summarise(ctx) {
+      const seat = finishedSeat<TSeat>(ctx);
+      return seat ? { stepKey: key, ...input.summarise(seat) } : null;
+    },
     close(ctx) {
       ctx.$store.trainingSession.setGameSession(null);
       ctx.game = null;

@@ -4,6 +4,7 @@ import {
   Bobs27Engine,
   bobs27EngineFactory,
   bobs27V2EngineFactory,
+  bobs27V3EngineFactory,
   foldBobs27State,
   initialBobs27State,
 } from "@modules/game/bobs27.engine.module";
@@ -1239,5 +1240,81 @@ describe("Bobs27Engine — three-dart visit boundary", () => {
     expect(reopened).toHaveLength(2);
     expect(reopened[1].darts).toHaveLength(1);
     expect(reopened[1].completedAt).toBeNull();
+  });
+});
+
+describe("Bob's 27 V3 — Easy against a clock", () => {
+  const timedConfig = (startScore = 27): Seated<Bobs27Snapshot> => ({
+    ...easyConfig(startScore),
+    durationType: "MINUTES",
+    durationValue: 10,
+  });
+  const engineAt = (cfg = timedConfig()) =>
+    bobs27V3EngineFactory.create(cfg) as Bobs27Engine;
+  const seatOf = (engine: Bobs27Engine) => engine.state().seats[0];
+  const throwDarts = (engine: Bobs27Engine, hits: readonly boolean[]) => {
+    for (const hit of hits) {
+      const seat = seatOf(engine);
+      engine.record(hit ? hitObservationFor(seat) : missObservationFor(seat));
+    }
+  };
+
+  it("registers under BOBS27_V3 and builds a Bobs27Engine", () => {
+    expect(getEngineFactory("BOBS27_V3")).toBe(bobs27V3EngineFactory);
+    expect(engineAt()).toBeInstanceOf(Bobs27Engine);
+    expect(engineAt().rulesetVersionKey).toBe("BOBS27_V3");
+  });
+
+  it("plays on below zero while the clock runs", () => {
+    const engine = engineAt(timedConfig(2));
+    throwDarts(engine, [false, false, false, false, false, false]);
+    expect(seatOf(engine).score).toBe(-4);
+    expect(engine.isComplete()).toBe(false);
+  });
+
+  it("ends between visits as soon as the clock runs out", () => {
+    const engine = engineAt();
+    throwDarts(engine, [true, false, false]);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(true);
+    expect(engine.state()).toMatchObject({ status: "WON", timerExpired: true });
+    expect(seatOf(engine)).toMatchObject({ score: 29, targetIndex: 1 });
+  });
+
+  it("plays the open visit out, penalty included, then ends", () => {
+    const engine = engineAt();
+    throwDarts(engine, [false]);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    throwDarts(engine, [false]);
+    expect(engine.wouldComplete(missObservationFor(seatOf(engine)))).toBe(true);
+    throwDarts(engine, [false]);
+    expect(engine.isComplete()).toBe(true);
+    expect(seatOf(engine).score).toBe(25);
+  });
+
+  it("waits for a first visit when no dart was thrown in time", () => {
+    const engine = engineAt();
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    throwDarts(engine, [true, true, true]);
+    expect(engine.isComplete()).toBe(true);
+  });
+
+  it("ends after the bull visit with time left", () => {
+    const engine = engineAt();
+    throwDarts(
+      engine,
+      Array.from({ length: 63 }, () => true),
+    );
+    expect(engine.isComplete()).toBe(true);
+    expect(engine.state().timerExpired).toBeUndefined();
+  });
+
+  it("ignores an expiry on an untimed Easy run", () => {
+    const engine = bobs27V2EngineFactory.create(easyConfig(27)) as Bobs27Engine;
+    throwDarts(engine, [true, true, true]);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
   });
 });

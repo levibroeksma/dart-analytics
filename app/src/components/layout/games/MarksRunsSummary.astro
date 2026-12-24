@@ -1,44 +1,27 @@
 ---
 /**
- * Results block of a marks game against the clock: runs, best run and totals,
- * over the best run's "Darts to close" grid, or the open run's when none was
- * closed out. Shows only while the page's `isTimed()` holds.
- * @param {readonly object[]} [statRows] Rows passed to `SinglePlayerSummary`; default runs, best run and totals
+ * Results block of a marks game against the clock: the game's rows over the
+ * best run's "Darts to close" grid, or the open run's when none was closed
+ * out. Shows only while the page's `isTimed()` holds.
+ * @param {readonly object[]} statRows Rows passed to `SinglePlayerSummary`
  * @param {readonly string[]} targetLabels Objective labels in display order
  * @param {3 | 4} cols Grid columns
  */
 interface Props {
-  statRows?: ComponentProps<typeof SinglePlayerSummary>["statRows"];
+  statRows: ComponentProps<typeof SinglePlayerSummary>["statRows"];
   targetLabels: readonly string[];
   cols: 3 | 4;
 }
 
-// Components
+// Props
+const { statRows, targetLabels, cols }: Props = Astro.props;
+
+// Types
 import type { ComponentProps } from "astro/types";
+
+// Components
 import SinglePlayerSummary from "@components/layout/games/SinglePlayerSummary.astro";
 import TargetGrid from "@components/layout/games/TargetGrid.astro";
-
-const side = { side: true };
-const ROWS = [
-  { label: "Runs", key: "runs", hero: true, skeletonWidth: "w-30" },
-  {
-    label: "Best run",
-    key: "bestRun",
-    skeletonWidth: "w-7",
-    fallback: "'–'",
-    ...side,
-  },
-  {
-    label: "Marks / round",
-    key: "marksPerRound",
-    skeletonWidth: "w-14",
-    ...side,
-  },
-  { label: "Darts", key: "darts", skeletonWidth: "w-7" },
-  { label: "Trebles", key: "trebles", skeletonWidth: "w-6" },
-];
-
-const { statRows = ROWS, targetLabels, cols }: Props = Astro.props;
 
 const GRIDS = [
   { title: "Darts to close · best run", when: "!== null" },

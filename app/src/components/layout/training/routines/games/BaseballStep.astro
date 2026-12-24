@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — the Baseball Darts step on the routine play page
+ */
+
+// Components
+import Baseball from "@components/layout/games/interfaces/Baseball.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:BASEBALL_V2' && game">
+  <GameStepPanel savingText="Saving your Baseball Darts session…">
+    <Baseball
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

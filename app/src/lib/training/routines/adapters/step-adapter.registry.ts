@@ -1,9 +1,3 @@
-import { tuodPlay } from "@lib/game/tuod-play.data";
-import { scoreTrainingPlay } from "@lib/game/score-training-play.data";
-import { oneTwentyOnePlay } from "@lib/game/one-twenty-one-play.data";
-import { aroundTheClockPlay } from "@lib/game/around-the-clock-play.data";
-import { cricketPlay } from "@lib/game/cricket-play.data";
-import { tacticsPlay } from "@lib/game/tactics-play.data";
 import { warmUpAdapter } from "./warm-up.adapter";
 import { switchingAdapter } from "./switching.adapter";
 import { switchingChainAdapter } from "./switching-chain.adapter";
@@ -30,24 +24,15 @@ import { checkoutTiersAdapter } from "./checkout-tiers.adapter";
 import { jdcChallengeAdapter } from "./jdc-challenge.adapter";
 import { closeSequenceAdapter } from "./close-sequence.adapter";
 import { exactTotalAdapter } from "./exact-total.adapter";
-import {
-  gameAdapter,
-  summariseTuodStep,
-  summariseScoreTrainingStep,
-  summariseOneTwentyOneStep,
-  summariseAroundTheClockStep,
-  summariseCricketStep,
-  summariseTacticsStep,
-} from "./game.adapter";
+import { cricketNumbersAdapter } from "./cricket-numbers.adapter";
+import { doubleDownAdapter } from "./double-down.adapter";
+import { GAME_STEP_ADAPTERS } from "./game-step.registry";
 import type { StepAdapter } from "./interfaces";
 import type { StepAdapterKey } from "./types";
 
 /**
- * One adapter per non-game step kind, plus one per server-eligible game
- * ruleset (`services/routines/game-step.ts`'s `ROUTINE_GAME_STEPS`). This
- * table is hand-mirrored against that server table rather than importing it
- * — client code never imports `services/**` — and
- * `step-adapter.registry.test.ts` is what keeps the two in sync.
+ * One adapter per non-game step kind, plus one per game step file
+ * (`GAME_STEP_ADAPTERS`).
  */
 export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   WARM_UP: warmUpAdapter,
@@ -76,54 +61,9 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   JDC_CHALLENGE: jdcChallengeAdapter,
   CLOSE_SEQUENCE: closeSequenceAdapter,
   EXACT_TOTAL: exactTotalAdapter,
-  "GAME:TUOD_V1": gameAdapter({
-    rulesetVersionKey: "TUOD_V1",
-    headerLabel: "finishing",
-    title: "Ten Up One Down",
-    panel: "tuod",
-    playFactory: tuodPlay,
-    summarise: summariseTuodStep,
-  }),
-  "GAME:SCORE_TRAINING_V1": gameAdapter({
-    rulesetVersionKey: "SCORE_TRAINING_V1",
-    headerLabel: "scoring",
-    title: "Score Training",
-    panel: "score-training",
-    playFactory: scoreTrainingPlay,
-    summarise: summariseScoreTrainingStep,
-  }),
-  "GAME:121_V2": gameAdapter({
-    rulesetVersionKey: "121_V2",
-    headerLabel: "121",
-    title: "121",
-    panel: "one-twenty-one",
-    playFactory: oneTwentyOnePlay,
-    summarise: summariseOneTwentyOneStep,
-  }),
-  "GAME:AROUND_THE_CLOCK_V2": gameAdapter({
-    rulesetVersionKey: "AROUND_THE_CLOCK_V2",
-    headerLabel: "around the clock",
-    title: "Around the Clock",
-    panel: "around-the-clock",
-    playFactory: aroundTheClockPlay,
-    summarise: summariseAroundTheClockStep,
-  }),
-  "GAME:CRICKET_V3": gameAdapter({
-    rulesetVersionKey: "CRICKET_V3",
-    headerLabel: "cricket",
-    title: "Cricket",
-    panel: "cricket",
-    playFactory: cricketPlay,
-    summarise: summariseCricketStep,
-  }),
-  "GAME:TACTICS_V3": gameAdapter({
-    rulesetVersionKey: "TACTICS_V3",
-    headerLabel: "tactics",
-    title: "Tactics",
-    panel: "tactics",
-    playFactory: tacticsPlay,
-    summarise: summariseTacticsStep,
-  }),
+  CRICKET_NUMBERS: cricketNumbersAdapter,
+  DOUBLE_DOWN: doubleDownAdapter,
+  ...GAME_STEP_ADAPTERS,
 };
 
 /**

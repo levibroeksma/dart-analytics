@@ -1,4 +1,5 @@
 import { configGroupKey } from "@lib/stats/config-group";
+import { bestRunOf } from "@modules/game/singles-training.engine.module";
 import { bucketFor, closeBuckets } from "./series.module";
 import type { SeriesBucket } from "@lib/types";
 import type {
@@ -24,13 +25,16 @@ const CONFIG_SENSITIVE = [
 
 /**
  * Fields only one ruleset version groups on: Doubles Training V2's Hard and
- * Challenge runs must not blend, nor Singles Training V4's 20- and 21-target
- * runs. Every other group key keeps the shape clients already hold in their
+ * Challenge runs must not blend, nor V3's timed sessions of different lengths,
+ * nor Singles Training's 20- and 21-target runs from V4 on. Every other group
+ * key keeps the shape clients already hold in their
  * cache.
  */
 const VERSION_FIELDS: Readonly<Record<string, readonly string[]>> = {
   DOUBLES_TRAINING_V2: ["mode"],
+  DOUBLES_TRAINING_V3: ["mode", "duration_value"],
   SINGLES_V4: ["target_set"],
+  SINGLES_V5: ["target_set"],
 };
 
 /** The grouping fields of one session. */
@@ -46,23 +50,23 @@ type BucketAccumulator = {
 
 /**
  * One session's headline, read off the fold's last step (#738): the seat's
- * running `totalPoints` for Singles Training, the number of different
- * targets hit for Doubles Training, where Challenge can hit one target twice. `null` for a session with no steps or any
- * other game — never a guessed zero.
+ * running `totalPoints` for Singles Training (its best run when timed), the number of different
+ * targets hit for Doubles Training, where Challenge can hit one target twice,
+ * and every hit of a timed Doubles session, whose targets repeat by design.
+ * `null` for a session with no steps or any other game — never a guessed zero.
  */
 function headlineOf(session: SessionSteps<unknown>): number | null {
   const last = session.steps.at(-1);
   if (!last) return null;
   if (session.rulesetVersionKey.startsWith("SINGLES_")) {
-    return (last as SeatFoldStep<SinglesTrainingSeatState>).after.totalPoints;
+    return bestRunOf((last as SeatFoldStep<SinglesTrainingSeatState>).after);
   }
   if (session.rulesetVersionKey.startsWith("DOUBLES_TRAINING_")) {
     const { outcomes } = (last as SeatFoldStep<DoublesTrainingSeatState>).after;
-    return new Set(
-      outcomes
-        .filter((outcome) => outcome.hit)
-        .map((outcome) => outcome.targetIndex),
-    ).size;
+    const hits = outcomes.filter((outcome) => outcome.hit);
+    return session.rulesetVersionKey === "DOUBLES_TRAINING_V3"
+      ? hits.length
+      : new Set(hits.map((outcome) => outcome.targetIndex)).size;
   }
   return null;
 }

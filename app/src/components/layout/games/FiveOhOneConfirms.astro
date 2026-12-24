@@ -1,0 +1,71 @@
+---
+/**
+ * 501's checkout and finish confirms, shared by its play page and the
+ * routine step. Reads the 501 play scope it is rendered in.
+ * @param {string} [contextRowExpr] The row the finish confirms show; default
+ *   the open session's own.
+ */
+interface Props {
+  contextRowExpr?: string;
+}
+
+// Props
+const { contextRowExpr = "$store.game.contextRow()" }: Props = Astro.props;
+
+// Components
+import CheckoutConfirm from "@components/layout/games/CheckoutConfirm.astro";
+import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
+import InlayRow from "@components/ui/InlayRow.astro";
+---
+
+{/* Double-out or master-out confirm — 501 can only know a checkout from a bust by asking */}
+<div
+  x-show="showDoubleConfirm"
+  x-cloak
+>
+  <CheckoutConfirm masterOutExpr="isMasterOut()" />
+</div>
+
+{/* Match-finish confirm — a "Yes" here uploads and completes the session, so it gets its own irreversible-action confirm rather than recording straight from the first dialog */}
+<div
+  x-show="showMatchFinishConfirm && !isSpeed()"
+  x-cloak
+>
+  <ConfirmDialog
+    titleId="match-finish-confirm-title"
+    title="Finish match?"
+    description="This checkout wins the match. Confirm to save and finish, or cancel to reconsider."
+    cancelLabel="Cancel"
+    confirmLabel="Finish match"
+    onCancel="cancelMatchFinish()"
+    onConfirm="confirmMatchFinish()"
+    dismissible={false}
+  >
+    <InlayRow
+      slot="context"
+      rowExpr={contextRowExpr}
+    />
+  </ConfirmDialog>
+</div>
+
+{/* The same confirm once the Speed 501 clock has run out */}
+<div
+  x-show="showMatchFinishConfirm && isSpeed()"
+  x-cloak
+>
+  <ConfirmDialog
+    titleId="speed-finish-confirm-title"
+    title="Finish Speed 501?"
+    description="Time is up and this checkout ends the session. Confirm to save and finish, or cancel to reconsider."
+    cancelLabel="Cancel"
+    confirmLabel="Finish session"
+    onCancel="cancelMatchFinish()"
+    onConfirm="confirmMatchFinish()"
+    dismissible={false}
+  >
+    <InlayRow
+      slot="context"
+      rowExpr={contextRowExpr}
+    />
+  </ConfirmDialog>
+</div>

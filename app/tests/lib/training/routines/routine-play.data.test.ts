@@ -5046,6 +5046,90 @@ describe("routinePlay — Nine Dart Century play", () => {
   });
 });
 
+describe("routinePlay — Pre-Match Warm-Up exercises", () => {
+  const thrown = (
+    hitTargetNumber: number | null,
+    hitZoneKey: "TREBLE" | "DOUBLE" | "OUTER_SINGLE" | "MISS",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+  const MISS = thrown(null, "MISS");
+
+  const startStep = async (
+    key: "CRICKET_NUMBERS" | "DOUBLE_DOWN",
+    configuration: Record<string, unknown>,
+  ) => {
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Pre-Match Warm-Up",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: key,
+          exerciseRulesetVersionKey: `${key}_V1`,
+          configuration,
+        },
+      ] as never,
+    });
+    vi.mocked(trainingApi.startTrainingStep).mockResolvedValue({
+      sessionId: "s1",
+      exerciseTypeKey: key,
+      configuration,
+      participant: { ref: "pt1", displayName: "Levi" },
+    });
+    const store = makeStore();
+    await startRoutine(store);
+    return store;
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("Cricket Numbers shows the number in play, its marks and the lap", async () => {
+    const idle = makeStore();
+    expect(idle.cricketNumbersTargetLabel()).toBe("");
+    expect(idle.cricketNumbersTargetMarks()).toBe("0/3");
+    expect(idle.cricketNumbersMarksPerVisit()).toBe("—");
+
+    const store = await startStep("CRICKET_NUMBERS", {});
+    expect(store.activeDartEngine()).toBe(store.cricketNumbersEngine);
+    expect(store.cricketNumbersTargetLabel()).toBe("20");
+
+    store.recordCricketNumbersDart(thrown(20, "DOUBLE"));
+    expect(store.cricketNumbersTargetMarks()).toBe("2/3");
+
+    store.recordCricketNumbersDart(thrown(20, "TREBLE"));
+    expect(store.cricketNumbersTargetLabel()).toBe("19");
+    expect(store.cricketNumbersTargetMarks()).toBe("0/3");
+    expect(store.cricketNumbersMarks()).toBe(3);
+    expect(store.cricketNumbersLaps()).toBe(0);
+    expect(store.cricketNumbersMarksPerVisit()).toBe("4.5");
+  });
+
+  it("Double Down keeps a missed outshot and counts the tries", async () => {
+    expect(makeStore().doubleDownLastResult()).toBe("—");
+    const store = await startStep("DOUBLE_DOWN", { drawSeed: 1 });
+    expect(store.activeDartEngine()).toBe(store.doubleDownEngine);
+    const outshot = store.doubleDownOutshot();
+    expect(store.doubleDownLeft()).toBe(outshot);
+    expect(store.doubleDownTry()).toBe(1);
+
+    [MISS, MISS].forEach((dart) => store.recordDoubleDownDart(dart));
+    expect(store.doubleDownOutshot()).toBe(outshot);
+    expect(store.doubleDownTry()).toBe(2);
+    expect(store.doubleDownLastResult()).toBe("✗");
+    expect(store.doubleDownCheckouts()).toBe(0);
+    expect(store.doubleDownRate()).toBe("0.00%");
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

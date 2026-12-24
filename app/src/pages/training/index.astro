@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import AppLayout from "@layouts/AppLayout.astro";
+import ScreenHeader from "@components/layout/ScreenHeader.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import RoutineRow from "@components/layout/training/routines/RoutineRow.astro";
 import RoutineFormModal from "@components/layout/training/routines/RoutineFormModal.astro";
@@ -18,9 +19,7 @@ import PlusIcon from "@icons/plus.svg";
     class="flex flex-col gap-3 px-4 pt-2"
     x-data="trainingIndex()"
   >
-    <div class="flex items-center justify-between px-1 pt-5 pb-3">
-      <h1 class="font-display text-title">Training</h1>
-    </div>
+    <ScreenHeader title="Training" />
     <ErrorAlert />
 
     <TrainingScheduleCard>

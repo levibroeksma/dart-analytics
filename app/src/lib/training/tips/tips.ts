@@ -17,10 +17,25 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Aim for the fat single, not the edge of the bed.",
     "Shift your feet, not your shoulder, for the far side of the board.",
   ],
+  DOUBLES_TRAINING: [
+    "Aim at the wire side you miss least, not the whole double.",
+    "Take the same pause before every double, hit or miss.",
+    "Missed all three? Reset your feet before the next visit.",
+  ],
   121: [
     "Plan the whole route before your first dart.",
     "Leave yourself a double you like, even if it costs a dart.",
     "Count your remaining darts before every visit.",
+  ],
+  501: [
+    "Get to a finish in as few visits as you can, then slow down.",
+    "Leave an even number, so a single miss still leaves a double.",
+    "Decide on your double before you start the visit.",
+  ],
+  BOBS27: [
+    "One hit keeps the score climbing. Throw for the first one.",
+    "Forget the last double. Only the next one counts.",
+    "Miss outside the wire rather than inside.",
   ],
   SCORE_TRAINING: [
     "Stay on the treble 20 bed. Switch only when it is blocked.",
@@ -156,6 +171,16 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Score first, then steer. Get close in two visits, finish in the third.",
     "Over 100 fails the attempt. Near the end, aim at a safe single.",
     "No double needed. Any bed that makes exactly 100 will do.",
+  ],
+  CRICKET_NUMBERS: [
+    "Three marks and you move on. A treble closes a number in one dart.",
+    "Closed it early? The next dart already goes at the next number.",
+    "Aim at the treble. A single beside it still counts.",
+  ],
+  DOUBLE_DOWN: [
+    "Missed it? The same outshot comes back. Fix the route, not the throw.",
+    "Leave D20, D16 or D8. They give you a second chance.",
+    "Pick your route before the first dart, then trust it.",
   ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",

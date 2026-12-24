@@ -39,6 +39,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("AroundTheClockV5Config");
   });
 
+  it("covers Bull500V2Config's optional clock", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("Bull500V2Config");
+  });
+
   it("covers TuodConfig's ROUNDS/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
@@ -55,6 +61,17 @@ describe("ruleset refinement contract", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
     ).toContain("ShanghaiV3Config");
+  });
+
+  it("covers ShanghaiV4Config's range, clock and win rule refinements", () => {
+    const contract = REFINEMENT_CONTRACTS.find(
+      (entry) => entry.schemaName === "ShanghaiV4Config",
+    );
+    expect(contract?.fields.map((field) => field.field).sort()).toEqual([
+      "duration_value",
+      "instant_win",
+      "range_start",
+    ]);
   });
 
   it("names ShanghaiV3Config's wire field, range_start, as the refined one", () => {
@@ -82,6 +99,12 @@ describe("ruleset refinement contract", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
     ).toContain("SinglesV4Config");
+  });
+
+  it("covers SinglesV5Config with V4's probes", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("SinglesV5Config");
   });
 
   it("covers AroundTheClockV2Config's UNTIMED/MINUTES bounds", () => {
@@ -112,6 +135,12 @@ describe("ruleset refinement contract", () => {
       "sets",
       "win_by_two",
     ]);
+  });
+
+  it("covers DoublesTrainingV3Config's target_order refinement", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("DoublesTrainingV3Config");
   });
 
   it("covers DoublesTrainingV2Config's target_order refinement", () => {

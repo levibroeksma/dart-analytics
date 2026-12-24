@@ -36,7 +36,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Three-in-a-bed bonus (points on closing) | V2+ | 2+ | Wanted, unscheduled: depends on Minnesota Cricket's tenth objective, and the source leaves open whether an opponent's closed state gates it |
 | Timed run (3–30 minutes) | V3 | Single | Ruleset version `TACTICS_V3` (2026-12-24): a routine step needs a native clock, and V1 ends only on a close-out |
 | New run when time remains | V3 | Single | `TACTICS_V3` (2026-12-24), with the timed run: closing out early must not end a timed run; the summary then shows runs completed and the best run |
-| Runs as a routine step (timed) | V3 | Single | `TACTICS_V3` (2026-12-24): the point of this version is use in training routines, via the `GAME` exercise type |
+| Runs as a routine step (timed) | V3 | Single | `TACTICS_V3` (2026-12-24): the point of this version is use in training routines, via the `GAME` exercise type; one template (seed `20261224194729`), 10 minutes by default |
 | Timed run in 1v1 | V2+ | 1v1 | Wanted, unscheduled: a routine step seats one player, and a clock would need its own rule for two seats that both have open objectives |
 | Visit = up to 3 darts | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
@@ -85,10 +85,10 @@ Before play, a **config screen** shows the session presets.
 | Players    | 1 seat, solo practice; V2 adds a second seat (1v1)          | Shown, chosen by seat |
 | Objectives | 20–15, Bull, Doubles, Triples                               | Shown, locked         |
 | D/T rule   | Slop (any double/treble marks the D/T category)             | Shown, locked         |
-| Game (V3)  | Close out (default) or Time                                 | Editable (Single)     |
-| Minutes (V3) | **10** (min **3**, max **30**), only when Game is Time    | Editable (Single)     |
+| Duration (V3) | Untimed (default) or Timed                               | Editable (Single)     |
+| Minutes (V3) | **10** (min **3**, max **30**), only when Timed           | Editable (Single)     |
 
-A guest or bot hides both V3 rows: 1v1 plays V2, which has no clock. Close out
+A guest or bot hides both V3 rows: 1v1 plays V2, which has no clock. Untimed
 starts V1, exactly as before.
 
 ## How to play

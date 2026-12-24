@@ -69,10 +69,12 @@ import {
   PLAYER_TWO,
   playAroundTheClock,
   playBaseballDuel,
+  playBaseballTimed,
   playNineLivesDuel,
   playBobs27,
   playDoubles,
   playDoublesChallenge,
+  playDoublesTimed,
   playDoublesUnfinished,
   playFiveOhOne,
   playFiveOhOneDoubleIn,
@@ -84,6 +86,7 @@ import {
   playShanghai,
   playShanghaiRange,
   playSingles,
+  playTimedSingles,
   playTuod,
   type ScriptedGame,
 } from "./replay-games";
@@ -676,6 +679,21 @@ describe("REPLAY_PRESENTERS", () => {
     ]);
   });
 
+  it("names the run of a timed Singles visit and the best run at the end", () => {
+    const game = playTimedSingles();
+    const cells = turnCells(game);
+
+    expect(valuesOf(cells, "Run")).toEqual(["1", "1", "2"]);
+    expect(marksOf(cells)).toEqual([
+      ["hit", "hit", "miss"],
+      ["miss", "miss", "miss"],
+      ["hit", "miss", "miss"],
+    ]);
+    expect(sessionLine(game).entries).toMatchObject([
+      { label: "Best run", value: "6" },
+    ]);
+  });
+
   it("marks the dart that hit each Doubles target", () => {
     const cells = turnCells(playDoubles());
 
@@ -697,6 +715,11 @@ describe("REPLAY_PRESENTERS", () => {
       ["miss", "hit"],
       ["miss", "miss"],
     ]);
+  });
+
+  it("shows the target each timed Easy visit was thrown at", () => {
+    const cells = turnCells(playDoublesTimed());
+    expect(valuesOf(cells, "Target")).toEqual(["D1", "D2"]);
   });
 
   it("shows the target each Challenge visit was thrown at, through a step back", () => {
@@ -824,6 +847,28 @@ describe("REPLAY_PRESENTERS.BASEBALL", () => {
   });
 });
 
+describe("REPLAY_PRESENTERS timed Baseball", () => {
+  const cells = turnCells(playBaseballTimed()).slice(-2);
+
+  it("leads with the game and starts its innings over", () => {
+    expect(valuesOf(cells, "Game")).toEqual(["1", "2"]);
+    expect(valuesOf(cells, "Inning")).toEqual(["9", "1"]);
+  });
+
+  it("totals the runs of every game", () => {
+    expect(valuesOf(cells, "Runs")).toEqual(["1", "3"]);
+    expect(valuesOf(cells, "Total")).toEqual(["9", "12"]);
+    expect(sessionLine(playBaseballTimed()).entries).toEqual([
+      { participantId: PLAYER_ONE.participantId, label: "Runs", value: "12" },
+    ]);
+  });
+
+  it("shows no game for nine innings", () => {
+    const [first] = turnCells(playBaseballDuel());
+    expect(first.map((cell) => cell.label)).not.toContain("Game");
+  });
+});
+
 describe("REPLAY_PRESENTERS two-seat Baseball and Nine Lives", () => {
   it("reads each Baseball seat's own inning, runs and total", () => {
     const cells = turnCells(playBaseballDuel());
@@ -939,6 +984,29 @@ describe("REPLAY_PRESENTERS.BULL_500", () => {
     expect(
       cells.map((cell) => (cell.kind === "value" ? cell.value : "")),
     ).toEqual(["40", "Scored", "120"]);
+  });
+
+  it("books the visit that opens a new timed run at its own points", () => {
+    const { seats } = config;
+    const timed = {
+      target: 500 as const,
+      liveNumber: 20 as const,
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+      seats,
+    };
+    const engine = new Bull500Engine(timed);
+    for (let visit = 0; visit < 5; visit++)
+      for (const dart of [bull, t20, t20]) engine.record(dart);
+    const before = engine.state();
+    for (const dart of [bull, t20, hit(null, "MISS")]) engine.record(dart);
+    const cells = REPLAY_PRESENTERS.BULL_500.turn(
+      { turn: engine.facts().turns[5], before, after: engine.state() },
+      timed,
+    );
+    expect(
+      cells.map((cell) => (cell.kind === "value" ? cell.value : "")),
+    ).toEqual(["60", "Scored", "60"]);
   });
 
   it("ends the session line on the seat's total", () => {

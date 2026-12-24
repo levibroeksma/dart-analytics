@@ -5,7 +5,7 @@ import {
   resolveStepAdapter,
   stepAdapterKey,
 } from "@lib/training/routines/adapters/step-adapter.registry";
-import { ROUTINE_GAME_STEPS } from "@services/routines/game-step";
+import { GAME_STEP_ADAPTERS } from "@lib/training/routines/adapters/game-step.registry";
 import { hitCountAdapter } from "@lib/training/routines/adapters/hit-count.adapter";
 import { switchbladeAdapter } from "@lib/training/routines/adapters/switchblade.adapter";
 import { doublesLockAdapter } from "@lib/training/routines/adapters/doubles-lock.adapter";
@@ -13,7 +13,7 @@ import { halveItAdapter } from "@lib/training/routines/adapters/halve-it.adapter
 import { snakesLaddersAdapter } from "@lib/training/routines/adapters/snakes-ladders.adapter";
 
 describe("step adapter registry", () => {
-  it("has one adapter per non-game kind and per server-eligible game ruleset", () => {
+  it("has one adapter per non-game kind and per game step file", () => {
     const keys = Object.keys(STEP_ADAPTERS).sort();
     expect(keys).toEqual(
       [
@@ -43,7 +43,9 @@ describe("step adapter registry", () => {
         "JDC_CHALLENGE",
         "CLOSE_SEQUENCE",
         "EXACT_TOTAL",
-        ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
+        "CRICKET_NUMBERS",
+        "DOUBLE_DOWN",
+        ...Object.keys(GAME_STEP_ADAPTERS),
       ].sort(),
     );
   });
@@ -150,29 +152,10 @@ describe("step adapter registry", () => {
     expect(resolveStepAdapter("SWITCHING_CHAIN")?.headerLabel).toBe(
       "switching chain",
     );
-    expect(resolveStepAdapter("GAME:TUOD_V1")?.headerLabel).toBe("finishing");
-    expect(resolveStepAdapter("GAME:SCORE_TRAINING_V1")?.headerLabel).toBe(
-      "scoring",
-    );
-    expect(resolveStepAdapter("GAME:121_V2")?.headerLabel).toBe("121");
   });
 
-  it("resolves the Around the Clock step to its own header and panel", () => {
-    const adapter = resolveStepAdapter("GAME:AROUND_THE_CLOCK_V2")!;
-    expect(adapter.headerLabel).toBe("around the clock");
-    expect(adapter.panel).toBe("around-the-clock");
-  });
-
-  it("resolves the Cricket step to its own header and panel", () => {
-    const adapter = resolveStepAdapter("GAME:CRICKET_V3")!;
-    expect(adapter.headerLabel).toBe("cricket");
-    expect(adapter.panel).toBe("cricket");
-  });
-
-  it("resolves the Tactics step to its own header and panel", () => {
-    const adapter = resolveStepAdapter("GAME:TACTICS_V3")!;
-    expect(adapter.headerLabel).toBe("tactics");
-    expect(adapter.panel).toBe("tactics");
+  it("resolves a game step", () => {
+    expect(resolveStepAdapter("GAME:TUOD_V1")?.title).toBe("Ten Up One Down");
   });
 
   it("an unknown key resolves to nothing", () => {
@@ -181,13 +164,12 @@ describe("step adapter registry", () => {
 });
 
 describe("STEP_ADAPTERS titles", () => {
-  it("gives every step kind a Title Case header title", () => {
+  it("gives every exercise step kind a Title Case header title", () => {
     expect(
       Object.fromEntries(
-        Object.values(STEP_ADAPTERS).map((adapter) => [
-          adapter.key,
-          adapter.title,
-        ]),
+        Object.values(STEP_ADAPTERS)
+          .filter((adapter) => !(adapter.key in GAME_STEP_ADAPTERS))
+          .map((adapter) => [adapter.key, adapter.title]),
       ),
     ).toMatchInlineSnapshot(`
       {
@@ -198,17 +180,13 @@ describe("STEP_ADAPTERS titles", () => {
         "CHECKOUT_SEQUENCE": "Catch 40",
         "CHECKOUT_TIERS": "Hubbe",
         "CLOSE_SEQUENCE": "Mikko's Megatrain",
+        "CRICKET_NUMBERS": "Cricket Numbers",
         "DOUBLES_COUNTDOWN": "420",
         "DOUBLES_LOCK": "Doubles Lock",
         "DOUBLES_SNAKES_LADDERS": "Doubles Snakes & Ladders",
+        "DOUBLE_DOWN": "Double Down",
         "DOUBLE_PATTERN": "Double Pattern",
         "EXACT_TOTAL": "Nine Dart Century",
-        "GAME:121_V2": "121",
-        "GAME:AROUND_THE_CLOCK_V2": "Around the Clock",
-        "GAME:CRICKET_V3": "Cricket",
-        "GAME:SCORE_TRAINING_V1": "Score Training",
-        "GAME:TACTICS_V3": "Tactics",
-        "GAME:TUOD_V1": "Ten Up One Down",
         "HALVE_IT": "Halve-It",
         "HALVING_DOUBLES": "Halving Doubles",
         "HIT_COUNT": "Hit Count",

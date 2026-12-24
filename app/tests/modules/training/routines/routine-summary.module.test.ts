@@ -7,11 +7,6 @@ import {
   summariseScoreThreshold,
   summariseBullseyeCheckout,
   summariseBullUp,
-  summariseTuod,
-  summariseScoreTraining,
-  summariseOneTwentyOne,
-  summariseAroundTheClock,
-  summariseMarksRuns,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
@@ -25,12 +20,7 @@ import type {
   BullseyeCheckoutState,
   BullUpState,
 } from "@modules/types";
-import type {
-  TuodSeatResult,
-  ScoreTrainingSeatResult,
-  OneTwentyOneSeatResult,
-  AroundTheClockSeatResult,
-} from "@lib/types";
+import type {} from "@lib/types";
 
 function dart(
   sequence: number,
@@ -144,167 +134,6 @@ describe("summariseDoublePattern", () => {
     expect(summariseDoublePattern(state).rows[2]).toEqual({
       label: "Hit rate",
       value: "—",
-    });
-  });
-});
-
-describe("summariseTuod", () => {
-  it("reports the target reached and TUOD's own checkout percentage", () => {
-    const seat: TuodSeatResult = {
-      participantRef: "pt1",
-      sideKey: "A",
-      target: 47,
-      checkoutPercentage: "31.25%",
-    };
-
-    expect(summariseTuod(seat)).toEqual({
-      stepKey: "GAME:TUOD_V1",
-      label: "Finishing",
-      rows: [
-        { label: "Target reached", value: "47" },
-        { label: "Checkout %", value: "31.25%" },
-      ],
-    });
-  });
-
-  it("falls back to an em dash when the session recorded no checkout percentage", () => {
-    const seat: TuodSeatResult = {
-      participantRef: "pt1",
-      sideKey: "A",
-      target: 41,
-      checkoutPercentage: null,
-    };
-
-    expect(summariseTuod(seat).rows[1]).toEqual({
-      label: "Checkout %",
-      value: "—",
-    });
-  });
-});
-
-describe("summariseScoreTraining", () => {
-  it("reports points and the three-dart average from Score Training's own results seat", () => {
-    const seat: ScoreTrainingSeatResult = {
-      participantRef: "pt1",
-      sideKey: "A",
-      total: 312,
-      threeDartAverage: "52.00",
-      firstNineAverage: "48.00",
-      highestScore: 60,
-      hundredPlus: 0,
-      oneTwentyPlus: 0,
-      oneFortyPlus: 0,
-      oneEighties: 0,
-    };
-
-    expect(summariseScoreTraining(seat)).toEqual({
-      stepKey: "GAME:SCORE_TRAINING_V1",
-      label: "Scoring",
-      rows: [
-        { label: "Points", value: "312" },
-        { label: "Average", value: "52.00" },
-      ],
-    });
-  });
-});
-
-describe("summariseOneTwentyOne", () => {
-  it("reports the target reached and 121's own checkout percentage", () => {
-    const seat: OneTwentyOneSeatResult = {
-      participantRef: "pt1",
-      sideKey: "A",
-      target: 105,
-      visits: 6,
-      average: 17.5,
-      checkoutPercentage: "20.00%",
-    };
-
-    expect(summariseOneTwentyOne(seat)).toEqual({
-      stepKey: "GAME:121_V2",
-      label: "121",
-      rows: [
-        { label: "Target reached", value: "105" },
-        { label: "Checkout %", value: "20.00%" },
-      ],
-    });
-  });
-
-  it("falls back to an em dash when the session recorded no checkout percentage", () => {
-    const seat: OneTwentyOneSeatResult = {
-      participantRef: "pt1",
-      sideKey: "A",
-      target: 105,
-      visits: 6,
-      average: 17.5,
-      checkoutPercentage: null,
-    };
-
-    expect(summariseOneTwentyOne(seat).rows[1]).toEqual({
-      label: "Checkout %",
-      value: "—",
-    });
-  });
-});
-
-describe("summariseAroundTheClock", () => {
-  it("reports laps, the target reached and accuracy", () => {
-    const seat: AroundTheClockSeatResult = {
-      participantRef: "pt1",
-      sideKey: "A",
-      turns: 12,
-      accuracy: "41.67%",
-      totalDarts: 36,
-      laps: 1,
-      targetAtEnd: "7",
-    };
-
-    expect(summariseAroundTheClock(seat)).toEqual({
-      stepKey: "GAME:AROUND_THE_CLOCK_V2",
-      label: "Around the Clock",
-      rows: [
-        { label: "Laps", value: "1" },
-        { label: "Reached", value: "7" },
-        { label: "Accuracy", value: "41.67%" },
-      ],
-    });
-  });
-
-  it("falls back to an em dash when the run was not timed", () => {
-    const seat: AroundTheClockSeatResult = {
-      participantRef: "pt1",
-      sideKey: "A",
-      turns: 7,
-      accuracy: "100.00%",
-      totalDarts: 21,
-      laps: null,
-      targetAtEnd: null,
-    };
-
-    expect(summariseAroundTheClock(seat).rows.slice(0, 2)).toEqual([
-      { label: "Laps", value: "—" },
-      { label: "Reached", value: "—" },
-    ]);
-  });
-});
-
-describe("summariseMarksRuns", () => {
-  it("dashes the best run when none was closed out", () => {
-    expect(
-      summariseMarksRuns("GAME:CRICKET_V3", "Cricket", {
-        runs: 0,
-        bestRun: null,
-        marksPerRound: "1.50",
-        darts: 12,
-      }),
-    ).toEqual({
-      stepKey: "GAME:CRICKET_V3",
-      label: "Cricket",
-      rows: [
-        { label: "Runs completed", value: "0" },
-        { label: "Best run", value: "—" },
-        { label: "Marks / round", value: "1.50" },
-        { label: "Darts", value: "12" },
-      ],
     });
   });
 });

@@ -28,8 +28,10 @@ describe("statistics capability tags", () => {
       [
         "BOBS27_V1",
         "BOBS27_V2",
+        "BOBS27_V3",
         "DOUBLES_TRAINING_V1",
         "DOUBLES_TRAINING_V2",
+        "DOUBLES_TRAINING_V3",
       ].sort(),
     );
   });
@@ -40,6 +42,7 @@ describe("statistics capability tags", () => {
       "SINGLES_V2",
       "SINGLES_V3",
       "SINGLES_V4",
+      "SINGLES_V5",
     ]);
     expect(isGameTypeKey("ONE_TWENTY_ONE")).toBe(true);
     expect(isGameTypeKey("121_V1")).toBe(false);

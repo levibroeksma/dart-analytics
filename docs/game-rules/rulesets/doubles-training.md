@@ -1,7 +1,7 @@
 # Doubles Training
 
-Current version: V2 (shipped 2026-12-24)
-Entry points: standalone
+Current version: V3 (shipped 2026-12-24)
+Entry points: standalone, routine step
 Game type: `DOUBLES_TRAINING`
 Kernel: TRACK
 
@@ -17,6 +17,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Easy mode (advance after visit even on miss) | V1 | All | |
 | Hard mode (stay until hit) | V2 | All | V1's `DoublesTrainingConfig.mode` admits only `EASY`, so the mode needs its own ruleset version |
 | Challenge mode (miss all 3 → step back; D1 miss → game over) | V2 | All | Same single-value `mode` enum in V1 as Hard mode; it also adds a step-back rule |
+| Timed run (3–30 minutes; Easy and Hard) | V3 | Single | A clock needs its own ruleset version: V1 and V2 configs admit no duration |
 | Order: Low → high (ending on bull) | V1 | All | |
 | Order: High → low (bull leads) | V1 | All | |
 | Order: Random (all 21 targets shuffled) | V1 | All | |
@@ -33,6 +34,8 @@ Doubles practice: work through each double (and bull) with three darts per targe
 
 ## Tags
 
+### Standalone
+
 | Axis | Tags |
 | --- | --- |
 | Skill | DOUBLES (primary) |
@@ -42,6 +45,17 @@ Doubles practice: work through each double (and bull) with three darts per targe
 | Mechanic | SEQUENTIAL, FIXED_COUNT |
 | Pressure | NONE |
 | Family | STANDARD |
+
+### Routine step
+
+| Axis | Tags |
+| --- | --- |
+| Skill | DOUBLES (primary) |
+| Session role | CORE, BENCHMARK |
+| Format | SOLO |
+| Difficulty | ADVANCED |
+| Mechanic | SEQUENTIAL, FIXED_COUNT |
+| Pressure | NONE |
 
 ## Objective
 
@@ -61,6 +75,7 @@ Before play, a **config screen** shows the session presets.
 | Mode    | Easy                        | Shown, locked         |
 | Mode (V2) | Easy, Hard or Challenge; Easy is the default | Editable |
 | Order   | Low → high, high → low, or randomized — player's choice | Editable |
+| Duration (V3) | Untimed, or 3 to 30 minutes; 10 when timed | Editable for one player in Easy or Hard |
 
 ## How to play — Easy mode
 
@@ -132,6 +147,22 @@ Same as hard for hits, but if the player **misses with all three darts**, they *
 
 **1v1:** first to hit the last target wins. If one seat is game over, the other seat wins and the match ends at once. A tie cannot happen. A DartBot seat counts as the opponent seat.
 
+### Variants — Timed
+
+One player, Easy or Hard, 3 to 30 minutes. The rules of a visit do not change.
+
+**Run:** one walk through all 21 targets. When a run is complete, the next run starts at once at the first target of the same order. A random order is not shuffled again.
+
+**Ends when (Timed):** the time is up. A visit in progress is played out first.
+
+Challenge has no timed version, because a game over would end the run before the clock. A second player also makes the session untimed.
+
+As a routine step, the step's minutes are the duration.
+
+### Result — Timed
+
+Runs completed, the best run, the target reached, hits, misses, accuracy, and which dart of each visit scored the hit. The best run is the one with the fewest darts in Hard, and the one with the most hits in Easy, where every run visits each target once.
+
 ### Result — Hard and Challenge
 
 Targets hit, missed visits, accuracy, and which dart of each visit scored the hit. A target can be visited more than once, so every visit counts in the per-target ratio. Under Challenge the result also shows a game over.
@@ -149,6 +180,7 @@ Targets hit, missed visits, accuracy, and which dart of each visit scored the hi
 | **Easy**      | V1      | One visit per double; advance even after three misses. |
 | **Hard**      | V2      | Remain on a double until hit.                          |
 | **Challenge** | V2      | Three misses → previous double; D1 wipe → game over.   |
+| **Timed run** | V3      | A session with a countdown. Each walk through all 21 targets is one run. |
 | **Hit**       | V1      | Dart in the required double; on the bull target, the inner bull only. |
 | **Low → high**  | V1    | D1, D2, … D20, bull.                                   |
 | **High → low**  | V1    | Bull, D20, D19, … D1.                                  |

@@ -27,21 +27,14 @@ import CheckoutTiersPanel from "@components/layout/training/exercises/CheckoutTi
 import JdcChallengePanel from "@components/layout/training/exercises/JdcChallengePanel.astro";
 import CloseSequencePanel from "@components/layout/training/exercises/CloseSequencePanel.astro";
 import ExactTotalPanel from "@components/layout/training/exercises/ExactTotalPanel.astro";
-import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro";
-import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
-import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
-import AroundTheClock from "@components/layout/games/interfaces/AroundTheClock.astro";
-import Cricket from "@components/layout/games/interfaces/Cricket.astro";
-import Tactics from "@components/layout/games/interfaces/Tactics.astro";
+import CricketNumbersPanel from "@components/layout/training/exercises/CricketNumbersPanel.astro";
+import DoubleDownPanel from "@components/layout/training/exercises/DoubleDownPanel.astro";
 import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import CountdownResumePrompt from "@components/layout/games/CountdownResumePrompt.astro";
-import CheckoutConfirm from "@components/layout/games/CheckoutConfirm.astro";
-import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
-import InlayRow from "@components/ui/InlayRow.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import RoutineReadyGate from "@components/layout/training/routines/RoutineReadyGate.astro";
+import RoutineGameSteps from "@components/layout/training/routines/RoutineGameSteps.astro";
 import RoutineSummaryModal from "@components/layout/training/routines/RoutineSummaryModal.astro";
-import GameStepPanel from "@components/layout/training/routines/GameStepPanel.astro";
 import BlockedStepModal from "@components/layout/training/exercises/BlockedStepModal.astro";
 import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineModal.astro";
 ---
@@ -59,7 +52,7 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
     showExpr="pausable()"
     labelExpr="pauseLabel()"
     toggleExpr="togglePause()"
-    disabledExpr="routineFinished || game?.finished || game?.showDoubleConfirm || game?.showFinishConfirm || game?.showSessionFinishConfirm"
+    disabledExpr="routineFinished || game?.finished || game?.showDoubleConfirm || game?.showFinishConfirm || game?.showSessionFinishConfirm || game?.showMatchFinishConfirm"
   />
   <div class="flex flex-col flex-1 min-h-0">
     <ErrorAlert />
@@ -161,103 +154,14 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         <template x-if="adapter?.panel === 'exact-total' && exactTotalEngine">
           <ExactTotalPanel />
         </template>
-
-        <template x-if="adapter?.panel === 'tuod' && game">
-          <GameStepPanel
-            description="This attempt completes the session. Confirm to save and finish, or cancel to reconsider."
-            savingText="Saving your finishing session…"
-          >
-            <TenUpOneDown
-              x-show="!finished"
-              x-cloak
-            />
-            {/* TUOD's own confirm gates, same wiring as `games/tuod/play`. The
-            store raises these instead of recording: a session-ending dart sets
-            `showFinishConfirm` and waits, so without the dialog the step can
-            never finish and the routine hangs. */}
-            <div
-              x-show="showDoubleConfirm"
-              x-cloak
-            >
-              <CheckoutConfirm />
-            </div>
-          </GameStepPanel>
+        <template x-if="adapter?.panel === 'cricket-numbers' && cricketNumbersEngine">
+          <CricketNumbersPanel />
+        </template>
+        <template x-if="adapter?.panel === 'double-down' && doubleDownEngine">
+          <DoubleDownPanel />
         </template>
 
-        <template x-if="adapter?.panel === 'score-training' && game">
-          <GameStepPanel
-            description="This visit completes the session. Confirm to save and finish, or cancel to reconsider."
-            savingText="Saving your scoring session…"
-          >
-            <ScoreTraining
-              x-show="!finished"
-              x-cloak
-            />
-          </GameStepPanel>
-        </template>
-
-        <template x-if="adapter?.panel === 'one-twenty-one' && game">
-          <GameStepPanel savingText="Saving your 121 session…">
-            <OneTwentyOne
-              x-show="!finished"
-              x-cloak
-            />
-            {/* 121's own confirm gates, same wiring as `games/121/play`. */}
-            <div
-              x-show="showDoubleConfirm"
-              x-cloak
-            >
-              <CheckoutConfirm />
-            </div>
-            <div
-              x-show="showSessionFinishConfirm"
-              x-cloak
-            >
-              <ConfirmDialog
-                titleId="routine-session-finish-confirm-title"
-                title="Check out 170?"
-                description="This checkout wins the session. Confirm to save and finish, or cancel to reconsider."
-                cancelLabel="Cancel"
-                confirmLabel="Check out"
-                onCancel="cancelSessionFinish()"
-                onConfirm="confirmSessionFinish()"
-                dismissible={false}
-              >
-                <InlayRow
-                  slot="context"
-                  rowExpr="stepContextRow()"
-                />
-              </ConfirmDialog>
-            </div>
-          </GameStepPanel>
-        </template>
-
-        <template x-if="adapter?.panel === 'around-the-clock' && game">
-          <GameStepPanel savingText="Saving your Around the Clock session…">
-            <AroundTheClock
-              x-show="!finished"
-              x-cloak
-            />
-          </GameStepPanel>
-        </template>
-
-        <template x-if="adapter?.panel === 'cricket' && game">
-          <GameStepPanel savingText="Saving your Cricket session…">
-            <Cricket
-              x-show="!finished"
-              x-cloak
-            />
-          </GameStepPanel>
-        </template>
-
-        <template x-if="adapter?.panel === 'tactics' && game">
-          <GameStepPanel savingText="Saving your Tactics session…">
-            <Tactics
-              x-show="!finished"
-              x-cloak
-            />
-          </GameStepPanel>
-        </template>
+        <RoutineGameSteps />
       </div>
     </template>
 

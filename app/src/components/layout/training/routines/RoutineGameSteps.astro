@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — every routine game's step on the play page, one per file
+ * in `games/`. Each renders its own `x-if` block, so adding a game is adding
+ * a file.
+ */
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+
+const gameSteps = Object.values(
+  import.meta.glob<{ default: AstroComponentFactory }>("./games/*.astro", {
+    eager: true,
+  }),
+).map((module) => module.default);
+---
+
+{gameSteps.map((GameStep) => (
+  <GameStep />
+))}

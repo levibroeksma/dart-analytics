@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   DoublesTrainingConfig,
   DoublesTrainingV2Config,
+  DoublesTrainingV3Config,
   AroundTheClockConfig,
   BaseballConfig,
+  BaseballV2Config,
   ACE_ROUNDS_MAX,
   ACE_ROUNDS_MIN,
   AceConfig,
   Bull500Config,
+  Bull500V2Config,
   GotchaConfig,
   OversConfig,
   KnockoutConfig,
@@ -44,6 +47,7 @@ import {
   PrisonerConfig,
   Bobs27Config,
   Bobs27V2Config,
+  Bobs27V3Config,
   CricketConfig,
   MarksTimedConfig,
   TacticsConfig,
@@ -60,6 +64,7 @@ import {
   ScoreTrainingV2Config,
   ShanghaiV2Config,
   ShanghaiV3Config,
+  ShanghaiV4Config,
   SinglesConfig,
   SinglesV2Config,
   SinglesV3Config,
@@ -835,6 +840,44 @@ describe("RULESET_CONFIGS SHANGHAI_V2", () => {
   });
 });
 
+describe("ShanghaiV4Config", () => {
+  const timed = {
+    difficulty: "NORMAL",
+    range_start: 1,
+    range_end: 10,
+    instant_win: false,
+    duration_type: "MINUTES",
+    duration_value: 10,
+  };
+  const issuePaths = (config: unknown) =>
+    ShanghaiV4Config.safeParse(config).error?.issues.map((issue) => issue.path);
+
+  it("registers SHANGHAI_V4", () => {
+    expect(RULESET_CONFIGS.SHANGHAI_V4).toBe(ShanghaiV4Config);
+  });
+
+  it("accepts 3 and 30 minutes, and either win rule without a clock", () => {
+    for (const duration_value of [3, 30])
+      expect(issuePaths({ ...timed, duration_value })).toBeUndefined();
+    const untimed = { duration_type: "UNTIMED", duration_value: null };
+    for (const instant_win of [true, false])
+      expect(issuePaths({ ...timed, ...untimed, instant_win })).toBeUndefined();
+  });
+
+  it("refuses a timed game with instant win, on instant_win", () => {
+    expect(issuePaths({ ...timed, instant_win: true })).toEqual([
+      ["instant_win"],
+    ]);
+  });
+
+  it("refuses minutes outside the bounds, on duration_value", () => {
+    for (const duration_value of [2, 31, null])
+      expect(issuePaths({ ...timed, duration_value })).toEqual([
+        ["duration_value"],
+      ]);
+  });
+});
+
 describe("ShanghaiV3Config", () => {
   const valid = {
     difficulty: "NORMAL",
@@ -951,6 +994,20 @@ describe("AroundTheClockV2Config", () => {
   });
 });
 
+describe("BaseballV2Config", () => {
+  it("registers BASEBALL_V2", () => {
+    expect(RULESET_CONFIGS.BASEBALL_V2).toBe(BaseballV2Config);
+  });
+
+  it("takes only MINUTES, 3 to 30 whole minutes", () => {
+    const parses = (duration_value: unknown, duration_type = "MINUTES") =>
+      BaseballV2Config.safeParse({ duration_type, duration_value }).success;
+    expect([3, 30].map((minutes) => parses(minutes))).toEqual([true, true]);
+    expect([2, 31, 4.5, null].some((minutes) => parses(minutes))).toBe(false);
+    expect(parses(10, "UNTIMED")).toBe(false);
+  });
+});
+
 describe("BaseballConfig", () => {
   it("registers BASEBALL_V1", () => {
     expect(RULESET_CONFIGS.BASEBALL_V1).toBe(BaseballConfig);
@@ -1043,6 +1100,34 @@ describe("Bobs27V2Config", () => {
 
   it("leaves V1 refusing a mode key", () => {
     expect(Bobs27Config.safeParse({ mode: "EASY" }).success).toBe(false);
+  });
+});
+
+describe("Bobs27V3Config", () => {
+  const timed = { mode: "EASY", duration_type: "MINUTES", duration_value: 10 };
+
+  it("is the config registered for BOBS27_V3", () => {
+    expect(RULESET_CONFIGS.BOBS27_V3).toBe(Bobs27V3Config);
+  });
+
+  it.each([3, 30])("accepts a clock of %i minutes", (duration_value) => {
+    expect(Bobs27V3Config.safeParse({ ...timed, duration_value }).success).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    ["2 minutes", { ...timed, duration_value: 2 }],
+    ["31 minutes", { ...timed, duration_value: 31 }],
+    ["no minutes", { mode: "EASY", duration_type: "MINUTES" }],
+    ["rounds", { ...timed, duration_type: "ROUNDS" }],
+    ["no mode", { duration_type: "MINUTES", duration_value: 10 }],
+  ])("refuses %s", (_name, config) => {
+    expect(Bobs27V3Config.safeParse(config).success).toBe(false);
+  });
+
+  it("leaves V2 refusing a clock", () => {
+    expect(Bobs27V2Config.safeParse(timed).success).toBe(false);
   });
 });
 
@@ -1148,6 +1233,47 @@ describe("FivesConfig", () => {
     expect(RULESET_CONFIGS.FIVES_V1).toBe(FivesConfig);
     expect(FivesConfig.safeParse({}).success).toBe(true);
     expect(FivesConfig.safeParse({ target: 61 }).success).toBe(false);
+  });
+});
+
+describe("Bull500V2Config", () => {
+  const untimed = {
+    target: 500,
+    live_number: 20,
+    duration_type: "UNTIMED",
+    duration_value: null,
+  } as const;
+
+  it("is registered as BULL_500_V2 and keeps V1's locked rules", () => {
+    expect(RULESET_CONFIGS.BULL_500_V2).toBe(Bull500V2Config);
+    expect(Bull500V2Config.safeParse(untimed).success).toBe(true);
+    expect(Bull500V2Config.safeParse({ ...untimed, target: 300 }).success).toBe(
+      false,
+    );
+    expect(Bull500V2Config.safeParse({ ...untimed, extra: 1 }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a V1 config, which carries no duration", () => {
+    expect(
+      Bull500V2Config.safeParse({ target: 500, live_number: 20 }).success,
+    ).toBe(false);
+  });
+
+  it("toSnapshot camel-cases every key", () => {
+    expect(
+      toSnapshot("BULL_500_V2", {
+        ...untimed,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      }),
+    ).toEqual({
+      target: 500,
+      liveNumber: 20,
+      durationType: "MINUTES",
+      durationValue: 10,
+    });
   });
 });
 
@@ -1707,5 +1833,39 @@ describe("DoublesTrainingV2Config", () => {
       expect(DoublesTrainingConfig.safeParse({ ...order, mode }).success).toBe(
         false,
       );
+  });
+});
+
+describe("DoublesTrainingV3Config", () => {
+  const timed = {
+    mode: "HARD",
+    order_mode: "LOW_TO_HIGH",
+    target_order: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25,
+    ],
+    duration_type: "MINUTES",
+    duration_value: 10,
+  };
+  const accepts = (config: Record<string, unknown>) =>
+    DoublesTrainingV3Config.safeParse(config).success;
+
+  it("is the config registered for DOUBLES_TRAINING_V3", () => {
+    expect(RULESET_CONFIGS.DOUBLES_TRAINING_V3).toBe(DoublesTrainingV3Config);
+  });
+
+  it("accepts Easy and Hard from 3 to 30 whole minutes", () => {
+    expect(accepts({ ...timed, mode: "EASY", duration_value: 3 })).toBe(true);
+    expect(accepts({ ...timed, duration_value: 30 })).toBe(true);
+  });
+
+  it.each([
+    { mode: "CHALLENGE" },
+    { duration_type: "UNTIMED" },
+    { duration_value: 2 },
+    { duration_value: 31 },
+    { duration_value: 5.5 },
+    { duration_value: null },
+  ])("refuses %o", (change) => {
+    expect(accepts({ ...timed, ...change })).toBe(false);
   });
 });

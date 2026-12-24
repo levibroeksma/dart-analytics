@@ -11,15 +11,7 @@ vi.mock("@client/api/sessions", () => ({
 
 import { abandonTraining } from "@client/api/training-sessions";
 import { completeSession } from "@client/api/sessions";
-import {
-  gameAdapter,
-  summariseTuodStep,
-  summariseScoreTrainingStep,
-  summariseOneTwentyOneStep,
-  summariseAroundTheClockStep,
-  summariseCricketStep,
-  summariseTacticsStep,
-} from "@lib/training/routines/adapters/game.adapter";
+import { gameAdapter } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
 import { gameStore } from "@stores/game.store";
@@ -107,16 +99,18 @@ describe("gameAdapter", () => {
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",
     title: "Ten Up One Down",
-    panel: "tuod",
     playFactory: playFactoryStub,
-    summarise: () => null,
+    summarise: (seat: { target: number }) => ({
+      label: "Finishing",
+      rows: [{ label: "Target", value: String(seat.target) }],
+    }),
   });
 
   it("declares its key, header label, panel and that it completes its own session", () => {
     expect(adapter.key).toBe("GAME:TUOD_V1");
     expect(adapter.headerLabel).toBe("finishing");
     expect(adapter.title).toBe("Ten Up One Down");
-    expect(adapter.panel).toBe("tuod");
+    expect(adapter.panel).toBe("GAME:TUOD_V1");
     expect(adapter.completesOwnSession).toBe(true);
   });
 
@@ -229,148 +223,24 @@ describe("gameAdapter", () => {
 
     expect(ctx.game).toBeNull();
   });
-});
 
-describe("summarise*Step wrappers", () => {
-  function ctxWithSeat(seat: unknown): RoutinePlayContext {
-    return {
-      game: { resultsSnapshot: { seats: [seat] } },
+  it("summarise() puts the step key on what the game reports for its finished seat", () => {
+    const ctx = {
+      game: { resultsSnapshot: { seats: [{ target: 47 }] } },
     } as unknown as RoutinePlayContext;
-  }
-
-  it("summariseTuodStep reads the game's own results snapshot", () => {
-    const summary = summariseTuodStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        target: 47,
-        checkoutPercentage: "31.25%",
-      }),
-    );
-    expect(summary).toEqual({
+    expect(adapter.summarise(ctx)).toEqual({
       stepKey: "GAME:TUOD_V1",
       label: "Finishing",
-      rows: [
-        { label: "Target reached", value: "47" },
-        { label: "Checkout %", value: "31.25%" },
-      ],
+      rows: [{ label: "Target", value: "47" }],
     });
   });
 
-  it("summariseScoreTrainingStep reads the game's own results snapshot", () => {
-    const summary = summariseScoreTrainingStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        total: 180,
-        threeDartAverage: "60.00",
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:SCORE_TRAINING_V1",
-      label: "Scoring",
-      rows: [
-        { label: "Points", value: "180" },
-        { label: "Average", value: "60.00" },
-      ],
-    });
-  });
-
-  it("summariseOneTwentyOneStep reads the game's own results snapshot", () => {
-    const summary = summariseOneTwentyOneStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        target: 105,
-        checkoutPercentage: null,
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:121_V2",
-      label: "121",
-      rows: [
-        { label: "Target reached", value: "105" },
-        { label: "Checkout %", value: "—" },
-      ],
-    });
-  });
-
-  it("summariseAroundTheClockStep reads the game's own results snapshot", () => {
-    const summary = summariseAroundTheClockStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        turns: 10,
-        accuracy: "50.00%",
-        totalDarts: 30,
-        laps: 0,
-        targetAtEnd: "BULL",
-      }),
-    );
-    expect(summary).toEqual({
-      stepKey: "GAME:AROUND_THE_CLOCK_V2",
-      label: "Around the Clock",
-      rows: [
-        { label: "Laps", value: "0" },
-        { label: "Reached", value: "BULL" },
-        { label: "Accuracy", value: "50.00%" },
-      ],
-    });
-  });
-
-  it("summariseTacticsStep shows a dash when no run was closed out", () => {
-    const summary = summariseTacticsStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        darts: 30,
-        marksPerRound: "2.10",
-        runs: 0,
-        bestRun: null,
-      }),
-    );
-    expect(summary).toMatchObject({
-      stepKey: "GAME:TACTICS_V3",
-      label: "Tactics",
-      rows: [
-        { label: "Runs completed", value: "0" },
-        { label: "Best run", value: "—" },
-        { label: "Marks / round", value: "2.10" },
-        { label: "Darts", value: "30" },
-      ],
-    });
-  });
-
-  it("summariseCricketStep reads the game's own results snapshot", () => {
-    const summary = summariseCricketStep(
-      ctxWithSeat({
-        participantRef: "pt1",
-        sideKey: "A",
-        darts: 47,
-        marksPerRound: "3.00",
-        runs: 2,
-        bestRun: 19,
-      }),
-    );
-    expect(summary).toMatchObject({
-      stepKey: "GAME:CRICKET_V3",
-      label: "Cricket",
-      rows: [
-        { label: "Runs completed", value: "2" },
-        { label: "Best run", value: "19 darts" },
-        { label: "Marks / round", value: "3.00" },
-        { label: "Darts", value: "47" },
-      ],
-    });
-  });
-
-  it("every wrapper returns null when the game recorded no finished seat", () => {
-    const ctx = { game: null } as unknown as RoutinePlayContext;
-    expect(summariseTuodStep(ctx)).toBeNull();
-    expect(summariseScoreTrainingStep(ctx)).toBeNull();
-    expect(summariseOneTwentyOneStep(ctx)).toBeNull();
-    expect(summariseAroundTheClockStep(ctx)).toBeNull();
-    expect(summariseCricketStep(ctx)).toBeNull();
-    expect(summariseTacticsStep(ctx)).toBeNull();
-  });
+  it.each([{ game: null }, { game: { resultsSnapshot: null } }])(
+    "summarise() is null when the game recorded no finished seat (%o)",
+    (ctx) => {
+      expect(
+        adapter.summarise(ctx as unknown as RoutinePlayContext),
+      ).toBeNull();
+    },
+  );
 });

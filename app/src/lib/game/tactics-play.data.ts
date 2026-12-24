@@ -8,8 +8,8 @@ import {
   marksClockActions,
   marksRunsResult,
   playMarksAgain,
-  resumeMarksCountdown,
 } from "@lib/game/marks-timed-play";
+import { resumeTimedRun } from "@lib/game/timed-run-play";
 import { playUploadAndCompleteSession } from "@lib/game/play-lifecycle";
 import {
   marksBullSeatResult,
@@ -106,7 +106,7 @@ export function tacticsPlay() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: resumeMarksCountdown<TacticsEngine>,
+      afterInit: (context: TacticsPlayContext) => resumeTimedRun(context),
     }),
     ...playScreenActions(),
     ...marksClockActions(),

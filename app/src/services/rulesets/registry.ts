@@ -3,14 +3,17 @@ import { aroundTheClockV2Validator } from "./around-the-clock/around-the-clock.v
 import { aroundTheClockV3Validator } from "./around-the-clock/around-the-clock.validator";
 import { aroundTheClockV5Validator } from "./around-the-clock/around-the-clock.validator";
 import { baseballValidator } from "./baseball/baseball.validator";
+import { baseballV2Validator } from "./baseball/baseball.validator";
 import { bobs27Validator } from "./bobs27/bobs27.validator";
 import { bobs27V2Validator } from "./bobs27/bobs27.validator";
+import { bobs27V3Validator } from "./bobs27/bobs27.validator";
 import { cricketValidator } from "./cricket/cricket.validator";
 import { cricketV3Validator } from "./cricket/cricket.validator";
 import { killerValidator } from "./killer/killer.validator";
 import { aceValidator } from "./ace/ace.validator";
 import { fivesValidator } from "./fives/fives.validator";
 import { bull500Validator } from "./bull-500/bull-500.validator";
+import { bull500V2Validator } from "./bull-500/bull-500.validator";
 import { indy500Validator } from "./indy-500/indy-500.validator";
 import { castleValidator } from "./castle/castle.validator";
 import { englishCricketValidator } from "./english-cricket/english-cricket.validator";
@@ -45,6 +48,7 @@ import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.
 import { prisonerValidator } from "./prisoner/prisoner.validator";
 import { doublesTrainingValidator } from "./doubles-training/doubles-training.validator";
 import { doublesTrainingV2Validator } from "./doubles-training/doubles-training.validator";
+import { doublesTrainingV3Validator } from "./doubles-training/doubles-training.validator";
 import { tacticsValidator } from "./tactics/tactics.validator";
 import { tacticsV3Validator } from "./tactics/tactics.validator";
 import { mickeyMouseValidator } from "./mickey-mouse/mickey-mouse.validator";
@@ -60,10 +64,12 @@ import { scoreTrainingV2Validator } from "./score-training/score-training.valida
 import { shanghaiValidator } from "./shanghai/shanghai.validator";
 import { shanghaiV2Validator } from "./shanghai/shanghai.validator";
 import { shanghaiV3Validator } from "./shanghai/shanghai.validator";
+import { shanghaiV4Validator } from "./shanghai/shanghai.validator";
 import { singlesTrainingValidator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV2Validator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV3Validator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV4Validator } from "./singles-training/singles-training.validator";
+import { singlesTrainingV5Validator } from "./singles-training/singles-training.validator";
 import { tuodValidator } from "./tuod/tuod.validator";
 
 const REGISTRY: Record<string, RulesetValidator> = {
@@ -71,12 +77,15 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SCORE_TRAINING_V2: scoreTrainingV2Validator,
   BOBS27_V1: bobs27Validator,
   BOBS27_V2: bobs27V2Validator,
+  BOBS27_V3: bobs27V3Validator,
   SINGLES_V1: singlesTrainingValidator,
   SINGLES_V2: singlesTrainingV2Validator,
   SINGLES_V3: singlesTrainingV3Validator,
   SINGLES_V4: singlesTrainingV4Validator,
+  SINGLES_V5: singlesTrainingV5Validator,
   DOUBLES_TRAINING_V1: doublesTrainingValidator,
   DOUBLES_TRAINING_V2: doublesTrainingV2Validator,
+  DOUBLES_TRAINING_V3: doublesTrainingV3Validator,
   "501_V1": fiveOhOneValidator,
   "501_V2": fiveOhOneV2Validator,
   "501_V3": fiveOhOneV3Validator,
@@ -84,6 +93,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SHANGHAI_V1: shanghaiValidator,
   SHANGHAI_V2: shanghaiV2Validator,
   SHANGHAI_V3: shanghaiV3Validator,
+  SHANGHAI_V4: shanghaiV4Validator,
   "121_V1": oneTwentyOneValidator,
   "121_V2": oneTwentyOneV2Validator,
   "121_V3": oneTwentyOneV3Validator,
@@ -99,10 +109,12 @@ const REGISTRY: Record<string, RulesetValidator> = {
   TACTICS_V3: tacticsV3Validator,
   MICKEY_MOUSE_V1: mickeyMouseValidator,
   BASEBALL_V1: baseballValidator,
+  BASEBALL_V2: baseballV2Validator,
   KILLER_V1: killerValidator,
   FIVES_V1: fivesValidator,
   ACE_V1: aceValidator,
   BULL_500_V1: bull500Validator,
+  BULL_500_V2: bull500V2Validator,
   INDY_500_V1: indy500Validator,
   CASTLE_V1: castleValidator,
   ENGLISH_CRICKET_V1: englishCricketValidator,

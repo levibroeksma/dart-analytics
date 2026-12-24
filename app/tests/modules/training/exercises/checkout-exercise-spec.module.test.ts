@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getDartExerciseEngineFactory } from "@modules/training/exercises/dart-engine.registry";
-import { checkoutRunExercise } from "@modules/training/exercises/checkout-exercise-spec.module";
+import {
+  checkoutRunExercise,
+  configuredCheckoutRun,
+} from "@modules/training/exercises/checkout-exercise-spec.module";
 import {
   dartWalkJudge,
   unreachableFails,
@@ -89,6 +92,26 @@ describe("checkoutRunExercise", () => {
     expect(engine.state()).toMatchObject({ attempts: 0, visitIndex: 1 });
     engine.record(D20);
     expect(engine.state()).toMatchObject({ attempts: 1, visitIndex: 0 });
+  });
+
+  it("reads the first target and the rules from the configuration", () => {
+    const configured = configuredCheckoutRun({
+      exerciseRulesetVersionKey: "CHECKOUT_PYRAMID_V1",
+      parse: (config) => config as { first: number; next: number },
+      firstTarget: ({ first }) => first,
+      initialExt: null,
+      rules: ({ next }) => ({
+        judge: unreachableFails,
+        onAttemptClose: (seat) => seat,
+        nextTarget: () => next,
+      }),
+      project: ({ target }, _turns, { next }) => ({ target, next }),
+      intent: () => NO_INTENT,
+    });
+    const engine = new configured.Engine({ first: 40, next: 50 });
+    expect(engine.state()).toMatchObject({ target: 40, next: 50 });
+    engine.record(D20);
+    expect(engine.state()).toMatchObject({ target: 50, attempts: 1 });
   });
 
   it("refuses a configuration and registers the named class under its key", () => {

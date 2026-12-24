@@ -57,6 +57,8 @@ export type Bobs27TrackExt = { hits: boolean[] };
 export type Bobs27State = MultiSeatState<Bobs27SeatState> & {
   status: "IN_PROGRESS" | "WON" | "LOST" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Set once a timed run's clock has run out; absent otherwise. */
+  timerExpired?: boolean;
 };
 
 /**
@@ -187,13 +189,24 @@ export type SinglesTrainingSeatState = SeatState & {
   totalPoints: number;
   dartsThisVisit: number;
   hitsThisVisit: number;
+  /** A timed run's finished runs; absent when untimed, where the seat is its one run. */
+  runs?: RunTally;
   status: "IN_PROGRESS" | "COMPLETE" | "LOST";
 };
 
 export type SinglesTrainingState = MultiSeatState<SinglesTrainingSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE" | "LOST";
   winningSideKey: string | null;
+  /** Whether a timed run's clock has run out; absent when untimed. */
+  timerExpired?: boolean;
 };
+
+/**
+ * The runs a timed step has behind it: `ended` counts every run that is over,
+ * `completed` those that reached the path's end rather than failing a visit,
+ * and `best` is their highest score.
+ */
+type RunTally = { ended: number; completed: number; best: number };
 
 /**
  * `dartsThisVisit` is the raw zone each of this visit's darts hit on the
@@ -209,11 +222,16 @@ export type ShanghaiSeatState = SeatState & {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  /** A timed game's finished runs, and the sum of their scores; absent when untimed. */
+  runs?: RunTally;
+  banked?: number;
 };
 
 export type ShanghaiState = MultiSeatState<ShanghaiSeatState> & {
   status: "IN_PROGRESS" | "SHANGHAI" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Set once a timed game's clock has ended. */
+  timerExpired?: boolean;
 };
 
 /** Shanghai's Track extras: the open visit's hit zones (`null` per miss) and whether the seat hit a Shanghai. */
@@ -223,11 +241,14 @@ export type ShanghaiTrackExt = {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  runs: RunTally | null;
+  banked: number;
 };
 
 /**
  * One seat's Baseball Darts progress: `targetIndex` is the inning (0–8),
- * `runs` the total, `runsPerInning` one entry per inning.
+ * `runs` the current game's total, `runsPerInning` one entry per inning,
+ * summed over every game of a timed session.
  */
 export type BaseballSeatState = SeatState & {
   targetIndex: number;
@@ -236,15 +257,19 @@ export type BaseballSeatState = SeatState & {
   dartsThisVisit: number;
   hitsThisVisit: number;
   status: "IN_PROGRESS" | "COMPLETE";
+  /** A timed session's finished games; absent for nine innings. */
+  games?: RunTally;
 };
 
 export type BaseballState = MultiSeatState<BaseballSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Present in a timed session only: whether its clock has ended. */
+  timerExpired?: boolean;
 };
 
-/** Baseball Darts' Track extras: runs per inning, one round per target. */
-export type BaseballTrackExt = RoundTallyExt;
+/** Baseball Darts' Track extras: runs per inning, one round per target, and a timed session's finished games. */
+export type BaseballTrackExt = RoundTallyExt & RunsTrackExt;
 
 export type DoublesVisitOutcome = {
   targetIndex: number;
@@ -266,7 +291,12 @@ export type DoublesTrainingSeatState = SeatState & {
 export type DoublesTrainingState = MultiSeatState<DoublesTrainingSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Present on a timed session only: whether its time is up. */
+  timerExpired?: boolean;
 };
+
+/** One completed pass over the 21 targets of a timed session: `darts` thrown and `hits`, the doubles hit. */
+export type DoublesRun = { darts: number; hits: number };
 
 /** How many darts of one visit a reported checkout used, or threw at a double. */
 export type DartCount = 1 | 2 | 3;
@@ -668,6 +698,9 @@ export type TargetTallyExt = {
   dartsOnTarget: number;
   hitsPerTarget: number[];
 };
+
+/** A restarting game's Track extras: its finished runs, or null when it plays one run. */
+export type RunsTrackExt = { runs: RunTally | null };
 
 /** Completed walks of a repeating path. */
 export type PassTrackExt = {
@@ -1197,12 +1230,27 @@ export type Bull500SeatState = SeatState & {
   openTotal: number;
   dartsInVisit: number;
   unlocked: boolean;
+  timed?: Bull500TimedRuns;
 };
 
-/** Bull 500's folded state: the seat and the outcome; the game ends at the close of the visit that reaches 500. */
+/**
+ * A timed Bull 500 seat's runs: `run` is the one on the board, counted from 1,
+ * `completed` the runs that reached 500, `bestVisits` the fewest visits of a
+ * completed run (null before one) and `bestTotal` the highest total any run
+ * reached.
+ */
+export type Bull500TimedRuns = {
+  run: number;
+  completed: number;
+  bestVisits: number | null;
+  bestTotal: number;
+};
+
+/** Bull 500's folded state: the seat and the outcome. An untimed game ends at the close of the visit that reaches 500, a timed one at the first closed visit after expiry. */
 export type Bull500State = MultiSeatState<Bull500SeatState> & {
   status: "IN_PROGRESS" | "COMPLETE";
   winningSideKey: string | null;
+  timerExpired: boolean;
   seats: Bull500SeatState[];
 };
 

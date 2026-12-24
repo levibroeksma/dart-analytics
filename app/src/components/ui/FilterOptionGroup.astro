@@ -1,0 +1,52 @@
+---
+/**
+ * One labelled filter-sheet facet: its options as a segmented track or as
+ * wrapping chips (`FilterOptionButton`), each bound through `bindOption`.
+ * @param {FilterSheetGroup} group The facet
+ */
+import type { FilterSheetGroup } from "@lib/types";
+
+interface Props {
+  group: FilterSheetGroup;
+}
+
+// Props
+const { group }: Props = Astro.props;
+
+// Components
+import FilterOptionButton from "@components/ui/FilterOptionButton.astro";
+
+// Lib
+import { cn } from "@client/cn";
+import { bindOption } from "@lib/catalog/filter";
+
+// Styles
+const track = group.layout === "track";
+const columns = group.options.length === 3 ? "grid-cols-3" : "grid-cols-5";
+const listClass = track
+  ? cn("inset-well grid gap-1 rounded-full p-1", columns)
+  : "flex flex-wrap gap-2";
+const bound = group.options.map((option) => ({
+  option,
+  selectedExpr: bindOption(group.selectedExpr, option.value),
+  selectExpr: bindOption(group.selectExpr, option.value),
+}));
+---
+
+<section class="flex flex-col gap-2">
+  <span class="px-1 font-mono text-eyebrow font-semibold uppercase tracking-widest text-muted-foreground">
+    {group.label}
+  </span>
+  <div
+    class={listClass}
+    role="group"
+    aria-label={group.label}
+  >
+    {bound.map((entry) => (
+      <FilterOptionButton
+        layout={group.layout}
+        {...entry}
+      />
+    ))}
+  </div>
+</section>

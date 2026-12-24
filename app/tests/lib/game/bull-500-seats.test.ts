@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  bull500BestRunLabel,
   bull500LastVisitLabel,
   bull500SeatResult,
   bull500UsefulUnlock,
@@ -66,6 +67,15 @@ describe("bull500LastVisitLabel", () => {
   });
 });
 
+describe("bull500BestRunLabel", () => {
+  it("names the fewest visits to 500, or the highest total without one", () => {
+    const runs = { run: 1, completed: 0, bestVisits: null, bestTotal: 340 };
+    expect(bull500BestRunLabel(runs)).toBe("340 of 500");
+    expect(bull500BestRunLabel({ ...runs, bestVisits: 5 })).toBe("5 visits");
+    expect(bull500BestRunLabel({ ...runs, bestVisits: 1 })).toBe("1 visit");
+  });
+});
+
 describe("bull500SeatResult", () => {
   it("projects the folded seat with its unlock rate", () => {
     const seat = {
@@ -84,6 +94,20 @@ describe("bull500SeatResult", () => {
       darts: 18,
       bestVisit: 120,
       usefulUnlockRate: "100%",
+      runs: null,
+      bestRun: null,
+    });
+  });
+
+  it("carries a timed seat's runs and best run", () => {
+    const seat = {
+      participantRef: "p1",
+      sideKey: "A",
+      timed: { run: 3, completed: 2, bestVisits: 7, bestTotal: 540 },
+    } as Bull500SeatState;
+    expect(bull500SeatResult(seat, [])).toMatchObject({
+      runs: 2,
+      bestRun: "7 visits",
     });
   });
 });

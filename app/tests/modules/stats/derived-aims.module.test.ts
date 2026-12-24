@@ -212,6 +212,36 @@ describe("sessionSteps + aimedDarts — Shanghai V3 range", () => {
   });
 });
 
+describe("sessionSteps + aimedDarts — Shanghai V4 timed", () => {
+  it("aims the next run's first visit at the range start again", () => {
+    const rows = rowsFor(
+      {
+        sessionId: "session-shanghai-v4",
+        gameTypeKey: "SHANGHAI",
+        rulesetVersionKey: "SHANGHAI_V4",
+        configuration: {
+          seats: SEATS,
+          difficulty: "NORMAL",
+          range_start: 19,
+          range_end: 20,
+          instant_win: false,
+          duration_type: "MINUTES",
+          duration_value: 10,
+        },
+      },
+      Array.from({ length: 9 }, () => miss()),
+    );
+
+    const { sessions, skippedSessions } = sessionSteps(rows);
+    expect(skippedSessions).toBe(0);
+    expect(
+      aimedDarts(sessions[0]!)
+        .map((d) => d.aim)
+        .filter((_aim, index) => index % 3 === 0),
+    ).toEqual(["NUMBER:19", "NUMBER:20", "NUMBER:19"]);
+  });
+});
+
 describe("sessionSteps + aimedDarts — Around the Clock", () => {
   it("V1: a hit on dart 1 moves dart 2's aim from NUMBER:1 to NUMBER:2 mid-visit", () => {
     const rows = rowsFor(
@@ -785,6 +815,30 @@ describe("sessionSteps + aimedDarts — Baseball", () => {
   it("skips a session with a dart past inning 9", () => {
     const darts = Array.from({ length: 28 }, () => miss());
     expect(sessionSteps(rowsFor(meta, darts)).skippedSessions).toBe(1);
+  });
+});
+
+describe("sessionSteps + aimedDarts — timed Baseball", () => {
+  it("aims the second game's first inning at the 1 again", () => {
+    const rows = rowsFor(
+      {
+        gameTypeKey: "BASEBALL",
+        rulesetVersionKey: "BASEBALL_V2",
+        configuration: {
+          duration_type: "MINUTES",
+          duration_value: 10,
+          seats: SEATS,
+        },
+      },
+      [...Array.from({ length: 27 }, () => miss()), hit(1, "SINGLE")],
+    );
+
+    const { sessions, skippedSessions } = sessionSteps(rows);
+    expect(skippedSessions).toBe(0);
+    expect(aimedDarts(sessions[0]!).slice(-2)).toMatchObject([
+      { aim: "NUMBER:9", hit: false },
+      { aim: "NUMBER:1", hit: true },
+    ]);
   });
 });
 

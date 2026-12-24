@@ -5,7 +5,10 @@ import {
   aroundTheClockEngineFactory,
   aroundTheClockV3EngineFactory,
 } from "@modules/game/around-the-clock.engine.module";
-import { baseballEngineFactory } from "@modules/game/baseball.engine.module";
+import {
+  baseballEngineFactory,
+  baseballV2EngineFactory,
+} from "@modules/game/baseball.engine.module";
 import {
   bobs27EngineFactory,
   bobs27V2EngineFactory,
@@ -14,6 +17,7 @@ import { cricketV2EngineFactory } from "@modules/game/cricket.engine.module";
 import {
   doublesTrainingEngineFactory,
   doublesTrainingV2EngineFactory,
+  doublesTrainingV3EngineFactory,
 } from "@modules/game/doubles-training.engine.module";
 import {
   fiveOhOneEngineFactory,
@@ -29,7 +33,10 @@ import {
   shanghaiEngineFactory,
   shanghaiV3EngineFactory,
 } from "@modules/game/shanghai.engine.module";
-import { singlesTrainingEngineFactory } from "@modules/game/singles-training.engine.module";
+import {
+  singlesTrainingEngineFactory,
+  singlesTrainingV5EngineFactory,
+} from "@modules/game/singles-training.engine.module";
 import { tacticsV2EngineFactory } from "@modules/game/tactics.engine.module";
 import { tuodEngineFactory } from "@modules/game/tuod.engine.module";
 import type { GameEngineFactory } from "@modules/interfaces";
@@ -386,6 +393,31 @@ export function playSingles(): ScriptedGame {
   );
 }
 
+/** Timed Hard Singles: a hit visit on 1, a blank on 2 that ends run 1, then a hit visit on 1 of run 2. */
+export function playTimedSingles(): ScriptedGame {
+  return scripted(
+    singlesTrainingV5EngineFactory,
+    {
+      orderMode: "LOW_TO_HIGH",
+      targetSet: "NUMBERS_AND_BULL",
+      targetOrder: LOW_TO_HIGH,
+      difficulty: "HARD",
+      scoringMode: "STANDARD",
+      pointsSingle: 1,
+      pointsDouble: 2,
+      pointsTreble: 3,
+      durationType: "MINUTES",
+      durationValue: 10,
+      seats: SOLO_SEATS,
+    },
+    [
+      [dart(1, "TREBLE"), dart(1, "TREBLE"), MISS],
+      [MISS, MISS, MISS],
+      [dart(1, "OUTER_SINGLE"), MISS, MISS],
+    ],
+  );
+}
+
 /** Three Doubles visits: D1 on the second dart, three misses at D2, D3 first dart. */
 export function playDoubles(): ScriptedGame {
   return scripted(
@@ -417,6 +449,22 @@ export function playDoublesUnfinished(): ScriptedGame {
       [MISS, dart(1, "DOUBLE")],
       [MISS, MISS],
     ],
+  );
+}
+
+/** A timed Easy session: D1 hit, D2 blank. */
+export function playDoublesTimed(): ScriptedGame {
+  return scripted(
+    doublesTrainingV3EngineFactory,
+    {
+      mode: "EASY",
+      orderMode: "LOW_TO_HIGH",
+      targetOrder: LOW_TO_HIGH,
+      durationType: "MINUTES",
+      durationValue: 10,
+      seats: SOLO_SEATS,
+    },
+    [[dart(1, "DOUBLE")], [MISS, MISS, MISS]],
   );
 }
 
@@ -583,6 +631,22 @@ function playBaseball(): ScriptedGame {
   ]);
 }
 
+/** A timed Baseball session: one game of a single an inning, then a treble in the next game's first inning. */
+export function playBaseballTimed(): ScriptedGame {
+  return scripted(
+    baseballV2EngineFactory,
+    { seats: SOLO_SEATS, durationType: "MINUTES", durationValue: 10 },
+    [
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((inning) => [
+        dart(inning, "OUTER_SINGLE"),
+        MISS,
+        MISS,
+      ]),
+      [dart(1, "TREBLE"), MISS, MISS],
+    ],
+  );
+}
+
 /** A 1v1 Baseball game: two innings each, the first seat ahead 5 runs to 4. */
 export function playBaseballDuel(): ScriptedGame {
   return scripted(baseballEngineFactory, { seats: DUO_SEATS }, [
@@ -635,12 +699,14 @@ export const SCRIPTED_GAMES: [string, () => ScriptedGame][] = [
   ["Score Training", playScoreTraining],
   ["Multiple Count-Up", playMultipleCountUp],
   ["Singles", playSingles],
+  ["Singles, timed", playTimedSingles],
   ["Doubles", playDoubles],
   ["Bob's 27", playBobs27],
   ["Shanghai", playShanghai],
   ["Around the Clock", playAroundTheClock],
   ["Baseball", playBaseball],
   ["Baseball 1v1", playBaseballDuel],
+  ["Baseball timed", playBaseballTimed],
   ["Nine Lives 1v1", playNineLivesDuel],
   ["Tactics 1v1", playTacticsDuel],
   ["Cricket 1v1", playCricketDuel],

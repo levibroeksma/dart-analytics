@@ -336,6 +336,12 @@ describe("cardForRuleset", () => {
     );
   });
 
+  it("maps Bull 500 V2 to the Bull 500 card", () => {
+    expect(cardForRuleset(GAME_CARDS, "BULL_500_V2")?.rulesetVersionKey).toBe(
+      "BULL_500_V1",
+    );
+  });
+
   it("resolves a ruleset with no card of its own to its game type's primary card", () => {
     expect(
       cardForRuleset(GAME_CARDS, "AROUND_THE_CLOCK_V2")?.rulesetVersionKey,
@@ -607,6 +613,12 @@ describe("sections", () => {
 });
 
 describe("cardForRuleset — Doubles Training Hard and Challenge", () => {
+  it("keeps a DOUBLES_TRAINING_V3 session on the Doubles Training card", () => {
+    expect(cardForRuleset(GAME_CARDS, "DOUBLES_TRAINING_V3")?.gameTypeKey).toBe(
+      "DOUBLES_TRAINING",
+    );
+  });
+
   it("keeps a DOUBLES_TRAINING_V2 session on the Doubles Training card", () => {
     const card = cardForRuleset(GAME_CARDS, "DOUBLES_TRAINING_V2");
     expect(card?.gameTypeKey).toBe("DOUBLES_TRAINING");

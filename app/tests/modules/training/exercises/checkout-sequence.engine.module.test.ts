@@ -312,3 +312,60 @@ describe("foldCheckoutSequenceState", () => {
     );
   });
 });
+
+describe("CheckoutSequenceEngine — 80 to 100 without a bull finish", () => {
+  const NO_BULL: CheckoutSequenceConfigData = {
+    ...CONFIG,
+    firstOutshot: 80,
+    bullFinish: false,
+  };
+  const T10 = dart(10, "TREBLE");
+
+  function engineAt(outshot: number): CheckoutSequenceEngine {
+    const engine = new CheckoutSequenceEngine(NO_BULL);
+    failAttempts(engine, outshot - 80);
+    return engine;
+  }
+
+  it("starts at 80 and ends after 100", () => {
+    const engine = engineAt(80);
+    expect(engine.state().currentOutshot).toBe(80);
+    failAttempts(engine, 21);
+    expect(engine.state()).toMatchObject({
+      attempts: 21,
+      currentOutshot: null,
+      status: "COMPLETE",
+    });
+  });
+
+  it("busts a bullseye that would finish, and leaves the attempt its second visit", () => {
+    const state = play(engineAt(80), [T10, BULL]);
+    expect(state).toMatchObject({
+      currentOutshot: 80,
+      remaining: 80,
+      attempts: 0,
+      checkouts: 0,
+      dartsInVisit: 0,
+    });
+  });
+
+  it("scores a bullseye that leaves a double", () => {
+    const state = play(engineAt(82), [BULL, D16]);
+    expect(state).toMatchObject({ currentOutshot: 83, checkouts: 1 });
+  });
+
+  it("still finishes on the bullseye without the setting", () => {
+    const engine = new CheckoutSequenceEngine({
+      ...NO_BULL,
+      bullFinish: undefined,
+    });
+    expect(play(engine, [T10, BULL])).toMatchObject({ checkouts: 1 });
+  });
+
+  it("refuses a first outshot other than 61 and 80", () => {
+    expect(
+      () =>
+        new CheckoutSequenceEngine({ ...NO_BULL, firstOutshot: 70 } as never),
+    ).toThrow();
+  });
+});
