@@ -2,19 +2,13 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
   formatRemaining,
-  finishTimedRunIfExpired,
   formatSeconds,
   maybeResumeCountdown,
   restartCountdown,
-  resumeTimedRun,
   startCountdown,
 } from "@lib/game/play-countdown";
 import { SegmentTimer } from "@modules/ui/segment-timer.module";
-import type {
-  CountdownGame,
-  ExpirableEngine,
-  TimedRunContext,
-} from "@lib/types";
+import type { CountdownGame, ExpirableEngine } from "@lib/types";
 
 function makeEngine(): ExpirableEngine {
   return { expireTimer: vi.fn() };
@@ -245,49 +239,5 @@ describe("restartCountdown", () => {
     expect(old.stop).not.toHaveBeenCalled();
     expect(ctx.timer).toBe(old);
     expect(ctx.$store.game.timerRemainingMs).toBeNull();
-  });
-});
-
-describe("timed runs", () => {
-  function makeRun(isComplete: boolean, game = freshGame()) {
-    return {
-      engine: { expireTimer: vi.fn(), isComplete: () => isComplete },
-      finished: false,
-      completionStatus: "idle",
-      timer: null,
-      $store: { game },
-      $watch: vi.fn(),
-      finishIfExpired: vi.fn(),
-      uploadAndCompleteSession: vi.fn(),
-    } as unknown as TimedRunContext;
-  }
-
-  it("uploads a run once the engine says it is over, and only once", async () => {
-    const open = makeRun(false);
-    await finishTimedRunIfExpired(open);
-    expect(open.finished).toBe(false);
-    const done = makeRun(true);
-    await finishTimedRunIfExpired(done);
-    await finishTimedRunIfExpired(done);
-    expect(done).toMatchObject({ finished: true, completionStatus: "pending" });
-    expect(done.uploadAndCompleteSession).toHaveBeenCalledOnce();
-  });
-
-  it("watches the expiry flag of a MINUTES run", async () => {
-    const run = makeRun(false, freshGame({ timerExpired: true }));
-    await resumeTimedRun(run, { durationType: "MINUTES", durationValue: 5 });
-    expect(run.engine?.expireTimer).toHaveBeenCalledOnce();
-    expect(run.$watch).toHaveBeenCalledWith(
-      "$store.game.timerExpired",
-      expect.any(Function),
-    );
-    expect(run.finishIfExpired).toHaveBeenCalledOnce();
-  });
-
-  it("leaves an untimed run alone", async () => {
-    const run = makeRun(false);
-    await resumeTimedRun(run, null);
-    await resumeTimedRun(run, { durationType: "UNTIMED", durationValue: null });
-    expect(run.$watch).not.toHaveBeenCalled();
   });
 });

@@ -5,11 +5,12 @@ import TimedRunFields from "./TimedRunFields.astro";
 
 // Lib
 import {
-  BULL_500_DEFAULT_MINUTES,
-  bull500DurationBounds,
-} from "@lib/game/bull-500-duration";
+  timedRunMinuteBounds,
+  TIMED_RUN_DEFAULT_MINUTES,
+} from "@lib/game/timed-run-duration";
 
 // Data
+const minutes = timedRunMinuteBounds();
 const lockedRows = [
   { label: "TARGET", value: "500" },
   { label: "LIVE SEGMENT", value: "20" },
@@ -28,8 +29,8 @@ const infoSection = {
 >
   <TimedRunFields
     slot="notes"
-    minutes={bull500DurationBounds()}
-    fallback={BULL_500_DEFAULT_MINUTES}
-    hint="A new run starts after each 500."
+    minutes={minutes}
+    defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+    hint={`${minutes.min}–${minutes.max} minutes. A new run starts after each 500.`}
   />
 </LockedSetupForm>

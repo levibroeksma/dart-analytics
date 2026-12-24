@@ -22,17 +22,15 @@ import {
 } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
-  finishTimedRunIfExpired,
-  formatRemaining,
-  restartCountdown,
   resumeTimedRun,
-} from "@lib/game/play-countdown";
+  startTimedRun,
+  timedRunActions,
+} from "@lib/game/timed-run-play";
 import type { Bull500EngineConfig, RulesetVersionKey } from "@lib/types";
 import type { Bull500State } from "@modules/types";
 import type {
   Bull500PlayContext,
   Bull500ResultsSnapshot,
-  CountdownConfig,
   GamePreviewSegment,
   MarksRing,
 } from "./types";
@@ -42,7 +40,6 @@ import {
   Bull500Engine,
   bull500VisitPoints,
   foldBull500State,
-  isTimedBull500,
 } from "@modules/game/bull-500.engine.module";
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
 
@@ -52,13 +49,6 @@ const RESUMABLE = new Set<RulesetVersionKey>(["BULL_500_V1", "BULL_500_V2"]);
 /** The version a snapshot's shape names: only V2 carries a duration. */
 function versionOf(config: Bull500EngineConfig): RulesetVersionKey {
   return "durationType" in config ? "BULL_500_V2" : "BULL_500_V1";
-}
-
-/** The countdown's view of a snapshot; null for V1, which has no clock. */
-function countdownOf(
-  config: Bull500EngineConfig | null,
-): CountdownConfig | null {
-  return config && "durationType" in config ? config : null;
 }
 
 /** Rebuilds the engine for the persisted session from the store's fact log. */
@@ -135,19 +125,6 @@ const bull500PlayMethods = {
     return seat.unlocked ? "Unlocked" : "Locked";
   },
 
-  isTimed(this: Bull500PlayContext): boolean {
-    const config = this.$store.game.configSnapshot;
-    return config !== null && isTimedBull500(config);
-  },
-
-  remainingLabel(this: Bull500PlayContext): string {
-    return formatRemaining(this.$store.game.timerRemainingMs);
-  },
-
-  finishIfExpired(this: Bull500PlayContext): Promise<void> {
-    return finishTimedRunIfExpired(this);
-  },
-
   isBullVisit(): boolean {
     return false;
   },
@@ -198,12 +175,7 @@ const bull500PlayResults = {
       (engine) => (engine instanceof Bull500Engine ? engine : null),
       variantsPlayAgain(key),
       () => resetTimerForPlayAgain(this),
-      (engine) =>
-        restartCountdown(
-          this,
-          countdownOf(this.$store.game.configSnapshot),
-          engine,
-        ),
+      (engine) => startTimedRun(this, engine),
     );
   },
 };
@@ -215,14 +187,11 @@ export function bull500Play() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: (context: Bull500PlayContext) =>
-        resumeTimedRun(
-          context,
-          countdownOf(context.$store.game.configSnapshot),
-        ),
+      afterInit: (context: Bull500PlayContext) => resumeTimedRun(context),
     }),
     ...playScreenActions(),
     ...timedPlayData(),
+    ...timedRunActions(),
 
     ring: "SINGLE" as MarksRing,
     ...bull500PlayMethods,

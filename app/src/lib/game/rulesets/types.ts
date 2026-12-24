@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { RALLY_COURSE_BOUNDS } from "../around-the-clock-course";
-import { aroundTheClockDurationBounds } from "../around-the-clock-duration";
-import { bull500DurationBounds } from "../bull-500-duration";
+import { timedRunMinuteBounds } from "../timed-run-duration";
 import { SPEED_MINUTES_MAX, SPEED_MINUTES_MIN } from "../five-oh-one-speed";
 import {
   FIVE_OH_ONE_STARTING_SCORE_MAX,
@@ -289,6 +288,16 @@ function singlesV4Refinement(
   }
 }
 
+/** The fields Singles Training V4 and V5 share, in schema order. */
+const singlesV4Fields = {
+  order_mode: singlesV2CommonFields.order_mode,
+  target_set: z.enum(["NUMBERS_AND_BULL", "NUMBERS_ONLY"]),
+  target_order: z.array(z.number().int()).min(20).max(21),
+  difficulty: z.enum(["EASY", "HARD", "EXTREME", "PROFESSIONAL"]),
+  scoring_mode: z.enum(["STANDARD", "ACCURACY", "ONE_EIGHTY"]),
+  ...singlesPointsFields,
+};
+
 /**
  * Singles Training V4 adds three options to V3: difficulty `PROFESSIONAL`
  * (all 3 darts of a visit must hit), `target_set` (`NUMBERS_ONLY` drops the
@@ -296,13 +305,23 @@ function singlesV4Refinement(
  * treble 3; the configured ring points are not read).
  */
 export const SinglesV4Config = z
+  .object(singlesV4Fields)
+  .strict()
+  .superRefine(singlesV4Refinement);
+
+/**
+ * Singles Training V5: V4 against the clock. A new run starts each time one
+ * ends, until `duration_value` minutes are up. Solo, by its seat cap.
+ */
+export const SinglesV5Config = z
   .object({
-    order_mode: singlesV2CommonFields.order_mode,
-    target_set: z.enum(["NUMBERS_AND_BULL", "NUMBERS_ONLY"]),
-    target_order: z.array(z.number().int()).min(20).max(21),
-    difficulty: z.enum(["EASY", "HARD", "EXTREME", "PROFESSIONAL"]),
-    scoring_mode: z.enum(["STANDARD", "ACCURACY", "ONE_EIGHTY"]),
-    ...singlesPointsFields,
+    ...singlesV4Fields,
+    duration_type: z.literal("MINUTES"),
+    duration_value: z
+      .number()
+      .int()
+      .min(timedRunMinuteBounds().min)
+      .max(timedRunMinuteBounds().max),
   })
   .strict()
   .superRefine(singlesV4Refinement);
@@ -711,7 +730,7 @@ export const Bull500V2Config = Bull500Config.extend({
   duration_type: z.enum(["UNTIMED", "MINUTES"]),
   duration_value: z.number().int().nullable(),
 }).superRefine((config, ctx) =>
-  refineOptionalMinutes(config, ctx, bull500DurationBounds()),
+  refineOptionalMinutes(config, ctx, timedRunMinuteBounds()),
 );
 
 /** Gotcha V1 locks its target at 301; the config only carries it. */
@@ -944,7 +963,7 @@ function refineClockDuration(
   val: { duration_type: "UNTIMED" | "MINUTES"; duration_value: number | null },
   ctx: z.RefinementCtx,
 ): void {
-  refineOptionalMinutes(val, ctx, aroundTheClockDurationBounds());
+  refineOptionalMinutes(val, ctx, timedRunMinuteBounds());
 }
 
 /**
@@ -1124,6 +1143,7 @@ export type RulesetVersionKey =
   | "SINGLES_V2"
   | "SINGLES_V3"
   | "SINGLES_V4"
+  | "SINGLES_V5"
   | "DOUBLES_TRAINING_V1"
   | "DOUBLES_TRAINING_V2"
   | "501_V1"
@@ -1208,6 +1228,7 @@ export const RULESET_CONFIGS: Record<
   SINGLES_V2: SinglesV2Config,
   SINGLES_V3: SinglesV3Config,
   SINGLES_V4: SinglesV4Config,
+  SINGLES_V5: SinglesV5Config,
   DOUBLES_TRAINING_V1: DoublesTrainingConfig,
   DOUBLES_TRAINING_V2: DoublesTrainingV2Config,
   "501_V1": FiveOhOneConfig,
@@ -1300,6 +1321,7 @@ export type SinglesConfigData = z.infer<typeof SinglesConfig>;
 export type SinglesV2ConfigData = z.infer<typeof SinglesV2Config>;
 export type SinglesV3ConfigData = z.infer<typeof SinglesV3Config>;
 export type SinglesV4ConfigData = z.infer<typeof SinglesV4Config>;
+export type SinglesV5ConfigData = z.infer<typeof SinglesV5Config>;
 export type DoublesTrainingConfigData = z.infer<typeof DoublesTrainingConfig>;
 export type DoublesTrainingV2ConfigData = z.infer<
   typeof DoublesTrainingV2Config
@@ -1426,6 +1448,12 @@ export type SinglesV4Snapshot = {
   pointsSingle: SinglesV4ConfigData["points_single"];
   pointsDouble: SinglesV4ConfigData["points_double"];
   pointsTreble: SinglesV4ConfigData["points_treble"];
+};
+
+/** Singles Training V5: V4's fields plus the clock. */
+export type SinglesV5Snapshot = SinglesV4Snapshot & {
+  durationType: SinglesV5ConfigData["duration_type"];
+  durationValue: SinglesV5ConfigData["duration_value"];
 };
 
 export type DoublesTrainingSnapshot = {

@@ -6,7 +6,11 @@ import {
 } from "@services/routines/game-step";
 import { RULESET_CAPABILITIES } from "@lib/game/rulesets/capabilities";
 import { getRulesetValidator } from "@services/rulesets/registry";
-import { AroundTheClockV2Config, Bull500V2Config } from "@lib/types";
+import {
+  AroundTheClockV2Config,
+  Bull500V2Config,
+  SinglesV5Config,
+} from "@lib/types";
 
 describe("routine game steps", () => {
   it("lists exactly the timed-mode games", () => {
@@ -15,6 +19,7 @@ describe("routine game steps", () => {
       "AROUND_THE_CLOCK_V2",
       "BULL_500_V2",
       "SCORE_TRAINING_V1",
+      "SINGLES_V5",
       "TUOD_V1",
     ]);
   });
@@ -70,9 +75,22 @@ describe("routine game steps", () => {
       duration_type: "MINUTES",
       duration_value: 8,
     });
+    const singles: Record<string, unknown> = {
+      order_mode: "LOW_TO_HIGH",
+      target_set: "NUMBERS_ONLY",
+      target_order: Array.from({ length: 20 }, (_, i) => i + 1),
+      difficulty: "EASY",
+      scoring_mode: "STANDARD",
+    };
+    ROUTINE_GAME_STEPS.SINGLES_V5.applyStepDuration(singles, 12);
+    expect(SinglesV5Config.safeParse(singles).success).toBe(true);
+    expect(singles).toMatchObject({
+      duration_type: "MINUTES",
+      duration_value: 12,
+    });
   });
 
-  it("bounds come from each game's own duration helper, and agree across all games (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
+  it("bounds come from each game's own duration helper, and agree across all of them (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
     expect(ROUTINE_GAME_STEPS.TUOD_V1.minuteBounds).toEqual({
       min: 3,
       max: 30,
@@ -86,6 +104,10 @@ describe("routine game steps", () => {
       max: 30,
     });
     expect(ROUTINE_GAME_STEPS.AROUND_THE_CLOCK_V2.minuteBounds).toEqual({
+      min: 3,
+      max: 30,
+    });
+    expect(ROUTINE_GAME_STEPS.SINGLES_V5.minuteBounds).toEqual({
       min: 3,
       max: 30,
     });

@@ -204,6 +204,7 @@ describe("bull500Setup", () => {
       ["below the floor", 1, 3],
       ["past the ceiling", 45, 30],
       ["in range", 15, 15],
+      ["emptied", "", 10],
     ])("starts a timed session: %s minutes", async (_label, typed, sent) => {
       const setup = createSetup({ presets: [STANDARD_PRESET] });
       setup.durationType = "MINUTES";

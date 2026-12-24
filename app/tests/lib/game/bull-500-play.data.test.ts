@@ -350,6 +350,12 @@ describe("bull500Play timed", () => {
     expect(ctx.remainingLabel()).toBe("01:30");
   });
 
+  it("starts no countdown for a V1 session, which has no clock", async () => {
+    const ctx = await started();
+    expect(ctx.timer).toBeNull();
+    expect(ctx.$watch).not.toHaveBeenCalled();
+  });
+
   it("names the run and then the best run in the subtitle", async () => {
     const ctx = await started(TIMED_GAME);
     expect(ctx.subtitle()).toBe("Run 1 · First to 500");

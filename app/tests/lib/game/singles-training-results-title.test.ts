@@ -30,6 +30,22 @@ describe("singlesTrainingResultsTitle", () => {
     );
   });
 
+  it("names the run and target the clock stopped a timed run on", () => {
+    const resultsSnapshot = {
+      winningSideKey: null,
+      seats: [
+        {
+          participantRef: "p1",
+          status: "COMPLETE" as const,
+          timed: { runNumber: 3, targetAtEnd: "BULL" },
+        },
+      ],
+    };
+    expect(singlesTrainingResultsTitle(soloSeats, resultsSnapshot)).toBe(
+      "Time — run 3, on BULL",
+    );
+  });
+
   it("returns the 1v1 miss title when the owner lost", () => {
     const resultsSnapshot = {
       winningSideKey: "B",

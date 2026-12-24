@@ -65,7 +65,7 @@ function isClosed(turn: { darts: readonly DartFact[] }): boolean {
 }
 
 /** Whether a session runs on a clock (V2 `MINUTES`), starting a new run after each 500. */
-export function isTimedBull500(config: Bull500EngineConfig): boolean {
+function isTimedBull500(config: Bull500EngineConfig): boolean {
   return "durationType" in config && config.durationType === "MINUTES";
 }
 

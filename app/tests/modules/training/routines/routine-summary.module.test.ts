@@ -11,6 +11,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseSinglesTraining,
   summariseBull500,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
@@ -30,6 +31,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  SinglesTrainingSeatResult,
 } from "@lib/types";
 
 function dart(
@@ -315,6 +317,23 @@ describe("summariseAroundTheClock", () => {
       { label: "Laps", value: "—" },
       { label: "Reached", value: "—" },
     ]);
+  });
+});
+
+describe("summariseSinglesTraining", () => {
+  const seat = {
+    accuracy: "50.00%",
+    timed: { runsCompleted: 0, bestRun: 12, runNumber: 1, targetAtEnd: "5" },
+  } as SinglesTrainingSeatResult;
+  const valuesOf = (result: SinglesTrainingSeatResult) =>
+    summariseSinglesTraining(result).rows.map((row) => row.value);
+
+  it("reports runs completed, the best run and accuracy", () => {
+    expect(valuesOf(seat)).toEqual(["0", "12", "50.00%"]);
+  });
+
+  it("falls back to an em dash when the run was not timed", () => {
+    expect(valuesOf({ ...seat, timed: null })).toEqual(["—", "—", "50.00%"]);
   });
 });
 

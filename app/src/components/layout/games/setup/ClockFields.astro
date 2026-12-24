@@ -14,9 +14,9 @@ import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
 import {
-  aroundTheClockDurationBounds,
-  AROUND_THE_CLOCK_DEFAULT_MINUTES,
-} from "@lib/game/around-the-clock-duration";
+  timedRunMinuteBounds,
+  TIMED_RUN_DEFAULT_MINUTES,
+} from "@lib/game/timed-run-duration";
 import {
   CLOCK_DIFFICULTY,
   CLOCK_DIRECTIONS,
@@ -25,7 +25,7 @@ import {
 } from "@lib/game/around-the-clock-options.data";
 
 // Data
-const minutes = aroundTheClockDurationBounds();
+const minutes = timedRunMinuteBounds();
 ---
 
 <div
@@ -77,13 +77,14 @@ const minutes = aroundTheClockDurationBounds();
     <ToggleSetting {...CLOCK_ON_FAIL} />
   </div>
   <div
+    class="flex flex-col gap-4"
     x-show="!lives"
     x-cloak
   >
     <TimedRunFields
       minutes={minutes}
-      fallback={AROUND_THE_CLOCK_DEFAULT_MINUTES}
-      hint="In 1v1 you share the clock."
+      defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+      hint={`${minutes.min}–${minutes.max} minutes. In 1v1 you share the clock.`}
     />
   </div>
 </div>

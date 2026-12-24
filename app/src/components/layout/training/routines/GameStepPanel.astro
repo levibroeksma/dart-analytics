@@ -1,43 +1,38 @@
 ---
 /**
- * One game step on the routine play page: the panel's `x-if`, the game's own
- * `x-data` scope, its subtitle line, the game screen (default slot, hidden
- * once `finished`) and the step's completion states.
- * @param {StepPanel} panel The adapter panel this block draws
+ * Presentational — one routine game step on the play page: the step's
+ * `x-data="game"` scope, its subtitle line, the game's own screen and confirm
+ * gates (the slot), and the completion states every game step ends with.
+ * @param {string} [description] Finish-confirm text; omit when the game has no
+ *   `showFinishConfirm` gate
  * @param {string} savingText Saving-block copy
- * @param {string} [description] Finish-confirm text; omit without that gate
+ * @slot default The game's play screen and its own dialogs
  */
 interface Props {
-  panel: StepPanel;
-  savingText: string;
   description?: string;
+  savingText: string;
 }
 
-// Types
-import type { StepPanel } from "@lib/types";
-
 // Props
-const { panel, savingText, description }: Props = Astro.props;
+const { description, savingText }: Props = Astro.props;
 
 // Components
 import RoutineCompletionStates from "./RoutineCompletionStates.astro";
 ---
 
-<template x-if={`adapter?.panel === '${panel}' && game`}>
-  <div
-    x-data="game"
-    class="flex min-h-0 flex-1 flex-col"
-  >
-    <div class="flex items-center justify-between gap-2">
-      <p
-        class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
-        x-text="subtitle()"
-      ></p>
-    </div>
-    <slot />
-    <RoutineCompletionStates
-      description={description}
-      savingText={savingText}
-    />
+<div
+  x-data="game"
+  class="flex min-h-0 flex-1 flex-col"
+>
+  <div class="flex items-center justify-between gap-2">
+    <p
+      class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
+      x-text="subtitle()"
+    ></p>
   </div>
-</template>
+  <slot />
+  <RoutineCompletionStates
+    description={description}
+    savingText={savingText}
+  />
+</div>
