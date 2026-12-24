@@ -5,6 +5,7 @@ import { aroundTheClockV5Validator } from "./around-the-clock/around-the-clock.v
 import { baseballValidator } from "./baseball/baseball.validator";
 import { bobs27Validator } from "./bobs27/bobs27.validator";
 import { bobs27V2Validator } from "./bobs27/bobs27.validator";
+import { bobs27V3Validator } from "./bobs27/bobs27.validator";
 import { cricketValidator } from "./cricket/cricket.validator";
 import { killerValidator } from "./killer/killer.validator";
 import { aceValidator } from "./ace/ace.validator";
@@ -70,6 +71,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SCORE_TRAINING_V2: scoreTrainingV2Validator,
   BOBS27_V1: bobs27Validator,
   BOBS27_V2: bobs27V2Validator,
+  BOBS27_V3: bobs27V3Validator,
   SINGLES_V1: singlesTrainingValidator,
   SINGLES_V2: singlesTrainingV2Validator,
   SINGLES_V3: singlesTrainingV3Validator,
