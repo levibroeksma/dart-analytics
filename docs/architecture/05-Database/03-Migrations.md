@@ -2,7 +2,7 @@
 status: canonical
 scope: database/migrations
 read-when: adding migrations, understanding the chain
-updated: 2026-10-30
+updated: 2026-12-24
 -->
 
 # Database Migration Strategy
@@ -202,13 +202,13 @@ DROP EXTENSION IF EXISTS pg_stat_statements;
 
 # Migration Naming
 
-Migration files use:
+A new migration uses a UTC timestamp, which `npm run db:new -- migration <description>` writes:
 
 ```
-<number>_<description>.sql
+YYYYMMDDHHMMSS_<description>.sql
 ```
 
-Numbers use a four-digit zero-padded prefix.
+The numbered files `0001`–`0058` are frozen and keep their names.
 
 Examples:
 
@@ -222,12 +222,29 @@ Examples:
 
 Rules:
 
-- numbers are sequential
+- never pick a number for a new file
+- the header names the file and states its purpose; the file needs no section in this document
 - names describe responsibility
 - files are never renamed after execution
 - previous migrations are never rewritten after execution
 
 Before first deployment, defects in unapplied migrations may be corrected in place. After a migration has been applied to any shared environment, corrections require a new migration.
+
+---
+
+# Migration Order
+
+dbmate applies pending files sorted by name. It reads the version from the text before the first `_`, so every timestamp sorts after `0058`. (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+
+Known limit: a file with an older timestamp can reach `main` after a newer one. dbmate still applies it. Production then has the landing order, and a fresh database has the name order. The end result differs only when both files change the same object, for example the same view, constraint or seed row.
+
+Before you merge a migration or seed:
+
+1. Update the branch from `main`.
+2. Look for a file on `main` with a later timestamp that changes the same object.
+3. If there is one, give your unmerged file a new timestamp and base its content on the file on `main`.
+
+If a shared database has already applied your file, do not rename it. Write a new migration instead. Never add dbmate's `--strict` option: it refuses every older timestamp.
 
 ---
 
@@ -1320,7 +1337,7 @@ Existing:
 New change:
 
 ```
-0017_add_dart_coordinates.sql
+20270104093000_add_dart_coordinates.sql
 ```
 
 ---
@@ -1405,7 +1422,7 @@ All seed rows supply explicit fixed identifiers.
 
 ## 0007_ruleset_version_capabilities.sql
 
-Declares which capture/input mode combination each ruleset version supports, mirroring `app/src/lib/game/rulesets/capabilities.ts`; a parity test and `database/verification/0007_capability_seed_checks.sql` prove the two agree. Must run before migration `0020` adds the composite foreign key from `exercise_sessions`.
+Declares which capture/input mode combination each older ruleset version supports; a new ruleset declares its rows in its own seed (2026-12-24). Together the seeds mirror `app/src/lib/game/rulesets/capabilities.ts`; a parity test and `database/verification/0007_capability_seed_checks.sql` prove the two agree. Must run before migration `0020` adds the composite foreign key from `exercise_sessions`.
 
 ## 0014_exercise_types.sql
 
@@ -1541,7 +1558,7 @@ AI agents modifying the database must:
 
 1. Inspect existing migrations before creating changes.
 2. Never modify executed migrations.
-3. Create new numbered migrations.
+3. Create new migrations with `npm run db:new`.
 4. Follow naming conventions.
 5. Separate schema and seed changes.
 6. Add constraints deliberately.

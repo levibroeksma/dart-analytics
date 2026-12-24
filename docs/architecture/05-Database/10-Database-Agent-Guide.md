@@ -2,7 +2,7 @@
 status: canonical
 scope: database/agent-rules
 read-when: before any SQL, migration, seed, or view work
-updated: 2026-11-07
+updated: 2026-12-24
 -->
 
 # Database Agent Guide
@@ -91,9 +91,10 @@ No `multiplier` column (derived from zone). Recreational capture may omit dart r
 ## 6. Migrations
 
 - One responsibility per file
-- Four-digit prefix; next free number after the highest in `database/migrations/`
+- Created with `npm run db:new -- migration <slug>`: a UTC timestamp name, never a number (2026-12-24, [pending:timestamp-names-for-migrations-and-seeds])
+- Before the merge, check the order against `main`: `03-Migrations.md` § "Migration Order"
 - Schema in migrations; reference data in seeds
-- **Never modify an applied migration** — create a migration with the next unused number instead
+- **Never modify an applied migration** — create a new migration instead
 - Before first deployment only: in-place correction of unapplied migrations is permitted
 - No `BEGIN`/`COMMIT` in migrations (dbmate wraps each section in a transaction); seeds keep explicit `BEGIN`/`COMMIT`
 - Trigger with `trg_` prefix, its function with `fn_` prefix — `0038` is this chain's only trigger (`trg_routine_steps_duration_bounds`/`trg_routine_templates_duration_bounds`, both backed by one `fn_routine_templates_duration_bounds()`), so treat this as the convention going forward, not a survey of existing usage. D310 covers `chk_`/`fk_`/`uq_` constraint naming only — it does not name triggers or functions. (2026-09-19, D334)
@@ -141,7 +142,7 @@ Answer these questions:
 
 ```
 [ ] One clear responsibility
-[ ] Numbered sequentially after the current chain end (see `database/migrations/`)
+[ ] Timestamp name from `npm run db:new`; header states the purpose
 [ ] No BEGIN/COMMIT (dbmate owns the transaction)
 [ ] FK constraints with fk_ prefix
 [ ] CHECK constraints with chk_ prefix
@@ -150,7 +151,7 @@ Answer these questions:
 [ ] Indexes only with documented query pattern (idx_ prefix)
 [ ] No seed data in migration file
 [ ] 06-Database-Specification.md updated if entities change
-[ ] 03-Migrations.md updated if chain changes
+[ ] No later-named file on `main` changes the same object (`03-Migrations.md` § "Migration Order")
 ```
 
 ---
@@ -158,13 +159,14 @@ Answer these questions:
 # Seed Checklist
 
 ```
-[ ] Fixed explicit ids (SMALLINT for lookups, UUID ranges for domain)
+[ ] Timestamp name from `npm run db:new`; header states the purpose
+[ ] Fixed explicit ids (SMALLINT for lookups; for domain rows a literal UUIDv7 that you generate once)
 [ ] Idempotent (ON CONFLICT DO NOTHING for inserts; a primary-key-targeted UPDATE also qualifies)
 [ ] System templates: is_system_template = TRUE, player_id IS NULL
 [ ] No user data, no runtime history, no test data
 ```
 
-Current seeds: see the Seed Order list in `database/README.md` (the single source).
+How to add a seed, and which seeds depend on each other: `database/README.md`.
 
 ---
 
@@ -190,10 +192,12 @@ Current seeds: see the Seed Order list in `database/README.md` (the single sourc
 
 Optional input: `docs/game-rules/rulesets/<game>.md` — a human-authored, non-canonical description of how the game is played, if one exists. Translate it into the steps below via a `superpowers:brainstorming` session; it is not itself part of this procedure's output.
 
+All rows of steps 1–5 go in one new seed (`npm run db:new -- seed <slug>`). A literal UUIDv7 that the command prints identifies each new row. (2026-12-24)
+
 1. Seed row in `game_types` (UUID + implementation_key)
 2. Seed feature mappings in `game_type_features`
-3. Seed `ruleset_versions` row
-4. Seed `configuration_templates` presets in `0002` or new seed
+3. Seed `ruleset_versions` row, then its `ruleset_version_capabilities` rows in the same file (SQL block in `database/README.md` § "Add A File"); mirror them in `capabilities.ts`
+4. Seed `configuration_templates` presets
 5. Seed `exercise_templates` if needed
 6. Shared configuration schema for the ruleset version in `app/src/lib/game/rulesets/types.ts` — one `.strict()` Zod object; a refinement there also needs an entry in `refinement-contract.ts` (`scripts/check-refinement-coverage.sh`)
 7. Server-side validator under `app/src/services/rulesets/<game>/`, parsing with that shared schema and enforcing the capture/input-mode matrix, registered in `services/rulesets/registry.ts` — without it `POST /api/sessions` rejects every session for the game
@@ -205,20 +209,20 @@ Steps 1–5 are the only database work; 6–9 live in `app/` and are listed here
 
 ## Add a column to runtime table
 
-1. New migration with the next unused number (currently `0017_add_<column>.sql`)
+1. New migration: `npm run db:new -- migration add_<column>`
 2. Update `06-Database-Specification.md` entity section
 3. Update views if API needs the column
-4. Update `03-Migrations.md` chain
+4. State the purpose in the migration header
 
 ## Add a new view
 
-1. New migration (or extend `0009` only if not yet applied anywhere)
+1. New migration: `npm run db:new -- migration <view>`
 2. Document in `05-Views/00-Overview.md` and `06-Database-Specification.md` Read Model Layer
 3. API repository reads the view
 
 ## Add a new lookup value
 
-1. Add row to appropriate seed file with next available SMALLINT id
+1. Add the row in a new seed with the next available SMALLINT id. Two open pull requests can claim the same id; `scripts/check-seed-ids.sh` fails the second one
 2. Document in `06-Database-Specification.md` entity section
 3. No migration needed if table already exists
 
@@ -231,8 +235,8 @@ docs/
 ├── architecture/05-Database/     # Handbook + specification
 └── ...
 database/
-├── migrations/0001–0058.sql
-└── seeds/0001–0046.sql            # run order and per-file purpose in `database/README.md`
+├── migrations/    # 0001–0058, then YYYYMMDDHHMMSS_<slug>.sql
+└── seeds/         # same naming; purpose in each file header
 ```
 
 ---
