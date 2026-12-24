@@ -1,4 +1,4 @@
-Baseball Darts timed mode, playable as a routine step ([pending:baseball-v2-timed]):
+Baseball Darts timed mode, playable as a routine step (D0663):
 
 - New ruleset version `BASEBALL_V2` (seed `20261224183516_baseball_v2_ruleset.sql`, with its 2 capability rows and one GAME exercise template). It is the solo timed mode alone. Nine innings and 1v1 stay on `BASEBALL_V1`.
 - `baseball.engine.module.ts` serves both keys. A timed seat carries `games` (ended, completed, best) and starts its next game when inning 9 closes.
