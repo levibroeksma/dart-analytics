@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — the Bull 500 step on the routine play page
+ */
+
+// Components
+import Bull500 from "@components/layout/games/interfaces/Bull500.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:BULL_500_V2' && game">
+  <GameStepPanel savingText="Saving your Bull 500 session…">
+    <Bull500
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

@@ -27,9 +27,9 @@ function read(relativePath: string): string {
 }
 
 const standalonePage = read("../../../src/pages/games/tuod/play/index.astro");
-const routinePage = read(
-  "../../../src/pages/training/routines/play/index.astro",
-);
+const STEPS = "../../../src/components/layout/training/routines/games";
+const tuodStep = read(`${STEPS}/TenUpOneDownStep.astro`);
+const fiveOhOneStep = read(`${STEPS}/FiveOhOneStep.astro`);
 const completionStates = read(
   "../../../src/components/layout/training/routines/RoutineCompletionStates.astro",
 );
@@ -92,14 +92,14 @@ describe("Balanced Training's Finishing step", () => {
       expect(standalonePage).toContain(`x-show="${flag}"`);
       expect(standalonePage).toContain(dialog);
 
-      const scope = tuodGateMarkup(routinePage);
+      const scope = tuodGateMarkup(tuodStep);
       expect(scope).toContain(`x-show="${flag}"`);
       expect(scope).toContain(dialog);
     },
   );
 
   it("hands its finish dialog the store's own confirm and cancel", () => {
-    const scope = tuodGateMarkup(routinePage);
+    const scope = tuodGateMarkup(tuodStep);
 
     expect(scope).toContain('onConfirm="confirmFinish()"');
     expect(scope).toContain('onCancel="cancelFinish()"');
@@ -109,7 +109,7 @@ describe("Balanced Training's Finishing step", () => {
 describe("the Speed 501 step", () => {
   it("mounts the same confirms the standalone 501 page mounts", () => {
     const standalone = read("../../../src/pages/games/501/play/index.astro");
-    const step = routinePage
+    const step = fiveOhOneStep
       .match(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g)
       ?.find((panel) => panel.includes("<FiveOhOne\n"));
     expect(standalone).toContain("<FiveOhOneConfirms");

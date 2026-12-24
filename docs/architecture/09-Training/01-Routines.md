@@ -584,15 +584,17 @@ Game Ruleset
 
 The exercise remains responsible for the exercise lifecycle and duration, while the game engine remains responsible for game mechanics.
 
-**Delegation boundary (implemented, migration `0040`; 2026-09-20):** a GAME step's own duration *is* the game's native timed-mode clock — not a separate step timer running alongside it — so the step's `ExerciseEngine` layer never wraps or races the `GameEngine`'s own expiry; the game ends the way its standalone timer would, and that end is the step's end. The server resolves this per step from a small eligibility table (`ROUTINE_GAME_STEPS`, `app/src/services/routines/game-step.ts`), keyed by the game ruleset version the step's template pins (`exercise_templates.game_ruleset_version_id`, §7's Template Layer chapter); the client mirrors it with its own adapter table (`STEP_ADAPTERS`, `app/src/lib/training/routines/adapters/step-adapter.registry.ts`, `07-Frontend/04-Modules-And-OOP.md`). The two tables are hand-mirrored, never a shared import — the client may never import server code — and are kept in agreement only by `step-adapter.registry.test.ts`, not by the type system.
+**Delegation boundary (implemented, migration `0040`; 2026-09-20):** a GAME step's own duration *is* the game's native timed-mode clock — not a separate step timer running alongside it — so the step's `ExerciseEngine` layer never wraps or races the `GameEngine`'s own expiry; the game ends the way its standalone timer would, and that end is the step's end. The server resolves this per step from a small eligibility table (`ROUTINE_GAME_STEPS`, `app/src/services/routines/game-step.ts`, collected from the files in `games/` beside it), keyed by the game ruleset version the step's template pins (`exercise_templates.game_ruleset_version_id`, §7's Template Layer chapter); the client mirrors it with its own adapter table (`STEP_ADAPTERS`, `app/src/lib/training/routines/adapters/step-adapter.registry.ts`, `07-Frontend/04-Modules-And-OOP.md`). The client may never import server code, so the two halves are never a shared import; `game-step.registry.test.ts` keeps them and the play page's panels equal.
+
+**One file per game (2026-12-24, [pending:one-file-per-routine-game-step]):** a routine game is three new files and one test, and edits no shared list: `app/src/lib/training/routines/games/<game>.game-step.ts` (labels, play factory, summary rows), `app/src/services/routines/games/<game>.game-step.ts` (minute bounds), `app/src/components/layout/training/routines/games/<Game>Step.astro` (its panel, for panel key `GAME:<ruleset version>`) and `app/tests/lib/training/routines/games/<game>.game-step.test.ts`. `import.meta.glob` collects each folder.
 
 A game is routine-eligible only when all of the following hold at once:
 
 - it has a native timed mode, so a step's minutes translate into that mode's own duration keys rather than a bolt-on clock;
 - its ruleset version declares both `ANALYTICS` and `VISUAL_BOARD` in `RULESET_CAPABILITIES` (§13);
-- the ruleset version key is listed in **both** `ROUTINE_GAME_STEPS` (server) and `STEP_ADAPTERS` (client).
+- the ruleset version has its file in each of the three `games/` folders.
 
-Currently eligible: `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (2026-09-24, D360), `SINGLES_V5` (2026-12-24, D0654), `BOBS27_V3` and `501_V3` (2026-12-24, D0655), `BULL_500_V2` (2026-12-24, D0658), `SHANGHAI_V4` (2026-12-24, D0657), `DOUBLES_TRAINING_V3` (2026-12-24, D0659). `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
+The eligible games are the files in those folders; no document lists them. `501_V3` is eligible with a time limit only (Speed 501): the step writes its minutes as the limit. `121_V1` (TARGET-only, no timed mode) is not eligible. A template pins exactly one eligible ruleset version; the pin is copied onto the session's configuration snapshot at Training start, the same as every other template value (§18) — it is never resolved independently on the session.
 
 ---
 
@@ -1230,6 +1232,8 @@ game:
 
 The exercise engine orchestrates the exercise while delegating game mechanics to the 501 `GameEngine`.
 
+A new game's GAME templates are described in that game's own rules file (`docs/game-rules/rulesets/`), not here, so parallel game branches do not edit the same place. The paragraphs below cover the templates seeded before that rule (2026-12-24).
+
 **Implemented (seed `0022`; 2026-09-20):** three GAME templates are seeded, each pinning one routine-eligible ruleset version (§11) — Finishing, pinned to `TUOD_V1` (seed `0021`); Score Training (timed), pinned to `SCORE_TRAINING_V1`; and 121 (timed), pinned to game type `ONE_TWENTY_ONE`'s `121_V2`. See §11 for the eligibility rule these three satisfy and `05-Database/06-Spec/02-Template-Layer.md` for the schema.
 
 **Implemented (seed `0028`; 2026-09-24):** three more GAME templates pin `AROUND_THE_CLOCK_V2` — Around the Clock 1, 2 and 3 darts: outer single only, low → high, the matching Intermediate/Hard/Pro difficulty, 10 minutes by default (the step's minutes replace it). The step reuses the standalone play surface (`app/src/components/layout/games/interfaces/AroundTheClock.astro`) and summarises laps, target reached and accuracy.
@@ -1564,7 +1568,7 @@ Adding a new game should continue to follow the existing GameEngine architecture
 
 A game-backed exercise should compose the existing game engine rather than duplicating its mechanics.
 
-A new game does not automatically become a routine step: §11's eligibility rule — native timed mode, `ANALYTICS`+`VISUAL_BOARD` capabilities, and an entry in both `ROUTINE_GAME_STEPS` and `STEP_ADAPTERS` — is what a game must additionally satisfy, and both tables are a deliberate manual step, not something the game-wiring pipeline (`07-Frontend/09-Adding-A-Game.md`) does for it. <!-- 2026-09-20 -->
+A new game does not automatically become a routine step: §11's eligibility rule — native timed mode, `ANALYTICS`+`VISUAL_BOARD` capabilities, and its files in the three `games/` folders — is what a game must additionally satisfy, and adding them is a deliberate manual step, not something the game-wiring pipeline (`07-Frontend/09-Adding-A-Game.md`) does for it. <!-- 2026-09-20 -->
 
 ---
 

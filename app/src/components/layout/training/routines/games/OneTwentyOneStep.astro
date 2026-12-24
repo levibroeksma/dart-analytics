@@ -1,0 +1,48 @@
+---
+/**
+ * Presentational — the 121 step on the routine play page
+ */
+
+// Components
+import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
+import CheckoutConfirm from "@components/layout/games/CheckoutConfirm.astro";
+import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
+import InlayRow from "@components/ui/InlayRow.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:121_V2' && game">
+  <GameStepPanel savingText="Saving your 121 session…">
+    <OneTwentyOne
+      x-show="!finished"
+      x-cloak
+    />
+    {/* 121's own confirm gates, same wiring as `games/121/play`. */}
+    <div
+      x-show="showDoubleConfirm"
+      x-cloak
+    >
+      <CheckoutConfirm />
+    </div>
+    <div
+      x-show="showSessionFinishConfirm"
+      x-cloak
+    >
+      <ConfirmDialog
+        titleId="routine-session-finish-confirm-title"
+        title="Check out 170?"
+        description="This checkout wins the session. Confirm to save and finish, or cancel to reconsider."
+        cancelLabel="Cancel"
+        confirmLabel="Check out"
+        onCancel="cancelSessionFinish()"
+        onConfirm="confirmSessionFinish()"
+        dismissible={false}
+      >
+        <InlayRow
+          slot="context"
+          rowExpr="stepContextRow()"
+        />
+      </ConfirmDialog>
+    </div>
+  </GameStepPanel>
+</template>
