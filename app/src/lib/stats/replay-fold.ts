@@ -69,6 +69,8 @@ import "@modules/training/exercises/checkout-tiers.engine.module";
 import "@modules/training/exercises/jdc-challenge.engine.module";
 import "@modules/training/exercises/close-sequence.engine.module";
 import "@modules/training/exercises/exact-total.engine.module";
+import "@modules/training/exercises/cricket-numbers.engine.module";
+import "@modules/training/exercises/double-down.engine.module";
 import "@modules/training/exercises/switching-chain.engine.module";
 import "@modules/training/exercises/switching.engine.module";
 import "@modules/training/exercises/target-scoring.engine.module";
