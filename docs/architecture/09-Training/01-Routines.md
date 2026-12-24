@@ -1160,7 +1160,7 @@ hits to close (fixed): 2 in one visit
 
 Three darts at the current target per visit, also after it closed. Two hits close it. A hit with only the last dart carries over; the next visit's first dart completes it or drops it. The run ends when the bullseye closes; a perfect run is 60 darts. Rules: `docs/game-rules/training/exercises/mikkos-megatrain.md`.
 
-**Implemented** (`CLOSE_SEQUENCE_V1`, `app/src/modules/training/exercises/close-sequence.engine.module.ts`, seed `0102`): empty configuration; folds through the Track kernel, one path step per closed target ([pending:close-sequence-exercise]). Each dart stores the target's bed as intent. `ends` finishes the run and the step completes through `COMPLETES_ON_DART`; the step headline is `finishDarts`, the fewest darts of a finished run. A run cut by the timer keeps its darts and closed targets and supplies no headline. Routine step only in V1 (2026-12-24).
+**Implemented** (`CLOSE_SEQUENCE_V1`, `app/src/modules/training/exercises/close-sequence.engine.module.ts`, seed `0102`): empty configuration; folds through the Track kernel, one path step per closed target (D0645). Each dart stores the target's bed as intent. `ends` finishes the run and the step completes through `COMPLETES_ON_DART`; the step headline is `finishDarts`, the fewest darts of a finished run. A run cut by the timer keeps its darts and closed targets and supplies no headline. Routine step only in V1 (2026-12-24).
 
 ---
 
