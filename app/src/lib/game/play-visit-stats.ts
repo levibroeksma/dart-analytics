@@ -201,3 +201,11 @@ export function dartsLeftForSeat(
   }
   return maxDartsPerTurn - (last.darts?.length ?? 0);
 }
+
+/** Darts per successful attempt to one decimal; a dash before the first success. */
+export function dartsPerSuccessDisplay(
+  successDarts: number,
+  successes: number,
+): string {
+  return successes === 0 ? "—" : (successDarts / successes).toFixed(1);
+}

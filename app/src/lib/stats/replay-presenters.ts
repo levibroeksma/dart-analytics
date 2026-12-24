@@ -41,6 +41,7 @@ import {
   CRICKET_OBJECTIVES,
   effectiveMarks,
 } from "@modules/game/cricket.engine.module";
+import { dartsFromOpening, x01RulesOf } from "@modules/game/x01-rules.module";
 import { TACTICS_OBJECTIVES } from "@modules/game/tactics.engine.module";
 import { MICKEY_MOUSE_OBJECTIVES } from "@modules/game/mickey-mouse.engine.module";
 import { prisonerDartResults } from "@modules/game/prisoner.engine.module";
@@ -232,12 +233,17 @@ function seatPresenter<TSeat extends SeatState>(
  * 501, read as `five-oh-one-play.data.ts` does (`remainingScoreFor`,
  * `legsWonFor`). A bust is the visit its engine counted as zero though its
  * darts scored (`checkoutAttemptCount`), so a keypad visit, which has no
- * darts, is never flagged.
+ * darts, is never flagged a bust. A visit that leaves its seat closed without
+ * an opening dart reads "Not open" instead.
  */
 const FIVE_OH_ONE: ReplayPresenter = {
-  turn({ turn, after }) {
+  turn({ turn, after }, snapshot) {
     const seat = seatIn<FiveOhOneSeatState>(after, turn.participantRef);
     const remaining = valueCell("Remaining", seat.remainingScore);
+    const { inRule } = x01RulesOf(snapshot as Parameters<typeof x01RulesOf>[0]);
+    if (seat.isClosed && dartsFromOpening(turn.darts, inRule).length === 0) {
+      return [remaining, { kind: "flag", label: "Not open" }];
+    }
     return checkoutAttemptCount([turn]) > 0
       ? [remaining, { kind: "flag", label: "Bust" }]
       : [remaining];
@@ -1202,6 +1208,7 @@ const DARTS_METRIC_KEY: Record<DartExerciseKind, string> = {
   CHECKOUT_TIERS: "darts",
   JDC_CHALLENGE: "darts",
   CLOSE_SEQUENCE: "darts",
+  EXACT_TOTAL: "darts",
 };
 
 /** One dart exercise kind's `EngineFacts`, rebuilt from its own replayed turns -- real facts, unlike the per-turn cell's `NO_FACTS` shortcut, since the session line's "hits" (Switching) must be the true count. */

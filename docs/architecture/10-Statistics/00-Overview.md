@@ -2,12 +2,12 @@
 status: canonical
 scope: architecture/statistics
 read-when: designing or building any detailed statistics page, insight section, statistics endpoint, or the statistics client cache
-updated: 2026-12-18
+updated: 2026-12-24
 -->
 
 # Statistics — Overview
 
-> **Version:** 1.9.0 (2026-11-13, D557: Home pinned to starting score 501; prior 1.8.0 D556: `variation` query parameter and `GET games/501/variations`; prior 1.7.0 2026-11-12, D555; prior 1.6.0 2026-09-29, D364/D365/D366/D367/D368/D369/D370/D371/D372)
+> **Version:** 1.10.0 (2026-12-24, D0648: 501 aggregates count standard rules only; prior 1.9.0 2026-11-13, D557: Home pinned to starting score 501; prior 1.8.0 D556: `variation` query parameter and `GET games/501/variations`; prior 1.7.0 2026-11-12, D555; prior 1.6.0 2026-09-29, D364/D365/D366/D367/D368/D369/D370/D371/D372)
 >
 > Architecture for the detailed per-game statistics pages on `/statistics`.
 > Design record: `docs/superpowers/specs/2026-09-26-statistics-pages-architecture-design.md`.
@@ -192,7 +192,7 @@ silently ignored.
 | `bucket` | `none` \| `day` \| `week` \| `month` \| `year` | Bucketable sections only. Server caps bucket count per request (120, D367) — the estimate is span ÷ nominal unit length, rounded up, plus 1 for widening. |
 | `status` | `completed` (default) \| `abandoned` \| `all` | Constrained by the section's `includesAbandoned` (D367 decision 5): an `includesAbandoned` section accepts only `all` (its default); every other section accepts only `completed` (its default); the session list accepts and defaults to all three. Anything else is `VALIDATION_FAILED`. |
 | `context` | `all` (default for game pages) \| `standalone` \| `routine` | §8 |
-| `variation` | integer 2–999 (the `starting_score`) | Accepted on game type `501` only; any other game, and every routine route, rejects it with `VALIDATION_FAILED`, as do a non-numeric, empty or out-of-range value (D556). Absent on a non-routine `501` request means `501`; with `routineStep` set no variation filter applies. The key is `COALESCE(configuration->>'starting_score', 501)`, so a session with no snapshot or no `starting_score` counts as `501`. A valid variation with no sessions returns the normal empty result. `dataVersion` is unchanged (game-wide). Joins the client cache's `paramsKey` so each variation caches separately. |
+| `variation` | integer 2–999 (the `starting_score`) | Accepted on game type `501` only; any other game, and every routine route, rejects it with `VALIDATION_FAILED`, as do a non-numeric, empty or out-of-range value (D556). Absent on a non-routine `501` request means `501`; with `routineStep` set no variation filter applies. The key is `COALESCE(configuration->>'starting_score', 501)`, so a session with no snapshot or no `starting_score` counts as `501`. A valid variation with no sessions returns the normal empty result. Aggregates and dart sections of `501` also count only sessions under the standard rules (`01-Section-Catalog.md`, D0648). `dataVersion` is unchanged (game-wide). Joins the client cache's `paramsKey` so each variation caches separately. |
 | `inputMode` | `VISUAL_BOARD` (only value in this version) | reserved for recreational sections |
 | `limit`, `cursor` | per `06-API/03-Shared-Conventions.md` §Pagination | every list or raw-row endpoint. The session list orders by `(completed_at DESC, session_id DESC)`; the opaque cursor encodes both (D367 decision 4). |
 | `target` | `<ZONE_KEY>:<number>` (a `TargetKey`, e.g. `DOUBLE:16`) | Only a section that declares `params: ["target"]` accepts it, on a game with the `intent-stored` tag (D368 decision 5), or on an `intent-derived` game with `NUMBER:n` / `BULL:25` only (D408, resolved by the server fold), or on an `intent-inferred` game with an inferred aim key — `TREBLE:n`, `SINGLE:n`, `DOUBLE:n`, `INNER_BULL:25`, `OUTER_BULL:25` or `WIRE:a-b` — matching the darts resolved to that aim (D555, server fold); joins the client cache's `paramsKey`. Anything else is `VALIDATION_FAILED`. Only `heatmap` declares it. |
@@ -255,7 +255,7 @@ view-backed end to end (D63).
 | `GET routines/:routineKey/steps/:stepKey/sections/:sectionId` | one step section: a GAME step's own game sections, else `step-result`/`step-volume` (`01-Section-Catalog.md` §3) | built (phase 6, D372) |
 | `GET routines/:routineKey/steps/:stepKey/sessions` | the step's paginated session list, newest first, each row linking to its replay | built (phase 6, D372) |
 | `GET games/501/variations` | the owner's 501 variations, `{ variations: { startingScore: number; sessions: number }[] }`: completed `VISUAL_BOARD` sessions of the `501` game, grouped by starting score, so the dropdown counts are all-time and do not follow the selected period (the sections do); `501` is always listed (zero sessions if none), ordered `501` first, then ascending; takes no query parameters | built (D556) |
-| `GET home?tz=` | the Home page's first-9 average (30 days against the 30 before), seven daily averages and landing cells, over completed `501` and Score Training board sessions, the `501` game counted only when its starting score is 501 (absent counts as 501; 301, 701 and custom are excluded from both the averages and the cells, D557); a fixed-window summary, so the §5 range contract does not apply | built (#808, D493, 2026-10-25) |
+| `GET home?tz=` | the Home page's first-9 average (30 days against the 30 before), seven daily averages and landing cells, over completed `501` and Score Training board sessions, the `501` game counted only when its starting score is 501 (absent counts as 501; 301, 701 and custom are excluded from both the averages and the cells, D557) and its rules are standard (D0648); a fixed-window summary, so the §5 range contract does not apply | built (#808, D493, 2026-10-25) |
 
 The route segment is `:gameTypeKey` (`game_types.implementation_key`), not
 `:rulesetKey` (D367 decision 1): a game page spans ruleset versions (e.g.
@@ -433,7 +433,7 @@ per-section views are still planned.
   through `replayFacts`.
 - Index for the date-range entry point: `exercise_sessions (player_id, game_type_id,
   completed_at DESC)`. Others only when measured.
-- Every view change is a new numbered migration; applied migrations stay untouched.
+- Every view change is a new migration; applied migrations stay untouched.
 
 ---
 

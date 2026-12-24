@@ -1,6 +1,7 @@
 import {
   accuracyDisplay,
   checkoutPercentageDisplay,
+  dartsPerSuccessDisplay,
 } from "@lib/game/play-visit-stats";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { targetScoringTargetLabel } from "@modules/training/exercises/target-scoring.engine.module";
@@ -31,6 +32,7 @@ import type {
   CheckoutTiersState,
   JdcChallengeState,
   CloseSequenceState,
+  ExactTotalState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -702,6 +704,35 @@ export function summariseCloseSequence(
       finishedRow(metrics),
       { label: "Darts", value: String(metrics.darts) },
       hitRateRow(metrics.hits, metrics.darts),
+    ],
+  };
+}
+
+/**
+ * Nine Dart Century's result: attempts that made exactly 100, of how many,
+ * and the darts a success took. An attempt open at expiry counts only
+ * towards Darts.
+ */
+export function summariseExactTotal(
+  state: ExactTotalState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("EXACT_TOTAL", state, NO_FACTS);
+  const { successes, attempts, successDarts, darts } = metrics;
+  return {
+    stepKey: "EXACT_TOTAL",
+    label: "Nine Dart Century",
+    rows: [
+      { label: "Successes", value: String(successes) },
+      { label: "Attempts", value: String(attempts) },
+      {
+        label: "Success rate",
+        value: checkoutPercentageDisplay(successes, attempts),
+      },
+      {
+        label: "Darts per success",
+        value: dartsPerSuccessDisplay(successDarts, successes),
+      },
+      { label: "Darts", value: String(darts) },
     ],
   };
 }

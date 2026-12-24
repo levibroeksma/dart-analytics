@@ -94,6 +94,35 @@ const SEATS = [
 describe("getStatisticsOverview", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("scores 501 under standard rules only but counts every dart thrown", async () => {
+    const visit = (sessionId: string, checkIn: string, totalScore: number) => ({
+      sessionId,
+      gameTypeKey: "501",
+      stageId: `${sessionId}-leg`,
+      stageTypeKey: "LEG",
+      turnSequence: 1,
+      totalScore,
+      dartCount: 3,
+      configuredMaxDartsPerTurn: 3,
+      configuration: { starting_score: 501, check_in: checkIn },
+    });
+    vi.mocked(repo.findSessionSummaries).mockResolvedValue([]);
+    vi.mocked(repo.findVisitFacts).mockResolvedValue([
+      visit("standard", "STRAIGHT_IN", 60),
+      visit("double-in", "DOUBLE_IN", 180),
+    ]);
+    vi.mocked(repo.findLegFacts).mockResolvedValue([]);
+    vi.mocked(repo.findX01CheckoutDarts).mockResolvedValue([]);
+
+    expect(await getStatisticsOverview(playerId)).toMatchObject({
+      totalDartsThrown: 6,
+      oneEightiesCount: 0,
+      medianVisitScore: 60,
+      highestGameAverage: 60,
+      firstNineCareerAverage: 60,
+    });
+  });
+
   it("returns all-zero/null stats when the player has no history", async () => {
     vi.mocked(repo.findSessionSummaries).mockResolvedValue([]);
     vi.mocked(repo.findVisitFacts).mockResolvedValue([]);

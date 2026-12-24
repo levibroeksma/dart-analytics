@@ -8,7 +8,7 @@
 -- verification script the owner runs against the real Neon
 -- database before merge):
 --
---   1. seeds/0007 inserted a non-zero, exact row count
+--   1. the seeds inserted a non-zero, exact row count
 --   2. every declared (ruleset, capture, input) triple resolved
 --      through the implementation_key joins — no typo silently
 --      dropped a row
@@ -17,8 +17,12 @@
 --   4. the table holds exactly the triples declared in
 --      app/src/lib/game/rulesets/capabilities.ts, no more and
 --      no fewer (parity — `capability-seed-parity.test.ts` proves
---      code and seed agree and pins the `expected_triples` count;
---      this proves seed and live data agree)
+--      code and seeds agree; this proves code and live data agree)
+--
+-- The declared triples are not listed here. `npm run db:verify`
+-- passes RULESET_CAPABILITIES in as the setting
+-- verify.ruleset_capabilities (app/scripts/declared-capabilities.ts),
+-- so a new ruleset needs no edit in this file.
 --
 -- This script does not build its own fixture: unlike
 -- 0018_visual_board_checks.sql it asserts against the
@@ -29,10 +33,12 @@
 -- do insert fixtures when run together via `npm run db:verify`.
 --
 -- Usage:
---   psql "$DATABASE_URL" -f database/verification/0007_capability_seed_checks.sql
+--   npm run db:verify -- 0007_capability   (in app/)
+--
+-- Plain psql stops with an error: it does not pass the setting.
 --
 -- Expected: every result row reads PASS. Run only after
--- `npm run db:seed` has applied seeds/0007.
+-- `npm run db:seed` has applied every seed.
 -- ============================================================
 BEGIN;
 
@@ -43,14 +49,41 @@ CREATE TEMP TABLE verification_results (
     detail TEXT
 ) ON COMMIT DROP;
 
--- The one count a new ruleset edits: how many triples 0007 declares.
+-- What the code declares. current_setting() raises an error when the
+-- runner did not pass the list.
+CREATE TEMP TABLE declared_capabilities (
+    ruleset_key TEXT NOT NULL,
+    capture_key TEXT NOT NULL,
+    input_key TEXT NOT NULL,
+    PRIMARY KEY (ruleset_key, capture_key, input_key)
+) ON COMMIT DROP;
+INSERT INTO declared_capabilities
+SELECT ruleset_key,
+    capture_key,
+    input_key
+FROM jsonb_to_recordset(
+        current_setting('verify.ruleset_capabilities')::jsonb
+    ) AS declared(ruleset_key TEXT, capture_key TEXT, input_key TEXT);
+
 CREATE TEMP TABLE expected_triples (n INTEGER NOT NULL) ON COMMIT DROP;
-INSERT INTO expected_triples VALUES (121);
+INSERT INTO expected_triples
+SELECT count(*)
+FROM declared_capabilities;
+
+INSERT INTO verification_results
+SELECT '1',
+    'the code declares at least one triple',
+    CASE
+        WHEN n > 0 THEN 'PASS'
+        ELSE 'FAIL'
+    END,
+    format('%s declared', n)
+FROM expected_triples;
 
 -- ------------------------------------------------------------
--- Step 1: the seed inserted a non-zero, exact row count.
+-- Step 1: the seeds inserted a non-zero, exact row count.
 --
--- A count of 0 means every JOIN in the seed missed and the
+-- A count of 0 means every JOIN in the seeds missed and the
 -- table is silently empty — the single easiest way for this
 -- seed to fail quietly.
 -- ------------------------------------------------------------
@@ -68,7 +101,7 @@ FROM ruleset_version_capabilities;
 -- Step 2: every declared triple resolved through the
 -- implementation_key joins.
 --
--- Driven by a VALUES list (not the table), left-joined out to
+-- Driven by the declared list (not the table), left-joined out to
 -- ruleset_version_capabilities, so a row an implementation_key
 -- typo dropped shows up as an explicit FAIL rather than simply
 -- being absent from the results.
@@ -92,129 +125,7 @@ SELECT '2',
         WHEN im.id IS NULL THEN 'no input_modes row for ' || declared.input_key
         ELSE 'lookups resolved but no matching ruleset_version_capabilities row'
     END
-FROM (
-        VALUES ('501_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('501_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('501_V2', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('501_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SCORE_TRAINING_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('SCORE_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('TUOD_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('TUOD_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SINGLES_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SINGLES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SINGLES_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SINGLES_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SINGLES_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SINGLES_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BOBS27_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BOBS27_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BOBS27_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BOBS27_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('DOUBLES_TRAINING_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('DOUBLES_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('DOUBLES_TRAINING_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('DOUBLES_TRAINING_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SHANGHAI_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHANGHAI_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SHANGHAI_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHANGHAI_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SHANGHAI_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHANGHAI_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('121_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('121_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('121_V2', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('121_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('121_V3', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('121_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('AROUND_THE_CLOCK_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('AROUND_THE_CLOCK_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('AROUND_THE_CLOCK_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('AROUND_THE_CLOCK_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('AROUND_THE_CLOCK_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('AROUND_THE_CLOCK_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('AROUND_THE_CLOCK_V5', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('AROUND_THE_CLOCK_V5', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('CRICKET_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('CRICKET_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('CRICKET_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('CRICKET_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('TACTICS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('TACTICS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('TACTICS_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('TACTICS_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BASEBALL_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BASEBALL_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('KILLER_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('KILLER_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('FOLLOW_THE_LEADER_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('FOLLOW_THE_LEADER_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('MICKEY_MOUSE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('MICKEY_MOUSE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('PRISONER_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('FIVES_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('FIVES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('ACE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('ACE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BULL_500_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BULL_500_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('GOTCHA_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('GOTCHA_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('INDY_500_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('INDY_500_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('CASTLE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('CASTLE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('ENGLISH_CRICKET_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('ENGLISH_CRICKET_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('HARE_AND_HOUNDS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('HARE_AND_HOUNDS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('FOOTBALL_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('FOOTBALL_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('WARFARE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('WARFARE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('GOLD_HUNT_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('GOLD_HUNT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('GOLF_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('GOLF_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BOWLING_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('DOLF_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('DOLF_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('OVERS_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('OVERS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('KNOCKOUT_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('KNOCKOUT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('HIGH_AND_LOW_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('HIGH_AND_LOW_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SHOOT_OUT_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHOOT_OUT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('STEEPLECHASE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('MULLIGAN_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('MULLIGAN_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SCRAM_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SCRAM_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BINGO_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BINGO_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BLACKJACK_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BLACKJACK_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SHOVE_HAPENNY_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHOVE_HAPENNY_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('POKER_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('POKER_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('NOUGHTS_AND_CROSSES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('TENNIS_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('TENNIS_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('ACES_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('ACES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BOWLS_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BOWLS_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('LAWN_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('LAWN_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SNOOKER_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SNOOKER_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BATTLESHIP_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('NEIGHBOURS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('NEIGHBOURS_V1', 'ANALYTICS', 'VISUAL_BOARD')
-    ) AS declared(ruleset_key, capture_key, input_key)
+FROM declared_capabilities declared
     LEFT JOIN ruleset_versions rv ON rv.implementation_key = declared.ruleset_key
     LEFT JOIN capture_modes cm ON cm.implementation_key = declared.capture_key
     LEFT JOIN input_modes im ON im.implementation_key = declared.input_key
@@ -222,9 +133,8 @@ FROM (
     AND c.capture_mode_id = cm.id
     AND c.input_mode_id = im.id;
 
--- Guards against a future edit shortening the VALUES list above without
--- updating the counts this script asserts — the check-count would then
--- silently read as fewer triples checked, not FAIL.
+-- Guards against a future edit that filters or joins triples away in the
+-- query above: fewer triples would be checked, with no FAIL to show it.
 INSERT INTO verification_results
 SELECT '2',
     'all declared triples were actually checked',
@@ -278,13 +188,11 @@ FROM (
 -- ------------------------------------------------------------
 -- Step 4: parity with app/src/lib/game/rulesets/capabilities.ts
 --
--- capabilities.ts's RULESET_CAPABILITIES (source of truth) is
--- transcribed literally in the VALUES list below — SQL cannot
--- import the TS module, so this is a manual mirror; a Vitest
--- parity test proves the seed file and capabilities.ts agree,
--- this proves the live table and capabilities.ts agree. Step 2
--- already proved every declared triple is present; this proves
--- the table holds nothing else (bidirectional parity).
+-- declared_capabilities holds RULESET_CAPABILITIES, the source of
+-- truth. A Vitest parity test proves the seeds and capabilities.ts
+-- agree; this proves the live table and capabilities.ts agree.
+-- Step 2 already proved every declared triple is present; this
+-- proves the table holds nothing else (bidirectional parity).
 -- ------------------------------------------------------------
 INSERT INTO verification_results
 SELECT '4',
@@ -300,129 +208,7 @@ FROM ruleset_version_capabilities c
     JOIN input_modes im ON im.id = c.input_mode_id
 WHERE NOT EXISTS (
         SELECT 1
-        FROM (
-                VALUES ('501_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('501_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('501_V2', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('501_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('SCORE_TRAINING_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('SCORE_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('TUOD_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('TUOD_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('SINGLES_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('SINGLES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('SINGLES_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('SINGLES_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('SINGLES_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('SINGLES_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('BOBS27_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('BOBS27_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('BOBS27_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('BOBS27_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('DOUBLES_TRAINING_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('DOUBLES_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('DOUBLES_TRAINING_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('DOUBLES_TRAINING_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('SHANGHAI_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('SHANGHAI_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('SHANGHAI_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('SHANGHAI_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('SHANGHAI_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('SHANGHAI_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('121_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('121_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('121_V2', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('121_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('121_V3', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('121_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('AROUND_THE_CLOCK_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('AROUND_THE_CLOCK_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('AROUND_THE_CLOCK_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('AROUND_THE_CLOCK_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('AROUND_THE_CLOCK_V3', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('AROUND_THE_CLOCK_V3', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('AROUND_THE_CLOCK_V5', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('AROUND_THE_CLOCK_V5', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('CRICKET_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('CRICKET_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('CRICKET_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('CRICKET_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('TACTICS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('TACTICS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('TACTICS_V2', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('TACTICS_V2', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('BASEBALL_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('BASEBALL_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('KILLER_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('KILLER_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('FOLLOW_THE_LEADER_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('FOLLOW_THE_LEADER_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('MICKEY_MOUSE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('MICKEY_MOUSE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('PRISONER_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('FIVES_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('FIVES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('ACE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('ACE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('BULL_500_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('BULL_500_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('GOTCHA_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-                    ('GOTCHA_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('INDY_500_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('INDY_500_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('CASTLE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('CASTLE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('ENGLISH_CRICKET_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('ENGLISH_CRICKET_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('HARE_AND_HOUNDS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('HARE_AND_HOUNDS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('FOOTBALL_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('FOOTBALL_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('WARFARE_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('WARFARE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('GOLD_HUNT_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('GOLD_HUNT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('GOLF_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-                    ('GOLF_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-                    ('BOWLING_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('DOLF_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('DOLF_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('OVERS_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('OVERS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('KNOCKOUT_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('KNOCKOUT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('HIGH_AND_LOW_V1', 'RECREATIONAL', 'QUICK_SCORE'),
-            ('HIGH_AND_LOW_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SHOOT_OUT_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHOOT_OUT_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('STEEPLECHASE_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('MULLIGAN_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('MULLIGAN_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SCRAM_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SCRAM_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BINGO_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BINGO_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BLACKJACK_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BLACKJACK_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SHOVE_HAPENNY_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SHOVE_HAPENNY_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('POKER_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('POKER_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('NOUGHTS_AND_CROSSES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('TENNIS_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('TENNIS_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('ACES_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('ACES_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BOWLS_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('BOWLS_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('LAWN_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('LAWN_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('SNOOKER_DARTS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('SNOOKER_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('BATTLESHIP_DARTS_V1', 'ANALYTICS', 'VISUAL_BOARD'),
-            ('NEIGHBOURS_V1', 'RECREATIONAL', 'DETAILED_DARTS'),
-            ('NEIGHBOURS_V1', 'ANALYTICS', 'VISUAL_BOARD')
-            ) AS declared(ruleset_key, capture_key, input_key)
+        FROM declared_capabilities declared
         WHERE declared.ruleset_key = rv.implementation_key
             AND declared.capture_key = cm.implementation_key
             AND declared.input_key = im.implementation_key

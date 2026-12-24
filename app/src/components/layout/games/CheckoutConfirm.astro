@@ -16,7 +16,16 @@
  *
  * Page scope must provide `checkoutDartOptions()`, `dartsToFinish`,
  * `dartsAtDouble`, `confirmDouble()` and `cancelCheckout()`.
+ *
+ * @param {string} [masterOutExpr] Alpine expression, true under a master out:
+ *   the dialog then asks for a double or triple and hides the count rows
  */
+interface Props {
+  masterOutExpr?: string;
+}
+
+// Props
+const { masterOutExpr }: Props = Astro.props;
 
 // Components
 import Modal from "@components/ui/Modal.astro";
@@ -54,6 +63,9 @@ const optionClass =
     slot="header"
     id="checkout-confirm-title"
     class="text-balance font-display text-xl text-foreground"
+    {...(masterOutExpr && {
+      "x-text": `(${masterOutExpr}) ? 'Finished on a double or triple?' : 'Finished on a double?'`,
+    })}
   >
     Finished on a double?
   </h2>
@@ -61,12 +73,21 @@ const optionClass =
     slot="header"
     id="checkout-confirm-desc"
     class="text-pretty text-sm text-muted-foreground"
+    {...(masterOutExpr && {
+      "x-text": `(${masterOutExpr}) ? 'Confirm the last dart landed in a double, a triple or the bullseye.' : 'Confirm the last dart landed in a double, then say how the visit was thrown.'`,
+    })}
   >
     Confirm the last dart landed in a double, then say how the visit was thrown.
   </p>
 
   {groups.map((group) => (
-    <div class="flex w-full flex-col gap-2">
+    <div
+      class="flex w-full flex-col gap-2"
+      {...(masterOutExpr && {
+        "x-show": `!(${masterOutExpr})`,
+        "x-cloak": true,
+      })}
+    >
       <p
         id={`${group.id}-label`}
         class="px-0.5 font-mono text-eyebrow font-semibold uppercase text-muted-foreground"

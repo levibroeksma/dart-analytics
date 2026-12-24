@@ -35,6 +35,7 @@ const EMPTY_FIELDS: { [K in RecordField]: GameRecord[K] } = {
   timerRemainingMs: null,
   timerStartedAt: null,
   timerExpired: false,
+  timerExpiredAtVisit: null,
   timerPaused: false,
   idempotencyKey: null,
 };

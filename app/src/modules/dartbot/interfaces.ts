@@ -1,4 +1,5 @@
 import type { BoardTarget } from "@modules/types";
+import type { ThrowIntent } from "./types";
 
 export interface DartRng {
   uniform(): number;
@@ -21,10 +22,13 @@ export interface DictatedView {
  * computed by the page adapter every time this is built, since
  * `modules/dartbot/*` may not import ruleset math (`08-DartBot.md` §Import
  * direction). `null` when no route exists (a bogey number, or above 170).
+ * `openingTarget` is present while the seat still has to open its leg, and
+ * the bot then aims at nothing else.
  */
 export interface X01View {
   remaining: number;
   checkoutPath: readonly string[] | null;
+  openingTarget?: ThrowIntent;
 }
 
 /**

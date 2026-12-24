@@ -52,6 +52,7 @@ const ENGINE_FAMILIES: readonly [
   ["checkoutTiersEngine", "freeAim"],
   ["jdcChallengeEngine", "jdcChallenge"],
   ["closeSequenceEngine", "hitCount"],
+  ["exactTotalEngine", "freeAim"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */

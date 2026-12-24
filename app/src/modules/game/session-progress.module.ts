@@ -238,6 +238,7 @@ function fiveOhOne(
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldFiveOhOneState(facts, config);
+  const minutes = "durationValue" in config ? config.durationValue : null;
   const format = matchFormatOf(config);
   const position = matchPositionOf(facts.stages);
   const own = ownSeatOf(config.seats);
@@ -259,9 +260,10 @@ function fiveOhOne(
         : "",
       position.set === null ? "" : `Set ${position.set}`,
       `Leg ${position.leg}`,
-      format.sets === null
-        ? raceLabel(format.legs)
-        : `${raceLabel(format.sets)} sets`,
+      minutes === null
+        ? raceLabel(format.sets ?? format.legs) +
+          (format.sets === null ? "" : " sets")
+        : `${minutes} min`,
       state.sides.length > 1
         ? tallyOf((side) =>
             format.sets === null ? side.legsWon : side.setsWon,
@@ -845,6 +847,7 @@ function aroundTheClock(
 const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   "501_V1": fiveOhOne,
   "501_V2": fiveOhOne,
+  "501_V3": fiveOhOne,
   "121_V1": oneTwentyOne,
   "121_V2": oneTwentyOne,
   "121_V3": oneTwentyOne,

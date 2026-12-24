@@ -234,3 +234,22 @@ describe("setLegScoresText", () => {
     expect(setLegScoresText(v2(), null, seats)).toBe("");
   });
 });
+
+describe("Speed 501", () => {
+  const speed = v2({
+    legs: null,
+    sets: null,
+    durationType: "MINUTES",
+    durationValue: 10,
+  });
+
+  it("names the running leg and the minutes", () => {
+    expect(fiveOhOneSubtitle(speed, [rootLeg(1), rootLeg(2)], state())).toBe(
+      "LEG 2 · 10 MIN",
+    );
+  });
+
+  it("draws no leg bars, since the race has no target", () => {
+    expect(legBarCount(speed, state())).toBe(0);
+  });
+});

@@ -48,6 +48,7 @@ import { tacticsValidator } from "./tactics/tactics.validator";
 import { mickeyMouseValidator } from "./mickey-mouse/mickey-mouse.validator";
 import { fiveOhOneValidator } from "./five-oh-one/five-oh-one.validator";
 import { fiveOhOneV2Validator } from "./five-oh-one/five-oh-one.validator";
+import { fiveOhOneV3Validator } from "./five-oh-one/five-oh-one.validator";
 import type { RulesetValidator } from "./interfaces";
 import { oneTwentyOneValidator } from "./one-twenty-one/one-twenty-one.validator";
 import { oneTwentyOneV2Validator } from "./one-twenty-one/one-twenty-one.validator";
@@ -72,6 +73,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   DOUBLES_TRAINING_V2: doublesTrainingV2Validator,
   "501_V1": fiveOhOneValidator,
   "501_V2": fiveOhOneV2Validator,
+  "501_V3": fiveOhOneV3Validator,
   TUOD_V1: tuodValidator,
   SHANGHAI_V1: shanghaiValidator,
   SHANGHAI_V2: shanghaiV2Validator,

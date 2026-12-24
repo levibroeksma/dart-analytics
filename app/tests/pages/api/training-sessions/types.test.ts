@@ -391,6 +391,7 @@ describe("StartTrainingResponse", () => {
     "CHECKOUT_TIERS",
     "JDC_CHALLENGE",
     "CLOSE_SEQUENCE",
+    "EXACT_TOTAL",
   ])("accepts a %s step", (key) => {
     expect(
       StartTrainingResponse.safeParse({

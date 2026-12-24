@@ -27,7 +27,7 @@ describe("visibleGames", () => {
       (game) => game.rulesetVersionKey,
     );
     expect(keys).toEqual([
-      "501_V2",
+      "501_V3",
       "CRICKET_V1",
       "TACTICS_V1",
       "121_V1",
@@ -82,7 +82,7 @@ describe("visibleGames", () => {
     expect(keys).toEqual(
       [
         "SCORE_TRAINING_V1",
-        "501_V2",
+        "501_V3",
         "BOBS27_V1",
         "SINGLES_V1",
         "DOUBLES_TRAINING_V1",
@@ -140,17 +140,17 @@ describe("visibleGames", () => {
   });
 
   it("never hides a game with an active session", () => {
-    const keys = visibleGames("UNKNOWN_CAPTURE_MODE", "501_V2").map(
+    const keys = visibleGames("UNKNOWN_CAPTURE_MODE", "501_V3").map(
       (game) => game.rulesetVersionKey,
     );
-    expect(keys).toEqual(["501_V2"]);
+    expect(keys).toEqual(["501_V3"]);
   });
 
   it("does not duplicate a capable game that is also active", () => {
-    const keys = visibleGames("ANALYTICS", "501_V2").map(
+    const keys = visibleGames("ANALYTICS", "501_V3").map(
       (game) => game.rulesetVersionKey,
     );
-    expect(keys.filter((key) => key === "501_V2")).toHaveLength(1);
+    expect(keys.filter((key) => key === "501_V3")).toHaveLength(1);
   });
 
   it("keeps the declared card order rather than the filter order", () => {
@@ -216,7 +216,7 @@ const DESIGN_ORDER = [
   [
     "MATCH",
     [
-      "501_V2",
+      "501_V3",
       "CRICKET_V1",
       "TACTICS_V1",
       "121_V1",
@@ -312,7 +312,7 @@ describe("groupedGames", () => {
 
   it("drops a group with no cards", () => {
     const only501 = GAME_CARDS.filter(
-      (game) => game.rulesetVersionKey === "501_V2",
+      (game) => game.rulesetVersionKey === "501_V3",
     );
     expect(groupedGames(only501).map((group) => group.key)).toEqual(["MATCH"]);
   });
@@ -324,12 +324,15 @@ describe("groupedGames", () => {
 });
 
 describe("cardForRuleset", () => {
-  it("maps both 501 ruleset versions to the single 501 card", () => {
+  it("maps every 501 ruleset version to the single 501 card", () => {
     expect(cardForRuleset(GAME_CARDS, "501_V1")?.rulesetVersionKey).toBe(
-      "501_V2",
+      "501_V3",
     );
     expect(cardForRuleset(GAME_CARDS, "501_V2")?.rulesetVersionKey).toBe(
-      "501_V2",
+      "501_V3",
+    );
+    expect(cardForRuleset(GAME_CARDS, "501_V3")?.rulesetVersionKey).toBe(
+      "501_V3",
     );
   });
 
@@ -473,7 +476,7 @@ describe("cardForRuleset — Tactics 1v1", () => {
 
 /** Each card's seat range as the session seat limits allow it: [label, DartBot]. */
 const PLAYERS: Record<string, [string, boolean]> = {
-  "501_V2": ["1–4 players", true],
+  "501_V3": ["1–4 players", true],
   CRICKET_V1: ["1–2 players", true],
   TACTICS_V1: ["1–2 players", false],
   "121_V1": ["1–2 players", true],
