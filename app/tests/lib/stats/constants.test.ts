@@ -136,7 +136,7 @@ describe("DOUBLES_TRAINING_LAYOUTS", () => {
 
 describe("X01_LAYOUTS", () => {
   it("holds the 501 ruleset versions, outside the heatmap-only and dedicated sets", () => {
-    expect([...X01_LAYOUTS].sort()).toEqual(["501_V1", "501_V2"]);
+    expect([...X01_LAYOUTS].sort()).toEqual(["501_V1", "501_V2", "501_V3"]);
     for (const key of X01_LAYOUTS) {
       expect(HEATMAP_ONLY_LAYOUTS.has(key)).toBe(false);
       expect(SCORE_TRAINING_LAYOUT.has(key)).toBe(false);

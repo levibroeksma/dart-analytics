@@ -45,7 +45,7 @@ CREATE TEMP TABLE verification_results (
 
 -- The one count a new ruleset edits: how many triples 0007 declares.
 CREATE TEMP TABLE expected_triples (n INTEGER NOT NULL) ON COMMIT DROP;
-INSERT INTO expected_triples VALUES (121);
+INSERT INTO expected_triples VALUES (123);
 
 -- ------------------------------------------------------------
 -- Step 1: the seed inserted a non-zero, exact row count.
@@ -97,6 +97,8 @@ FROM (
             ('501_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('501_V2', 'RECREATIONAL', 'QUICK_SCORE'),
             ('501_V2', 'ANALYTICS', 'VISUAL_BOARD'),
+            ('501_V3', 'RECREATIONAL', 'QUICK_SCORE'),
+            ('501_V3', 'ANALYTICS', 'VISUAL_BOARD'),
             ('SCORE_TRAINING_V1', 'RECREATIONAL', 'QUICK_SCORE'),
             ('SCORE_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
             ('TUOD_V1', 'RECREATIONAL', 'QUICK_SCORE'),
@@ -305,6 +307,8 @@ WHERE NOT EXISTS (
                     ('501_V1', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('501_V2', 'RECREATIONAL', 'QUICK_SCORE'),
                     ('501_V2', 'ANALYTICS', 'VISUAL_BOARD'),
+                    ('501_V3', 'RECREATIONAL', 'QUICK_SCORE'),
+                    ('501_V3', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('SCORE_TRAINING_V1', 'RECREATIONAL', 'QUICK_SCORE'),
                     ('SCORE_TRAINING_V1', 'ANALYTICS', 'VISUAL_BOARD'),
                     ('TUOD_V1', 'RECREATIONAL', 'QUICK_SCORE'),

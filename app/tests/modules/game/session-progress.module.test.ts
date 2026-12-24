@@ -242,6 +242,41 @@ describe("summarizeProgress — 501_V2", () => {
   });
 });
 
+describe("summarizeProgress — 501_V3", () => {
+  const v3Config = {
+    startingScore: 501,
+    checkIn: "DOUBLE_IN",
+    checkOut: "MASTER_OUT",
+    maxDartsPerTurn: 3,
+    maxVisitScore: 180,
+    durationType: "MATCH",
+    durationValue: null,
+    legs: { mode: "FIRST_TO", count: 3 },
+    sets: null,
+    winByTwo: null,
+    seats: DUO,
+  };
+
+  it("reads match play like V2", () => {
+    expect(summarizeProgress("501_V3", v3Config, EMPTY_FACTS)?.detail).toBe(
+      "vs Dartbot · Leg 1 · First to 3 · 0–0",
+    );
+  });
+
+  it("names the clock instead of a race in Speed 501", () => {
+    const speed = {
+      ...v3Config,
+      durationType: "MINUTES",
+      durationValue: 10,
+      legs: null,
+      seats: DUO.slice(0, 1),
+    };
+    expect(summarizeProgress("501_V3", speed, EMPTY_FACTS)?.detail).toBe(
+      "Leg 1 · 10 min",
+    );
+  });
+});
+
 describe("summarizeProgress — 501_V2 sets", () => {
   const setsConfig = {
     startingScore: 501,

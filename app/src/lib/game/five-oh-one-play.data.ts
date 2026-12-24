@@ -4,20 +4,26 @@ import { ScoreInputBuffer } from "@modules/game/score-input.module";
 import { checkoutDartOptions } from "@modules/game/checkout-darts.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import { foldFiveOhOneState } from "@modules/game/five-oh-one.engine.module";
+import { checkoutPathFor } from "@modules/game/checkout-path.module";
+import { isSpeedFiveOhOne } from "@modules/game/match-format.module";
 import {
-  checkoutPathFor,
-  checkoutPathWithin,
-} from "@modules/game/checkout-path.module";
+  canFinishVisit,
+  x01RulesOf,
+  x01Route,
+} from "@modules/game/x01-rules.module";
 import {
   boundBoardInput,
   confirmCheckout,
   openCheckoutConfirm,
   playScreenActions,
   playScreenState,
+  playTimedInit,
   playX01BotVisit,
+  resetTimerStoreFields,
   recordCheckoutVisit,
   restoreCheckoutScore,
   seatStateFor,
+  timedPlayData,
 } from "@lib/game/play-screen.data";
 import {
   fiveOhOneSubtitle,
@@ -28,7 +34,6 @@ import {
 import {
   holdFinishingDart,
   playCommitDart,
-  playInit,
   playUploadAndCompleteSession,
   releaseHeldDart,
   runPlayAgain,
@@ -45,12 +50,15 @@ import {
 import { classifyDoubleAttempts } from "@modules/game/double-attempt.module";
 import { fiveOhOneCheckoutVisits } from "@modules/game/checkout-visits.module";
 import { matchWinnerName } from "@lib/game/match-result-text";
+import { formatRemaining, restartCountdown } from "@lib/game/play-countdown";
 import type {
   FiveOhOneAnySnapshot,
   RulesetVersionKey,
   SeatFact,
 } from "@lib/types";
 import type {
+  LegResult,
+  X01Rules,
   CheckoutDartOptions,
   DartCount,
   DartObservation,
@@ -58,6 +66,7 @@ import type {
   TurnFact,
 } from "@modules/types";
 import type {
+  CountdownConfig,
   FiveOhOnePlayContext,
   FiveOhOneSeatResult,
   FiveOhOneResultsSnapshot,
@@ -71,13 +80,34 @@ import type {
 // the type-erased registry), keeping its concrete `FiveOhOneState` typing.
 import {
   FiveOhOneEngine,
+  closedFinishMinimum,
   fiveOhOneEngineFactory,
   legResultsOf,
 } from "@modules/game/five-oh-one.engine.module";
-import type { LegResult } from "@modules/types";
 
 const GAME_TYPE_KEY = "501";
-const RULESET_VERSION_KEYS: readonly RulesetVersionKey[] = ["501_V1", "501_V2"];
+const RULESET_VERSION_KEYS: readonly RulesetVersionKey[] = [
+  "501_V1",
+  "501_V2",
+  "501_V3",
+];
+
+/** What opens a leg, per in rule, as the closed seat's hint names it. */
+const OPENING_HINTS = {
+  STRAIGHT_IN: "",
+  DOUBLE_IN: "Not open · hit a double",
+  MASTER_IN: "Not open · hit a double or triple",
+} as const;
+
+/** The config's clock, in the shape `play-countdown.ts` reads; only Speed 501 has one. */
+function countdownConfigOf(config: FiveOhOneAnySnapshot): CountdownConfig {
+  return "durationType" in config
+    ? {
+        durationType: config.durationType,
+        durationValue: config.durationValue,
+      }
+    : { durationType: "MATCH", durationValue: null };
+}
 
 /**
  * Rebuilds the engine for the persisted session, replaying the store's fact
@@ -100,8 +130,8 @@ function resumeEngine(
 }
 
 /**
- * The play-again override: the V1 leg target, or the V2 match format. Seats
- * never ride the wire.
+ * The play-again override: the V1 leg target, the V2 match format, or the V3
+ * match format with its in rule, out rule and clock. Seats never ride the wire.
  */
 function playAgainWire(config: FiveOhOneAnySnapshot): Record<string, unknown> {
   if ("legsToWin" in config) {
@@ -110,12 +140,84 @@ function playAgainWire(config: FiveOhOneAnySnapshot): Record<string, unknown> {
       legs_to_win: config.legsToWin,
     };
   }
-  return {
+  const format = {
     starting_score: config.startingScore,
     legs: config.legs,
     sets: config.sets,
     win_by_two: config.winByTwo,
   };
+  if (!("durationType" in config)) return format;
+  return {
+    ...format,
+    check_in: config.checkIn,
+    check_out: config.checkOut,
+    duration_type: config.durationType,
+    duration_value: config.durationValue,
+  };
+}
+
+/**
+ * What a keypad total does: `CONFIRM` asks about the last dart, `FINISH` is a
+ * straight-out checkout, `RECORD` is any other visit. A zeroing total no legal
+ * finish can make is a `RECORD`: the engine busts it, or refuses it under
+ * straight out.
+ */
+function keypadStepOf(
+  config: FiveOhOneAnySnapshot,
+  remaining: number,
+  score: number,
+  closed: boolean,
+): "CONFIRM" | "FINISH" | "RECORD" {
+  if (remaining !== score || score > config.maxVisitScore) return "RECORD";
+  if (!("durationType" in config)) {
+    return checkoutPathFor(remaining) === null ? "RECORD" : "CONFIRM";
+  }
+  const { inRule, outRule } = x01RulesOf(config);
+  const finishable = canFinishVisit(
+    remaining,
+    closed ? inRule : "STRAIGHT_IN",
+    outRule,
+    config.maxDartsPerTurn,
+  );
+  if (!finishable) return "RECORD";
+  return outRule === "STRAIGHT_OUT" ? "FINISH" : "CONFIRM";
+}
+
+/** Whether the page takes a visit now: an engine, no open dialog, no pause, not finished. */
+function acceptsInput(
+  screen: FiveOhOnePlayContext,
+): screen is FiveOhOnePlayContext & { engine: FiveOhOneEngine } {
+  return !(
+    !screen.engine ||
+    screen.finished ||
+    screen.showDoubleConfirm ||
+    screen.showMatchFinishConfirm ||
+    screen.$store.game.timerPaused
+  );
+}
+
+/** Finishes and uploads a Speed 501 run whose upload never landed before a reload. */
+async function uploadEndedSpeedRun(
+  screen: FiveOhOnePlayContext,
+): Promise<void> {
+  if (!screen.hasActiveSession || !screen.isSpeed()) return;
+  if (!screen.engine?.isComplete()) return;
+  screen.finished = true;
+  screen.completionStatus = "pending";
+  await screen.uploadAndCompleteSession();
+}
+
+/** Average darts per completed leg, 1 decimal; "—" before the first one. */
+function averageDartsPerLegFor(
+  participantRef: string,
+  legResults: readonly LegResult[],
+): string {
+  const own = legResults.filter(
+    (result) => result.participantRef === participantRef,
+  );
+  if (own.length === 0) return "—";
+  const darts = own.reduce((sum, result) => sum + result.darts, 0);
+  return (darts / own.length).toFixed(1);
 }
 
 function bestLegFor(
@@ -133,7 +235,8 @@ function bestLegFor(
  * `turns`. `legsWon` is read off `state().sides` by the caller — never
  * counted from `turns` directly (a stage exists per leg *played*, not per
  * leg *won*). `checkoutPercentage` is `null` outside VISUAL_BOARD capture,
- * since QUICK_SCORE carries no dart rows to classify.
+ * since QUICK_SCORE carries no dart rows to classify, and under any out rule
+ * but double out. Darts thrown before the opening dart aimed at no checkout.
  */
 function statsFor(
   seat: SeatFact,
@@ -143,14 +246,16 @@ function statsFor(
   inputModeKey: string | null,
   legResults: readonly LegResult[],
   startingScore: number,
+  rules: X01Rules,
 ): FiveOhOneSeatResult {
   const seatTurns = turns.filter(
     (turn) => turn.participantRef === seat.participantRef,
   );
   const checkoutPercentage = (() => {
     if (inputModeKey !== "VISUAL_BOARD") return null;
+    if (rules.outRule !== "DOUBLE_OUT") return null;
     const { hits, misses } = classifyDoubleAttempts(
-      fiveOhOneCheckoutVisits(seatTurns, startingScore),
+      fiveOhOneCheckoutVisits(seatTurns, startingScore, rules.inRule),
     );
     return checkoutPercentageDisplay(hits, hits + misses);
   })();
@@ -162,6 +267,7 @@ function statsFor(
     checkoutPercentage,
     ...visitScoreBandCounts(seatTurns),
     bestLeg: bestLegFor(seat.participantRef, legResults),
+    averageDartsPerLeg: averageDartsPerLegFor(seat.participantRef, legResults),
   };
 }
 
@@ -204,8 +310,10 @@ function buildResultsSnapshot(
         config,
       )
     : [];
+  const rules = x01RulesOf(config ?? {});
   return {
     ...matchSnapshotFields(context),
+    isSpeed: context.isSpeed(),
     winningSideKey:
       seats.length >= 2 ? (context.state()?.winningSideKey ?? null) : null,
     seats: seats.map((seat) =>
@@ -217,6 +325,7 @@ function buildResultsSnapshot(
         inputModeKey,
         legResults,
         config?.startingScore ?? 0,
+        rules,
       ),
     ),
   };
@@ -284,7 +393,8 @@ const fiveOhOnePlayMethods1 = {
    * The finish route for the seat's remaining score, blank when no route
    * fits the darts its open visit has left (#498). A seat with no open
    * visit reads the full visit budget, so an idle seat still shows the
-   * conventional route.
+   * conventional route. A closed seat has no route: `openingHint` tells it
+   * what opens the leg.
    */
   checkoutHintFor(this: FiveOhOnePlayContext, seatRef: string): string {
     if (this.$store.checkoutHints?.enabled === false) return "";
@@ -293,7 +403,12 @@ const fiveOhOnePlayMethods1 = {
       seatRef,
       this.$store.game.configSnapshot?.maxDartsPerTurn ?? 3,
     );
-    const path = checkoutPathWithin(this.remainingScoreFor(seatRef), dartsLeft);
+    if (seatStateFor(this.state(), seatRef)?.isClosed) return "";
+    const path = x01Route(
+      this.remainingScoreFor(seatRef),
+      dartsLeft,
+      x01RulesOf(this.$store.game.configSnapshot ?? {}).outRule,
+    );
     return path ? path.join(" ") : "";
   },
 
@@ -301,6 +416,38 @@ const fiveOhOnePlayMethods1 = {
     const state = this.state();
     if (!state) return "";
     return this.checkoutHintFor(state.activeParticipantRef);
+  },
+
+  /** Whether the throwing seat still needs the dart that opens its leg. */
+  needsOpening(this: FiveOhOnePlayContext): boolean {
+    const state = this.state();
+    if (!state || state.status !== "IN_PROGRESS") return false;
+    return seatStateFor(state, state.activeParticipantRef)?.isClosed === true;
+  },
+
+  /** What opens the leg; on the keypad also how to enter the visit. Blank once open. */
+  openingHint(this: FiveOhOnePlayContext): string {
+    if (!this.needsOpening()) return "";
+    const { inRule } = x01RulesOf(this.$store.game.configSnapshot ?? {});
+    const hint = OPENING_HINTS[inRule];
+    return this.$store.game.inputModeKey === "VISUAL_BOARD"
+      ? hint
+      : `${hint}, then count from that dart`;
+  },
+
+  isSpeed(this: FiveOhOnePlayContext): boolean {
+    const config = this.$store.game.configSnapshot;
+    return !!config && isSpeedFiveOhOne(config);
+  },
+
+  isMasterOut(this: FiveOhOnePlayContext): boolean {
+    return (
+      x01RulesOf(this.$store.game.configSnapshot ?? {}).outRule === "MASTER_OUT"
+    );
+  },
+
+  remainingLabel(this: FiveOhOnePlayContext): string {
+    return formatRemaining(this.$store.game.timerRemainingMs);
   },
 
   dartsThrownThisLegFor(this: FiveOhOnePlayContext, seatRef: string): number {
@@ -370,9 +517,13 @@ const fiveOhOnePlayMethods1 = {
    * dialog is open precisely to avoid moving yet.
    */
   checkoutDartOptions(this: FiveOhOnePlayContext): CheckoutDartOptions {
-    const maxDartsPerTurn =
-      this.$store.game.configSnapshot?.maxDartsPerTurn ?? 3;
-    return checkoutDartOptions(this.pendingCheckoutScore ?? 0, maxDartsPerTurn);
+    const config = this.$store.game.configSnapshot;
+    const score = this.pendingCheckoutScore ?? 0;
+    return checkoutDartOptions(
+      score,
+      config?.maxDartsPerTurn ?? 3,
+      config ? closedFinishMinimum(score, config) : undefined,
+    );
   },
 };
 
@@ -389,7 +540,7 @@ const fiveOhOnePlayMethods2 = {
     score: number,
     finishedOnDouble: boolean,
   ) {
-    if (!this.engine) return;
+    if (!this.engine || this.$store.game.timerPaused) return;
     await recordCheckoutVisit(this, score, finishedOnDouble);
   },
 
@@ -406,13 +557,8 @@ const fiveOhOnePlayMethods2 = {
    * player; a leg-only checkout or a bust commits straight away.
    */
   async recordDart(this: FiveOhOnePlayContext, observation: DartObservation) {
-    if (
-      !this.engine ||
-      this.finished ||
-      this.showDoubleConfirm ||
-      this.showMatchFinishConfirm
-    )
-      return;
+    this.timer?.unlockAudio();
+    if (!acceptsInput(this)) return;
 
     if (this.engine.wouldComplete(observation)) {
       holdFinishingDart(this, observation);
@@ -436,8 +582,10 @@ const fiveOhOnePlayMethods2 = {
    * individual darts — so when the entered score would bring the leg's
    * remaining total to exactly 0, the app cannot know from the number
    * alone whether the last dart was a double (a win) or not (a bust).
-   * `isCheckoutAttempt` gates a "Finished on a double?" confirm before
-   * anything is recorded; every other visit records immediately.
+   * `keypadStepOf` gates a "Finished on a double?" confirm before anything
+   * is recorded; every other visit records immediately. Master out asks the
+   * same for a double or triple. Straight out needs no question: the total is
+   * the checkout, and only a match win still asks to finish.
    *
    * `checkoutPathFor` narrows that gate to remainders a double-out finish
    * can actually reach: the seven bogey numbers and 171-180 have no legal
@@ -447,31 +595,40 @@ const fiveOhOnePlayMethods2 = {
    * with `finishedOnDouble: false`.
    */
   async submitVisit(this: FiveOhOnePlayContext) {
-    if (
-      !this.engine ||
-      this.finished ||
-      this.showDoubleConfirm ||
-      this.showMatchFinishConfirm
-    )
-      return;
+    this.timer?.unlockAudio();
+    if (!acceptsInput(this)) return;
     this.loading = true;
 
     const score = Number(this.scoreInput.value);
     const config = this.$store.game.configSnapshot;
     const remaining = this.remainingScore();
-    const isCheckoutAttempt =
-      !!config &&
-      remaining - score === 0 &&
-      score <= config.maxVisitScore &&
-      checkoutPathFor(remaining) !== null;
+    const step = config
+      ? keypadStepOf(config, remaining, score, this.needsOpening())
+      : "RECORD";
 
-    if (isCheckoutAttempt) {
+    if (step === "CONFIRM") {
       openCheckoutConfirm(this, score);
       this.loading = false;
       return;
     }
 
-    await this.recordVisit(score, false);
+    const finishes = step === "FINISH";
+    if (
+      finishes &&
+      this.engine.wouldComplete({
+        scoreAttempted: score,
+        finishedOnDouble: true,
+      })
+    ) {
+      this.error = "";
+      this.pendingCheckoutScore = score;
+      this.scoreInput.clear();
+      this.showMatchFinishConfirm = true;
+      this.loading = false;
+      return;
+    }
+
+    await this.recordVisit(score, finishes);
   },
 
   /**
@@ -544,6 +701,7 @@ const fiveOhOnePlayMethods2 = {
   },
 
   async maybeRunBotVisit(this: FiveOhOnePlayContext) {
+    if (this.$store.game.timerPaused) return;
     const turn = activeBotTurn(this);
     if (!turn) return;
     await playX01BotVisit(this, turn.botSeat, {
@@ -551,13 +709,25 @@ const fiveOhOnePlayMethods2 = {
       remainingFor: (seatRef) => this.remainingScoreFor(seatRef),
       scratchRemaining: (state, seatRef) =>
         seatStateFor(state, seatRef)!.remainingScore,
+      rules: x01RulesOf(this.$store.game.configSnapshot ?? {}),
+      isClosed: (seatRef) =>
+        seatStateFor(this.state(), seatRef)?.isClosed === true,
+      scratchIsClosed: (state, seatRef) =>
+        seatStateFor(state, seatRef)?.isClosed === true,
     });
   },
 
   undoVisit(this: FiveOhOnePlayContext) {
-    if (this.finished || this.showDoubleConfirm || this.showMatchFinishConfirm)
+    if (
+      this.finished ||
+      this.showDoubleConfirm ||
+      this.showMatchFinishConfirm ||
+      this.$store.game.timerPaused
+    )
       return;
     undoBotAwareVisit(this);
+    this.$store.game.timerExpiredAtVisit =
+      this.engine?.closedVisitsAtExpiry ?? null;
   },
 
   /**
@@ -579,6 +749,7 @@ const fiveOhOnePlayMethods2 = {
   },
 
   resultsTitle(this: FiveOhOnePlayContext): string {
+    if (this.resultsSnapshot?.isSpeed) return "Time's up!";
     const winner = matchWinnerName(
       this.$store.game.seats,
       this.resultsSnapshot?.winningSideKey ?? null,
@@ -605,14 +776,26 @@ const fiveOhOnePlayMethods2 = {
         wire: playAgainWire(config),
       }),
       () => {
+        resetTimerStoreFields(this);
         this.pendingCheckoutScore = null;
+        this.pendingDartObservation = null;
         this.showDoubleConfirm = false;
         this.showMatchFinishConfirm = false;
         this.scoreInput.clear();
       },
+      (engine) => restartSpeedClock(this, engine),
     );
   },
 };
+
+/** Starts the Speed 501 clock of a replayed game; a match has none. */
+function restartSpeedClock(
+  screen: FiveOhOnePlayContext,
+  engine: FiveOhOneEngine,
+) {
+  const config = screen.$store.game.configSnapshot;
+  restartCountdown(screen, config && countdownConfigOf(config), engine);
+}
 
 /** `init` binds the board input to the live component (`boundBoardInput`). */
 export function fiveOhOnePlay() {
@@ -623,6 +806,7 @@ export function fiveOhOnePlay() {
     ...playAgainStarterData(),
     ...board.data,
     ...playScreenActions(),
+    ...timedPlayData(),
 
     scoreInput: new ScoreInputBuffer({ maxLength: 3 }),
     pendingCheckoutScore: null as number | null,
@@ -637,10 +821,8 @@ export function fiveOhOnePlay() {
 
     async init(this: FiveOhOnePlayContext) {
       board.bind(this);
-      await playInit(this, GAME_TYPE_KEY, resumeEngine, {
-        uploadIfComplete: false,
-      });
-      if (this.hasActiveSession) await this.maybeRunBotVisit();
+      await playTimedInit(this, GAME_TYPE_KEY, resumeEngine, countdownConfigOf);
+      await uploadEndedSpeedRun(this);
     },
     ...fiveOhOnePlayMethods2,
   };

@@ -24,7 +24,7 @@ import type {
  */
 export const GAME_CARDS: readonly GameCardDescriptor[] = [
   {
-    rulesetVersionKey: "501_V2",
+    rulesetVersionKey: "501_V3",
     gameTypeKey: "501",
     group: "MATCH",
     href: "/games/501/setup",

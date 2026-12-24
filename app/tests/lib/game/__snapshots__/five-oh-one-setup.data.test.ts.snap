@@ -41,6 +41,10 @@ exports[`fiveOhOneSetup shape > keeps its keys, in order 1`] = `
   "marginScope",
   "cap",
   "autoCap",
+  "checkIn",
+  "checkOut",
+  "speedOn",
+  "speedMinutes",
   "legsPlayedNotice()",
   "legsPerSetPlayedNotice()",
   "capMin()",
@@ -49,6 +53,7 @@ exports[`fiveOhOneSetup shape > keeps its keys, in order 1`] = `
   "basePreset()",
   "addGuest()",
   "addBot()",
+  "speedLocked()",
   "start()",
 ]
 `;

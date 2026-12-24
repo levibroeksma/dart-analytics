@@ -90,6 +90,18 @@ describe("ruleset refinement contract", () => {
     ).toContain("BingoDartsConfig");
   });
 
+  it("covers the 501 V3 match-or-clock rules", () => {
+    const contract = REFINEMENT_CONTRACTS.find(
+      ({ schemaName }) => schemaName === "FiveOhOneV3Config",
+    );
+    expect(contract?.fields.map(({ field }) => field)).toEqual([
+      "duration_value",
+      "legs",
+      "sets",
+      "win_by_two",
+    ]);
+  });
+
   it("covers DoublesTrainingV2Config's target_order refinement", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

@@ -838,6 +838,7 @@ describe("uploadAndCompleteSession", () => {
     await play.uploadAndCompleteSession.call(play);
 
     expect(play.resultsSnapshot).toEqual({
+      isSpeed: false,
       legBarCount: 1,
       setScore: "",
       setLegScores: "",
@@ -855,6 +856,7 @@ describe("uploadAndCompleteSession", () => {
           oneFortyPlus: 0,
           oneEighties: 0,
           bestLeg: "—",
+          averageDartsPerLeg: "—",
         },
         {
           participantRef: "seat-b",
@@ -868,6 +870,7 @@ describe("uploadAndCompleteSession", () => {
           oneFortyPlus: 0,
           oneEighties: 0,
           bestLeg: "—",
+          averageDartsPerLeg: "—",
         },
       ],
     });
@@ -892,6 +895,7 @@ describe("uploadAndCompleteSession", () => {
     expect(completeSession).toHaveBeenCalledWith("s1", "COMPLETED");
     expect(play.completionStatus).toBe("succeeded");
     expect(play.resultsSnapshot).toEqual({
+      isSpeed: false,
       legBarCount: 1,
       setScore: "",
       setLegScores: "",
@@ -909,6 +913,7 @@ describe("uploadAndCompleteSession", () => {
           oneFortyPlus: 0,
           oneEighties: 1,
           bestLeg: "6",
+          averageDartsPerLeg: "6.0",
         },
       ],
     });

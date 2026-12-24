@@ -15,7 +15,10 @@ import {
   doublesTrainingEngineFactory,
   doublesTrainingV2EngineFactory,
 } from "@modules/game/doubles-training.engine.module";
-import { fiveOhOneEngineFactory } from "@modules/game/five-oh-one.engine.module";
+import {
+  fiveOhOneEngineFactory,
+  fiveOhOneV3EngineFactory,
+} from "@modules/game/five-oh-one.engine.module";
 import { oneTwentyOneEngineFactory } from "@modules/game/one-twenty-one.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
 import { scoreTrainingEngineFactory } from "@modules/game/score-training.engine.module";
@@ -241,6 +244,36 @@ export function playFiveOhOne(): ScriptedGame {
       [dart(10, "DOUBLE")],
       [dart(20, "TREBLE"), dart(20, "TREBLE")],
       [dart(20, "TREBLE"), dart(1, "OUTER_SINGLE"), dart(20, "DOUBLE")],
+    ],
+  );
+}
+
+/**
+ * A double-in, double-out `501_V3` leg from 60, unfinished: a visit without a
+ * double, a bust that voids its own opening, the opening visit, then a bust
+ * against the open leg.
+ */
+export function playFiveOhOneDoubleIn(): ScriptedGame {
+  return scripted(
+    fiveOhOneV3EngineFactory,
+    {
+      startingScore: 60,
+      checkIn: "DOUBLE_IN",
+      checkOut: "DOUBLE_OUT",
+      maxDartsPerTurn: 3,
+      maxVisitScore: 180,
+      durationType: "MATCH",
+      durationValue: null,
+      legs: { mode: "FIRST_TO", count: 1 },
+      sets: null,
+      winByTwo: null,
+      seats: SOLO_SEATS,
+    },
+    [
+      [dart(20, "TREBLE"), dart(20, "OUTER_SINGLE"), dart(1, "OUTER_SINGLE")],
+      [dart(20, "DOUBLE"), dart(20, "TREBLE")],
+      [dart(5, "OUTER_SINGLE"), dart(10, "DOUBLE"), dart(8, "OUTER_SINGLE")],
+      [dart(20, "TREBLE")],
     ],
   );
 }

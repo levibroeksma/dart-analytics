@@ -48,6 +48,21 @@ function groupBySession(
   return bySession;
 }
 
+/**
+ * Whether a visit counts in career scoring figures: every other game's does,
+ * a 501 visit only under straight in, double out and no clock. A snapshot
+ * without the rule keys counts as standard.
+ */
+export function isStandardRulesVisit(row: PlayerVisitFactRow): boolean {
+  if (row.gameTypeKey !== "501") return true;
+  const rules = row.configuration;
+  return (
+    (rules?.check_in ?? "STRAIGHT_IN") === "STRAIGHT_IN" &&
+    (rules?.check_out ?? "DOUBLE_OUT") === "DOUBLE_OUT" &&
+    (rules?.duration_type ?? "MATCH") === "MATCH"
+  );
+}
+
 const STANDARD_FIVE_OH_ONE_START = 501;
 
 function isStandardFiveOhOne(row: PlayerVisitFactRow): boolean {

@@ -2,15 +2,19 @@ import type {
   FiveOhOneAnySnapshot,
   FiveOhOneSnapshot,
   FiveOhOneV2Snapshot,
+  FiveOhOneV3Snapshot,
   SeatFact,
   Seated,
 } from "@lib/types";
 import { newClientKey } from "./client-key.module";
 import { activeSeat, seatOf } from "./seat-rota.module";
 import { checkoutDartsRejection } from "./checkout-darts.module";
-import { resolveCheckoutAttempt } from "./checkout-bust.module";
 import { registerEngineFactory } from "./engine.registry";
-import { foldMatch, matchFormatOf } from "./match-format.module";
+import {
+  foldMatch,
+  isSpeedFiveOhOne,
+  matchFormatOf,
+} from "./match-format.module";
 import {
   appendResolvedDart,
   cloneTurns,
@@ -19,6 +23,16 @@ import {
   resolveObservation,
   undoStagedTurn,
 } from "./turn-log.module";
+import {
+  canFinishVisit,
+  canOpenWith,
+  countedFromOpening,
+  fewestFinishDarts,
+  finishesLeg,
+  opensLeg,
+  resolveX01Attempt,
+  x01RulesOf,
+} from "./x01-rules.module";
 import type { GameEngine, GameEngineFactory } from "./interfaces";
 import type {
   DartObservation,
@@ -32,6 +46,8 @@ import type {
   LegResult,
   StageFact,
   TurnFact,
+  X01InRule,
+  X01OutRule,
 } from "./types";
 
 const DARTS_PER_VISIT = 3;
@@ -88,6 +104,21 @@ function isPlayableVisitScore(
   );
 }
 
+/**
+ * Whether a seat on `remainingScore` still has to open the leg. Only counted
+ * points move the score, so a seat is closed exactly while it stands on the
+ * starting score.
+ */
+function isSeatClosed(
+  remainingScore: number,
+  config: FiveOhOneAnySnapshot,
+): boolean {
+  return (
+    x01RulesOf(config).inRule !== "STRAIGHT_IN" &&
+    remainingScore === config.startingScore
+  );
+}
+
 export function initialFiveOhOneState(
   config: Seated<FiveOhOneAnySnapshot>,
 ): FiveOhOneState {
@@ -106,6 +137,9 @@ export function initialFiveOhOneState(
       participantRef: seat.participantRef,
       sideKey: seat.sideKey,
       remainingScore: config.startingScore,
+      ...(isSeatClosed(config.startingScore, config) && {
+        isClosed: true as const,
+      }),
     })),
     sets: fold.sets,
     decidingSet: fold.decidingSet,
@@ -123,16 +157,19 @@ function sidesOf(seats: readonly SeatFact[]): string[] {
  * bust matrix in precedence order: an overshoot busts; leaving exactly 1 busts
  * because 1 cannot be finished on a double (D1 is 2); reaching exactly 0 busts
  * unless the visit declares `finishedOnDouble`. A bust scores 0 and leaves the
- * remaining score untouched.
+ * remaining score untouched. Under master out the flag declares a finish on a
+ * double or a treble; straight out ignores it (`resolveX01Attempt`).
  */
 export function resolveFiveOhOneVisit(
   remainingScore: number,
   input: FiveOhOneVisitInput,
+  outRule: X01OutRule = "DOUBLE_OUT",
 ): FiveOhOneVisitOutcome {
-  const outcome = resolveCheckoutAttempt(
+  const outcome = resolveX01Attempt(
     remainingScore,
     input.scoreAttempted,
     input.finishedOnDouble === true,
+    outRule,
   );
 
   if (outcome.busted) {
@@ -156,7 +193,8 @@ export function resolveFiveOhOneVisit(
  * Why the reported dart counts are impossible for the visit that is being
  * recorded, or null when they are consistent with it. Only a claimed checkout
  * is checked: on any other visit the counts describe nothing the checkout
- * chart can contradict, so they are carried without comment.
+ * chart can contradict, so they are carried without comment. The chart is the
+ * double-out chart, so the other out rules take no counts.
  */
 function checkoutDartsRejectionFor(
   remainingScore: number,
@@ -164,12 +202,75 @@ function checkoutDartsRejectionFor(
   config: FiveOhOneAnySnapshot,
 ): string | null {
   if (input.finishedOnDouble !== true) return null;
+  if (x01RulesOf(config).outRule !== "DOUBLE_OUT") return null;
   return checkoutDartsRejection(
     remainingScore,
     input.dartsUsed,
     input.dartsAtDouble,
     config.maxDartsPerTurn,
+    closedFinishMinimum(remainingScore, config),
   );
+}
+
+/**
+ * The fewest darts that open and finish a leg in one visit, or undefined for
+ * an open seat, whose minimum the checkout chart gives.
+ */
+export function closedFinishMinimum(
+  remainingScore: number,
+  config: FiveOhOneAnySnapshot,
+): number | undefined {
+  if (!isSeatClosed(remainingScore, config)) return undefined;
+  const { inRule, outRule } = x01RulesOf(config);
+  const { maxDartsPerTurn } = config;
+  return (
+    fewestFinishDarts(remainingScore, inRule, outRule, maxDartsPerTurn) ??
+    maxDartsPerTurn
+  );
+}
+
+const OPENING_DART: Record<X01InRule, string> = {
+  STRAIGHT_IN: "any dart",
+  DOUBLE_IN: "a double",
+  MASTER_IN: "a double or a treble",
+};
+
+/**
+ * Why a keypad total cannot have been thrown under the V3 rules, or null. A
+ * closed seat's total must start with an opening dart, and a finish must fit
+ * in one visit under the out rule. V1 and V2 never had this check, so their
+ * totals pass untouched.
+ */
+function visitTotalRejection(
+  remainingScore: number,
+  input: FiveOhOneVisitInput,
+  config: FiveOhOneAnySnapshot,
+): string | null {
+  if (!("durationType" in config)) return null;
+  const { inRule, outRule } = x01RulesOf(config);
+  const visitInRule = isSeatClosed(remainingScore, config)
+    ? inRule
+    : "STRAIGHT_IN";
+  if (!canOpenWith(input.scoreAttempted, visitInRule)) {
+    return `A visit that starts with ${OPENING_DART[inRule]} cannot score ${input.scoreAttempted}. Enter the total from the opening dart on.`;
+  }
+  const claimsFinish = resolveFiveOhOneVisit(
+    remainingScore,
+    input,
+    outRule,
+  ).wonLeg;
+  if (
+    claimsFinish &&
+    !canFinishVisit(
+      remainingScore,
+      visitInRule,
+      outRule,
+      config.maxDartsPerTurn,
+    )
+  ) {
+    return `${remainingScore} cannot be finished in ${config.maxDartsPerTurn} darts.`;
+  }
+  return null;
 }
 
 /**
@@ -263,14 +364,18 @@ function seatStatesOf(
   remaining: ReadonlyMap<string, number>,
   winningSideKey: string | null,
 ): readonly FiveOhOneSeatState[] {
-  return config.seats.map((seat) => ({
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    remainingScore:
+  return config.seats.map((seat) => {
+    const remainingScore =
       seat.sideKey === winningSideKey
         ? 0
-        : (remaining.get(seat.participantRef) ?? config.startingScore),
-  }));
+        : (remaining.get(seat.participantRef) ?? config.startingScore);
+    return {
+      participantRef: seat.participantRef,
+      sideKey: seat.sideKey,
+      remainingScore,
+      ...(isSeatClosed(remainingScore, config) && { isClosed: true as const }),
+    };
+  });
 }
 
 type LegFold = {
@@ -413,13 +518,17 @@ export function foldFiveOhOneState(
 
 /**
  * 501: a match in the format `matchFormatOf(config)` names, each leg started
- * at `startingScore` and won by a visit whose final dart lands in a double.
+ * at `startingScore` and won by a visit whose final dart satisfies the out rule.
  * The engine owns the fact log — one `LEG` stage per leg (under a `SET` stage
  * when sets are on) and one turn per visit, carrying the visit total with no
  * dart rows because 501 is a quick-score game. Every seat's
  * `remainingScore` and every side's `legsWon` are derived by folding those
  * turns through `foldFiveOhOneState`, never accumulated: a bust turn stores
  * `totalScore: 0`, so replaying the log reproduces the leg exactly.
+ *
+ * Speed 501 has no leg target: once `expireTimer()` ran, the next visit to
+ * close ends the session. Its state stays `IN_PROGRESS` because no side won a
+ * match; `isComplete()` is the answer to "is it over".
  */
 export class FiveOhOneEngine implements GameEngine<
   FiveOhOneInput,
@@ -428,17 +537,45 @@ export class FiveOhOneEngine implements GameEngine<
   readonly stageOwnership = "SHARED" as const;
   private readonly stages: StageFact[];
   private readonly turns: TurnFact[];
+  private visitsAtExpiry: number | null = null;
 
   constructor(
     private readonly config: Seated<FiveOhOneAnySnapshot>,
     prior?: EngineFacts,
-    readonly rulesetVersionKey: "501_V1" | "501_V2" = "501_V1",
+    readonly rulesetVersionKey: "501_V1" | "501_V2" | "501_V3" = "501_V1",
   ) {
     this.stages =
       prior && prior.stages.length > 0
         ? prior.stages.map((stage) => ({ ...stage }))
         : openingStages(config);
     this.turns = prior ? cloneTurns(prior.turns) : [];
+  }
+
+  private closedVisitCount(): number {
+    return this.turns.filter((turn) => turn.completedAt !== null).length;
+  }
+
+  /** Closed visits when the clock ran out, or null while it runs. */
+  get closedVisitsAtExpiry(): number | null {
+    return this.visitsAtExpiry;
+  }
+
+  /**
+   * Marks the Speed 501 clock as run out. The open visit, or else one more,
+   * may still be played. A resumed session passes the `closedVisits` it stored
+   * at expiry, so a finished run stays finished.
+   */
+  expireTimer(closedVisits = this.closedVisitCount()): void {
+    this.visitsAtExpiry ??= closedVisits;
+  }
+
+  private isOver(state: FiveOhOneState): boolean {
+    if (state.status === "WON") return true;
+    return (
+      isSpeedFiveOhOne(this.config) &&
+      this.visitsAtExpiry !== null &&
+      this.closedVisitCount() > this.visitsAtExpiry
+    );
   }
 
   /**
@@ -490,8 +627,9 @@ export class FiveOhOneEngine implements GameEngine<
     this.stages.push(setLegStage(openSet.sequence, legsInSet + 1));
   }
 
-  /** Whether a checkout by the active seat would win the match (`foldMatch`). */
-  private checkoutWinsMatch(before: FiveOhOneState): boolean {
+  /** Whether a checkout by the active seat would end the session: it wins the match (`foldMatch`), or the clock has run out. */
+  private checkoutEndsSession(before: FiveOhOneState): boolean {
+    if (isSpeedFiveOhOne(this.config)) return this.visitsAtExpiry !== null;
     const seat = before.seats.find(
       (candidate) => candidate.participantRef === before.activeParticipantRef,
     );
@@ -530,6 +668,15 @@ export class FiveOhOneEngine implements GameEngine<
       )
       .reduce((sum, turn) => sum + turn.totalScore, 0);
     return this.config.startingScore - scoredBefore;
+  }
+
+  /** What a board visit's darts count for so far, against the score it opened on. */
+  private countedTotal(visit: TurnFact): number {
+    const closed = isSeatClosed(this.remainingBeforeVisit(visit), this.config);
+    return countedFromOpening(
+      visit.darts,
+      closed ? x01RulesOf(this.config).inRule : "STRAIGHT_IN",
+    );
   }
 
   /**
@@ -575,13 +722,20 @@ export class FiveOhOneEngine implements GameEngine<
       this.config,
     );
     if (dartsRejection) throw new Error(dartsRejection);
-    if (before.status !== "IN_PROGRESS") {
+    if (this.isOver(before)) {
       throw new Error(
         "Cannot record a visit once the session is complete; undo first to correct it.",
       );
     }
 
-    const outcome = resolveFiveOhOneVisit(remaining, input);
+    const rejection = visitTotalRejection(remaining, input, this.config);
+    if (rejection) throw new Error(rejection);
+
+    const outcome = resolveFiveOhOneVisit(
+      remaining,
+      input,
+      x01RulesOf(this.config).outRule,
+    );
     const leg = this.openLeg();
     this.turns.push({
       clientKey: newClientKey(),
@@ -594,15 +748,15 @@ export class FiveOhOneEngine implements GameEngine<
     });
 
     const settled = this.deriveState();
-    if (!outcome.wonLeg || settled.status !== "IN_PROGRESS") return settled;
+    if (!outcome.wonLeg || this.isOver(settled)) return settled;
 
     this.openNextLeg(settled);
     return this.deriveState();
   }
 
   /**
-   * Records one dart. The visit closes when it busts, when it checks out on a
-   * double, or on the third dart.
+   * Records one dart. The visit closes when it busts, when it checks out under
+   * the out rule, or on the third dart.
    *
    * A busted visit keeps its dart rows and their real board scores while
    * `totalScore` goes to 0 — counted zero, thrown non-zero. That divergence is
@@ -618,7 +772,7 @@ export class FiveOhOneEngine implements GameEngine<
    * @throws when the session is already complete; the fact log is left untouched.
    */
   private recordDart(observation: DartObservation): FiveOhOneState {
-    if (this.deriveState().status !== "IN_PROGRESS") {
+    if (this.isOver(this.deriveState())) {
       throw new Error("Cannot record a visit once the session is complete");
     }
 
@@ -630,7 +784,7 @@ export class FiveOhOneEngine implements GameEngine<
     const checkedOut = this.settleVisit(visit, resolved.zoneKey);
 
     const settled = this.deriveState();
-    if (!checkedOut || settled.status === "WON") return settled;
+    if (!checkedOut || this.isOver(settled)) return settled;
 
     this.openNextLeg(settled);
     return this.deriveState();
@@ -659,15 +813,18 @@ export class FiveOhOneEngine implements GameEngine<
    * A busted visit keeps its dart rows and their real board scores while
    * `totalScore` goes to 0 — counted zero, thrown non-zero. That divergence is
    * the fact that makes bust rate computable, and it is why `totalScore` is
-   * not simply the sum of the visit's darts.
-   * @returns whether the visit checked out on a double.
+   * not simply the sum of the visit's darts. Darts before the opening dart
+   * count 0 the same way (`countedFromOpening`).
+   * @returns whether the visit checked out.
    */
   private settleVisit(visit: TurnFact, hitZoneKey: DartZoneKey): boolean {
-    const thrown = visit.darts.reduce((sum, dart) => sum + dart.score, 0);
-    const { checkedOut, busted } = resolveCheckoutAttempt(
+    const { outRule } = x01RulesOf(this.config);
+    const counted = this.countedTotal(visit);
+    const { checkedOut, busted } = resolveX01Attempt(
       this.remainingBeforeVisit(visit),
-      thrown,
-      hitZoneKey === "DOUBLE" || hitZoneKey === "INNER_BULL",
+      counted,
+      finishesLeg(outRule, hitZoneKey),
+      outRule,
     );
 
     if (busted) {
@@ -676,7 +833,7 @@ export class FiveOhOneEngine implements GameEngine<
       return false;
     }
 
-    visit.totalScore = thrown;
+    visit.totalScore = counted;
     if (checkedOut || visit.darts.length === DARTS_PER_VISIT) {
       visit.completedAt = new Date().toISOString();
     }
@@ -703,12 +860,23 @@ export class FiveOhOneEngine implements GameEngine<
    * last turn holds darts: popping a visit's only dart pops the visit itself,
    * by the same rule; popping one of several darts instead clears
    * `completedAt` and recomputes `totalScore` from the darts left behind,
-   * reopening the visit.
+   * reopening the visit. That total is then narrowed to the counted darts. An
+   * undo that reaches back past the expiry moves the expiry point with it, so
+   * the next visit to close still ends a Speed 501 session.
    * @returns true if a dart or a visit was removed; false if there was
    *   nothing to undo.
    */
   undo(): boolean {
-    return undoStagedTurn(this.turns, this.stages);
+    const undone = undoStagedTurn(this.turns, this.stages);
+    const reopened = openVisit(this.turns);
+    if (reopened) reopened.totalScore = this.countedTotal(reopened);
+    if (this.visitsAtExpiry !== null) {
+      this.visitsAtExpiry = Math.min(
+        this.visitsAtExpiry,
+        this.closedVisitCount(),
+      );
+    }
+    return undone;
   }
 
   /**
@@ -722,14 +890,23 @@ export class FiveOhOneEngine implements GameEngine<
   ): boolean {
     const resolved = resolveObservation(observation);
 
-    const { checkedOut } = resolveCheckoutAttempt(
-      this.activeRemaining(before),
+    const { inRule, outRule } = x01RulesOf(this.config);
+    const remaining = this.activeRemaining(before);
+    if (
+      isSeatClosed(remaining, this.config) &&
+      !opensLeg(inRule, resolved.zoneKey)
+    )
+      return false;
+
+    const { checkedOut } = resolveX01Attempt(
+      remaining,
       resolved.score,
-      resolved.zoneKey === "DOUBLE" || resolved.zoneKey === "INNER_BULL",
+      finishesLeg(outRule, resolved.zoneKey),
+      outRule,
     );
     if (!checkedOut) return false;
 
-    return this.checkoutWinsMatch(before);
+    return this.checkoutEndsSession(before);
   }
 
   /**
@@ -741,7 +918,7 @@ export class FiveOhOneEngine implements GameEngine<
    */
   private wouldCompleteDart(observation: DartObservation): boolean {
     const before = this.deriveState();
-    if (before.status !== "IN_PROGRESS") return false;
+    if (this.isOver(before)) return false;
 
     return this.dartChecksOutFinalLeg(observation, before);
   }
@@ -766,21 +943,28 @@ export class FiveOhOneEngine implements GameEngine<
     }
 
     const before = this.deriveState();
-    if (before.status !== "IN_PROGRESS") return false;
+    if (this.isOver(before)) return false;
 
     const remaining = this.activeRemaining(before);
-    if (checkoutDartsRejectionFor(remaining, input, this.config) !== null) {
+    if (
+      checkoutDartsRejectionFor(remaining, input, this.config) !== null ||
+      visitTotalRejection(remaining, input, this.config) !== null
+    ) {
       return false;
     }
 
-    const outcome = resolveFiveOhOneVisit(remaining, input);
+    const outcome = resolveFiveOhOneVisit(
+      remaining,
+      input,
+      x01RulesOf(this.config).outRule,
+    );
     if (!outcome.wonLeg) return false;
 
-    return this.checkoutWinsMatch(before);
+    return this.checkoutEndsSession(before);
   }
 
   isComplete(): boolean {
-    return this.deriveState().status === "WON";
+    return this.isOver(this.deriveState());
   }
 
   state(): FiveOhOneState {
@@ -822,3 +1006,17 @@ export const fiveOhOneV2EngineFactory: GameEngineFactory<
 };
 
 registerEngineFactory(fiveOhOneV2EngineFactory);
+
+export const fiveOhOneV3EngineFactory: GameEngineFactory<
+  Seated<FiveOhOneV3Snapshot>,
+  FiveOhOneInput,
+  FiveOhOneState
+> = {
+  rulesetVersionKey: "501_V3",
+  stageOwnership: "SHARED",
+  create(config: Seated<FiveOhOneV3Snapshot>, prior?: EngineFacts) {
+    return new FiveOhOneEngine(config, prior, "501_V3");
+  },
+};
+
+registerEngineFactory(fiveOhOneV3EngineFactory);
