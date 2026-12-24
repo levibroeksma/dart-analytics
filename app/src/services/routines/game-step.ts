@@ -1,6 +1,10 @@
 import { tuodDurationBounds } from "@lib/game/tuod-duration";
 import { scoreTrainingDurationBounds } from "@lib/game/score-training-duration";
 import { oneTwentyOneDurationBounds } from "@lib/game/one-twenty-one-duration";
+import {
+  SPEED_MINUTES_MAX,
+  SPEED_MINUTES_MIN,
+} from "@lib/game/five-oh-one-speed";
 import { timedRunMinuteBounds } from "@lib/game/timed-run-duration";
 import type { RoutineGameStepHook } from "./types";
 
@@ -56,6 +60,16 @@ export const ROUTINE_GAME_STEPS: Record<string, RoutineGameStepHook> = {
     rulesetVersionKey: "CRICKET_V3",
     applyStepDuration: minutesInto,
     minuteBounds: timedRunMinuteBounds(),
+  },
+  BOBS27_V3: {
+    rulesetVersionKey: "BOBS27_V3",
+    applyStepDuration: minutesInto,
+    minuteBounds: timedRunMinuteBounds(),
+  },
+  "501_V3": {
+    rulesetVersionKey: "501_V3",
+    applyStepDuration: minutesInto,
+    minuteBounds: { min: SPEED_MINUTES_MIN, max: SPEED_MINUTES_MAX },
   },
 };
 

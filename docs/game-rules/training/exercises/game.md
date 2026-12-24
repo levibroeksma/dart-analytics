@@ -25,7 +25,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | Eligibility: the ruleset declares `ANALYTICS` and `VISUAL_BOARD` | V1 | Single | |
 | Eligibility: the ruleset version is listed on both the server and the client | V1 | Single | |
 | A step whose game is not eligible is refused, at build time and at start | V1 | Single | |
-| Eligible games: Ten Up One Down, Score Training, 121, Around the Clock, Singles Training, Cricket | V1 | Single | |
+| Eligible games: Ten Up One Down, Score Training, 121, Around the Clock, Singles Training, Bob's 27, 501, Cricket | V1 | Single | |
 | The step's minutes are bounded by the wrapped game's own range | V1 | Single | |
 | Generated catalog tags | Dropped | All | `app/scripts/generate-tag-seed.ts` skips the `GAME` key by design, so this file's Tags table produces no `exercise_type_tags` rows. A routine step's tags come from the wrapped game's own `### Routine step` block instead — see Exercise type |
 | Standalone entry | Dropped | All | A game played on its own is simply that game, reached from `app/src/pages/games/`. The wrapper exists only to make a game a routine step; there is nothing for it to do outside a routine |
@@ -40,7 +40,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Tags
 
-**Derived, and never generated.** Every value below is the union of the six
+**Derived, and never generated.** Every value below is the union of the
 routine-eligible games' own `### Routine step` tag blocks
 (`../../rulesets/ten-up-one-down.md`, `../../rulesets/score-training.md`,
 `../../rulesets/121.md`, `../../rulesets/around-the-clock.md`,
@@ -94,7 +94,7 @@ rule kernel, because it holds no rules to fold. **It is not a claim about the
 game a step wraps.** Each eligible game's kernel is its own row in
 `scripts/engine-kernels.txt` — Ten Up One Down and 121 are `CHECKOUT`, Score
 Training is `VISIT_POINTS`, Around the Clock and Singles Training are `TRACK`, Cricket is `MARKS` — and
-reading this file's header as the step's kernel would be wrong for all six.
+reading this file's header as the step's kernel would be wrong for all of them.
 
 The field cannot be left out: `scripts/check-game-rules.sh` requires a
 `Kernel:` header wherever `Entry points:` is required, and its six legal
@@ -135,7 +135,7 @@ A routine step may override the duration (`routine_steps.duration_value`);
 the step's minutes replace the template's and are written into the game's own
 `duration_type` / `duration_value` keys at start (`injectGameStepDuration`,
 `app/src/services/training-session.service.ts`). The minutes are rejected
-outside the wrapped game's own timed range — 3 to 30 for all six today
+outside the wrapped game's own timed range — 3 to 30 for all of them today
 (`tuodDurationBounds`, `scoreTrainingDurationBounds`,
 `oneTwentyOneDurationBounds`, `timedRunMinuteBounds`).
 
@@ -181,7 +181,8 @@ even where the game supports 1v1 standalone.
   failure, and nothing else catches it.
 - **Currently eligible:** `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`,
   `AROUND_THE_CLOCK_V2` (D360, `decisions/game-engine/`), `SINGLES_V5`
-  ([pending:singles-training-v5], `decisions/game-engine/`), `CRICKET_V3`
+  (D0654, `decisions/game-engine/`), `BOBS27_V3` and
+  `501_V3` ([pending:bobs27-v3-timed-routine-step]), `CRICKET_V3`
   ([pending:cricket-v3-timed-runs]). `121_V1` is
   **not**: it is TARGET-only, with no timed mode, even though it declares the
   same capture pair as `121_V2`. Declaring the pair is necessary and not
@@ -251,6 +252,6 @@ even where the game supports 1v1 standalone.
   what a GAME step can be, and nothing reads this table, so nothing would
   fail. Is a never-read table worth keeping accurate, or should the gate grow
   an "intentionally empty" Tags form instead?
-- **Is a 1v1 GAME step wanted?** Five of the six eligible games are 1v1
+- **Is a 1v1 GAME step wanted?** Most eligible games are 1v1
   standalone; a step seats one. No decision records whether that is a
   limitation or the design.

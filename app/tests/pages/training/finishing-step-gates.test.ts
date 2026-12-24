@@ -105,3 +105,23 @@ describe("Balanced Training's Finishing step", () => {
     expect(scope).toContain('onCancel="cancelFinish()"');
   });
 });
+
+describe("the Speed 501 step", () => {
+  it("mounts the same confirms the standalone 501 page mounts", () => {
+    const standalone = read("../../../src/pages/games/501/play/index.astro");
+    const step = routinePage
+      .match(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g)
+      ?.find((panel) => panel.includes("<FiveOhOne\n"));
+    expect(standalone).toContain("<FiveOhOneConfirms");
+    expect(step).toContain("<FiveOhOneConfirms");
+  });
+
+  it("answers both gates 501 can raise", () => {
+    const confirms = read(
+      "../../../src/components/layout/games/FiveOhOneConfirms.astro",
+    );
+    expect(confirms).toContain('x-show="showDoubleConfirm"');
+    expect(confirms).toContain('onConfirm="confirmMatchFinish()"');
+    expect(confirms).toContain('onCancel="cancelMatchFinish()"');
+  });
+});

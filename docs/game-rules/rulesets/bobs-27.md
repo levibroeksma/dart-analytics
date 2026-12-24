@@ -1,7 +1,7 @@
 # Bob's 27
 
-Current version: V1 (shipped 2026-08-12)
-Entry points: standalone
+Current version: V3 (shipped 2026-12-24)
+Entry points: standalone, routine step
 Game type: `BOBS27`
 Kernel: TRACK
 
@@ -25,6 +25,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Traditional: win if score > 0 after bull visit | V1 | All | |
 | Easy / beginner: cannot die (negative allowed) | V2 | All | Scheduled for V2 (2026-10-23): `Bobs27Config` is a strict object with no mode key, so the mode arrives as a new ruleset version, `BOBS27_V2`, and V1 stays untouched |
 | Easy: ends after bull visit regardless of score | V2 | All | Scheduled for V2 (2026-10-23): the other half of the Easy mode above, same ruleset version. The run has no win or loss; the result is the final score |
+| Runs as a routine step (timed, Easy) | V3 | Single | Added 2026-12-24: a step is minutes, and V2 has no clock, so `BOBS27_V3` adds one. Only a routine step starts it; the setup screen keeps V1 and V2 |
 | Standard dartboard (assumed) | V1 | All | |
 
 ## Identity
@@ -32,6 +33,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 Popular doubles training game with a running score. Start at **27**, throw three darts at each double from 1 through 20, then the bull. Hits add the double’s value; a clean miss visit subtracts it. Standard dartboard is assumed.
 
 ## Tags
+
+### Standalone
 
 | Axis | Tags |
 | --- | --- |
@@ -42,6 +45,17 @@ Popular doubles training game with a running score. Start at **27**, throw three
 | Mechanic | SEQUENTIAL, FIXED_COUNT |
 | Pressure | PENALTY |
 | Family | STANDARD |
+
+### Routine step
+
+| Axis | Tags |
+| --- | --- |
+| Skill | DOUBLES (primary) |
+| Session role | CORE |
+| Format | SOLO |
+| Difficulty | ADVANCED |
+| Mechanic | SEQUENTIAL, FIXED_COUNT |
+| Pressure | PENALTY |
 
 ## Objective
 
@@ -59,6 +73,7 @@ Before play, a **config screen** shows the session presets.
 | Players     | 1 seat, or 2 (guest or DartBot) | Editable |
 | Mode        | Traditional     | Shown, locked         |
 | Mode (V2)   | Traditional or Easy; Traditional is the default | Editable |
+| Duration (V3) | The step's minutes, 3 to 30 | Not shown: the routine sets it |
 | Start score | 27              | Shown, locked         |
 | Path        | D1 → D20 → bull | Shown, locked         |
 
@@ -132,6 +147,16 @@ Scoring, path, bull rule and the three-darts-per-double visit are exactly Tradit
 
 **Result (Easy):** the final score, and per target: hits and full-miss visits. No win or loss in single; in 1v1, the winning seat (or a tie) beside both seats' final scores.
 
+### Variants — Easy against the clock
+
+V3, the run a routine step plays. Every rule is Easy, plus a time limit.
+
+**Single:** one run, one seat. It ends after the bull visit or when the clock
+reaches the limit, whichever comes first. A visit open at the limit is played
+out, with its miss penalty. With no dart thrown at the limit, the first visit
+is still played. The result is the score and the double reached; there is no win
+or loss, and a finished run does not start again. <!-- 2026-12-24 -->
+
 ### Match structure / other
 
 - Guest and DartBot opponents both shipped under V1 (traditional only); the
@@ -150,6 +175,7 @@ Scoring, path, bull rule and the three-darts-per-double visit are exactly Tradit
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS — every dart thrown is recorded.
 - **One dart's fact:** intended = the current double (`DOUBLE` on its number; `INNER_BULL` on 25 for the bull target); hit = whatever landed; `score` = the **board** score of that dart (D20 = 40, T5 = 15, miss = 0) — never the game's point value.
+- **Routine step (V3):** ANALYTICS + VISUAL_BOARD; each dart also stores its board position. The time limit is in the session's configuration, never in a dart.
 - **Stage type:** one `EXERCISE_BLOCK` for the whole run.
 - **Derived, never stored:** the running score, and the full-miss penalty. A visit's turn total is the sum of its darts' board scores and is never negative.
 
