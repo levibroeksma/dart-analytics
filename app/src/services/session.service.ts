@@ -200,6 +200,13 @@ async function resolveSessionConfiguration(
     };
   }
 
+  const speedRejection = rejectSpeedSeats(
+    input.rulesetVersionKey,
+    validated.config,
+    input.participants,
+  );
+  if (speedRejection) return validationFailed(speedRejection);
+
   return { ok: true, data: { config: validated.config } };
 }
 
@@ -430,13 +437,6 @@ export async function createSession(
     validator,
   );
   if (!configuration.ok) return configuration;
-
-  const speedRejection = rejectSpeedSeats(
-    input.rulesetVersionKey,
-    configuration.data.config,
-    input.participants,
-  );
-  if (speedRejection) return validationFailed(speedRejection);
 
   const activeRejection = await rejectActiveSession(
     db,

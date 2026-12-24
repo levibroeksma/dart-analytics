@@ -203,8 +203,9 @@ function landingOf(value: string | number | null): number | null {
 
 /**
  * Reads every X01 checkout dart the player owns through
- * `v_x01_checkout_darts`, 501 darts under standard rules only, ordered so a session's rows arrive in stage, turn
- * and dart order -- the order `checkoutVisitsFromRows` folds them in.
+ * `v_x01_checkout_darts`, 501 darts under standard rules only, ordered so a
+ * session's rows arrive in stage, turn and dart order -- the order
+ * `checkoutVisitsFromRows` folds them in.
  */
 export async function findX01CheckoutDarts(
   db: Db,

@@ -144,6 +144,49 @@ export function canFinishVisit(
   );
 }
 
+/**
+ * The fewest darts that can finish `remaining` when the first counting dart
+ * must satisfy `inRule`, or null when `maxDarts` are not enough.
+ */
+export function fewestFinishDarts(
+  remaining: number,
+  inRule: X01InRule,
+  outRule: X01OutRule,
+  maxDarts: number,
+): number | null {
+  for (let darts = 1; darts <= maxDarts; darts += 1) {
+    if (canFinishVisit(remaining, inRule, outRule, darts)) return darts;
+  }
+  return null;
+}
+
+/**
+ * The dart to open a leg of `remaining` with: the highest double (or treble,
+ * under master in) that finishes legally or leaves a playable rest. Null under
+ * straight in, where every dart opens. The bull is left out: it is the
+ * smallest double to aim at.
+ */
+export function x01OpeningDart(
+  remaining: number,
+  { inRule, outRule }: X01Rules,
+): { targetNumber: number; zoneKey: "DOUBLE" | "TREBLE" } | null {
+  if (inRule === "STRAIGHT_IN") return null;
+  const lowestRest = outRule === "STRAIGHT_OUT" ? 1 : 2;
+  const opening = SCORING_DARTS.find(
+    ({ value, zoneKey }) =>
+      zoneKey !== "INNER_BULL" &&
+      opensLeg(inRule, zoneKey) &&
+      (remaining - value >= lowestRest ||
+        (value === remaining && finishesLeg(outRule, zoneKey))),
+  );
+  if (!opening) return null;
+  const zoneKey = opening.zoneKey === "TREBLE" ? "TREBLE" : "DOUBLE";
+  return {
+    targetNumber: opening.value / (zoneKey === "TREBLE" ? 3 : 2),
+    zoneKey,
+  };
+}
+
 function routeOfLength(
   remaining: number,
   darts: number,

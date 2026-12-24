@@ -40,6 +40,10 @@ describe("FiveOhOneV3Config", () => {
   });
 
   it.each([
+    [
+      "a start of 3 nobody can finish",
+      { ...base, starting_score: 3, check_in: "DOUBLE_IN" },
+    ],
     ["an unknown in rule", { ...base, check_in: "TRIPLE_IN" }],
     ["a match with minutes", { ...base, duration_value: 10 }],
     ["a match without legs", { ...base, legs: null }],

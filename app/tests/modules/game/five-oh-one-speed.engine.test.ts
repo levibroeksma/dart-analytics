@@ -113,4 +113,14 @@ describe("Speed 501", () => {
     const resumed = new FiveOhOneEngine(config, engine.facts(), "501_V3");
     expect(resumed.isComplete()).toBe(false);
   });
+
+  it("stays over when rebuilt with the visit count stored at expiry", () => {
+    engine.record({ scoreAttempted: 2 });
+    engine.expireTimer();
+    expect(engine.closedVisitsAtExpiry).toBe(1);
+    engine.record({ scoreAttempted: 2 });
+    const resumed = new FiveOhOneEngine(config, engine.facts(), "501_V3");
+    resumed.expireTimer(1);
+    expect(resumed.isComplete()).toBe(true);
+  });
 });

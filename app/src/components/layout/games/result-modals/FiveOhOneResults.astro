@@ -1,52 +1,7 @@
 ---
 import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
-import SinglePlayerSummary from "@components/layout/games/SinglePlayerSummary.astro";
+import FiveOhOneSoloSummary from "@components/layout/games/result-modals/FiveOhOneSoloSummary.astro";
 import ComparisonSummary from "@components/layout/games/ComparisonSummary.astro";
-
-const STAT_ROWS = [
-  {
-    label: "3-dart average",
-    key: "threeDartAverage",
-    hero: true,
-    skeletonWidth: "w-30",
-  },
-  { label: "Legs won", key: "legsWon", side: true, skeletonWidth: "w-6" },
-  {
-    label: "Checkout",
-    key: "checkoutPercentage",
-    fallback: "'—'",
-    side: true,
-    skeletonWidth: "w-18",
-  },
-  { label: "Best leg", key: "bestLeg", skeletonWidth: "w-6.5" },
-  { label: "60+", key: "sixtyPlus", skeletonWidth: "w-6.5" },
-  { label: "100+", key: "hundredPlus", skeletonWidth: "w-6" },
-  { label: "140+", key: "oneFortyPlus", skeletonWidth: "w-6" },
-] as const;
-
-const SPEED_STAT_ROWS = [
-  {
-    label: "Legs completed",
-    key: "legsWon",
-    hero: true,
-    skeletonWidth: "w-12",
-  },
-  {
-    label: "Darts per leg",
-    key: "averageDartsPerLeg",
-    side: true,
-    skeletonWidth: "w-14",
-  },
-  { label: "Best leg", key: "bestLeg", side: true, skeletonWidth: "w-6.5" },
-  {
-    label: "3-dart average",
-    key: "threeDartAverage",
-    skeletonWidth: "w-12",
-  },
-  { label: "60+", key: "sixtyPlus", skeletonWidth: "w-6.5" },
-  { label: "100+", key: "hundredPlus", skeletonWidth: "w-6" },
-  { label: "140+", key: "oneFortyPlus", skeletonWidth: "w-6" },
-] as const;
 
 const COMPARISON_STAT_ROWS = [
   { label: "3 dart avg", key: "threeDartAverage" },
@@ -63,20 +18,7 @@ const WINNER_EXPR =
 ---
 
 <ResultsModalShell overline="501 · Match summary">
-  <div
-    class="w-full"
-    x-show="!isSpeed()"
-    x-cloak
-  >
-    <SinglePlayerSummary statRows={STAT_ROWS} />
-  </div>
-  <div
-    class="w-full"
-    x-show="isSpeed()"
-    x-cloak
-  >
-    <SinglePlayerSummary statRows={SPEED_STAT_ROWS} />
-  </div>
+  <FiveOhOneSoloSummary />
   <p
     class="text-center text-sm font-semibold text-foreground"
     x-show="resultsSnapshot?.setScore"

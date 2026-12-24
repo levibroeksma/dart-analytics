@@ -1,0 +1,18 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="halvingDoublesPoints()"
+  caption="POINTS"
+  chip={{
+    routeExpr: "halvingDoublesRoute()",
+    currentIndexExpr: "halvingDoublesChipIndex()",
+  }}
+  tiles={[
+    { label: "Left", value: "halvingDoublesLeft()" },
+    { label: "Hit", value: "halvingDoublesHit()" },
+    { label: "Last", value: "halvingDoublesLastResult()" },
+  ]}
+/>

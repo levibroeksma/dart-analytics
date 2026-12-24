@@ -4,6 +4,8 @@ import { SPEED_MINUTES_MAX, SPEED_MINUTES_MIN } from "../five-oh-one-speed";
 import {
   FIVE_OH_ONE_STARTING_SCORE_MAX,
   FIVE_OH_ONE_STARTING_SCORE_MIN,
+  FIVE_OH_ONE_UNWINNABLE_START,
+  isWinnableStart,
 } from "../five-oh-one-starting-score";
 
 /**
@@ -231,18 +233,20 @@ function raceTargetOf(race: { mode: "FIRST_TO" | "BEST_OF"; count: number }) {
 
 type MatchRace = z.infer<typeof RaceSpecSchema>;
 
-/** The match-format rules 501 V2 and V3 share: odd best-of counts, a reachable cap, a scope that has sets. */
-function matchFormatRefinement(
-  config: {
-    legs: MatchRace | null;
-    sets: MatchRace | null;
-    win_by_two: { cap: number; scope: "EVERY_SET" | "DECIDING_SET" } | null;
-  },
+type MatchFormatFields = {
+  legs: MatchRace | null;
+  sets: MatchRace | null;
+  win_by_two: { cap: number; scope: "EVERY_SET" | "DECIDING_SET" } | null;
+};
+
+/** Best of takes an odd count, for legs and for sets. */
+function refineBestOfCounts(
+  config: MatchFormatFields,
   ctx: z.RefinementCtx,
 ): void {
   for (const key of ["legs", "sets"] as const) {
     const race = config[key];
-    if (race && race.mode === "BEST_OF" && race.count % 2 === 0) {
+    if (race?.mode === "BEST_OF" && race.count % 2 === 0) {
       ctx.addIssue({
         code: "custom",
         path: [key, "count"],
@@ -250,6 +254,14 @@ function matchFormatRefinement(
       });
     }
   }
+}
+
+/** The match-format rules 501 V2 and V3 share: odd best-of counts, a reachable cap, a scope that has sets. */
+function matchFormatRefinement(
+  config: MatchFormatFields,
+  ctx: z.RefinementCtx,
+): void {
+  refineBestOfCounts(config, ctx);
   const winByTwo = config.win_by_two;
   if (!winByTwo) return;
   if (config.legs && winByTwo.cap < raceTargetOf(config.legs)) {
@@ -335,7 +347,15 @@ export const FiveOhOneV3Config = z
       );
     for (const field of ["legs", "sets", "win_by_two"] as const)
       if (config[field] !== null) refuse(field, `Speed 501 takes no ${field}`);
-  });
+  })
+  .refine(
+    (config) =>
+      isWinnableStart(config.starting_score, {
+        inRule: config.check_in,
+        outRule: config.check_out,
+      }),
+    { path: ["starting_score"], message: FIVE_OH_ONE_UNWINNABLE_START },
+  );
 
 /**
  * Ten Up One Down: a checkout ladder that climbs by `finish_bonus` on a

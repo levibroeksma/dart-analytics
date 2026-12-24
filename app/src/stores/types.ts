@@ -39,6 +39,7 @@ export type GameRecord = {
   timerRemainingMs: number | null;
   timerStartedAt: string | null;
   timerExpired: boolean;
+  timerExpiredAtVisit: number | null;
   timerPaused: boolean;
   idempotencyKey: string | null;
 };

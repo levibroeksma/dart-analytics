@@ -1277,6 +1277,51 @@ describe("startTrainingStep", () => {
     );
   });
 
+  it.each(["HALVING_DOUBLES", "CHECKOUT_TIERS"])(
+    "inserts %s under the ANALYTICS/VISUAL_BOARD capture pair",
+    async (key) => {
+      vi.mocked(trainingRepo.findActivityConfiguration).mockResolvedValue({
+        routineName: "Custom",
+        steps: [
+          {
+            sequenceNumber: 1,
+            exerciseTypeKey: key,
+            exerciseRulesetVersionKey: `${key}_V1`,
+            gameTypeKey: null,
+            gameRulesetVersionKey: null,
+            durationSeconds: 600,
+            configuration: {},
+          },
+        ],
+      } as any);
+      vi.mocked(sessionRepo.findGameStatusId).mockResolvedValue(1);
+      vi.mocked(sessionRepo.findExerciseTypeId).mockResolvedValue("et-hd");
+      vi.mocked(sessionRepo.findExerciseRulesetVersionId).mockResolvedValue(
+        "erv-hd",
+      );
+      vi.mocked(sessionRepo.findCaptureModeId).mockResolvedValue(3);
+      vi.mocked(sessionRepo.findInputModeId).mockResolvedValue(4);
+      vi.mocked(sessionRepo.findParticipantTypeId).mockResolvedValue(2);
+      vi.mocked(sessionRepo.findPlayerDisplayName).mockResolvedValue("Levi");
+      vi.mocked(sessionRepo.insertExerciseSessionRecord).mockResolvedValue({
+        sessionId: "generated-id",
+      });
+
+      const result = await startTrainingStep("p1", "act-1", 1);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.data.exerciseTypeKey).toBe(key);
+      expect(sessionRepo.insertExerciseSessionRecord).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          exerciseRulesetVersionId: "erv-hd",
+          captureModeId: 3,
+          inputModeId: 4,
+        }),
+      );
+    },
+  );
+
   it("inserts BULL_UP under the ANALYTICS/VISUAL_BOARD capture pair", async () => {
     vi.mocked(trainingRepo.findActivityConfiguration).mockResolvedValue({
       routineName: "Custom",

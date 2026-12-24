@@ -4,6 +4,7 @@ import {
   FIVE_OH_ONE_STARTING_SCORE_MAX,
   FIVE_OH_ONE_STARTING_SCORE_MIN,
   FIVE_OH_ONE_STARTING_SCORE_NOTICE,
+  isWinnableStart,
 } from "@lib/game/five-oh-one-starting-score";
 
 describe("clampFiveOhOneStartingScore", () => {
@@ -75,5 +76,20 @@ describe("starting-score bounds", () => {
     expect(FIVE_OH_ONE_STARTING_SCORE_MIN).toBe(2);
     expect(FIVE_OH_ONE_STARTING_SCORE_MAX).toBe(999);
     expect(FIVE_OH_ONE_STARTING_SCORE_NOTICE).toBe("Allowed range: 2–999");
+  });
+});
+
+describe("isWinnableStart", () => {
+  it.each([
+    [3, "STRAIGHT_IN", "DOUBLE_OUT", true],
+    [3, "DOUBLE_IN", "DOUBLE_OUT", false],
+    [3, "DOUBLE_IN", "MASTER_OUT", false],
+    [3, "DOUBLE_IN", "STRAIGHT_OUT", true],
+    [3, "MASTER_IN", "DOUBLE_OUT", false],
+    [3, "MASTER_IN", "MASTER_OUT", true],
+    [2, "DOUBLE_IN", "DOUBLE_OUT", true],
+    [501, "DOUBLE_IN", "DOUBLE_OUT", true],
+  ] as const)("start %i, %s, %s: %s", (start, inRule, outRule, winnable) => {
+    expect(isWinnableStart(start, { inRule, outRule })).toBe(winnable);
   });
 });

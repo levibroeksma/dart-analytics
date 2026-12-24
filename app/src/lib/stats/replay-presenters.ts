@@ -1198,6 +1198,8 @@ const DARTS_METRIC_KEY: Record<DartExerciseKind, string> = {
   BULL_RUN: "darts",
   CHECKOUT_PYRAMID: "darts",
   SETUP_FINISH: "darts",
+  HALVING_DOUBLES: "darts",
+  CHECKOUT_TIERS: "darts",
 };
 
 /** One dart exercise kind's `EngineFacts`, rebuilt from its own replayed turns -- real facts, unlike the per-turn cell's `NO_FACTS` shortcut, since the session line's "hits" (Switching) must be the true count. */

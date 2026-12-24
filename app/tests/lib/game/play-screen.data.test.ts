@@ -417,6 +417,7 @@ describe("resetTimerForPlayAgain", () => {
     expect(ctx.$store.game.timerRemainingMs).toBeNull();
     expect(ctx.$store.game.timerStartedAt).toBeNull();
     expect(ctx.$store.game.timerExpired).toBe(false);
+    expect(ctx.$store.game.timerExpiredAtVisit).toBeNull();
     expect(ctx.$store.game.timerPaused).toBe(false);
   });
 
@@ -439,6 +440,7 @@ describe("resetTimerStoreFields", () => {
     expect(ctx.$store.game.timerRemainingMs).toBeNull();
     expect(ctx.$store.game.timerStartedAt).toBeNull();
     expect(ctx.$store.game.timerExpired).toBe(false);
+    expect(ctx.$store.game.timerExpiredAtVisit).toBeNull();
     expect(ctx.$store.game.timerPaused).toBe(false);
   });
 });

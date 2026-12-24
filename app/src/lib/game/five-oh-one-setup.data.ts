@@ -15,6 +15,8 @@ import {
   clampFiveOhOneStartingScore,
   FIVE_OH_ONE_STARTING_SCORE_DEFAULT,
   FIVE_OH_ONE_STARTING_SCORE_NOTICE,
+  FIVE_OH_ONE_UNWINNABLE_START,
+  isWinnableStart,
 } from "@lib/game/five-oh-one-starting-score";
 import {
   clampSpeedMinutes,
@@ -222,6 +224,11 @@ const fiveOhOneSetupMethods = {
     } else {
       startingScore = Number(this.startingScoreOption);
       this.scoreClampNotice = "";
+    }
+    const rules = { inRule: this.checkIn, outRule: this.checkOut };
+    if (!isWinnableStart(startingScore, rules)) {
+      this.error = FIVE_OH_ONE_UNWINNABLE_START;
+      return;
     }
 
     await startPresetSession(this, {

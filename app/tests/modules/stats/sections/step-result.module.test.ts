@@ -829,6 +829,75 @@ describe("foldStepResult Frustration", () => {
   });
 });
 
+describe("foldStepResult Halving Doubles", () => {
+  it("sums points and doubles hit, headlining the most doubles in a session", () => {
+    const visit = (sessionId: string, turnSequence: number, number: number) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "HALVING_DOUBLES_V1",
+        configuration: {},
+        turnSequence,
+        dartNumber: 1,
+        intendedTargetNumber: number,
+        intendedZoneKey: "DOUBLE",
+        hitTargetNumber: number,
+        hitZoneKey: "DOUBLE",
+        score: 2 * number,
+      });
+    const result = foldStepResult("HALVING_DOUBLES", [
+      visit("a", 1, 20),
+      visit("a", 2, 18),
+      visit("b", 1, 20),
+    ]);
+    expect(result.metrics).toEqual({
+      points: 9,
+      checkouts: 3,
+      attempts: 3,
+      finishes: 0,
+      darts: 3,
+    });
+    expect(result.headlineMax).toBe(2);
+  });
+});
+
+describe("foldStepResult Hubbe", () => {
+  it("sums points and headlines the best session", () => {
+    const thrown = (
+      sessionId: string,
+      dartNumber: number,
+      hitTargetNumber: number,
+      hitZoneKey: "TREBLE" | "INNER_SINGLE" | "DOUBLE",
+      score: number,
+    ) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "CHECKOUT_TIERS_V1",
+        configuration: {},
+        turnSequence: 1,
+        dartNumber,
+        hitTargetNumber,
+        hitZoneKey,
+        score,
+      });
+    const result = foldStepResult("CHECKOUT_TIERS", [
+      thrown("a", 1, 20, "TREBLE", 60),
+      thrown("a", 2, 1, "INNER_SINGLE", 1),
+      thrown("a", 3, 20, "DOUBLE", 40),
+      thrown("b", 1, 20, "TREBLE", 60),
+      thrown("b", 2, 1, "INNER_SINGLE", 1),
+      thrown("b", 3, 20, "INNER_SINGLE", 20),
+    ]);
+    expect(result.metrics).toEqual({
+      points: 8,
+      checkouts: 1,
+      attempts: 2,
+      finishes: 0,
+      darts: 6,
+    });
+    expect(result.headlineMax).toBe(5);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

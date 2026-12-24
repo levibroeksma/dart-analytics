@@ -208,25 +208,25 @@ export type BullRunState = Record<
 };
 
 /**
+ * The counters every run of one-visit checkout attempts shares
+ * (`checkoutRunExercise`). `finishes` is 1 once the run ended on its own.
+ */
+export type CheckoutRunState = Record<
+  "attempts" | "finishes" | "dartsInVisit" | "dartsThrown",
+  number
+> & {
+  status: "IN_PROGRESS" | "COMPLETE";
+};
+
+/**
  * Checkout Pyramid ("Finishing Pyramid") state, derived by replaying
  * `facts()` (`foldCheckoutPyramidState`). `level` is the score the current
  * attempt starts from and `remaining` the open visit's walked score.
  * `highestLevel` is the highest level checked out, 0 before the first.
  * `attempts` counts judged attempts only.
  */
-export type CheckoutPyramidState = Record<
-  | "level"
-  | "remaining"
-  | "highestLevel"
-  | "checkouts"
-  | "attempts"
-  | "finishes"
-  | "dartsInVisit"
-  | "dartsThrown",
-  number
-> & {
-  status: "IN_PROGRESS" | "COMPLETE";
-};
+export type CheckoutPyramidState = CheckoutRunState &
+  Record<"level" | "remaining" | "highestLevel" | "checkouts", number>;
 
 /**
  * Setup Finish ("Frustration") state, derived by replaying `facts()`
@@ -235,19 +235,31 @@ export type CheckoutPyramidState = Record<
  * judged visits, `setups` those whose first two darts made 80, and `cleared`
  * the targets hit after a setup.
  */
-export type SetupFinishState = Record<
-  | "targetIndex"
-  | "setupTotal"
-  | "attempts"
-  | "setups"
-  | "cleared"
-  | "finishes"
-  | "dartsInVisit"
-  | "dartsThrown",
-  number
-> & {
-  status: "IN_PROGRESS" | "COMPLETE";
-};
+export type SetupFinishState = CheckoutRunState &
+  Record<"targetIndex" | "setupTotal" | "setups" | "cleared", number>;
+
+/**
+ * A one-visit checkout run that also keeps exercise points: `targetIndex` is
+ * the listed target, `remaining` what is left of it, `points` the total and
+ * `lastPoints` what the last judged target added to it.
+ */
+type CheckoutPointsRunState = CheckoutRunState &
+  Record<"targetIndex" | "remaining" | "points" | "checkouts", number> & {
+    lastPoints: number | null;
+  };
+
+/**
+ * Halving Doubles state, derived by replaying `facts()`
+ * (`foldHalvingDoublesState`). The double in play is half of `remaining`;
+ * `points` can be negative.
+ */
+export type HalvingDoublesState = CheckoutPointsRunState;
+
+/**
+ * Checkout Tiers ("Hubbe") state, derived by replaying `facts()`
+ * (`foldCheckoutTiersState`). `targetIndex` counts the outshots up from 101.
+ */
+export type CheckoutTiersState = CheckoutPointsRunState;
 
 /** One throw's outcome in Bull Up Practice. */
 export type BullUpTier = "BULLSEYE" | "OUTER_BULL" | "MISS";

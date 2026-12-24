@@ -3,13 +3,12 @@ import { createDartRng } from "@modules/dartbot/rng.module";
 import { skillProfileForLevel } from "@modules/dartbot/skill-profile.module";
 import { throwDart } from "@modules/dartbot/throw-engine.module";
 import { chooseTarget } from "@modules/dartbot/strategy/x01.strategy.module";
-import { x01Route } from "@modules/game/x01-rules.module";
+import { x01OpeningDart, x01Route } from "@modules/game/x01-rules.module";
 import type {
   X01Rules,
   DartObservation,
   ThrowIntent,
   TurnFact,
-  X01InRule,
 } from "@modules/types";
 
 /** The DartBot's per-dart pacing in every game: think, then hold the landed dart (08-DartBot.md). */
@@ -137,13 +136,6 @@ const STANDARD_X01_RULES: X01Rules = {
   outRule: "DOUBLE_OUT",
 };
 
-/** Where a closed seat aims to open its leg, per in rule. */
-const OPENING_TARGETS: Record<X01InRule, ThrowIntent | undefined> = {
-  STRAIGHT_IN: undefined,
-  DOUBLE_IN: { targetNumber: 20, zoneKey: "DOUBLE" },
-  MASTER_IN: { targetNumber: 20, zoneKey: "TREBLE" },
-};
-
 /**
  * The x01 strategy's aim for a bot seat `remaining` short of its finish, at
  * the level's decision quality. `closed` is a seat that has not opened its leg
@@ -159,7 +151,9 @@ export function x01BotIntent(
     {
       remaining,
       checkoutPath: x01Route(remaining, X01_DARTS_PER_ROUTE, rules.outRule),
-      openingTarget: closed ? OPENING_TARGETS[rules.inRule] : undefined,
+      openingTarget: closed
+        ? (x01OpeningDart(remaining, rules) ?? undefined)
+        : undefined,
     },
     skillProfileForLevel(botSeat.dartbot.level).decisionQuality,
   );

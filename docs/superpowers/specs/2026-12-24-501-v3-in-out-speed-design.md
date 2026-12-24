@@ -81,7 +81,9 @@ clock, the pause button and the resume prompt without a change to them.
 7. **Expiry.** The app's clock calls it. The next visit to close ends the session: the open visit, or one more visit if none was open. Its checkout counts. *Reason:* `121_V2` ends the same way, so the timed X01 games share one expiry rule.
 8. **The cut leg** stays a `LEG` stage with its visits. Nobody won it, so it adds no completed leg.
 9. **Clock range** is 3–30 whole minutes, default 10. *Reason:* this is the range of the other timed games, and it contains the 5 and 10 the source names.
-10. **Clock start** is the opening of the play screen, not the first throw. *Reason:* the shared countdown works that way. The source says first throw; the pause button covers the gap.
+10. **Start score 3.** Double in with double or master out, and master in with double out, cannot be won from 3: the opening dart leaves 1. The setup and the config schema refuse it.
+11. **Reload after expiry.** The store keeps the number of closed visits at expiry. A reload therefore knows whether the last visit was played. A finished run whose upload failed uploads again.
+12. **Clock start** is the opening of the play screen, not the first throw. *Reason:* the shared countdown works that way. The source says first throw; the pause button covers the gap.
 
 ## Facts
 
@@ -115,7 +117,13 @@ unopened visit. `501.md` records this.
 | Straight out | no dialog; the total is the checkout |
 
 Master out skips the counts because "darts at a double" describes double out
-only. A finish the out rule cannot make in 3 darts is refused.
+only. A finish the out rule cannot make in 3 darts is refused. If the seat was
+closed, the dialog offers only dart counts that can also open the leg: 101 under
+double in takes 3 darts, not 2.
+
+**Known limit.** The server checks a quick-score total against the start score
+and the 180 maximum. It does not refuse a total that a closed seat cannot open
+with; only the app does that.
 
 ## Checkout suggestions
 
@@ -148,8 +156,10 @@ in the rules file asks for it.
 ## DartBot
 
 DartBot plays every in and out rule in both capture modes. While its seat is
-closed it aims at D20 (double in) or T20 (master in). When a finish is on, it
-follows the route of the out rule. Speed 501 is solo, so it never meets a bot.
+closed it aims at the highest double (double in), or the highest double or triple
+(master in), that finishes or leaves a playable rest. From 501 that is D20 or
+T20; from 32 under double in it is D16. When a finish is on, it follows the
+route of the out rule. Speed 501 is solo, so it never meets a bot.
 
 No combination of in and out rule is switched off. The only blocked
 combination is Speed 501 with 2 or more seats.

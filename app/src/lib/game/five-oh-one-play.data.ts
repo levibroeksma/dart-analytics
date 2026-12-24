@@ -80,6 +80,7 @@ import type {
 // the type-erased registry), keeping its concrete `FiveOhOneState` typing.
 import {
   FiveOhOneEngine,
+  closedFinishMinimum,
   fiveOhOneEngineFactory,
   legResultsOf,
 } from "@modules/game/five-oh-one.engine.module";
@@ -180,6 +181,30 @@ function keypadStepOf(
   );
   if (!finishable) return "RECORD";
   return outRule === "STRAIGHT_OUT" ? "FINISH" : "CONFIRM";
+}
+
+/** Whether the page takes a visit now: an engine, no open dialog, no pause, not finished. */
+function acceptsInput(
+  screen: FiveOhOnePlayContext,
+): screen is FiveOhOnePlayContext & { engine: FiveOhOneEngine } {
+  return !(
+    !screen.engine ||
+    screen.finished ||
+    screen.showDoubleConfirm ||
+    screen.showMatchFinishConfirm ||
+    screen.$store.game.timerPaused
+  );
+}
+
+/** Finishes and uploads a Speed 501 run whose upload never landed before a reload. */
+async function uploadEndedSpeedRun(
+  screen: FiveOhOnePlayContext,
+): Promise<void> {
+  if (!screen.hasActiveSession || !screen.isSpeed()) return;
+  if (!screen.engine?.isComplete()) return;
+  screen.finished = true;
+  screen.completionStatus = "pending";
+  await screen.uploadAndCompleteSession();
 }
 
 /** Average darts per completed leg, 1 decimal; "—" before the first one. */
@@ -492,9 +517,13 @@ const fiveOhOnePlayMethods1 = {
    * dialog is open precisely to avoid moving yet.
    */
   checkoutDartOptions(this: FiveOhOnePlayContext): CheckoutDartOptions {
-    const maxDartsPerTurn =
-      this.$store.game.configSnapshot?.maxDartsPerTurn ?? 3;
-    return checkoutDartOptions(this.pendingCheckoutScore ?? 0, maxDartsPerTurn);
+    const config = this.$store.game.configSnapshot;
+    const score = this.pendingCheckoutScore ?? 0;
+    return checkoutDartOptions(
+      score,
+      config?.maxDartsPerTurn ?? 3,
+      config ? closedFinishMinimum(score, config) : undefined,
+    );
   },
 };
 
@@ -529,14 +558,7 @@ const fiveOhOnePlayMethods2 = {
    */
   async recordDart(this: FiveOhOnePlayContext, observation: DartObservation) {
     this.timer?.unlockAudio();
-    if (
-      !this.engine ||
-      this.finished ||
-      this.showDoubleConfirm ||
-      this.showMatchFinishConfirm ||
-      this.$store.game.timerPaused
-    )
-      return;
+    if (!acceptsInput(this)) return;
 
     if (this.engine.wouldComplete(observation)) {
       holdFinishingDart(this, observation);
@@ -574,14 +596,7 @@ const fiveOhOnePlayMethods2 = {
    */
   async submitVisit(this: FiveOhOnePlayContext) {
     this.timer?.unlockAudio();
-    if (
-      !this.engine ||
-      this.finished ||
-      this.showDoubleConfirm ||
-      this.showMatchFinishConfirm ||
-      this.$store.game.timerPaused
-    )
-      return;
+    if (!acceptsInput(this)) return;
     this.loading = true;
 
     const score = Number(this.scoreInput.value);
@@ -711,6 +726,8 @@ const fiveOhOnePlayMethods2 = {
     )
       return;
     undoBotAwareVisit(this);
+    this.$store.game.timerExpiredAtVisit =
+      this.engine?.closedVisitsAtExpiry ?? null;
   },
 
   /**
@@ -805,6 +822,7 @@ export function fiveOhOnePlay() {
     async init(this: FiveOhOnePlayContext) {
       board.bind(this);
       await playTimedInit(this, GAME_TYPE_KEY, resumeEngine, countdownConfigOf);
+      await uploadEndedSpeedRun(this);
     },
     ...fiveOhOnePlayMethods2,
   };

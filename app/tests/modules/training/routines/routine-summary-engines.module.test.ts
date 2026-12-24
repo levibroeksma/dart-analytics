@@ -20,6 +20,8 @@ import {
   summariseBullRun,
   summariseCheckoutPyramid,
   summariseSetupFinish,
+  summariseHalvingDoubles,
+  summariseCheckoutTiers,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -38,6 +40,8 @@ import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
+import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
+import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -647,6 +651,52 @@ describe("summariseSetupFinish", () => {
       { label: "Setup rate", value: "50.00%" },
       { label: "Finish rate", value: "100.00%" },
       { label: "Darts", value: "5" },
+    ]);
+  });
+});
+
+describe("summariseHalvingDoubles", () => {
+  it("reads points, doubles hit and the hit rate", () => {
+    const engine = halvingDoublesEngineFactory.create({});
+    [dart(20, "DOUBLE"), dart(18, "SINGLE"), dart(9, "SINGLE")].forEach((d) =>
+      engine.record(d),
+    );
+
+    const summary = summariseHalvingDoubles(engine.state());
+    expect(summary.stepKey).toBe("HALVING_DOUBLES");
+    expect(summary.label).toBe("Halving Doubles");
+    expect(summary.rows).toEqual([
+      { label: "Points", value: "-33" },
+      { label: "Doubles hit", value: "1/10" },
+      { label: "Finished", value: "No" },
+      { label: "Hit rate", value: "50.00%" },
+      { label: "Darts", value: "3" },
+    ]);
+  });
+});
+
+describe("summariseCheckoutTiers", () => {
+  it("reads points, the finish and the checkout rate", () => {
+    const engine = checkoutTiersEngineFactory.create({});
+    [
+      dart(20, "TREBLE"),
+      dart(1, "SINGLE"),
+      dart(20, "DOUBLE"),
+      dart(20, "TREBLE"),
+      dart(2, "SINGLE"),
+      dart(20, "SINGLE"),
+    ].forEach((d) => engine.record(d));
+
+    const summary = summariseCheckoutTiers(engine.state());
+    expect(summary.stepKey).toBe("CHECKOUT_TIERS");
+    expect(summary.label).toBe("Hubbe");
+    expect(summary.rows).toEqual([
+      { label: "Points", value: "8" },
+      { label: "Finished", value: "No" },
+      { label: "Checkouts", value: "1" },
+      { label: "Attempts", value: "2" },
+      { label: "Checkout rate", value: "50.00%" },
+      { label: "Darts", value: "6" },
     ]);
   });
 });

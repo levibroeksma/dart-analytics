@@ -25,6 +25,7 @@ describe("timed surfaces pause", () => {
   it("finds the known timed play files", () => {
     expect(timed.map(({ file }) => file).sort()).toEqual([
       "game/around-the-clock-play.data.ts",
+      "game/five-oh-one-play.data.ts",
       "game/one-twenty-one-play.data.ts",
       "game/score-training-play.data.ts",
       "game/tuod-play.data.ts",

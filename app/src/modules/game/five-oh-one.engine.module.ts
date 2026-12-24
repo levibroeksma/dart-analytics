@@ -27,6 +27,7 @@ import {
   canFinishVisit,
   canOpenWith,
   countedFromOpening,
+  fewestFinishDarts,
   finishesLeg,
   opensLeg,
   resolveX01Attempt,
@@ -207,6 +208,24 @@ function checkoutDartsRejectionFor(
     input.dartsUsed,
     input.dartsAtDouble,
     config.maxDartsPerTurn,
+    closedFinishMinimum(remainingScore, config),
+  );
+}
+
+/**
+ * The fewest darts that open and finish a leg in one visit, or undefined for
+ * an open seat, whose minimum the checkout chart gives.
+ */
+export function closedFinishMinimum(
+  remainingScore: number,
+  config: FiveOhOneAnySnapshot,
+): number | undefined {
+  if (!isSeatClosed(remainingScore, config)) return undefined;
+  const { inRule, outRule } = x01RulesOf(config);
+  const { maxDartsPerTurn } = config;
+  return (
+    fewestFinishDarts(remainingScore, inRule, outRule, maxDartsPerTurn) ??
+    maxDartsPerTurn
   );
 }
 
@@ -518,8 +537,7 @@ export class FiveOhOneEngine implements GameEngine<
   readonly stageOwnership = "SHARED" as const;
   private readonly stages: StageFact[];
   private readonly turns: TurnFact[];
-  /** Closed visits when the clock ran out, or null while it runs. */
-  private closedVisitsAtExpiry: number | null = null;
+  private visitsAtExpiry: number | null = null;
 
   constructor(
     private readonly config: Seated<FiveOhOneAnySnapshot>,
@@ -537,17 +555,26 @@ export class FiveOhOneEngine implements GameEngine<
     return this.turns.filter((turn) => turn.completedAt !== null).length;
   }
 
-  /** Marks the Speed 501 clock as run out. The open visit, or else one more, may still be played. */
-  expireTimer(): void {
-    this.closedVisitsAtExpiry ??= this.closedVisitCount();
+  /** Closed visits when the clock ran out, or null while it runs. */
+  get closedVisitsAtExpiry(): number | null {
+    return this.visitsAtExpiry;
+  }
+
+  /**
+   * Marks the Speed 501 clock as run out. The open visit, or else one more,
+   * may still be played. A resumed session passes the `closedVisits` it stored
+   * at expiry, so a finished run stays finished.
+   */
+  expireTimer(closedVisits = this.closedVisitCount()): void {
+    this.visitsAtExpiry ??= closedVisits;
   }
 
   private isOver(state: FiveOhOneState): boolean {
     if (state.status === "WON") return true;
     return (
       isSpeedFiveOhOne(this.config) &&
-      this.closedVisitsAtExpiry !== null &&
-      this.closedVisitCount() > this.closedVisitsAtExpiry
+      this.visitsAtExpiry !== null &&
+      this.closedVisitCount() > this.visitsAtExpiry
     );
   }
 
@@ -602,8 +629,7 @@ export class FiveOhOneEngine implements GameEngine<
 
   /** Whether a checkout by the active seat would end the session: it wins the match (`foldMatch`), or the clock has run out. */
   private checkoutEndsSession(before: FiveOhOneState): boolean {
-    if (isSpeedFiveOhOne(this.config))
-      return this.closedVisitsAtExpiry !== null;
+    if (isSpeedFiveOhOne(this.config)) return this.visitsAtExpiry !== null;
     const seat = before.seats.find(
       (candidate) => candidate.participantRef === before.activeParticipantRef,
     );
@@ -844,9 +870,9 @@ export class FiveOhOneEngine implements GameEngine<
     const undone = undoStagedTurn(this.turns, this.stages);
     const reopened = openVisit(this.turns);
     if (reopened) reopened.totalScore = this.countedTotal(reopened);
-    if (this.closedVisitsAtExpiry !== null) {
-      this.closedVisitsAtExpiry = Math.min(
-        this.closedVisitsAtExpiry,
+    if (this.visitsAtExpiry !== null) {
+      this.visitsAtExpiry = Math.min(
+        this.visitsAtExpiry,
         this.closedVisitCount(),
       );
     }

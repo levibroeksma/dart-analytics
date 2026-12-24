@@ -8,6 +8,8 @@ import { marksToCloseEngineFactory } from "@modules/training/exercises/marks-to-
 import { bullRunEngineFactory } from "@modules/training/exercises/bull-run.engine.module";
 import { checkoutPyramidEngineFactory } from "@modules/training/exercises/checkout-pyramid.engine.module";
 import { setupFinishEngineFactory } from "@modules/training/exercises/setup-finish.engine.module";
+import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving-doubles.engine.module";
+import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -435,6 +437,25 @@ const EXERCISE_FIXTURES: Record<
       dart(20, "SINGLE"),
       dart(1, "DOUBLE"),
       dart(20, "SINGLE"),
+      dart(20, "SINGLE"),
+    ],
+  },
+  HALVING_DOUBLES: {
+    typeKey: "HALVING_DOUBLES",
+    rulesetKey: "HALVING_DOUBLES_V1",
+    factory: halvingDoublesEngineFactory,
+    config: {},
+    darts: [dart(20, "SINGLE"), dart(10, "DOUBLE"), dart(18, "DOUBLE")],
+  },
+  CHECKOUT_TIERS: {
+    typeKey: "CHECKOUT_TIERS",
+    rulesetKey: "CHECKOUT_TIERS_V1",
+    factory: checkoutTiersEngineFactory,
+    config: {},
+    darts: [
+      dart(20, "TREBLE"),
+      dart(1, "SINGLE"),
+      dart(20, "DOUBLE"),
       dart(20, "SINGLE"),
     ],
   },

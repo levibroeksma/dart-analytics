@@ -1,6 +1,3 @@
-import type { SetupFinishConfigData } from "@lib/types";
-import { SetupFinishV1Config } from "@lib/training/exercises/rulesets/types";
-import type { CheckoutRules, DartExerciseSpec } from "@modules/interfaces";
 import type {
   BoardTarget,
   CheckoutSeat,
@@ -9,19 +6,12 @@ import type {
 } from "@modules/types";
 import { doublesPath, isHitOn } from "@modules/game/board-progression.module";
 import {
-  foldCheckoutVisits,
-  initialCheckoutSeat,
-} from "@modules/game/checkout-kernel.module";
-import {
   doubleTargetIntent,
   NO_INTENT,
   sumDartScores,
 } from "@modules/game/turn-log.module";
-import {
-  dartExerciseEngineClass,
-  registerDartExercise,
-} from "./dart-exercise-shell.module";
-import type { SetupFinishState } from "./types";
+import { checkoutRunExercise } from "./checkout-exercise-spec.module";
+import type { CheckoutRunRules } from "./interfaces";
 
 /** What the first two darts must total before the finish dart is thrown. */
 const SETUP_THRESHOLD = 80;
@@ -51,49 +41,29 @@ function judgeSetupFinish(
 }
 
 /** One visit per attempt; the targets cleared so far index the next one. */
-const SETUP_FINISH_RULES: CheckoutRules<null> = {
-  visitsPerAttempt: 1,
+const SETUP_FINISH_RULES: CheckoutRunRules<null> = {
   judge: judgeSetupFinish,
   onAttemptClose: (seat) => seat,
   nextTarget: ({ checkouts }) =>
     checkouts < SETUP_FINISH_PATH.length ? checkouts : null,
 };
 
-const setupFinishSpec: DartExerciseSpec<
-  SetupFinishConfigData,
-  SetupFinishState
-> = {
+const run = checkoutRunExercise({
   exerciseRulesetVersionKey: "SETUP_FINISH_V1",
-  parse: (config) => SetupFinishV1Config.parse(config),
+  firstTarget: 0,
+  initialExt: null,
+  rules: SETUP_FINISH_RULES,
+  project: (seat, turns) => ({
+    targetIndex: seat.target,
+    setupTotal: seat.dartsInVisit > 0 ? seat.remaining : 0,
+    setups: turns.filter((turn) => turn.darts.length > SETUP_DARTS).length,
+    cleared: seat.checkouts,
+  }),
   intent: ({ dartsInVisit, targetIndex }) =>
     dartsInVisit === SETUP_DARTS
       ? doubleTargetIntent(SETUP_FINISH_PATH[targetIndex])
       : NO_INTENT,
-  isVisitOpen: (_turn, { dartsInVisit }) => dartsInVisit > 0,
-  ends: ({ finishes }) => finishes === 1,
-  fold({ turns }, _config, expired) {
-    const seat = foldCheckoutVisits(
-      turns,
-      initialCheckoutSeat(0, null),
-      SETUP_FINISH_RULES,
-    );
-    const finished = seat.status === "DONE";
-    return {
-      targetIndex: seat.target,
-      setupTotal: seat.dartsInVisit > 0 ? seat.remaining : 0,
-      attempts: seat.attempts,
-      setups: turns.filter((turn) => turn.darts.length > SETUP_DARTS).length,
-      cleared: seat.checkouts,
-      finishes: finished ? 1 : 0,
-      dartsInVisit: seat.dartsInVisit,
-      dartsThrown: turns.reduce((sum, turn) => sum + turn.darts.length, 0),
-      status: expired || finished ? "COMPLETE" : "IN_PROGRESS",
-    };
-  },
-};
-
-/** Frustration's state from a fact log alone, through the same fold the engine uses. */
-export const foldSetupFinishState = setupFinishSpec.fold;
+});
 
 /**
  * Setup Finish ("Frustration"): two free darts for 80 or more, then the
@@ -103,11 +73,8 @@ export const foldSetupFinishState = setupFinishSpec.fold;
  * failed setup closes it after two darts, and only a finish dart carries an
  * intent.
  */
-export class SetupFinishEngine extends dartExerciseEngineClass(
-  setupFinishSpec,
-) {}
+export class SetupFinishEngine extends run.Engine {}
 
-export const setupFinishEngineFactory = registerDartExercise(
-  setupFinishSpec,
-  SetupFinishEngine,
-).factory;
+/** `foldSetupFinishState` derives the state from a fact log alone, as the engine does. */
+export const { factory: setupFinishEngineFactory, fold: foldSetupFinishState } =
+  run.register(SetupFinishEngine);

@@ -1,6 +1,6 @@
 # Halving Doubles
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-23)
 Entry points: routine step
 Kernel: CHECKOUT
 
@@ -45,7 +45,7 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Exercise type
 
-- Type constant: `HALVING_DOUBLES` (proposed; not among the seeded types —
+- Type constant: `HALVING_DOUBLES` (new; not among the previously seeded types —
   checked against `database/seeds/0014`, `0016`, `0023`–`0025`, `0029`,
   `0030`).
 - Wraps no game. Differs from the Doubles Training game
@@ -84,12 +84,14 @@ defaults. The 10-minute preset is a draft value, not sourced.
 - Double hit: checked out; the visit ends.
 - **Single of the target halves the remaining:** remaining becomes half; the
   next dart aims at that double (40 → S20 → 20, aim D10).
+- **Odd half:** when halving leaves an odd score (18 → S9 → 9; 2 → S1 → 1) no
+  double is left, so the visit fails at once.
 - Anything else: remaining unchanged.
 
 ### Progress
 
 - Checked out on dart 1: +3. Dart 2: +2. Dart 3: +1.
-- Not checked out in three darts: minus the listed double's face value
+- Not checked out: minus the listed double's face value
   (−40 for D20). The source states this; see Open questions.
 - Then the next listed double.
 
@@ -140,8 +142,10 @@ defaults. The 10-minute preset is a draft value, not sourced.
 
 - Penalty size: the source subtracts the face value (−40 for D20) but caps the
   maximum at 30 points, so one miss outweighs every possible gain. Confirm
-  the penalty, or use a flat −1.
-- Odd remaining after halving (D18 → S18 leaves 18 → D9 is fine; D2 → S2
-  leaves 2 → D1 is fine; all listed doubles halve cleanly) — no issue for the
-  default list, but a configurable list would need a rule for odd halves.
+  the penalty, or use a flat −1. **Resolved (2026-12-23):** the face value,
+  as the source states.
+- Odd remaining after halving: the listed doubles halve once cleanly, but a
+  second single can leave an odd score (D18 → S18 → 18 → S9 → 9). **V1 reading
+  (2026-12-23):** the visit fails at once, whatever darts are left.
 - A single on D1 (remaining 2 → S1 → 1) leaves 1: treat as bust/fail?
+  **V1 reading (2026-12-23):** a fail, by the same odd-half rule.

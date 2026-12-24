@@ -179,6 +179,7 @@ describe("createSession", () => {
     });
     expect(result).toMatchObject({ ok: false, code: "VALIDATION_FAILED" });
     expect(JSON.stringify(result)).toContain("Speed 501 is a solo game.");
+    expect(repo.findActiveSessionForGameType).not.toHaveBeenCalled();
     expect(repo.insertSessionRecords).not.toHaveBeenCalled();
   });
 

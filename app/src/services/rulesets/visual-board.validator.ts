@@ -104,6 +104,24 @@ function rejectInvalidKeypadTurn(
   return null;
 }
 
+/** Refuses a visit total that is neither its darts' sum, nor 0, nor the ruleset's own counted total. */
+function rejectMiscountedTotal(
+  turn: BatchTurn,
+  countedTotal: number,
+  countedTotalOf?: CountedTotalOf,
+): BatchValidationResult | null {
+  if (
+    turn.totalScore === countedTotal ||
+    turn.totalScore === 0 ||
+    turn.totalScore === countedTotalOf?.(turn.darts)
+  ) {
+    return null;
+  }
+  return reject(
+    `turn ${turn.clientKey} totalScore ${turn.totalScore} is neither the sum of its darts (${countedTotal}) nor 0 for a void visit`,
+  );
+}
+
 /**
  * Validates one visit: every dart against its own coordinate, then the visit
  * total against the sum of what those darts actually scored. A total of 0
@@ -139,17 +157,7 @@ function rejectInvalidTurn(
     countedTotal += resolved.score;
   }
 
-  if (
-    turn.totalScore !== countedTotal &&
-    turn.totalScore !== 0 &&
-    turn.totalScore !== countedTotalOf?.(turn.darts)
-  ) {
-    return reject(
-      `turn ${turn.clientKey} totalScore ${turn.totalScore} is neither the sum of its darts (${countedTotal}) nor 0 for a void visit`,
-    );
-  }
-
-  return null;
+  return rejectMiscountedTotal(turn, countedTotal, countedTotalOf);
 }
 
 /**

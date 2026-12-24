@@ -26,6 +26,8 @@ const ExerciseTypeKey = z.enum([
   "BULL_RUN",
   "CHECKOUT_PYRAMID",
   "SETUP_FINISH",
+  "HALVING_DOUBLES",
+  "CHECKOUT_TIERS",
   "GAME",
 ]);
 

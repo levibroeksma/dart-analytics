@@ -296,6 +296,8 @@ describe("exerciseFamily", () => {
     bullRunEngine: null,
     checkoutPyramidEngine: null,
     setupFinishEngine: null,
+    halvingDoublesEngine: null,
+    checkoutTiersEngine: null,
   };
   const engine = {} as never;
 
@@ -359,6 +361,18 @@ describe("exerciseFamily", () => {
   it("maps the open Frustration engine to the setupFinish family", () => {
     expect(exerciseFamily({ ...none, setupFinishEngine: engine })).toBe(
       "setupFinish",
+    );
+  });
+
+  it("maps the open Hubbe engine to free aim", () => {
+    expect(exerciseFamily({ ...none, checkoutTiersEngine: engine })).toBe(
+      "freeAim",
+    );
+  });
+
+  it("maps the open Halving Doubles engine to its own family", () => {
+    expect(exerciseFamily({ ...none, halvingDoublesEngine: engine })).toBe(
+      "halvingDoubles",
     );
   });
 
@@ -497,6 +511,35 @@ describe("judgeDart", () => {
   });
 });
 
+describe("judgeDart halvingDoubles", () => {
+  const at = (
+    aimed: number,
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "DOUBLE" | "TREBLE",
+    score: number,
+  ) =>
+    judgeDart(
+      "halvingDoubles",
+      dart({
+        intendedTargetNumber: aimed,
+        intendedZoneKey: "DOUBLE",
+        hitTargetNumber,
+        hitZoneKey,
+        score,
+      }),
+    );
+
+  it.each([
+    ["the aimed double", at(20, 20, "DOUBLE", 40), "hit"],
+    ["a single that halves", at(20, 20, "INNER_SINGLE", 20), "value"],
+    ["a single that leaves an odd score", at(9, 9, "INNER_SINGLE", 9), "miss"],
+    ["another bed worth the same", at(20, 10, "DOUBLE", 20), "miss"],
+    ["the treble", at(20, 20, "TREBLE", 60), "miss"],
+  ])("%s", (_what, judged, expected) => {
+    expect(judged).toBe(expected);
+  });
+});
+
 describe("visitLabelsFor", () => {
   const base = {
     config: null,
@@ -510,6 +553,12 @@ describe("visitLabelsFor", () => {
     expect(
       visitLabelsFor("setupFinish", { ...base, currentTargetLabel: "D7" }),
     ).toEqual([undefined, undefined, "D7"]);
+  });
+
+  it("halvingDoubles: every slot is captioned with the double in play", () => {
+    expect(
+      visitLabelsFor("halvingDoubles", { ...base, currentTargetLabel: "D10" }),
+    ).toEqual(["D10", "D10", "D10"]);
   });
 
   it("has no captions without a family, or for free-aim and bullseye", () => {

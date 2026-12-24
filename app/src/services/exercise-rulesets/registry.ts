@@ -21,6 +21,7 @@ import {
   BullRunV1Config,
   CheckoutPyramidV1Config,
   SetupFinishV1Config,
+  EmptyV1Config,
 } from "@lib/training/exercises/rulesets/types";
 import { makeConfigValidator } from "./config-validator";
 
@@ -46,6 +47,8 @@ const REGISTRY: Record<string, ExerciseRulesetValidator> = {
   BULL_RUN_V1: makeConfigValidator(BullRunV1Config),
   CHECKOUT_PYRAMID_V1: makeConfigValidator(CheckoutPyramidV1Config),
   SETUP_FINISH_V1: makeConfigValidator(SetupFinishV1Config),
+  HALVING_DOUBLES_V1: makeConfigValidator(EmptyV1Config),
+  CHECKOUT_TIERS_V1: makeConfigValidator(EmptyV1Config),
 };
 
 export function getExerciseRulesetValidator(
@@ -82,6 +85,8 @@ const DART_WRITING_RULESET_VERSION_KEYS = new Set([
   "BULL_RUN_V1",
   "CHECKOUT_PYRAMID_V1",
   "SETUP_FINISH_V1",
+  "HALVING_DOUBLES_V1",
+  "CHECKOUT_TIERS_V1",
 ]);
 
 export function exerciseRulesetWritesDarts(

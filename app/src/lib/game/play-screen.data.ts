@@ -107,7 +107,11 @@ type TimerStoreContext = {
   $store: {
     game: Pick<
       PlayStoreContext<unknown>["game"],
-      "timerRemainingMs" | "timerStartedAt" | "timerExpired" | "timerPaused"
+      | "timerRemainingMs"
+      | "timerStartedAt"
+      | "timerExpired"
+      | "timerExpiredAtVisit"
+      | "timerPaused"
     >;
   };
 };
@@ -400,6 +404,7 @@ export function resetTimerStoreFields(
   context.$store.game.timerRemainingMs = null;
   context.$store.game.timerStartedAt = null;
   context.$store.game.timerExpired = false;
+  context.$store.game.timerExpiredAtVisit = null;
   context.$store.game.timerPaused = false;
 }
 

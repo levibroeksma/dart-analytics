@@ -318,6 +318,16 @@ describe("validateVisualBoardTurns — keypad visits inside a visual session", (
     ).toEqual({ valid: true });
   });
 
+  it("keeps 0 legal for a void visit when the ruleset names another total", () => {
+    expect(
+      validateVisualBoardTurns(
+        batchWithDarts([trebleTwenty, doubleTwenty], 0),
+        MAX_VISIT_SCORE,
+        () => 40,
+      ),
+    ).toEqual({ valid: true });
+  });
+
   it("still refuses a total that is neither the sum, 0 nor the named total", () => {
     expect(
       validateVisualBoardTurns(

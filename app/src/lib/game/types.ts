@@ -424,12 +424,17 @@ export type CountdownGame = {
   timerRemainingMs?: number | null;
   timerStartedAt?: string | null;
   timerExpired?: boolean;
+  timerExpiredAtVisit?: number | null;
   timerPaused?: boolean;
 };
 
 /** The engine surface the countdown drives: expiry is the engine's own
  * completion authority, not the store's. */
-export type ExpirableEngine = { expireTimer(): void };
+export type ExpirableEngine = {
+  expireTimer(closedVisits?: number): void;
+  /** Closed visits at expiry, for an engine that must know them again after a reload. */
+  readonly closedVisitsAtExpiry?: number | null;
+};
 
 /** The config fields the MINUTES branch reads. */
 export type CountdownConfig = {
@@ -466,6 +471,7 @@ export type PlayStoreContext<TConfig> = {
     timerRemainingMs?: number | null;
     timerStartedAt?: string | null;
     timerExpired?: boolean;
+    timerExpiredAtVisit?: number | null;
     timerPaused?: boolean;
     idempotencyKey?: string | null;
     loading: boolean;

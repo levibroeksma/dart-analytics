@@ -6,6 +6,36 @@ import type {
 } from "./types";
 
 /**
+ * A run of one-visit checkout attempts (Finishing Pyramid, Halving Doubles, Hubbe):
+ * `own` first, then the shared counters, rated checkouts over attempts.
+ */
+function checkoutRunSpec(
+  headline: string,
+  own: StepMetricSpec["metrics"],
+): StepMetricSpec {
+  return {
+    metrics: {
+      ...own,
+      checkouts: "sum",
+      attempts: "sum",
+      finishes: "sum",
+      darts: "sum",
+    },
+    headline,
+    direction: "higher",
+    rates: [["checkouts", "attempts"]],
+  };
+}
+
+/** The state fields behind `checkoutRunSpec`'s shared counters. */
+const CHECKOUT_RUN_FIELDS = {
+  checkouts: "checkouts",
+  attempts: "attempts",
+  finishes: "finishes",
+  darts: "dartsThrown",
+};
+
+/**
  * A run that can finish on its own (Snakes & Ladders, 420, A1 Routine): its
  * headline is the lowest finished-run value, then `extra`, finishes, darts
  * and hits, rated hits over darts.
@@ -175,18 +205,7 @@ export const STEP_METRIC_SPECS: Readonly<
     ],
   },
 
-  CHECKOUT_PYRAMID: {
-    metrics: {
-      highestLevel: "max",
-      checkouts: "sum",
-      attempts: "sum",
-      finishes: "sum",
-      darts: "sum",
-    },
-    headline: "highestLevel",
-    direction: "higher",
-    rates: [["checkouts", "attempts"]],
-  },
+  CHECKOUT_PYRAMID: checkoutRunSpec("highestLevel", { highestLevel: "max" }),
 
   SETUP_FINISH: {
     metrics: {
@@ -204,6 +223,10 @@ export const STEP_METRIC_SPECS: Readonly<
       ["hits", "setups"],
     ],
   },
+
+  HALVING_DOUBLES: checkoutRunSpec("checkouts", { points: "sum" }),
+
+  CHECKOUT_TIERS: checkoutRunSpec("points", { points: "sum" }),
 };
 
 /**
@@ -326,13 +349,7 @@ const STATE_FIELDS: Readonly<
     bullseyes: "bullseyes",
   }),
 
-  CHECKOUT_PYRAMID: {
-    highestLevel: "highestLevel",
-    checkouts: "checkouts",
-    attempts: "attempts",
-    finishes: "finishes",
-    darts: "dartsThrown",
-  },
+  CHECKOUT_PYRAMID: { highestLevel: "highestLevel", ...CHECKOUT_RUN_FIELDS },
 
   SETUP_FINISH: {
     cleared: "cleared",
@@ -342,6 +359,10 @@ const STATE_FIELDS: Readonly<
     finishes: "finishes",
     darts: "dartsThrown",
   },
+
+  HALVING_DOUBLES: { points: "points", ...CHECKOUT_RUN_FIELDS },
+
+  CHECKOUT_TIERS: { points: "points", ...CHECKOUT_RUN_FIELDS },
 };
 
 /**

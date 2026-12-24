@@ -7,6 +7,7 @@ import {
 } from "@modules/training/exercises/target-scoring.engine.module";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { switchbladeRoundSlots } from "@modules/training/exercises/switchblade.engine.module";
+import { isSingleOf } from "@modules/training/exercises/halving-doubles.engine.module";
 import { HALVE_IT_PATH } from "@modules/training/exercises/halve-it.engine.module";
 import { anyRingEitherBull } from "@modules/game/track-policies";
 import type {
@@ -46,6 +47,8 @@ const ENGINE_FAMILIES: readonly [
   ["bullRunEngine", "marks"],
   ["checkoutPyramidEngine", "freeAim"],
   ["setupFinishEngine", "setupFinish"],
+  ["halvingDoublesEngine", "halvingDoubles"],
+  ["checkoutTiersEngine", "freeAim"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
@@ -89,6 +92,14 @@ function judgeSetupThenBed(dart: DartFact): DartJudgement {
     : judgeIntendedBed(dart);
 }
 
+/** The aimed double hits; its single is a value while it leaves an even score. */
+function judgeHalvingDouble(dart: DartFact): DartJudgement {
+  const aimed = dart.intendedTargetNumber ?? 0;
+  return aimed % 2 === 0 && isSingleOf(aimed, dart)
+    ? "value"
+    : judgeIntendedBed(dart);
+}
+
 function halveItRoundTarget(visitIndex: number): TrackTarget {
   return HALVE_IT_PATH[visitIndex % HALVE_IT_PATH.length];
 }
@@ -110,6 +121,7 @@ const JUDGES: Record<
   freeAim: judgeFreeAim,
   bullseye: judgeSetupThenBed,
   setupFinish: judgeSetupThenBed,
+  halvingDoubles: judgeHalvingDouble,
   hitCount: judgeIntendedBed,
   switchblade: judgeOnTarget,
   doublesLock: judgeDouble,
@@ -127,7 +139,8 @@ const JUDGES: Record<
  * counts only the intended bed. SwitchBlade judges on the number, any ring.
  * Doubles Lock judges the intended double only. Halve-It judges against the
  * round's own target (any ring, either bull, or the zone). A1 Routine and
- * Bullseye 500 judge on the number (any bed; 25 for either bull).
+ * Bullseye 500 judge on the number (any bed; 25 for either bull). Halving
+ * Doubles judges the aimed double, a single that leaves an even score a value.
  */
 export function judgeDart(
   family: ExercisePreviewFamily,
@@ -196,6 +209,7 @@ const CAPTIONS: Partial<
   halveIt: halveItCaptions,
   marks: hitCountCaptions,
   setupFinish: setupFinishCaptions,
+  halvingDoubles: hitCountCaptions,
 };
 
 /**

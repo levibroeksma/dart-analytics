@@ -212,6 +212,25 @@ describe("x01BotIntent under in and out rules", () => {
     }
   });
 
+  it.each([
+    [2, "DOUBLE_IN", "DOUBLE_OUT", 1, "DOUBLE"],
+    [20, "DOUBLE_IN", "DOUBLE_OUT", 10, "DOUBLE"],
+    [32, "DOUBLE_IN", "DOUBLE_OUT", 16, "DOUBLE"],
+    [41, "DOUBLE_IN", "DOUBLE_OUT", 19, "DOUBLE"],
+    [41, "DOUBLE_IN", "STRAIGHT_OUT", 20, "DOUBLE"],
+    [60, "MASTER_IN", "DOUBLE_OUT", 19, "TREBLE"],
+    [60, "MASTER_IN", "MASTER_OUT", 20, "TREBLE"],
+    [61, "MASTER_IN", "MASTER_OUT", 19, "TREBLE"],
+    [2, "MASTER_IN", "MASTER_OUT", 1, "DOUBLE"],
+  ] as const)(
+    "opens %i under %s and %s on number %i, %s",
+    (start, inRule, outRule, targetNumber, zoneKey) => {
+      expect(
+        x01BotIntent(start, seatAt(15), rules(inRule, outRule), true),
+      ).toEqual({ targetNumber, zoneKey });
+    },
+  );
+
   it("finishes 60 on treble 20 under master out and 1 on a single under straight out", () => {
     expect(
       x01BotIntent(60, seatAt(10), rules("STRAIGHT_IN", "MASTER_OUT")),

@@ -3,9 +3,11 @@ import { checkoutPathWithin } from "@modules/game/checkout-path.module";
 import {
   canFinishVisit,
   canOpenWith,
+  fewestFinishDarts,
   finishesLeg,
   opensLeg,
   resolveX01Attempt,
+  x01OpeningDart,
   x01Route,
 } from "@modules/game/x01-rules.module";
 
@@ -129,6 +131,56 @@ describe("x01Route", () => {
         expect(route.reduce((sum, dart) => sum + value(dart), 0)).toBe(rest);
         if (rule === "MASTER_OUT") expect(route.at(-1)).toMatch(/^(T|D|BULL)/);
       }
+    },
+  );
+});
+
+describe("fewestFinishDarts", () => {
+  it.each([
+    [101, "STRAIGHT_IN", "DOUBLE_OUT", 2],
+    [101, "DOUBLE_IN", "DOUBLE_OUT", 3],
+    [40, "DOUBLE_IN", "DOUBLE_OUT", 1],
+    [60, "MASTER_IN", "MASTER_OUT", 1],
+    [171, "DOUBLE_IN", "DOUBLE_OUT", null],
+  ] as const)(
+    "%i under %s and %s takes %s",
+    (score, inRule, outRule, darts) => {
+      expect(fewestFinishDarts(score, inRule, outRule, 3)).toBe(darts);
+    },
+  );
+});
+
+describe("x01OpeningDart", () => {
+  it("needs no opening dart under straight in", () => {
+    expect(
+      x01OpeningDart(501, { inRule: "STRAIGHT_IN", outRule: "DOUBLE_OUT" }),
+    ).toBeNull();
+  });
+
+  it.each([
+    ["DOUBLE_IN", "DOUBLE_OUT", [3]],
+    ["DOUBLE_IN", "MASTER_OUT", [3]],
+    ["DOUBLE_IN", "STRAIGHT_OUT", []],
+    ["MASTER_IN", "DOUBLE_OUT", [3]],
+    ["MASTER_IN", "MASTER_OUT", []],
+    ["MASTER_IN", "STRAIGHT_OUT", []],
+  ] as const)(
+    "never busts under %s and %s, and has no dart only from %j",
+    (inRule, outRule, unwinnable) => {
+      const withoutDart: number[] = [];
+      for (let start = 2; start <= 999; start += 1) {
+        const dart = x01OpeningDart(start, { inRule, outRule });
+        if (!dart) {
+          withoutDart.push(start);
+          continue;
+        }
+        const scored = dart.targetNumber * (dart.zoneKey === "TREBLE" ? 3 : 2);
+        const legal = finishesLeg(outRule, dart.zoneKey);
+        expect(resolveX01Attempt(start, scored, legal, outRule).busted).toBe(
+          false,
+        );
+      }
+      expect(withoutDart).toEqual(unwinnable);
     },
   );
 });

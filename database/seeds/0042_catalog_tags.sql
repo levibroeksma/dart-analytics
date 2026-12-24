@@ -1486,6 +1486,23 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_SEQUENCE'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise CHECKOUT_TIERS
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 3, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 4, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 10, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 11, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 21, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 24, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'CHECKOUT_TIERS'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise DOUBLES_COUNTDOWN
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES
@@ -1552,6 +1569,22 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVE_IT'), 23, FALSE, now()),
   ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVE_IT'), 24, FALSE, now()),
   ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVE_IT'), 33, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
+-- exercise HALVING_DOUBLES
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 3, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 4, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 10, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 11, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 21, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 23, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'HALVING_DOUBLES'), 33, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
 -- exercise HIT_COUNT

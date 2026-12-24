@@ -368,4 +368,62 @@ describe("501_V3 checkout percentage", () => {
     const play = await finishOnBoard({ checkOut: rule });
     expect(play.resultsSnapshot?.seats[0].checkoutPercentage).toBeNull();
   });
+
+  it("a finished run whose upload failed uploads again after a reload", async () => {
+    const play = await startPlay({ ...SPEED, startingScore: 501 });
+    await enter(play, 60);
+    expireClock(play);
+    vi.mocked(appendBatch).mockRejectedValueOnce(new Error("offline"));
+    await enter(play, 60);
+    expect(completeSession).not.toHaveBeenCalled();
+    const { stages, turns, timerExpiredAtVisit } = play.$store.game;
+    expect(timerExpiredAtVisit).toBe(1);
+
+    const resumed = await startPlay(
+      { ...SPEED, startingScore: 501 },
+      { stages, turns, timerExpired: true, timerExpiredAtVisit },
+    );
+    expect(resumed.finished).toBe(true);
+    expect(completeSession).toHaveBeenCalledOnce();
+  });
+
+  it("a reload between expiry and the last visit still allows that visit", async () => {
+    const play = await startPlay({ ...SPEED, startingScore: 501 });
+    await enter(play, 60);
+    expireClock(play);
+    const { stages, turns, timerExpiredAtVisit } = play.$store.game;
+    const resumed = await startPlay(
+      { ...SPEED, startingScore: 501 },
+      { stages, turns, timerExpired: true, timerExpiredAtVisit },
+    );
+    expect(resumed.finished).toBe(false);
+    await enter(resumed, 60);
+    expect(resumed.finished).toBe(true);
+  });
+
+  it("an undo past the expiry moves the stored visit count", async () => {
+    const play = await startPlay({ ...SPEED, startingScore: 501 });
+    await enter(play, 60);
+    expireClock(play);
+    play.undoVisit();
+    expect(play.$store.game.timerExpiredAtVisit).toBe(0);
+  });
+});
+
+describe("501_V3 closed-seat finish dialog", () => {
+  it("offers only the dart counts that also open the leg", async () => {
+    const play = await startPlay({ startingScore: 101, checkIn: "DOUBLE_IN" });
+    await enter(play, 101);
+    expect(play.showDoubleConfirm).toBe(true);
+    expect(play.checkoutDartOptions()).toEqual({
+      toFinish: [3],
+      atDouble: [1],
+    });
+  });
+
+  it("keeps the chart's counts under open in", async () => {
+    const play = await startPlay({ startingScore: 101 });
+    await enter(play, 101);
+    expect(play.checkoutDartOptions().toFinish).toEqual([2, 3]);
+  });
 });

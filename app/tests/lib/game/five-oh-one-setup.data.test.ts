@@ -673,6 +673,22 @@ describe("fiveOhOneSetup", () => {
     );
   });
 
+  it("refuses a start score nobody can finish under the chosen rules", async () => {
+    const setup = createSetup({
+      presets: [V2_PRESET],
+      startingScoreOption: "CUSTOM",
+      startingScoreValue: 3,
+      checkIn: "DOUBLE_IN",
+    });
+
+    await setup.start();
+
+    expect(setup.error).toBe(
+      "Nobody can finish from this start score with these in and out rules.",
+    );
+    expect(sessionsApi.createSession).not.toHaveBeenCalled();
+  });
+
   it("clamps a blank custom starting score to the default of 101", async () => {
     const setup = createSetup({
       presets: [QUICK_PLAY_PRESET, BEST_OF_5_PRESET, V2_PRESET],

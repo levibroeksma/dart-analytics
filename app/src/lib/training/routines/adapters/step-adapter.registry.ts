@@ -23,6 +23,8 @@ import { marksToCloseAdapter } from "./marks-to-close.adapter";
 import { bullRunAdapter } from "./bull-run.adapter";
 import { checkoutPyramidAdapter } from "./checkout-pyramid.adapter";
 import { setupFinishAdapter } from "./setup-finish.adapter";
+import { halvingDoublesAdapter } from "./halving-doubles.adapter";
+import { checkoutTiersAdapter } from "./checkout-tiers.adapter";
 import {
   gameAdapter,
   summariseTuodStep,
@@ -62,6 +64,8 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   BULL_RUN: bullRunAdapter,
   CHECKOUT_PYRAMID: checkoutPyramidAdapter,
   SETUP_FINISH: setupFinishAdapter,
+  HALVING_DOUBLES: halvingDoublesAdapter,
+  CHECKOUT_TIERS: checkoutTiersAdapter,
   "GAME:TUOD_V1": gameAdapter({
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",

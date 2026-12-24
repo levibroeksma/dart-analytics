@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 /** The leg race of Speed 501: the clock ends the session, never a leg count. */
-export const UNBOUNDED_RACE: RaceSpec = {
+const UNBOUNDED_RACE: RaceSpec = {
   mode: "FIRST_TO",
   count: Number.POSITIVE_INFINITY,
 };
