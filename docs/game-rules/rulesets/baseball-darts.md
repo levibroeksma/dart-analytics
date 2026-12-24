@@ -157,7 +157,9 @@ V1's capture shape, as built (2026-10-18), taken from Shanghai's. Ruleset
   (`PER_SEAT`), as Shanghai. An inning is a turn, not a stage.
 - **Timed (V3):** ruleset `BASEBALL_V2` (seed `20261224183516`), config
   `duration_type` `MINUTES` and `duration_value`. The same facts: turn n
-  (from 0) is inning n mod 9 + 1 of game n ÷ 9 + 1, rounded down.
+  (from 0) is inning n mod 9 + 1 of game n ÷ 9 + 1, rounded down. The same
+  seed adds one routine step template, 10 minutes by default; the step's
+  minutes replace it.
 - **Derived, never stored:** runs per dart, per inning and in total.
 
 ## Glossary

@@ -1,3 +1,5 @@
+import type { RoutineStepSummary } from "@modules/types";
+
 /**
  * Which `StepAdapter` a resolved step maps to. The seeded exercise
  * kinds are fixed strings; a GAME step's key is templated on its pinned
@@ -39,7 +41,7 @@ export type StepAdapterKey =
   | "DOUBLE_DOWN"
   | `GAME:${string}`;
 
-/** The play page's own `x-if` switch — one template block per panel. */
+/** The play page's own `x-if` switch — one template block per panel. A game step's panel is its adapter key. */
 export type StepPanel =
   | "warm-up"
   | "switching"
@@ -69,14 +71,7 @@ export type StepPanel =
   | "exact-total"
   | "cricket-numbers"
   | "double-down"
-  | "tuod"
-  | "score-training"
-  | "one-twenty-one"
-  | "around-the-clock"
-  | "baseball"
-  | "bobs27"
-  | "five-oh-one"
-  | "singles-training"
-  | "bull-500"
-  | "shanghai"
-  | "doubles-training";
+  | `GAME:${string}`;
+
+/** What a game step reports for the routine summary; its step key is the adapter's. */
+export type GameStepResult = Omit<RoutineStepSummary, "stepKey">;

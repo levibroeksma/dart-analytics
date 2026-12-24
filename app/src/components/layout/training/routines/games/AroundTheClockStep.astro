@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — the Around the Clock step on the routine play page
+ */
+
+// Components
+import AroundTheClock from "@components/layout/games/interfaces/AroundTheClock.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:AROUND_THE_CLOCK_V2' && game">
+  <GameStepPanel savingText="Saving your Around the Clock session…">
+    <AroundTheClock
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — the Bob's 27 step on the routine play page
+ */
+
+// Components
+import Bobs27 from "@components/layout/games/interfaces/Bobs27.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:BOBS27_V3' && game">
+  <GameStepPanel savingText="Saving your Bob's 27 session…">
+    <Bobs27
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

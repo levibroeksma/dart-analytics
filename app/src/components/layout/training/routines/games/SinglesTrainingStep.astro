@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — the Singles Training step on the routine play page
+ */
+
+// Components
+import SinglesTraining from "@components/layout/games/interfaces/SinglesTraining.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:SINGLES_V5' && game">
+  <GameStepPanel savingText="Saving your Singles Training session…">
+    <SinglesTraining
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

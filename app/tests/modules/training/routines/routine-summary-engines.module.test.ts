@@ -663,6 +663,14 @@ describe("summariseSetupFinish", () => {
       { label: "Darts", value: "5" },
     ]);
   });
+
+  it("counts out of twenty targets when the bull finish is off", () => {
+    const engine = setupFinishEngineFactory.create({ bullFinish: false });
+    expect(summariseSetupFinish(engine.state()).rows[0]).toEqual({
+      label: "Cleared",
+      value: "0/20",
+    });
+  });
 });
 
 describe("summariseHalvingDoubles", () => {
