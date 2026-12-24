@@ -1126,7 +1126,7 @@ points (fixed): 5 checkout / 3 missed finish / 1 setup, no dart left / 0
 
 One visit of up to three darts at each outshot, double-out, free aim. A dart thrown with a one-dart finish left (an even score up to 40, or 50) that does not finish makes the visit worth 3; a one-dart finish left by the last dart is worth 1. An overshoot costs nothing extra but ends the visit, since no dart can finish it. The run ends after 130. Rules: `docs/game-rules/training/exercises/hubbe.md`.
 
-**Implemented** (`CHECKOUT_TIERS_V1`, `app/src/modules/training/exercises/checkout-tiers.engine.module.ts`, seed `0100`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with the shared double-out judge, and derives each closed visit's points from its darts ([pending:checkout-tiers-exercise]). No dart carries an intent. One `turns` row per outshot. `ends` finishes the run after 130 and the step completes through `COMPLETES_ON_DART`; the step headline is `points`. A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
+**Implemented** (`CHECKOUT_TIERS_V1`, `app/src/modules/training/exercises/checkout-tiers.engine.module.ts`, seed `0100`): empty configuration; folds through the Checkout kernel's `foldCheckoutVisits` with the shared double-out judge, and derives each closed visit's points from its darts (D0643). No dart carries an intent. One `turns` row per outshot. `ends` finishes the run after 130 and the step completes through `COMPLETES_ON_DART`; the step headline is `points`. A visit open at expiry is not judged. Routine step only in V1 (2026-12-23).
 
 ---
 
