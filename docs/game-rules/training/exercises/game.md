@@ -186,7 +186,7 @@ even where the game supports 1v1 standalone.
   `AROUND_THE_CLOCK_V2` (D360, `decisions/game-engine/`), `SINGLES_V5`
   (D0654, `decisions/game-engine/`), `BOBS27_V3` and
   `501_V3` (D0655), `SHANGHAI_V4`
-  ([pending:shanghai-v4-timed]), `CRICKET_V3`
+  (D0657), `CRICKET_V3`
   ([pending:cricket-v3-timed-runs]). `121_V1` is
   **not**: it is TARGET-only, with no timed mode, even though it declares the
   same capture pair as `121_V2`. Declaring the pair is necessary and not
