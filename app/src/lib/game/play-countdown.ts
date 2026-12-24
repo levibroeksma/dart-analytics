@@ -1,5 +1,10 @@
 import { SegmentTimer } from "@modules/ui/segment-timer.module";
-import type { CountdownConfig, CountdownGame, ExpirableEngine } from "./types";
+import type {
+  CountdownConfig,
+  CountdownGame,
+  ExpirableEngine,
+  TimedRunContext,
+} from "./types";
 
 /** `mm:ss` for a whole number of seconds. */
 export function formatSeconds(totalSeconds: number): string {
@@ -69,6 +74,38 @@ export function maybeResumeCountdown<
     timer.stop();
   }
   return timer;
+}
+
+/** Ends and uploads a timed run whose clock has expired with no visit open; a no-op otherwise. */
+export async function finishTimedRunIfExpired(
+  context: TimedRunContext,
+): Promise<void> {
+  if (context.finished || !context.engine?.isComplete()) return;
+  context.finished = true;
+  context.completionStatus = "pending";
+  await context.uploadAndCompleteSession();
+}
+
+/**
+ * A timed run resumes its countdown after `playInit`. Expiry lands in the
+ * store flag the `$watch` reads: a run whose open visit is already closed
+ * finishes there; one mid-visit finishes on that visit's last dart, via
+ * `playCommitDart`'s own `isComplete()` check. A null `config` is an untimed
+ * run and does nothing.
+ */
+export async function resumeTimedRun(
+  context: TimedRunContext,
+  config: CountdownConfig | null,
+): Promise<void> {
+  if (config?.durationType !== "MINUTES") return;
+  if (!context.engine || context.finished) return;
+  context.timer = maybeResumeCountdown(
+    context.$store.game,
+    config,
+    context.engine,
+  );
+  context.$watch("$store.game.timerExpired", () => context.finishIfExpired());
+  await context.finishIfExpired();
 }
 
 /**

@@ -1,10 +1,15 @@
 import {
   BULL_500_RULES,
+  BULL_500_TARGET,
   bull500Unlocked,
   bull500VisitPoints,
 } from "@modules/game/bull-500.engine.module";
 import type { Bull500SeatResult } from "@lib/types";
-import type { Bull500SeatState, TurnFact } from "@modules/types";
+import type {
+  Bull500SeatState,
+  Bull500TimedRuns,
+  TurnFact,
+} from "@modules/types";
 
 function closedVisits(
   turns: readonly TurnFact[],
@@ -33,6 +38,13 @@ export function bull500UsefulUnlockRate(
   return `${Math.round((useful / closed.length) * 100)}%`;
 }
 
+/** A timed session's best run: the fewest visits to 500, or the highest total while none got there. */
+export function bull500BestRunLabel(runs: Bull500TimedRuns): string {
+  const { bestVisits, bestTotal } = runs;
+  if (bestVisits === null) return `${bestTotal} of ${BULL_500_TARGET}`;
+  return `${bestVisits} ${bestVisits === 1 ? "visit" : "visits"}`;
+}
+
 /** Projects one folded Bull 500 seat, with its turns, to its results row. */
 export function bull500SeatResult(
   seat: Bull500SeatState,
@@ -46,6 +58,8 @@ export function bull500SeatResult(
     darts: seat.dartsThrown,
     bestVisit: seat.bestVisit,
     usefulUnlockRate: bull500UsefulUnlockRate(turns, seat.participantRef),
+    runs: seat.timed?.completed ?? null,
+    bestRun: seat.timed ? bull500BestRunLabel(seat.timed) : null,
   };
 }
 

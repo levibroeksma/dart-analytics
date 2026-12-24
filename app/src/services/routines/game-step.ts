@@ -2,6 +2,7 @@ import { tuodDurationBounds } from "@lib/game/tuod-duration";
 import { scoreTrainingDurationBounds } from "@lib/game/score-training-duration";
 import { oneTwentyOneDurationBounds } from "@lib/game/one-twenty-one-duration";
 import { aroundTheClockDurationBounds } from "@lib/game/around-the-clock-duration";
+import { bull500DurationBounds } from "@lib/game/bull-500-duration";
 import type { RoutineGameStepHook } from "./types";
 
 /** The capture pair every routine step records under (01-Routines.md §13). */
@@ -46,6 +47,11 @@ export const ROUTINE_GAME_STEPS: Record<string, RoutineGameStepHook> = {
     rulesetVersionKey: "AROUND_THE_CLOCK_V2",
     applyStepDuration: minutesInto,
     minuteBounds: aroundTheClockDurationBounds(),
+  },
+  BULL_500_V2: {
+    rulesetVersionKey: "BULL_500_V2",
+    applyStepDuration: minutesInto,
+    minuteBounds: bull500DurationBounds(),
   },
 };
 

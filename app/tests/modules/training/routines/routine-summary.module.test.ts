@@ -11,6 +11,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseBull500,
   summariseHitCount,
 } from "@modules/training/routines/routine-summary.module";
 import { hitCountEngineFactory } from "@modules/training/exercises/hit-count.engine.module";
@@ -242,6 +243,37 @@ describe("summariseOneTwentyOne", () => {
       label: "Checkout %",
       value: "—",
     });
+  });
+});
+
+describe("summariseBull500", () => {
+  const seat = {
+    participantRef: "pt1",
+    sideKey: "A",
+    total: 120,
+    visits: 9,
+    darts: 27,
+    bestVisit: 120,
+    usefulUnlockRate: "44%",
+    runs: 0,
+    bestRun: "340 of 500",
+  };
+
+  it("reports the runs, the best run and the useful unlocks", () => {
+    expect(summariseBull500(seat)).toEqual({
+      stepKey: "GAME:BULL_500_V2",
+      label: "Bull 500",
+      rows: [
+        { label: "Runs completed", value: "0" },
+        { label: "Best run", value: "340 of 500" },
+        { label: "Useful unlocks", value: "44%" },
+      ],
+    });
+  });
+
+  it("falls back to an em dash when the session was not timed", () => {
+    const rows = summariseBull500({ ...seat, runs: null, bestRun: null }).rows;
+    expect(rows.slice(0, 2).map((row) => row.value)).toEqual(["—", "—"]);
   });
 });
 

@@ -233,7 +233,8 @@ const PANEL = /panel === '([\w-]+)'/;
 /**
  * Element nesting plus the nested-`x-data` scope state while walking one file. A nested
  * `x-data="game"` is a routine step's game scope, resolved by the enclosing `panel === '…'`
- * template; any other nested `x-data` is a scope the test cannot resolve and is skipped.
+ * template; `<GameStepPanel panel="…">` opens the same scope for the screen in its slot.
+ * Any other nested `x-data` is a scope the test cannot resolve and is skipped.
  */
 class ScopeWalk {
   private stack: string[] = [];
@@ -254,6 +255,12 @@ class ScopeWalk {
     }
   }
 
+  /** The panel a `<GameStepPanel>` tag draws; null for any other tag. */
+  private stepPanel(tag: Tag): string | null {
+    if (tag.name !== "GameStepPanel") return null;
+    return tag.attrs.find((a) => a.name === "panel")?.value ?? null;
+  }
+
   private declaresNestedScope(tag: Tag): Attr | null {
     const data = tag.attrs.find((a) => a.name === "x-data") ?? null;
     const nested = data !== null && (this.rootSeen || !this.isPage);
@@ -268,6 +275,15 @@ class ScopeWalk {
     if (match) this.panel = match[1];
   }
 
+  /** The scope a tag opens for its children; null when it opens none. */
+  private nestedScope(tag: Tag): Scope | null {
+    const stepPanel = this.stepPanel(tag);
+    const data = this.declaresNestedScope(tag);
+    if (stepPanel !== null) return { kind: "game", panel: stepPanel };
+    if (!data) return null;
+    return data.value === "game" ? { kind: "game", panel: this.panel } : SKIP;
+  }
+
   /** The scope the tag's attributes and component import belong to; null for a closing tag. */
   visit(tag: Tag): Scope | null {
     if (tag.closing) {
@@ -276,13 +292,12 @@ class ScopeWalk {
     }
     this.trackPanel(tag);
     const inherited = this.scopeBelow >= 0 ? this.scope : null;
-    const nested = this.declaresNestedScope(tag);
+    const nested = this.nestedScope(tag);
     const open = !tag.selfClose && !VOID.has(tag.name);
     if (open) this.stack.push(tag.name);
     if (inherited) return inherited;
     if (!nested) return OWN;
-    this.scope =
-      nested.value === "game" ? { kind: "game", panel: this.panel } : SKIP;
+    this.scope = nested;
     if (open) this.scopeBelow = this.stack.length;
     return this.scope;
   }

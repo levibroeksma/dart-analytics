@@ -14,8 +14,9 @@ import {
 } from "@modules/game/board-progression.module";
 import { dartsInBed } from "@modules/game/track-policies";
 import {
+  finishTimedRunIfExpired,
   formatRemaining,
-  maybeResumeCountdown,
+  resumeTimedRun,
   startCountdown,
 } from "@lib/game/play-countdown";
 import {
@@ -295,27 +296,6 @@ function throwBotDart(
   );
 }
 
-/**
- * A timed run resumes its countdown after `playInit`. Expiry lands in the
- * store flag the `$watch` reads: a run whose open visit is already closed
- * finishes there; one mid-visit finishes on that visit's last dart, via
- * `playCommitDart`'s own `isComplete()` check.
- */
-async function resumeCountdown(
-  context: AroundTheClockPlayContext,
-): Promise<void> {
-  const timed = timedConfig(context.$store.game.configSnapshot);
-  if (timed && context.engine && !context.finished) {
-    context.timer = maybeResumeCountdown(
-      context.$store.game,
-      timed,
-      context.engine,
-    );
-    context.$watch("$store.game.timerExpired", () => context.finishIfExpired());
-    await context.finishIfExpired();
-  }
-}
-
 /** `aroundTheClockPlay`'s methods; each reads its instance through `this`. */
 const aroundTheClockPlayMethods = {
   state(this: AroundTheClockPlayContext): AroundTheClockState | null {
@@ -475,11 +455,8 @@ const aroundTheClockPlayMethods = {
     return previewSegmentsFor(config, seatTurns, this.hiddenTurnKey);
   },
 
-  async finishIfExpired(this: AroundTheClockPlayContext) {
-    if (this.finished || !this.engine?.isComplete()) return;
-    this.finished = true;
-    this.completionStatus = "pending";
-    await this.uploadAndCompleteSession();
+  finishIfExpired(this: AroundTheClockPlayContext) {
+    return finishTimedRunIfExpired(this);
   },
 
   async recordTap(
@@ -560,7 +537,11 @@ export function aroundTheClockPlay() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: resumeCountdown,
+      afterInit: (context: AroundTheClockPlayContext) =>
+        resumeTimedRun(
+          context,
+          timedConfig(context.$store.game.configSnapshot),
+        ),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),

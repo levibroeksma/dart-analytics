@@ -8,6 +8,7 @@ import {
   ACE_ROUNDS_MIN,
   AceConfig,
   Bull500Config,
+  Bull500V2Config,
   GotchaConfig,
   OversConfig,
   KnockoutConfig,
@@ -1064,6 +1065,47 @@ describe("FivesConfig", () => {
     expect(RULESET_CONFIGS.FIVES_V1).toBe(FivesConfig);
     expect(FivesConfig.safeParse({}).success).toBe(true);
     expect(FivesConfig.safeParse({ target: 61 }).success).toBe(false);
+  });
+});
+
+describe("Bull500V2Config", () => {
+  const untimed = {
+    target: 500,
+    live_number: 20,
+    duration_type: "UNTIMED",
+    duration_value: null,
+  } as const;
+
+  it("is registered as BULL_500_V2 and keeps V1's locked rules", () => {
+    expect(RULESET_CONFIGS.BULL_500_V2).toBe(Bull500V2Config);
+    expect(Bull500V2Config.safeParse(untimed).success).toBe(true);
+    expect(Bull500V2Config.safeParse({ ...untimed, target: 300 }).success).toBe(
+      false,
+    );
+    expect(Bull500V2Config.safeParse({ ...untimed, extra: 1 }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a V1 config, which carries no duration", () => {
+    expect(
+      Bull500V2Config.safeParse({ target: 500, live_number: 20 }).success,
+    ).toBe(false);
+  });
+
+  it("toSnapshot camel-cases every key", () => {
+    expect(
+      toSnapshot("BULL_500_V2", {
+        ...untimed,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      }),
+    ).toEqual({
+      target: 500,
+      liveNumber: 20,
+      durationType: "MINUTES",
+      durationValue: 10,
+    });
   });
 });
 

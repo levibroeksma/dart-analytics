@@ -34,6 +34,7 @@ const EVERY_RULESET = [
   "BOWLING_DARTS_V1",
   "BOWLS_DARTS_V1",
   "BULL_500_V1",
+  "BULL_500_V2",
   "CASTLE_V1",
   "CRICKET_V1",
   "CRICKET_V2",
@@ -103,6 +104,7 @@ const VISUAL_RULESETS = [
   "BOWLING_DARTS_V1",
   "BOWLS_DARTS_V1",
   "BULL_500_V1",
+  "BULL_500_V2",
   "CASTLE_V1",
   "CRICKET_V1",
   "CRICKET_V2",
@@ -217,6 +219,7 @@ describe("supportsMode", () => {
     "FIVES_V1",
     "ACE_V1",
     "BULL_500_V1",
+    "BULL_500_V2",
   ] as const)(
     "gives %s RECREATIONAL + DETAILED_DARTS, not ANALYTICS + DETAILED_DARTS",
     (rulesetVersionKey) => {
@@ -601,6 +604,17 @@ describe("BULL_500_V1", () => {
 
   it("has no dartbot", () => {
     expect(supportsDartbot("BULL_500_V1")).toBe(false);
+  });
+});
+
+describe("BULL_500_V2", () => {
+  it("shares V1's pairs, game type and tag", () => {
+    expect(RULESET_CAPABILITIES.BULL_500_V2).toEqual(
+      RULESET_CAPABILITIES.BULL_500_V1,
+    );
+    expect(GAME_TYPE_BY_RULESET.BULL_500_V2).toBe("BULL_500");
+    expect(STATS_TAGS.BULL_500_V2).toEqual(["board"]);
+    expect(supportsDartbot("BULL_500_V2")).toBe(false);
   });
 });
 

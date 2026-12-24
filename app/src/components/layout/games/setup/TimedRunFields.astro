@@ -1,0 +1,47 @@
+---
+/**
+ * The optional clock of a game that is untimed by default: a DURATION toggle
+ * (Untimed / Timed) and, when timed, a MINUTES slider. Binds `durationType`
+ * and `durationValue` from the setup scope.
+ * @param {{ min: number; max: number }} minutes Slider bounds
+ * @param {number} fallback Minutes shown and sent while none is typed
+ * @param {string} hint Caption under the slider, after its bounds
+ */
+interface Props {
+  minutes: { min: number; max: number };
+  fallback: number;
+  hint: string;
+}
+
+// Props
+const { minutes, fallback, hint }: Props = Astro.props;
+
+// Components
+import RangeSlider from "@components/forms/RangeSlider.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Data
+const options = [
+  { value: "UNTIMED", label: "Untimed" },
+  { value: "MINUTES", label: "Timed" },
+];
+---
+
+<div class="flex flex-col gap-4">
+  <ToggleSetting
+    label="DURATION"
+    model="durationType"
+    options={options}
+  />
+  <template x-if="durationType === 'MINUTES'">
+    <RangeSlider
+      min={minutes.min}
+      max={minutes.max}
+      fallback={fallback}
+      label="MINUTES"
+      ariaLabel="Number of minutes"
+      hint={`${minutes.min}–${minutes.max} minutes. ${hint}`}
+      x-model="durationValue"
+    />
+  </template>
+</div>

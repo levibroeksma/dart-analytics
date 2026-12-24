@@ -1,0 +1,43 @@
+---
+/**
+ * One game step on the routine play page: the panel's `x-if`, the game's own
+ * `x-data` scope, its subtitle line, the game screen (default slot, hidden
+ * once `finished`) and the step's completion states.
+ * @param {StepPanel} panel The adapter panel this block draws
+ * @param {string} savingText Saving-block copy
+ * @param {string} [description] Finish-confirm text; omit without that gate
+ */
+interface Props {
+  panel: StepPanel;
+  savingText: string;
+  description?: string;
+}
+
+// Types
+import type { StepPanel } from "@lib/types";
+
+// Props
+const { panel, savingText, description }: Props = Astro.props;
+
+// Components
+import RoutineCompletionStates from "./RoutineCompletionStates.astro";
+---
+
+<template x-if={`adapter?.panel === '${panel}' && game`}>
+  <div
+    x-data="game"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <p
+        class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
+        x-text="subtitle()"
+      ></p>
+    </div>
+    <slot />
+    <RoutineCompletionStates
+      description={description}
+      savingText={savingText}
+    />
+  </div>
+</template>

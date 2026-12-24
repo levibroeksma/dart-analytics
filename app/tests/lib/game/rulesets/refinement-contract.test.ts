@@ -33,6 +33,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("AroundTheClockV5Config");
   });
 
+  it("covers Bull500V2Config's optional clock", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("Bull500V2Config");
+  });
+
   it("covers TuodConfig's ROUNDS/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

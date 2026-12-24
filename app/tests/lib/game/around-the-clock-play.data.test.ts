@@ -1330,6 +1330,13 @@ describe("V2", () => {
       expect(completeSession).toHaveBeenCalled();
     });
 
+    it("starts no countdown and watches no expiry when untimed", async () => {
+      const play = makeV2();
+      await play.init.call(play);
+      expect(segmentTimerInstances).toHaveLength(0);
+      expect(play.$watch).not.toHaveBeenCalled();
+    });
+
     it("finishes a reloaded session whose timer already ran out", async () => {
       mockCompletion();
       const play = makeV2(TIMED);

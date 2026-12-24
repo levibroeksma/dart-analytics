@@ -1020,6 +1020,30 @@ describe("summarizeProgress — BULL_500_V1", () => {
   });
 });
 
+describe("summarizeProgress — BULL_500_V2", () => {
+  const config = {
+    target: 500 as const,
+    liveNumber: 20 as const,
+    durationType: "MINUTES" as const,
+    durationValue: 10,
+    seats: [YOU],
+  };
+
+  it("names the run on the board while timed", () => {
+    expect(summarizeProgress("BULL_500_V2", config, EMPTY_FACTS)).toEqual({
+      detail: "Solo · Run 1",
+      big: { value: "0", label: "POINTS" },
+    });
+  });
+
+  it("reads First to 500 untimed", () => {
+    const untimed = { ...config, durationType: "UNTIMED", durationValue: null };
+    expect(
+      summarizeProgress("BULL_500_V2", untimed as never, EMPTY_FACTS)?.detail,
+    ).toBe("Solo · First to 500");
+  });
+});
+
 describe("summarizeProgress — SHOOT_OUT_V1", () => {
   const config = {
     seats: [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }],

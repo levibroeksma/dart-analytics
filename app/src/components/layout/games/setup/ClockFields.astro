@@ -6,11 +6,10 @@
  */
 
 // Components
-import RangeSlider from "@components/forms/RangeSlider.astro";
 import Select from "@components/forms/Select.astro";
 import Switch from "@components/forms/Switch.astro";
 import SettingLabel from "./SettingLabel.astro";
-import Toggle from "./Toggle.astro";
+import TimedRunFields from "./TimedRunFields.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
@@ -21,7 +20,6 @@ import {
 import {
   CLOCK_DIFFICULTY,
   CLOCK_DIRECTIONS,
-  CLOCK_DURATIONS,
   CLOCK_ON_FAIL,
   CLOCK_VARIANT_EXPR,
 } from "@lib/game/around-the-clock-options.data";
@@ -79,29 +77,13 @@ const minutes = aroundTheClockDurationBounds();
     <ToggleSetting {...CLOCK_ON_FAIL} />
   </div>
   <div
-    class="flex flex-col gap-4"
     x-show="!lives"
     x-cloak
   >
-    <div class="flex flex-col gap-2">
-      <SettingLabel text="DURATION" />
-      <Toggle
-        orientation="horizontal"
-        options={CLOCK_DURATIONS}
-        x-model="durationType"
-        class="w-full"
-      />
-    </div>
-    <template x-if="durationType === 'MINUTES'">
-      <RangeSlider
-        min={minutes.min}
-        max={minutes.max}
-        fallback={AROUND_THE_CLOCK_DEFAULT_MINUTES}
-        label="MINUTES"
-        ariaLabel="Number of minutes"
-        hint={`${minutes.min}–${minutes.max} minutes. In 1v1 you share the clock.`}
-        x-model="durationValue"
-      />
-    </template>
+    <TimedRunFields
+      minutes={minutes}
+      fallback={AROUND_THE_CLOCK_DEFAULT_MINUTES}
+      hint="In 1v1 you share the clock."
+    />
   </div>
 </div>
