@@ -2,7 +2,7 @@
 status: canonical
 scope: database/reference-layer
 read-when: adding/changing lookup tables or seeded reference data
-updated: 2026-10-19
+updated: 2026-12-24
 -->
 
 # Database Specification — Chapter 1: Reference Layer
@@ -318,7 +318,7 @@ Referenced by:
 
 Capability is keyed on **ruleset version**, not game type: a ruleset version is the immutable unit an engine is written against (D03/D13), so "501 supports the visual board" is only ever true of a particular version of the 501 rules. Keying on game type would make a v2 ruleset inherit v1's capabilities silently.
 
-The declaration exists twice on purpose. `app/src/lib/game/rulesets/capabilities.ts` is the code-side source both runtimes import; `seeds/0007_ruleset_version_capabilities.sql` mirrors it into this table so migration `0020`'s composite foreign key can make an undeclared combination physically unstorable. A parity test and `database/verification/0007_capability_seed_checks.sql` prove the two agree.
+The declaration exists twice on purpose. `app/src/lib/game/rulesets/capabilities.ts` is the code-side source both runtimes import; the seeds mirror it into this table (`0007` for the older rulesets, each new ruleset in its own seed, 2026-12-24) so migration `0020`'s composite foreign key can make an undeclared combination physically unstorable. A parity test and `database/verification/0007_capability_seed_checks.sql` prove the two agree.
 
 Rows are seeded, not player data — but the ids are UUIDs and SMALLINTs resolved by `implementation_key` at seed time, so this table follows the reference-layer seeding rules rather than D12's SMALLINT lookup-id rule.
 

@@ -5,11 +5,12 @@ import postgres from "postgres";
 const seedsDir = resolve(process.cwd(), "../database/seeds");
 
 /**
- * Every `.sql` file in `database/seeds`, in numeric filename order.
+ * Every `.sql` file in `database/seeds`, in file name order:
+ * the numbered files first, then the timestamp-named ones.
  *
  * This is read from disk rather than hardcoded: the previous hardcoded list
- * silently stopped at `0004`, so seeds `0005` and `0006` were registered in
- * `database/README.md` but never applied by `npm run db:seed`. A seed nobody
+ * silently stopped at `0004`, so seeds `0005` and `0006` were never applied by
+ * `npm run db:seed`. A seed nobody
  * runs is indistinguishable from a seed nobody wrote, and the failure surfaces
  * only as a foreign-key violation much later.
  *
@@ -24,14 +25,15 @@ function seedFiles(): string[] {
 /**
  * Files run in filename order, twice.
  *
- * `0007_ruleset_version_capabilities.sql` is a running ledger: every new
- * ruleset version appends its capability rows there, joined against
- * `ruleset_versions` by `implementation_key`. When that ruleset's own row is
- * created by a higher-numbered seed (e.g. `0013`), the first pass runs 0007
- * before that row exists, so the join matches nothing and the insert is a
- * silent no-op — `ON CONFLICT DO NOTHING` gives no error either way. A second
- * pass re-runs 0007 once every other file has committed its rows, so the join
- * now matches. Both passes are safe: every seed is `ON CONFLICT DO NOTHING`.
+ * Two numbered seeds refer to rows that a later file creates.
+ * `0007_ruleset_version_capabilities.sql` joins its capability rows against
+ * `ruleset_versions`, and `0042_catalog_tags.sql` joins its tags against the
+ * catalog. On the first pass such a join can match nothing, and the insert is a
+ * silent no-op. The second pass runs them once every other file has committed
+ * its rows. Both passes are safe: every seed is idempotent.
+ *
+ * A new ruleset needs no second pass: it declares its capabilities in its own
+ * seed, after its own `ruleset_versions` row.
  */
 export function buildExecutionPlan(files: string[]): string[] {
   return [...files, ...files];

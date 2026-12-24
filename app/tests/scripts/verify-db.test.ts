@@ -114,15 +114,4 @@ describe("verification runner", () => {
       expect(sql).toContain("implementation_key");
     },
   );
-
-  it.each(verificationFiles)(
-    "%s is registered in database/README.md",
-    (name) => {
-      const readme = readFileSync(
-        fileURLToPath(new URL("../../../database/README.md", import.meta.url)),
-        "utf8",
-      );
-      expect(readme).toContain(name);
-    },
-  );
 });

@@ -23,8 +23,9 @@ const VISUAL_BOARD: ModePair = {
  * `settings.service.ts` refuses an app mode no ruleset can play, and the games
  * page filters its cards on it through `lib/game/rulesets/games-visibility.ts`.
  *
- * `database/seeds/0007_ruleset_version_capabilities.sql` mirrors this table
- * into `ruleset_version_capabilities`, and a parity test proves the two agree.
+ * The seeds mirror this table into `ruleset_version_capabilities`, and a parity
+ * test proves the two agree. A new ruleset declares its rows in its own seed;
+ * `database/seeds/0007_ruleset_version_capabilities.sql` holds the older ones.
  * Adding a pair here without adding the seed row leaves the database rejecting
  * sessions the code accepts.
  *
