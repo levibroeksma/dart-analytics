@@ -221,6 +221,11 @@ function astroImports(file: string, front: string): Map<string, string[]> {
   return imports;
 }
 
+/** The files a tag renders; none for a plain element. */
+function rendered(imports: Map<string, string[]>, tag: Tag): string[] {
+  return imports.get(tag.name) ?? [];
+}
+
 /** Add the call names found in a tag's Alpine attributes. */
 function addCalls(tag: Tag, out: Set<string>): void {
   for (const a of tag.attrs) {
@@ -344,8 +349,9 @@ function collectCalls(
     const calls = callsFor(scope, out);
     if (!calls) continue;
     addCalls(tag, calls);
-    for (const target of imports.get(tag.name) ?? [])
-      collectCalls(target, false, seen, out, scope);
+    rendered(imports, tag).forEach((target) =>
+      collectCalls(target, false, seen, out, scope),
+    );
   }
 }
 
