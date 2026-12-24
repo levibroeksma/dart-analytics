@@ -6,7 +6,7 @@ import type {
 } from "./types";
 
 /**
- * A run of one-visit checkout attempts (Finishing Pyramid, Halving Doubles):
+ * A run of one-visit checkout attempts (Finishing Pyramid, Halving Doubles, Hubbe):
  * `own` first, then the shared counters, rated checkouts over attempts.
  */
 function checkoutRunSpec(
@@ -225,6 +225,8 @@ export const STEP_METRIC_SPECS: Readonly<
   },
 
   HALVING_DOUBLES: checkoutRunSpec("checkouts", { points: "sum" }),
+
+  CHECKOUT_TIERS: checkoutRunSpec("points", { points: "sum" }),
 };
 
 /**
@@ -359,6 +361,8 @@ const STATE_FIELDS: Readonly<
   },
 
   HALVING_DOUBLES: { points: "points", ...CHECKOUT_RUN_FIELDS },
+
+  CHECKOUT_TIERS: { points: "points", ...CHECKOUT_RUN_FIELDS },
 };
 
 /**

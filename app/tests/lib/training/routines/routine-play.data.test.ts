@@ -4821,6 +4821,67 @@ describe("routinePlay — Halving Doubles play", () => {
   });
 });
 
+describe("routinePlay — Hubbe play", () => {
+  const thrown = (
+    hitTargetNumber: number,
+    hitZoneKey: "INNER_SINGLE" | "TREBLE" | "DOUBLE",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: 0, locationY: 0 });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    stubAudioContext();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue({
+      activityId: "act-1",
+      routineTemplateId: "rt-1",
+      routineName: "Custom",
+      steps: [
+        {
+          ...SNAKES_LADDERS_STEP,
+          exerciseTypeKey: "CHECKOUT_TIERS",
+          exerciseRulesetVersionKey: "CHECKOUT_TIERS_V1",
+        },
+      ] as never,
+    });
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("reads zeros before the step opens", () => {
+    const store = makeStore();
+    expect(store.checkoutTiersPoints()).toBe(0);
+    expect(store.checkoutTiersLastResult()).toBe("—");
+    expect(store.checkoutTiersChipIndex()).toBe(0);
+  });
+
+  it("counts down the outshot, adds the tier and moves on", async () => {
+    const store = makeStore();
+    await startRoutine(store);
+    expect(store.activeDartEngine()).toBe(store.checkoutTiersEngine);
+    expect(store.checkoutTiersRoute()).toBe("101 102 103 104");
+    expect(store.checkoutTiersLeft()).toBe(101);
+
+    store.recordCheckoutTiersDart(thrown(20, "TREBLE"));
+    expect(store.checkoutTiersLeft()).toBe(41);
+
+    store.recordCheckoutTiersDart(thrown(1, "INNER_SINGLE"));
+    store.recordCheckoutTiersDart(thrown(20, "DOUBLE"));
+    expect(store.checkoutTiersLastResult()).toBe("+5");
+    expect(store.checkoutTiersCheckouts()).toBe(1);
+    expect(store.checkoutTiersPoints()).toBe(5);
+    expect(store.checkoutTiersChipIndex()).toBe(1);
+    expect(store.checkoutTiersLeft()).toBe(102);
+
+    Array.from({ length: 3 }, () =>
+      store.recordCheckoutTiersDart(thrown(1, "INNER_SINGLE")),
+    );
+    expect(store.checkoutTiersLastResult()).toBe("0");
+  });
+});
+
 describe("routinePlay — tipKey", () => {
   function withStep(step: Record<string, unknown>) {
     const store = makeStore();

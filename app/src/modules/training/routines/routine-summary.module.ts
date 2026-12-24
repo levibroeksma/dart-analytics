@@ -28,6 +28,7 @@ import type {
   CheckoutPyramidState,
   SetupFinishState,
   HalvingDoublesState,
+  CheckoutTiersState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -639,6 +640,22 @@ export function summariseHalvingDoubles(
       finishedRow(metrics),
       hitRateRow(metrics.checkouts, metrics.attempts),
       { label: "Darts", value: String(metrics.darts) },
+    ],
+  };
+}
+
+/** Hubbe's result: points, whether 130 was reached, then the checkout rows. */
+export function summariseCheckoutTiers(
+  state: CheckoutTiersState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CHECKOUT_TIERS", state, NO_FACTS);
+  return {
+    stepKey: "CHECKOUT_TIERS",
+    label: "Hubbe",
+    rows: [
+      { label: "Points", value: String(metrics.points) },
+      finishedRow(metrics),
+      ...checkoutRows(metrics.checkouts, metrics.attempts, metrics.darts),
     ],
   };
 }

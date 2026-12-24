@@ -71,6 +71,7 @@ import type {
   DartJudgement,
   ReadyGateView,
   RoutineHeader,
+  PathChipReadouts,
   RoutinePlayContext,
   TrainingStepResolved,
 } from "./types";
@@ -102,6 +103,8 @@ import type { SetupFinishEngine } from "@modules/training/exercises/setup-finish
 import { SETUP_FINISH_PATH } from "@modules/training/exercises/setup-finish.engine.module";
 import type { HalvingDoublesEngine } from "@modules/training/exercises/halving-doubles.engine.module";
 import { HALVING_DOUBLES_PATH } from "@modules/training/exercises/halving-doubles.engine.module";
+import type { CheckoutTiersEngine } from "@modules/training/exercises/checkout-tiers.engine.module";
+import { CHECKOUT_TIERS_OUTSHOTS } from "@modules/training/exercises/checkout-tiers.engine.module";
 import {
   MARKS_TO_CLOSE,
   MARKS_TO_CLOSE_TARGETS,
@@ -155,6 +158,7 @@ const DART_ENGINE_RECORDERS = [
   ["checkoutPyramidEngine", "recordCheckoutPyramidDart"],
   ["setupFinishEngine", "recordSetupFinishDart"],
   ["halvingDoublesEngine", "recordHalvingDoublesDart"],
+  ["checkoutTiersEngine", "recordCheckoutTiersDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -162,7 +166,7 @@ const DART_ENGINE_RECORDERS = [
 
 type DartRecorderName = (typeof DART_ENGINE_RECORDERS)[number][1];
 
-/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit, Frustration's bullseye, Halving Doubles' D2). */
+/** Slots whose engine ends on its own dart, so the step completes before its deadline (Catch 40's last outshot, Snakes & Ladders' three bullseyes, 420's round 21, A1 Routine's ninth close, Bullseye 500's goal, Finishing Pyramid's summit, Frustration's bullseye, Halving Doubles' D2, Hubbe's 130). */
 const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutSequenceEngine",
   "snakesLaddersEngine",
@@ -172,6 +176,7 @@ const COMPLETES_ON_DART: ReadonlySet<DartEngineSlot> = new Set([
   "checkoutPyramidEngine",
   "setupFinishEngine",
   "halvingDoublesEngine",
+  "checkoutTiersEngine",
 ]);
 
 function recordInto(
@@ -205,7 +210,7 @@ function dartRecorders(): Record<
   >;
 }
 
-/** Chips per page for three-character labels (Finishing Pyramid's `100`, `D10` for Frustration and Halving Doubles): four fit the play column. */
+/** Chips per page for three-character labels (Finishing Pyramid's and Hubbe's `100`s, `D10` for Frustration and Halving Doubles): four fit the play column. */
 const WIDE_CHIPS = 4;
 
 /** One stop on a chip route: a board target, or a score to check out. */
@@ -234,13 +239,6 @@ function routeChipIndexOf(
 ): number {
   return chipPage(path.map(chipLabel), index, maxChips).index;
 }
-
-/** A path exercise's `<prefix>Route()` and `<prefix>ChipIndex()` readouts. */
-type PathChipReadouts<P extends string> = Record<
-  `${P}Route`,
-  (this: RoutinePlayContext) => string
-> &
-  Record<`${P}ChipIndex`, (this: RoutinePlayContext) => number>;
 
 /**
  * A path exercise's two chip readouts: the path paged around the current
@@ -394,6 +392,7 @@ const routinePlayMethods = {
     | CheckoutPyramidEngine
     | SetupFinishEngine
     | HalvingDoublesEngine
+    | CheckoutTiersEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -1290,6 +1289,10 @@ const routinePlayMethods = {
     return signedPoints(this.halvingDoublesEngine?.state().lastPoints);
   },
 
+  checkoutTiersLastResult(this: RoutinePlayContext): string {
+    return signedPoints(this.checkoutTiersEngine?.state().lastPoints);
+  },
+
   ...rateReadouts("scoreThresholdEngine", {
     scoreThresholdBeatRate: ["beats", "visits"],
   }),
@@ -1350,6 +1353,11 @@ const routinePlayMethods = {
     halvingDoublesPoints: "points",
     halvingDoublesLeft: "remaining",
   }),
+  ...countReadouts("checkoutTiersEngine", {
+    checkoutTiersPoints: "points",
+    checkoutTiersLeft: "remaining",
+    checkoutTiersCheckouts: "checkouts",
+  }),
 
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
   ...pathChipReadouts(
@@ -1391,6 +1399,12 @@ const routinePlayMethods = {
     "halvingDoubles",
     HALVING_DOUBLES_PATH,
     (ctx) => ctx.halvingDoublesEngine?.state().targetIndex ?? 0,
+    WIDE_CHIPS,
+  ),
+  ...pathChipReadouts(
+    "checkoutTiers",
+    CHECKOUT_TIERS_OUTSHOTS,
+    (ctx) => ctx.checkoutTiersEngine?.state().targetIndex ?? 0,
     WIDE_CHIPS,
   ),
 
@@ -1550,6 +1564,7 @@ function emptyEngineSlots() {
     checkoutPyramidEngine: null,
     setupFinishEngine: null,
     halvingDoublesEngine: null,
+    checkoutTiersEngine: null,
   };
 }
 

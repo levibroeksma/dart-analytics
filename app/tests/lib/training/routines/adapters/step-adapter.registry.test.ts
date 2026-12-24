@@ -39,6 +39,7 @@ describe("step adapter registry", () => {
         "CHECKOUT_PYRAMID",
         "SETUP_FINISH",
         "HALVING_DOUBLES",
+        "CHECKOUT_TIERS",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -180,6 +181,7 @@ describe("STEP_ADAPTERS titles", () => {
         "BULL_UP": "Bull Up Practice",
         "CHECKOUT_PYRAMID": "Finishing Pyramid",
         "CHECKOUT_SEQUENCE": "Catch 40",
+        "CHECKOUT_TIERS": "Hubbe",
         "DOUBLES_COUNTDOWN": "420",
         "DOUBLES_LOCK": "Doubles Lock",
         "DOUBLES_SNAKES_LADDERS": "Doubles Snakes & Ladders",

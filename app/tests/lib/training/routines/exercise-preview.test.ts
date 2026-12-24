@@ -297,6 +297,7 @@ describe("exerciseFamily", () => {
     checkoutPyramidEngine: null,
     setupFinishEngine: null,
     halvingDoublesEngine: null,
+    checkoutTiersEngine: null,
   };
   const engine = {} as never;
 
@@ -360,6 +361,12 @@ describe("exerciseFamily", () => {
   it("maps the open Frustration engine to the setupFinish family", () => {
     expect(exerciseFamily({ ...none, setupFinishEngine: engine })).toBe(
       "setupFinish",
+    );
+  });
+
+  it("maps the open Hubbe engine to free aim", () => {
+    expect(exerciseFamily({ ...none, checkoutTiersEngine: engine })).toBe(
+      "freeAim",
     );
   });
 
