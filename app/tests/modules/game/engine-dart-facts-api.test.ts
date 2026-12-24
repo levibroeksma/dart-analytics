@@ -59,6 +59,8 @@ const CONFIG_EXTRAS: Partial<Record<RulesetVersionKey, object>> = {
     ],
   },
   DOLF_V1: { holes: 20 },
+  DOUBLES_TRAINING_V1: { mode: "EASY" },
+  DOUBLES_TRAINING_V2: { mode: "CHALLENGE" },
   OVERS_V1: { lives: 3 },
   KNOCKOUT_V1: { strikes: 3 },
   HIGH_AND_LOW_V1: { lives: 3 },

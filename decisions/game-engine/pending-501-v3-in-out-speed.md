@@ -80,4 +80,4 @@ Players ask for averages under other in or out rules, or for Speed 501 with 2 se
 
 ## Evidence / More Information
 
-Spec: `docs/superpowers/specs/2026-12-24-501-v3-in-out-speed-design.md`. Seed: `database/seeds/0104_501_v3_ruleset.sql`.
+Spec: `docs/superpowers/specs/2026-12-24-501-v3-in-out-speed-design.md`. Seed: `database/seeds/0105_501_v3_ruleset.sql`.

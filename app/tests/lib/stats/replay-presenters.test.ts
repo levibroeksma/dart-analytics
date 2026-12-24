@@ -72,6 +72,7 @@ import {
   playNineLivesDuel,
   playBobs27,
   playDoubles,
+  playDoublesChallenge,
   playDoublesUnfinished,
   playFiveOhOne,
   playFiveOhOneDoubleIn,
@@ -620,6 +621,17 @@ describe("REPLAY_PRESENTERS", () => {
     expect(marksOf(cells)).toEqual([
       ["miss", "hit"],
       ["miss", "miss"],
+    ]);
+  });
+
+  it("shows the target each Challenge visit was thrown at, through a step back", () => {
+    const cells = turnCells(playDoublesChallenge());
+
+    expect(valuesOf(cells, "Target")).toEqual(["D1", "D2", "D1"]);
+    expect(marksOf(cells)).toEqual([
+      ["hit"],
+      ["miss", "miss", "miss"],
+      ["miss", "miss", "miss"],
     ]);
   });
 

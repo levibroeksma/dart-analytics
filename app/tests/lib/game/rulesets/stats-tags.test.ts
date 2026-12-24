@@ -25,7 +25,12 @@ describe("statistics capability tags", () => {
       .map(([key]) => key)
       .sort();
     expect(stored).toEqual(
-      ["BOBS27_V1", "BOBS27_V2", "DOUBLES_TRAINING_V1"].sort(),
+      [
+        "BOBS27_V1",
+        "BOBS27_V2",
+        "DOUBLES_TRAINING_V1",
+        "DOUBLES_TRAINING_V2",
+      ].sort(),
     );
   });
 

@@ -202,3 +202,53 @@ describe("trainingResultBuckets bucket series", () => {
     ]);
   });
 });
+
+describe("trainingResultBuckets — Doubles Training Hard and Challenge", () => {
+  const rowsIn = (
+    mode: "HARD" | "CHALLENGE",
+    darts: Parameters<typeof rowsFor>[1],
+  ) =>
+    rowsFor(
+      {
+        sessionId: mode,
+        gameTypeKey: "DOUBLES_TRAINING",
+        rulesetVersionKey: "DOUBLES_TRAINING_V2",
+        configuration: { ...DOUBLES_CONFIG, mode },
+      },
+      darts,
+    );
+
+  it("counts a target hit twice once, and groups by mode", () => {
+    const challenge = rowsIn("CHALLENGE", [
+      hit(1, "DOUBLE"),
+      miss(),
+      miss(),
+      miss(), // D2 missed: back to D1
+      hit(1, "DOUBLE"),
+      hit(2, "DOUBLE"),
+    ]);
+    const hard = rowsIn("HARD", [
+      miss(),
+      miss(),
+      miss(), // D1 missed: stays
+      hit(1, "DOUBLE"),
+    ]);
+
+    const { sessions, skippedSessions } = sessionSteps([...challenge, ...hard]);
+    expect(skippedSessions).toBe(0);
+    const [bucket] = trainingResultBuckets(sessions, CTX);
+
+    expect(bucket!.metrics).toEqual({
+      "DOUBLES_TRAINING_V2|difficulty=|scoring_mode=|mode=CHALLENGE": {
+        sessions: 1,
+        total: 2,
+        best: 2,
+      },
+      "DOUBLES_TRAINING_V2|difficulty=|scoring_mode=|mode=HARD": {
+        sessions: 1,
+        total: 1,
+        best: 1,
+      },
+    });
+  });
+});

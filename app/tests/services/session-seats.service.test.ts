@@ -1241,3 +1241,17 @@ describe("rejectSpeedSeats", () => {
     expect(rejectSpeedSeats("121_V1", speed, [player, guest])).toBeNull();
   });
 });
+
+describe("rejectSeatRequest for Doubles Training V2", () => {
+  it("accepts two seats and refuses a third", () => {
+    expect(
+      rejectSeatRequest([player, guest], "DOUBLES_TRAINING_V2"),
+    ).toBeNull();
+    expect(
+      rejectSeatRequest(
+        [player, guest, { ...guest, sideKey: "C" }],
+        "DOUBLES_TRAINING_V2",
+      ),
+    ).toContain("supports at most 2 seats");
+  });
+});

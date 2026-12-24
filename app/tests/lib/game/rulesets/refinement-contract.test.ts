@@ -96,6 +96,12 @@ describe("ruleset refinement contract", () => {
     ]);
   });
 
+  it("covers DoublesTrainingV2Config's target_order refinement", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("DoublesTrainingV2Config");
+  });
+
   for (const contract of REFINEMENT_CONTRACTS) {
     describe(contract.schemaName, () => {
       it("names a schema that types.ts actually exports under that name", () => {

@@ -13,8 +13,14 @@ import { ORDER_MODE_LABELS } from "@lib/game/play-subtitle";
 const infoSection = {
   title: "Doubles training rules",
   description:
-    "Work through every double and the bull, in the order you choose below. Three darts per target — hit the double and move on immediately; miss all three and you still move on. On the bull, only the inner bull (double bull) counts.",
+    "Work through every double and the bull, in the order you choose below. Three darts per target — hit the double and move on immediately. On Easy, you also move on when you miss all three. On the bull, only the inner bull (double bull) counts. Hard keeps you on a double until you hit it. Challenge sends you back to the previous double when you miss all three, and a miss on your first double is game over. In a Hard or Challenge match, the first player to finish wins, and a game over hands the win to the other player.",
 };
+
+const modeOpts = [
+  { value: "EASY", label: "Easy" },
+  { value: "HARD", label: "Hard" },
+  { value: "CHALLENGE", label: "Challenge" },
+];
 
 const orderModeOpts = Object.entries(ORDER_MODE_LABELS).map(
   ([value, label]) => ({ value, label }),
@@ -31,14 +37,25 @@ const orderModeOpts = Object.entries(ORDER_MODE_LABELS).map(
     description={infoSection.description}
   />
   <SettingSectionShell>
-    <div class="flex flex-col gap-2">
-      <SettingLabel text="TARGET ORDER" />
-      <Toggle
-        orientation="horizontal"
-        options={orderModeOpts}
-        x-model="orderMode"
-        class="w-full"
-      />
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <SettingLabel text="MODE" />
+        <Toggle
+          orientation="horizontal"
+          options={modeOpts}
+          x-model="mode"
+          class="w-full"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <SettingLabel text="TARGET ORDER" />
+        <Toggle
+          orientation="horizontal"
+          options={orderModeOpts}
+          x-model="orderMode"
+          class="w-full"
+        />
+      </div>
     </div>
   </SettingSectionShell>
 </SetupShell>

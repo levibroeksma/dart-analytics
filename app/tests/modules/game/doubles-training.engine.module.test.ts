@@ -3,6 +3,7 @@ import {
   applyDoublesTrainingDart,
   DoublesTrainingEngine,
   doublesTrainingEngineFactory,
+  doublesTrainingV2EngineFactory,
   foldDoublesTrainingState,
   initialDoublesTrainingState,
 } from "@modules/game/doubles-training.engine.module";
@@ -1145,6 +1146,222 @@ describe("applyDoublesTrainingDart — Track kernel boundaries", () => {
       applyDoublesTrainingDart(config, done, missObservationFor(done)),
     ).toThrow(
       "Cannot record a dart once the session is complete; undo first to correct it.",
+    );
+  });
+});
+
+describe("DoublesTrainingEngine — V2 Hard and Challenge", () => {
+  const DUO = [
+    { ...SEATS[0], participantRef: "p1", sideKey: "A" },
+    {
+      participantRef: "p2",
+      displayName: "Guest",
+      sideKey: "B",
+      participantTypeKey: "GUEST" as const,
+    },
+  ];
+  const HIGH_TO_LOW = [
+    25, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1,
+  ];
+
+  function v2(
+    mode: "HARD" | "CHALLENGE",
+    overrides: Partial<Seated<DoublesTrainingSnapshot>> = {},
+  ): Seated<DoublesTrainingSnapshot> {
+    return { ...config, mode, ...overrides };
+  }
+
+  function engineFor(
+    snapshot: Seated<DoublesTrainingSnapshot>,
+    prior?: EngineFacts,
+  ) {
+    return doublesTrainingV2EngineFactory.create(snapshot, prior);
+  }
+
+  type Engine = ReturnType<typeof engineFor>;
+
+  const MISS: DartObservation = {
+    hitTargetNumber: null,
+    hitZoneKey: "MISS",
+    locationX: null,
+    locationY: null,
+  };
+
+  function activeSeatOf(engine: Engine): DoublesTrainingSeatState {
+    const state = engine.state();
+    return state.seats.find(
+      (seat) => seat.participantRef === state.activeParticipantRef,
+    )!;
+  }
+
+  function hitDart(
+    engine: Engine,
+    snapshot: Seated<DoublesTrainingSnapshot>,
+  ): DartObservation {
+    const number = snapshot.targetOrder[activeSeatOf(engine).targetIndex];
+    return {
+      ...MISS,
+      hitTargetNumber: number,
+      hitZoneKey: number === 25 ? "INNER_BULL" : "DOUBLE",
+    };
+  }
+
+  function hit(engine: Engine, snapshot: Seated<DoublesTrainingSnapshot>) {
+    engine.record(hitDart(engine, snapshot));
+  }
+
+  function blank(engine: Engine) {
+    for (let dart = 0; dart < 3; dart++) engine.record(MISS);
+  }
+
+  it("registers under DOUBLES_TRAINING_V2 beside V1", () => {
+    expect(getEngineFactory("DOUBLES_TRAINING_V2")).toBe(
+      doublesTrainingV2EngineFactory,
+    );
+    expect(engineFor(v2("HARD")).rulesetVersionKey).toBe("DOUBLES_TRAINING_V2");
+    expect(new DoublesTrainingEngine(config).rulesetVersionKey).toBe(
+      "DOUBLES_TRAINING_V1",
+    );
+  });
+
+  it("Hard stays on a missed target for as many visits as it takes", () => {
+    const snapshot = v2("HARD");
+    const engine = engineFor(snapshot);
+    for (let visit = 0; visit < 25; visit++) blank(engine);
+    expect(activeSeatOf(engine).targetIndex).toBe(0);
+    expect(engine.state().status).toBe("IN_PROGRESS");
+
+    engine.record(MISS);
+    hit(engine, snapshot);
+    const seat = activeSeatOf(engine);
+    expect(seat.targetIndex).toBe(1);
+    expect(seat.outcomes).toHaveLength(26);
+    expect(seat.outcomes.at(-1)).toEqual({
+      targetIndex: 0,
+      hit: true,
+      hitDartNumber: 2,
+    });
+  });
+
+  it("Hard does not finish on a blank visit at the last target", () => {
+    const snapshot = v2("HARD");
+    const engine = engineFor(snapshot);
+    for (let target = 0; target < 20; target++) hit(engine, snapshot);
+    engine.record(MISS);
+    engine.record(MISS);
+    expect(engine.wouldComplete(MISS)).toBe(false);
+    engine.record(MISS);
+    expect(engine.state().status).toBe("IN_PROGRESS");
+    expect(engine.wouldComplete(hitDart(engine, snapshot))).toBe(true);
+    hit(engine, snapshot);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      seats: [{ status: "COMPLETE", targetIndex: 20 }],
+    });
+    expect(() => engine.record(MISS)).toThrow();
+  });
+
+  it("Challenge steps back one target after three misses and logs the target thrown at", () => {
+    const snapshot = v2("CHALLENGE");
+    const engine = engineFor(snapshot);
+    hit(engine, snapshot);
+    hit(engine, snapshot);
+    blank(engine);
+    expect(activeSeatOf(engine).targetIndex).toBe(1);
+    hit(engine, snapshot);
+    expect(
+      activeSeatOf(engine).outcomes.map((visit) => visit.targetIndex),
+    ).toEqual([0, 1, 2, 1]);
+    engine.record(MISS);
+    expect(engine.facts().turns.at(-1)?.darts[0]).toMatchObject({
+      intendedTargetNumber: 3,
+      intendedZoneKey: "DOUBLE",
+    });
+  });
+
+  it.each([
+    ["LOW_TO_HIGH" as const, config.targetOrder],
+    ["HIGH_TO_LOW" as const, HIGH_TO_LOW],
+    ["RANDOM" as const, [7, ...HIGH_TO_LOW.filter((n) => n !== 7)]],
+  ])(
+    "Challenge ends in a game over on a blank first target (%s)",
+    (orderMode, targetOrder) => {
+      const snapshot = v2("CHALLENGE", { orderMode, targetOrder });
+      const engine = engineFor(snapshot);
+      engine.record(MISS);
+      engine.record(MISS);
+      expect(engine.facts().turns[0].darts[0].intendedTargetNumber).toBe(
+        targetOrder[0],
+      );
+      expect(engine.wouldComplete(MISS)).toBe(true);
+      engine.record(MISS);
+      expect(engine.state()).toMatchObject({
+        status: "COMPLETE",
+        winningSideKey: null,
+        seats: [{ status: "LOST", targetIndex: 0 }],
+      });
+      expect(() => engine.record(MISS)).toThrow();
+      engine.undo();
+      expect(engine.state().status).toBe("IN_PROGRESS");
+      expect(activeSeatOf(engine).dartsThisVisit).toBe(2);
+    },
+  );
+
+  it("Challenge is also over after stepping back to the first target and missing it", () => {
+    const snapshot = v2("CHALLENGE");
+    const engine = engineFor(snapshot);
+    hit(engine, snapshot);
+    blank(engine);
+    expect(activeSeatOf(engine).targetIndex).toBe(0);
+    blank(engine);
+    expect(engine.state().seats[0].status).toBe("LOST");
+  });
+
+  it.each(["HARD" as const, "CHALLENGE" as const])(
+    "1v1 %s: the first seat through the last target wins at once",
+    (mode) => {
+      const snapshot = v2(mode, { seats: DUO });
+      const engine = engineFor(snapshot);
+      for (let round = 0; round < 20; round++) {
+        hit(engine, snapshot);
+        hit(engine, snapshot);
+      }
+      expect(engine.wouldComplete(hitDart(engine, snapshot))).toBe(true);
+      hit(engine, snapshot);
+      expect(engine.state()).toMatchObject({
+        status: "COMPLETE",
+        winningSideKey: "A",
+        seats: [{ status: "COMPLETE" }, { status: "IN_PROGRESS" }],
+      });
+      expect(() => engine.record(MISS)).toThrow();
+    },
+  );
+
+  it("1v1 Challenge: a game over hands the match to the other seat at once", () => {
+    const engine = engineFor(v2("CHALLENGE", { seats: DUO }));
+    engine.record(MISS);
+    engine.record(MISS);
+    expect(engine.wouldComplete(MISS)).toBe(true);
+    engine.record(MISS);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+      seats: [{ status: "LOST" }, { status: "IN_PROGRESS" }],
+    });
+    expect(() => engine.record(MISS)).toThrow();
+  });
+
+  it("refolds a stepped-back fact log to the same state", () => {
+    const snapshot = v2("CHALLENGE", { seats: DUO });
+    const engine = engineFor(snapshot);
+    hit(engine, snapshot);
+    hit(engine, snapshot);
+    blank(engine);
+    hit(engine, snapshot);
+    engine.record(MISS);
+    expect(engineFor(snapshot, engine.facts()).state()).toEqual(engine.state());
+    expect(foldDoublesTrainingState(engine.facts(), snapshot)).toEqual(
+      engine.state(),
     );
   });
 });

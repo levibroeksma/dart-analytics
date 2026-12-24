@@ -1,5 +1,5 @@
 -- ============================================================
--- Seed: 0104_501_v3_ruleset.sql
+-- Seed: 0105_501_v3_ruleset.sql
 --
 -- 501_V3: 501_V2's match formats plus in rules (straight, double,
 -- master), out rules (double, master, straight) and Speed 501, a
@@ -15,7 +15,7 @@
 -- - 0198f100-...-00004a ruleset_versions (501_V3)
 --
 -- Capability rows are in seeds/0007 (the running ledger);
--- verification/0104_501_v3_capability_checks.sql asserts them.
+-- verification/0105_501_v3_capability_checks.sql asserts them.
 -- ============================================================
 BEGIN;
 
