@@ -75,4 +75,5 @@ export type StepPanel =
   | "around-the-clock"
   | "bobs27"
   | "five-oh-one"
-  | "singles-training";
+  | "singles-training"
+  | "shanghai";

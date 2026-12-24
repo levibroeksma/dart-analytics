@@ -1,0 +1,7 @@
+Shanghai V4, a timed solo mode that is also a routine step ([pending:shanghai-v4-timed]):
+
+- New ruleset version `SHANGHAI_V4` (seed `20261224183646_shanghai_v4_ruleset.sql`, which holds its own 2 capability rows). Its config is V3's plus `duration_type` (`UNTIMED`, `MINUTES`) and `duration_value` (3 to 30). `SHANGHAI_V1`, `SHANGHAI_V2` and `SHANGHAI_V3` keep their schema and behaviour.
+- A timed game restarts its round range until the minutes are up, always score-only, one seat. The result is the finished runs and the best of them. Stages, turns and darts are stored as before; the runs are derived.
+- `SHANGHAI_V4` joins `ROUTINE_GAME_STEPS` and `STEP_ADAPTERS`. The same seed adds two GAME exercise templates, Shanghai 1 to 10 and Shanghai 11 to 20. The rules file gains a `### Routine step` tag block, so `0042_catalog_tags.sql` is regenerated.
+- The clock, the restart, the setup fields and the step panel are the shared parts of Singles Training V5: `timed-run-play.ts`, `timed-run-duration.ts`, `restartOnEnd`, `isVisitsClosed`, `TimedRunFields.astro` (now with an optional `toggleHint`) and `GameStepPanel.astro`. `rejectSpeedSeats` is now `rejectTimedSeats`.
+- Docs: `docs/game-rules/rulesets/shanghai.md`, `docs/game-rules/training/exercises/game.md`, `06-API/04-Endpoint-Contracts.md`, `09-Training/01-Routines.md`, `10-Statistics/01-Section-Catalog.md`, the Component Inventory, the File Inventory and the spec of 2026-12-24.

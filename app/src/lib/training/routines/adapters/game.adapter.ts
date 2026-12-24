@@ -5,6 +5,7 @@ import {
   summariseScoreTraining,
   summariseOneTwentyOne,
   summariseAroundTheClock,
+  summariseShanghai,
   summariseBobs27,
   summariseFiveOhOne,
   summariseSinglesTraining,
@@ -20,6 +21,7 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  ShanghaiSeatResult,
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
@@ -63,6 +65,13 @@ export function summariseAroundTheClockStep(
 ): RoutineStepSummary | null {
   const seat = finishedSeat(ctx) as AroundTheClockSeatResult | undefined;
   return seat ? summariseAroundTheClock(seat) : null;
+}
+
+export function summariseShanghaiStep(
+  ctx: RoutinePlayContext,
+): RoutineStepSummary | null {
+  const seat = finishedSeat(ctx) as ShanghaiSeatResult | undefined;
+  return seat ? summariseShanghai(seat) : null;
 }
 
 export function summariseBobs27Step(

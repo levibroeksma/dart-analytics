@@ -8,10 +8,15 @@ import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module
 import {
   shanghaiV2Validator,
   shanghaiV3Validator,
+  shanghaiV4Validator,
 } from "@services/rulesets/shanghai/shanghai.validator";
 import type { RulesetValidator } from "@services/interfaces";
 import type { BoardTarget } from "@modules/types";
-import type { ShanghaiV2Snapshot, ShanghaiV3Snapshot } from "@lib/types";
+import type {
+  ShanghaiV2Snapshot,
+  ShanghaiV3Snapshot,
+  ShanghaiV4Snapshot,
+} from "@lib/types";
 
 const SEATS = [
   {
@@ -30,10 +35,10 @@ const SEATS = [
 
 const profile = skillProfileForLevel(5 as never);
 
-function playToCompletion(engine: ShanghaiEngine, seed: number) {
+function playToCompletion(engine: ShanghaiEngine, seed: number, dartCap = 400) {
   for (
     let dartIndex = 0;
-    !engine.isComplete() && dartIndex < 400;
+    !engine.isComplete() && dartIndex < dartCap;
     dartIndex++
   ) {
     const state = engine.state();
@@ -130,6 +135,33 @@ describe("Shanghai engine batch through its validator (VISUAL_BOARD, 1v1)", () =
         ).toEqual({ valid: true });
       });
     }
+  }
+
+  for (const difficulty of ["NORMAL", "HARD"] as const) {
+    it(`SHANGHAI_V4 ${difficulty}, three timed runs of 11-20`, () => {
+      const config: ShanghaiV4Snapshot & { seats: typeof SEATS } = {
+        difficulty,
+        rangeStart: 11,
+        rangeEnd: 20,
+        instantWin: false,
+        durationType: "MINUTES",
+        durationValue: 10,
+        seats: SEATS.slice(0, 1),
+      };
+      const engine = new ShanghaiEngine(config, undefined, "SHANGHAI_V4");
+      const batch = playToCompletion(engine, 1, 90);
+      expect(engine.state().seats[0].runs?.completed).toBe(3);
+      expect(
+        validate(shanghaiV4Validator, batch, {
+          difficulty,
+          range_start: 11,
+          range_end: 20,
+          instant_win: false,
+          duration_type: "MINUTES",
+          duration_value: 10,
+        }),
+      ).toEqual({ valid: true });
+    });
   }
 
   it("still rejects a visit total that no target hit explains", () => {

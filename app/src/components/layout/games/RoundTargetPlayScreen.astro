@@ -5,14 +5,26 @@
  * the waiting seat's stat, `VisitPreview` and the singles tap input.
  * @param {object} roundLabel `{ label, key }` — the round tile's label and the
  *   state key its value reads
+ * @param {Tile[]} [extraTiles] Tiles after `Target`
+ * @param {string} [countdownDisabled] Passed to `SeatedPlayScreen`; also hides
+ *   the tap input while the clock is paused
  */
+import type { Tile } from "@lib/interfaces";
+
 interface Props {
   roundLabel: { label: string; key: string };
+  extraTiles?: Tile[];
+  countdownDisabled?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { roundLabel, ...props }: Props = Astro.props;
+const {
+  roundLabel,
+  extraTiles = [],
+  countdownDisabled,
+  ...props
+}: Props = Astro.props;
 
 // Components
 import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
@@ -25,14 +37,16 @@ import SinglesRecreationalInput from "@components/layout/games/SinglesRecreation
   tiles={[
     { label: roundLabel.label, value: (c) => c(roundLabel.key) },
     { label: "Target", value: (c) => c("currentTargetLabel") },
+    ...extraTiles,
   ]}
   idle={{ label: "Target", value: (c) => c("currentTargetLabel") }}
+  countdownDisabled={countdownDisabled}
   {...props}
 >
   <VisitPreview />
 
   <SinglesRecreationalInput
-    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD' && !$store.game.timerPaused"
     x-cloak
   />
 </SeatedPlayScreen>

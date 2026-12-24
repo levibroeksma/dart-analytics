@@ -33,6 +33,7 @@ import TenUpOneDown from "@components/layout/games/interfaces/TenUpOneDown.astro
 import ScoreTraining from "@components/layout/games/interfaces/ScoreTraining.astro";
 import OneTwentyOne from "@components/layout/games/interfaces/OneTwentyOne.astro";
 import AroundTheClock from "@components/layout/games/interfaces/AroundTheClock.astro";
+import Shanghai from "@components/layout/games/interfaces/Shanghai.astro";
 import Bobs27 from "@components/layout/games/interfaces/Bobs27.astro";
 import FiveOhOne from "@components/layout/games/interfaces/FiveOhOne.astro";
 import FiveOhOneConfirms from "@components/layout/games/FiveOhOneConfirms.astro";
@@ -273,6 +274,15 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         <template x-if="adapter?.panel === 'singles-training' && game">
           <GameStepPanel savingText="Saving your Singles Training session…">
             <SinglesTraining
+              x-show="!finished"
+              x-cloak
+            />
+          </GameStepPanel>
+        </template>
+
+        <template x-if="adapter?.panel === 'shanghai' && game">
+          <GameStepPanel savingText="Saving your Shanghai session…">
+            <Shanghai
               x-show="!finished"
               x-cloak
             />
