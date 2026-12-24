@@ -105,14 +105,15 @@ export interface TrackExerciseDefinition<
   ends?(state: TState): boolean;
 }
 
-/** A Checkout run's rules; its attempts are always one visit. */
+/** A Checkout run's rules; its attempts are one visit unless `visitsPerAttempt` says more. */
 export type CheckoutRunRules<TExt> = Omit<
   CheckoutRules<TExt>,
   "visitsPerAttempt"
->;
+> &
+  Partial<Pick<CheckoutRules<TExt>, "visitsPerAttempt">>;
 
 /**
- * A run of one-visit checkout attempts as rules plus a projection;
+ * A run of checkout attempts as rules plus a projection;
  * `checkoutRunExercise` binds it to the Checkout kernel and the shell.
  */
 export interface CheckoutRunDefinition<TExt, TOwn> {

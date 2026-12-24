@@ -27,6 +27,7 @@ import { halvingDoublesAdapter } from "./halving-doubles.adapter";
 import { checkoutTiersAdapter } from "./checkout-tiers.adapter";
 import { jdcChallengeAdapter } from "./jdc-challenge.adapter";
 import { closeSequenceAdapter } from "./close-sequence.adapter";
+import { exactTotalAdapter } from "./exact-total.adapter";
 import {
   gameAdapter,
   summariseTuodStep,
@@ -70,6 +71,7 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   CHECKOUT_TIERS: checkoutTiersAdapter,
   JDC_CHALLENGE: jdcChallengeAdapter,
   CLOSE_SEQUENCE: closeSequenceAdapter,
+  EXACT_TOTAL: exactTotalAdapter,
   "GAME:TUOD_V1": gameAdapter({
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",

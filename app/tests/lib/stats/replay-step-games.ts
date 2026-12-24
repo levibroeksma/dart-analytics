@@ -12,6 +12,7 @@ import { halvingDoublesEngineFactory } from "@modules/training/exercises/halving
 import { checkoutTiersEngineFactory } from "@modules/training/exercises/checkout-tiers.engine.module";
 import { jdcChallengeEngineFactory } from "@modules/training/exercises/jdc-challenge.engine.module";
 import { closeSequenceEngineFactory } from "@modules/training/exercises/close-sequence.engine.module";
+import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -462,6 +463,13 @@ const EXERCISE_FIXTURES: Record<
     factory: closeSequenceEngineFactory,
     config: {},
     darts: [dart(20, "TREBLE"), dart(20, "SINGLE"), dart(20, "TREBLE")],
+  },
+  EXACT_TOTAL: {
+    typeKey: "EXACT_TOTAL",
+    rulesetKey: "EXACT_TOTAL_V1",
+    factory: exactTotalEngineFactory,
+    config: {},
+    darts: [dart(20, "TREBLE"), dart(20, "DOUBLE"), dart(20, "SINGLE")],
   },
   CHECKOUT_TIERS: {
     typeKey: "CHECKOUT_TIERS",

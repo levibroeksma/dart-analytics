@@ -16,8 +16,8 @@ import type {
 import type { CheckoutRunState } from "./types";
 
 /**
- * Binds a run of one-visit attempts to the Checkout kernel and the exercise
- * shell. Returns the class the exercise extends and `register`, which books
+ * Binds a run of attempts, one visit each unless the rules say more, to the
+ * Checkout kernel and the exercise shell. Returns the class the exercise extends and `register`, which books
  * the extending class under the ruleset key. The run ends on its own when the
  * rules have no next target, a visit stays open while the kernel shows it
  * open, and `project` adds the exercise's own fields to the shared counters.
@@ -36,7 +36,7 @@ export function checkoutRunExercise<TExt, TOwn>(
       const seat = foldCheckoutVisits(
         turns,
         initialCheckoutSeat(definition.firstTarget, definition.initialExt),
-        { ...definition.rules, visitsPerAttempt: 1 },
+        { visitsPerAttempt: 1, ...definition.rules },
       );
       const finished = seat.status === "DONE";
       return {
