@@ -21,7 +21,10 @@ import {
 } from "@modules/game/five-oh-one.engine.module";
 import { oneTwentyOneEngineFactory } from "@modules/game/one-twenty-one.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
-import { scoreTrainingEngineFactory } from "@modules/game/score-training.engine.module";
+import {
+  scoreTrainingEngineFactory,
+  scoreTrainingV2EngineFactory,
+} from "@modules/game/score-training.engine.module";
 import {
   shanghaiEngineFactory,
   shanghaiV3EngineFactory,
@@ -338,6 +341,30 @@ export function playScoreTraining(): ScriptedGame {
   );
 }
 
+/** A two-round Multiple Count-Up: board totals 60 and 25 are worth 120 and 30 points. */
+export function playMultipleCountUp(): ScriptedGame {
+  return scripted(
+    scoreTrainingV2EngineFactory,
+    {
+      variant: "MULTIPLE_COUNT_UP",
+      targetScore: null,
+      durationType: "ROUNDS",
+      durationValue: 2,
+      maxDartsPerTurn: 3,
+      maxVisitScore: 180,
+      seats: SOLO_SEATS,
+    },
+    [
+      [
+        dart(20, "OUTER_SINGLE"),
+        dart(20, "OUTER_SINGLE"),
+        dart(20, "OUTER_SINGLE"),
+      ],
+      [dart(20, "OUTER_SINGLE"), dart(5, "OUTER_SINGLE"), MISS],
+    ],
+  );
+}
+
 /** Three Singles visits: two hits on 1, one hit on 2 among misses, a blank on 3. */
 export function playSingles(): ScriptedGame {
   return scripted(
@@ -606,6 +633,7 @@ export const SCRIPTED_GAMES: [string, () => ScriptedGame][] = [
   ["121", playOneTwentyOne],
   ["TUOD", playTuod],
   ["Score Training", playScoreTraining],
+  ["Multiple Count-Up", playMultipleCountUp],
   ["Singles", playSingles],
   ["Doubles", playDoubles],
   ["Bob's 27", playBobs27],

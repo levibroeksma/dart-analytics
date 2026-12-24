@@ -2,6 +2,7 @@ import type {
   CatalogTag,
   CatalogTagsResponse,
   DifficultyLevel,
+  ModePair,
 } from "@lib/types";
 import type { Call } from "./interfaces";
 
@@ -139,7 +140,8 @@ import type {
   PlayerRange,
   SessionModePair,
   RulesetVersionKey,
-  ScoreTrainingSnapshot,
+  AnyScoreTrainingSnapshot,
+  ScoreTrainingVariant,
   SeatFact,
   Seated,
   FiveOhOneAnySnapshot,
@@ -532,11 +534,13 @@ export type PlayLifecycleContext<
  * camelCase) plus the wire-shaped (snake_case) `overrides` sent to
  * `POST /api/sessions`. Both are ruleset-specific, so the caller — not
  * `play-lifecycle.ts` — builds them; this keeps `runPlayAgain` itself
- * generic over `TConfig`.
+ * generic over `TConfig`. `modePair`, when given, replaces the player's
+ * settings for a config only one mode pair can play.
  */
 export type PlayAgainOverrides<TConfig> = {
   snapshot: TConfig;
   wire: Record<string, unknown>;
+  modePair?: ModePair;
 };
 
 /**
@@ -579,7 +583,7 @@ export type ScoreTrainingResultsSnapshot = {
 };
 
 export type ScoreTrainingPlayContext = PlayLifecycleContext<
-  ScoreTrainingSnapshot,
+  AnyScoreTrainingSnapshot,
   ScoreTrainingEngine,
   ScoreTrainingResultsSnapshot
 > & {
@@ -596,6 +600,7 @@ export type ScoreTrainingPlayContext = PlayLifecycleContext<
   visitMarkers(this: ScoreTrainingPlayContext): BoardMarker[];
   state(this: ScoreTrainingPlayContext): ScoreTrainingState | null;
   totalScoreFor(this: ScoreTrainingPlayContext, seatRef: string): number;
+  totalScore(this: ScoreTrainingPlayContext): number;
   subtitle(this: ScoreTrainingPlayContext): string;
   threeDartAverageFor(this: ScoreTrainingPlayContext, seatRef: string): string;
   dartsThrownThisLegFor(
@@ -718,10 +723,19 @@ export type ScoreTrainingSetupContext = SetupSessionContext & {
   presets: ConfigurationPresetData[];
   durationType: ScoreTrainingDurationType;
   durationValue: number | string | null;
+  variant: ScoreTrainingVariant;
+  targetOn: boolean;
+  targetScore: number | string | null;
   $watch(
     key: "durationType",
     callback: (value: ScoreTrainingDurationType) => void,
   ): void;
+  $watch(key: "variant", callback: (value: ScoreTrainingVariant) => void): void;
+  selectVariant(this: ScoreTrainingSetupContext): void;
+  startHint(this: ScoreTrainingSetupContext): string | null;
+  canStart(this: ScoreTrainingSetupContext): boolean;
+  isTimed(this: ScoreTrainingSetupContext): boolean;
+  canSetTarget(this: ScoreTrainingSetupContext): boolean;
   init(this: ScoreTrainingSetupContext): Promise<void>;
   selectMode(
     this: ScoreTrainingSetupContext,

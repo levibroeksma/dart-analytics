@@ -3,6 +3,8 @@ import { z } from "zod";
 import {
   createBandedBoardValidator,
   createThreeDartValidator,
+  rejectFirstTurn,
+  unbandedSingleIssue,
 } from "@services/rulesets/three-dart.validator";
 import type { DartFactInput } from "@routes/types";
 
@@ -198,5 +200,42 @@ describe("createBandedBoardValidator", () => {
         "dart 1 in turn t1 is an unbanded SINGLE — Banded needs the inner or outer single",
       ],
     });
+  });
+});
+
+describe("rejectFirstTurn", () => {
+  it("names only the first turn at fault, in batch order", () => {
+    expect(
+      rejectFirstTurn(
+        batchWithTurns([[], [hitDart], [hitDart]]) as any,
+        (turn) =>
+          turn.darts.length > 0 ? `${turn.clientKey} has darts` : null,
+      ),
+    ).toEqual({
+      valid: false,
+      code: "VALIDATION_FAILED",
+      issues: ["t2 has darts"],
+    });
+  });
+
+  it("returns null when every turn passes", () => {
+    expect(
+      rejectFirstTurn(batchWithTurns([[hitDart]]) as any, () => null),
+    ).toBeNull();
+  });
+});
+
+describe("unbandedSingleIssue", () => {
+  it("names the ruleset for a keypad SINGLE and passes a banded one", () => {
+    const issueOf = unbandedSingleIssue("Big Bull");
+    const turnOf = (darts: DartFactInput[]) =>
+      batchWithTurns([darts]).stages[0]!.turns[0]! as any;
+
+    expect(issueOf(turnOf([hitDart]))).toBe(
+      "dart 1 in turn t1 is an unbanded SINGLE — Big Bull needs the inner or outer single",
+    );
+    expect(
+      issueOf(turnOf([{ ...hitDart, hitZoneKey: "INNER_SINGLE" }])),
+    ).toBeNull();
   });
 });

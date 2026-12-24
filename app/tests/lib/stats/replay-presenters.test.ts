@@ -79,6 +79,7 @@ import {
   playNineLives,
   playOneTwentyOne,
   playPrisoner,
+  playMultipleCountUp,
   playScoreTraining,
   playShanghai,
   playShanghaiRange,
@@ -585,6 +586,19 @@ describe("REPLAY_PRESENTERS", () => {
       "211",
     ]);
     expect(sessionLine(game)).toEqual({ entries: [], curves: [] });
+  });
+
+  it("shows a Score Training variant's points per visit and as the session line, since the summary tiles add up board scores", () => {
+    const game = playMultipleCountUp();
+
+    expect(valuesOf(turnCells(game), "Total")).toEqual(["120", "150"]);
+    expect(sessionLine(game).entries).toEqual([
+      {
+        participantId: PLAYER_ONE.participantId,
+        label: "Points",
+        value: "150",
+      },
+    ]);
   });
 
   it("marks Singles hits against the target each visit was thrown at", () => {

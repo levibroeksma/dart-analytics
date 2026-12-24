@@ -14,6 +14,7 @@ import {
 } from "@lib/game/session-mode-resolution";
 import { starterFirstNumbers } from "@lib/game/killer-seats";
 import type {
+  ModePair,
   PresetSetupContext,
   PresetSetupControllerOptions,
   RulesetVersionKey,
@@ -117,7 +118,9 @@ function presetSnapshot(
  * configuration with `overrides` laid over it, create the session, push it
  * into the game store and navigate to `playHref`. `overrides`, when given,
  * is also sent as the create-session overrides; when absent the key is
- * omitted. A `SESSION_ALREADY_ACTIVE` rejection re-runs reconciliation
+ * omitted. `modePair`, when given, replaces the player's settings: an option
+ * that one input mode cannot play names the mode it needs. A
+ * `SESSION_ALREADY_ACTIVE` rejection re-runs reconciliation
  * instead of showing an error. `loading` is always cleared.
  *
  * Every preset setup ends here: `createPresetSetupController().start` and
@@ -132,6 +135,7 @@ export async function startPresetSession<Ctx extends PresetSetupContext>(
     playHref: string;
     preset: ConfigurationPresetData;
     overrides?: Record<string, unknown>;
+    modePair?: ModePair;
   },
 ): Promise<void> {
   const { gameTypeKey, rulesetVersionKey, playHref, preset, overrides } = spec;
@@ -139,10 +143,9 @@ export async function startPresetSession<Ctx extends PresetSetupContext>(
   ctx.error = "";
   try {
     const configSnapshot = presetSnapshot(rulesetVersionKey, preset, overrides);
-    const modePair = resolveSessionModePair(
-      rulesetVersionKey,
-      ctx.$store.settings,
-    );
+    const modePair =
+      spec.modePair ??
+      resolveSessionModePair(rulesetVersionKey, ctx.$store.settings);
     const participants = starterFirst(
       participantsFromGuests(ctx.guests, ctx.bot),
       ctx.starterIndex,

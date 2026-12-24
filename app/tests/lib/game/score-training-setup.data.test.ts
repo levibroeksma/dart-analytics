@@ -316,13 +316,17 @@ describe("scoreTrainingSetup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith({
         gameTypeKey: "SCORE_TRAINING",
-        rulesetVersionKey: "SCORE_TRAINING_V1",
+        rulesetVersionKey: "SCORE_TRAINING_V2",
         captureModeKey: "RECREATIONAL",
         inputModeKey: "QUICK_SCORE",
         config: {
           source: "template",
           templateRef: "tmpl-rounds",
-          overrides: { duration_value: 20 },
+          overrides: {
+            duration_value: 20,
+            variant: "STANDARD",
+            target_score: null,
+          },
         },
       });
       expect(store.game.startSession).toHaveBeenCalledWith(
@@ -455,7 +459,11 @@ describe("scoreTrainingSetup", () => {
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
           config: expect.objectContaining({
-            overrides: { duration_value: 100 },
+            overrides: {
+              duration_value: 100,
+              variant: "STANDARD",
+              target_score: null,
+            },
           }),
         }),
       );
@@ -485,7 +493,11 @@ describe("scoreTrainingSetup", () => {
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
           config: expect.objectContaining({
-            overrides: { duration_value: 3 },
+            overrides: {
+              duration_value: 3,
+              variant: "STANDARD",
+              target_score: null,
+            },
           }),
         }),
       );
@@ -818,7 +830,7 @@ describe("scoreTrainingSetup — bot wiring", () => {
     expect(ctx.bot).toBeNull();
   });
 
-  it("a seated bot starts a SCORE_TRAINING_V1 session with a 2-seat DARTBOT participants array", async () => {
+  it("a seated bot starts a SCORE_TRAINING_V2 session with a 2-seat DARTBOT participants array", async () => {
     const setup = {
       ...scoreTrainingSetup(),
       $store: {
@@ -858,12 +870,237 @@ describe("scoreTrainingSetup — bot wiring", () => {
 
     expect(sessionsApi.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
-        rulesetVersionKey: "SCORE_TRAINING_V1",
+        rulesetVersionKey: "SCORE_TRAINING_V2",
         participants: [
           { participantTypeKey: "PLAYER", sideKey: "A" },
           { participantTypeKey: "DARTBOT", level: 8, sideKey: "B" },
         ],
       }),
     );
+  });
+});
+
+describe("scoreTrainingSetup — variants and target score", () => {
+  type Setup = ScoreTrainingSetupContext;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal("location", { href: "" });
+    vi.mocked(sessionsApi.createSession).mockResolvedValue({
+      sessionId: "new-session-id",
+      participants: [
+        {
+          ref: "participant-1",
+          displayName: "Player",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    } as any);
+  });
+
+  function setupWith(overrides: Record<string, unknown> = {}): Setup {
+    return {
+      ...scoreTrainingSetup(),
+      $store: {
+        game: { sessionId: null, reset: vi.fn(), startSession: vi.fn() },
+        settings: {
+          captureModeKey: "RECREATIONAL",
+          inputModeKey: "QUICK_SCORE",
+        },
+      },
+      $watch: () => {},
+      presets: [ROUND_PRESET, MINUTES_PRESET],
+      ...overrides,
+    } as unknown as Setup;
+  }
+
+  async function sentBy(setup: Setup) {
+    await setup.start();
+    const request = vi.mocked(sessionsApi.createSession).mock.calls[0][0];
+    return {
+      ...(request.config as { overrides: Record<string, unknown> }).overrides,
+      mode: request.inputModeKey,
+      capture: request.captureModeKey,
+    };
+  }
+
+  const guest = { guests: [{ displayName: "Sam" }] };
+
+  it("starts on the standard variant without a target", () => {
+    const setup = setupWith();
+    expect(setup.variant).toBe("STANDARD");
+    expect(setup.targetOn).toBe(false);
+  });
+
+  it.each([
+    ["EAGLES_EYE", 8],
+    ["STREAK", 20],
+    ["UP_DOWN", 10],
+  ] as const)("%s leaves Time and offers %i visits", (variant, visits) => {
+    const setup = setupWith({ durationType: "MINUTES", durationValue: 5 });
+    setup.variant = variant;
+    setup.selectVariant();
+    expect(setup.durationType).toBe("ROUNDS");
+    expect(setup.durationValue).toBe(visits);
+  });
+
+  it("keeps the variant's visits when the format watcher runs afterwards", () => {
+    const setup = setupWith({ variant: "EAGLES_EYE" });
+    setup.selectMode("ROUNDS");
+    expect(setup.durationValue).toBe(8);
+  });
+
+  it.each(["BIG_BULL", "MULTIPLE_COUNT_UP"] as const)(
+    "%s keeps Time",
+    (variant) => {
+      const setup = setupWith({ durationType: "MINUTES", variant });
+      setup.selectVariant();
+      expect(setup.durationType).toBe("MINUTES");
+      expect(setup.durationValue).toBe(5);
+    },
+  );
+
+  it("returns to the preset's rounds when the player goes back to standard", () => {
+    const setup = setupWith({ variant: "STANDARD", durationValue: 8 });
+    setup.selectVariant();
+    expect(setup.durationValue).toBe(10);
+  });
+
+  it("registers a variant watcher on init", async () => {
+    vi.mocked(presetsApi.fetchConfigurationPresets).mockResolvedValue([
+      ROUND_PRESET,
+    ]);
+    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
+    const watched: Record<string, (value: never) => void> = {};
+    const setup = setupWith({
+      $watch: (key: string, run: (value: never) => void) => {
+        watched[key] = run;
+      },
+    });
+    await setup.init();
+    setup.variant = "STREAK";
+    watched.variant("STREAK" as never);
+    expect(setup.durationValue).toBe(20);
+  });
+
+  it.each(["BIG_BULL", "MULTIPLE_COUNT_UP", "EAGLES_EYE"] as const)(
+    "%s starts on the visual board whatever the settings say",
+    async (variant) => {
+      const sent = await sentBy(setupWith({ variant }));
+      expect(sent).toMatchObject({
+        variant,
+        capture: "ANALYTICS",
+        mode: "VISUAL_BOARD",
+      });
+    },
+  );
+
+  it("keeps the player's input for a variant that allows it", async () => {
+    const sent = await sentBy(setupWith({ variant: "STREAK" }));
+    expect(sent).toMatchObject({ mode: "QUICK_SCORE" });
+  });
+
+  it("always sends 20 visits for Streak", async () => {
+    const sent = await sentBy(
+      setupWith({ variant: "STREAK", durationValue: 7 }),
+    );
+    expect(sent).toMatchObject({ duration_value: 20 });
+  });
+
+  it.each([
+    [7, 8],
+    [8, 8],
+    [99, 100],
+  ])("rounds an Up Down of %i visits to %i", async (typed, visits) => {
+    const sent = await sentBy(
+      setupWith({ variant: "UP_DOWN", durationValue: typed, ...guest }),
+    );
+    expect(sent).toMatchObject({ duration_value: visits });
+  });
+
+  it("does not start Up Down without an opponent", async () => {
+    const setup = setupWith({ variant: "UP_DOWN" });
+    expect(setup.canStart()).toBe(false);
+    await setup.start();
+    expect(sessionsApi.createSession).not.toHaveBeenCalled();
+    expect(setupWith({ variant: "UP_DOWN", ...guest }).canStart()).toBe(true);
+    expect(
+      setupWith({ variant: "UP_DOWN", bot: { level: 3 } }).canStart(),
+    ).toBe(true);
+    expect(setupWith().canStart()).toBe(true);
+  });
+
+  it.each([
+    [500, 500],
+    ["600", 600],
+    [" 36000 ", 36000],
+    ["1", 1],
+  ])("sends a typed target of '%s' as %i", async (typed, target) => {
+    const setup = setupWith({ targetOn: true, targetScore: typed });
+    expect(setup.startHint()).toBeNull();
+    expect(await sentBy(setup)).toMatchObject({ target_score: target });
+  });
+
+  it.each(["1,000", "5.000", "", "abc", "0", "-5", "450.7", "1e3", "36001"])(
+    "does not start on a typed target of '%s'",
+    async (typed) => {
+      const setup = setupWith({ targetOn: true, targetScore: typed });
+      expect(setup.canStart()).toBe(false);
+      expect(setup.startHint()).toBe(
+        "Enter a target from 1 to 36000, digits only.",
+      );
+      await setup.start();
+      expect(sessionsApi.createSession).not.toHaveBeenCalled();
+    },
+  );
+
+  it("ignores an unusable target while the target is off or an opponent is seated", () => {
+    expect(setupWith({ targetScore: "1,000" }).canStart()).toBe(true);
+    expect(
+      setupWith({ targetOn: true, targetScore: "1,000", ...guest }).canStart(),
+    ).toBe(true);
+  });
+
+  it("keeps the visits of a variant chosen before the presets load", async () => {
+    vi.mocked(presetsApi.fetchConfigurationPresets).mockResolvedValue([
+      ROUND_PRESET,
+      MINUTES_PRESET,
+    ]);
+    const setup = setupWith({ reconcile: vi.fn() });
+    const loaded = setup.init();
+    setup.variant = "EAGLES_EYE";
+    setup.selectVariant();
+    await loaded;
+    expect(setup.durationValue).toBe(8);
+  });
+
+  it("asks for an opponent before an Up Down", () => {
+    expect(setupWith({ variant: "UP_DOWN" }).startHint()).toBe(
+      "Add a guest or DartBot to play Up Down.",
+    );
+  });
+
+  it("sends no target once an opponent is seated", async () => {
+    const sent = await sentBy(
+      setupWith({ targetOn: true, targetScore: 600, ...guest }),
+    );
+    expect(sent).toMatchObject({ target_score: null });
+  });
+
+  it("offers Rounds or Time only for the variants not defined by a visit count", () => {
+    const timed = (variant: Setup["variant"]) =>
+      setupWith({ variant }).isTimed();
+    expect(timed("STANDARD")).toBe(true);
+    expect(timed("BIG_BULL")).toBe(true);
+    expect(timed("MULTIPLE_COUNT_UP")).toBe(true);
+    expect(timed("EAGLES_EYE")).toBe(false);
+    expect(timed("STREAK")).toBe(false);
+    expect(timed("UP_DOWN")).toBe(false);
+  });
+
+  it("offers a target to a solo player only", () => {
+    expect(setupWith().canSetTarget()).toBe(true);
+    expect(setupWith(guest).canSetTarget()).toBe(false);
+    expect(setupWith({ variant: "UP_DOWN" }).canSetTarget()).toBe(false);
   });
 });
