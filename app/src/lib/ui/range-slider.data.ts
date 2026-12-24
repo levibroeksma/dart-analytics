@@ -57,7 +57,9 @@ export function tickFractions(min: number, max: number): SliderTick[] {
  * Alpine factory for `RangeSlider.astro`. `value` is the `x-modelable` slot;
  * once the parent binding lands (`$nextTick`), a non-number or out-of-range
  * model is rewritten to its normalised number so `start()` sees what the
- * slider shows.
+ * slider shows. The value is cleared before that write so the bubble, thumb
+ * and fill always re-render: Alpine drops a second update of a binding within
+ * one flush, which left a slider mounted by a mode switch on the old value.
  */
 export function rangeSliderData(config: RangeSliderConfig) {
   const { min, max } = config;
@@ -70,7 +72,8 @@ export function rangeSliderData(config: RangeSliderConfig) {
     init(this: { value: unknown; $nextTick(cb: () => void): void }) {
       this.$nextTick(() => {
         const next = normaliseSliderValue(this.value, min, max, fallback);
-        if (next !== this.value) this.value = next;
+        this.value = null;
+        this.value = next;
       });
     },
     current(): number {
