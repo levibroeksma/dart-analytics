@@ -1143,7 +1143,7 @@ points (fixed): board value on a number, +100 per Shanghai / 50 per double / 100
 
 Three darts at each number of the Shanghai parts, any ring; a single, double and treble in one visit add 100. The doubles part gives one dart to each double, thrown in visits of three. The run is 57 darts with a maximum of 3380 and ends after the last one. Rules: `docs/game-rules/training/exercises/jdc-challenge.md`.
 
-**Implemented** (`JDC_CHALLENGE_V1`, `app/src/modules/training/exercises/jdc-challenge.engine.module.ts`, seed `0101`): empty configuration; folds through the Track kernel with one path step per visit, each visit naming the target of its three darts ([pending:jdc-challenge-exercise]). A dart at a number stores the number with no zone as intent, a dart at a double the double's bed. One `turns` row per visit, 19 in all. `ends` finishes the run and the step completes through `COMPLETES_ON_DART`; the step headline is `points`, the total. A run cut by the timer keeps its partial total. Routine step only in V1 (2026-12-24).
+**Implemented** (`JDC_CHALLENGE_V1`, `app/src/modules/training/exercises/jdc-challenge.engine.module.ts`, seed `0101`): empty configuration; folds through the Track kernel with one path step per visit, each visit naming the target of its three darts (D0644). A dart at a number stores the number with no zone as intent, a dart at a double the double's bed. One `turns` row per visit, 19 in all. `ends` finishes the run and the step completes through `COMPLETES_ON_DART`; the step headline is `points`, the total. A run cut by the timer keeps its partial total. Routine step only in V1 (2026-12-24).
 
 ---
 
