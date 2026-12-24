@@ -1,0 +1,1 @@
+The schema refresh keeps a view's array columns: `app/scripts/normalize-schema.ts` restores the `.array()` that drizzle-kit leaves off, so `.github/workflows/schema.yml` no longer regenerates `v_game_replay.picked_numbers` as a plain `smallint` and fails its own type check. `app/src/db/schema.ts` is regenerated in the stable order. Docs: the File Inventory.
