@@ -52,10 +52,8 @@ import {
   resetTimerForPlayAgain,
   resetTimerStoreFields,
   seatStateFor,
-  timedBoardData,
   timedPlayData,
   timedScoreScreenData,
-  resumeBoardCountdown,
   seatLabelReadouts,
   judgementLabel,
   openVisitLabel,
@@ -403,62 +401,6 @@ describe("timedPlayData", () => {
     ctx.destroy();
     expect(timer.stop).toHaveBeenCalledOnce();
     expect(() => timedPlayData().destroy()).not.toThrow();
-  });
-});
-
-describe("timedBoardData", () => {
-  function boardContext(complete: boolean) {
-    return Object.assign(timedBoardData(), {
-      engine: { expireTimer: vi.fn(), isComplete: () => complete },
-      finished: false,
-      completionStatus: "failed" as const,
-      $store: store([PLAYER]),
-      $watch: vi.fn(),
-      uploadAndCompleteSession: vi.fn(async () => {}),
-    });
-  }
-
-  it("finishes and uploads a run whose engine is complete, once", async () => {
-    const ctx = boardContext(true);
-    await ctx.finishIfExpired();
-    await ctx.finishIfExpired();
-    expect(ctx.finished).toBe(true);
-    expect(ctx.completionStatus).toBe("pending");
-    expect(ctx.uploadAndCompleteSession).toHaveBeenCalledOnce();
-  });
-
-  it("leaves a run with a visit in hand open", async () => {
-    const ctx = boardContext(false);
-    await ctx.finishIfExpired();
-    expect(ctx.finished).toBe(false);
-    expect(ctx.uploadAndCompleteSession).not.toHaveBeenCalled();
-  });
-
-  it("resumeBoardCountdown does nothing without a clock or once finished", async () => {
-    const clock = { durationType: "MINUTES", durationValue: 10 };
-    const untimed = boardContext(true);
-    await resumeBoardCountdown(untimed, null);
-    const finished = Object.assign(boardContext(true), { finished: true });
-    await resumeBoardCountdown(finished, clock);
-    for (const ctx of [untimed, finished]) {
-      expect(ctx.timer).toBeNull();
-      expect(ctx.$watch).not.toHaveBeenCalled();
-      expect(ctx.uploadAndCompleteSession).not.toHaveBeenCalled();
-    }
-  });
-
-  it("resumeBoardCountdown finishes a run whose clock ended before the reload", async () => {
-    const ctx = boardContext(true);
-    ctx.$store.game.timerExpired = true;
-    await resumeBoardCountdown(ctx, {
-      durationType: "MINUTES",
-      durationValue: 10,
-    });
-    expect(ctx.$watch).toHaveBeenCalledWith(
-      "$store.game.timerExpired",
-      expect.any(Function),
-    );
-    expect(ctx.finished).toBe(true);
   });
 });
 

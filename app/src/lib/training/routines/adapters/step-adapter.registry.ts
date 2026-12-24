@@ -3,6 +3,7 @@ import { scoreTrainingPlay } from "@lib/game/score-training-play.data";
 import { oneTwentyOnePlay } from "@lib/game/one-twenty-one-play.data";
 import { aroundTheClockPlay } from "@lib/game/around-the-clock-play.data";
 import { shanghaiPlay } from "@lib/game/shanghai-play.data";
+import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
 import { warmUpAdapter } from "./warm-up.adapter";
 import { switchingAdapter } from "./switching.adapter";
 import { switchingChainAdapter } from "./switching-chain.adapter";
@@ -36,6 +37,7 @@ import {
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
   summariseShanghaiStep,
+  summariseSinglesTrainingStep,
 } from "./game.adapter";
 import type { StepAdapter } from "./interfaces";
 import type { StepAdapterKey } from "./types";
@@ -105,6 +107,14 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
     panel: "around-the-clock",
     playFactory: aroundTheClockPlay,
     summarise: summariseAroundTheClockStep,
+  }),
+  "GAME:SINGLES_V5": gameAdapter({
+    rulesetVersionKey: "SINGLES_V5",
+    headerLabel: "singles",
+    title: "Singles Training",
+    panel: "singles-training",
+    playFactory: singlesTrainingPlay,
+    summarise: summariseSinglesTrainingStep,
   }),
   "GAME:SHANGHAI_V4": gameAdapter({
     rulesetVersionKey: "SHANGHAI_V4",

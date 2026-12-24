@@ -39,31 +39,30 @@ const gameStepPanel = read(
 );
 
 /**
- * The routine page's `GameStepPanel` that mounts TUOD's own interface. The
- * panel puts its slot inside `x-data="game"`, and only markup in there can
- * reach the game's own store methods.
+ * The one `GameStepPanel` that mounts TUOD's own interface. The panel is the
+ * step's `x-data="game"` scope (asserted below), so only markup slotted into
+ * it, or rendered by it, can reach that game's own store methods.
  */
-function tuodPanel(source: string): string {
+function tuodScope(source: string): string {
   const panels = source.match(/<GameStepPanel\b[\s\S]*?<\/GameStepPanel>/g);
-  const panel = panels?.find((candidate) =>
-    candidate.includes("<TenUpOneDown"),
-  );
-  if (!panel)
+  const scope = panels?.find((panel) => panel.includes("<TenUpOneDown"));
+  if (!scope) {
     throw new Error("GameStepPanel containing TenUpOneDown not found");
-  return panel;
+  }
+  return scope;
 }
 
 /**
- * TUOD's panel as rendered: `GameStepPanel` hands its `description` to
- * `RoutineCompletionStates`, which renders its `showFinishConfirm` dialog only
- * when that is non-empty, so the component's markup counts as part of the
+ * TUOD's scope as rendered: `RoutineCompletionStates` renders its
+ * `showFinishConfirm` dialog only when given a non-empty `description`, which
+ * `GameStepPanel` passes on, so the component's markup counts as part of the
  * scope only in that case.
  */
 function tuodGateMarkup(source: string): string {
-  const panel = tuodPanel(source);
-  return /^<GameStepPanel\b[^>]*\bdescription="[^"]+"/.test(panel)
-    ? panel + completionStates
-    : panel;
+  const scope = tuodScope(source);
+  return /<GameStepPanel\b[^>]*\bdescription="[^"]+"/.test(scope)
+    ? scope + completionStates
+    : scope;
 }
 
 /**
@@ -78,14 +77,12 @@ const GATES = [
 ];
 
 describe("Balanced Training's Finishing step", () => {
-  it("renders its slot and completion states inside the game's scope", () => {
-    const scope = gameStepPanel.slice(
-      gameStepPanel.indexOf('x-data="game"'),
-      gameStepPanel.lastIndexOf("</div>"),
-    );
-    expect(scope).toContain("<slot />");
-    expect(scope).toMatch(
-      /<RoutineCompletionStates\b[^>]*\bdescription=\{description\}/,
+  it("wraps the slot in the game scope and passes the description on", () => {
+    const scope = gameStepPanel.indexOf('x-data="game"');
+    expect(scope).toBeGreaterThan(-1);
+    expect(gameStepPanel.indexOf("<slot />")).toBeGreaterThan(scope);
+    expect(gameStepPanel).toMatch(
+      /<RoutineCompletionStates\s+description=\{description\}/,
     );
   });
 

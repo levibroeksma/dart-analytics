@@ -5,7 +5,8 @@ import { matchWinnerName } from "./match-result-text";
  * `status` rather than the match-level `winningSideKey` — under HARD/EXTREME
  * elimination a seat can read `LOST` while the other reads `WON` from the
  * same match, so the generic {@link matchWinnerName} compare only covers the
- * remaining COMPLETE/no-decided-winner case.
+ * remaining COMPLETE/no-decided-winner case. A timed run names the run and the
+ * target the clock stopped it on.
  */
 export function singlesTrainingResultsTitle(
   seats: readonly {
@@ -19,6 +20,7 @@ export function singlesTrainingResultsTitle(
         seats: readonly {
           participantRef: string;
           status: "COMPLETE" | "TIE" | "WON" | "LOST";
+          timed?: { runNumber: number; targetAtEnd: string } | null;
         }[];
         winningSideKey: string | null;
       }
@@ -32,6 +34,10 @@ export function singlesTrainingResultsTitle(
     (seat) => seat.participantRef === ownerRef,
   );
 
+  if (ownerResult?.timed) {
+    const { runNumber, targetAtEnd } = ownerResult.timed;
+    return `Time — run ${runNumber}, on ${targetAtEnd}`;
+  }
   if (ownerResult?.status === "LOST") {
     return "Game over";
   }

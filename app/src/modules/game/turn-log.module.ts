@@ -13,6 +13,11 @@ import type {
   TurnFact,
 } from "./types";
 
+/** Whether any visit was thrown and every one is closed: when a timed run may end. */
+export function isVisitsClosed(turns: readonly TurnFact[]): boolean {
+  return turns.length > 0 && turns.every((turn) => turn.completedAt !== null);
+}
+
 /**
  * The counted board score of `darts` — what a `TurnFact.totalScore` carries.
  * Never a game-specific point value: a ruleset's own points (Singles
@@ -59,15 +64,6 @@ export function dartsThrownBy(
   return turns
     .filter((turn) => turn.participantRef === participantRef)
     .reduce((sum, turn) => sum + turn.darts.length, 0);
-}
-
-/** Whether `participantRef` has at least one closed visit and none open — when a timed solo seat may stop. */
-export function hasClosedEveryVisit(
-  participantRef: string,
-  turns: readonly TurnFact[],
-): boolean {
-  const own = turns.filter((turn) => turn.participantRef === participantRef);
-  return own.length > 0 && own.every((turn) => turn.completedAt !== null);
 }
 
 /**

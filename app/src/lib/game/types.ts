@@ -189,6 +189,7 @@ import type {
   SinglesV2Snapshot,
   SinglesV3Snapshot,
   SinglesV4Snapshot,
+  SinglesV5Snapshot,
   DoublesTrainingSnapshot,
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
@@ -450,13 +451,13 @@ export type CountdownConfig = {
   durationValue: number | null;
 };
 
-/** What a timed board game's page lends `timedBoardData` and `resumeBoardCountdown`. */
-export type TimedBoardContext = {
-  engine: (ExpirableEngine & { isComplete(): boolean }) | null;
+/** The page surface a timed run's clock reads and finishes; every play context that can be timed satisfies it. */
+export type TimedRunContext = {
+  timer: SegmentTimer | null;
   finished: boolean;
   completionStatus: "pending" | "saving" | "succeeded" | "failed";
-  timer: SegmentTimer | null;
-  $store: { game: CountdownGame };
+  engine: (ExpirableEngine & { isComplete(): boolean }) | null;
+  $store: { game: CountdownGame & { configSnapshot: object | null } };
   $watch(key: "$store.game.timerExpired", callback: () => void): void;
   finishIfExpired(): Promise<void>;
   uploadAndCompleteSession(): Promise<void>;
@@ -932,13 +933,19 @@ export type SinglesTargetSet = SinglesV4Snapshot["targetSet"];
 
 /** Every Singles Training config the play page can hold, one per ruleset version. */
 export type SinglesConfigSnapshot =
-  SinglesSnapshot | SinglesV2Snapshot | SinglesV3Snapshot | SinglesV4Snapshot;
+  | SinglesSnapshot
+  | SinglesV2Snapshot
+  | SinglesV3Snapshot
+  | SinglesV4Snapshot
+  | SinglesV5Snapshot;
 
 export type SinglesTrainingSetupContext = PresetSetupContext & {
   orderMode: TargetOrderMode;
   targetSet: SinglesTargetSet;
   difficulty: SinglesV4Snapshot["difficulty"];
   scoringMode: SinglesV4Snapshot["scoringMode"];
+  durationType: "UNTIMED" | SinglesV5Snapshot["durationType"];
+  durationValue: number | string | null;
 };
 
 /** One seat's own results stats, replayed from its own completed visits in
@@ -3078,7 +3085,17 @@ export type SinglesTrainingSeatResult = {
   doubles: number;
   trebles: number;
   accuracy: string;
+  /** A timed run's result; `null` when untimed. */
+  timed: SinglesTimedResult | null;
   status: "COMPLETE" | "TIE" | "WON" | "LOST";
+};
+
+/** What a timed Singles Training seat did: runs that cleared the last target, the best run's points, and where the clock stopped it. */
+export type SinglesTimedResult = {
+  runsCompleted: number;
+  bestRun: number;
+  runNumber: number;
+  targetAtEnd: string;
 };
 
 export type SinglesTrainingResultsSnapshot = {
@@ -3097,6 +3114,14 @@ export type SinglesTrainingPlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: SinglesTrainingPlayContext): boolean;
+  remainingLabel(this: SinglesTrainingPlayContext): string;
+  finishIfExpired(this: SinglesTrainingPlayContext): Promise<void>;
+  togglePause(this: SinglesTrainingPlayContext): void;
+  destroy(this: SinglesTrainingPlayContext): void;
+  bestRun(this: SinglesTrainingPlayContext): string;
   state(this: SinglesTrainingPlayContext): SinglesTrainingState | null;
   subtitle(this: SinglesTrainingPlayContext): string;
   visitMarkers(this: SinglesTrainingPlayContext): BoardMarker[];
@@ -3443,7 +3468,7 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
   hitsToGoFor(this: AroundTheClockPlayContext, seatRef: string): string;
   hitsToGo(this: AroundTheClockPlayContext): string;
   hitsToClear(this: AroundTheClockPlayContext): string;
-  finishIfExpired(): Promise<void>;
+  finishIfExpired(this: AroundTheClockPlayContext): Promise<void>;
   togglePause(this: AroundTheClockPlayContext): void;
   destroy(this: AroundTheClockPlayContext): void;
   visitMarkers(this: AroundTheClockPlayContext): BoardMarker[];

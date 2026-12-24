@@ -20,8 +20,8 @@ import type {
   MoveTable,
   PassTrackExt,
   PointsTable,
-  RepeatTally,
   RoundTallyExt,
+  RunsTrackExt,
   SequenceTrackExt,
   TargetTallyExt,
   TrackSeat,
@@ -55,35 +55,6 @@ export function advanceToEnd<TExt>(
     seat.targetIndex === lastIndex
       ? { ...seat, status: "DONE" }
       : { ...seat, targetIndex: seat.targetIndex + 1 };
-}
-
-/** A timed game's tally before its first finished run. */
-export const NO_REPEATS: RepeatTally = { completed: 0, best: null, banked: 0 };
-
-/**
- * Visit-close policy of a game repeated until its clock ends: a `DONE` seat's
- * score joins the tally and the seat restarts at the first target on zero.
- * Run it after `advanceToEnd`; a seat still in progress is untouched.
- */
-export function restartAfterEnd<TExt extends { repeats?: RepeatTally }>(
-  seat: TrackSeat<TExt>,
-): TrackSeat<TExt> {
-  if (seat.status === "IN_PROGRESS") return seat;
-  const { completed, best, banked } = seat.ext.repeats ?? NO_REPEATS;
-  return {
-    ...seat,
-    status: "IN_PROGRESS",
-    targetIndex: 0,
-    score: 0,
-    ext: {
-      ...seat.ext,
-      repeats: {
-        completed: completed + 1,
-        best: best === null ? seat.score : Math.max(best, seat.score),
-        banked: banked + seat.score,
-      },
-    },
-  };
 }
 
 /** Visit policy: open until `darts` darts are thrown, hits or not. */
@@ -312,6 +283,32 @@ export function lapOnWrap<TExt extends { laps: number }>(
     ...ext,
     laps: ext.laps + 1,
   }));
+}
+
+/**
+ * Visit-close policy for a game that plays runs against a clock: a seat that
+ * ended its run, `DONE` or `OUT`, books it in `ext.runs` and starts the next
+ * one from the first target at zero.
+ */
+export function restartOnEnd<TExt extends RunsTrackExt>(
+  seat: TrackSeat<TExt>,
+): TrackSeat<TExt> {
+  const { runs } = seat.ext;
+  if (runs === null || seat.status === "IN_PROGRESS") return seat;
+  return {
+    ...seat,
+    targetIndex: 0,
+    score: 0,
+    status: "IN_PROGRESS",
+    ext: {
+      ...seat.ext,
+      runs: {
+        ended: runs.ended + 1,
+        completed: runs.completed + (seat.status === "DONE" ? 1 : 0),
+        best: Math.max(runs.best, seat.score),
+      },
+    },
+  };
 }
 
 /** Per-dart policy: a hit sets the visit-hit flag the lives rule reads; a no-lives seat is untouched. */

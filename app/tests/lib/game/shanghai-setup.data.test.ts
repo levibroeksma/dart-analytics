@@ -368,6 +368,16 @@ describe("shanghaiSetup", () => {
       expect(await overridesOf(setup)).toMatchObject({ duration_value: sent });
     });
 
+    it("plays the default minutes when the field was left blank", async () => {
+      const setup = createSetup({
+        presets: [STANDARD_PRESET],
+        durationType: "MINUTES",
+        durationValue: null,
+      });
+      expect(await overridesOf(setup)).toMatchObject({ duration_value: 10 });
+      expect(setup.durationValue).toBe(10);
+    });
+
     it.each(["a guest", "a DartBot"])(
       "plays untimed, with the chosen win rule, once %s joins",
       async (opponent) => {

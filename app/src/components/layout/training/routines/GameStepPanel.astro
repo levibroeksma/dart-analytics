@@ -1,21 +1,20 @@
 ---
 /**
- * One routine game step's panel, inside the step's `x-data="game"` scope: the
- * game's `subtitle()` line, its play interface, any confirm gates, then the
- * shared completion states.
- * @param {string} savingText Saving-block copy
+ * Presentational — one routine game step on the play page: the step's
+ * `x-data="game"` scope, its subtitle line, the game's own screen and confirm
+ * gates (the slot), and the completion states every game step ends with.
  * @param {string} [description] Finish-confirm text; omit when the game has no
  *   `showFinishConfirm` gate
- * @slot default The game's interface, plus the confirm gates its own play page
- *   renders
+ * @param {string} savingText Saving-block copy
+ * @slot default The game's play screen and its own dialogs
  */
 interface Props {
-  savingText: string;
   description?: string;
+  savingText: string;
 }
 
 // Props
-const { savingText, description }: Props = Astro.props;
+const { description, savingText }: Props = Astro.props;
 
 // Components
 import RoutineCompletionStates from "./RoutineCompletionStates.astro";

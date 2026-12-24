@@ -356,7 +356,7 @@ describe("SHANGHAI_V4 untimed", () => {
     recordVisit(engine, SINGLES);
     expect(engine.isComplete()).toBe(true);
     expect(engine.state().seats[0]).toMatchObject({ totalScore: 117 });
-    expect(engine.state().seats[0]).not.toHaveProperty("repeats");
+    expect(engine.state().seats[0]).not.toHaveProperty("runs");
   });
 });
 
@@ -442,7 +442,8 @@ describe("SHANGHAI_V4 timed", () => {
       targetIndex: 0,
       totalScore: 0,
       status: "IN_PROGRESS",
-      repeats: { completed: 1, best: 117, banked: 117 },
+      runs: { ended: 1, completed: 1, best: 117 },
+      banked: 117,
     });
   });
 
@@ -451,9 +452,8 @@ describe("SHANGHAI_V4 timed", () => {
     for (const visit of [SINGLES, SINGLES, SINGLES, BLANK]) {
       recordVisit(engine, visit);
     }
-    expect(engine.state().seats[0].repeats).toEqual({
-      completed: 2,
-      best: 117,
+    expect(engine.state().seats[0]).toMatchObject({
+      runs: { ended: 2, completed: 2, best: 117 },
       banked: 174,
     });
   });
@@ -462,7 +462,7 @@ describe("SHANGHAI_V4 timed", () => {
     const engine = v4Engine();
     recordVisit(engine, BLANK);
     recordVisit(engine, BLANK);
-    expect(engine.state().seats[0].repeats).toMatchObject({
+    expect(engine.state().seats[0].runs).toMatchObject({
       completed: 1,
       best: 0,
     });
@@ -486,9 +486,8 @@ describe("SHANGHAI_V4 timed", () => {
     expect(engine.facts().turns.map((turn) => turn.totalScore)).toEqual([
       57, 60, 57, -28,
     ]);
-    expect(engine.state().seats[0].repeats).toEqual({
-      completed: 2,
-      best: 117,
+    expect(engine.state().seats[0]).toMatchObject({
+      runs: { ended: 2, completed: 2, best: 117 },
       banked: 146,
     });
   });
@@ -501,7 +500,8 @@ describe("SHANGHAI_V4 timed", () => {
     expect(engine.state().seats[0]).toMatchObject({
       targetIndex: 1,
       totalScore: 97,
-      repeats: { completed: 0, best: null, banked: 0 },
+      runs: { ended: 0, completed: 0, best: 0 },
+      banked: 0,
     });
   });
 

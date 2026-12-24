@@ -5,6 +5,7 @@ import type {
   SinglesV2Snapshot,
   SinglesV3Snapshot,
   SinglesV4Snapshot,
+  SinglesV5Snapshot,
 } from "@lib/types";
 import { numbersPath, targetAt } from "./board-progression.module";
 import { registerEngineFactory } from "./engine.registry";
@@ -23,6 +24,7 @@ import {
   outBelowHits,
   pathTarget,
   pointsTable,
+  restartOnEnd,
 } from "./track-policies";
 import type { DartGameSpec, TrackRules } from "./interfaces";
 import type {
@@ -31,19 +33,39 @@ import type {
   DartObservation,
   EngineFacts,
   PointsTable,
+  RunsTrackExt,
   SinglesTrainingSeatState,
   SinglesTrainingState,
   TrackSeat,
 } from "./types";
-import { endedRefusal, visitOpenUnder } from "./turn-log.module";
+import {
+  endedRefusal,
+  isVisitsClosed,
+  visitOpenUnder,
+} from "./turn-log.module";
 
 type SinglesEngineConfig =
   | Seated<SinglesSnapshot>
   | Seated<SinglesV2Snapshot>
   | Seated<SinglesV3Snapshot>
-  | Seated<SinglesV4Snapshot>;
+  | Seated<SinglesV4Snapshot>
+  | Seated<SinglesV5Snapshot>;
 
-function initialSeatState(seat: SeatFact): SinglesTrainingSeatState {
+/** Whether the config plays runs against a clock; every V5 one does. */
+export function isTimedSingles(config: SinglesEngineConfig): boolean {
+  return "durationType" in config;
+}
+
+function initialExt(config: SinglesEngineConfig): RunsTrackExt {
+  return {
+    runs: isTimedSingles(config) ? { ended: 0, completed: 0, best: 0 } : null,
+  };
+}
+
+function initialSeatState(
+  seat: SeatFact,
+  { runs }: RunsTrackExt,
+): SinglesTrainingSeatState {
   return {
     participantRef: seat.participantRef,
     sideKey: seat.sideKey,
@@ -51,6 +73,7 @@ function initialSeatState(seat: SeatFact): SinglesTrainingSeatState {
     totalPoints: 0,
     dartsThisVisit: 0,
     hitsThisVisit: 0,
+    ...(runs === null ? {} : { runs }),
     status: "IN_PROGRESS",
   };
 }
@@ -63,7 +86,9 @@ export function initialSinglesTrainingState(
     activeParticipantRef: config.seats[0].participantRef,
     status: "IN_PROGRESS",
     winningSideKey: null,
-    seats: config.seats.map(initialSeatState),
+    seats: config.seats.map((seat) =>
+      initialSeatState(seat, initialExt(config)),
+    ),
   };
 }
 
@@ -131,6 +156,11 @@ function standardPoints(config: SinglesEngineConfig): PointsTable {
   };
 }
 
+/** The highest score of any run in a timed seat, the one in progress included. */
+export function bestRunOf(seat: SinglesTrainingSeatState): number {
+  return Math.max(seat.runs?.best ?? 0, seat.totalPoints);
+}
+
 /** The points table the config's scoring mode names. */
 function pointsFor(config: SinglesEngineConfig): PointsTable {
   const mode = scoringModeOf(config);
@@ -154,12 +184,13 @@ const FROM_TRACK = {
  * Singles Training as Track policies: the configured path (21 targets, or
  * 20 without the bull), any ring or either bull is a hit, points from the
  * scoring mode's table, three-dart visits; a visit below the difficulty's
- * mandatory hits is out, before clearing the last target is checked.
+ * mandatory hits is out, before clearing the last target is checked. A timed
+ * run that ends either way restarts at the first target.
  */
-function singlesRules(config: SinglesEngineConfig): TrackRules<null> {
+function singlesRules(config: SinglesEngineConfig): TrackRules<RunsTrackExt> {
   const path = numbersPath(config.targetOrder);
-  const judge = outBelowHits<null>(REQUIRED_HITS[config.difficulty]);
-  const advance = advanceToEnd<null>(path.length - 1);
+  const judge = outBelowHits<RunsTrackExt>(REQUIRED_HITS[config.difficulty]);
+  const advance = advanceToEnd<RunsTrackExt>(path.length - 1);
   return {
     doneMessage: SESSION_DONE,
     target: pathTarget(path),
@@ -168,24 +199,26 @@ function singlesRules(config: SinglesEngineConfig): TrackRules<null> {
     visitOpen: closeAfter(3),
     onVisitClose: (seat) => {
       const judged = judge(seat);
-      return judged.status === "OUT" ? judged : advance(judged);
+      return restartOnEnd(judged.status === "OUT" ? judged : advance(judged));
     },
   };
 }
 
-/** Lifts a Singles seat into the kernel's shape: `totalPoints` is the score, no extras. */
-function toTrackSeat(state: SinglesTrainingSeatState): TrackSeat<null> {
-  const { totalPoints, status, ...progress } = state;
+/** Lifts a Singles seat into the kernel's shape: `totalPoints` is the score, a timed run's finished runs the extra. */
+function toTrackSeat(state: SinglesTrainingSeatState): TrackSeat<RunsTrackExt> {
+  const { totalPoints, status, runs, ...progress } = state;
   return {
     ...progress,
     score: totalPoints,
     status: TO_TRACK[status],
-    ext: null,
+    ext: { runs: runs ?? null },
   };
 }
 
 /** Projects a kernel seat back to Singles Training's seat state. */
-function toSinglesSeat(seat: TrackSeat<null>): SinglesTrainingSeatState {
+function toSinglesSeat(
+  seat: TrackSeat<RunsTrackExt>,
+): SinglesTrainingSeatState {
   return {
     participantRef: seat.participantRef,
     sideKey: seat.sideKey,
@@ -193,6 +226,7 @@ function toSinglesSeat(seat: TrackSeat<null>): SinglesTrainingSeatState {
     totalPoints: seat.score,
     dartsThisVisit: seat.dartsThisVisit,
     hitsThisVisit: seat.hitsThisVisit,
+    ...(seat.ext.runs === null ? {} : { runs: seat.ext.runs }),
     status: FROM_TRACK[seat.status],
   };
 }
@@ -219,17 +253,28 @@ export function applySinglesTrainingDart(
  * every other difficulty, the instant any seat fails its mandatory-hit requirement
  * (`status: "LOST"`), the match ends immediately via `eliminationWinner` —
  * the same Bob's-27 pattern — regardless of any other seat's own progress.
+ *
+ * A timed run (V5, solo) never ends on darts. Once `timerExpired`,
+ * its seat is `COMPLETE` when no visit is open, so the visit in hand when time
+ * runs out still counts.
  */
 export function foldSinglesTrainingState(
   facts: EngineFacts,
   config: SinglesEngineConfig,
+  timerExpired = false,
 ): SinglesTrainingState {
+  const isTimed = isTimedSingles(config);
+  const isTimeUp = isTimed && timerExpired && isVisitsClosed(facts.turns);
   const seats = foldTrackSeats(
     facts.turns,
     config.seats,
-    () => null,
+    () => initialExt(config),
     singlesRules(config),
-  ).map(toSinglesSeat);
+  )
+    .map(toSinglesSeat)
+    .map((seat) =>
+      isTimeUp ? { ...seat, status: "COMPLETE" as const } : seat,
+    );
 
   const failedSeats = seats.filter((seat) => seat.status === "LOST");
   const outcome: {
@@ -263,6 +308,7 @@ export function foldSinglesTrainingState(
       .participantRef,
     status: outcome.status,
     winningSideKey: outcome.winningSideKey,
+    ...(isTimed ? { timerExpired } : {}),
     seats,
   };
 }
@@ -279,13 +325,13 @@ const NO_INTENT: DartIntent = {
 };
 
 /**
- * Singles Training's rules for the dart engine shell, serving V1–V4: one
+ * Singles Training's rules for the dart engine shell, serving V1–V5: one
  * visit of three darts per target, scored per ring. Refused once the match has
  * ended.
  */
 const singlesSpec: DartGameSpec<SinglesEngineConfig, SinglesTrainingState> = {
   rulesetVersionKey: "SINGLES_V1",
-  rulesetVersionKeys: ["SINGLES_V2", "SINGLES_V3", "SINGLES_V4"],
+  rulesetVersionKeys: ["SINGLES_V2", "SINGLES_V3", "SINGLES_V4", "SINGLES_V5"],
   stageOwnership: "PER_SEAT",
   fold: foldSinglesTrainingState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : MATCH_ENDED),
@@ -295,6 +341,7 @@ const singlesSpec: DartGameSpec<SinglesEngineConfig, SinglesTrainingState> = {
     if (state.status !== "IN_PROGRESS") return false;
     const seat = activeSeatState(state);
     if (seat.status !== "IN_PROGRESS" || seat.dartsThisVisit < 2) return false;
+    if (isTimedSingles(config)) return state.timerExpired === true;
     const after = applySinglesTrainingDart(config, seat, observation);
     if (after.status !== "COMPLETE") return after.status === "LOST";
     return otherSeatsComplete(
@@ -307,8 +354,9 @@ const singlesSpec: DartGameSpec<SinglesEngineConfig, SinglesTrainingState> = {
 
 /**
  * Singles Training engine (Pattern 18), built by the dart engine shell; one
- * class for V1–V4, the key passed per factory. EASY decides by
- * score-compare; the other difficulties can end the match by elimination.
+ * class for V1–V5, the key passed per factory. EASY decides by
+ * score-compare; the other difficulties can end the match by elimination. A V5 run
+ * ends only through `expireTimer()`.
  */
 export class SinglesTrainingEngine extends dartGameEngineClass(singlesSpec) {}
 
@@ -342,3 +390,11 @@ export const singlesTrainingV4EngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(singlesTrainingV4EngineFactory);
+
+export const singlesTrainingV5EngineFactory = dartGameEngineFactory(
+  singlesSpec,
+  SinglesTrainingEngine,
+  "SINGLES_V5",
+);
+
+registerEngineFactory(singlesTrainingV5EngineFactory);

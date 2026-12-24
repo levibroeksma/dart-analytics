@@ -5,13 +5,13 @@ import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 import UserSection from "./UserSection.astro";
-import RangeSlider from "@components/forms/RangeSlider.astro";
+import TimedRunFields from "./TimedRunFields.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
 import { SHANGHAI_RANGES } from "@lib/game/shanghai-ranges.data";
 import {
-  SHANGHAI_DEFAULT_MINUTES,
-  SHANGHAI_MINUTES,
-} from "@lib/game/shanghai-duration";
+  TIMED_RUN_DEFAULT_MINUTES,
+  timedRunMinuteBounds,
+} from "@lib/game/timed-run-duration";
 
 // Data
 const infoSection = {
@@ -33,11 +33,6 @@ const rangeOpts = SHANGHAI_RANGES.map(({ value, label }) => ({
 const winRuleOpts = [
   { value: "INSTANT", label: "Shanghai wins" },
   { value: "SCORE_ONLY", label: "Score only" },
-];
-
-const durationOpts = [
-  { value: "UNTIMED", label: "Untimed" },
-  { value: "MINUTES", label: "Timed" },
 ];
 
 const hints = {
@@ -66,12 +61,7 @@ const settings = [
   },
 ];
 
-const durationSetting = {
-  label: "DURATION",
-  model: "durationType",
-  options: durationOpts,
-  hint: `durationType === 'MINUTES' ? '${hints.MINUTES}' : '${hints.UNTIMED}'`,
-};
+const durationHint = `durationType === 'MINUTES' ? '${hints.MINUTES}' : '${hints.UNTIMED}'`;
 
 const winRuleSetting = {
   label: "WIN RULE",
@@ -98,18 +88,12 @@ const winRuleSetting = {
       x-show="guests.length === 0 && !bot"
       x-cloak
     >
-      <ToggleSetting {...durationSetting} />
-    </div>
-    <template x-if="isTimed()">
-      <RangeSlider
-        min={SHANGHAI_MINUTES.min}
-        max={SHANGHAI_MINUTES.max}
-        fallback={SHANGHAI_DEFAULT_MINUTES}
-        label="MINUTES"
-        ariaLabel="Number of minutes"
-        x-model="durationValue"
+      <TimedRunFields
+        minutes={timedRunMinuteBounds()}
+        defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+        toggleHint={durationHint}
       />
-    </template>
+    </div>
     <div
       x-show="!isTimed()"
       x-cloak

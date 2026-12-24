@@ -5,8 +5,7 @@ import {
   botVisualBoardData,
   playScreenActions,
   resetTimerForPlayAgain,
-  resumeBoardCountdown,
-  timedBoardData,
+  timedPlayData,
   forActiveSeat,
   seatStateFor,
 } from "@lib/game/play-screen.data";
@@ -24,7 +23,11 @@ import {
   variantsPlayAgain,
   resumeVersionedEngine,
 } from "@lib/game/play-lifecycle";
-import { restartCountdown } from "@lib/game/play-countdown";
+import {
+  resumeTimedRun,
+  startTimedRun,
+  timedRunActions,
+} from "@lib/game/timed-run-play";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module";
@@ -37,7 +40,6 @@ import type {
 } from "@modules/types";
 import type {
   BotPacing,
-  CountdownConfig,
   ShanghaiPlayContext,
   ShanghaiPreviewSegment,
   ShanghaiResultsSnapshot,
@@ -70,15 +72,6 @@ const RESUMABLE_RULESET_VERSIONS = new Set<RulesetVersionKey>([
 
 const NO_RUN = "–";
 
-/** The clock of a timed game, or null for an untimed one. */
-function clockOf(
-  config: ShanghaiPlayContext["$store"]["game"]["configSnapshot"],
-): CountdownConfig | null {
-  return config && "durationType" in config && config.durationType === "MINUTES"
-    ? { durationType: config.durationType, durationValue: config.durationValue }
-    : null;
-}
-
 /** The title of a timed game's results, null for any other. */
 function timedTitle(snapshot: ShanghaiResultsSnapshot): string | null {
   const seat = snapshot.seats[0];
@@ -110,8 +103,8 @@ function previewSegmentsFor(
 
 /** A timed seat's highest finished run; a dash before the first, blank in an untimed game. */
 function bestRunLabel(seat: ShanghaiSeatState): string {
-  if (seat.repeats === undefined) return "";
-  return seat.repeats.best === null ? NO_RUN : String(seat.repeats.best);
+  if (seat.runs === undefined) return "";
+  return seat.runs.completed === 0 ? NO_RUN : String(seat.runs.best);
 }
 
 /**
@@ -156,10 +149,10 @@ function statsFor(
     trebles,
     doubles,
     singles,
-    ...(seat.repeats === undefined
+    ...(seat.runs === undefined
       ? {}
       : {
-          runs: seat.repeats.completed,
+          runs: seat.runs.completed,
           bestRun: bestRunLabel(seat),
           targetAtEnd: String(activeNumberOf(seat)),
         }),
@@ -214,16 +207,12 @@ const shanghaiPlayMethods = {
     );
   },
 
-  isTimed(this: ShanghaiPlayContext): boolean {
-    return clockOf(this.$store.game.configSnapshot) !== null;
-  },
-
   /** Play-header subtitle: `ROUND 7 OF 20` (the range's length), after `RUN 2` in a timed game; blank before config loads. */
   subtitle(this: ShanghaiPlayContext): string {
     const seat = activeSeatStateOf(this.state());
     if (!seat) return "";
     return joinSubtitle([
-      ...(seat.repeats ? [`RUN ${seat.repeats.completed + 1}`] : []),
+      ...(seat.runs ? [`RUN ${seat.runs.completed + 1}`] : []),
       `ROUND ${Math.min(roundOf(seat), roundCountOf(seat))} OF ${roundCountOf(seat)}`,
     ]);
   },
@@ -332,12 +321,7 @@ const shanghaiPlayMethods = {
         ? undefined
         : variantsPlayAgain(rulesetVersionKey),
       () => resetTimerForPlayAgain(this),
-      (engine) =>
-        restartCountdown(
-          this,
-          clockOf(this.$store.game.configSnapshot),
-          engine,
-        ),
+      (engine) => startTimedRun(this, engine),
     );
   },
 };
@@ -352,15 +336,12 @@ export function shanghaiPlay() {
     ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
-      afterInit: (context: ShanghaiPlayContext) =>
-        resumeBoardCountdown(
-          context,
-          clockOf(context.$store.game.configSnapshot),
-        ),
+      afterInit: (context: ShanghaiPlayContext) => resumeTimedRun(context),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
-    ...timedBoardData(),
+    ...timedPlayData(),
+    ...timedRunActions(),
     ...shanghaiPlayMethods,
   };
 }

@@ -39,11 +39,7 @@ import {
   pathTarget,
   stepBackBelowHits,
 } from "./track-policies";
-import {
-  dartsThrownBy,
-  endedRefusal,
-  hasClosedEveryVisit,
-} from "./turn-log.module";
+import { dartsThrownBy, endedRefusal, isVisitsClosed } from "./turn-log.module";
 import { livesOutcome, scoreCompareOutcome } from "./match-outcome.module";
 import type { DartGameSpec, TrackRules } from "./interfaces";
 import type {
@@ -543,7 +539,9 @@ function timedSeatDone(
   seatCount: number,
 ): boolean {
   if (rules.sharedClock) return isRoundClosed(turns, seatCount);
-  return hasClosedEveryVisit(participantRef, turns);
+  return isVisitsClosed(
+    turns.filter((turn) => turn.participantRef === participantRef),
+  );
 }
 
 const NO_INTENT: DartIntent = {

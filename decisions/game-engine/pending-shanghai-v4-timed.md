@@ -40,12 +40,12 @@ Chosen option: "Restart the range until the time is up; the result is the best f
 
 ### Consequences
 * Good, because Shanghai fills any step length, and the summary shows the runs and the best of them.
-* Good, because the restart policy and the board clock are shared parts that the next timed games reuse.
+* Good, because the restart policy, the clock and the setup fields are the ones timed Singles Training already uses.
 * Bad, because a `SHANGHAI_V4` session's stored points can cover several runs, so a points total only compares within one kind of game. The statistics pages show rates and averages, which stay comparable.
 * Neutral, because untimed V4 and V3 sessions play the same but land in separate statistics groups, as earlier versions do.
 
 ### Confidence
-High — the Track kernel needed one new policy and no new setting.
+High — the Track kernel needed no new policy and no new setting.
 
 ### Revisit When
 * A timed game for two seats is wanted.

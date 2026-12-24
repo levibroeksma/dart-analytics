@@ -26,9 +26,8 @@ import {
   closeAfter,
   halveOnBlank,
   pathTarget,
-  NO_REPEATS,
   recordVisitZone,
-  restartAfterEnd,
+  restartOnEnd,
   shanghaiWin,
 } from "./track-policies";
 import { raceWinner, scoreCompareWinner } from "./match-outcome.module";
@@ -44,7 +43,7 @@ import type {
 } from "./types";
 import {
   endedRefusal,
-  hasClosedEveryVisit,
+  isVisitsClosed,
   NO_INTENT,
   visitOpenUnder,
 } from "./turn-log.module";
@@ -52,6 +51,9 @@ import {
 export { zoneBucketOf } from "./track-policies";
 
 const PATH = numbersPath();
+
+/** A timed seat's tally before its first finished run. */
+const NO_RUNS = { ended: 0, completed: 0, best: 0 };
 
 type ShanghaiEngineConfig =
   | Seated<ShanghaiSnapshot>
@@ -98,7 +100,7 @@ function initialSeatState(
     rangeStart: settings.rangeStart,
     rangeEnd: settings.rangeEnd,
     instantWin: settings.instantWin,
-    ...(settings.timed ? { repeats: NO_REPEATS } : {}),
+    ...(settings.timed ? { runs: NO_RUNS, banked: 0 } : {}),
   };
 }
 
@@ -149,6 +151,15 @@ const SESSION_ENDED = endedRefusal("session has ended");
 
 const MATCH_ENDED = endedRefusal("match has ended");
 
+/** Starts a timed seat's next run once `seat` ended one, banking its score first: `restartOnEnd` clears it. */
+function nextRun(
+  seat: TrackSeat<ShanghaiTrackExt>,
+): TrackSeat<ShanghaiTrackExt> {
+  if (seat.ext.runs === null || seat.status === "IN_PROGRESS") return seat;
+  const banked = seat.ext.banked + seat.score;
+  return restartOnEnd({ ...seat, ext: { ...seat.ext, banked } });
+}
+
 /**
  * Shanghai as Track policies over the settings' round range: any ring on the
  * round's number scores its board value, three-dart visits. On close a Hard
@@ -160,10 +171,7 @@ function shanghaiRules(
   settings: ShanghaiSettings,
 ): TrackRules<ShanghaiTrackExt> {
   const path = PATH.slice(settings.rangeStart - 1, settings.rangeEnd);
-  const step = advanceToEnd<ShanghaiTrackExt>(path.length - 1);
-  const advance: typeof step = settings.timed
-    ? (seat) => restartAfterEnd(step(seat))
-    : step;
+  const advance = advanceToEnd<ShanghaiTrackExt>(path.length - 1);
   const halve: (
     seat: TrackSeat<ShanghaiTrackExt>,
   ) => TrackSeat<ShanghaiTrackExt> =
@@ -182,7 +190,8 @@ function shanghaiRules(
     visitOpen: closeAfter(3),
     onVisitClose: (seat) => {
       const judged = judge(halve(seat));
-      const moved = judged.status === "IN_PROGRESS" ? advance(judged) : judged;
+      const moved =
+        judged.status === "IN_PROGRESS" ? nextRun(advance(judged)) : judged;
       return { ...moved, ext: { ...moved.ext, zones: [] } };
     },
   };
@@ -204,7 +213,8 @@ function toTrackSeat(state: ShanghaiSeatState): TrackSeat<ShanghaiTrackExt> {
       rangeStart: state.rangeStart,
       rangeEnd: state.rangeEnd,
       instantWin: state.instantWin,
-      repeats: state.repeats,
+      runs: state.runs ?? null,
+      banked: state.banked ?? 0,
     },
   };
 }
@@ -221,7 +231,9 @@ function toShanghaiSeat(seat: TrackSeat<ShanghaiTrackExt>): ShanghaiSeatState {
     rangeStart: seat.ext.rangeStart,
     rangeEnd: seat.ext.rangeEnd,
     instantWin: seat.ext.instantWin,
-    ...(seat.ext.repeats === undefined ? {} : { repeats: seat.ext.repeats }),
+    ...(seat.ext.runs === null
+      ? {}
+      : { runs: seat.ext.runs, banked: seat.ext.banked }),
   };
 }
 
@@ -256,7 +268,7 @@ export function applyShanghaiDart(
         rangeStart: state.rangeStart,
         rangeEnd: state.rangeEnd,
         instantWin: state.instantWin,
-        timed: state.repeats !== undefined,
+        timed: state.runs !== undefined,
       }),
     ),
   );
@@ -268,7 +280,9 @@ function expiredSeats(
   turns: EngineFacts["turns"],
 ): ShanghaiSeatState[] {
   return seats.map((seat) =>
-    hasClosedEveryVisit(seat.participantRef, turns)
+    isVisitsClosed(
+      turns.filter((turn) => turn.participantRef === seat.participantRef),
+    )
       ? { ...seat, status: "COMPLETE" as const }
       : seat,
   );
@@ -332,7 +346,8 @@ export function foldShanghaiState(
       rangeStart: settings.rangeStart,
       rangeEnd: settings.rangeEnd,
       instantWin: settings.instantWin,
-      repeats: settings.timed ? NO_REPEATS : undefined,
+      runs: settings.timed ? NO_RUNS : null,
+      banked: 0,
     }),
     shanghaiRules(settings),
   ).map(toShanghaiSeat);
@@ -368,7 +383,7 @@ function wouldCompleteMatch(
   const seat = activeSeatState(state);
   if (seat.status !== "IN_PROGRESS" || seat.dartsThisVisit.length < 2)
     return false;
-  if (seat.repeats !== undefined) return state.timerExpired === true;
+  if (seat.runs !== undefined) return state.timerExpired === true;
   const after = applyShanghaiDart(seat, observation);
   if (after.status === "SHANGHAI") return true;
   return (
@@ -386,7 +401,7 @@ function scoreOf(state: ShanghaiState, participantRef: string): number {
   const seat = state.seats.find(
     (candidate) => candidate.participantRef === participantRef,
   );
-  return seat ? seat.totalScore + (seat.repeats?.banked ?? 0) : 0;
+  return seat ? seat.totalScore + (seat.banked ?? 0) : 0;
 }
 
 /**

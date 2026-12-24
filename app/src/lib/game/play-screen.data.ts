@@ -6,10 +6,7 @@ import {
   x01BotIntent,
 } from "@lib/game/play-bot-seat";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
-import {
-  formatRemaining,
-  maybeResumeCountdown,
-} from "@lib/game/play-countdown";
+import { maybeResumeCountdown } from "@lib/game/play-countdown";
 import { ScoreInputBuffer } from "@modules/game/score-input.module";
 import {
   playAbandonAndExit,
@@ -41,8 +38,6 @@ import type {
   BotDartThrower,
   BotFlight,
   CountdownConfig,
-  CountdownGame,
-  TimedBoardContext,
   ExpirableEngine,
   PlayLifecycleContext,
   PlayStoreContext,
@@ -297,44 +292,6 @@ export function timedPlayData() {
       return playAbandonAndExit(this, () => this.timer?.stop());
     },
   };
-}
-
-/**
- * `timedPlayData` for a board game whose engine owns the clock's end: a run
- * whose open visit is already closed finishes when time runs out; one
- * mid-visit finishes on that visit's last dart, via `playCommitDart`'s own
- * `isComplete()` check. Pair with `resumeBoardCountdown` as `afterInit`.
- */
-export function timedBoardData() {
-  return {
-    ...timedPlayData(),
-
-    remainingLabel(this: { $store: { game: CountdownGame } }): string {
-      return formatRemaining(this.$store.game.timerRemainingMs);
-    },
-
-    async finishIfExpired(this: TimedBoardContext) {
-      if (this.finished || !this.engine?.isComplete()) return;
-      this.finished = true;
-      this.completionStatus = "pending";
-      await this.uploadAndCompleteSession();
-    },
-  };
-}
-
-/** Resumes a timed board game's countdown after `playInit`; does nothing without a `config` or once finished. */
-export async function resumeBoardCountdown(
-  context: TimedBoardContext,
-  config: CountdownConfig | null,
-): Promise<void> {
-  if (!config || !context.engine || context.finished) return;
-  context.timer = maybeResumeCountdown(
-    context.$store.game,
-    config,
-    context.engine,
-  );
-  context.$watch("$store.game.timerExpired", () => context.finishIfExpired());
-  await context.finishIfExpired();
 }
 
 /**

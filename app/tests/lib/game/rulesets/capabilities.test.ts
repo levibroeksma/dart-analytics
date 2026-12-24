@@ -73,6 +73,7 @@ const EVERY_RULESET = [
   "SINGLES_V2",
   "SINGLES_V3",
   "SINGLES_V4",
+  "SINGLES_V5",
   "SNOOKER_DARTS_V1",
   "STEEPLECHASE_V1",
   "TACTICS_V1",
@@ -144,6 +145,7 @@ const VISUAL_RULESETS = [
   "SINGLES_V2",
   "SINGLES_V3",
   "SINGLES_V4",
+  "SINGLES_V5",
   "SNOOKER_DARTS_V1",
   "STEEPLECHASE_V1",
   "TACTICS_V1",
@@ -376,6 +378,10 @@ describe("supportsDartbot", () => {
 
   it("accepts Singles Training V4", () => {
     expect(supportsDartbot("SINGLES_V4")).toBe(true);
+  });
+
+  it("rejects Singles Training V5, which is solo against the clock", () => {
+    expect(supportsDartbot("SINGLES_V5")).toBe(false);
   });
 
   it("rejects Singles V2, which no setup screen creates a session on", () => {

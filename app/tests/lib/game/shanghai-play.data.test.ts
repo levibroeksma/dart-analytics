@@ -1531,6 +1531,14 @@ describe("SHANGHAI_V4 timed on the play screen", () => {
     expect(play.bestRun()).toBe("117");
   });
 
+  it("shows a finished run of no points as the best run, not as a dash", async () => {
+    const play = makeTimed();
+    await play.init();
+    for (let dart = 0; dart < 6; dart += 1) await play.recordTap("MISS");
+    expect(play.subtitle()).toBe("RUN 2 · ROUND 1 OF 2");
+    expect(play.bestRun()).toBe("0");
+  });
+
   it("judges the second run's darts against its own numbers", async () => {
     const play = makeTimed(priorRoundsOver(19, 2));
     await play.init();

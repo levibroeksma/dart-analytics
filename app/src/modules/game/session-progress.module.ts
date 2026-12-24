@@ -823,7 +823,7 @@ function shanghai(
   if (!seat) return { detail: "", big: null };
   return {
     detail: joinSubtitle([
-      ...(seat.repeats ? [`Run ${seat.repeats.completed + 1}`] : []),
+      ...(seat.runs ? [`Run ${seat.runs.completed + 1}`] : []),
       `Round ${Math.min(roundOf(seat), roundCountOf(seat))} of ${roundCountOf(seat)}`,
     ]),
     big: big(activeNumberOf(seat), "TARGET"),
@@ -937,6 +937,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   SINGLES_V2: singles,
   SINGLES_V3: singles,
   SINGLES_V4: singles,
+  SINGLES_V5: singles,
   DOUBLES_TRAINING_V1: doublesTraining,
   DOUBLES_TRAINING_V2: doublesTraining,
   BOBS27_V1: bobs27,

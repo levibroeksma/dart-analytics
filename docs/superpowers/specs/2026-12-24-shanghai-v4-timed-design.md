@@ -42,8 +42,8 @@ Refused: `MINUTES` with `instant_win` true, minutes outside the bounds, minutes 
 
 ## Engine
 
-- Kernel: Track. `advanceToEnd` finishes the range; `restartAfterEnd` then banks the score, raises the best run, counts the run and moves the seat to the range start.
-- The seat carries `repeats` (`completed` in runs, `best` and `banked` in points), absent when untimed.
+- Kernel: Track. `advanceToEnd` finishes the range; the engine banks the score and `restartOnEnd` raises the best run, counts the run and moves the seat to the range start.
+- The seat carries `runs` (`ended` and `completed` in runs, `best` in points) and `banked` (in points), both absent when untimed.
 - `foldShanghaiState` takes `timerExpired`. The seat is complete once the clock ran out, a visit has been closed and none is open.
 - The number of a visit is the range start plus the visit index modulo the range length. The upload validator, the results and the statistics fold read it from one helper.
 

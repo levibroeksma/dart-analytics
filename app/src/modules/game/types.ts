@@ -157,20 +157,24 @@ export type SinglesTrainingSeatState = SeatState & {
   totalPoints: number;
   dartsThisVisit: number;
   hitsThisVisit: number;
+  /** A timed run's finished runs; absent when untimed, where the seat is its one run. */
+  runs?: RunTally;
   status: "IN_PROGRESS" | "COMPLETE" | "LOST";
 };
 
 export type SinglesTrainingState = MultiSeatState<SinglesTrainingSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE" | "LOST";
   winningSideKey: string | null;
+  /** Whether a timed run's clock has run out; absent when untimed. */
+  timerExpired?: boolean;
 };
 
-/** A timed game's finished runs: how many, the highest score, and the sum of their scores. */
-export type RepeatTally = {
-  completed: number;
-  best: number | null;
-  banked: number;
-};
+/**
+ * The runs a timed step has behind it: `ended` counts every run that is over,
+ * `completed` those that reached the path's end rather than failing a visit,
+ * and `best` is their highest score.
+ */
+type RunTally = { ended: number; completed: number; best: number };
 
 /**
  * `dartsThisVisit` is the raw zone each of this visit's darts hit on the
@@ -186,8 +190,9 @@ export type ShanghaiSeatState = SeatState & {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
-  /** Present in a timed game only. */
-  repeats?: RepeatTally;
+  /** A timed game's finished runs, and the sum of their scores; absent when untimed. */
+  runs?: RunTally;
+  banked?: number;
 };
 
 export type ShanghaiState = MultiSeatState<ShanghaiSeatState> & {
@@ -204,7 +209,8 @@ export type ShanghaiTrackExt = {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
-  repeats?: RepeatTally;
+  runs: RunTally | null;
+  banked: number;
 };
 
 /**
@@ -650,6 +656,9 @@ export type TargetTallyExt = {
   dartsOnTarget: number;
   hitsPerTarget: number[];
 };
+
+/** A restarting game's Track extras: its finished runs, or null when it plays one run. */
+export type RunsTrackExt = { runs: RunTally | null };
 
 /** Completed walks of a repeating path. */
 export type PassTrackExt = {

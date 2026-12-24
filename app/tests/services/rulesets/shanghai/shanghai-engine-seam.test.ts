@@ -150,7 +150,7 @@ describe("Shanghai engine batch through its validator (VISUAL_BOARD, 1v1)", () =
       };
       const engine = new ShanghaiEngine(config, undefined, "SHANGHAI_V4");
       const batch = playToCompletion(engine, 1, 90);
-      expect(engine.state().seats[0].repeats?.completed).toBe(3);
+      expect(engine.state().seats[0].runs?.completed).toBe(3);
       expect(
         validate(shanghaiV4Validator, batch, {
           difficulty,

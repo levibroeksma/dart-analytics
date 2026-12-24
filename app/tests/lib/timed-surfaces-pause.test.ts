@@ -3,8 +3,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const LIB = join(__dirname, "../../src/lib");
-const TIMER_START = /new SegmentTimer\(|\b(?:re)?startCountdown\(/;
-const HELPER = "game/play-countdown.ts";
+const TIMER_START =
+  /new SegmentTimer\(|\b(?:re)?startCountdown\(|\bstartTimedRun\(/;
+/** The files that define the timer starters; the pages that call them are the ones checked. */
+const HELPERS = ["game/play-countdown.ts", "game/timed-run-play.ts"];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -20,7 +22,9 @@ describe("timed surfaces pause", () => {
       file: relative(LIB, path),
       source: readFileSync(path, "utf8"),
     }))
-    .filter(({ file, source }) => file !== HELPER && TIMER_START.test(source));
+    .filter(
+      ({ file, source }) => !HELPERS.includes(file) && TIMER_START.test(source),
+    );
 
   it("finds the known timed play files", () => {
     expect(timed.map(({ file }) => file).sort()).toEqual([
@@ -29,6 +33,7 @@ describe("timed surfaces pause", () => {
       "game/one-twenty-one-play.data.ts",
       "game/score-training-play.data.ts",
       "game/shanghai-play.data.ts",
+      "game/singles-training-play.data.ts",
       "game/tuod-play.data.ts",
       "training/routines/routine-play.data.ts",
       "training/trivia/quick-subtract-play.data.ts",
@@ -39,19 +44,18 @@ describe("timed surfaces pause", () => {
     "%s owns a togglePause for the timer it starts",
     (_file, source) => {
       expect(source).toMatch(
-        /togglePause\s*[(:]|\.\.\.timed(?:Play|Board)Data\(|\.\.\.timedScoreScreenData</,
+        /togglePause\s*[(:]|\.\.\.timedPlayData\(|\.\.\.timedScoreScreenData</,
       );
     },
   );
 
-  it.each(["timedScoreScreenData", "timedBoardData"])(
-    "%s carries timedPlayData's togglePause",
-    (part) => {
-      const parts = readFileSync(join(LIB, "game/play-screen.data.ts"), "utf8");
-      const body = parts.slice(parts.indexOf(`export function ${part}`));
-      expect(body.slice(0, body.indexOf("\n}\n"))).toMatch(
-        /\.\.\.timedPlayData\(\)/,
-      );
-    },
-  );
+  it("timedScoreScreenData carries timedPlayData's togglePause", () => {
+    const parts = readFileSync(join(LIB, "game/play-screen.data.ts"), "utf8");
+    const body = parts.slice(
+      parts.indexOf("export function timedScoreScreenData"),
+    );
+    expect(body.slice(0, body.indexOf("\n}\n"))).toMatch(
+      /\.\.\.timedPlayData\(\)/,
+    );
+  });
 });

@@ -18,8 +18,6 @@ import {
   lockCheckpoint,
   moveTable,
   noPoints,
-  NO_REPEATS,
-  restartAfterEnd,
   noteVisitHit,
   outAtOrBelowZero,
   outBelowHits,
@@ -30,6 +28,7 @@ import {
   pointsTable,
   recordVisitZone,
   resetOnMiss,
+  restartOnEnd,
   sectionOf,
   isShanghai,
   shanghaiWin,
@@ -97,30 +96,6 @@ describe("track policies", () => {
       targetIndex: 20,
       status: "DONE",
     });
-  });
-
-  it("restartAfterEnd leaves a seat in progress alone", () => {
-    const open = {
-      ...seat({ targetIndex: 5 }),
-      ext: { repeats: NO_REPEATS },
-    };
-    expect(restartAfterEnd(open)).toBe(open);
-  });
-
-  it("restartAfterEnd tallies a done seat and starts it over on zero", () => {
-    const first = restartAfterEnd({
-      ...seat({ targetIndex: 9, score: 40, status: "DONE" }),
-      ext: { repeats: NO_REPEATS },
-    });
-    expect(first).toMatchObject({
-      targetIndex: 0,
-      score: 0,
-      status: "IN_PROGRESS",
-      ext: { repeats: { completed: 1, best: 40, banked: 40 } },
-    });
-    expect(
-      restartAfterEnd({ ...first, score: 25, status: "DONE" }).ext.repeats,
-    ).toEqual({ completed: 2, best: 40, banked: 65 });
   });
 
   it("closeAfter(3): open until the third dart, hits or not", () => {
@@ -858,5 +833,38 @@ describe("Around the Clock V5 policies", () => {
   ] as const)("dartsInBed %j: wedge %i, strict %i", (rings, wedge, strict) => {
     expect(dartsInBed(rings, "WEDGE")).toBe(wedge);
     expect(dartsInBed(rings, "STRICT")).toBe(strict);
+  });
+});
+
+describe("restartOnEnd", () => {
+  const runs = { ended: 1, completed: 1, best: 40 };
+  const played = {
+    ...initialTrackSeat(SEAT, { runs }),
+    targetIndex: 5,
+    score: 50,
+  };
+
+  it("books a cleared run and restarts at zero", () => {
+    expect(restartOnEnd({ ...played, status: "DONE" })).toMatchObject({
+      targetIndex: 0,
+      score: 0,
+      status: "IN_PROGRESS",
+      ext: { runs: { ended: 2, completed: 2, best: 50 } },
+    });
+  });
+
+  it("books a failed run without completing it", () => {
+    expect(
+      restartOnEnd({ ...played, score: 10, status: "OUT" }).ext.runs,
+    ).toEqual({ ended: 2, completed: 1, best: 40 });
+  });
+
+  it("leaves a run in progress, and a seat that plays one run, alone", () => {
+    expect(restartOnEnd(played)).toBe(played);
+    const single = {
+      ...initialTrackSeat(SEAT, { runs: null }),
+      status: "DONE" as const,
+    };
+    expect(restartOnEnd(single)).toBe(single);
   });
 });
