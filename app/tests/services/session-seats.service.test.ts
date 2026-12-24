@@ -225,6 +225,7 @@ describe("rejectSeatRequest with the seven new rulesets", () => {
     "SHANGHAI_V2",
     "SHANGHAI_V3",
     "SCORE_TRAINING_V1",
+    "SCORE_TRAINING_V2",
     "SINGLES_V1",
     "SINGLES_V3",
     "SINGLES_V4",
@@ -244,6 +245,7 @@ describe("rejectSeatRequest with the seven new rulesets", () => {
     "SHANGHAI_V2",
     "SHANGHAI_V3",
     "SCORE_TRAINING_V1",
+    "SCORE_TRAINING_V2",
     "SINGLES_V1",
     "SINGLES_V3",
     "SINGLES_V4",
@@ -333,6 +335,13 @@ describe("rejectSeatRequest with a DARTBOT seat", () => {
 
   it("accepts a DARTBOT seat for Singles Training V4", () => {
     expect(rejectSeatRequest([player, bot], "SINGLES_V4")).toBeNull();
+  });
+
+  it("keeps Singles Training V5 solo", () => {
+    expect(rejectSeatRequest([player], "SINGLES_V5")).toBeNull();
+    expect(rejectSeatRequest([player, guest], "SINGLES_V5")).toContain(
+      "supports at most 1 seat",
+    );
   });
 
   it("counts a DARTBOT seat toward the ruleset's own SEAT_CAPS entry", () => {

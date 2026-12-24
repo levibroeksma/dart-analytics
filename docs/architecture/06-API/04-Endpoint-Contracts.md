@@ -125,6 +125,7 @@ Sessions are created with a ruleset and a configuration source. The configuratio
   | `ACE_V1`                 | 4        |
   | `FOLLOW_THE_LEADER_V1`   | 2        |
   | `SCORE_TRAINING_V1`      | 2        |
+  | `SCORE_TRAINING_V2`      | 2        |
   | `SINGLES_V1`             | 2        |
   | `SINGLES_V3`             | 2        |
   | `SINGLES_V4`             | 2        |
@@ -385,7 +386,7 @@ Win rate is deliberately absent from this shape, not a null field — it needs s
 
 ## Statistics Home — `GET /api/statistics/home?tz=<IANA>`
 
-The caller's Home page stat blocks (#808, D493, 2026-10-25). Read-only, backed by `v_player_visit_facts`, `v_stats_session_facts` and `v_stats_dart_facts`. Scope: completed sessions of `501` and `SCORE_TRAINING` (the games whose rulesets carry the `scoring` tag), a `501` session counting only when its `starting_score` is 501 (absent counts as 501; 301, 701 and custom are excluded from the averages and the heatmap, D557) and its snapshot has the standard rules (straight in, double out, no clock, D0648; Score Training is unaffected), `VISUAL_BOARD` input, any context.
+The caller's Home page stat blocks (#808, D493, 2026-10-25). Read-only, backed by `v_player_visit_facts`, `v_stats_session_facts` and `v_stats_dart_facts`. Scope: completed sessions of `501` and `SCORE_TRAINING` (the games whose rulesets carry the `scoring` tag), a `501` session counting only when its `starting_score` is 501 (absent counts as 501; 301, 701 and custom are excluded from the averages and the heatmap, D557) and its snapshot has the standard rules (straight in, double out, no clock, D0648), a `SCORE_TRAINING` session counting only when its `variant` is `STANDARD` or `STREAK` (absent counts as `STANDARD`, D0653, 2026-12-24), `VISUAL_BOARD` input, any context.
 
 **Auth:** standard protected route class; the caller is `me`. Query: `tz` (required IANA name, validated, offset-style strings refused; `.strict()`). The server derives the windows from the request time in `tz`; there is no `from`/`to`, so the statistics range contract (`10-Statistics/00-Overview.md` §5) does not apply. Any other parameter, a missing `tz` or an unknown zone answers `422 VALIDATION_FAILED`.
 
@@ -745,7 +746,10 @@ bucket normally. `ladder-progress` alone declares
 `configSensitive: ["ruleset_version_key"]` — the checkout sections,
 `scoring-trend`, `treble-rate` and `leg-stats` pool ruleset versions instead
 (D369 decision 9). `scoring-trend`/`treble-rate` also serve Score Training
-through its `scoring`/`board` tags.
+through its `scoring`/`board` tags. Every scoring and dart section, and the
+scoring figures of the overview, leave out Score Training sessions whose
+`variant` is not `STANDARD` or `STREAK`; the session list and count keep them
+(D0653, 2026-12-24).
 
 **Phase 4 (derived intent + game-specific sections, D370):**
 `target-accuracy`, `confusion`, `miss-direction` and `loose-darts` reuse their
@@ -794,7 +798,7 @@ const ShanghaiCountMetrics = z.object({
 "miss_penalty_multiplier", "bull_hit_value"]`); `shanghai-count` to Shanghai
 (no `configSensitive` — V1–V3 pool; Score-only sessions are skipped); `training-result` to Singles and Doubles
 Training (`configSensitive: ["ruleset_version_key", "difficulty",
-"scoring_mode", "mode", "target_set"]`; `mode` is set for `DOUBLES_TRAINING_V2` only and `target_set` for `SINGLES_V4` only (2026-12-24), metrics `GroupRecord<{ sessions, total, best }>`, D396). All four are `server`-site, bucketable,
+"scoring_mode", "mode", "target_set"]`; `mode` is set for `DOUBLES_TRAINING_V2` only and `target_set` for `SINGLES_V4` and `SINGLES_V5` only (2026-12-24), metrics `GroupRecord<{ sessions, total, best }>`, D396). All four are `server`-site, bucketable,
 and gated by `MAX_FOLD_DARTS` the same way as the phase-3 folds.
 `skippedSessions` (added to `SeriesEnvelope` above) is set on every
 server-site response in phase 4 and later, optional so phase 1-3 results

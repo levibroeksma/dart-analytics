@@ -987,11 +987,10 @@ export async function runPlayAgain<
   context.playAgainLoading = true;
   context.playAgainError = "";
 
-  const modePair = resolveSessionModePair(
-    rulesetVersionKey,
-    context.$store.settings,
-  );
   const overrides = buildOverrides ? buildOverrides(config) : null;
+  const modePair =
+    overrides?.modePair ??
+    resolveSessionModePair(rulesetVersionKey, context.$store.settings);
 
   try {
     const session = await createPlayAgainSession(context, () => ({

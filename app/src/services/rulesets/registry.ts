@@ -54,6 +54,7 @@ import { oneTwentyOneValidator } from "./one-twenty-one/one-twenty-one.validator
 import { oneTwentyOneV2Validator } from "./one-twenty-one/one-twenty-one.validator";
 import { oneTwentyOneV3Validator } from "./one-twenty-one/one-twenty-one.validator";
 import { scoreTrainingValidator } from "./score-training/score-training.validator";
+import { scoreTrainingV2Validator } from "./score-training/score-training.validator";
 import { shanghaiValidator } from "./shanghai/shanghai.validator";
 import { shanghaiV2Validator } from "./shanghai/shanghai.validator";
 import { shanghaiV3Validator } from "./shanghai/shanghai.validator";
@@ -61,16 +62,19 @@ import { singlesTrainingValidator } from "./singles-training/singles-training.va
 import { singlesTrainingV2Validator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV3Validator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV4Validator } from "./singles-training/singles-training.validator";
+import { singlesTrainingV5Validator } from "./singles-training/singles-training.validator";
 import { tuodValidator } from "./tuod/tuod.validator";
 
 const REGISTRY: Record<string, RulesetValidator> = {
   SCORE_TRAINING_V1: scoreTrainingValidator,
+  SCORE_TRAINING_V2: scoreTrainingV2Validator,
   BOBS27_V1: bobs27Validator,
   BOBS27_V2: bobs27V2Validator,
   SINGLES_V1: singlesTrainingValidator,
   SINGLES_V2: singlesTrainingV2Validator,
   SINGLES_V3: singlesTrainingV3Validator,
   SINGLES_V4: singlesTrainingV4Validator,
+  SINGLES_V5: singlesTrainingV5Validator,
   DOUBLES_TRAINING_V1: doublesTrainingValidator,
   DOUBLES_TRAINING_V2: doublesTrainingV2Validator,
   "501_V1": fiveOhOneValidator,

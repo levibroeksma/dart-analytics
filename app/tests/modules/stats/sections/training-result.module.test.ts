@@ -203,6 +203,35 @@ describe("trainingResultBuckets", () => {
   });
 });
 
+describe("trainingResultBuckets timed Singles", () => {
+  it("reads the best run, not the run time stopped", () => {
+    const { sessions } = sessionSteps(
+      rowsFor(
+        {
+          rulesetVersionKey: "SINGLES_V5",
+          configuration: {
+            ...SINGLES_CONFIG,
+            target_set: "NUMBERS_AND_BULL",
+            difficulty: "HARD",
+            duration_type: "MINUTES",
+            duration_value: 10,
+          },
+        },
+        [
+          ...[hit(1, "TREBLE"), hit(1, "TREBLE"), miss()],
+          ...[miss(), miss(), miss()],
+          ...[hit(1, "SINGLE"), miss(), miss()],
+        ],
+      ),
+    );
+    const [bucket] = trainingResultBuckets(sessions, CTX);
+    expect(bucket!.metrics).toEqual({
+      "SINGLES_V5|difficulty=HARD|scoring_mode=STANDARD|target_set=NUMBERS_AND_BULL":
+        { sessions: 1, total: 6, best: 6 },
+    });
+  });
+});
+
 describe("trainingResultBuckets bucket series", () => {
   it("returns an empty series for no sessions", () => {
     expect(trainingResultBuckets([], CTX)).toEqual([]);

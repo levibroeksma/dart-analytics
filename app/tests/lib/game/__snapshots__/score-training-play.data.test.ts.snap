@@ -49,6 +49,7 @@ exports[`scoreTrainingPlay shape > keeps its keys, in order 1`] = `
   "botFlight",
   "state()",
   "totalScoreFor()",
+  "totalScore()",
   "subtitle()",
   "threeDartAverageFor()",
   "dartsThrownThisLegFor()",

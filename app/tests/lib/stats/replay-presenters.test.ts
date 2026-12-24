@@ -79,10 +79,12 @@ import {
   playNineLives,
   playOneTwentyOne,
   playPrisoner,
+  playMultipleCountUp,
   playScoreTraining,
   playShanghai,
   playShanghaiRange,
   playSingles,
+  playTimedSingles,
   playTuod,
   type ScriptedGame,
 } from "./replay-games";
@@ -587,6 +589,19 @@ describe("REPLAY_PRESENTERS", () => {
     expect(sessionLine(game)).toEqual({ entries: [], curves: [] });
   });
 
+  it("shows a Score Training variant's points per visit and as the session line, since the summary tiles add up board scores", () => {
+    const game = playMultipleCountUp();
+
+    expect(valuesOf(turnCells(game), "Total")).toEqual(["120", "150"]);
+    expect(sessionLine(game).entries).toEqual([
+      {
+        participantId: PLAYER_ONE.participantId,
+        label: "Points",
+        value: "150",
+      },
+    ]);
+  });
+
   it("marks Singles hits against the target each visit was thrown at", () => {
     const cells = turnCells(playSingles());
 
@@ -598,6 +613,21 @@ describe("REPLAY_PRESENTERS", () => {
       ["hit", "hit", "miss"],
       ["miss", "hit", "miss"],
       ["miss", "miss", "miss"],
+    ]);
+  });
+
+  it("names the run of a timed Singles visit and the best run at the end", () => {
+    const game = playTimedSingles();
+    const cells = turnCells(game);
+
+    expect(valuesOf(cells, "Run")).toEqual(["1", "1", "2"]);
+    expect(marksOf(cells)).toEqual([
+      ["hit", "hit", "miss"],
+      ["miss", "miss", "miss"],
+      ["hit", "miss", "miss"],
+    ]);
+    expect(sessionLine(game).entries).toMatchObject([
+      { label: "Best run", value: "6" },
     ]);
   });
 

@@ -21,6 +21,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("OneTwentyOneV2Config");
   });
 
+  it("covers ScoreTrainingV2Config's duration, variant and target bounds", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("ScoreTrainingV2Config");
+  });
+
   it("covers OneTwentyOneV3Config's TARGET/ROUNDS/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
@@ -76,6 +82,12 @@ describe("ruleset refinement contract", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
     ).toContain("SinglesV4Config");
+  });
+
+  it("covers SinglesV5Config with V4's probes", () => {
+    expect(
+      REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),
+    ).toContain("SinglesV5Config");
   });
 
   it("covers AroundTheClockV2Config's UNTIMED/MINUTES bounds", () => {

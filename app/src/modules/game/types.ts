@@ -3,12 +3,20 @@ import type { BoardHit, SeatFact } from "@lib/types";
 /**
  * One seat's Score Training progress, folded from the fact log — never
  * accumulated. `turnCount` is how many visits it has closed; `totalScore` is
- * the running total across every one of its turns, including a still-open
- * visit's darts so far (#168) — it does not wait for a visit to close.
+ * its result in game points (the variant's scoring, not the board's),
+ * including a still-open visit's darts so far (#168) — it does not wait for a
+ * visit to close.
  */
 export type ScoreTrainingSeatState = SeatState & {
   turnCount: number;
   totalScore: number;
+};
+
+/** One seat's progress in game points, which a variant may count differently from the board. */
+export type ScoreTrainingSeatPoints = {
+  visits: number;
+  result: number;
+  lastVisitPoints: number | null;
 };
 
 /**
@@ -149,13 +157,24 @@ export type SinglesTrainingSeatState = SeatState & {
   totalPoints: number;
   dartsThisVisit: number;
   hitsThisVisit: number;
+  /** A timed run's finished runs; absent when untimed, where the seat is its one run. */
+  runs?: RunTally;
   status: "IN_PROGRESS" | "COMPLETE" | "LOST";
 };
 
 export type SinglesTrainingState = MultiSeatState<SinglesTrainingSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE" | "LOST";
   winningSideKey: string | null;
+  /** Whether a timed run's clock has run out; absent when untimed. */
+  timerExpired?: boolean;
 };
+
+/**
+ * The runs a timed step has behind it: `ended` counts every run that is over,
+ * `completed` those that reached the path's end rather than failing a visit,
+ * and `best` is their highest score.
+ */
+type RunTally = { ended: number; completed: number; best: number };
 
 /**
  * `dartsThisVisit` is the raw zone each of this visit's darts hit on the
@@ -630,6 +649,9 @@ export type TargetTallyExt = {
   dartsOnTarget: number;
   hitsPerTarget: number[];
 };
+
+/** A restarting game's Track extras: its finished runs, or null when it plays one run. */
+export type RunsTrackExt = { runs: RunTally | null };
 
 /** Completed walks of a repeating path. */
 export type PassTrackExt = {

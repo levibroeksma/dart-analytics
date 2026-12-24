@@ -4,15 +4,19 @@ import {
   boardPlayActions,
   botVisualBoardData,
   playScreenActions,
+  resetTimerForPlayAgain,
+  timedPlayData,
   forActiveSeat,
   seatStateFor,
 } from "@lib/game/play-screen.data";
 import { botSeatState, botThrowObservation } from "@lib/game/play-bot-seat";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import {
-  lastTurnSeatRound,
-  ringTapObservation,
-} from "@lib/game/target-practice-play";
+  resumeTimedRun,
+  startTimedRun,
+  timedRunActions,
+} from "@lib/game/timed-run-play";
+import { ringTapObservation } from "@lib/game/target-practice-play";
 import { singlesTrainingResultsTitle } from "@lib/game/singles-training-results-title";
 import {
   BULL_TARGET_NUMBER,
@@ -29,10 +33,11 @@ import {
 } from "@lib/game/play-lifecycle";
 import { targetOrderFor } from "@lib/game/target-order";
 import { chooseTarget } from "@modules/dartbot/strategy/dictated.strategy.module";
-import { orderModeLabel } from "@lib/game/play-subtitle";
+import { joinSubtitle, orderModeLabel } from "@lib/game/play-subtitle";
 import type {
   RulesetVersionKey,
   DartbotSeat,
+  Seated,
   SinglesV4Snapshot,
 } from "@lib/types";
 import type {
@@ -48,6 +53,7 @@ import type {
   BotPacing,
   SinglesConfigSnapshot,
   SinglesPreviewSegment,
+  SinglesTimedResult,
   SinglesTrainingPlayContext,
   SinglesTrainingResultsSnapshot,
   SinglesTrainingSeatResult,
@@ -58,7 +64,11 @@ import type {
 // singlesTrainingEngineFactory so the registry can resolve this page's own
 // RULESET_VERSION_KEY.
 import {
+  applySinglesTrainingDart,
+  bestRunOf,
   foldSinglesTrainingState,
+  initialSinglesTrainingState,
+  isTimedSingles,
   SinglesTrainingEngine,
 } from "@modules/game/singles-training.engine.module";
 
@@ -68,6 +78,7 @@ const RESUMABLE_RULESET_VERSIONS = new Set<RulesetVersionKey>([
   "SINGLES_V2",
   "SINGLES_V3",
   "SINGLES_V4",
+  "SINGLES_V5",
 ]);
 
 const EMPTY_SEGMENTS: readonly SinglesPreviewSegment[] = [
@@ -111,11 +122,31 @@ function targetHitCategory(
 }
 
 /**
+ * The target each of `turns` was thrown at. An untimed run visits every target
+ * once, so a turn's own array index names it; a timed run starts over, after a
+ * failed visit too, so its targets are read off a replay of the one seat.
+ */
+function visitTargets(
+  turns: readonly TurnFact[],
+  config: SinglesConfigSnapshot,
+): BoardTarget[] {
+  const path = numbersPath(config.targetOrder);
+  const seated = config as Seated<SinglesConfigSnapshot>;
+  if (!isTimedSingles(seated)) return turns.map((_, i) => targetAt(path, i));
+  let seat = initialSinglesTrainingState(seated).seats[0];
+  return turns.map((turn) => {
+    const target = targetAt(path, seat.targetIndex);
+    for (const dart of turn.darts)
+      seat = applySinglesTrainingDart(seated, seat, dart);
+    return target;
+  });
+}
+
+/**
  * Per-ring on-target hit counts across `turns`, plus `misses` for every dart
  * that did not hit its own turn's target — a bounce-out, an outer-ring hit,
  * or a different number all count as a miss here, never toward a ring they
- * didn't actually complete. Assumes each turn maps 1:1 to the target at its
- * own array index (see `previewSegmentsFor`).
+ * didn't actually complete. Each turn's target comes from `visitTargets`.
  */
 function targetHitCounts(
   turns: readonly TurnFact[],
@@ -125,8 +156,9 @@ function targetHitCounts(
   let doubles = 0;
   let trebles = 0;
   let misses = 0;
+  const targets = visitTargets(turns, config);
   turns.forEach((turn, index) => {
-    const target = targetAt(numbersPath(config.targetOrder), index);
+    const target = targets[index];
     for (const dart of turn.darts) {
       const category = targetHitCategory(target, dart);
       if (category === "SINGLE") singles += 1;
@@ -138,13 +170,33 @@ function targetHitCounts(
   return { singles, doubles, trebles, misses };
 }
 
-/** One `targetHitCounts` tally over `turns` for display; "0" before config loads. */
+/** The turns of the run in progress: all of them when untimed, those since the last run ended when timed. */
+function currentRunTurns(
+  turns: readonly TurnFact[],
+  config: SinglesConfigSnapshot,
+): readonly TurnFact[] {
+  const seated = config as Seated<SinglesConfigSnapshot>;
+  if (!isTimedSingles(seated)) return turns;
+  let seat = initialSinglesTrainingState(seated).seats[0];
+  let start = 0;
+  turns.forEach((turn, index) => {
+    const ended = seat.runs?.ended;
+    for (const dart of turn.darts)
+      seat = applySinglesTrainingDart(seated, seat, dart);
+    if (seat.runs?.ended !== ended) start = index + 1;
+  });
+  return turns.slice(start);
+}
+
+/** One `targetHitCounts` tally over the run in progress for display; "0" before config loads. */
 function ringCountLabel(
   config: SinglesConfigSnapshot | null,
   turns: readonly TurnFact[],
   tally: keyof ReturnType<typeof targetHitCounts>,
 ): string {
-  return config ? String(targetHitCounts(turns, config)[tally]) : "0";
+  return config
+    ? String(targetHitCounts(currentRunTurns(turns, config), config)[tally])
+    : "0";
 }
 
 /** Mirrors the engine's own (unexported) `scoringModeOf` — same
@@ -200,6 +252,19 @@ function scoresOn(
     : standardPointsFor(target, config, dart) > 0;
 }
 
+/** The target of the last visit thrown: its seat's own round, or the replayed run's target when timed. */
+function lastVisitTarget(
+  turns: readonly TurnFact[],
+  config: SinglesConfigSnapshot,
+): BoardTarget {
+  const seatRef = turns.at(-1)?.participantRef;
+  const seatTurns = turns.filter((turn) => turn.participantRef === seatRef);
+  return (
+    visitTargets(seatTurns, config).at(-1) ??
+    targetAt(numbersPath(config.targetOrder), 0)
+  );
+}
+
 /**
  * Every turn maps 1:1 to the target at its own array index within the
  * throwing seat's own round (the engine only ever opens a new turn once
@@ -215,9 +280,8 @@ function previewSegmentsFor(
   hiddenTurnKey: string | null,
 ): SinglesPreviewSegment[] {
   if (!config) return [...EMPTY_SEGMENTS];
-  const seatRoundIndex = lastTurnSeatRound(turns);
+  const target = lastVisitTarget(turns, config);
   return playPreviewSegments(turns, hiddenTurnKey, (dart) => {
-    const target = targetAt(numbersPath(config.targetOrder), seatRoundIndex);
     return scoresOn(target, config, dart) ? "hit" : "miss";
   });
 }
@@ -237,6 +301,22 @@ function statusFor(
   if (finalState.seats.some((candidate) => candidate.status === "LOST"))
     return "WON";
   return finalState.status === "TIE" ? "TIE" : "COMPLETE";
+}
+
+/** A timed seat's runs and where time stopped it; null when untimed. */
+function timedResult(
+  seat: SinglesTrainingSeatState,
+  config: SinglesConfigSnapshot | null,
+): SinglesTimedResult | null {
+  if (!seat.runs || !config) return null;
+  return {
+    runsCompleted: seat.runs.completed,
+    bestRun: bestRunOf(seat),
+    runNumber: seat.runs.ended + 1,
+    targetAtEnd: boardTargetLabel(
+      targetAt(numbersPath(config.targetOrder), seat.targetIndex),
+    ),
+  };
 }
 
 function statsFor(
@@ -262,6 +342,7 @@ function statsFor(
     doubles,
     trebles,
     accuracy: accuracyDisplay(hits, darts),
+    timed: timedResult(seat, config),
     status: statusFor(finalState, seat),
   };
 }
@@ -316,15 +397,26 @@ const singlesTrainingPlayMethods = {
     return foldSinglesTrainingState(
       { stages: this.$store.game.stages, turns: this.$store.game.turns },
       config,
+      this.$store.game.timerExpired ?? false,
     );
   },
 
-  /** Play-header subtitle: the target order in setup wording, `RANDOM ORDER` for Random; blank before config loads. */
+  /** Play-header subtitle: the run being played when timed (`RUN 2`), then the target order in setup wording, `RANDOM ORDER` for Random; blank before config loads. */
   subtitle(this: SinglesTrainingPlayContext): string {
     const config = this.$store.game.configSnapshot;
     if (!config) return "";
     const label = orderModeLabel(config.orderMode);
-    return config.orderMode === "RANDOM" ? `${label} ORDER` : label;
+    const runs = this.state()?.seats[0].runs;
+    return joinSubtitle([
+      runs ? `RUN ${runs.ended + 1}` : "",
+      config.orderMode === "RANDOM" ? `${label} ORDER` : label,
+    ]);
+  },
+
+  /** The best run of a timed seat so far, the one in progress included; blank when untimed. */
+  bestRun(this: SinglesTrainingPlayContext): string {
+    const seat = this.state()?.seats[0];
+    return seat?.runs ? String(bestRunOf(seat)) : "";
   },
 
   currentTargetLabelFor(
@@ -486,9 +578,17 @@ const singlesTrainingPlayMethods = {
             ...("scoringMode" in priorConfig
               ? { scoring_mode: priorConfig.scoringMode }
               : {}),
+            ...("durationType" in priorConfig
+              ? {
+                  duration_type: priorConfig.durationType,
+                  duration_value: priorConfig.durationValue,
+                }
+              : {}),
           },
         };
       },
+      () => resetTimerForPlayAgain(this),
+      (engine) => startTimedRun(this, engine),
     );
   },
 };
@@ -497,12 +597,16 @@ export function singlesTrainingPlay() {
   return {
     ...playScreenState<SinglesTrainingEngine, SinglesTrainingResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions<SinglesConfigSnapshot, SinglesTrainingEngine>({
+    ...boardPlayActions({
       gameTypeKey: GAME_TYPE_KEY,
       resume: resumeEngine,
+      afterInit: (context: SinglesTrainingPlayContext) =>
+        resumeTimedRun(context),
     }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
+    ...timedPlayData(),
+    ...timedRunActions(),
     ...singlesTrainingPlayMethods,
   };
 }

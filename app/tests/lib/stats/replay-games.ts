@@ -21,12 +21,18 @@ import {
 } from "@modules/game/five-oh-one.engine.module";
 import { oneTwentyOneEngineFactory } from "@modules/game/one-twenty-one.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
-import { scoreTrainingEngineFactory } from "@modules/game/score-training.engine.module";
+import {
+  scoreTrainingEngineFactory,
+  scoreTrainingV2EngineFactory,
+} from "@modules/game/score-training.engine.module";
 import {
   shanghaiEngineFactory,
   shanghaiV3EngineFactory,
 } from "@modules/game/shanghai.engine.module";
-import { singlesTrainingEngineFactory } from "@modules/game/singles-training.engine.module";
+import {
+  singlesTrainingEngineFactory,
+  singlesTrainingV5EngineFactory,
+} from "@modules/game/singles-training.engine.module";
 import { tacticsV2EngineFactory } from "@modules/game/tactics.engine.module";
 import { tuodEngineFactory } from "@modules/game/tuod.engine.module";
 import type { GameEngineFactory } from "@modules/interfaces";
@@ -338,6 +344,30 @@ export function playScoreTraining(): ScriptedGame {
   );
 }
 
+/** A two-round Multiple Count-Up: board totals 60 and 25 are worth 120 and 30 points. */
+export function playMultipleCountUp(): ScriptedGame {
+  return scripted(
+    scoreTrainingV2EngineFactory,
+    {
+      variant: "MULTIPLE_COUNT_UP",
+      targetScore: null,
+      durationType: "ROUNDS",
+      durationValue: 2,
+      maxDartsPerTurn: 3,
+      maxVisitScore: 180,
+      seats: SOLO_SEATS,
+    },
+    [
+      [
+        dart(20, "OUTER_SINGLE"),
+        dart(20, "OUTER_SINGLE"),
+        dart(20, "OUTER_SINGLE"),
+      ],
+      [dart(20, "OUTER_SINGLE"), dart(5, "OUTER_SINGLE"), MISS],
+    ],
+  );
+}
+
 /** Three Singles visits: two hits on 1, one hit on 2 among misses, a blank on 3. */
 export function playSingles(): ScriptedGame {
   return scripted(
@@ -355,6 +385,31 @@ export function playSingles(): ScriptedGame {
       [dart(1, "OUTER_SINGLE"), dart(1, "TREBLE"), MISS],
       [MISS, dart(2, "DOUBLE"), dart(5, "OUTER_SINGLE")],
       [MISS, MISS, MISS],
+    ],
+  );
+}
+
+/** Timed Hard Singles: a hit visit on 1, a blank on 2 that ends run 1, then a hit visit on 1 of run 2. */
+export function playTimedSingles(): ScriptedGame {
+  return scripted(
+    singlesTrainingV5EngineFactory,
+    {
+      orderMode: "LOW_TO_HIGH",
+      targetSet: "NUMBERS_AND_BULL",
+      targetOrder: LOW_TO_HIGH,
+      difficulty: "HARD",
+      scoringMode: "STANDARD",
+      pointsSingle: 1,
+      pointsDouble: 2,
+      pointsTreble: 3,
+      durationType: "MINUTES",
+      durationValue: 10,
+      seats: SOLO_SEATS,
+    },
+    [
+      [dart(1, "TREBLE"), dart(1, "TREBLE"), MISS],
+      [MISS, MISS, MISS],
+      [dart(1, "OUTER_SINGLE"), MISS, MISS],
     ],
   );
 }
@@ -606,7 +661,9 @@ export const SCRIPTED_GAMES: [string, () => ScriptedGame][] = [
   ["121", playOneTwentyOne],
   ["TUOD", playTuod],
   ["Score Training", playScoreTraining],
+  ["Multiple Count-Up", playMultipleCountUp],
   ["Singles", playSingles],
+  ["Singles, timed", playTimedSingles],
   ["Doubles", playDoubles],
   ["Bob's 27", playBobs27],
   ["Shanghai", playShanghai],

@@ -4,6 +4,7 @@ import {
   singlesTrainingV2Validator,
   singlesTrainingV3Validator,
   singlesTrainingV4Validator,
+  singlesTrainingV5Validator,
 } from "@services/rulesets/singles-training/singles-training.validator";
 import type { DartFactInput } from "@routes/types";
 
@@ -400,5 +401,42 @@ describe("singlesTrainingV4Validator.validateConfig", () => {
         ...BOARD,
       }).valid,
     ).toBe(false);
+  });
+});
+
+describe("singlesTrainingV5Validator", () => {
+  const { points_single, points_double, points_treble } = validConfig;
+  const validate = (over: Record<string, unknown>) =>
+    singlesTrainingV5Validator.validateConfig({
+      config: {
+        points_single,
+        points_double,
+        points_treble,
+        order_mode: "LOW_TO_HIGH",
+        target_set: "NUMBERS_AND_BULL",
+        target_order: validConfig.target_order,
+        difficulty: "EASY",
+        scoring_mode: "STANDARD",
+        duration_type: "MINUTES",
+        duration_value: 10,
+        ...over,
+      },
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    }).valid;
+
+  it("accepts 3 to 30 minutes and nothing outside", () => {
+    expect([2, 3, 30, 31].map((n) => validate({ duration_value: n }))).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("rejects an untimed config, which stays V4", () => {
+    expect(validate({ duration_type: "UNTIMED", duration_value: null })).toBe(
+      false,
+    );
   });
 });

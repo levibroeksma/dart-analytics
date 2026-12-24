@@ -17,6 +17,7 @@ import {
   summariseScoreTrainingStep,
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
+  summariseSinglesTrainingStep,
 } from "@lib/training/routines/adapters/game.adapter";
 import type { RoutinePlayContext } from "@lib/types";
 import type { StartTrainingStepResponseData } from "@client/api/types";
@@ -316,11 +317,37 @@ describe("summarise*Step wrappers", () => {
     });
   });
 
+  it("summariseSinglesTrainingStep reads the game's own results snapshot", () => {
+    const summary = summariseSinglesTrainingStep(
+      ctxWithSeat({
+        participantRef: "pt1",
+        sideKey: "A",
+        accuracy: "68.06%",
+        timed: {
+          runsCompleted: 1,
+          bestRun: 62,
+          runNumber: 2,
+          targetAtEnd: "4",
+        },
+      }),
+    );
+    expect(summary).toEqual({
+      stepKey: "GAME:SINGLES_V5",
+      label: "Singles Training",
+      rows: [
+        { label: "Runs completed", value: "1" },
+        { label: "Best run", value: "62" },
+        { label: "Accuracy", value: "68.06%" },
+      ],
+    });
+  });
+
   it("every wrapper returns null when the game recorded no finished seat", () => {
     const ctx = { game: null } as unknown as RoutinePlayContext;
     expect(summariseTuodStep(ctx)).toBeNull();
     expect(summariseScoreTrainingStep(ctx)).toBeNull();
     expect(summariseOneTwentyOneStep(ctx)).toBeNull();
     expect(summariseAroundTheClockStep(ctx)).toBeNull();
+    expect(summariseSinglesTrainingStep(ctx)).toBeNull();
   });
 });

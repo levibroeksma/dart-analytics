@@ -2029,6 +2029,40 @@ describe("runPlayAgain", () => {
     expect(context.engine).toBeInstanceOf(FakeEngine);
   });
 
+  it("plays in the overrides' mode pair instead of the settings' one", async () => {
+    const context = makeContext({ finished: true });
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "new-session",
+      participants: [],
+    } as any);
+
+    await runPlayAgain(
+      context,
+      GAME_TYPE_KEY,
+      RULESET_VERSION_KEY,
+      (engine) => (engine instanceof FakeEngine ? engine : null),
+      (config) => ({
+        snapshot: config,
+        wire: {},
+        modePair: {
+          captureModeKey: "ANALYTICS",
+          inputModeKey: "VISUAL_BOARD",
+        },
+      }),
+    );
+
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      }),
+    );
+    expect(context.$store.game.setSessionModes).toHaveBeenCalledWith({
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    });
+  });
+
   it("surfaces an error and leaves state untouched when session creation fails", async () => {
     const context = makeContext({
       finished: true,

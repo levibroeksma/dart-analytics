@@ -50,6 +50,7 @@ import { activeTargetOf as shanghaiTargetOf } from "@modules/game/shanghai.engin
 import {
   activeTargetOf as singlesTargetOf,
   applySinglesTrainingDart,
+  bestRunOf,
 } from "@modules/game/singles-training.engine.module";
 import type {
   AroundTheClockEngineConfig,
@@ -280,13 +281,32 @@ const LADDER: ReplayPresenter = {
     ),
 };
 
-/** Score Training, read as `score-training-play.data.ts` does (`totalScoreFor`). Its session line is empty: the replay's summary tiles already show each seat's total. */
+/** Whether some seat's points differ from its summed visit totals, as a variant that re-scores darts makes them. */
+function hasVariantPoints(steps: readonly ReplayStep[]): boolean {
+  const last = steps.at(-1);
+  if (!last) return false;
+  return seatsOf<ScoreTrainingSeatState>(last.after).some((seat) => {
+    const boardTotal = steps
+      .filter(({ turn }) => turn.participantRef === seat.participantRef)
+      .reduce((total, { turn }) => total + (turn.totalScore ?? 0), 0);
+    return seat.totalScore !== boardTotal;
+  });
+}
+
+/** Score Training, read as `score-training-play.data.ts` does (`totalScoreFor`). Its session line shows points only when they differ from the board totals the replay's summary tiles already show. */
 const SCORE_TRAINING: ReplayPresenter = {
   turn({ turn, after }) {
     const seat = seatIn<ScoreTrainingSeatState>(after, turn.participantRef);
     return [valueCell("Total", seat.totalScore)];
   },
-  session: () => ({ entries: [], curves: [] }),
+  session: (steps) =>
+    hasVariantPoints(steps)
+      ? finalLine<ScoreTrainingSeatState>(
+          steps,
+          "Points",
+          (seat) => seat.totalScore,
+        )
+      : EMPTY_LINE,
 };
 
 /**
@@ -320,19 +340,26 @@ const BOBS27: ReplayPresenter = {
 /**
  * Singles Training, read as `singles-training-play.data.ts` does
  * (`currentTargetLabelFor`; a dart is a hit when it scored, as its preview
- * marks it), each dart replayed from the seat's state before the visit.
+ * marks it), each dart replayed from the seat's state before the visit. The
+ * replay drops a timed seat's `runs`, so a run that ends on the visit keeps
+ * its points instead of restarting at zero.
  */
 const SINGLES: ReplayPresenter = {
   turn({ turn, before, after }, snapshot) {
     const config = snapshot as unknown as SinglesConfig;
-    const steps = foldSeatSteps(
+    const { runs, ...run } = seatIn<SinglesTrainingSeatState>(
+      before,
+      turn.participantRef,
+    );
+    const steps = foldSeatSteps<SinglesTrainingSeatState>(
       observationsOf(turn),
-      seatIn<SinglesTrainingSeatState>(before, turn.participantRef),
+      run,
       (state, observation) =>
         applySinglesTrainingDart(config, state, observation),
     );
     const seat = seatIn<SinglesTrainingSeatState>(after, turn.participantRef);
     return [
+      ...(runs ? [valueCell("Run", runs.ended + 1)] : []),
       valueCell("Target", boardTargetLabel(singlesTargetOf(seat, config))),
       hitsCell(
         steps.map((step) => step.after.totalPoints > step.before.totalPoints),
@@ -341,6 +368,9 @@ const SINGLES: ReplayPresenter = {
   },
   session(steps, snapshot) {
     const config = snapshot as unknown as SinglesConfig;
+    const last = steps.at(-1)?.after;
+    if (last && seatsOf<SinglesTrainingSeatState>(last)[0]?.runs)
+      return finalLine<SinglesTrainingSeatState>(steps, "Best run", bestRunOf);
     return finalLine<SinglesTrainingSeatState>(steps, "Progress", (seat) =>
       progressLabel(
         seat.status,
