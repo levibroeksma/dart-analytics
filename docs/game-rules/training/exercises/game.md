@@ -49,10 +49,10 @@ why nothing reads it.
 | Axis | Tags |
 | --- | --- |
 | Skill | CHECKOUT (primary), DOUBLES, SCORING, ACCURACY, BULL |
-| Session role | CORE, FINISHER, WARM_UP |
+| Session role | CORE, FINISHER, WARM_UP, BENCHMARK |
 | Format | SOLO |
 | Difficulty | BEGINNER (easiest games), INTERMEDIATE (middle games), ADVANCED (harder games), EXPERT (hardest games) |
-| Mechanic | COUNTDOWN, LADDER, ACCUMULATION, SEQUENTIAL |
+| Mechanic | COUNTDOWN, LADDER, ACCUMULATION, SEQUENTIAL, FIXED_COUNT |
 | Pressure | SETBACK |
 
 Two rows are narrower than the union, for reasons in the vocabulary rather

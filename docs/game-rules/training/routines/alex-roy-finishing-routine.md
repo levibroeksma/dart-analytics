@@ -1,6 +1,6 @@
 # Alex Roy's Finishing Routine
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-24)
 
 ## Features
 
@@ -10,14 +10,11 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 | --- | --- | --- | --- |
 | Single player | V1 | Single | |
 | Steps run in order: doubles round, outshots 80–100, twenties challenge | V1 | All | |
-| Step 1: Doubles round, 10 minutes | Deferred | All | Blocked on: Doubles Training is not routine-eligible — the eligible ruleset versions are `TUOD_V1`, `SCORE_TRAINING_V1`, `121_V2`, `AROUND_THE_CLOCK_V2` (`docs/architecture/09-Training/01-Routines.md` §11) — and the source's "hit them all" needs Hard mode, which is V2+ (`../../rulesets/doubles-training.md` §Features) |
-| Step 2: Outshots 80–100, no bull finish, 15 minutes | Deferred | All | Blocked on: Catch 40 (`../exercises/catch-40.md`) has no setting that bars the bullseye as the finishing dart, and the source gives no dart limit per outshot |
+| Step 1: Doubles round, 10 minutes | V1 | All | |
+| Step 2: Outshots 80–100, no bull finish, 15 minutes | V1 | All | |
 | Step 3: Twenties challenge, 30 minutes | V1 | All | |
 | Beginner timing | Deferred | All | Blocked on: the source's beginner timing for step 2 (30–40 minutes) puts the total at 70–80 minutes, over the 60-minute cap (§7); it needs the multi-block training concept §7 leaves out of scope |
 | Training ends when step 3 ends | V1 | All | |
-
-The routine as a whole cannot ship above its weakest step: while steps 1 and 2
-are `Deferred` and Frustration is in design, so is the routine.
 
 ## Identity
 
@@ -37,8 +34,8 @@ are `Deferred` and Frustration is in design, so is the routine.
 
 | # | Exercise type | Configuration | Duration |
 | --- | --- | --- | --- |
-| 1 | `GAME` — Doubles Training (no template; see Features) | Low → high, ending on the bull | 10 minutes |
-| 2 | Catch 40 (`../exercises/catch-40.md`) | First outshot 80, last 100, no bull finish | 15 minutes |
+| 1 | `GAME` — Doubles Training V3, timed (`../../rulesets/doubles-training.md`) | Hard, low → high, ending on the bull; a finished run starts again at D1 | 10 minutes |
+| 2 | Catch 40 (`../exercises/catch-40.md`) | First outshot 80, last 100, no bull finish (a finish on the bullseye is a bust) | 15 minutes |
 | 3 | Frustration (`../exercises/frustration.md`) | Targets D1 → D20 (no bullseye) | 30 minutes |
 
 Step rules live in their files: `../../rulesets/doubles-training.md`,
@@ -68,9 +65,9 @@ overrides only its target list. Step 2 uses the source's advanced timing
 
 ## Result
 
-- The training summary, one line per step: Doubles Training's hit ratios,
-  Catch 40's points and checkouts, Frustration's attempts and targets
-  cleared. The routine adds no number of its own.
+- The training summary, one card per step: Doubles Training's completed
+  runs, best run, target reached, darts and hit rate; Catch 40's points and
+  checkouts; Frustration's attempts and targets cleared, out of 20. The routine adds no number of its own.
 
 ## Later versions
 
@@ -78,11 +75,6 @@ overrides only its target list. Step 2 uses the source's advanced timing
 
 - **Beginner timing** — step 2 at 30–40 minutes. Needs either a shorter
   step 3 or a second training block.
-
-### Other
-
-- Steps 1 and 2 land as their blockers clear; the composition does not
-  change.
 
 ## Glossary
 
@@ -95,8 +87,10 @@ overrides only its target list. Step 2 uses the source's advanced timing
 
 - Step 3: the source sets 30 minutes as a limit to clear D1–D20. Does the
   step end early once D20 is cleared, leaving the training short?
-- Step 2: is "cannot finish on the bullseye" a Catch 40 setting worth adding,
-  or should the step simply use Catch 40 as written?
-- Step 1: Easy mode (advance after every visit) is shipped; is it close
-  enough to "go around the doubles in 10 minutes" to unblock the step once
-  Doubles Training is routine-eligible?
+  **Resolved (2026-12-24):** yes, as every Frustration run does.
+- Step 2: is "cannot finish on the bullseye" a Catch 40 setting worth adding?
+  **Resolved (2026-12-24):** yes, an optional setting (`bullFinish: false`).
+  The source gives no dart limit, so Catch 40's six darts stay.
+- Step 1: is Easy mode close enough to "go around the doubles"?
+  **Resolved (2026-12-24):** no, the step plays Hard: a double is left only
+  when it is hit. A run finished within the time starts again at D1.

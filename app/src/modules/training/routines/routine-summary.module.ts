@@ -55,7 +55,7 @@ const NO_FACTS: EngineFacts = { stages: [], turns: [] };
  * A rate over no darts is not 0% — it is nothing to report, so an
  * untouched exercise reads as a dash rather than a failed one.
  */
-function hitRateRow(hits: number, darts: number): RoutineStatRow {
+export function hitRateRow(hits: number, darts: number): RoutineStatRow {
   return {
     label: "Hit rate",
     value: checkoutPercentageDisplay(hits, darts),
@@ -544,7 +544,7 @@ export function summariseSetupFinish(
     stepKey: "SETUP_FINISH",
     label: "Frustration",
     rows: [
-      { label: "Cleared", value: `${metrics.cleared}/21` },
+      { label: "Cleared", value: `${metrics.cleared}/${state.pathLength}` },
       finishedRow(metrics),
       { label: "Attempts", value: String(metrics.attempts) },
       {

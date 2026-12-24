@@ -105,11 +105,11 @@ describe("checkoutRunExercise", () => {
         onAttemptClose: (seat) => seat,
         nextTarget: () => next,
       }),
-      project: ({ target }) => ({ target }),
+      project: ({ target }, _turns, { next }) => ({ target, next }),
       intent: () => NO_INTENT,
     });
     const engine = new configured.Engine({ first: 40, next: 50 });
-    expect(engine.state()).toMatchObject({ target: 40 });
+    expect(engine.state()).toMatchObject({ target: 40, next: 50 });
     engine.record(D20);
     expect(engine.state()).toMatchObject({ target: 50, attempts: 1 });
   });

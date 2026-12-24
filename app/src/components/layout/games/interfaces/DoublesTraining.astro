@@ -15,15 +15,21 @@ import DoublesPathRecreationalInput from "@components/layout/games/DoublesPathRe
 <SeatedPlayScreen
   big={{ isTarget: true, value: (c) => c("currentTargetLabel") }}
   tiles={[
+    {
+      label: "Runs",
+      value: (c) => c("runCount"),
+      showWhen: () => "isTimed()",
+    },
     { label: "Hits", value: (c) => c("hitCount") },
     { label: "Misses", value: (c) => c("missCount") },
   ]}
+  countdownDisabled="finished"
   {...props}
 >
   <VisitPreview />
 
   <DoublesPathRecreationalInput
-    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD' && !$store.game.timerPaused"
     x-cloak
   />
 </SeatedPlayScreen>

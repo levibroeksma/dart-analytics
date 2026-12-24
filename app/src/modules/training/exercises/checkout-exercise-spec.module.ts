@@ -22,7 +22,7 @@ import type { CheckoutRunState } from "./types";
  * the extending class under the ruleset key. The run ends on its own when the
  * rules have no next target, a visit stays open while the kernel shows it
  * open, and `project` adds the exercise's own fields to the shared counters.
- * The first target and the rules read the exercise's configuration.
+ * The first target, the rules and `project` read the exercise's configuration.
  */
 export function configuredCheckoutRun<TConfig, TExt, TOwn>(
   definition: ConfiguredCheckoutRunDefinition<TConfig, TExt, TOwn>,
@@ -45,7 +45,7 @@ export function configuredCheckoutRun<TConfig, TExt, TOwn>(
       );
       const finished = seat.status === "DONE";
       return {
-        ...definition.project(seat, turns),
+        ...definition.project(seat, turns, config),
         attempts: seat.attempts,
         finishes: finished ? 1 : 0,
         dartsInVisit: seat.dartsInVisit,

@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+vi.mock("@modules/ui/audio-cue.module");
+
 vi.mock("@client/api/sessions", () => ({
   appendBatch: vi.fn(),
   completeSession: vi.fn(),
@@ -20,6 +22,7 @@ import {
 import {
   doublesTrainingEngineFactory,
   doublesTrainingV2EngineFactory,
+  doublesTrainingV3EngineFactory,
 } from "@modules/game/doubles-training.engine.module";
 import { doublesTrainingPlay } from "@lib/game/doubles-training-play.data";
 import { BOT_PACING } from "@lib/game/play-bot-seat";
@@ -153,6 +156,7 @@ function makePlay(
 ) {
   return {
     ...doublesTrainingPlay(),
+    $watch: vi.fn(),
     $store: {
       game: gameStub(gameOverrides),
       settings: settingsStub(settingsOverrides),
@@ -165,6 +169,7 @@ beforeEach(() => {
   resetEngineRegistry();
   registerEngineFactory(doublesTrainingEngineFactory);
   registerEngineFactory(doublesTrainingV2EngineFactory);
+  registerEngineFactory(doublesTrainingV3EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -909,6 +914,7 @@ describe("doublesTrainingPlay — per-seat accessors", () => {
     ];
     const play = {
       ...doublesTrainingPlay(),
+      $watch: vi.fn(),
       $store: {
         game: gameStub({
           configSnapshot: { ...defaultConfig(), seats: twoSeats },
@@ -1401,5 +1407,158 @@ describe("Hard and Challenge (DOUBLES_TRAINING_V2)", () => {
     };
     expect(call.rulesetVersionKey).toBe("DOUBLES_TRAINING_V1");
     expect(call.config.overrides).not.toHaveProperty("mode");
+  });
+});
+
+describe("against the clock (DOUBLES_TRAINING_V3)", () => {
+  const timedConfig = (mode: "EASY" | "HARD") => ({
+    ...defaultConfig(),
+    mode,
+    durationType: "MINUTES" as const,
+    durationValue: 10,
+  });
+
+  async function startedPlay(
+    mode: "EASY" | "HARD",
+    game: Partial<GameStub> = {},
+  ) {
+    vi.mocked(appendBatch).mockResolvedValue({
+      created: { stages: 1, turns: 1, darts: 1 },
+    });
+    vi.mocked(completeSession).mockResolvedValue({
+      sessionId: "s1",
+      statusKey: "COMPLETED",
+      completedAt: "now",
+    });
+    const play = makePlay({
+      rulesetVersionKey: "DOUBLES_TRAINING_V3",
+      configSnapshot: timedConfig(mode),
+      timerExpired: false,
+      timerRemainingMs: null,
+      ...game,
+    });
+    await play.init.call(play);
+    return play;
+  }
+
+  /** Runs the countdown out, as the timer and Alpine's watch do together. */
+  async function expire(play: DoublesTrainingPlayContext) {
+    vi.advanceTimersByTime(10 * 60_000);
+    const watch = vi
+      .mocked(play.$watch)
+      .mock.calls.find(([key]) => key === "$store.game.timerExpired");
+    watch![1]();
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  async function hits(play: DoublesTrainingPlayContext, count: number) {
+    for (let index = 0; index < count; index += 1)
+      await play.recordTap.call(play, true);
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("starts the countdown at the session's minutes", async () => {
+    const play = await startedPlay("HARD");
+    expect(play.isTimed.call(play)).toBe(true);
+    expect(play.remainingLabel.call(play)).toBe("10:00");
+    expect(play.engine?.rulesetVersionKey).toBe("DOUBLES_TRAINING_V3");
+  });
+
+  it("leaves an untimed session without a countdown", async () => {
+    const play = makePlay();
+    await play.init.call(play);
+    expect(play.isTimed.call(play)).toBe(false);
+    expect(play.timer).toBeNull();
+  });
+
+  it("counts completed runs and starts the next on the first double", async () => {
+    const play = await startedPlay("HARD");
+    expect(play.runCount.call(play)).toBe("0");
+    await hits(play, 22);
+    expect(play.runCount.call(play)).toBe("1");
+    expect(play.hitCount.call(play)).toBe("22");
+    expect(play.currentTargetLabel.call(play)).toBe("D2");
+    expect(play.finished).toBe(false);
+  });
+
+  it("finishes on expiry between visits, with the runs in its results", async () => {
+    const play = await startedPlay("HARD");
+    await play.recordTap.call(play, false);
+    await hits(play, 22);
+    await expire(play);
+    expect(play.finished).toBe(true);
+    expect(play.resultsSnapshot?.seats[0]).toMatchObject({
+      hits: 22,
+      runs: 1,
+      bestRun: "22 darts",
+      reached: "D2",
+      dartsThrown: 23,
+    });
+    expect(play.resultsTitle.call(play)).toBe("Time — 1 run, on D2");
+  });
+
+  it("plays an open visit out before it finishes", async () => {
+    const play = await startedPlay("HARD");
+    await play.recordTap.call(play, false);
+    await expire(play);
+    expect(play.finished).toBe(false);
+    await play.recordTap.call(play, true);
+    expect(play.finished).toBe(true);
+    expect(play.resultsSnapshot?.seats[0]).toMatchObject({
+      runs: 0,
+      bestRun: null,
+      reached: "D2",
+    });
+    expect(play.resultsTitle.call(play)).toBe("Time — 0 runs, on D2");
+  });
+
+  it("finishes at once when it resumes after its time ran out", async () => {
+    const play = await startedPlay("HARD", { timerExpired: true });
+    expect(play.finished).toBe(true);
+  });
+
+  it("ranks Easy runs by doubles hit", async () => {
+    const play = await startedPlay("EASY");
+    await hits(play, 21);
+    await expire(play);
+    expect(play.resultsSnapshot?.seats[0].bestRun).toBe("21 hits");
+  });
+
+  it("plays again with the same minutes and a fresh countdown", async () => {
+    const play = await startedPlay("HARD");
+    await expire(play);
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "new-session",
+      participants: [
+        {
+          ref: "new-participant",
+          displayName: "Player",
+          participantTypeKey: "PLAYER",
+        },
+      ],
+    } as any);
+    await play.playAgain.call(play);
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rulesetVersionKey: "DOUBLES_TRAINING_V3",
+        config: expect.objectContaining({
+          overrides: expect.objectContaining({
+            mode: "HARD",
+            duration_type: "MINUTES",
+            duration_value: 10,
+          }),
+        }),
+      }),
+    );
+    expect(play.finished).toBe(false);
+    expect(play.$store.game.timerExpired).toBe(false);
+    expect(play.remainingLabel.call(play)).toBe("10:00");
   });
 });
