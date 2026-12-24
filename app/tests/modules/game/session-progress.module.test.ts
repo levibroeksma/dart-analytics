@@ -55,7 +55,10 @@ import { killerEngineFactory } from "@modules/game/killer.engine.module";
 import { followTheLeaderEngineFactory } from "@modules/game/follow-the-leader.engine.module";
 import { prisonerEngineFactory } from "@modules/game/prisoner.engine.module";
 import { baseballEngineFactory } from "@modules/game/baseball.engine.module";
-import { scoreTrainingEngineFactory } from "@modules/game/score-training.engine.module";
+import {
+  scoreTrainingEngineFactory,
+  scoreTrainingV2EngineFactory,
+} from "@modules/game/score-training.engine.module";
 import { singlesTrainingEngineFactory } from "@modules/game/singles-training.engine.module";
 import { doublesTrainingEngineFactory } from "@modules/game/doubles-training.engine.module";
 import { bobs27EngineFactory } from "@modules/game/bobs27.engine.module";
@@ -591,6 +594,25 @@ describe("summarizeProgress — SCORE_TRAINING_V1", () => {
         EMPTY_FACTS,
       )?.detail,
     ).toBe("Round 1");
+  });
+});
+
+describe("summarizeProgress — SCORE_TRAINING_V2", () => {
+  it("reads game points, not the board total", () => {
+    const config = {
+      ...scoreTrainingConfig,
+      variant: "UP_DOWN" as const,
+      targetScore: null,
+    };
+    const facts = factsAfter(
+      scoreTrainingV2EngineFactory,
+      config,
+      [60, 45, 20, 5],
+    );
+    expect(summarizeProgress("SCORE_TRAINING_V2", config, facts)).toEqual({
+      detail: "Round 3 of 10",
+      big: { value: "40", label: "POINTS" },
+    });
   });
 });
 

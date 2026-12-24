@@ -39,10 +39,17 @@ import {
   aroundTheClockV3Validator,
   aroundTheClockV5Validator,
 } from "@services/rulesets/around-the-clock/around-the-clock.validator";
+import { scoreTrainingV2Validator } from "@services/rulesets/score-training/score-training.validator";
 
 describe("getRulesetValidator", () => {
   it("returns the Score Training validator for SCORE_TRAINING_V1", () => {
     expect(getRulesetValidator("SCORE_TRAINING_V1")).toBeDefined();
+  });
+
+  it("returns the Score Training V2 validator for SCORE_TRAINING_V2", () => {
+    expect(getRulesetValidator("SCORE_TRAINING_V2")).toBe(
+      scoreTrainingV2Validator,
+    );
   });
 
   it("returns the English Cricket validator for ENGLISH_CRICKET_V1", () => {
