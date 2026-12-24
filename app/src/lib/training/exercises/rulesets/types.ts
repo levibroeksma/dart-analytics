@@ -33,7 +33,9 @@ export type ExerciseRulesetVersionKey =
   | "CHECKOUT_TIERS_V1"
   | "JDC_CHALLENGE_V1"
   | "CLOSE_SEQUENCE_V1"
-  | "EXACT_TOTAL_V1";
+  | "EXACT_TOTAL_V1"
+  | "CRICKET_NUMBERS_V1"
+  | "DOUBLE_DOWN_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -264,6 +266,9 @@ export type CheckoutSequenceConfigData = z.infer<
   typeof CheckoutSequenceV1Config
 >;
 
+/** The per-run seed the server mints for an exercise that draws its scores (D424). */
+const DrawSeed = z.number().int().min(0).max(0xffffffff);
+
 /**
  * Random Checkout v1: one-visit checkout attempts from a start score drawn
  * out of `minStart`..`maxStart`
@@ -275,11 +280,19 @@ export const RandomCheckoutV1Config = z
   .object({
     minStart: z.literal(40),
     maxStart: z.literal(170),
-    drawSeed: z.number().int().min(0).max(0xffffffff),
+    drawSeed: DrawSeed,
   })
   .strict();
 
 export type RandomCheckoutConfigData = z.infer<typeof RandomCheckoutV1Config>;
+
+/**
+ * Double Down v1: outshots from 41 to 80, drawn from `drawSeed`
+ * (`docs/game-rules/training/exercises/double-down.md`). The range is fixed.
+ */
+export const DoubleDownV1Config = z.object({ drawSeed: DrawSeed }).strict();
+
+export type DoubleDownConfigData = z.infer<typeof DoubleDownV1Config>;
 
 const BoardNumber = z.number().int().min(1).max(20);
 
@@ -433,4 +446,6 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   JDC_CHALLENGE_V1: EmptyV1Config,
   CLOSE_SEQUENCE_V1: EmptyV1Config,
   EXACT_TOTAL_V1: EmptyV1Config,
+  CRICKET_NUMBERS_V1: EmptyV1Config,
+  DOUBLE_DOWN_V1: DoubleDownV1Config,
 };

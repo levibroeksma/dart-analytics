@@ -35,6 +35,7 @@ const EVERY_RULESET = [
   "BOWLING_DARTS_V1",
   "BOWLS_DARTS_V1",
   "BULL_500_V1",
+  "BULL_500_V2",
   "CASTLE_V1",
   "CRICKET_V1",
   "CRICKET_V2",
@@ -68,6 +69,7 @@ const EVERY_RULESET = [
   "SHANGHAI_V1",
   "SHANGHAI_V2",
   "SHANGHAI_V3",
+  "SHANGHAI_V4",
   "SHOOT_OUT_V1",
   "SHOVE_HAPENNY_V1",
   "SINGLES_V1",
@@ -108,6 +110,7 @@ const VISUAL_RULESETS = [
   "BOWLING_DARTS_V1",
   "BOWLS_DARTS_V1",
   "BULL_500_V1",
+  "BULL_500_V2",
   "CASTLE_V1",
   "CRICKET_V1",
   "CRICKET_V2",
@@ -141,6 +144,7 @@ const VISUAL_RULESETS = [
   "SHANGHAI_V1",
   "SHANGHAI_V2",
   "SHANGHAI_V3",
+  "SHANGHAI_V4",
   "SHOOT_OUT_V1",
   "SHOVE_HAPENNY_V1",
   "SINGLES_V1",
@@ -214,6 +218,7 @@ describe("supportsMode", () => {
     "SHANGHAI_V1",
     "SHANGHAI_V2",
     "SHANGHAI_V3",
+    "SHANGHAI_V4",
     "AROUND_THE_CLOCK_V1",
     "AROUND_THE_CLOCK_V2",
     "CRICKET_V1",
@@ -227,6 +232,7 @@ describe("supportsMode", () => {
     "FIVES_V1",
     "ACE_V1",
     "BULL_500_V1",
+    "BULL_500_V2",
   ] as const)(
     "gives %s RECREATIONAL + DETAILED_DARTS, not ANALYTICS + DETAILED_DARTS",
     (rulesetVersionKey) => {
@@ -247,7 +253,7 @@ describe("supportsMode", () => {
     },
   );
 
-  it.each(["SHANGHAI_V2", "SHANGHAI_V3"] as const)(
+  it.each(["SHANGHAI_V2", "SHANGHAI_V3", "SHANGHAI_V4"] as const)(
     "gives %s the same pairs as SHANGHAI_V1",
     (key) => {
       expect(supportsMode(key, "RECREATIONAL", "DETAILED_DARTS")).toBe(true);
@@ -315,6 +321,7 @@ describe("RULESET_DARTBOT", () => {
       "SHANGHAI_V1",
       "SHANGHAI_V2",
       "SHANGHAI_V3",
+      "SHANGHAI_V4",
       "SINGLES_V1",
       "SINGLES_V3",
       "SINGLES_V4",
@@ -365,7 +372,7 @@ describe("supportsDartbot", () => {
     expect(supportsDartbot("SCORE_TRAINING_V2")).toBe(true);
   });
 
-  it.each(["SHANGHAI_V2", "SHANGHAI_V3"] as const)(
+  it.each(["SHANGHAI_V2", "SHANGHAI_V3", "SHANGHAI_V4"] as const)(
     "accepts %s, now that its 2-seat admission is wired (D259)",
     (key) => {
       expect(supportsDartbot(key)).toBe(true);
@@ -617,6 +624,17 @@ describe("BULL_500_V1", () => {
 
   it("has no dartbot", () => {
     expect(supportsDartbot("BULL_500_V1")).toBe(false);
+  });
+});
+
+describe("BULL_500_V2", () => {
+  it("shares V1's pairs, game type and tag", () => {
+    expect(RULESET_CAPABILITIES.BULL_500_V2).toEqual(
+      RULESET_CAPABILITIES.BULL_500_V1,
+    );
+    expect(GAME_TYPE_BY_RULESET.BULL_500_V2).toBe("BULL_500");
+    expect(STATS_TAGS.BULL_500_V2).toEqual(["board"]);
+    expect(supportsDartbot("BULL_500_V2")).toBe(false);
   });
 });
 

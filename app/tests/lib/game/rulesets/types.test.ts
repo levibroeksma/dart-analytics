@@ -9,6 +9,7 @@ import {
   ACE_ROUNDS_MIN,
   AceConfig,
   Bull500Config,
+  Bull500V2Config,
   GotchaConfig,
   OversConfig,
   KnockoutConfig,
@@ -61,6 +62,7 @@ import {
   ScoreTrainingV2Config,
   ShanghaiV2Config,
   ShanghaiV3Config,
+  ShanghaiV4Config,
   SinglesConfig,
   SinglesV2Config,
   SinglesV3Config,
@@ -825,6 +827,44 @@ describe("RULESET_CONFIGS SHANGHAI_V2", () => {
   });
 });
 
+describe("ShanghaiV4Config", () => {
+  const timed = {
+    difficulty: "NORMAL",
+    range_start: 1,
+    range_end: 10,
+    instant_win: false,
+    duration_type: "MINUTES",
+    duration_value: 10,
+  };
+  const issuePaths = (config: unknown) =>
+    ShanghaiV4Config.safeParse(config).error?.issues.map((issue) => issue.path);
+
+  it("registers SHANGHAI_V4", () => {
+    expect(RULESET_CONFIGS.SHANGHAI_V4).toBe(ShanghaiV4Config);
+  });
+
+  it("accepts 3 and 30 minutes, and either win rule without a clock", () => {
+    for (const duration_value of [3, 30])
+      expect(issuePaths({ ...timed, duration_value })).toBeUndefined();
+    const untimed = { duration_type: "UNTIMED", duration_value: null };
+    for (const instant_win of [true, false])
+      expect(issuePaths({ ...timed, ...untimed, instant_win })).toBeUndefined();
+  });
+
+  it("refuses a timed game with instant win, on instant_win", () => {
+    expect(issuePaths({ ...timed, instant_win: true })).toEqual([
+      ["instant_win"],
+    ]);
+  });
+
+  it("refuses minutes outside the bounds, on duration_value", () => {
+    for (const duration_value of [2, 31, null])
+      expect(issuePaths({ ...timed, duration_value })).toEqual([
+        ["duration_value"],
+      ]);
+  });
+});
+
 describe("ShanghaiV3Config", () => {
   const valid = {
     difficulty: "NORMAL",
@@ -1166,6 +1206,47 @@ describe("FivesConfig", () => {
     expect(RULESET_CONFIGS.FIVES_V1).toBe(FivesConfig);
     expect(FivesConfig.safeParse({}).success).toBe(true);
     expect(FivesConfig.safeParse({ target: 61 }).success).toBe(false);
+  });
+});
+
+describe("Bull500V2Config", () => {
+  const untimed = {
+    target: 500,
+    live_number: 20,
+    duration_type: "UNTIMED",
+    duration_value: null,
+  } as const;
+
+  it("is registered as BULL_500_V2 and keeps V1's locked rules", () => {
+    expect(RULESET_CONFIGS.BULL_500_V2).toBe(Bull500V2Config);
+    expect(Bull500V2Config.safeParse(untimed).success).toBe(true);
+    expect(Bull500V2Config.safeParse({ ...untimed, target: 300 }).success).toBe(
+      false,
+    );
+    expect(Bull500V2Config.safeParse({ ...untimed, extra: 1 }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a V1 config, which carries no duration", () => {
+    expect(
+      Bull500V2Config.safeParse({ target: 500, live_number: 20 }).success,
+    ).toBe(false);
+  });
+
+  it("toSnapshot camel-cases every key", () => {
+    expect(
+      toSnapshot("BULL_500_V2", {
+        ...untimed,
+        duration_type: "MINUTES",
+        duration_value: 10,
+      }),
+    ).toEqual({
+      target: 500,
+      liveNumber: 20,
+      durationType: "MINUTES",
+      durationValue: 10,
+    });
   });
 });
 

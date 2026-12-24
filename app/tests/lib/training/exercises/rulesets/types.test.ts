@@ -568,6 +568,20 @@ describe("EXACT_TOTAL_V1 config", () => {
   });
 });
 
+describe("CRICKET_NUMBERS_V1 and DOUBLE_DOWN_V1 configs", () => {
+  it("Cricket Numbers takes the empty config; its numbers and marks are fixed", () => {
+    expect(EXERCISE_RULESET_CONFIGS.CRICKET_NUMBERS_V1).toBe(EmptyV1Config);
+  });
+
+  it("Double Down takes a 32-bit draw seed and nothing else", () => {
+    const schema = EXERCISE_RULESET_CONFIGS.DOUBLE_DOWN_V1;
+    expect(schema.safeParse({ drawSeed: 0 }).success).toBe(true);
+    expect(schema.safeParse({ drawSeed: 2 ** 32 }).success).toBe(false);
+    expect(schema.safeParse({}).success).toBe(false);
+    expect(schema.safeParse({ drawSeed: 1, minStart: 2 }).success).toBe(false);
+  });
+});
+
 describe("EXERCISE_RULESET_CONFIGS", () => {
   it("rejects a config that is not an object under every registered key", () => {
     for (const schema of Object.values(EXERCISE_RULESET_CONFIGS)) {

@@ -53,6 +53,8 @@ const ENGINE_FAMILIES: readonly [
   ["jdcChallengeEngine", "jdcChallenge"],
   ["closeSequenceEngine", "hitCount"],
   ["exactTotalEngine", "freeAim"],
+  ["cricketNumbersEngine", "marks"],
+  ["doubleDownEngine", "freeAim"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */

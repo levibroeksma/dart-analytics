@@ -6,16 +6,18 @@
  * wrapper that hides it.
  * @param {{ min: number; max: number }} minutes Minutes slider bounds
  * @param {number} defaultMinutes Minutes shown before a value is typed
- * @param {string} hint Hint under the slider
+ * @param {string} [hint] Hint under the slider
+ * @param {string} [toggleHint] Alpine expression for the hint under the toggle
  */
 interface Props {
   minutes: { min: number; max: number };
   defaultMinutes: number;
-  hint: string;
+  hint?: string;
+  toggleHint?: string;
 }
 
 // Props
-const { minutes, defaultMinutes, hint }: Props = Astro.props;
+const { minutes, defaultMinutes, hint, toggleHint }: Props = Astro.props;
 
 // Components
 import RangeSlider from "@components/forms/RangeSlider.astro";
@@ -30,6 +32,7 @@ import { TIMED_RUN_DURATIONS } from "@lib/game/timed-run-duration";
     label="DURATION"
     model="durationType"
     options={TIMED_RUN_DURATIONS}
+    hint={toggleHint}
   />
   <template x-if="durationType === 'MINUTES'">
     <RangeSlider

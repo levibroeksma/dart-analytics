@@ -2,6 +2,7 @@ import {
   accuracyDisplay,
   checkoutPercentageDisplay,
   dartsPerSuccessDisplay,
+  marksPerVisitDisplay,
 } from "@lib/game/play-visit-stats";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { targetScoringTargetLabel } from "@modules/training/exercises/target-scoring.engine.module";
@@ -33,6 +34,8 @@ import type {
   JdcChallengeState,
   CloseSequenceState,
   ExactTotalState,
+  CricketNumbersState,
+  DoubleDownState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -41,9 +44,11 @@ import type {
   ScoreTrainingSeatResult,
   OneTwentyOneSeatResult,
   AroundTheClockSeatResult,
+  ShanghaiSeatResult,
   Bobs27SeatResult,
   FiveOhOneSeatResult,
   SinglesTrainingSeatResult,
+  Bull500SeatResult,
   DoublesTrainingSeatResult,
 } from "@lib/types";
 
@@ -316,16 +321,23 @@ export function summariseCheckoutSequence(
 export function summariseRandomCheckout(
   state: RandomCheckoutState,
 ): RoutineStepSummary {
-  const { checkouts, attempts, darts } = stepMetrics(
-    "RANDOM_CHECKOUT",
-    state,
-    NO_FACTS,
-  );
-  return {
-    stepKey: "RANDOM_CHECKOUT",
-    label: "Random Checkout",
-    rows: checkoutRows(checkouts, attempts, darts),
-  };
+  return endlessCheckoutSummary("RANDOM_CHECKOUT", "Random Checkout", state);
+}
+
+/** Double Down's result: its checkouts, with the rate over judged tries. */
+export function summariseDoubleDown(
+  state: DoubleDownState,
+): RoutineStepSummary {
+  return endlessCheckoutSummary("DOUBLE_DOWN", "Double Down", state);
+}
+
+function endlessCheckoutSummary(
+  stepKey: "RANDOM_CHECKOUT" | "DOUBLE_DOWN",
+  label: string,
+  state: RandomCheckoutState | DoubleDownState,
+): RoutineStepSummary {
+  const { checkouts, attempts, darts } = stepMetrics(stepKey, state, NO_FACTS);
+  return { stepKey, label, rows: checkoutRows(checkouts, attempts, darts) };
 }
 
 /**
@@ -515,6 +527,21 @@ export function summariseAroundTheClock(
   };
 }
 
+/** Reads Shanghai's own results snapshot: finished runs, the best of them and accuracy. */
+export function summariseShanghai(
+  seat: ShanghaiSeatResult,
+): RoutineStepSummary {
+  return {
+    stepKey: "GAME:SHANGHAI_V4",
+    label: "Shanghai",
+    rows: [
+      { label: "Runs", value: String(seat.runs ?? 0) },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
+      { label: "Accuracy", value: seat.accuracy },
+    ],
+  };
+}
+
 /** Reuses Bob's 27's own results snapshot: the final score, the double reached and the hit rate. */
 export function summariseBobs27(seat: Bobs27SeatResult): RoutineStepSummary {
   return {
@@ -568,6 +595,26 @@ export function summariseSinglesTraining(
       },
       { label: "Best run", value: timed ? String(timed.bestRun) : NO_VALUE },
       { label: "Accuracy", value: accuracy },
+    ],
+  };
+}
+
+/**
+ * Reuses Bull 500's own results snapshot. A routine step is always timed, so
+ * the runs completed and the best run are the result; an untimed seat reads
+ * as a dash.
+ */
+export function summariseBull500(seat: Bull500SeatResult): RoutineStepSummary {
+  return {
+    stepKey: "GAME:BULL_500_V2",
+    label: "Bull 500",
+    rows: [
+      {
+        label: "Runs completed",
+        value: seat.runs === null ? NO_VALUE : String(seat.runs),
+      },
+      { label: "Best run", value: seat.bestRun ?? NO_VALUE },
+      { label: "Useful unlocks", value: seat.usefulUnlockRate },
     ],
   };
 }
@@ -813,6 +860,24 @@ export function summariseExactTotal(
         label: "Darts per success",
         value: dartsPerSuccessDisplay(successDarts, successes),
       },
+      { label: "Darts", value: String(darts) },
+    ],
+  };
+}
+
+/** Cricket Numbers' result: numbers closed over every lap, full laps, and the marks scored per visit. */
+export function summariseCricketNumbers(
+  state: CricketNumbersState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("CRICKET_NUMBERS", state, NO_FACTS);
+  const { closed, marks, darts } = metrics;
+  return {
+    stepKey: "CRICKET_NUMBERS",
+    label: "Cricket Numbers",
+    rows: [
+      { label: "Closed", value: String(closed) },
+      { label: "Laps", value: String(state.laps) },
+      { label: "Marks per visit", value: marksPerVisitDisplay(marks, darts) },
       { label: "Darts", value: String(darts) },
     ],
   };

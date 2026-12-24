@@ -153,6 +153,7 @@ import type {
   KillerSnapshot,
   FivesSnapshot,
   Bull500Snapshot,
+  Bull500V2Snapshot,
   GotchaSnapshot,
   OversSnapshot,
   KnockoutSnapshot,
@@ -193,6 +194,8 @@ import type {
   DoublesTrainingSnapshot,
   ShanghaiSnapshot,
   ShanghaiV2Snapshot,
+  ShanghaiV3Snapshot,
+  ShanghaiV4Snapshot,
   OneTwentyOneSnapshot,
   AroundTheClockV2Snapshot,
   AroundTheClockV3Snapshot,
@@ -853,7 +856,10 @@ export type TacticsSetupContext = PresetSetupContext;
 export type MickeyMouseSetupContext = PresetSetupContext;
 
 /** Bull 500 setup: one seat, every rule shown and locked. */
-export type Bull500SetupContext = PresetSetupContext;
+export type Bull500SetupContext = PresetSetupContext & {
+  durationType: Bull500V2Snapshot["durationType"];
+  durationValue: number | string | null;
+};
 
 /** Gotcha setup: Start needs a guest seated (the setup screens seat one guest). */
 export type GotchaSetupContext = PresetSetupContext & {
@@ -1607,7 +1613,7 @@ export type FivesResultsSnapshot = {
   seats: FivesSeatResult[];
 };
 
-/** One seat's Bull 500 result: final total, visits and darts to the target, best visit and the useful unlock rate (whole percent of visits with a bull on dart 1 or 2). */
+/** One seat's Bull 500 result: final total, visits and darts thrown, best visit and the useful unlock rate (whole percent of visits with a bull on dart 1 or 2); a timed session adds its completed runs and best run, both null untimed. */
 export type Bull500SeatResult = {
   participantRef: string;
   sideKey: string;
@@ -1616,9 +1622,11 @@ export type Bull500SeatResult = {
   darts: number;
   bestVisit: number;
   usefulUnlockRate: string;
+  runs: number | null;
+  bestRun: string | null;
 };
 
-/** Stored final snapshot of a Bull 500 session; `winningSideKey` is the seat that reached 500. */
+/** Stored final snapshot of a Bull 500 session; `winningSideKey` is the seat that reached 500, null when timed. */
 export type Bull500ResultsSnapshot = {
   status: "COMPLETE";
   winningSideKey: string | null;
@@ -2328,10 +2336,17 @@ export type FivesPlayContext = PlayLifecycleContext<
 
 /** Alpine context of the Bull 500 play page: play lifecycle plus the ring picker. */
 export type Bull500PlayContext = PlayLifecycleContext<
-  Bull500Snapshot,
+  Bull500Snapshot | Bull500V2Snapshot,
   Bull500Engine,
   Bull500ResultsSnapshot
 > & {
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  isTimed(this: Bull500PlayContext): boolean;
+  remainingLabel(this: Bull500PlayContext): string;
+  finishIfExpired(this: Bull500PlayContext): Promise<void>;
+  togglePause(this: Bull500PlayContext): void;
+  destroy(this: Bull500PlayContext): void;
   starterOpen: boolean;
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
@@ -3185,7 +3200,17 @@ export type ShanghaiSetupContext = PresetSetupContext & {
   difficulty: "NORMAL" | "HARD";
   range: "1-20" | "1-10" | "1-7" | "11-20" | "13-20";
   winRule: "INSTANT" | "SCORE_ONLY";
+  durationType: ShanghaiV4Snapshot["durationType"];
+  durationValue: number | null;
+  isTimed(): boolean;
 };
+
+/** The play snapshot of any Shanghai ruleset version. */
+export type ShanghaiConfigSnapshot =
+  | ShanghaiSnapshot
+  | ShanghaiV2Snapshot
+  | ShanghaiV3Snapshot
+  | ShanghaiV4Snapshot;
 
 /**
  * 121 keeps a hand-written setup context, like `501`/Score Training, rather
@@ -3352,6 +3377,10 @@ export type ShanghaiSeatResult = {
   trebles: number;
   doubles: number;
   singles: number;
+  /** Finished runs, the best of them and the number reached: a timed game only. */
+  runs?: number;
+  bestRun?: string;
+  targetAtEnd?: string;
 };
 
 /** `status` mirrors the match-level `ShanghaiState.status`, not any one
@@ -3366,7 +3395,7 @@ export type ShanghaiResultsSnapshot = {
 };
 
 export type ShanghaiPlayContext = PlayLifecycleContext<
-  ShanghaiSnapshot | ShanghaiV2Snapshot,
+  ShanghaiConfigSnapshot,
   ShanghaiEngine,
   ShanghaiResultsSnapshot
 > & {
@@ -3376,6 +3405,13 @@ export type ShanghaiPlayContext = PlayLifecycleContext<
   playAgainStarter: 0 | 1 | null;
   requestPlayAgain(): unknown;
   playAgainStarterOptions(): StarterStepOptions;
+  timer: SegmentTimer | null;
+  $watch(key: "$store.game.timerExpired", callback: () => void): void;
+  remainingLabel(this: ShanghaiPlayContext): string;
+  finishIfExpired(): Promise<void>;
+  isTimed(this: ShanghaiPlayContext): boolean;
+  bestRunFor(this: ShanghaiPlayContext, seatRef: string): string;
+  bestRun(this: ShanghaiPlayContext): string;
   visitMarkers(this: ShanghaiPlayContext): BoardMarker[];
   recordDart(
     this: ShanghaiPlayContext,

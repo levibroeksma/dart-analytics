@@ -5,7 +5,10 @@ import { closedBeds } from "@modules/game/shove-hapenny.engine.module";
 import { bedMarks } from "@lib/game/shove-hapenny-seats";
 import { blackjackRankLabel } from "@lib/game/blackjack-darts-seats";
 import { pokerHandLabel } from "@lib/game/poker-darts-seats";
-import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
+import {
+  bull500Unlocked,
+  bull500VisitPoints,
+} from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
 import { knockoutResultLabel } from "@lib/game/knockout-seats";
@@ -1065,11 +1068,11 @@ const INDY_500 = totalRacePresenter<Indy500SeatState>(
  * hit but no scoring dart followed, else `Scored`.
  */
 const BULL_500 = totalRacePresenter<Bull500SeatState>(
-  (turn, prior, seat) => {
-    if (seat.total > prior.total) return "Scored";
+  (turn) => {
+    if (bull500VisitPoints(turn.darts) > 0) return "Scored";
     return bull500Unlocked(turn.darts) ? "Bull" : "Locked";
   },
-  (_turn, prior, seat) => seat.total - prior.total,
+  (turn) => bull500VisitPoints(turn.darts),
 );
 
 /**
@@ -1240,6 +1243,8 @@ const DARTS_METRIC_KEY: Record<DartExerciseKind, string> = {
   JDC_CHALLENGE: "darts",
   CLOSE_SEQUENCE: "darts",
   EXACT_TOTAL: "darts",
+  CRICKET_NUMBERS: "darts",
+  DOUBLE_DOWN: "darts",
 };
 
 /** One dart exercise kind's `EngineFacts`, rebuilt from its own replayed turns -- real facts, unlike the per-turn cell's `NO_FACTS` shortcut, since the session line's "hits" (Switching) must be the true count. */

@@ -192,11 +192,16 @@ export type ShanghaiSeatState = SeatState & {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  /** A timed game's finished runs, and the sum of their scores; absent when untimed. */
+  runs?: RunTally;
+  banked?: number;
 };
 
 export type ShanghaiState = MultiSeatState<ShanghaiSeatState> & {
   status: "IN_PROGRESS" | "SHANGHAI" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
+  /** Set once a timed game's clock has ended. */
+  timerExpired?: boolean;
 };
 
 /** Shanghai's Track extras: the open visit's hit zones (`null` per miss) and whether the seat hit a Shanghai. */
@@ -206,6 +211,8 @@ export type ShanghaiTrackExt = {
   rangeStart: number;
   rangeEnd: number;
   instantWin: boolean;
+  runs: RunTally | null;
+  banked: number;
 };
 
 /**
@@ -1188,12 +1195,27 @@ export type Bull500SeatState = SeatState & {
   openTotal: number;
   dartsInVisit: number;
   unlocked: boolean;
+  timed?: Bull500TimedRuns;
 };
 
-/** Bull 500's folded state: the seat and the outcome; the game ends at the close of the visit that reaches 500. */
+/**
+ * A timed Bull 500 seat's runs: `run` is the one on the board, counted from 1,
+ * `completed` the runs that reached 500, `bestVisits` the fewest visits of a
+ * completed run (null before one) and `bestTotal` the highest total any run
+ * reached.
+ */
+export type Bull500TimedRuns = {
+  run: number;
+  completed: number;
+  bestVisits: number | null;
+  bestTotal: number;
+};
+
+/** Bull 500's folded state: the seat and the outcome. An untimed game ends at the close of the visit that reaches 500, a timed one at the first closed visit after expiry. */
 export type Bull500State = MultiSeatState<Bull500SeatState> & {
   status: "IN_PROGRESS" | "COMPLETE";
   winningSideKey: string | null;
+  timerExpired: boolean;
   seats: Bull500SeatState[];
 };
 

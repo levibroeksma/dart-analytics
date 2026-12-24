@@ -63,6 +63,7 @@ import { tuodEngineFactory } from "@modules/game/tuod.engine.module";
 import {
   shanghaiEngineFactory,
   shanghaiV3EngineFactory,
+  shanghaiV4EngineFactory,
 } from "@modules/game/shanghai.engine.module";
 import {
   aroundTheClockEngineFactory,
@@ -773,6 +774,27 @@ describe("summarizeProgress — SHANGHAI", () => {
     });
   });
 
+  it("SHANGHAI_V4 names the run of a timed game", () => {
+    const config = {
+      seats: DUO.slice(0, 1),
+      difficulty: "NORMAL" as const,
+      rangeStart: 19,
+      rangeEnd: 20,
+      instantWin: false,
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    const facts = factsAfter(
+      shanghaiV4EngineFactory,
+      config,
+      Array<typeof MISS>(9).fill(MISS),
+    );
+    expect(summarizeProgress("SHANGHAI_V4", config, facts)).toEqual({
+      detail: "Run 2 · Round 2 of 2",
+      big: { value: "20", label: "TARGET" },
+    });
+  });
+
   it("SHANGHAI_V2 shares the summary", () => {
     expect(
       summarizeProgress(
@@ -1066,6 +1088,30 @@ describe("summarizeProgress — BULL_500_V1", () => {
       value: "40",
       label: "POINTS",
     });
+  });
+});
+
+describe("summarizeProgress — BULL_500_V2", () => {
+  const config = {
+    target: 500 as const,
+    liveNumber: 20 as const,
+    durationType: "MINUTES" as const,
+    durationValue: 10,
+    seats: [YOU],
+  };
+
+  it("names the run on the board while timed", () => {
+    expect(summarizeProgress("BULL_500_V2", config, EMPTY_FACTS)).toEqual({
+      detail: "Solo · Run 1",
+      big: { value: "0", label: "POINTS" },
+    });
+  });
+
+  it("reads First to 500 untimed", () => {
+    const untimed = { ...config, durationType: "UNTIMED", durationValue: null };
+    expect(
+      summarizeProgress("BULL_500_V2", untimed as never, EMPTY_FACTS)?.detail,
+    ).toBe("Solo · First to 500");
   });
 });
 

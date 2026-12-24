@@ -11,6 +11,7 @@ import { killerValidator } from "./killer/killer.validator";
 import { aceValidator } from "./ace/ace.validator";
 import { fivesValidator } from "./fives/fives.validator";
 import { bull500Validator } from "./bull-500/bull-500.validator";
+import { bull500V2Validator } from "./bull-500/bull-500.validator";
 import { indy500Validator } from "./indy-500/indy-500.validator";
 import { castleValidator } from "./castle/castle.validator";
 import { englishCricketValidator } from "./english-cricket/english-cricket.validator";
@@ -60,6 +61,7 @@ import { scoreTrainingV2Validator } from "./score-training/score-training.valida
 import { shanghaiValidator } from "./shanghai/shanghai.validator";
 import { shanghaiV2Validator } from "./shanghai/shanghai.validator";
 import { shanghaiV3Validator } from "./shanghai/shanghai.validator";
+import { shanghaiV4Validator } from "./shanghai/shanghai.validator";
 import { singlesTrainingValidator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV2Validator } from "./singles-training/singles-training.validator";
 import { singlesTrainingV3Validator } from "./singles-training/singles-training.validator";
@@ -88,6 +90,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SHANGHAI_V1: shanghaiValidator,
   SHANGHAI_V2: shanghaiV2Validator,
   SHANGHAI_V3: shanghaiV3Validator,
+  SHANGHAI_V4: shanghaiV4Validator,
   "121_V1": oneTwentyOneValidator,
   "121_V2": oneTwentyOneV2Validator,
   "121_V3": oneTwentyOneV3Validator,
@@ -105,6 +108,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   FIVES_V1: fivesValidator,
   ACE_V1: aceValidator,
   BULL_500_V1: bull500Validator,
+  BULL_500_V2: bull500V2Validator,
   INDY_500_V1: indy500Validator,
   CASTLE_V1: castleValidator,
   ENGLISH_CRICKET_V1: englishCricketValidator,

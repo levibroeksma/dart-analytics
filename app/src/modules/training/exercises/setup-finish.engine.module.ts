@@ -12,7 +12,7 @@ import {
   NO_INTENT,
   sumDartScores,
 } from "@modules/game/turn-log.module";
-import { checkoutRunExercise } from "./checkout-exercise-spec.module";
+import { configuredCheckoutRun } from "./checkout-exercise-spec.module";
 import type { CheckoutRunRules } from "./interfaces";
 
 /** What the first two darts must total before the finish dart is thrown. */
@@ -59,11 +59,11 @@ function setupFinishRules(
   };
 }
 
-const run = checkoutRunExercise({
+const run = configuredCheckoutRun({
   exerciseRulesetVersionKey: "SETUP_FINISH_V1",
-  firstTarget: 0,
+  firstTarget: () => 0,
   initialExt: null,
-  parse: (config: SetupFinishConfigData) => SetupFinishV1Config.parse(config),
+  parse: (config) => SetupFinishV1Config.parse(config),
   rules: setupFinishRules,
   project: (seat, turns, config) => ({
     targetIndex: seat.target,

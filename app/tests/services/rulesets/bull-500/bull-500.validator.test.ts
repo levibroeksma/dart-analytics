@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { bull500Validator } from "@services/rulesets/bull-500/bull-500.validator";
+import {
+  bull500V2Validator,
+  bull500Validator,
+} from "@services/rulesets/bull-500/bull-500.validator";
 import type { DartFactInput } from "@routes/types";
 
 const LOCKED = { target: 500, live_number: 20 };
@@ -43,6 +46,34 @@ const validate = (darts: DartFactInput[][]) =>
     batch: batchWithTurns(darts),
     existingTurnCounts: {},
   });
+
+describe("bull500V2Validator", () => {
+  const timed = { ...LOCKED, duration_type: "MINUTES", duration_value: 10 };
+
+  it.each([
+    ["untimed", { ...timed, duration_type: "UNTIMED", duration_value: null }],
+    ["10 minutes", timed],
+  ])("accepts a session that is %s", (_label, config) => {
+    expect(
+      bull500V2Validator.validateConfig({
+        config,
+        captureModeKey: "ANALYTICS",
+        inputModeKey: "VISUAL_BOARD",
+      }).valid,
+    ).toBe(true);
+  });
+
+  it("takes a batch that runs on past one 500", () => {
+    const visit = [t20, { ...t20, sequence: 2 }, { ...t20, sequence: 3 }];
+    expect(
+      bull500V2Validator.validateBatch({
+        config: timed,
+        batch: batchWithTurns(Array.from({ length: 12 }, () => visit)),
+        existingTurnCounts: {},
+      }).valid,
+    ).toBe(true);
+  });
+});
 
 describe("bull500Validator.validateConfig", () => {
   it.each([

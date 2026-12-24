@@ -2,19 +2,42 @@
 import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
 import SinglePlayerSummary from "@components/layout/games/SinglePlayerSummary.astro";
 
-const STAT_ROWS = [
-  { label: "Total", key: "total", hero: true, skeletonWidth: "w-28" },
-  { label: "Visits", key: "visits", side: true, skeletonWidth: "w-11" },
-  { label: "Darts", key: "darts", side: true, skeletonWidth: "w-11" },
+const VISITS_ROW = { label: "Visits", key: "visits", skeletonWidth: "w-11" };
+const DARTS_ROW = { label: "Darts", key: "darts", skeletonWidth: "w-11" };
+const VISIT_ROWS = [
   { label: "Best visit", key: "bestVisit", skeletonWidth: "w-11" },
   {
     label: "Useful unlocks",
     key: "usefulUnlockRate",
     skeletonWidth: "w-14",
   },
-] as const;
+];
+const STAT_ROWS = [
+  { label: "Total", key: "total", hero: true, skeletonWidth: "w-28" },
+  { ...VISITS_ROW, side: true },
+  { ...DARTS_ROW, side: true },
+  ...VISIT_ROWS,
+];
+const TIMED_ROWS = [
+  { label: "Runs completed", key: "runs", hero: true, skeletonWidth: "w-11" },
+  { label: "Best run", key: "bestRun", side: true, skeletonWidth: "w-20" },
+  { ...DARTS_ROW, side: true },
+  VISITS_ROW,
+  ...VISIT_ROWS,
+];
+/** One summary per kind of session; exactly one `when` holds at a time. */
+const SUMMARIES = [
+  { when: "isTimed()", rows: TIMED_ROWS },
+  { when: "!isTimed()", rows: STAT_ROWS },
+];
 ---
 
 <ResultsModalShell overline="Bull 500 · Summary">
-  <SinglePlayerSummary statRows={STAT_ROWS} />
+  {SUMMARIES.map(({ when, rows }) => (
+    <template x-if={when}>
+      <div class="contents">
+        <SinglePlayerSummary statRows={rows} />
+      </div>
+    </template>
+  ))}
 </ResultsModalShell>

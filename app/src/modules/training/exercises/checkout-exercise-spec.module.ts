@@ -11,6 +11,7 @@ import {
 } from "./dart-exercise-shell.module";
 import type {
   CheckoutRunDefinition,
+  ConfiguredCheckoutRunDefinition,
   DartExerciseEngineClass,
 } from "./interfaces";
 import type { CheckoutRunState } from "./types";
@@ -21,28 +22,26 @@ import type { CheckoutRunState } from "./types";
  * the extending class under the ruleset key. The run ends on its own when the
  * rules have no next target, a visit stays open while the kernel shows it
  * open, and `project` adds the exercise's own fields to the shared counters.
+ * The first target, the rules and `project` read the exercise's configuration.
  */
-export function checkoutRunExercise<
-  TExt,
-  TOwn,
-  TConfig extends object = EmptyConfigData,
->(definition: CheckoutRunDefinition<TExt, TOwn, TConfig>) {
+export function configuredCheckoutRun<TConfig, TExt, TOwn>(
+  definition: ConfiguredCheckoutRunDefinition<TConfig, TExt, TOwn>,
+) {
   type State = CheckoutRunState & TOwn;
-  const { rules } = definition;
-  const rulesFor = (config: TConfig) =>
-    typeof rules === "function" ? rules(config) : rules;
   const spec: DartExerciseSpec<TConfig, State> = {
     exerciseRulesetVersionKey: definition.exerciseRulesetVersionKey,
-    parse: (config) =>
-      definition.parse?.(config) ?? (EmptyV1Config.parse(config) as TConfig),
+    parse: definition.parse,
     intent: definition.intent,
     isVisitOpen: (_turn, { dartsInVisit }) => dartsInVisit > 0,
     ends: ({ finishes }) => finishes === 1,
     fold({ turns }, config, expired) {
       const seat = foldCheckoutVisits(
         turns,
-        initialCheckoutSeat(definition.firstTarget, definition.initialExt),
-        { visitsPerAttempt: 1, ...rulesFor(config) },
+        initialCheckoutSeat(
+          definition.firstTarget(config),
+          definition.initialExt,
+        ),
+        { visitsPerAttempt: 1, ...definition.rules(config) },
       );
       const finished = seat.status === "DONE";
       return {
@@ -60,4 +59,16 @@ export function checkoutRunExercise<
     register: (Named: DartExerciseEngineClass<TConfig, State>) =>
       registerDartExercise(spec, Named),
   };
+}
+
+/** `configuredCheckoutRun` for an exercise with nothing to configure. */
+export function checkoutRunExercise<TExt, TOwn>(
+  definition: CheckoutRunDefinition<TExt, TOwn>,
+) {
+  return configuredCheckoutRun<EmptyConfigData, TExt, TOwn>({
+    ...definition,
+    parse: (config) => EmptyV1Config.parse(config),
+    firstTarget: () => definition.firstTarget,
+    rules: () => definition.rules,
+  });
 }

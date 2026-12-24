@@ -902,6 +902,29 @@ describe("REPLAY_PRESENTERS.BULL_500", () => {
     ).toEqual(["40", "Scored", "120"]);
   });
 
+  it("books the visit that opens a new timed run at its own points", () => {
+    const { seats } = config;
+    const timed = {
+      target: 500 as const,
+      liveNumber: 20 as const,
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+      seats,
+    };
+    const engine = new Bull500Engine(timed);
+    for (let visit = 0; visit < 5; visit++)
+      for (const dart of [bull, t20, t20]) engine.record(dart);
+    const before = engine.state();
+    for (const dart of [bull, t20, hit(null, "MISS")]) engine.record(dart);
+    const cells = REPLAY_PRESENTERS.BULL_500.turn(
+      { turn: engine.facts().turns[5], before, after: engine.state() },
+      timed,
+    );
+    expect(
+      cells.map((cell) => (cell.kind === "value" ? cell.value : "")),
+    ).toEqual(["60", "Scored", "60"]);
+  });
+
   it("ends the session line on the seat's total", () => {
     const engine = new Bull500Engine(config);
     for (const dart of [bull, t20, t20]) engine.record(dart);

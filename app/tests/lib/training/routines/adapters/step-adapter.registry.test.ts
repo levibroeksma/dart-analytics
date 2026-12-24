@@ -43,6 +43,8 @@ describe("step adapter registry", () => {
         "JDC_CHALLENGE",
         "CLOSE_SEQUENCE",
         "EXACT_TOTAL",
+        "CRICKET_NUMBERS",
+        "DOUBLE_DOWN",
         ...Object.keys(ROUTINE_GAME_STEPS).map((k) => `GAME:${k}`),
       ].sort(),
     );
@@ -163,6 +165,12 @@ describe("step adapter registry", () => {
     expect(adapter.panel).toBe("around-the-clock");
   });
 
+  it("resolves the Bull 500 step to its own header and panel", () => {
+    const adapter = resolveStepAdapter("GAME:BULL_500_V2")!;
+    expect(adapter.headerLabel).toBe("bull 500");
+    expect(adapter.panel).toBe("bull-500");
+  });
+
   it("resolves the Doubles Training step to its own header and panel", () => {
     const adapter = resolveStepAdapter("GAME:DOUBLES_TRAINING_V3")!;
     expect(adapter.headerLabel).toBe("doubles");
@@ -192,17 +200,21 @@ describe("STEP_ADAPTERS titles", () => {
         "CHECKOUT_SEQUENCE": "Catch 40",
         "CHECKOUT_TIERS": "Hubbe",
         "CLOSE_SEQUENCE": "Mikko's Megatrain",
+        "CRICKET_NUMBERS": "Cricket Numbers",
         "DOUBLES_COUNTDOWN": "420",
         "DOUBLES_LOCK": "Doubles Lock",
         "DOUBLES_SNAKES_LADDERS": "Doubles Snakes & Ladders",
+        "DOUBLE_DOWN": "Double Down",
         "DOUBLE_PATTERN": "Double Pattern",
         "EXACT_TOTAL": "Nine Dart Century",
         "GAME:121_V2": "121",
         "GAME:501_V3": "Speed 501",
         "GAME:AROUND_THE_CLOCK_V2": "Around the Clock",
         "GAME:BOBS27_V3": "Bob's 27",
+        "GAME:BULL_500_V2": "Bull 500",
         "GAME:DOUBLES_TRAINING_V3": "Doubles Training",
         "GAME:SCORE_TRAINING_V1": "Score Training",
+        "GAME:SHANGHAI_V4": "Shanghai",
         "GAME:SINGLES_V5": "Singles Training",
         "GAME:TUOD_V1": "Ten Up One Down",
         "HALVE_IT": "Halve-It",

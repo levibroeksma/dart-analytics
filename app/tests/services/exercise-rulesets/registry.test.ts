@@ -311,3 +311,18 @@ describe("Exact Total (Nine Dart Century) validator", () => {
     expect(exerciseRulesetWritesDarts("EXACT_TOTAL_V1")).toBe(true);
   });
 });
+
+describe("Cricket Numbers and Double Down validators", () => {
+  it.each([
+    ["CRICKET_NUMBERS_V1", {}, { marks: 5 }],
+    ["DOUBLE_DOWN_V1", { drawSeed: 7 }, {}],
+  ])(
+    "resolves %s to a dart-writing validator of its config",
+    (key, good, bad) => {
+      const validator = getExerciseRulesetValidator(key);
+      expect(validator?.validateConfig({ config: good }).ok).toBe(true);
+      expect(validator?.validateConfig({ config: bad }).ok).toBe(false);
+      expect(exerciseRulesetWritesDarts(key)).toBe(true);
+    },
+  );
+});

@@ -2,9 +2,11 @@ import { tuodPlay } from "@lib/game/tuod-play.data";
 import { scoreTrainingPlay } from "@lib/game/score-training-play.data";
 import { oneTwentyOnePlay } from "@lib/game/one-twenty-one-play.data";
 import { aroundTheClockPlay } from "@lib/game/around-the-clock-play.data";
+import { shanghaiPlay } from "@lib/game/shanghai-play.data";
 import { bobs27Play } from "@lib/game/bobs27-play.data";
 import { fiveOhOnePlay } from "@lib/game/five-oh-one-play.data";
 import { singlesTrainingPlay } from "@lib/game/singles-training-play.data";
+import { bull500Play } from "@lib/game/bull-500-play.data";
 import { doublesTrainingPlay } from "@lib/game/doubles-training-play.data";
 import { warmUpAdapter } from "./warm-up.adapter";
 import { switchingAdapter } from "./switching.adapter";
@@ -32,15 +34,19 @@ import { checkoutTiersAdapter } from "./checkout-tiers.adapter";
 import { jdcChallengeAdapter } from "./jdc-challenge.adapter";
 import { closeSequenceAdapter } from "./close-sequence.adapter";
 import { exactTotalAdapter } from "./exact-total.adapter";
+import { cricketNumbersAdapter } from "./cricket-numbers.adapter";
+import { doubleDownAdapter } from "./double-down.adapter";
 import {
   gameAdapter,
   summariseTuodStep,
   summariseScoreTrainingStep,
   summariseOneTwentyOneStep,
   summariseAroundTheClockStep,
+  summariseShanghaiStep,
   summariseBobs27Step,
   summariseFiveOhOneStep,
   summariseSinglesTrainingStep,
+  summariseBull500Step,
   summariseDoublesTrainingStep,
 } from "./game.adapter";
 import type { StepAdapter } from "./interfaces";
@@ -80,6 +86,8 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   JDC_CHALLENGE: jdcChallengeAdapter,
   CLOSE_SEQUENCE: closeSequenceAdapter,
   EXACT_TOTAL: exactTotalAdapter,
+  CRICKET_NUMBERS: cricketNumbersAdapter,
+  DOUBLE_DOWN: doubleDownAdapter,
   "GAME:TUOD_V1": gameAdapter({
     rulesetVersionKey: "TUOD_V1",
     headerLabel: "finishing",
@@ -135,6 +143,22 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
     panel: "singles-training",
     playFactory: singlesTrainingPlay,
     summarise: summariseSinglesTrainingStep,
+  }),
+  "GAME:BULL_500_V2": gameAdapter({
+    rulesetVersionKey: "BULL_500_V2",
+    headerLabel: "bull 500",
+    title: "Bull 500",
+    panel: "bull-500",
+    playFactory: bull500Play,
+    summarise: summariseBull500Step,
+  }),
+  "GAME:SHANGHAI_V4": gameAdapter({
+    rulesetVersionKey: "SHANGHAI_V4",
+    headerLabel: "shanghai",
+    title: "Shanghai",
+    panel: "shanghai",
+    playFactory: shanghaiPlay,
+    summarise: summariseShanghaiStep,
   }),
   "GAME:DOUBLES_TRAINING_V3": gameAdapter({
     rulesetVersionKey: "DOUBLES_TRAINING_V3",
