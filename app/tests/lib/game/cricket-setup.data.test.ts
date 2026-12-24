@@ -312,6 +312,75 @@ describe("cricketSetup", () => {
       );
     });
 
+    it.each([
+      ["12", 12],
+      ["", 10],
+      [45, 30],
+    ])(
+      "selects CRICKET_V3 when Time is picked (%o minutes)",
+      async (picked, minutes) => {
+        const setup = createSetup({
+          presets: [STANDARD_PRESET],
+          durationType: "MINUTES",
+          durationValue: picked,
+        });
+        vi.mocked(sessionsApi.createSession).mockResolvedValue({
+          sessionId: "new-session-id",
+          participants: [
+            {
+              ref: "participant-1",
+              displayName: "Player",
+              participantTypeKey: "PLAYER",
+            },
+          ],
+        } as any);
+        vi.stubGlobal("location", { href: "" });
+
+        await setup.start();
+
+        expect(sessionsApi.createSession).toHaveBeenCalledWith(
+          expect.objectContaining({
+            rulesetVersionKey: "CRICKET_V3",
+            config: {
+              source: "template",
+              templateRef: "tmpl-standard",
+              overrides: { duration_type: "MINUTES", duration_value: minutes },
+            },
+          }),
+        );
+        expect(store.game.startSession).toHaveBeenCalledWith(
+          expect.objectContaining({
+            configSnapshot: expect.objectContaining({
+              durationType: "MINUTES",
+              durationValue: minutes,
+            }),
+          }),
+        );
+      },
+    );
+
+    it("ignores Time once an opponent is seated", async () => {
+      const setup = createSetup({
+        presets: [STANDARD_PRESET],
+        durationType: "MINUTES",
+        guests: [{ displayName: "Guest" }],
+      });
+      vi.mocked(sessionsApi.createSession).mockResolvedValue({
+        sessionId: "new-session-id",
+        participants: [],
+      } as any);
+      vi.stubGlobal("location", { href: "" });
+
+      await setup.start();
+
+      expect(sessionsApi.createSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rulesetVersionKey: "CRICKET_V2",
+          config: { source: "template", templateRef: "tmpl-standard" },
+        }),
+      );
+    });
+
     it("errors when no preset is available", async () => {
       const setup = createSetup({ presets: [] });
       await setup.start();

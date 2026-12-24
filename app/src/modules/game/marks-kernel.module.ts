@@ -3,7 +3,9 @@ import {
   applyMarksDart,
   DARTS_PER_VISIT,
   MARKS_TO_CLOSE,
+  nextMarksRun,
   tallyMarksDart,
+  withMarksRuns,
 } from "./marks-close.module";
 import { activeSeat, seatOf } from "./seat-rota.module";
 import { foldSeatStates, toObservation } from "./seat-state.module";
@@ -12,6 +14,7 @@ import type { DartGameSpec } from "./interfaces";
 import type {
   DartObservation,
   EngineFacts,
+  MarksClock,
   MarksDuelFold,
   MarksDuelSeat,
   MarksGameState,
@@ -97,17 +100,59 @@ export function foldMarksDuel<TSeat extends MarksDuelSeat>(
   return { seats: states, winnerParticipantRef };
 }
 
+/** Whether a timed game is over: the clock has run out and the visit in hand is played out. */
+function isTimedOut(turns: readonly TurnFact[], clock: MarksClock): boolean {
+  const last = turns.at(-1);
+  return clock.expired && last !== undefined && last.completedAt !== null;
+}
+
+/** The clock a marks config asks for; undefined for an untimed one. */
+export function marksClockOf(
+  config: object,
+  expired: boolean,
+): MarksClock | undefined {
+  return "durationType" in config ? { expired } : undefined;
+}
+
+/**
+ * Folds a timed marks game, alone against the clock: closing every objective
+ * banks the run and starts the next on a clean board, and only the clock ends
+ * the game, once the visit in hand is played out.
+ */
+function foldTimedMarks<TSeat extends MarksDuelSeat>(
+  facts: EngineFacts,
+  seats: readonly SeatFact[],
+  rules: MarksRules<TSeat>,
+  clock: MarksClock,
+): MarksGameState<TSeat> {
+  const openingSeat = (seat: SeatFact) =>
+    withMarksRuns(rules.initialSeat(seat));
+  const fresh = openingSeat(seats[0]);
+  return {
+    activeParticipantRef: seats[0].participantRef,
+    status: isTimedOut(facts.turns, clock) ? "COMPLETE" : "IN_PROGRESS",
+    winnerParticipantRef: null,
+    timerExpired: clock.expired,
+    seats: foldSeatStates(facts.turns, seats, openingSeat, (s, o) =>
+      nextMarksRun(soloDart(s, o, rules), fresh),
+    ),
+  };
+}
+
 /**
  * Folds a marks game's whole fact log: one seat on its own, complete once
  * closed out; two seats through `foldMarksDuel`, complete once a seat closes
  * out with points at least equal to its opponent's, and the active seat is
- * then the winner.
+ * then the winner. With a `clock`, one seat plays run after run until it
+ * expires (`foldTimedMarks`).
  */
 export function foldMarks<TSeat extends MarksDuelSeat>(
   facts: EngineFacts,
   seats: readonly SeatFact[],
   rules: MarksRules<TSeat>,
+  clock?: MarksClock,
 ): MarksGameState<TSeat> {
+  if (clock) return foldTimedMarks(facts, seats, rules, clock);
   const turnParticipantRef = activeSeat(
     facts,
     seats,
@@ -139,8 +184,9 @@ export function foldMarks<TSeat extends MarksDuelSeat>(
  * Whether one more dart by the active seat ends the game: alone, it closes
  * the seat out while every other seat is already complete; in a duel, it
  * leaves the thrower closed out with points at least equal to the
- * opponent's. False once the game has ended, or when the active seat is
- * already closed out.
+ * opponent's; against the clock, it closes the visit after time ran out.
+ * False once the game has ended, or when the active seat is already closed
+ * out.
  */
 export function marksWouldComplete<TSeat extends MarksDuelSeat>(
   state: MarksGameState<TSeat>,
@@ -152,6 +198,12 @@ export function marksWouldComplete<TSeat extends MarksDuelSeat>(
     (seat) => seat.participantRef === state.activeParticipantRef,
   );
   const seat = state.seats[index];
+  if (state.timerExpired !== undefined) {
+    return (
+      state.timerExpired &&
+      soloDart(seat, observation, rules).dartsThisVisit === 0
+    );
+  }
   if (state.seats.length === 2) {
     const opponent = state.seats[1 - index];
     const next = applyDuelDart(
@@ -173,7 +225,7 @@ export function marksWouldComplete<TSeat extends MarksDuelSeat>(
 /**
  * A marks game as a game-shell spec: per-seat visits of up to three darts
  * that carry no intent, closed early by the dart that ends the game, which
- * refuses every dart after it.
+ * refuses every dart after it, or by the dart that ends a timed game's run.
  */
 export function marksGameSpec<
   TConfig extends { seats: readonly SeatFact[] },
@@ -187,13 +239,20 @@ export function marksGameSpec<
     rulesetVersionKey: opts.rulesetVersionKey,
     rulesetVersionKeys: opts.rulesetVersionKeys,
     stageOwnership: "PER_SEAT",
-    fold: (facts, config) => foldMarks(facts, config.seats, opts.rules),
+    fold: (facts, config, timerExpired) =>
+      foldMarks(
+        facts,
+        config.seats,
+        opts.rules,
+        marksClockOf(config, timerExpired),
+      ),
     refusal: (state) => (state.status === "COMPLETE" ? GAME_ENDED : null),
     intent: () => NO_INTENT,
     isVisitOpen: (turn, state) =>
       turn.completedAt === null &&
       turn.darts.length < DARTS_PER_VISIT &&
-      state.status !== "COMPLETE",
+      state.status !== "COMPLETE" &&
+      (state.timerExpired === undefined || state.seats[0].dartsThisVisit > 0),
     wouldComplete: (state, input) =>
       marksWouldComplete(state, input, opts.rules),
   };

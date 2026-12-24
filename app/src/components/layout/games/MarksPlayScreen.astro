@@ -23,6 +23,7 @@ import VisitPreview from "@components/layout/games/VisitPreview.astro";
     value: (c) => (c.solo ? c("dartsThrown") : c("points")),
   }}
   soloCaption="DARTS USED"
+  soloCaptionExpr="state()?.seats[0]?.runs && 'DARTS THIS RUN'"
   tiles={[{ label: "Closed", value: (c) => c("closedCount") }]}
   {...props}
 >

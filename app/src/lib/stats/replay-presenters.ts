@@ -1,3 +1,4 @@
+import { MARKS_TO_CLOSE } from "@modules/game/marks-close.module";
 import { steeplechaseReachedLabel } from "@lib/game/steeplechase-seats";
 import { mulliganReachedLabel } from "@lib/game/mulligan-seats";
 import { closedCount } from "@modules/game/bingo-darts.engine.module";
@@ -470,18 +471,31 @@ const AROUND_THE_CLOCK: ReplayPresenter = {
   },
 };
 
+/** Runs a marks seat has closed out against the clock; 0 for an untimed seat. */
+function finishedRuns(seat: MarksDuelSeat): number {
+  return seat.runs?.finished.length ?? 0;
+}
+
 /**
  * Cricket, Tactics and Mickey Mouse, read off the play page: after each visit, the seat's
  * capped marks and closed objectives, plus points for two seats; the session
- * line is darts thrown, or points for two seats.
+ * line is darts thrown, or points for two seats. Against the clock a visit
+ * also names its run, the visit that closes a run shows it closed out rather
+ * than the next one's clean board, and the session line is the runs finished.
  */
 function marksPresenter(objectiveCount: number): ReplayPresenter {
   return {
-    turn({ turn, after }) {
+    turn({ turn, before, after }) {
       const seat = seatIn<MarksDuelSeat>(after, turn.participantRef);
-      const closed = seat.marks.filter((count) => count === 3).length;
+      const run = finishedRuns(seatIn(before, turn.participantRef));
+      const marks =
+        finishedRuns(seat) > run
+          ? seat.marks.map(() => MARKS_TO_CLOSE)
+          : seat.marks;
+      const closed = marks.filter((count) => count === MARKS_TO_CLOSE).length;
       const cells = [
-        valueCell("Marks", effectiveMarks(seat)),
+        ...(seat.runs ? [valueCell("Run", run + 1)] : []),
+        valueCell("Marks", effectiveMarks({ ...seat, marks })),
         valueCell("Closed", `${closed}/${objectiveCount}`),
       ];
       return seatsOf<MarksDuelSeat>(after).length > 1
@@ -490,7 +504,11 @@ function marksPresenter(objectiveCount: number): ReplayPresenter {
     },
     session(steps) {
       const last = steps.at(-1);
-      const duel = last !== undefined && seatsOf(last.after).length > 1;
+      const seats = last ? seatsOf<MarksDuelSeat>(last.after) : [];
+      if (seats[0]?.runs) {
+        return finalLine<MarksDuelSeat>(steps, "Runs", finishedRuns);
+      }
+      const duel = seats.length > 1;
       return finalLine<MarksDuelSeat>(
         steps,
         duel ? "Points" : "Darts",

@@ -45,6 +45,7 @@ import {
   Bobs27Config,
   Bobs27V2Config,
   CricketConfig,
+  MarksTimedConfig,
   TacticsConfig,
   MickeyMouseConfig,
   AroundTheClockV2Config,
@@ -380,6 +381,16 @@ describe("RULESET_CONFIGS", () => {
 
   it("registers CRICKET_V1", () => {
     expect(RULESET_CONFIGS.CRICKET_V1).toBe(CricketConfig);
+  });
+
+  it("registers CRICKET_V3 on the timed marks config", () => {
+    expect(RULESET_CONFIGS.CRICKET_V3).toBe(MarksTimedConfig);
+    expect(
+      toSnapshot("CRICKET_V3", {
+        duration_type: "MINUTES",
+        duration_value: 12,
+      }),
+    ).toEqual({ durationType: "MINUTES", durationValue: 12 });
   });
 
   it("registers CRICKET_V2 on the shared empty strict config", () => {

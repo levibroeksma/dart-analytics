@@ -7,6 +7,7 @@ import type { RulesetVersionKey } from "@lib/types";
 import type {
   DartObservation,
   DartZoneKey,
+  MarksRuns,
   MarksSeatState,
   TurnFact,
 } from "@modules/types";
@@ -239,19 +240,26 @@ export function duelWinningSideKey(state: {
   return winner?.sideKey ?? null;
 }
 
-/** `SOLO · 7 OBJECTIVES` or `1V1 · 9 OBJECTIVES`. */
-function marksSubtitle(seatCount: number, objectiveCount: number): string {
+/** `SOLO · 7 OBJECTIVES`, `1V1 · 9 OBJECTIVES`, or `RUN 2 · 7 OBJECTIVES` against the clock. */
+function marksSubtitle(
+  seatCount: number,
+  objectiveCount: number,
+  runs: MarksRuns | undefined,
+): string {
+  const solo = runs ? `RUN ${runs.finished.length + 1}` : "SOLO";
   return joinSubtitle([
-    seatCount > 1 ? "1V1" : "SOLO",
+    seatCount > 1 ? "1V1" : solo,
     `${objectiveCount} OBJECTIVES`,
   ]);
 }
 
-/** Results heading: `Closed out!` solo, `<name> wins!` for a duel winner, else `Game over`. */
+/** Results heading: `Closed out!` solo, `Time's up` against the clock, `<name> wins!` for a duel winner, else `Game over`. */
 function marksResultsTitle(
   seats: Parameters<typeof matchWinnerName>[0],
   winningSideKey: string | null,
+  runs: MarksRuns | undefined,
 ): string {
+  if (runs) return "Time's up";
   if (seats.length < 2) return "Closed out!";
   const winner = matchWinnerName(seats, winningSideKey);
   return winner ? `${winner} wins!` : "Game over";
@@ -278,11 +286,15 @@ export function marksPlayAccessors<TObjective>(
   labelOf: (objective: TObjective) => string,
 ) {
   return {
-    /** `SOLO · N OBJECTIVES` or `1V1 · N OBJECTIVES`; blank before config loads. */
+    /** `SOLO · N OBJECTIVES`, `1V1 · N OBJECTIVES` or, timed, `RUN 2 · N OBJECTIVES`; blank before config loads. */
     subtitle(this: MarksAccessorContext): string {
       const config = this.$store.game.configSnapshot;
       if (!config) return "";
-      return marksSubtitle(config.seats.length, objectives.length);
+      return marksSubtitle(
+        config.seats.length,
+        objectives.length,
+        this.state()?.seats[0]?.runs,
+      );
     },
 
     /** One seat's rows; the opponent fields are set only in a duel. */
@@ -319,6 +331,7 @@ export function marksPlayAccessors<TObjective>(
       return marksResultsTitle(
         this.$store.game.seats,
         this.resultsSnapshot?.winningSideKey ?? null,
+        this.state()?.seats[0]?.runs,
       );
     },
   };

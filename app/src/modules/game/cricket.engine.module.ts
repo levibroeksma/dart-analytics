@@ -1,11 +1,11 @@
-import type { CricketSnapshot, Seated } from "@lib/types";
+import type { CricketEngineConfig } from "@lib/types";
 import { BULL_TARGET_NUMBER } from "./board-progression.module";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
-import { foldMarks, marksGameSpec } from "./marks-kernel.module";
+import { foldMarks, marksClockOf, marksGameSpec } from "./marks-kernel.module";
 import {
   applyMarksDart,
   BULL_RING_MARKS,
@@ -21,7 +21,12 @@ import type {
   MarksRules,
 } from "./types";
 
-export { effectiveMarks, marksPerRound } from "./marks-close.module";
+export {
+  bestMarksRun,
+  effectiveMarks,
+  marksPerRound,
+  marksTotals,
+} from "./marks-close.module";
 
 /** The seven Classic Cricket objectives in display order; the bull is `BULL_TARGET_NUMBER`. */
 export const CRICKET_OBJECTIVES: readonly number[] = [
@@ -65,9 +70,7 @@ function initialSeatState(seat: {
 }
 
 /** Cricket's starting state: every seat with no marks, seat 0 active. */
-export function initialCricketState(
-  config: Seated<CricketSnapshot>,
-): CricketState {
+export function initialCricketState(config: CricketEngineConfig): CricketState {
   return {
     activeParticipantRef: config.seats[0].participantRef,
     status: "IN_PROGRESS",
@@ -102,24 +105,32 @@ export const CRICKET_RULES: MarksRules<CricketSeatState> = {
  * Folds the whole fact log into the session's state — what the engine's own
  * `state()` and the play controller's `state()` both call. One seat: complete
  * once it is closed out. Two seats: the duel fold, complete once a seat
- * closes out with points at least equal to its opponent's.
+ * closes out with points at least equal to its opponent's. A V3 config plays
+ * runs against the clock, complete once `timerExpired` and the visit in hand
+ * is played out.
  */
 export function foldCricketState(
   facts: EngineFacts,
-  config: Seated<CricketSnapshot>,
+  config: CricketEngineConfig,
+  timerExpired = false,
 ): CricketState {
-  return foldMarks(facts, config.seats, CRICKET_RULES);
+  return foldMarks(
+    facts,
+    config.seats,
+    CRICKET_RULES,
+    marksClockOf(config, timerExpired),
+  );
 }
 
-const cricketSpec = marksGameSpec<Seated<CricketSnapshot>, CricketSeatState>({
+const cricketSpec = marksGameSpec<CricketEngineConfig, CricketSeatState>({
   rulesetVersionKey: "CRICKET_V1",
-  rulesetVersionKeys: ["CRICKET_V2"],
+  rulesetVersionKeys: ["CRICKET_V2", "CRICKET_V3"],
   rules: CRICKET_RULES,
 });
 
 /**
  * Cricket: close 20–15 and the bull in as few darts as possible, alone (V1)
- * or against one opponent (V2). The engine owns the fact log; marks, closures,
+ * against one opponent (V2), or alone as often as the clock allows (V3). The engine owns the fact log; marks, closures,
  * points and the winner are folded from it on every read and never stored.
  * Darts carry no intent: any objective is a legitimate aim on any dart.
  */
@@ -136,5 +147,12 @@ export const cricketV2EngineFactory = dartGameEngineFactory(
   "CRICKET_V2",
 );
 
+export const cricketV3EngineFactory = dartGameEngineFactory(
+  cricketSpec,
+  CricketEngine,
+  "CRICKET_V3",
+);
+
 registerEngineFactory(cricketEngineFactory);
 registerEngineFactory(cricketV2EngineFactory);
+registerEngineFactory(cricketV3EngineFactory);

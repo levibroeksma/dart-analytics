@@ -13,6 +13,7 @@ describe("routine game steps", () => {
     expect(Object.keys(ROUTINE_GAME_STEPS).sort()).toEqual([
       "121_V2",
       "AROUND_THE_CLOCK_V2",
+      "CRICKET_V3",
       "SCORE_TRAINING_V1",
       "TUOD_V1",
     ]);
@@ -46,6 +47,9 @@ describe("routine game steps", () => {
     const ott: Record<string, unknown> = { duration_type: "TARGET" };
     ROUTINE_GAME_STEPS["121_V2"].applyStepDuration(ott, 12);
     expect(ott).toEqual({ duration_type: "MINUTES", duration_value: 12 });
+    const cricket: Record<string, unknown> = {};
+    ROUTINE_GAME_STEPS.CRICKET_V3.applyStepDuration(cricket, 12);
+    expect(cricket).toEqual({ duration_type: "MINUTES", duration_value: 12 });
     const atc: Record<string, unknown> = {
       path_direction: "LOW_TO_HIGH",
       odds_first: false,
@@ -59,7 +63,7 @@ describe("routine game steps", () => {
     expect(atc).toMatchObject({ duration_type: "MINUTES", duration_value: 8 });
   });
 
-  it("bounds come from each game's own duration helper, and agree across all three (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
+  it("bounds come from each game's own duration helper, and agree across all of them (the routine builder's GAME-step hint is one literal, '3-30 min', for all of them)", () => {
     expect(ROUTINE_GAME_STEPS.TUOD_V1.minuteBounds).toEqual({
       min: 3,
       max: 30,
@@ -69,6 +73,10 @@ describe("routine game steps", () => {
       max: 30,
     });
     expect(ROUTINE_GAME_STEPS["121_V2"].minuteBounds).toEqual({
+      min: 3,
+      max: 30,
+    });
+    expect(ROUTINE_GAME_STEPS.CRICKET_V3.minuteBounds).toEqual({
       min: 3,
       max: 30,
     });
