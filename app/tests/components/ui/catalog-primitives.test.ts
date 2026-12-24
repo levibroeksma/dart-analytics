@@ -33,14 +33,28 @@ describe("catalog primitives (static source)", () => {
     }
   });
 
-  it("DifficultyLegend inlay is an inset well on a 2x2 grid", () => {
+  it("DifficultyLegend is an inset well on a 2x2 grid, its title on its own line", () => {
     const src = read("src/components/ui/DifficultyLegend.astro");
-    expect(src).toMatch(/inlay\s*\?\s*"inset-well grid grid-cols-2\b/);
+    expect(src).toMatch(/class="inset-well grid grid-cols-2\b/);
+    expect(src).toMatch(/col-span-2">\s*<h4[^>]*>Legend</);
   });
 
-  it("games page renders its legend as an inlay", () => {
-    const src = read("src/pages/games/index.astro");
-    expect(src).toMatch(/<DifficultyLegend inlay \/>/);
+  it("games page and exercise picker render the legend", () => {
+    for (const path of [
+      "src/pages/games/index.astro",
+      "src/components/layout/training/routines/ExercisePicker.astro",
+    ]) {
+      expect(read(path)).toMatch(/<DifficultyLegend \/>/);
+    }
+  });
+
+  it("Escape in the exercise filter sheet leaves the routine builder open", () => {
+    const src = read(
+      "src/components/layout/training/routines/RoutineFormModal.astro",
+    );
+    expect(src).toMatch(/const dismiss = `sheetOpen \|\| \$\{close\}`/);
+    expect(src).toMatch(/onClose=\{dismiss\}/);
+    expect(src).toMatch(/<\/ExpandingModal>\s*<ExerciseFilterSheet \/>/);
   });
 
   it("exercise config rows stack label over level, divider between rows", () => {

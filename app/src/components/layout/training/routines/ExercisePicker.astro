@@ -1,11 +1,12 @@
 ---
 /**
  * The exercise catalog as one `CatalogCard variant="exercise"` per type
- * (`routineBuilder().groups()`): name, blurb and tags, with a config well
+ * (`routineBuilder().shownGroups()`): name, blurb and tags, with a config well
  * holding one row per template (difficulty meter, label, level name and a
  * `+` button), with three pulsing placeholder cards while `loading` (#1052).
- * Tapping `+` appends a step (`routineBuilder().addStep`) and
- * does nothing else. Reads `groups()`/`steps`/`maxSteps` from the parent
+ * The filter button opens `ExerciseFilterSheet`, which the host mounts; the
+ * applied chips replace the difficulty legend. Tapping `+` appends a step (`routineBuilder().addStep`) and
+ * does nothing else. Reads `shownGroups()`/`steps`/`maxSteps` from the parent
  * scope (`maxSteps` is `routineBuilder()`'s reactive mirror of
  * `MAX_BUILDER_STEPS`, not a frontmatter import — see the note below).
  * The `+` is hand-rolled per `components/CLAUDE.md`'s "multi-part custom
@@ -26,6 +27,8 @@
 import CatalogCard from "@components/ui/CatalogCard.astro";
 import DifficultyLegend from "@components/ui/DifficultyLegend.astro";
 import DifficultyMeter from "@components/ui/DifficultyMeter.astro";
+import FilterButton from "@components/ui/FilterButton.astro";
+import FilterChips from "@components/ui/FilterChips.astro";
 import Tag from "@components/ui/Tag.astro";
 
 // Icons
@@ -41,16 +44,40 @@ const levelNameExpr = `entry.level ? (${JSON.stringify(DIFFICULTY_LEVEL_NAMES)})
 <section class="flex flex-col gap-2.5">
   <div class="flex items-center justify-between px-1">
     <h2 class="font-display text-control text-foreground">Add an exercise</h2>
-    <span
-      class="font-mono text-eyebrow font-semibold uppercase text-muted"
-      x-show="!loading"
-      x-cloak
-      x-text="`${groups().length} ${groups().length === 1 ? 'type' : 'types'}`"
-    ></span>
+    <FilterButton />
   </div>
-  <div class="px-1">
+  <div
+    x-show="filterCount() > 0"
+    x-cloak
+  >
+    <FilterChips />
+  </div>
+  <div
+    x-show="filterCount() === 0"
+    x-cloak
+  >
     <DifficultyLegend />
   </div>
+  <span class="flex h-4.5 items-center px-1 text-xs text-muted-foreground">
+    <span
+      class="h-3 w-24 animate-pulse rounded-sm bg-white/12"
+      aria-hidden="true"
+      x-show="loading"
+      x-cloak
+    ></span>
+    <span
+      x-show="!loading"
+      x-cloak
+      x-text="countLabel()"
+    ></span>
+  </span>
+  <p
+    class="alert rounded-md border border-border px-4 py-3 text-sm text-muted-foreground"
+    x-show="!loading && noMatches()"
+    x-cloak
+  >
+    No exercise matches every filter.
+  </p>
   <div class="catalog-grid grid items-start gap-3">
     {[0, 1, 2].map(() => (
       <div
@@ -72,7 +99,7 @@ const levelNameExpr = `entry.level ? (${JSON.stringify(DIFFICULTY_LEVEL_NAMES)})
       </div>
     ))}
     <template
-      x-for="group in groups()"
+      x-for="group in shownGroups()"
       :key="group.key"
     >
       <CatalogCard variant="exercise">

@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   FILTER_SHEET_GROUPS,
   activeFilterCount,
-  bindOption,
   copyFilter,
   emptyFilter,
   filterChips,
   matchesFilter,
   orderRanks,
-  toggled,
   withoutChip,
 } from "@lib/game/games-filter";
+import { bindOption } from "@lib/catalog/filter";
 import type { GameCardFacts, GamesFilter } from "@lib/types";
 
 const facts = (overrides: Partial<GameCardFacts> = {}): GameCardFacts => ({
@@ -118,17 +117,12 @@ describe("filterChips and withoutChip", () => {
   });
 });
 
-describe("copyFilter and toggled", () => {
+describe("copyFilter", () => {
   it("copies without aliasing the lists", () => {
     const original = filter({ skills: ["BULL"] });
     const copy = copyFilter(original);
     copy.skills.push("DOUBLES");
     expect(original.skills).toEqual(["BULL"]);
-  });
-
-  it("adds a missing value and removes a present one", () => {
-    expect(toggled([1, 2], 3)).toEqual([1, 2, 3]);
-    expect(toggled([1, 2], 1)).toEqual([2]);
   });
 });
 
