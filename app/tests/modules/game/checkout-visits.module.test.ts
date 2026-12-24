@@ -49,6 +49,27 @@ describe("fiveOhOneCheckoutVisits", () => {
     expect(visits.map((visit) => visit.startingRemaining)).toEqual([501]);
   });
 
+  it("leaves out the darts thrown before the opening dart", () => {
+    const visits = fiveOhOneCheckoutVisits(
+      [
+        turn(1, 0, [dart(1, 20, "INNER_SINGLE", 20)]),
+        turn(2, 60, [
+          dart(1, 5, "INNER_SINGLE", 5),
+          dart(2, 20, "DOUBLE", 40),
+          dart(3, 20, "INNER_SINGLE", 20),
+        ]),
+        turn(3, 20, [dart(1, 20, "INNER_SINGLE", 20)]),
+      ],
+      101,
+      "DOUBLE_IN",
+    );
+    expect(visits.map((visit) => visit.darts.map((d) => d.sequence))).toEqual([
+      [],
+      [2, 3],
+      [1],
+    ]);
+  });
+
   it("subtracts each visit's counted total from the next visit's remaining", () => {
     const visits = fiveOhOneCheckoutVisits(
       [

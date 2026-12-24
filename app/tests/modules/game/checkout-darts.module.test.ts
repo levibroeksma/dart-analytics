@@ -33,6 +33,15 @@ describe("checkoutDartOptions", () => {
     });
   });
 
+  it("takes a caller's own minimum over the chart's", () => {
+    expect(checkoutDartOptions(101, 3, 3)).toEqual({
+      toFinish: [3],
+      atDouble: [1],
+    });
+    expect(checkoutDartsRejection(101, 2, 1, 3)).toBeNull();
+    expect(checkoutDartsRejection(101, 2, 1, 3, 3)).toMatch(/at least 3 darts/);
+  });
+
   it("honours a visit maximum below three", () => {
     expect(checkoutDartOptions(40, 2)).toEqual({
       toFinish: [1, 2],

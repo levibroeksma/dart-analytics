@@ -17,17 +17,14 @@ const range = (to: number, retired: number[] = []): number[] =>
  * dbmate reads the version from the file name. The set is closed, so an
  * accidental gap (a file deleted or never committed) still fails.
  *
- * `openNumber` is 0105, claimed by the 501 V3 pull request that was open when
- * timestamps were introduced. It may be present or absent, so neither merge
- * order breaks. Seed 0024 is the one retired number: its rows were erased by
- * migration 0048.
+ * Seed 0024 is the one retired seed number: its rows were erased by migration
+ * 0048. No verification script ever had a number from 0093 to 0104.
  */
 const DIRECTORIES: {
   kind: SqlKind;
   dir: string;
   frozenMax: number;
   retired: number[];
-  openNumber?: number;
   contiguous: boolean;
 }[] = [
   {
@@ -40,9 +37,8 @@ const DIRECTORIES: {
   {
     kind: "seed",
     dir: "seeds",
-    frozenMax: 104,
+    frozenMax: 105,
     retired: [24],
-    openNumber: 105,
     contiguous: true,
   },
   {
@@ -50,9 +46,8 @@ const DIRECTORIES: {
     // numbers were always normal here.
     kind: "verification",
     dir: "verification",
-    frozenMax: 92,
-    retired: [],
-    openNumber: 105,
+    frozenMax: 105,
+    retired: range(104, range(92, [])),
     contiguous: false,
   },
 ];
@@ -61,7 +56,7 @@ const NUMBERED = /^(\d{4})_[a-z0-9_]+\.sql$/;
 
 describe.each(DIRECTORIES)(
   "database/$dir file names",
-  ({ dir, frozenMax, retired, openNumber, contiguous }) => {
+  ({ dir, frozenMax, retired, contiguous }) => {
     const path = fileURLToPath(
       new URL(`../../../database/${dir}`, import.meta.url),
     );
@@ -72,7 +67,7 @@ describe.each(DIRECTORIES)(
     it("gives every new file a UTC timestamp name", () => {
       const refused = names.filter((name) => {
         const number = Number(NUMBERED.exec(name)?.[1] ?? Number.NaN);
-        const frozen = number <= frozenMax || number === openNumber;
+        const frozen = number <= frozenMax && !retired.includes(number);
         return !frozen && !isTimestampName(name);
       });
       expect(

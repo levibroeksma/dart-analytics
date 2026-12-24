@@ -2,7 +2,8 @@
 /**
  * One seat's legs: a 4px pill per leg to win on a 56px three-column grid,
  * accent once won. Above five legs it shows a mono `won/target` counter
- * instead (`legBarStates`, D432).
+ * instead (`legBarStates`, D432). Without a leg target (0) it shows the count
+ * of legs won alone.
  * @param {string} wonExpr Alpine expression for legs won
  * @param {string} toWinExpr Alpine expression for legs to win
  */
@@ -16,7 +17,7 @@ const { wonExpr, toWinExpr }: Props = Astro.props;
 
 // Data
 const statesExpr = `$legBarStates(${wonExpr}, ${toWinExpr})`;
-const labelExpr = `'Legs won: ' + (${wonExpr}) + ' of ' + (${toWinExpr})`;
+const labelExpr = `'Legs won: ' + (${wonExpr}) + ((${toWinExpr}) ? ' of ' + (${toWinExpr}) : '')`;
 ---
 
 <div
@@ -24,7 +25,7 @@ const labelExpr = `'Legs won: ' + (${wonExpr}) + ' of ' + (${toWinExpr})`;
   role="img"
   :aria-label={labelExpr}
 >
-  <template x-if={`${statesExpr} !== null`}>
+  <template x-if={`(${toWinExpr}) && ${statesExpr} !== null`}>
     <div class="grid grid-cols-3 gap-1">
       <template
         x-for={`(leg, index) in ${statesExpr}`}
@@ -37,10 +38,10 @@ const labelExpr = `'Legs won: ' + (${wonExpr}) + ' of ' + (${toWinExpr})`;
       </template>
     </div>
   </template>
-  <template x-if={`${statesExpr} === null`}>
+  <template x-if={`!(${toWinExpr}) || ${statesExpr} === null`}>
     <span
       class="font-mono text-micro tabular-nums text-muted-foreground"
-      x-text={`(${wonExpr}) + '/' + (${toWinExpr})`}
+      x-text={`(${wonExpr}) + ((${toWinExpr}) ? '/' + (${toWinExpr}) : '')`}
     ></span>
   </template>
 </div>

@@ -37,7 +37,7 @@ For the capability list in `verification/0007`:
 
 ## Rules
 
-1. The numbered range is frozen: migrations end at `0058`, seeds and verification scripts end at `0105`. `0105` is on PR 1583. Seeds may end at `0104` or `0105`, so either landing order is green.
+1. The numbered range is frozen: migrations end at `0058`, seeds and verification scripts end at `0105`. PR 1583 landed `0105` before this work.
 2. The gap and duplicate checks stay for the numbered range. `0024` stays the only retired seed number.
 3. A new name has a real UTC date and time and a lower-case slug. Its timestamp is unique in its directory.
 4. The header of a new file names the file itself and has a `Purpose:` with text. This replaces the seed index and the verification table in `database/README.md`. Numbered files are exempt, because some have no such header.

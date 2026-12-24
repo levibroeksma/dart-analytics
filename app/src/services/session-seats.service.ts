@@ -86,6 +86,23 @@ export function rejectSeatRequest(
 }
 
 /**
+ * Why a validated configuration refuses its seat list, or null. Speed 501
+ * races the clock alone: legs against a clock have no fair turn order, so a
+ * second seat is refused.
+ */
+export function rejectSpeedSeats(
+  rulesetVersionKey: string,
+  config: Record<string, unknown>,
+  participants: ParticipantInputData[] | undefined,
+): string | null {
+  const isSpeed =
+    rulesetVersionKey === "501_V3" && config.duration_type === "MINUTES";
+  return isSpeed && (participants?.length ?? MIN_SEATS) > MIN_SEATS
+    ? "Speed 501 is a solo game."
+    : null;
+}
+
+/**
  * Projects the seat plan about to be written into the seat list that goes
  * into the configuration snapshot, so replay needs nothing outside the
  * runtime layer. Seat entries stay camelCase inside the otherwise snake_case

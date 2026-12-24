@@ -79,3 +79,10 @@ export type ScoredBatchOptions = {
   maxTurnScore: number;
   limitNoun: "visits" | "attempts";
 };
+
+/** One dart of a posted events batch. */
+export type BatchDart =
+  EventsBatchRequestInput["stages"][number]["turns"][number]["darts"][number];
+
+/** A second total a ruleset accepts for a visit, next to the sum of its darts and 0. */
+export type CountedTotalOf = (darts: readonly BatchDart[]) => number;
