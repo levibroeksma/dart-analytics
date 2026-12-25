@@ -1,6 +1,6 @@
 # Bug report form
 
-This spec is for the builder of the in-app bug report form and for the owner who reviews it. Testers report a defect from the app; the report arrives in the owner's mailbox, and the owner files the GitHub issue. Screens: `Bug Report.html` in the Design System artifact. Status: the form is approved (2026-12-25); the bug button in the header of timed games waits for the owner's choice between three options.
+This spec is for the builder of the in-app bug report form and for the owner who reviews it. Testers report a defect from the app; the report arrives in the owner's mailbox, and the owner files the GitHub issue. Screens: `Bug Report.html` in the Design System artifact. Status: design approved by the owner (2026-12-25); building waits for the owner's go-ahead.
 
 ## 1. Scope
 
@@ -15,7 +15,7 @@ Out: storing reports in the database, filing GitHub issues automatically, a form
 | Leave game sheet (`ExitModal`, every play screen) | Link "Something wrong? Report a bug" under the actions |
 | Play header (`GameLayout`: every game, routines, Quick Subtract) | 44 px circle with a bug icon at the right end, the mirror of the exit button |
 
-Timed games already hold the countdown in that corner. Options, drawn in the artifact: A, the clock left of the bug button with a left-aligned title (recommended); B, the clock on its own row; C, the bug button on the paused screen only. In all three, opening the report pauses the clock, and closing it leaves the game paused.
+In timed games the countdown pill sits left of the bug button and the title is left-aligned; a title that does not fit ends in an ellipsis. The owner chose this over a separate clock row and over a button on the paused screen only. Opening the report pauses the clock, and closing it leaves the game on the paused screen.
 
 The link closes the Leave game sheet and opens the report sheet over the game. Closing the report sheet returns to the game; the session is untouched. The sheet mounts outside any glass surface.
 
