@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { tacticsValidator } from "@services/rulesets/tactics/tactics.validator";
+import {
+  tacticsV3Validator,
+  tacticsValidator,
+} from "@services/rulesets/tactics/tactics.validator";
 import type { DartFactInput } from "@routes/types";
 
 const t20: DartFactInput = {
@@ -113,5 +116,41 @@ describe("tacticsValidator.validateBatch", () => {
 
   it("rejects a dartless visit", () => {
     expect(validate([[]])).toMatchObject({ valid: false });
+  });
+});
+
+describe("tacticsV3Validator", () => {
+  const valid = (config: Record<string, unknown>) =>
+    tacticsV3Validator.validateConfig({
+      config,
+      captureModeKey: "ANALYTICS",
+      inputModeKey: "VISUAL_BOARD",
+    }).valid;
+
+  it.each([3, 30])("accepts %i minutes", (duration_value) => {
+    expect(valid({ duration_type: "MINUTES", duration_value })).toBe(true);
+  });
+
+  it.each([
+    {},
+    { duration_type: "MINUTES", duration_value: 31 },
+    { duration_type: "UNTIMED", duration_value: null },
+  ])("rejects %o", (config) => {
+    expect(valid(config)).toBe(false);
+  });
+
+  it("names Tactics when it refuses a batch", () => {
+    expect(
+      tacticsV3Validator.validateBatch({
+        config: { duration_type: "MINUTES", duration_value: 10 },
+        batch: batchWithTurns([
+          [{ ...t20, intendedTargetNumber: 20, intendedZoneKey: "TREBLE" }],
+        ]),
+        existingTurnCounts: {},
+      }),
+    ).toMatchObject({
+      valid: false,
+      issues: [expect.stringContaining("Tactics stores none")],
+    });
   });
 });

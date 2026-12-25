@@ -1,11 +1,11 @@
-import type { Seated, TacticsSnapshot } from "@lib/types";
+import type { TacticsEngineConfig } from "@lib/types";
 import { BULL_TARGET_NUMBER } from "./board-progression.module";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
 } from "./dart-engine-shell.module";
-import { foldMarks, marksGameSpec } from "./marks-kernel.module";
+import { foldMarks, marksClockOf, marksGameSpec } from "./marks-kernel.module";
 import {
   applyMarksDart,
   BULL_RING_MARKS,
@@ -97,9 +97,7 @@ function initialSeatState(seat: {
 }
 
 /** Tactics' starting state: every seat with no marks, seat 0 active. */
-export function initialTacticsState(
-  config: Seated<TacticsSnapshot>,
-): TacticsState {
+export function initialTacticsState(config: TacticsEngineConfig): TacticsState {
   return {
     activeParticipantRef: config.seats[0].participantRef,
     status: "IN_PROGRESS",
@@ -144,24 +142,33 @@ export const TACTICS_RULES: MarksRules<TacticsSeatState> = {
  * Folds the whole fact log into the session's state — what the engine's own
  * `state()` and the play controller's `state()` both call. One seat: complete
  * once it is closed out. Two seats: the duel fold, complete once a seat
- * closes out with points at least equal to its opponent's.
+ * closes out with points at least equal to its opponent's. A V3 config plays
+ * runs against the clock, complete once `timerExpired` and the visit in hand
+ * is played out.
  */
 export function foldTacticsState(
   facts: EngineFacts,
-  config: Seated<TacticsSnapshot>,
+  config: TacticsEngineConfig,
+  timerExpired = false,
 ): TacticsState {
-  return foldMarks(facts, config.seats, TACTICS_RULES);
+  return foldMarks(
+    facts,
+    config.seats,
+    TACTICS_RULES,
+    marksClockOf(config, timerExpired),
+  );
 }
 
-const tacticsSpec = marksGameSpec<Seated<TacticsSnapshot>, TacticsSeatState>({
+const tacticsSpec = marksGameSpec<TacticsEngineConfig, TacticsSeatState>({
   rulesetVersionKey: "TACTICS_V1",
-  rulesetVersionKeys: ["TACTICS_V2"],
+  rulesetVersionKeys: ["TACTICS_V2", "TACTICS_V3"],
   rules: TACTICS_RULES,
 });
 
 /**
  * Tactics: close 20–15, the bull, Doubles and Triples in as few darts as
- * possible, alone or against one opponent. The engine owns the fact log;
+ * possible, alone (V1) or against one opponent (V2), or as often as the clock
+ * allows (V3). The engine owns the fact log;
  * marks, closures, points and the winner are folded from it on every read
  * and never stored. Darts carry no intent: any
  * objective is a legitimate aim on any dart.
@@ -179,5 +186,12 @@ export const tacticsV2EngineFactory = dartGameEngineFactory(
   "TACTICS_V2",
 );
 
+export const tacticsV3EngineFactory = dartGameEngineFactory(
+  tacticsSpec,
+  TacticsEngine,
+  "TACTICS_V3",
+);
+
 registerEngineFactory(tacticsEngineFactory);
 registerEngineFactory(tacticsV2EngineFactory);
+registerEngineFactory(tacticsV3EngineFactory);

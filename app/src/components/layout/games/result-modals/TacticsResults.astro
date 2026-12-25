@@ -1,5 +1,6 @@
 ---
 import MarksBullResults from "@components/layout/games/MarksBullResults.astro";
+import MarksRunsSummary from "@components/layout/games/MarksRunsSummary.astro";
 
 const TARGET_LABELS = [
   "20",
@@ -12,9 +13,33 @@ const TARGET_LABELS = [
   "Doubles",
   "Triples",
 ] as const;
+
+const TIMED_ROWS = [
+  { label: "Runs completed", key: "runs", hero: true, skeletonWidth: "w-30" },
+  {
+    label: "Marks / round",
+    key: "marksPerRound",
+    side: true,
+    skeletonWidth: "w-14",
+  },
+  {
+    label: "Best run, darts",
+    key: "bestRun",
+    side: true,
+    skeletonWidth: "w-7",
+    fallback: "'–'",
+  },
+] as const;
 ---
 
 <MarksBullResults
   overline="Tactics · Summary"
   targetLabels={TARGET_LABELS}
-/>
+  soloWhen="!isTimed()"
+>
+  <MarksRunsSummary
+    statRows={TIMED_ROWS}
+    targetLabels={TARGET_LABELS}
+    cols={3}
+  />
+</MarksBullResults>
