@@ -1,0 +1,45 @@
+---
+/**
+ * Every double thrown at, sorted by hit rate or by hits. Reads `list` and
+ * `sort` of `routineDoublesSection()`.
+ */
+import Toggle from "@components/layout/games/setup/Toggle.astro";
+import ShareBar from "./ShareBar.astro";
+
+// Data
+const sortOptions = [
+  { value: "rate", label: "By %" },
+  { value: "hits", label: "By hits" },
+];
+---
+
+<div class="flex flex-col gap-2 pt-1">
+  <Toggle
+    orientation="horizontal"
+    options={sortOptions}
+    x-model="sort"
+    class="w-full"
+  />
+  <template
+    x-for="row in list"
+    :key="row.name"
+  >
+    <div class="inset-well flex flex-col gap-2 rounded-xl px-3 py-2.5">
+      <div class="flex items-baseline gap-2">
+        <span
+          class="text-sm font-semibold"
+          x-text="row.name"
+        ></span>
+        <span
+          class="font-mono text-eyebrow text-muted-foreground"
+          x-text="row.detail"
+        ></span>
+        <span
+          class="ml-auto font-display text-base"
+          x-text="row.rate"
+        ></span>
+      </div>
+      <ShareBar width="row.width" />
+    </div>
+  </template>
+</div>

@@ -1,0 +1,69 @@
+---
+/**
+ * Drift card of the Doubles section: which way the latest darts drift off
+ * the double, with the circle half of them land in drawn around it to scale,
+ * in millimetres. Reads `drift` of `routineDoublesSection()`.
+ */
+import StatText from "./StatText.astro";
+---
+
+<div class="glass flex items-center gap-4 rounded-2xl p-4">
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+    <h3 class="font-display text-base tracking-wide">Drift</h3>
+    <span
+      class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+      x-text="drift.scope"
+    ></span>
+    <span class="pt-1 font-display text-lg">
+      <StatText text="drift.text" />
+    </span>
+    <span class="text-xs leading-normal text-muted-foreground">
+      <StatText
+        text="drift.spread"
+        wrap
+      />
+    </span>
+  </div>
+  <svg
+    viewBox="-40 -40 80 80"
+    class="size-36 shrink-0"
+    :class="loading && 'animate-pulse'"
+    aria-hidden="true"
+  >
+    <circle
+      r="38"
+      fill="var(--inset-bg)"
+      stroke="var(--border)"
+      stroke-width=".5"
+    ></circle>
+    <path
+      d="M-38 0H38M0-38V38"
+      stroke="var(--border-strong)"
+      stroke-width=".5"
+    ></path>
+    <g
+      x-show="!loading && drift.mark !== null"
+      x-cloak
+    >
+      <circle
+        :r="drift.mark?.radius ?? 0"
+        fill="var(--accent-muted)"
+        stroke="var(--accent)"
+        stroke-width=".7"
+        stroke-dasharray="2 1.5"
+      ></circle>
+      <circle
+        r="1.4"
+        fill="none"
+        stroke="var(--foreground)"
+        stroke-width=".7"
+      ></circle>
+      <circle
+        :cx="drift.mark?.x ?? 0"
+        :cy="drift.mark?.y ?? 0"
+        r="2.2"
+        fill="var(--accent)"
+      ></circle>
+    </g>
+  </svg>
+</div>

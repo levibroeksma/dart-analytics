@@ -1,0 +1,44 @@
+---
+/**
+ * The comparison half of the Doubles hero: the median distance beside the
+ * group before, over the verdict scale. Reads `hero.comparison` of `routineDoublesSection()`.
+ */
+import { DOUBLES_GROUP_DARTS } from "@lib/stats/constants";
+import RoutineDoublesScale from "./RoutineDoublesScale.astro";
+import StatText from "./StatText.astro";
+
+// Data
+const tiles = [
+  {
+    label: "Distance",
+    value: "hero.comparison.distance",
+    note: "hero.comparison.change",
+  },
+  {
+    label: `${DOUBLES_GROUP_DARTS} before`,
+    value: "hero.comparison.previousRate",
+    note: "hero.comparison.previousDistance",
+  },
+];
+
+// Styles
+const eyebrow =
+  "font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
+---
+
+<div class="flex flex-col gap-3">
+  <div class="grid grid-cols-2 gap-2">
+    {tiles.map(({ label, value, note }) => (
+      <div class="inset-well flex min-w-0 flex-col gap-2 rounded-xl p-3">
+        <span class={eyebrow}>{label}</span>
+        <span class="font-display text-lg leading-7">
+          <StatText text={value} />
+        </span>
+        <span class="self-start text-caption leading-3 text-foreground/80">
+          <StatText text={note} />
+        </span>
+      </div>
+    ))}
+  </div>
+  <RoutineDoublesScale />
+</div>

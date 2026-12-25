@@ -15,6 +15,7 @@ import FivesStatsOverview from "@components/layout/games/statistics/FivesStatsOv
 import TrackGamesStatsOverview from "@components/layout/games/statistics/TrackGamesStatsOverview.astro";
 import HeatmapStatsOverview from "@components/layout/games/statistics/HeatmapStatsOverview.astro";
 import GameVariationSelect from "@components/layout/games/statistics/GameVariationSelect.astro";
+import RoutineDoubles from "@components/layout/statistics/RoutineDoubles.astro";
 import {
   ACE_LAYOUTS,
   CHECKOUT_LAYOUTS,
@@ -121,13 +122,9 @@ const scope = `{ tab: $store.routineStats.initialTab, game: ${JSON.stringify(gam
           </p>
         </template>
       </div>
-      <p
-        class="glass rounded-2xl p-4 text-sm text-muted-foreground"
-        x-show="tab === 'routines'"
-        x-cloak
-      >
-        Routine statistics are being rebuilt.
-      </p>
+      <template x-if="tab === 'routines'">
+        <RoutineDoubles />
+      </template>
     </div>
   </div>
 </AppLayout>

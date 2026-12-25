@@ -12,13 +12,18 @@ import {
   findHomeScoring,
   findIntentCells,
   findIntentMoments,
+  findLatestRoutineDoubleDarts,
+  findRoutineCheckoutSessionIds,
+  findRoutineDoubleCounts,
   findRoutineRunBuckets,
   findStepBuckets,
   findStepFoldRows,
+  findStepRowsOfSessions,
   findStepSessionPage,
   findVisitScoring,
   findX01CheckoutDarts,
   findX01FoldRows,
+  findX01RowsOfSessions,
 } from "@repositories/statistics.repository";
 
 const PLAYER = "0190a000-0000-7000-8000-000000000001";
@@ -229,6 +234,44 @@ describe("statistics readers rendered SQL", () => {
         }),
       ),
     ).toMatchSnapshot();
+  });
+
+  describe("routine doubles", () => {
+    const sessions = [AFTER.sessionId];
+    it("findRoutineDoubleCounts", async () => {
+      expect(
+        await render((db) =>
+          findRoutineDoubleCounts(db, PLAYER, { inner: 162, outer: 170 }),
+        ),
+      ).toMatchSnapshot();
+    });
+    it("findLatestRoutineDoubleDarts", async () => {
+      expect(
+        await render((db) => findLatestRoutineDoubleDarts(db, PLAYER, 600)),
+      ).toMatchSnapshot();
+    });
+    it("findRoutineCheckoutSessionIds", async () => {
+      expect(
+        await render((db) =>
+          findRoutineCheckoutSessionIds(
+            db,
+            PLAYER,
+            ["CHECKOUT_SEQUENCE_V1"],
+            5000,
+          ),
+        ),
+      ).toMatchSnapshot();
+    });
+    it("findX01RowsOfSessions", async () => {
+      expect(
+        await render((db) => findX01RowsOfSessions(db, PLAYER, sessions)),
+      ).toMatchSnapshot();
+    });
+    it("findStepRowsOfSessions", async () => {
+      expect(
+        await render((db) => findStepRowsOfSessions(db, PLAYER, sessions)),
+      ).toMatchSnapshot();
+    });
   });
 
   describe("routineStep scope", () => {

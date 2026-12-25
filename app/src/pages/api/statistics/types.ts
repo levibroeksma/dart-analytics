@@ -1056,3 +1056,47 @@ export const GameVariationsResponse = z.object({
   ),
 });
 export type GameVariationsResponseData = z.infer<typeof GameVariationsResponse>;
+
+const DartsAndHits = {
+  darts: z.number().int().nonnegative(),
+  hits: z.number().int().nonnegative(),
+};
+
+/** Mirrors `DoublesWindow` (`@modules/types`). */
+const DoublesWindowSchema = z.object({
+  ...DartsAndHits,
+  medianMm: z.number().nullable(),
+  driftX: z.number().nullable(),
+  driftY: z.number().nullable(),
+});
+
+/** Contract: docs/architecture/06-API/04-Endpoint-Contracts.md §Statistics Skills, `GET .../skills/doubles`; mirrors `DoublesProgress` (`@modules/types`). */
+export const DoublesProgressResponse = z.object({
+  darts: z.number().int().nonnegative(),
+  latest: DoublesWindowSchema,
+  previous: DoublesWindowSchema.nullable(),
+  verdict: z.enum(["BETTER", "SAME", "WORSE"]).nullable(),
+  doubles: z.array(
+    z.object({ number: z.number().int().min(1).max(20), ...DartsAndHits }),
+  ),
+  misses: z.object({
+    inside: z.number().int().nonnegative(),
+    outside: z.number().int().nonnegative(),
+    other: z.number().int().nonnegative(),
+  }),
+  byDart: z.array(
+    z.object({ dartNumber: z.number().int().min(1).max(3), ...DartsAndHits }),
+  ),
+  preferred: z.object({
+    attempts: z.number().int().nonnegative(),
+    doubles: z.array(
+      z.object({
+        finish: z.number().int().min(2).max(50),
+        attempts: z.number().int().positive(),
+      }),
+    ),
+  }),
+});
+export type DoublesProgressResponseData = z.infer<
+  typeof DoublesProgressResponse
+>;

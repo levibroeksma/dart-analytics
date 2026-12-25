@@ -6,7 +6,7 @@ import {
 } from "@modules/stats/home-stats.module";
 import { getDb } from "@db/client";
 import { bucketFloor } from "@lib/stats/bucket-floor";
-import { MAX_LANDING_DARTS } from "@lib/stats/constants";
+import { DOUBLES_GROUP_DARTS, MAX_LANDING_DARTS } from "@lib/stats/constants";
 import {
   dartExerciseKindOf,
   MAX_FOLD_DARTS,
@@ -24,6 +24,17 @@ import {
 } from "@lib/stats/target-key";
 import { classifyDoubleAttempts } from "@modules/game/double-attempt.module";
 import { highestCheckout } from "@modules/game/highest-checkout.module";
+import {
+  CHECKOUT_EXERCISE_RULESETS,
+  exerciseAttempts,
+  x01Attempts,
+} from "@modules/stats/checkout-attempts.module";
+import {
+  compareDoubles,
+  doublesCounts,
+} from "@modules/stats/doubles-progress.module";
+import { preferredDoubles } from "@modules/stats/preferred-double.module";
+import { BOARD_RADII_MM } from "@lib/game/board/board-geometry.module";
 import {
   currentPlayStreakDays,
   favoriteGameTypeKey,
@@ -165,6 +176,11 @@ import {
   findX01CheckoutDarts,
   findSetSequences,
   findX01FoldRows,
+  findLatestRoutineDoubleDarts,
+  findRoutineCheckoutSessionIds,
+  findRoutineDoubleCounts,
+  findStepRowsOfSessions,
+  findX01RowsOfSessions,
 } from "@repositories/statistics.repository";
 import type {
   AimKey,
@@ -188,6 +204,8 @@ import type {
 } from "@routes/types";
 import type {
   BucketedSession,
+  CheckoutAttempt,
+  DoublesProgress,
   InferredSession,
   DartScope,
   GameVariation,
@@ -1882,5 +1900,47 @@ export async function listGameVariations(
   return {
     ok: true,
     data: { variations: [home, ...rows.filter((r) => !isHome(r))] },
+  };
+}
+
+/** The checkout attempts of the player's latest routine steps that play checkouts, bounded by `MAX_FOLD_DARTS`. */
+async function routineCheckoutAttempts(
+  db: Db,
+  playerId: string,
+): Promise<CheckoutAttempt[]> {
+  const { x01, exercise } = await findRoutineCheckoutSessionIds(
+    db,
+    playerId,
+    CHECKOUT_EXERCISE_RULESETS,
+    MAX_FOLD_DARTS,
+  );
+  const [x01Rows, stepRows, setSequences] = await Promise.all([
+    findX01RowsOfSessions(db, playerId, x01),
+    findStepRowsOfSessions(db, playerId, exercise),
+    findSetSequences(db, playerId),
+  ]);
+  return [...x01Attempts(x01Rows, setSequences), ...exerciseAttempts(stepRows)];
+}
+
+/** The owner's doubles across every routine: darts aimed at a double, plus the double checkouts were set up for. */
+export async function getDoublesProgress(
+  playerId: string,
+): Promise<ServiceResult<DoublesProgress>> {
+  const db = getDb();
+  const [counts, latestDarts, attempts] = await Promise.all([
+    findRoutineDoubleCounts(db, playerId, {
+      inner: BOARD_RADII_MM.doubleInner,
+      outer: BOARD_RADII_MM.doubleOuter,
+    }),
+    findLatestRoutineDoubleDarts(db, playerId, 2 * DOUBLES_GROUP_DARTS),
+    routineCheckoutAttempts(db, playerId),
+  ]);
+  return {
+    ok: true,
+    data: {
+      ...doublesCounts(counts),
+      ...compareDoubles(latestDarts),
+      preferred: preferredDoubles(attempts),
+    },
   };
 }

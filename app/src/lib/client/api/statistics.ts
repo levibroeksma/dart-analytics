@@ -3,6 +3,7 @@ import type {
   ApiResult,
   GameSectionResponseData,
   GameSessionListResponseData,
+  DoublesProgressResponseData,
   GameVariationsResponseData,
   GameStatsRangeParams,
   ReplayPageSchemaData,
@@ -104,6 +105,14 @@ export async function fetchGameVariations(
 ): Promise<GameVariationsResponseData> {
   const result = await apiRequest<GameVariationsResponseData>(
     `/api/statistics/games/${encodeURIComponent(gameTypeKey)}/variations`,
+  );
+  return unwrapStatistics(result);
+}
+
+/** The owner's doubles across every routine. */
+export async function fetchDoublesProgress(): Promise<DoublesProgressResponseData> {
+  const result = await apiRequest<DoublesProgressResponseData>(
+    "/api/statistics/skills/doubles",
   );
   return unwrapStatistics(result);
 }

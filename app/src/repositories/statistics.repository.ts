@@ -9,7 +9,9 @@ import {
   inArray,
   isNotNull,
   lt,
+  lte,
   max,
+  or,
   sql,
 } from "drizzle-orm";
 import type { Column, SQL } from "drizzle-orm";
@@ -29,12 +31,20 @@ import {
 import { SCORING_STATISTICS_VARIANTS } from "@lib/game/rulesets/score-training-variants";
 import { nonNull } from "./row-helpers";
 import type { getDb } from "@db/client";
-import type { Bucket, ContextFilter, GameTypeKey } from "@lib/types";
+import type {
+  Bucket,
+  ContextFilter,
+  ExerciseRulesetVersionKey,
+  GameTypeKey,
+} from "@lib/types";
 import type {
   DartFoldRow,
   DartScope,
   DartDeclarationKey,
   DartZoneKey,
+  DoubleCountRow,
+  DoubleDartRow,
+  DoubleOutcome,
   HeatmapCellRow,
   HomeScope,
   HitNumberCellRow,
@@ -50,6 +60,7 @@ import type {
   ReplayRow,
   ReplaySessionRow,
   ReplayStageRow,
+  RoutineCheckoutSessions,
   RoutineHeaderRow,
   RoutineRunBucketRow,
   RoutineScope,
@@ -60,6 +71,7 @@ import type {
   StatsSessionRow,
   StepBucketRow,
   StepFoldBucketRow,
+  StepFoldSession,
   StagedReplayRow,
   ReplayFoldRow,
   StepScope,
@@ -202,15 +214,11 @@ function landingOf(value: string | number | null): number | null {
   return value === null ? null : Number(value);
 }
 
-/**
- * Reads every X01 checkout dart the player owns through
- * `v_x01_checkout_darts`, 501 darts under standard rules only, ordered so a
- * session's rows arrive in stage, turn and dart order -- the order
- * `checkoutVisitsFromRows` folds them in.
- */
-export async function findX01CheckoutDarts(
+/** The player's `v_x01_checkout_darts` rows under standard rules that also meet `narrowing`, in fold order. */
+async function selectX01CheckoutDarts(
   db: Db,
   playerId: string,
+  narrowing?: SQL,
 ): Promise<X01CheckoutDartRow[]> {
   const rows = await db
     .select(X01_FOLD_COLUMNS)
@@ -222,6 +230,7 @@ export async function findX01CheckoutDarts(
           vX01CheckoutDarts.gameTypeKey,
           vX01CheckoutDarts.configuration,
         ),
+        narrowing,
       ),
     )
     .orderBy(
@@ -252,6 +261,33 @@ export async function findX01CheckoutDarts(
     locationX: landingOf(row.locationX),
     locationY: landingOf(row.locationY),
   }));
+}
+
+/**
+ * Reads every X01 checkout dart the player owns through
+ * `v_x01_checkout_darts`, 501 darts under standard rules only, ordered so a
+ * session's rows arrive in stage, turn and dart order -- the order
+ * `checkoutVisitsFromRows` folds them in.
+ */
+export async function findX01CheckoutDarts(
+  db: Db,
+  playerId: string,
+): Promise<X01CheckoutDartRow[]> {
+  return selectX01CheckoutDarts(db, playerId);
+}
+
+/** `findX01CheckoutDarts` for the named sessions only; no ids, no query. */
+export async function findX01RowsOfSessions(
+  db: Db,
+  playerId: string,
+  sessionIds: readonly string[],
+): Promise<X01CheckoutDartRow[]> {
+  if (sessionIds.length === 0) return [];
+  return selectX01CheckoutDarts(
+    db,
+    playerId,
+    inArray(vX01CheckoutDarts.sessionId, [...sessionIds]),
+  );
 }
 
 const BUCKET_UNIT: Readonly<Record<Exclude<Bucket, "none">, string>> = {
@@ -2501,14 +2537,12 @@ type ReplayFoldColumns = {
   kept: boolean | null;
   declaredResultKey: string | null;
   pickedNumbers: number[] | null;
-  bucketStart: string | null;
-  bucketEnd: string | null;
 };
 
-/** `REPLAY_FOLD_COLUMNS` plus the bucket window as a typed row; the two `NUMERIC` landing columns are parsed. */
-function mapReplayFoldColumns(
-  row: ReplayFoldColumns,
-): StagedReplayRow & { bucketStart: string; bucketEnd: string } {
+type BucketColumns = { bucketStart: string | null; bucketEnd: string | null };
+
+/** `REPLAY_FOLD_COLUMNS` as a typed row; the two `NUMERIC` landing columns are parsed. */
+function mapReplayFoldColumns(row: ReplayFoldColumns): StagedReplayRow {
   return {
     sessionId: nonNull(row.sessionId, "session_id"),
     stageId: nonNull(row.stageId, "stage_id"),
@@ -2531,6 +2565,12 @@ function mapReplayFoldColumns(
     kept: nonNull(row.kept, "kept"),
     declaredResultKey: row.declaredResultKey as DartDeclarationKey | null,
     ...pickedOf(row.pickedNumbers),
+  };
+}
+
+/** The bucket window's two columns as a typed row. */
+function mapBucketColumns(row: BucketColumns) {
+  return {
     bucketStart: nonNull(row.bucketStart, "bucket_start"),
     bucketEnd: nonNull(row.bucketEnd, "bucket_end"),
   };
@@ -2542,7 +2582,7 @@ function mapStepFoldRow(
     exerciseRulesetVersionKey: string | null;
     configuration: unknown;
   },
-): StepFoldBucketRow {
+): StepFoldSession {
   return {
     ...mapReplayFoldColumns(row),
     completedAt: nonNull(row.completedAt, "completed_at"),
@@ -2597,7 +2637,10 @@ export async function findStepFoldRows(
     )
     .where(whereClause)
     .orderBy(...order);
-  return rows.map(mapStepFoldRow);
+  return rows.map((row) => ({
+    ...mapStepFoldRow(row),
+    ...mapBucketColumns(row),
+  }));
 }
 
 /**
@@ -2635,6 +2678,7 @@ export async function findReplayFoldRows(
     );
   return rows.map((row) => ({
     ...mapReplayFoldColumns(row),
+    ...mapBucketColumns(row),
     gameTypeKey: nonNull(row.gameTypeKey, "game_type_key"),
     rulesetVersionKey: nonNull(row.rulesetVersionKey, "ruleset_version_key"),
     configuration: row.configuration as Record<string, unknown> | null,
@@ -2659,4 +2703,188 @@ export async function findStepScopeDartCount(
     .where(and(...stepScopeConditions(q)));
 
   return Number(nonNull(row?.dartCount ?? null, "dart_count"));
+}
+
+/** The game steps whose checkouts feed the preferred double. */
+const CHECKOUT_GAME_TYPES = [
+  "501",
+  "TUOD",
+  "ONE_TWENTY_ONE",
+] as const satisfies readonly GameTypeKey[];
+
+/** The player's finished, board-entered routine steps. */
+function routineBoardStepConditions(playerId: string): SQL[] {
+  return [
+    eq(vStatsRoutineStepFacts.playerId, playerId),
+    eq(vStatsRoutineStepFacts.inputModeKey, "VISUAL_BOARD"),
+    inArray(vStatsRoutineStepFacts.statusKey, ["COMPLETED", "ABANDONED"]),
+  ];
+}
+
+/** Darts the player aimed at a double inside a routine; Halve-It stores a double without its number, which no double can be read from. */
+function routineDoubleWhere(playerId: string): SQL | undefined {
+  return and(
+    ...routineBoardStepConditions(playerId),
+    eq(vGameReplay.playerId, playerId),
+    eq(vGameReplay.intendedZoneKey, "DOUBLE"),
+    isNotNull(vGameReplay.intendedTargetNumber),
+    isNotNull(vGameReplay.dartNumber),
+  );
+}
+
+/** Whether a dart hit the double it was aimed at. */
+const doubleHitExpr = sql<boolean>`coalesce(${vGameReplay.hitZoneKey} = 'DOUBLE' and ${vGameReplay.hitTargetNumber} = ${vGameReplay.intendedTargetNumber}, false)`;
+
+/**
+ * Routine darts at doubles counted per double, dart in the visit and
+ * outcome; `radii` are the double ring's edges in millimetres. Groups by
+ * select position: re-binding the radii in the GROUP BY would not match the
+ * SELECT's own parameters (42803).
+ */
+export async function findRoutineDoubleCounts(
+  db: Db,
+  playerId: string,
+  radii: { inner: number; outer: number },
+): Promise<DoubleCountRow[]> {
+  const distance = sql`sqrt(${vGameReplay.locationX} * ${vGameReplay.locationX} + ${vGameReplay.locationY} * ${vGameReplay.locationY})`;
+  const outcome = sql<DoubleOutcome>`case when ${doubleHitExpr} then 'HIT' when ${distance} < ${radii.inner}::numeric then 'INSIDE' when ${distance} > ${radii.outer}::numeric then 'OUTSIDE' else 'OTHER' end`;
+  const rows = await db
+    .select({
+      intendedTargetNumber: vGameReplay.intendedTargetNumber,
+      dartNumber: vGameReplay.dartNumber,
+      outcome,
+      darts: count(),
+    })
+    .from(vGameReplay)
+    .innerJoin(
+      vStatsRoutineStepFacts,
+      eq(vGameReplay.sessionId, vStatsRoutineStepFacts.sessionId),
+    )
+    .where(routineDoubleWhere(playerId))
+    .groupBy(sql`1`, sql`2`, sql`3`);
+  return rows.map((row) => ({
+    intendedTargetNumber: nonNull(
+      row.intendedTargetNumber,
+      "intended_target_number",
+    ),
+    dartNumber: nonNull(row.dartNumber, "dart_number"),
+    outcome: row.outcome,
+    darts: Number(row.darts),
+  }));
+}
+
+/** The player's latest `limit` routine darts at doubles, newest first. */
+export async function findLatestRoutineDoubleDarts(
+  db: Db,
+  playerId: string,
+  limit: number,
+): Promise<DoubleDartRow[]> {
+  const rows = await db
+    .select({
+      intendedTargetNumber: vGameReplay.intendedTargetNumber,
+      hit: doubleHitExpr,
+      locationX: vGameReplay.locationX,
+      locationY: vGameReplay.locationY,
+    })
+    .from(vGameReplay)
+    .innerJoin(
+      vStatsRoutineStepFacts,
+      eq(vGameReplay.sessionId, vStatsRoutineStepFacts.sessionId),
+    )
+    .where(routineDoubleWhere(playerId))
+    .orderBy(
+      desc(vStatsRoutineStepFacts.completedAt),
+      desc(vGameReplay.sessionId),
+      desc(vGameReplay.stageSequence),
+      desc(vGameReplay.turnSequence),
+      desc(vGameReplay.dartNumber),
+    )
+    .limit(limit);
+  return rows.map((row) => ({
+    intendedTargetNumber: nonNull(
+      row.intendedTargetNumber,
+      "intended_target_number",
+    ),
+    hit: row.hit,
+    locationX: landingOf(row.locationX),
+    locationY: landingOf(row.locationY),
+  }));
+}
+
+/**
+ * The player's latest routine steps that play checkouts, 501, 121 and Ten
+ * Up One Down apart from the exercises of `exerciseRulesets`, as long as
+ * their darts together stay within `maxDarts`.
+ */
+export async function findRoutineCheckoutSessionIds(
+  db: Db,
+  playerId: string,
+  exerciseRulesets: readonly ExerciseRulesetVersionKey[],
+  maxDarts: number,
+): Promise<RoutineCheckoutSessions> {
+  const running = db
+    .select({
+      sessionId: vStatsRoutineStepFacts.sessionId,
+      gameTypeKey: vStatsRoutineStepFacts.gameTypeKey,
+      runningDarts:
+        sql<number>`sum(${vStatsRoutineStepFacts.dartCount}) over (order by ${vStatsRoutineStepFacts.completedAt} desc, ${vStatsRoutineStepFacts.sessionId} desc)`.as(
+          "running_darts",
+        ),
+    })
+    .from(vStatsRoutineStepFacts)
+    .where(
+      and(
+        ...routineBoardStepConditions(playerId),
+        or(
+          inArray(vStatsRoutineStepFacts.gameTypeKey, [...CHECKOUT_GAME_TYPES]),
+          inArray(vStatsRoutineStepFacts.exerciseRulesetVersionKey, [
+            ...exerciseRulesets,
+          ]),
+        ),
+      ),
+    )
+    .as("checkout_steps");
+  const rows = await db
+    .select({
+      sessionId: running.sessionId,
+      gameTypeKey: running.gameTypeKey,
+    })
+    .from(running)
+    .where(lte(running.runningDarts, maxDarts));
+  const idsOf = (steps: typeof rows) =>
+    steps.map((step) => nonNull(step.sessionId, "session_id"));
+  return {
+    x01: idsOf(rows.filter((row) => row.gameTypeKey !== null)),
+    exercise: idsOf(rows.filter((row) => row.gameTypeKey === null)),
+  };
+}
+
+/** The named routine steps' darts as `findStepFoldRows` reads them, without a bucket; no ids, no query. */
+export async function findStepRowsOfSessions(
+  db: Db,
+  playerId: string,
+  sessionIds: readonly string[],
+): Promise<StepFoldSession[]> {
+  if (sessionIds.length === 0) return [];
+  const rows = await db
+    .select(STEP_FOLD_COLUMNS)
+    .from(vGameReplay)
+    .innerJoin(
+      vStatsRoutineStepFacts,
+      eq(vGameReplay.sessionId, vStatsRoutineStepFacts.sessionId),
+    )
+    .where(
+      and(
+        eq(vStatsRoutineStepFacts.playerId, playerId),
+        eq(vGameReplay.playerId, playerId),
+        inArray(vGameReplay.sessionId, [...sessionIds]),
+      ),
+    )
+    .orderBy(
+      vGameReplay.sessionId,
+      vGameReplay.stageSequence,
+      vGameReplay.turnSequence,
+      vGameReplay.dartNumber,
+    );
+  return rows.map(mapStepFoldRow);
 }

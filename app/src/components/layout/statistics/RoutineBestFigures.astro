@@ -1,0 +1,48 @@
+---
+/**
+ * The figures of the Best double card: highest hit rate beside most hits,
+ * the lowest hit rate below. Reads `best` of `routineDoublesSection()`.
+ */
+import StatText from "./StatText.astro";
+
+// Data
+const tiles = [
+  { label: "Highest %", figure: "best.highest" },
+  { label: "Most hits", figure: "best.most" },
+];
+
+// Styles
+const eyebrow =
+  "font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
+---
+
+<div class="grid grid-cols-2 gap-2">
+  {tiles.map(({ label, figure }) => (
+    <div class="inset-well flex flex-col gap-2 rounded-xl p-3">
+      <span class={eyebrow}>{label}</span>
+      <span class="font-display text-value">
+        <StatText text={`${figure}.name`} />
+      </span>
+      <span class="flex items-baseline gap-1.5 text-body-sm font-semibold">
+        <StatText text={`${figure}.value`} />
+        <StatText
+          text={`${figure}.detail`}
+          class="text-caption font-normal text-muted-foreground"
+        />
+      </span>
+    </div>
+  ))}
+</div>
+<div class="inset-well flex items-baseline gap-2 rounded-xl px-3 py-2.5">
+  <span class={eyebrow}>Lowest %</span>
+  <span class="ml-auto font-display text-base">
+    <StatText text="best.lowest.name" />
+  </span>
+  <span class="text-body-sm font-semibold">
+    <StatText text="best.lowest.value" />
+  </span>
+  <StatText
+    text="best.lowest.detail"
+    class="text-caption text-muted-foreground"
+  />
+</div>
