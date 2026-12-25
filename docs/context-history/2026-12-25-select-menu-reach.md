@@ -1,0 +1,1 @@
+The last options of an open `Select` are reachable on a phone (#1600): the menu overlays the page, so its last options could sit behind the fixed start and navigation bars with no room left to scroll. While open, the menu now reserves that room (`pb-above-bars` in `app/src/styles/global.css`) and scrolls itself into view once it has grown. Component inventory row updated.

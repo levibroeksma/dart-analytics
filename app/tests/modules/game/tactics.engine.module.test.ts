@@ -9,6 +9,7 @@ import {
   tacticsEngineFactory,
   tacticsMarksOf,
   tacticsV2EngineFactory,
+  tacticsV3EngineFactory,
 } from "@modules/game/tactics.engine.module";
 import {
   effectiveMarks,
@@ -687,5 +688,63 @@ describe("TacticsEngine on the shared marks engine", () => {
     const v2 = tacticsV2EngineFactory.create(config);
     expect(v1.rulesetVersionKey).toBe("TACTICS_V1");
     expect(v2.rulesetVersionKey).toBe("TACTICS_V2");
+  });
+});
+
+describe("tacticsV3EngineFactory", () => {
+  const timed = {
+    ...config,
+    durationType: "MINUTES" as const,
+    durationValue: 10,
+  };
+  const closeOut = [
+    ...[20, 19, 18, 17, 16, 15].map(T),
+    ...[IB, IB, D(1), D(1), D(1), T(1), T(1), T(1)],
+  ];
+
+  function played(darts: DartObservation[]) {
+    const engine = new TacticsEngine(timed, undefined, "TACTICS_V3");
+    darts.forEach((observation) => engine.record(observation));
+    return engine;
+  }
+
+  it("registers itself under TACTICS_V3", () => {
+    expect(getEngineFactory("TACTICS_V3")).toBe(tacticsV3EngineFactory);
+  });
+
+  it("ends the visit on the ninth objective and starts a new run", () => {
+    const engine = played(closeOut);
+    expect(engine.isComplete()).toBe(false);
+    expect(engine.facts().turns.at(-1)?.completedAt).not.toBeNull();
+    const seat = engine.state().seats[0];
+    expect(seat.marks).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(seat.runs?.finished).toEqual([
+      { darts: 14, closedAtDart: [1, 2, 3, 4, 5, 6, 8, 11, 14] },
+    ]);
+  });
+
+  it("marks the number, not Triples, with the new run's first treble", () => {
+    const { marks } = played([...closeOut, T(20)]).state().seats[0];
+    expect([marks[IDX[20]], marks[IDX.TRIPLES]]).toEqual([3, 0]);
+  });
+
+  it("undoes back across the start of a run", () => {
+    const engine = played(closeOut);
+    engine.undo();
+    const seat = engine.state().seats[0];
+    expect(seat.runs?.finished).toEqual([]);
+    expect(seat.marks[IDX.TRIPLES]).toBe(2);
+  });
+
+  it("completes at time-up only once the open visit is played out", () => {
+    const engine = played([...closeOut, T(20)]);
+    engine.expireTimer();
+    expect(engine.isComplete()).toBe(false);
+    engine.record(MISS);
+    engine.record(MISS);
+    expect(engine.isComplete()).toBe(true);
+    expect(foldTacticsState(engine.facts(), timed, true).status).toBe(
+      "COMPLETE",
+    );
   });
 });

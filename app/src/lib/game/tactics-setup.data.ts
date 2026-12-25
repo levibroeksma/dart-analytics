@@ -1,11 +1,10 @@
-import { createPresetSetupController } from "@lib/game/setup-controller";
-import type { TacticsSetupContext } from "./types";
+import { marksSetupController } from "./marks-setup";
 
+/** Tactics setup: alone V1, against the clock V3, with a guest V2. */
 export function tacticsSetup() {
-  return createPresetSetupController<TacticsSetupContext>({
+  return marksSetupController({
     gameTypeKey: "TACTICS",
-    rulesetVersionKey: (ctx) =>
-      ctx.guests.length > 0 ? "TACTICS_V2" : "TACTICS_V1",
+    versions: { solo: "TACTICS_V1", duel: "TACTICS_V2", timed: "TACTICS_V3" },
     playHref: "/games/tactics/play",
     label: "Tactics",
   });

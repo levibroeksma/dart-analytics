@@ -5,14 +5,16 @@
  * comparison of points, darts, marks per round and bulls.
  * @param {string} overline Modal overline, e.g. "Tactics · Summary"
  * @param {readonly string[]} targetLabels Objective labels in display order
+ * @param {string} [soloWhen] Alpine condition for the solo block; default always. The default slot holds the block for the other case
  */
 interface Props {
   overline: string;
   targetLabels: readonly string[];
+  soloWhen?: string;
 }
 
 // Props
-const { overline, targetLabels }: Props = Astro.props;
+const { overline, targetLabels, soloWhen = "true" }: Props = Astro.props;
 
 // Components
 import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
@@ -39,10 +41,13 @@ const DUEL_ROWS = [
 ---
 
 <ResultsModalShell overline={overline}>
-  <DartsToCloseSummary
-    statRows={STAT_ROWS}
-    targetLabels={targetLabels}
-  />
+  <template x-if={soloWhen}>
+    <DartsToCloseSummary
+      statRows={STAT_ROWS}
+      targetLabels={targetLabels}
+    />
+  </template>
+  <slot />
   <ComparisonSummary
     statRows={DUEL_ROWS}
     winnerExpr="resultsSnapshot?.seats?.findIndex((seat) => seat.sideKey === resultsSnapshot?.winningSideKey) ?? -1"
