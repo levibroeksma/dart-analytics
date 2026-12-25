@@ -219,6 +219,7 @@ Seeded values:
 
 - QUICK_SCORE — fast score entry without individual dart capture
 - DETAILED_DARTS — individual dart entry for analytics
+- VISUAL_BOARD — each dart placed on a drawn board, stored with its coordinates (2026-12-25)
 
 ## Primary Key
 

@@ -1826,7 +1826,7 @@ export type BowlingDartsSeatResult = {
 export type BowlingDartsResultsSnapshot =
   SeatRaceResults<BowlingDartsSeatResult>;
 
-/** One seat's DOLF result: its total against par (`+3`, `E`, `−2`), its eagle/birdie/par/bogey counts and bonus darts, and its hole scores in two lines of ten. */
+/** One seat's DOLF result: its total against par (`+3`, `E`, `−2`), its eagle/birdie/par/bogey counts and bonus darts, and its hole scores in four lines of five. */
 export type DolfSeatResult = {
   participantRef: string;
   sideKey: string;
@@ -1836,8 +1836,7 @@ export type DolfSeatResult = {
   pars: number;
   bogeys: number;
   bonusDarts: number;
-  front: string;
-  back: string;
+  holes: readonly string[];
 };
 
 /** Stored final snapshot of a DOLF session; `winningSideKey` is the lowest total, null on a tie. */

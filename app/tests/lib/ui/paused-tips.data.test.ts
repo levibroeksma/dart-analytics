@@ -2,14 +2,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import Alpine from "alpinejs";
 import { TIP_SLIDE_MS, pausedTipsData } from "@lib/ui/paused-tips.data";
+import { loadStatTips } from "@lib/training/tips/stat-tips";
 import { GENERAL_TIPS } from "@lib/training/tips/tips";
 import { tipDisplayMs, tipsFor } from "@lib/training/tips/tip-pick";
 
+vi.mock("@lib/training/tips/stat-tips", () => ({
+  loadStatTips: vi.fn(async () => []),
+}));
+
 const KEY = "TUOD_V1";
+const noStats = async (): Promise<string[]> => [];
 
 function setup(reduced = false) {
   vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
-  return pausedTipsData(() => KEY);
+  return pausedTipsData(() => KEY, noStats);
 }
 
 beforeEach(() => {
@@ -112,7 +118,7 @@ describe("pausedTipsData", () => {
   it("picks once per rotation under an Alpine effect", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
-    const tips = Alpine.reactive(pausedTipsData(() => KEY));
+    const tips = Alpine.reactive(pausedTipsData(() => KEY, noStats));
     const paused = Alpine.reactive({ value: true });
     Alpine.effect(() => (paused.value ? tips.start() : tips.stop()));
     const first = tips.tip;
@@ -121,6 +127,76 @@ describe("pausedTipsData", () => {
     expect(random.mock.calls.length - callsAfterStart).toBe(2);
     expect(tips.tip).not.toBe(first);
     expect(vi.getTimerCount()).toBe(1);
+  });
+
+  describe("statistics tips", () => {
+    const next = (tip: string) =>
+      vi.advanceTimersByTimeAsync(tipDisplayMs(tip) + TIP_SLIDE_MS);
+
+    it("shows a fixed tip at once and a statistics tip once loaded", async () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      vi.spyOn(Math, "random").mockReturnValue(0);
+      const tips = pausedTipsData(
+        () => KEY,
+        async () => ["mine"],
+      );
+      tips.start();
+      expect(tipsFor(KEY)).toContain(tips.tip);
+      await next(tips.tip);
+      expect(tips.tip).toBe("mine");
+    });
+
+    it("reads the player's own tips when no loader is given", async () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      const tips = pausedTipsData(() => KEY);
+      tips.start();
+      await vi.waitFor(() => expect(loadStatTips).toHaveBeenCalledWith(KEY));
+      tips.stop();
+    });
+
+    it("loads once per key", async () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      let key = "TUOD_V1";
+      const load = vi.fn(noStats);
+      const tips = pausedTipsData(() => key, load);
+      tips.start();
+      tips.stop();
+      tips.start();
+      expect(load).toHaveBeenCalledTimes(1);
+      tips.stop();
+      key = "121_V2";
+      tips.start();
+      expect(load.mock.calls).toEqual([["TUOD_V1"], ["121_V2"]]);
+    });
+
+    it("never shows one game's statistics for another", async () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      vi.spyOn(Math, "random").mockReturnValue(0);
+      let key = "TUOD_V1";
+      const tips = pausedTipsData(
+        () => key,
+        async (k) => (k === "TUOD_V1" ? ["mine"] : []),
+      );
+      tips.start();
+      await next(tips.tip);
+      expect(tips.tip).toBe("mine");
+      tips.stop();
+      key = "121_V2";
+      tips.start();
+      await next(tips.tip);
+      expect(tips.tip).not.toBe("mine");
+    });
+
+    it("keeps the fixed tips when the load fails", async () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      const tips = pausedTipsData(
+        () => KEY,
+        async () => Promise.reject(new Error("offline")),
+      );
+      tips.start();
+      await next(tips.tip);
+      expect([...tipsFor(KEY), ...GENERAL_TIPS]).toContain(tips.tip);
+    });
   });
 
   describe("focus isolation", () => {

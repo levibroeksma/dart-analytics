@@ -9,6 +9,7 @@ import {
   mulliganSeatResult,
   mulliganStandings,
 } from "@lib/game/mulligan-seats";
+import type { MulliganSnapshot, Seated } from "@lib/types";
 import type { MulliganSeatState } from "@modules/types";
 import type {
   GamePreviewSegment,
@@ -120,6 +121,7 @@ export function mulliganPlay() {
       isEngine: (engine): engine is MulliganEngine =>
         engine instanceof MulliganEngine,
       seatResult: mulliganSeatResult,
+      wire: (prior: Seated<MulliganSnapshot>) => ({ numbers: prior.numbers }),
     },
     mulliganPlayReadouts,
   );

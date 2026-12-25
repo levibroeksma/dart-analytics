@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import AppLayout from "@layouts/AppLayout.astro";
+import PageHeader from "@components/layout/PageHeader.astro";
 import ScheduleEditor from "@components/layout/training/schedules/ScheduleEditor.astro";
 ---
 
@@ -10,7 +11,11 @@ import ScheduleEditor from "@components/layout/training/schedules/ScheduleEditor
     class="p-4 space-y-4"
     x-data="scheduleEditor('edit')"
   >
-    <h1 class="text-xl font-semibold text-foreground">Edit schedule</h1>
+    <PageHeader
+      backHref="/training/schedules"
+      backLabel="Back to schedules"
+      title="Edit schedule"
+    />
     <ScheduleEditor />
   </div>
 </AppLayout>

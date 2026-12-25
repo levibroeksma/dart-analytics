@@ -21,6 +21,7 @@ import {
   previewColumnState,
   ringKeyActive,
   seatValueSize,
+  resultHeroSize,
 } from "@lib/ui/play-display";
 
 describe("registerUiData", () => {
@@ -120,6 +121,7 @@ describe("registerUiData", () => {
     );
     expect(getters.bigValueSize).toBe(bigValueSize);
     expect(getters.seatValueSize).toBe(seatValueSize);
+    expect(getters.resultHeroSize).toBe(resultHeroSize);
     expect(getters.legBarStates).toBe(legBarStates);
     expect(getters.previewColumnState).toBe(previewColumnState);
     expect(getters.ringKeyActive).toBe(ringKeyActive);

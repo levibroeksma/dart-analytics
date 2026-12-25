@@ -4,7 +4,11 @@
  * grows downward into a panel listing every option, and collapses back on
  * pick, outside click or Escape. The open panel overlays the content below,
  * and keeps its raised z-index until the close transition ends, so a later
- * Select on the page cannot cover it while it collapses.
+ * Select on the page cannot cover it while it collapses. While open it
+ * reserves room below the list (`pb-above-bars`) and scrolls itself into view,
+ * so the last options clear the fixed start and navigation bars. The panel is
+ * opaque from opening until it has collapsed: its blur has no effect inside a
+ * card that has a backdrop filter of its own.
  *
  * Options stay laid out while closed: a `grid-template-rows` transition
  * (`0fr` ↔ `1fr`) animates the panel's own height, so nothing is measured or
@@ -60,6 +64,8 @@ const list = optionsExpr ?? "fixedOptions";
 const picked = `${model} === option.value`;
 const pickedLabel = `(${list}).find((option) => ${picked})?.label ?? ''`;
 const pickedClass = `${picked} ? 'border-border bg-tab-active backdrop-blur-xs' : ''`;
+const reveal =
+  "open && $refs.menu.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })";
 const pick = `${model} = option.value; open = false`;
 
 // Styles
@@ -73,57 +79,63 @@ const wrapperClass = cn("relative h-12", classNameProp);
   @keydown.escape.window="open = false"
 >
   <div
-    class="inset-well group absolute inset-x-0 top-0 z-40 overflow-hidden rounded-full backdrop-blur-sm transition-[z-index] delay-250 duration-0 data-open:z-50 data-open:rounded-3xl data-open:delay-0"
+    class="group pointer-events-none absolute inset-x-0 top-0 z-40 transition-[z-index] delay-250 duration-0 data-open:z-50 data-open:pb-above-bars data-open:delay-0"
     :data-open="open"
+    x-ref="menu"
   >
-    <Button
-      variant="ghost"
-      class="h-12 w-full justify-between rounded-full px-4.5 text-control font-medium text-foreground"
-      loadingExpr="false"
-      aria-haspopup="listbox"
-      ariaLabel={ariaLabel}
-      :aria-expanded="open"
-      @click="open = !open"
-    >
-      <span
-        slot="iconBefore"
-        x-text={pickedLabel}
-      ></span>
-      <ChevronDownIcon
-        slot="iconAfter"
-        class="size-4 transition-transform duration-250 ease-in group-data-open:rotate-180"
-        aria-hidden="true"
-      />
-    </Button>
-    <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-in group-data-open:grid-rows-[1fr]">
-      <div
-        role="listbox"
-        aria-label={ariaLabel}
-        class="min-h-0 overflow-hidden"
-        :inert="!open"
+    <div class="inset-well pointer-events-auto overflow-hidden rounded-full backdrop-blur-sm transition-colors delay-250 duration-0 group-data-open:rounded-3xl group-data-open:bg-surface group-data-open:delay-0">
+      <Button
+        variant="ghost"
+        class="h-12 w-full justify-between rounded-full px-4.5 text-control font-medium text-foreground"
+        loadingExpr="false"
+        aria-haspopup="listbox"
+        ariaLabel={ariaLabel}
+        :aria-expanded="open"
+        @click="open = !open"
       >
-        <div class="max-h-[60dvh] space-y-1 overflow-y-auto p-2 pt-0 opacity-0 transition-opacity duration-75 group-data-open:opacity-100 group-data-open:delay-150 group-data-open:duration-150">
-          <template
-            x-for={`option in ${list}`}
-            :key="option.value"
-          >
-            <button
-              type="button"
-              role="option"
-              class="flex w-full items-center justify-between rounded-inlay border border-transparent px-3 py-2.5 text-left text-sm text-foreground transition-colors duration-150 hover:glass-tinted"
-              :class={pickedClass}
-              :aria-selected={picked}
-              @click={pick}
+        <span
+          slot="iconBefore"
+          x-text={pickedLabel}
+        ></span>
+        <ChevronDownIcon
+          slot="iconAfter"
+          class="size-4 transition-transform duration-250 ease-in group-data-open:rotate-180"
+          aria-hidden="true"
+        />
+      </Button>
+      <div
+        class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-in group-data-open:grid-rows-[1fr]"
+        @transitionend.self={reveal}
+      >
+        <div
+          role="listbox"
+          aria-label={ariaLabel}
+          class="min-h-0 overflow-hidden"
+          :inert="!open"
+        >
+          <div class="max-h-[60dvh] space-y-1 overflow-y-auto p-2 pt-0 opacity-0 transition-opacity duration-75 group-data-open:opacity-100 group-data-open:delay-150 group-data-open:duration-150">
+            <template
+              x-for={`option in ${list}`}
+              :key="option.value"
             >
-              <span x-text="option.label"></span>
-              <CheckIcon
-                class="size-4 text-accent"
-                x-show={picked}
-                x-cloak
-                aria-hidden="true"
-              />
-            </button>
-          </template>
+              <button
+                type="button"
+                role="option"
+                class="flex w-full items-center justify-between rounded-inlay border border-transparent px-3 py-2.5 text-left text-sm text-foreground transition-colors duration-150 hover:glass-tinted"
+                :class={pickedClass}
+                :aria-selected={picked}
+                @click={pick}
+              >
+                <span x-text="option.label"></span>
+                <CheckIcon
+                  class="size-4 text-accent"
+                  x-show={picked}
+                  x-cloak
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
+          </div>
         </div>
       </div>
     </div>

@@ -102,7 +102,7 @@ const levelNameExpr = `entry.level ? (${JSON.stringify(DIFFICULTY_LEVEL_NAMES)})
       x-for="group in shownGroups()"
       :key="group.key"
     >
-      <CatalogCard variant="exercise">
+      <CatalogCard>
         <span
           slot="title"
           x-text="group.name"
