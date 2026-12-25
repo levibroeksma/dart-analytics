@@ -1,4 +1,6 @@
 import type { ChartConfiguration } from "chart.js";
+import { DIMMED_BAR_ALPHA, withAlpha } from "./chart-alpha.module";
+import { buildCompactConfig } from "./chart-compact.module";
 import type {
   ChartCtor,
   ChartDeps,
@@ -13,22 +15,16 @@ import type {
 
 const ANIMATION_MS = 240;
 const AREA_ALPHA = 0.18;
-/** Opacity of the bars before the last in a `highlightLast` series. */
-const DIMMED_BAR_ALPHA = 0.35;
 const FONT_SIZE = 11;
 const DOUGHNUT_CUTOUT = "34%";
 
 const defaultFormat: ChartFormatter = (value) => String(value);
 
-/**
- * `rgb(r, g, b)` or `rgba(r, g, b, a)` at the given alpha; any other color
- * string is returned unchanged.
- */
-function withAlpha(color: string, alpha: number): string {
-  const match = color.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-  return match
-    ? `rgba(${match[1]}, ${match[2]}, ${match[3]}, ${alpha})`
-    : color;
+/** The entry animation, off under reduced motion. */
+function animationOf(theme: ChartTheme) {
+  return theme.reducedMotion
+    ? false
+    : { duration: ANIMATION_MS, easing: "easeOutQuart" };
 }
 
 /**
@@ -169,9 +165,7 @@ function buildDoughnutConfig(
       responsive: true,
       maintainAspectRatio: false,
       cutout: DOUGHNUT_CUTOUT,
-      animation: theme.reducedMotion
-        ? false
-        : { duration: ANIMATION_MS, easing: "easeOutQuart" },
+      animation: animationOf(theme),
       plugins: {
         legend: { display: false },
         title: { display: false },
@@ -192,6 +186,8 @@ export function buildConfig(
 ): ChartConfiguration {
   if (spec.kind === "doughnut")
     return buildDoughnutConfig(spec, theme, external);
+  if (spec.compact)
+    return buildCompactConfig(spec, theme, animationOf(theme), external);
   const names = seriesColorNames(spec, theme.order);
   const format = spec.format ?? defaultFormat;
   const lone = spec.labels.length === 1;
@@ -213,9 +209,7 @@ export function buildConfig(
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: theme.reducedMotion
-        ? false
-        : { duration: ANIMATION_MS, easing: "easeOutQuart" },
+      animation: animationOf(theme),
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: { display: false },

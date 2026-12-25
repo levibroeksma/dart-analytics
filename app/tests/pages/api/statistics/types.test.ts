@@ -1872,6 +1872,7 @@ describe("StatisticsHomeResponse", () => {
   const valid = {
     firstNine: { current: 90, previous: null, delta: null },
     daily: Array.from({ length: 7 }, (_, n) => day(n)),
+    weekAverage: 60,
     landing: { cellMm: 4, cells: [[0, -1, 3]] },
   };
 

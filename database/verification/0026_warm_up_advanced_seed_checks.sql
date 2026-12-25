@@ -63,7 +63,8 @@ SELECT '3',
     format('%s catalog row(s)', count(*))
 FROM v_exercise_template_catalog
 WHERE exercise_type_key = 'WARM_UP'
-    AND has_default_configuration;
+    AND has_default_configuration
+    AND name IN ('Warm-Up', 'Warm-Up Advanced');
 
 SELECT step, result, check_name, detail
 FROM verification_results

@@ -4,6 +4,7 @@ import {
 } from "@client/api/statistics";
 import { BOARD_RADII_MM } from "@lib/game/board/board-geometry.module";
 import { heatStamps } from "@modules/stats/sections/heatmap-density.module";
+import type { ChartSpec } from "@modules/types";
 import type {
   StatisticsHomeResponseData,
   StatisticsOverviewResponseData,
@@ -11,7 +12,6 @@ import type {
 import type {
   CareerTile,
   DailyAverage,
-  DailyBar,
   HomeHero,
   HomeLanding,
   HomeSnapshotContext,
@@ -19,7 +19,15 @@ import type {
 
 const BOARD_SPAN_MM = BOARD_RADII_MM.surroundOuter * 2;
 
-const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
+const WEEKDAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
 
 /**
  * The three career tiles. Titles are fixed; `null` (not loaded, or the load
@@ -75,10 +83,10 @@ export function dailyFromStats(
   home: StatisticsHomeResponseData | null,
 ): DailyAverage[] {
   if (home === null) return [];
-  return home.daily.map((day) => ({
-    day: WEEKDAY_LETTERS[day.weekday - 1] ?? "",
-    value: day.value,
-  }));
+  return home.daily.map((day) => {
+    const name = WEEKDAYS[day.weekday - 1] ?? "";
+    return { day: name.charAt(0), name, value: day.value };
+  });
 }
 
 /** The landing card: the last 30 days' cells as heat stamps; none without cells. */
@@ -98,53 +106,65 @@ export function landingFromStats(
   };
 }
 
+/** An average to one decimal, or a dash without one. */
+function averageText(value: number | null): string {
+  return value === null ? "—" : value.toFixed(1);
+}
+
 function peakValue(days: DailyAverage[]): number | null {
   const values = days.flatMap((d) => (d.value === null ? [] : [d.value]));
   return values.length === 0 ? null : Math.max(...values);
 }
 
-/** The highest daily average to two decimals, or a dash with no measured days. */
+/** The highest daily average to one decimal, or a dash with no measured days. */
 export function dailyPeak(days: DailyAverage[]): string {
+  return averageText(peakValue(days));
+}
+
+/** The daily-average chart: one bar per day, every day sharing the highest value highlighted, the week average as the line. `null` with no measured day. */
+export function dailyChart(
+  days: DailyAverage[],
+  weekAverage: number | null,
+): ChartSpec | null {
   const peak = peakValue(days);
-  return peak === null ? "—" : peak.toFixed(2);
-}
-
-/** A bar's CSS height: `value` as a share of `peak`; an empty day, or no peak, is 0%. */
-export function barHeight(value: number | null, peak: number | null): string {
-  if (value === null || peak === null || peak <= 0) return "0%";
-  return `${Math.round(Math.min(100, (value / peak) * 100) * 10) / 10}%`;
-}
-
-/** One bar per day, sized against the highest day; every measured day sharing the highest value is a peak. */
-export function dailyBars(days: DailyAverage[]): DailyBar[] {
-  const max = peakValue(days);
-  return days.map((d) => ({
-    day: d.day,
-    height: barHeight(d.value, max),
-    peak: d.value !== null && d.value === max,
-  }));
+  if (peak === null) return null;
+  const measured = days
+    .filter((day) => day.value !== null)
+    .map((day) => `${day.name} ${averageText(day.value)}`)
+    .join(", ");
+  return {
+    kind: "bar",
+    compact: true,
+    labels: days.map((day) => day.day),
+    series: [
+      {
+        key: "average",
+        label: "Average",
+        data: days.map((day) => day.value),
+        highlighted: days.flatMap((day, index) =>
+          day.value === peak ? [index] : [],
+        ),
+      },
+    ],
+    referenceLine: weekAverage ?? undefined,
+    ariaLabel: `Daily average, last 7 days: ${measured}. Week average ${averageText(weekAverage)}.`,
+  };
 }
 
 /**
  * Homepage stat sections. `init()` reads `GET /api/statistics/overview` for
- * the career tiles and `GET /api/statistics/home` for the hero, daily bars
+ * the career tiles and `GET /api/statistics/home` for the hero, daily chart
  * and landing heatmap; each stays empty if its own read fails. `loading`
- * holds until both reads settle; `placeholderBars` are the loading card's
- * labelled bars.
+ * holds until both reads settle.
  */
 export function homeSnapshot(): HomeSnapshotContext {
   return {
     loading: true,
     hero: heroFromStats(null),
     careerTiles: careerTiles(null),
-    dailyAverage: dailyFromStats(null),
+    average: averageText(null),
     peak: dailyPeak([]),
-    bars: dailyBars([]),
-    placeholderBars: WEEKDAY_LETTERS.map((day) => ({
-      day,
-      height: "0%",
-      peak: false,
-    })),
+    dailyChart: null,
     landing: landingFromStats(null),
 
     async init(this: HomeSnapshotContext) {
@@ -160,9 +180,11 @@ export function homeSnapshot(): HomeSnapshotContext {
       const stats =
         home.status === "fulfilled" && home.value ? home.value : null;
       this.hero = heroFromStats(stats);
-      this.dailyAverage = dailyFromStats(stats);
-      this.peak = dailyPeak(this.dailyAverage);
-      this.bars = dailyBars(this.dailyAverage);
+      const days = dailyFromStats(stats);
+      const weekAverage = stats?.weekAverage ?? null;
+      this.average = averageText(weekAverage);
+      this.peak = dailyPeak(days);
+      this.dailyChart = dailyChart(days, weekAverage);
       this.landing = landingFromStats(stats);
       this.loading = false;
     },

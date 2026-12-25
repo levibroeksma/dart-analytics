@@ -301,6 +301,17 @@ describe("BowlingDartsEngine", () => {
     expect(() => game.record(T)).toThrow(/ended/);
   });
 
+  it("keeps both totals unchanged through several tied tie-break frames", () => {
+    const game = engine();
+    bowl(game, open(14), open(14));
+    const state = game.state();
+    expect(state.status).toBe("IN_PROGRESS");
+    expect(state.seats.map((seat) => seat.total)).toEqual([30, 30]);
+    expect(state.seats[0].tieBreaks).toEqual([3, 3, 3, 3]);
+    game.record(T);
+    expect(game.state().seats[0].total).toBe(30);
+  });
+
   it("undoes a strike back to an open frame", () => {
     const game = engine();
     game.record(T);
