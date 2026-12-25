@@ -1,4 +1,6 @@
-import { describe, it, expect } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, it, expect } from "vitest";
+import Alpine from "alpinejs";
 import {
   MAX_TICKS,
   normaliseSliderValue,
@@ -104,5 +106,73 @@ describe("rangeSliderData", () => {
     const { ctx } = harness({ min: 5, max: 30 });
     ctx.value = 10;
     expect(ctx.position()).toBe("calc(12px + (100% - 24px) * 0.2)");
+  });
+});
+
+describe("rangeSlider mounted by a mode switch", () => {
+  const VALUES: Record<string, number> = { ROUNDS: 10, MINUTES: 5 };
+  const slider = (mode: string, max: number) => `
+    <template x-if="mode === '${mode}'">
+      <div x-data='rangeSlider({"min":1,"max":${max}})'
+        x-modelable="value" x-model="duration">
+        <span data-shown x-text="current()"></span>
+      </div>
+    </template>`;
+  let host: HTMLElement;
+
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+  const setup = () => Alpine.$data(host) as { mode: string; duration: number };
+  const shown = () => Number(host.querySelector("[data-shown]")?.textContent);
+
+  beforeAll(() => {
+    Alpine.data("rangeSlider", rangeSliderData as never);
+    Alpine.data("setup", () => ({
+      mode: "ROUNDS",
+      duration: VALUES.ROUNDS,
+      init(this: {
+        duration: number;
+        $watch(key: string, cb: (mode: string) => void): void;
+      }) {
+        this.$watch("mode", (mode) => {
+          this.duration = VALUES[mode]!;
+        });
+      },
+    }));
+    Alpine.start();
+  });
+
+  afterEach(() => host.remove());
+
+  async function mount() {
+    host = document.createElement("div");
+    host.setAttribute("x-data", "setup");
+    host.innerHTML = slider("ROUNDS", 50) + slider("MINUTES", 60);
+    document.body.append(host);
+    await settle();
+  }
+
+  it("shows the new mode's value after each switch", async () => {
+    await mount();
+    expect(shown()).toBe(10);
+
+    setup().mode = "MINUTES";
+    await settle();
+    expect([setup().duration, shown()]).toEqual([5, 5]);
+
+    setup().mode = "ROUNDS";
+    await settle();
+    expect([setup().duration, shown()]).toEqual([10, 10]);
+  });
+
+  it("still writes a dragged value to the setup", async () => {
+    await mount();
+    setup().mode = "MINUTES";
+    await settle();
+    const mounted = Alpine.$data(
+      host.querySelector<HTMLElement>("[data-shown]")!,
+    ) as ReturnType<typeof rangeSliderData>;
+    mounted.onInput("23");
+    await settle();
+    expect([setup().duration, shown()]).toEqual([23, 23]);
   });
 });

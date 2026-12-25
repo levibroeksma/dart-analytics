@@ -421,6 +421,16 @@ describe("rejectSeatRequest for Cricket", () => {
       "supports at most 1 seat",
     );
   });
+
+  it.each(["CRICKET_V3", "TACTICS_V3"] as const)(
+    "refuses a second seat against the clock (%s)",
+    (key) => {
+      expect(rejectSeatRequest([player], key)).toBeNull();
+      expect(rejectSeatRequest([player, guest], key)).toContain(
+        "supports at most 1 seat",
+      );
+    },
+  );
 });
 
 describe("composeSeatFacts", () => {

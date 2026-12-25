@@ -9,8 +9,9 @@ type PlayAgainStarterContext = {
 
 /**
  * Play Again's who-throws-first step for a play page (spread into its
- * factory). `requestPlayAgain()` replays straight away solo and opens the
- * step with two seats. The step always offers the player as side 0; the
+ * factory). `requestPlayAgain()` opens the step with two seats. Solo, and with
+ * three or more seats, it replays straight away in the same seat order: the
+ * step decides between two sides only. The step always offers the player as side 0; the
  * winning side is mapped back to its seat in `playAgainStarter`, which
  * `runPlayAgain` seats first.
  */
@@ -20,7 +21,7 @@ export function playAgainStarterData() {
     playAgainStarter: null as 0 | 1 | null,
 
     requestPlayAgain(this: PlayAgainStarterContext) {
-      if (this.$store.game.seats.length < 2) return this.playAgain();
+      if (this.$store.game.seats.length !== 2) return this.playAgain();
       this.starterOpen = true;
     },
 

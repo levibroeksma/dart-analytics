@@ -1,0 +1,18 @@
+---
+/**
+ * Presentational — the Tactics step on the routine play page
+ */
+
+// Components
+import Tactics from "@components/layout/games/interfaces/Tactics.astro";
+import GameStepPanel from "../GameStepPanel.astro";
+---
+
+<template x-if="adapter?.panel === 'GAME:TACTICS_V3' && game">
+  <GameStepPanel savingText="Saving your Tactics session…">
+    <Tactics
+      x-show="!finished"
+      x-cloak
+    />
+  </GameStepPanel>
+</template>

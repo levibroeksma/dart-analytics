@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { marksRunsResult } from "@lib/game/marks-timed-play";
+import {
+  applyMarksDart,
+  initialMarksSeat,
+  nextMarksRun,
+  withMarksRuns,
+} from "@modules/game/marks-close.module";
+
+const untimed = initialMarksSeat({ participantRef: "p1", sideKey: "A" }, 1);
+const fresh = withMarksRuns(untimed);
+const TREBLE = { objectiveIndex: 0, marks: 3 };
+const play = (...darts: (typeof TREBLE | null)[]) =>
+  darts.reduce(
+    (seat, hit) => nextMarksRun(applyMarksDart(seat, hit), fresh),
+    fresh,
+  );
+
+describe("marksRunsResult", () => {
+  it("adds nothing to an untimed seat", () => {
+    expect(marksRunsResult(untimed)).toEqual({});
+  });
+
+  it("reads the best run, and totals over every run", () => {
+    expect(marksRunsResult(play(null, TREBLE, TREBLE, null))).toMatchObject({
+      runs: 2,
+      bestRun: 1,
+      darts: 4,
+      dartsToClose: [1],
+    });
+  });
+
+  it("shows the open run when none was finished", () => {
+    expect(marksRunsResult(play(null))).toMatchObject({
+      runs: 0,
+      bestRun: null,
+      darts: 1,
+      dartsToClose: [null],
+    });
+  });
+});

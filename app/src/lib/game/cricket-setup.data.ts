@@ -1,11 +1,10 @@
-import { createPresetSetupController } from "@lib/game/setup-controller";
-import type { CricketSetupContext } from "./types";
+import { marksSetupController } from "./marks-setup";
 
+/** Cricket setup: alone V1, against the clock V3, with a guest or DartBot V2. */
 export function cricketSetup() {
-  return createPresetSetupController<CricketSetupContext>({
+  return marksSetupController({
     gameTypeKey: "CRICKET",
-    rulesetVersionKey: (ctx) =>
-      ctx.guests.length > 0 || ctx.bot !== null ? "CRICKET_V2" : "CRICKET_V1",
+    versions: { solo: "CRICKET_V1", duel: "CRICKET_V2", timed: "CRICKET_V3" },
     playHref: "/games/cricket/play",
     label: "Cricket",
   });

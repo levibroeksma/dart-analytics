@@ -11,9 +11,12 @@ import MarksPlayScreen from "@components/layout/games/MarksPlayScreen.astro";
 import CricketRecreationalInput from "@components/layout/games/CricketRecreationalInput.astro";
 ---
 
-<MarksPlayScreen {...props}>
+<MarksPlayScreen
+  countdownDisabled="finished"
+  {...props}
+>
   <CricketRecreationalInput
-    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
+    x-show="$store.game.inputModeKey !== 'VISUAL_BOARD' && !$store.game.timerPaused"
     x-cloak
   />
 </MarksPlayScreen>

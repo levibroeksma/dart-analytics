@@ -7,9 +7,18 @@ vi.mock("@client/api/sessions", () => ({
   createSession: vi.fn(),
 }));
 
+vi.mock("@modules/ui/segment-timer.module", () => ({
+  SegmentTimer: class {
+    start = vi.fn();
+    stop = vi.fn();
+    unlockAudio = vi.fn();
+  },
+}));
+
 import {
   appendBatch,
   completeSession,
+  createSession,
   fetchActiveSessions,
 } from "@client/api/sessions";
 import {
@@ -20,6 +29,7 @@ import {
   applyTacticsDart,
   tacticsEngineFactory,
   tacticsV2EngineFactory,
+  tacticsV3EngineFactory,
   initialTacticsState,
   TacticsEngine,
 } from "@modules/game/tactics.engine.module";
@@ -96,6 +106,7 @@ function gameStub(overrides: Partial<GameStub> = {}): GameStub {
 function makeContext(gameOverrides: Partial<GameStub> = {}) {
   return {
     ...tacticsPlay(),
+    $watch: vi.fn(),
     $store: {
       game: gameStub(gameOverrides),
       settings: {
@@ -117,6 +128,7 @@ beforeEach(() => {
   resetEngineRegistry();
   registerEngineFactory(tacticsEngineFactory);
   registerEngineFactory(tacticsV2EngineFactory);
+  registerEngineFactory(tacticsV3EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -179,6 +191,17 @@ describe("tacticsPlay", () => {
     ]);
     ctx.setRing("TREBLE");
     expect(ctx.tapTargets()).toHaveLength(21);
+  });
+
+  it("results count a tapped treble bull as one bull hit", async () => {
+    const ctx = await started();
+    ctx.setRing("TREBLE");
+    await ctx.recordTarget(25);
+    await ctx.recordTarget(20);
+    expect(tacticsSeatResult(ctx.state()!.seats[0])).toMatchObject({
+      darts: 2,
+      bulls: 1,
+    });
   });
 
   it("stores a tapped D7 as a true hit and feeds Doubles", async () => {
@@ -589,5 +612,145 @@ describe("tacticsPlay shape", () => {
     expect(sharedStateKeys(tacticsPlay(), tacticsPlay())).toMatchInlineSnapshot(
       `[]`,
     );
+  });
+});
+
+describe("Tactics against the clock", () => {
+  const timedSnapshot = {
+    seats: SEATS,
+    durationType: "MINUTES",
+    durationValue: 10,
+  } as unknown as GameStub["configSnapshot"];
+
+  async function timed(overrides: Partial<GameStub> = {}) {
+    vi.mocked(appendBatch).mockResolvedValue({} as never);
+    vi.mocked(completeSession).mockResolvedValue({} as never);
+    vi.mocked(fetchActiveSessions).mockResolvedValue([
+      { ...ACTIVE_SESSION, rulesetVersionKey: "TACTICS_V3" },
+    ]);
+    return started({
+      rulesetVersionKey: "TACTICS_V3",
+      configSnapshot: timedSnapshot,
+      timerRemainingMs: 221_000,
+      timerPaused: false,
+      timerExpired: false,
+      ...overrides,
+    } as Partial<GameStub>);
+  }
+
+  /** Six trebles, the bull, then Doubles and Triples off 1: 14 darts, the last visit one short. */
+  async function closeOut(ctx: TacticsPlayContext) {
+    for (const n of [20, 19, 18, 17, 16, 15]) {
+      ctx.setRing("TREBLE");
+      await ctx.recordTarget(n);
+    }
+    const rest = [
+      ["DOUBLE", 25],
+      ["DOUBLE", 25],
+      ...Array.from({ length: 3 }, () => ["DOUBLE", 1] as const),
+      ...Array.from({ length: 3 }, () => ["TREBLE", 1] as const),
+    ] as const;
+    for (const [ring, n] of rest) {
+      ctx.setRing(ring);
+      await ctx.recordTarget(n);
+    }
+  }
+
+  function expire(ctx: TacticsPlayContext) {
+    ctx.$store.game.timerExpired = true;
+    ctx.engine?.expireTimer();
+    return ctx.finishIfExpired();
+  }
+
+  it("starts a new run on a clean board after a close-out", async () => {
+    const ctx = await timed();
+    expect(ctx.isTimed()).toBe(true);
+    expect(ctx.subtitle()).toBe("RUN 1 · 9 OBJECTIVES");
+    await closeOut(ctx);
+    expect(ctx.finished).toBe(false);
+    expect(ctx.subtitle()).toBe("RUN 2 · 9 OBJECTIVES");
+    expect(ctx.dartsThrown()).toBe("0");
+    expect(ctx.objectiveRowsFor("participant-1")[0].marks).toBe(0);
+    expect(ctx.remainingLabel()).toBe("03:41");
+  });
+
+  it("restores finished runs from the store's facts on resume", async () => {
+    const first = await timed();
+    await closeOut(first);
+    const resumed = await timed({ turns: first.$store.game.turns });
+    expect(resumed.subtitle()).toBe("RUN 2 · 9 OBJECTIVES");
+  });
+
+  it("finishes at once when the clock runs out between visits", async () => {
+    const ctx = await timed();
+    await closeOut(ctx);
+    await expire(ctx);
+    expect(ctx.finished).toBe(true);
+    expect(ctx.resultsTitle()).toBe("Time's up");
+    expect(ctx.resultsSnapshot?.seats[0]).toMatchObject({
+      runs: 1,
+      bestRun: 14,
+      darts: 14,
+      bulls: 2,
+      dartsToClose: [1, 2, 3, 4, 5, 6, 8, 11, 14],
+    });
+  });
+
+  it("plays the open visit out, and shows the open run when none was finished", async () => {
+    const ctx = await timed();
+    ctx.setRing("TREBLE");
+    await ctx.recordTarget(20);
+    await expire(ctx);
+    expect(ctx.finished).toBe(false);
+    await ctx.recordMiss();
+    await ctx.recordMiss();
+    expect(ctx.finished).toBe(true);
+    expect(ctx.resultsSnapshot?.seats[0]).toMatchObject({
+      runs: 0,
+      bestRun: null,
+      darts: 3,
+      dartsToClose: [1, ...Array(8).fill(null)],
+    });
+  });
+
+  it("replays with the same minutes", async () => {
+    const ctx = await timed();
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "s2",
+      participants: [
+        { ref: "participant-1", displayName: "Levi", sideKey: "A" },
+      ],
+    } as never);
+    await ctx.playAgain();
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rulesetVersionKey: "TACTICS_V3",
+        config: expect.objectContaining({
+          overrides: { duration_type: "MINUTES", duration_value: 10 },
+        }),
+      }),
+    );
+  });
+
+  it("starts a full countdown for the replay, and stops it on leaving", async () => {
+    const ctx = await timed();
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "s2",
+      participants: [
+        { ref: "participant-1", displayName: "Levi", sideKey: "A" },
+      ],
+    } as never);
+    const { timer: first } = ctx;
+    await ctx.playAgain();
+    expect(ctx.timer).not.toBeNull();
+    expect(ctx.timer).not.toBe(first);
+    expect(ctx.remainingLabel()).toBe("10:00");
+    const stop = vi.spyOn(ctx.timer!, "stop");
+    (ctx as unknown as { destroy(): void }).destroy();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("has no clock in an untimed game", () => {
+    expect(makeContext().isTimed()).toBe(false);
   });
 });

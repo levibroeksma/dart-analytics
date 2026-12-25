@@ -442,6 +442,34 @@ export function summariseSnakesLadders(
 }
 
 /**
+ * The result of a timed marks game: the runs closed out, the fewest darts one
+ * took (a dash when none was finished), then marks per round and darts over
+ * every run, the unfinished one included.
+ */
+export function summariseMarksRuns(
+  label: string,
+  seat: {
+    runs?: number;
+    bestRun?: number | null;
+    marksPerRound: string;
+    darts: number;
+  },
+): Omit<RoutineStepSummary, "stepKey"> {
+  return {
+    label,
+    rows: [
+      { label: "Runs completed", value: String(seat.runs ?? 0) },
+      {
+        label: "Best run",
+        value: seat.bestRun == null ? NO_VALUE : `${seat.bestRun} darts`,
+      },
+      { label: "Marks / round", value: seat.marksPerRound },
+      { label: "Darts", value: String(seat.darts) },
+    ],
+  };
+}
+
+/**
  * 170 Practice's result is its checkouts out of judged attempts, the
  * attempts with two of three on target, then the treble and bullseye rates
  * and darts. An attempt still open at expiry is not judged.
