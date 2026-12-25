@@ -10,4 +10,9 @@ describe("ERROR_HTTP registry", () => {
     expect(ERROR_HTTP.SESSION_ALREADY_ACTIVE.status).toBe(409);
     expect(ERROR_HTTP.SESSION_ALREADY_ACTIVE.retryable).toBe(false);
   });
+
+  it("maps RATE_LIMITED to 429, non-retryable", () => {
+    expect(ERROR_HTTP.RATE_LIMITED.status).toBe(429);
+    expect(ERROR_HTTP.RATE_LIMITED.retryable).toBe(false);
+  });
 });

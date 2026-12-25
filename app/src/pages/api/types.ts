@@ -7,4 +7,5 @@ export * from "./routines/types";
 export * from "./exercise-templates/types";
 export * from "./catalog-tags/types";
 export * from "./schedules/types";
+export * from "./bug-reports/types";
 export type { ErrorCode } from "@server/types";

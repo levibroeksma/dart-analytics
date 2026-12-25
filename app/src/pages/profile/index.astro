@@ -6,6 +6,9 @@ import AppModeForm from "@components/forms/AppModeForm.astro";
 import PlayerSettingsCard from "@components/forms/PlayerSettingsCard.astro";
 import LogoutButton from "@components/ui/LogoutButton.astro";
 import ProfileIdentity from "@components/layout/profile/ProfileIdentity.astro";
+import BugReportCard from "@components/layout/bug-report/BugReportCard.astro";
+import BugReportSheet from "@components/layout/bug-report/BugReportSheet.astro";
+import { bugReportsEnabled } from "@lib/bug-report/enabled";
 ---
 
 <AppLayout title="Profile">
@@ -16,5 +19,7 @@ import ProfileIdentity from "@components/layout/profile/ProfileIdentity.astro";
     <ProfileIdentity />
     <PlayerSettingsCard />
     <AppModeForm />
+    {bugReportsEnabled && <BugReportCard />}
   </div>
+  {bugReportsEnabled && <BugReportSheet />}
 </AppLayout>

@@ -4,6 +4,11 @@ vi.mock("@client/auth/client", () => ({
   getAccessToken: vi.fn(),
 }));
 
+const reports = vi.hoisted(() => ({ bugReportsEnabled: false }));
+vi.mock("@lib/bug-report/enabled", () => reports);
+vi.mock("@lib/bug-report/trail", () => ({ recordApiError: vi.fn() }));
+
+import { recordApiError } from "@lib/bug-report/trail";
 import { getAccessToken } from "@client/auth/client";
 import { apiRequest } from "@client/api/client";
 
@@ -19,6 +24,36 @@ describe("apiRequest", () => {
     if (!result.ok) {
       expect(result.error.code).toBe("UNAUTHORIZED");
     }
+  });
+
+  it.each([true, false])(
+    "remembers a failed request only while bug reports are on: %s",
+    async (enabled) => {
+      reports.bugReportsEnabled = enabled;
+      vi.mocked(getAccessToken).mockResolvedValue(null);
+      const { requestId } = await apiRequest("/api/players/me");
+      expect(vi.mocked(recordApiError).mock.calls).toEqual(
+        enabled
+          ? [
+              [
+                {
+                  code: "UNAUTHORIZED",
+                  method: "GET",
+                  path: "/api/players/me",
+                  requestId,
+                },
+              ],
+            ]
+          : [],
+      );
+    },
+  );
+
+  it("does not remember a report that failed to send", async () => {
+    reports.bugReportsEnabled = true;
+    vi.mocked(getAccessToken).mockResolvedValue(null);
+    await apiRequest("/api/bug-reports", { method: "POST" });
+    expect(recordApiError).not.toHaveBeenCalled();
   });
 
   it("attaches Bearer header and parses success envelope", async () => {

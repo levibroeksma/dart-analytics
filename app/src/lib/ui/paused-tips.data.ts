@@ -8,13 +8,15 @@ export const TIP_SLIDE_MS = 440;
  * Sets `inert` on every sibling along the path from `root` up to the body, so
  * keyboard focus cannot reach content the paused screen covers. Returns the
  * release, which lifts it once; an element already `inert` is left to its
- * owner.
+ * owner, and one marked `data-above-pause` stays usable, because it opens over
+ * the paused screen.
  */
 function isolate(root: Element): () => void {
   const marked: Element[] = [];
   for (let node = root; node.parentElement; node = node.parentElement) {
     for (const sibling of node.parentElement.children) {
       if (sibling === node || sibling.hasAttribute("inert")) continue;
+      if (sibling.hasAttribute("data-above-pause")) continue;
       if (["SCRIPT", "STYLE", "LINK"].includes(sibling.tagName)) continue;
       sibling.setAttribute("inert", "");
       marked.push(sibling);

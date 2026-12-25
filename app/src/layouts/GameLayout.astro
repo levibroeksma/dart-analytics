@@ -2,7 +2,8 @@
 /**
  * Play-screen shell: a 56px glass header pill — exit, title with an
  * optional live subtitle, and the `header-end` slot — over the play column,
- * plus the exit sheet and the wake-lock debug log. Leftover attributes
+ * plus the exit sheet, the bug report button and sheet while reports are
+ * switched on, and the wake-lock debug log. Leftover attributes
  * (the page's play `x-data` and its `@confirm-exit.window`) land on the
  * wrapper around header and main, so header expressions resolve in the
  * play scope (D432).
@@ -38,13 +39,25 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 // Components
 import ExitModal from "@components/layout/games/ExitModal.astro";
 import Button from "@components/forms/Button.astro";
+import BugReportButton from "@components/layout/bug-report/BugReportButton.astro";
+import BugReportSheet from "@components/layout/bug-report/BugReportSheet.astro";
+
+// Lib
+import { cn } from "@client/cn";
+import { bugReportsEnabled } from "@lib/bug-report/enabled";
 
 // Icons
 import ExitIcon from "@icons/exit.svg";
 
 // Styles
+/** With the bug button in the corner, a visible clock pill moves the title to the left. */
+const titleBoxClass = cn(
+  "flex min-w-0 flex-1 flex-col items-center text-center",
+  bugReportsEnabled &&
+    "group-has-data-clock/header:items-start group-has-data-clock/header:text-left",
+);
 const titleClass =
-  "truncate font-display text-sm leading-tight tracking-wider text-foreground";
+  "max-w-full truncate font-display text-sm leading-tight tracking-wider text-foreground";
 ---
 
 <BaseLayout title={title}>
@@ -57,7 +70,7 @@ const titleClass =
       {...props}
     >
       <div class="shrink-0 px-4 pt-2">
-        <header class="glass flex h-14 items-center gap-2 rounded-full p-1.5">
+        <header class="group/header glass flex h-14 items-center gap-2 rounded-full p-1.5">
           <Button
             type="button"
             variant="sheet-muted"
@@ -72,7 +85,7 @@ const titleClass =
               class="size-4.5 text-muted-foreground"
             />
           </Button>
-          <div class="flex min-w-0 flex-1 flex-col items-center text-center">
+          <div class={titleBoxClass}>
             {gameTitleExpr ? (
               <h1
                 class={titleClass}
@@ -83,13 +96,14 @@ const titleClass =
             ) : null}
             {gameSubtitleExpr && (
               <p
-                class="truncate font-mono text-eyebrow leading-tight text-muted-foreground"
+                class="max-w-full truncate font-mono text-eyebrow leading-tight text-muted-foreground"
                 x-text={gameSubtitleExpr}
               />
             )}
           </div>
-          <div class="flex min-w-11 shrink-0 justify-end">
+          <div class="flex min-w-11 shrink-0 justify-end gap-2">
             <slot name="header-end" />
+            {bugReportsEnabled && <BugReportButton />}
           </div>
         </header>
       </div>
@@ -100,6 +114,7 @@ const titleClass =
     <template x-if="showExitModal">
       <ExitModal description={exitDescription} />
     </template>
+    {bugReportsEnabled && <BugReportSheet />}
     <template x-if="wakeLockDebug">
       <div class="pointer-events-none fixed inset-x-2 bottom-2 z-50 rounded bg-surface-overlay p-2 font-mono text-xs text-muted">
         <template

@@ -40,6 +40,9 @@ export async function verifyBearerToken(
       ...(typeof payload.name === "string" && payload.name
         ? { name: payload.name }
         : {}),
+      ...(typeof payload.email === "string" && payload.email
+        ? { email: payload.email }
+        : {}),
     };
   } catch {
     return null;

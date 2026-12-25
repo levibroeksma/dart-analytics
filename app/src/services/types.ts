@@ -30,6 +30,9 @@ export type ServiceResult<T> =
   | { ok: true; data: T }
   | { ok: false; code: ErrorCode; details?: Record<string, unknown> };
 
+/** Who sent a bug report: the player, and their address when the token carries one. */
+export type BugReporter = { playerId: string; email?: string };
+
 export type CreateSessionResult = {
   sessionId: string;
   participants: {

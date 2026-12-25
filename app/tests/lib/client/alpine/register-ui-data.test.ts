@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import type { Alpine } from "alpinejs";
 import { registerUiData } from "@lib/client/alpine/register-ui-data";
 import { logoutButton } from "@auth/logout.data";
+import { bugReport } from "@lib/bug-report/bug-report.data";
 import { toggleData } from "@lib/ui/toggle.data";
 import { gameLayoutData } from "@lib/ui/game-layout.data";
 import { chartData } from "@lib/ui/chart.data";
@@ -29,6 +30,12 @@ describe("registerUiData", () => {
     const data = vi.fn();
     registerUiData({ data, magic: vi.fn() } as unknown as Alpine);
     expect(data).toHaveBeenCalledWith("logoutButton", logoutButton);
+  });
+
+  it("registers bugReport as an Alpine data factory", () => {
+    const data = vi.fn();
+    registerUiData({ data, magic: vi.fn() } as unknown as Alpine);
+    expect(data).toHaveBeenCalledWith("bugReport", bugReport);
   });
 
   it("registers toggle as an Alpine data factory", () => {

@@ -51,6 +51,20 @@ describe("middleware error boundary", () => {
     expect(body.requestId).toBeTruthy();
   });
 
+  it("hands the handler the token's email beside the player id", async () => {
+    vi.mocked(verifyBearerToken).mockResolvedValue({
+      authUserId: "u1",
+      email: "sam@example.test",
+    });
+    const ctx = ctxFor("/api/bug-reports");
+    await onRequest(ctx as never, vi.fn(() => new Response("{}")) as never);
+    expect(ctx.locals.auth).toEqual({
+      authUserId: "u1",
+      playerId: "p1",
+      email: "sam@example.test",
+    });
+  });
+
   it("envelopes a transient thrown error as 503 SERVICE_UNAVAILABLE", async () => {
     const next = vi.fn(() => {
       throw new Error("Connection terminated");

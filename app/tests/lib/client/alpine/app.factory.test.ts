@@ -13,6 +13,10 @@ vi.mock("@client/dev-request-counter", () => ({
   installDevRequestCounter: vi.fn(),
 }));
 
+const reports = vi.hoisted(() => ({ bugReportsEnabled: false }));
+vi.mock("@lib/bug-report/enabled", () => reports);
+vi.mock("@lib/bug-report/trail", () => ({ recordScreen: vi.fn() }));
+
 import type { Alpine } from "alpinejs";
 import persist from "@alpinejs/persist";
 import collapse from "@alpinejs/collapse";
@@ -21,6 +25,7 @@ import startAlpine from "@lib/client/alpine/app.factory";
 import { registerStores } from "@lib/client/alpine/register-stores";
 import { registerRouteData } from "@lib/client/alpine/register-route-data";
 import { registerUiData } from "@lib/client/alpine/register-ui-data";
+import { recordScreen } from "@lib/bug-report/trail";
 import { installDevRequestCounter } from "@client/dev-request-counter";
 
 function fakeAlpine() {
@@ -64,4 +69,19 @@ describe("app.factory development counter", () => {
       import.meta.env.DEV ? 1 : 0,
     );
   });
+});
+
+describe("app.factory screen trail", () => {
+  it.each([true, false])(
+    "records the opened screen only while bug reports are on: %s",
+    (enabled) => {
+      reports.bugReportsEnabled = enabled;
+      vi.stubGlobal("window", { location: { pathname: "/games" } });
+      startAlpine(fakeAlpine().alpine);
+      expect(vi.mocked(recordScreen).mock.calls).toEqual(
+        enabled ? [["/games"]] : [],
+      );
+      vi.unstubAllGlobals();
+    },
+  );
 });

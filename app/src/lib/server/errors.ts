@@ -51,6 +51,11 @@ export const ERROR_HTTP = {
     message: "Invalid session status transition",
     retryable: false,
   },
+  RATE_LIMITED: {
+    status: 429,
+    message: "Too many requests, try again in a minute",
+    retryable: false,
+  },
   SERVICE_UNAVAILABLE: {
     status: 503,
     message: "Service temporarily unavailable",

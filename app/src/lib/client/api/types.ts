@@ -170,4 +170,5 @@ export {
   type ScheduleData,
   type ScheduleSummaryData,
   type ScheduleListData,
+  type CreateBugReportRequestInput,
 } from "@routes/types";

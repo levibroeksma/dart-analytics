@@ -1,0 +1,49 @@
+---
+/**
+ * Multi-line text field: an inset field with a sky focus ring that does not
+ * resize.
+ * @param {string} id
+ * @param {string} [placeholder]
+ * @param {number} [rows=5]
+ * @param {number} [maxlength]
+ * @param {string} [class] Extra classes
+ * Leftover attributes (e.g. `x-model`, `:disabled`) go on the textarea.
+ */
+interface Props {
+  id: string;
+  placeholder?: string;
+  rows?: number;
+  maxlength?: number;
+  class?: string;
+  [key: string]: unknown;
+}
+
+// Props
+const {
+  id,
+  placeholder,
+  rows = 5,
+  maxlength,
+  class: classNameProp,
+  ...props
+}: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const className = cn(
+  "field-inset w-full resize-none rounded-xl px-4 py-3.5 text-control font-medium text-foreground outline-none transition duration-150 placeholder:text-muted disabled:opacity-40",
+  classNameProp,
+);
+---
+
+<textarea
+  id={id}
+  name={id}
+  placeholder={placeholder}
+  rows={rows}
+  maxlength={maxlength}
+  class={className}
+  {...props}
+></textarea>

@@ -58,7 +58,11 @@ async function handleApiRequest(
   const playerId = await playerIdFor(verified.authUserId);
   if (!playerId) return fail("PLAYER_NOT_PROVISIONED", ctx.locals.requestId);
 
-  ctx.locals.auth = { authUserId: verified.authUserId, playerId };
+  ctx.locals.auth = {
+    authUserId: verified.authUserId,
+    playerId,
+    ...(verified.email ? { email: verified.email } : {}),
+  };
   return next();
 }
 

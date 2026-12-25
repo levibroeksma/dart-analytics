@@ -2,7 +2,7 @@
 status: canonical
 scope: shared Astro component inventory
 read-when: before writing markup for any recurring UI shape
-updated: 2026-11-26
+updated: 2026-12-25
 -->
 
 # Component Inventory
@@ -32,7 +32,7 @@ evaluated in the page's own Alpine scope.
 | `CatalogCardPlaceholder.astro` | Pulsing, `aria-hidden` stand-in for a `CatalogCard`'s late parts: the difficulty meter or the tag pills; passed into the card's `meter`/`tags` slot, shown while `showExpr` holds (`/games` binds `tagsLoading`) (2026-11-08) | `part` (`meter` or `tags`), `showExpr` (Alpine expression) |
 | `CardWrapper.astro` | Bordered card, optionally a link; `color` takes a tint preset (`sky`, `violet`, `rose`, `teal` — added 2026-09-22, `emerald`, `amber`, `orange`, `fuchsia`, `blue`) or any CSS color | `href`, `title`, `description`, `color`, `external` |
 | `Chart.astro` | Line/bar/doughnut chart from a plain `ChartSpec`: glass container, canvas, legend for ≥ 2 series or doughnut slices, table view fallback; `flat` inside an existing glass card (2026-09-30, D374); `table={false}` hides the table view (2026-10-02, D385); a `compact` spec draws one bar series with its values inside D0666 | `specExpr`, `title`, `formatter`, `heightClass`, `flat`, `table`, `class` |
-| `ConfirmDialog.astro` | Modal with a muted cancel and a raised confirm (`SheetActions`) and an optional `context` slot for an `InlayRow`; `confirmVariant` (`sheet-raised` default, `sheet-destructive`) restored for delete confirms (D477, 2026-10-21) | `title`, `titleId`, `description`, `onCancel`, `onConfirm`, `confirmVariant`, `loadingExpr`, `dismissible` |
+| `ConfirmDialog.astro` | Modal with a muted cancel and a raised confirm (`SheetActions`) and an optional `context` slot for an `InlayRow`; `confirmVariant` (`sheet-raised` default, `sheet-destructive`) restored for delete confirms (D477, 2026-10-21). `below` slot for a quiet action under the row (2026-12-25). | `title`, `titleId`, `description`, `onCancel`, `onConfirm`, `confirmVariant`, `loadingExpr`, `dismissible` |
 | `DifficultyLegend.astro` | Key to the four `DifficultyMeter` levels, shown once per screen: an inset well with its title on its own line and a 2x2 grid (2026-10-19; one layout for the Games page and the exercise picker 2026-12-24) | none |
 | `DifficultyMeter.astro` | Four-bar difficulty meter, `role="img"` with the level name; static `level` or Alpine `levelExpr`; renders nothing for null (2026-10-19) | `level`, `levelExpr` |
 | `DartBoard.astro` | Dartboard SVG plus an overlay slot for markers; an opaque `--surface` disc sits behind the segments, so nothing shows through the see-through accent palette (#1650) | `boardRef`, `class`, `highlightPathExpr` (outline in `highlight-glow`), `dimPathExpr` (even-odd mask dimming the board outside the highlight; Warm-Up, 2026-10-13) |
@@ -75,6 +75,7 @@ evaluated in the page's own Alpine scope.
 | `RangeSlider.astro` | Bounded integer slider: value bubble over a capsule thumb, filled `inset-well` track, ticks, min/max labels; a transparent native range input supplies drag, keys and a11y; unusable models are normalised and written back (D430, 2026-10-08) | `min`, `max`, `label`, `ariaLabel`, `fallback`, `hint`, `x-model` |
 | `SlideToStart.astro` | Fixed slide-to-submit above `BottomNav`: release past 85% or Enter/Space submits the enclosing form; a tap does nothing (D430, 2026-10-08) | `disabledExpr`, `failedExpr`, `label`, `inline` (in flow inside a card, not fixed; the routine ready gate, 2026-10-13 — only the positioning classes differ, the focus ring is shared) |
 | `SettingRow.astro` | Mono eyebrow label over a `field-inset` field: view mode is a `Button` with value + pencil, edit mode an inset input with accent focus ring; `maxlength` caps the input and shows an `n / max` hint while editing (restyled 2026-10-07); value weight 500; mono 11px hint shown whenever editing (design sync 2026-11-05) | `id`, `label`, `valueExpr`, `modelExpr`, `saveExpr`, `emptyText`, `numeric`, `inputmode`, `required`, `maxlength`, `disabledExpr` |
+| `TextArea.astro` | Multi-line inset field with the accent focus ring; does not resize (2026-12-25) | `id`, `placeholder`, `rows` (5), `maxlength`, `class`; `x-model` and other attributes pass through |
 
 ## `components/layout/`
 
@@ -86,6 +87,16 @@ evaluated in the page's own Alpine scope.
 | `ScreenHeader.astro` | First row of every bottom-nav screen: Michroma `text-title` title (or the `lead` slot, the logo on Home) and optional trailing actions in the default slot. Owns the distance to the top of the page; its 44px minimum row keeps every title at the same height (2026-12-24) | `title`, slot `lead` |
 | `GameLayout.astro` (`app/src/layouts/`) | Play-screen shell: 56px `glass` header pill (exit, display title, live subtitle, `header-end` slot) over the padded play column; leftover attributes (the page's play `x-data`, `@confirm-exit.window`) land on the header+main wrapper (D432, 2026-10-08) | `title`, `gameTitle`, `gameTitleExpr`, `gameSubtitleExpr`, `exitDescription`, slot `header-end` |
 
+## `components/layout/bug-report/`
+
+All three render only while `bugReportsEnabled` (`PUBLIC_BUG_REPORTS=on` at build time) [pending:bug-report-email].
+
+| Component | Purpose | Key props |
+| --------- | ------- | --------- |
+| `BugReportSheet.astro` | The report sheet (`bugReport()`): where, what went wrong, one optional screenshot, the details the app adds, then "Report sent". One per page; a `bug-report-open` window event opens it (2026-12-25) | none |
+| `BugReportButton.astro` | Round 44px bug button at the right end of `GameLayout`'s header; opens the sheet (2026-12-25) | none |
+| `BugReportCard.astro` | Profile's "Found a bug?" card; opens the sheet (2026-12-25) | none |
+
 ## `components/layout/games/` (shared across rulesets)
 
 | Component | Purpose | Key props |
@@ -94,7 +105,7 @@ evaluated in the page's own Alpine scope.
 | `CheckoutConfirm.astro` | Double-out confirm (Cancel / Confirm checkout); collects the checkout's darts-to-finish and darts-at-a-double as segmented pill tracks | none (reads `checkoutDartOptions()`, `dartsToFinish`, `dartsAtDouble` from the page scope) |
 | `ComparisonSummary.astro` | 1v1 results-modal stat block: seat names (or, with `legsBars`, the legs score and one bar per leg to win) plus an inlay ledger of `StatRowComparison` rows, winner column tinted via `winnerExpr`, shown only for a 2-seat game; names, score and values pulse in place until saved (2026-08-30; ledger, D429, 2026-10-08; D437, 2026-10-09) | `statRows` (`{ label, key, fallback?, dense? }[]`), `winnerExpr`, `legsBars` |
 | `ContinueSessionModal.astro` | Resume-or-discard prompt for an unfinished session | `gameTitle` |
-| `CountdownPauseControl.astro` | Header countdown pill (`GameLayout` `header-end`): pause icon + clock label; stays visible but disabled while paused (`aria-label` "Timer paused"; resume is `CountdownResumePrompt`), hidden when finished or without a session. Defaults read `remainingLabel()`/`togglePause()`/`hasActiveSession`/`finished` and `$store.game.timerPaused` from the play scope, or from `scopeExpr`. Routine play (every step type) and Quick Subtract supply their own pause through `pausedExpr`/`showExpr`/`labelExpr`/`toggleExpr` (D432, 2026-10-08; D459, 2026-10-13; D483, 2026-10-23) | `disabledExpr`, `scopeExpr?`, `pausedExpr?`, `showExpr?`, `labelExpr?`, `toggleExpr?` |
+| `CountdownPauseControl.astro` | Header countdown pill (`GameLayout` `header-end`): pause icon + clock label; stays visible but disabled while paused (`aria-label` "Timer paused"; resume is `CountdownResumePrompt`), hidden when finished or without a session. Defaults read `remainingLabel()`/`togglePause()`/`hasActiveSession`/`finished` and `$store.game.timerPaused` from the play scope, or from `scopeExpr`. Routine play (every step type) and Quick Subtract supply their own pause through `pausedExpr`/`showExpr`/`labelExpr`/`toggleExpr` (D432, 2026-10-08; D459, 2026-10-13; D483, 2026-10-23). Opening a bug report pauses the clock (2026-12-25). | `disabledExpr`, `scopeExpr?`, `pausedExpr?`, `showExpr?`, `labelExpr?`, `toggleExpr?` |
 | `CountdownResumePrompt.astro` | Paused rest screen: a `fixed inset-0` overlay over the title bar and the score with a 7rem glass play symbol (inline SVG, `--play-glass-*` tokens) at the viewport centre and a `glass` tip card centred above it. The tip comes from `pausedTips` and rotates by length; the only `fixed inset-0` outside `Modal.astro`, never `role="dialog"`. Defaults to `$store.game.timerPaused` and `$store.game.rulesetVersionKey` (#253; restyled D432, 2026-10-08; D483, 2026-10-23; rest screen D526, 2026-11-05) | `disabledExpr`, `pausedExpr?`, `toggleExpr?`, `tipKeyExpr?` |
 | `DoublesPathRecreationalInput.astro` | Doubles-path tap row in an `input-well`: undo, MISS, the target key (`target-key-ring`) (D432, 2026-10-08) | none |
 | `GameCatalogRow.astro` | One games-page row: `CatalogRow` with the difficulty meter, `SeatTags` from the card's seat limits, and the catalog tags behind `tagsLoading` placeholders. Leftover attributes go on the row D0624 | `game` (reads `gameTags()`/`gameLevel()`/`tagsLoading` from `gamesIndex()`) |
@@ -111,7 +122,7 @@ evaluated in the page's own Alpine scope.
 | `FollowTheLeaderRecreationalInput.astro` | Follow the Leader's DETAILED_DARTS pad: `RingKeyRow`, a 5-column 1-20 grid, then a fixed BULL / MISS / STOP row with STOP disabled until a match; BULL reads 50 while D is armed (inner bull). The target banner, leader `Badge`, off-hand notice and Keep/Set prompt (with undo) sit in the `FollowTheLeader` play interface for both input modes (D510, 2026-10-30; D511) | none |
 | `TargetTapRecreationalInput.astro` | Shared body of the Mickey Mouse and Tactics inputs in an `input-well`: `RingKeyRow`, then `tapTargets()` and MISS — four columns on a single, seven once D/T is armed; Treble off on Bull; both game inputs are thin wrappers (2026-11-05) | none (reads the play scope: `ring`, `finished`, `recordTarget`, `recordMiss`, `tapTargets`) |
 | `NumberPadRecreationalInput.astro` | Shared number pad behind the Killer and Follow the Leader inputs: `RingKeyRow`, then a 5-column 1-20 grid; the bottom row is the default slot, filled by each game's own grid (2026-11-05) | `class` (root classes, required); default slot (bottom row) |
-| `ExitModal.astro` | Leave-session confirmation | `description` (defaults to the "recorded as abandoned" copy; override for a tool with nothing to persist, e.g. Trivia) (2026-09-09) |
+| `ExitModal.astro` | Leave-session confirmation. "Something wrong? Report a bug" link while reports are on (2026-12-25). | `description` (defaults to the "recorded as abandoned" copy; override for a tool with nothing to persist, e.g. Trivia) (2026-09-09) |
 | `GameCard.astro` | Linked card with title, caption and dart (used by `/training/schedules`; `/games` uses `CatalogCard`) | `href`, `title`, `caption`, `duration` (optional pill, e.g. "30 min") (2026-09-11; games index moved off 2026-10-07) |
 | `InputButton.astro` | One play key: `inset-well`, `rounded-key`, mono 26px, `key-press` accent ring, 35% when disabled (D432, 2026-10-08) | `type`, `variant` (`well`/`muted`/`target`), `pressedExpr` (`glass-blue` + `aria-pressed` while true) |
 | `LegBars.astro` | One seat's legs: a 4px pill per leg to win (accent once won), or a mono `won/target` counter above five legs (`legBarStates`, D432, 2026-10-08) | `wonExpr`, `toWinExpr` |

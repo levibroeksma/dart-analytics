@@ -281,6 +281,7 @@ Policy:
 - `VALIDATION_FAILED`
 - `INVALID_STATUS_TRANSITION`
 - `SERVICE_UNAVAILABLE`
+- `RATE_LIMITED` <!-- 2026-12-25 -->
 
 ### Authorization mapping
 

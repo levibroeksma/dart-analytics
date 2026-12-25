@@ -1,5 +1,7 @@
 import { getAccessToken } from "@client/auth/client";
 import { timeoutSignal } from "@client/timeout";
+import { bugReportsEnabled } from "@lib/bug-report/enabled";
+import { recordApiError } from "@lib/bug-report/trail";
 import type { ApiFailure, ApiResult } from "./types";
 
 const UNAUTHORIZED: ApiFailure = {
@@ -109,18 +111,9 @@ async function attemptWithBackoff<T>(
   return result;
 }
 
-/**
- * Authenticated JSON request against the Worker API. Always resolves to an
- * ApiResult — transport/parse failures become a retryable SERVICE_UNAVAILABLE
- * failure. GET requests (idempotent) retry with backoff on retryable failures;
- * writes are never auto-retried (they own idempotency keys at the call site).
- * A server UNAUTHORIZED is retried once, any method, with a force-refreshed
- * token: the Worker rejected the request before running it, so nothing was
- * written.
- */
-export async function apiRequest<T>(
+async function authenticatedRequest<T>(
   path: string,
-  init: RequestInit = {},
+  init: RequestInit,
 ): Promise<ApiResult<T>> {
   const token = await getAccessToken();
   if (!token) return UNAUTHORIZED;
@@ -135,4 +128,30 @@ export async function apiRequest<T>(
   const refreshed = await getAccessToken({ forceRefresh: true });
   if (!refreshed) return result;
   return attemptWithBackoff<T>(path, init, requestHeaders(init, refreshed));
+}
+
+/**
+ * Authenticated JSON request against the Worker API. Always resolves to an
+ * ApiResult — transport/parse failures become a retryable SERVICE_UNAVAILABLE
+ * failure. GET requests (idempotent) retry with backoff on retryable failures;
+ * writes are never auto-retried (they own idempotency keys at the call site).
+ * A server UNAUTHORIZED is retried once, any method, with a force-refreshed
+ * token: the Worker rejected the request before running it, so nothing was
+ * written. While bug reports are on, a final failure is remembered for the
+ * next report, except a failure to send the report itself.
+ */
+export async function apiRequest<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<ApiResult<T>> {
+  const result = await authenticatedRequest<T>(path, init);
+  if (bugReportsEnabled && !result.ok && path !== "/api/bug-reports") {
+    recordApiError({
+      code: result.error.code,
+      method: (init.method ?? "GET").toUpperCase(),
+      path,
+      requestId: result.requestId,
+    });
+  }
+  return result;
 }

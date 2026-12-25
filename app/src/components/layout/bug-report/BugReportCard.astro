@@ -1,0 +1,31 @@
+---
+/**
+ * Profile's "Found a bug?" card, which opens the page's `BugReportSheet`.
+ */
+
+// Components
+import Button from "@components/forms/Button.astro";
+---
+
+<section
+  class="glass flex flex-col gap-2 rounded-2xl p-4 shadow-none"
+  aria-labelledby="bug-report-card-heading"
+>
+  <h2
+    id="bug-report-card-heading"
+    class="font-display text-card-title"
+  >
+    Found a bug?
+  </h2>
+  <p class="text-xs/normal text-pretty text-muted">
+    Tell us what went wrong. Your report is sent by email, with the details
+    needed to find the problem.
+  </p>
+  <Button
+    variant="sheet-raised"
+    title="Report a bug"
+    loadingExpr="false"
+    class="mt-1"
+    @click="$dispatch('bug-report-open')"
+  />
+</section>

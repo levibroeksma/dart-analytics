@@ -1,4 +1,5 @@
 export * from "./auth/types";
+export * from "./bug-report/types";
 export * from "./catalog/types";
 export * from "./game/types";
 export * from "./home/types";
