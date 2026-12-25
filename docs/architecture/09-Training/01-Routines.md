@@ -1230,7 +1230,7 @@ targets (fixed): three of the 62 beds per visit, drawn at random
 
 One dart per target, three different numbers per visit; a dart hits only in its own bed, a single in either single ring. New targets after every visit, until the time runs out. Rules: `docs/game-rules/training/exercises/random-targets.md`.
 
-**Implemented** (`RANDOM_TARGETS_V1`, `app/src/modules/training/exercises/random-targets.engine.module.ts`): configuration `{drawSeed}`, minted by the server per run as for Random Checkout (D424); folds through the Track kernel ([pending:random-targets-exercise]). Each dart stores its drawn bed as intent, `SINGLE` for a single. The step headline is `hits`. Routine step only in V1 (2026-12-26).
+**Implemented** (`RANDOM_TARGETS_V1`, `app/src/modules/training/exercises/random-targets.engine.module.ts`): configuration `{drawSeed}`, minted by the server per run as for Random Checkout (D424); folds through the Track kernel (D0669). Each dart stores its drawn bed as intent, `SINGLE` for a single. The step headline is `hits`. Routine step only in V1 (2026-12-26).
 
 ---
 

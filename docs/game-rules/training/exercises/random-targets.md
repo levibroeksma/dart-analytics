@@ -146,4 +146,4 @@ defaults. The 10-minute preset is a draft value.
 - ~~Which targets can come up, and does a dart in the right number but the
   wrong bed count?~~ **Resolved (2026-12-25, user):** any of the 62 beds, three
   different numbers per visit, and only the exact bed is a hit; the summary
-  shows the right number apart ([pending:random-targets-exercise]).
+  shows the right number apart (D0669).
