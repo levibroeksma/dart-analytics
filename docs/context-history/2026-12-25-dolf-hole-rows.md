@@ -1,0 +1,1 @@
+DOLF's hole scores no longer overlap on the results sheet (#1482): `DolfSeatResult.holes` holds four lines of five scores instead of `front`/`back` lines of ten, and `StatRowComparison` gains `dense`, smaller type on one line, passed through `ComparisonSummary` and `SideWinnerSummary` stat rows. Component inventory rows updated.

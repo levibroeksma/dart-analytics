@@ -55,6 +55,19 @@ export function seatValueSize(value: unknown): string {
 }
 
 /**
+ * Font-size class for a results hero value too long for its design size
+ * (`SinglePlayerSummary`): 5 characters (a 3-dart average of 100 or more) →
+ * 40px, 6 or more → `longValueSize` against the `@container` hero column.
+ * Empty up to 4 characters, where the design size holds.
+ */
+export function resultHeroSize(value: unknown): string {
+  const length = charCount(value);
+  if (length <= 4) return "";
+  if (length === 5) return "text-summary";
+  return longValueSize(length);
+}
+
+/**
  * One bar per leg to win, the first `won` of them filled. `null` above
  * `MAX_LEG_BARS` legs, where `LegBars` shows a `won/target` counter instead.
  */
