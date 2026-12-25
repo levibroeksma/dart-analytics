@@ -1,7 +1,7 @@
--- database/seeds/0101_checkout_tiers_exercise_type.sql
+-- database/seeds/0101_jdc_challenge_exercise_type.sql
 --
 -- ============================================================
--- Seed: 0101_checkout_tiers_exercise_type.sql
+-- Seed: 0101_jdc_challenge_exercise_type.sql
 --
 -- Purpose:
 -- Insert the JDC_CHALLENGE exercise type, its v1 ruleset and the

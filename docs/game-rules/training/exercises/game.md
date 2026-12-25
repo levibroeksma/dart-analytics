@@ -53,14 +53,14 @@ why nothing reads it.
 | Format | SOLO |
 | Difficulty | BEGINNER (easiest games), INTERMEDIATE (middle games), ADVANCED (harder games), EXPERT (hardest games) |
 | Mechanic | COUNTDOWN, LADDER, ACCUMULATION, SEQUENTIAL, FIXED_COUNT, TERRITORIAL |
-| Pressure | SETBACK |
+| Pressure | SETBACK, PENALTY |
 
 Two rows are narrower than the union, for reasons in the vocabulary rather
 than the rules:
 
 - **Pressure** should also carry `NONE` (several games' value), but `NONE`
   is exclusive in `../../TAGS.md` §Axes and may not share a row. The stricter
-  value is listed, the same choice Switching made.
+  values are listed, the same choice Switching made.
 - **Difficulty** takes one value unless every value carries a label (D473,
   `decisions/context-system/`), so each is labelled with the kind of game it
   comes from. Labelling them all means the block links no Difficulty tag at all —
