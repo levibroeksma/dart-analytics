@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone too short for nine or more scoreboard rows at full size (#1592). */
+@custom-variant short (@media (max-height: 52rem));
+
 /* ─────────────────────────────────────────────────────────────
    ACCENT — Tailwind sky (Raycast red → sky)
    sky-400 #38bdf8 · sky-500 #0ea5e9 · sky-600 #0284c7

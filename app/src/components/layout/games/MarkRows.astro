@@ -5,17 +5,36 @@
  * to 50%. Rows that carry `opponentMarks` (1v1) add a muted second pip
  * group, light the label while the row scores (`scoring`) and fade it once
  * both seats closed it (`dead`) and strike a line through label and pips.
+ * With `compact`, a short screen gets smaller labels, dots and gaps, so nine
+ * or more rows fit the scoreboard.
  * @param {string} [rowsExpr] Alpine expression for the rows (default `objectiveRowsFor(rowsRef)`)
+ * @param {boolean} [compact=false] Shrink on a `short` screen
  */
 interface Props {
   rowsExpr?: string;
+  compact?: boolean;
 }
 
 // Props
-const { rowsExpr = "objectiveRowsFor(rowsRef)" }: Props = Astro.props;
+const { rowsExpr = "objectiveRowsFor(rowsRef)", compact = false }: Props =
+  Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const listClass = cn(
+  "flex min-h-0 flex-col justify-center gap-1",
+  compact && "short:gap-0.5",
+);
+const labelClass = cn(
+  "text-body-sm font-medium text-foreground",
+  compact && "short:text-caption",
+);
+const pipClass = cn("size-2.5 rounded-full", compact && "short:size-2");
 ---
 
-<div class="flex min-h-0 flex-col justify-center gap-1">
+<div class={listClass}>
   <template
     x-for={`row in ${rowsExpr}`}
     :key="row.objective"
@@ -27,7 +46,7 @@ const { rowsExpr = "objectiveRowsFor(rowsRef)" }: Props = Astro.props;
       :aria-label="`${row.label}: ${row.marks} of 3 marks` + (row.opponentMarks != null ? `, opponent ${row.opponentMarks} of 3` : '') + (row.scoring ? ', scoring' : row.dead ? ', dead' : '')"
     >
       <span
-        class="text-body-sm font-medium text-foreground"
+        class={labelClass}
         :class="row.scoring && 'text-accent-bright'"
         x-text="row.label"
       ></span>
@@ -50,7 +69,7 @@ const { rowsExpr = "objectiveRowsFor(rowsRef)" }: Props = Astro.props;
           :key="pip"
         >
           <span
-            class="size-2.5 rounded-full"
+            class={pipClass}
             :class="pip <= row.marks ? 'pip-on' : 'inset-well'"
           ></span>
         </template>

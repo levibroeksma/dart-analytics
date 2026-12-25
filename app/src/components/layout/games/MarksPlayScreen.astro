@@ -2,14 +2,16 @@
 /**
  * Play screen for the marks games (Cricket, Tactics, Mickey Mouse): the 501 seat shell with
  * the mark rows, the visit preview and the game's input in the default slot.
+ * @param {boolean} [compactOnShort=false] Shrink the mark rows on a `short` screen; for games with nine or more
  * @slot default The game's recreational tap input
  */
 interface Props {
+  compactOnShort?: boolean;
   [key: string]: unknown;
 }
 
 // Props
-const { ...props }: Props = Astro.props;
+const { compactOnShort = false, ...props }: Props = Astro.props;
 
 // Components
 import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
@@ -30,6 +32,7 @@ import VisitPreview from "@components/layout/games/VisitPreview.astro";
   <MarkRows
     slot="rows"
     rowsExpr="objectiveRowsFor(rowsRef)"
+    compact={compactOnShort}
   />
   <VisitPreview />
   <slot />
