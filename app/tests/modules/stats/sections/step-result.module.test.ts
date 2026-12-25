@@ -1035,6 +1035,41 @@ describe("foldStepResult Cricket Numbers", () => {
   });
 });
 
+describe("foldStepResult Random Targets", () => {
+  it("sums darts and headlines the best session's hits, redrawing from the stored seed", () => {
+    const miss = (sessionId: string, dartNumber: number) =>
+      dartRow({
+        sessionId,
+        exerciseRulesetVersionKey: "RANDOM_TARGETS_V1",
+        configuration: { drawSeed: 1 },
+        turnSequence: 1,
+        dartNumber,
+        intendedTargetNumber: 17,
+        intendedZoneKey: "TREBLE",
+        hitTargetNumber: null,
+        hitZoneKey: "MISS",
+        score: 0,
+      });
+    const t17 = {
+      hitTargetNumber: 17,
+      hitZoneKey: "TREBLE",
+      score: 51,
+    } as const;
+    const result = foldStepResult("RANDOM_TARGETS", [
+      { ...miss("a", 1), ...t17 },
+      miss("a", 2),
+      miss("b", 1),
+    ]);
+    expect(result.metrics).toEqual({
+      hits: 1,
+      rightNumbers: 1,
+      perfectVisits: 0,
+      darts: 3,
+    });
+    expect(result.headlineMax).toBe(1);
+  });
+});
+
 describe("foldStepResult 420", () => {
   const round = (sessionId: string, turn: number, hits: number) =>
     [0, 1, 2].map((i) =>

@@ -22,6 +22,7 @@ import {
   CheckoutPyramidV1Config,
   SetupFinishV1Config,
   DoubleDownV1Config,
+  RandomTargetsV1Config,
   EmptyV1Config,
 } from "@lib/training/exercises/rulesets/types";
 import { makeConfigValidator } from "./config-validator";
@@ -55,6 +56,7 @@ const REGISTRY: Record<string, ExerciseRulesetValidator> = {
   EXACT_TOTAL_V1: makeConfigValidator(EmptyV1Config),
   CRICKET_NUMBERS_V1: makeConfigValidator(EmptyV1Config),
   DOUBLE_DOWN_V1: makeConfigValidator(DoubleDownV1Config),
+  RANDOM_TARGETS_V1: makeConfigValidator(RandomTargetsV1Config),
 };
 
 export function getExerciseRulesetValidator(
@@ -98,6 +100,7 @@ const DART_WRITING_RULESET_VERSION_KEYS = new Set([
   "EXACT_TOTAL_V1",
   "CRICKET_NUMBERS_V1",
   "DOUBLE_DOWN_V1",
+  "RANDOM_TARGETS_V1",
 ]);
 
 export function exerciseRulesetWritesDarts(

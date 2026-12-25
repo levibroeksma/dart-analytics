@@ -165,6 +165,35 @@ describe("clockPath", () => {
   });
 });
 
+describe("a SINGLE target", () => {
+  const S3 = { kind: "SINGLE", number: 3 } as const;
+
+  it("is labelled S and its number", () => {
+    expect(boardTargetLabel(S3)).toBe("S3");
+  });
+
+  it.each([
+    [3, "SINGLE", true],
+    [3, "INNER_SINGLE", true],
+    [3, "OUTER_SINGLE", true],
+    [3, "DOUBLE", false],
+    [3, "TREBLE", false],
+    [17, "OUTER_SINGLE", false],
+  ] as const)(
+    "a dart in %i %s hits: %s",
+    (hitTargetNumber, hitZoneKey, hit) => {
+      expect(
+        isHitOn(S3, {
+          hitTargetNumber,
+          hitZoneKey,
+          locationX: null,
+          locationY: null,
+        }),
+      ).toBe(hit);
+    },
+  );
+});
+
 describe("boardTargetLabel", () => {
   it("labels a number target with its number", () => {
     expect(boardTargetLabel({ kind: "NUMBER", number: 20 })).toBe("20");

@@ -327,6 +327,32 @@ export type CricketNumbersState = Record<
   status: "IN_PROGRESS" | "COMPLETE";
 };
 
+/** A Random Targets target: one bed of the board, the outer bull its own bed. */
+export type RandomTarget = Exclude<
+  TrackTarget,
+  { kind: "NUMBER" | "ANY_DOUBLE" | "ANY_TREBLE" }
+>;
+
+/** The kinds of bed Random Targets rates apart; both bulls are one. */
+export type RandomTargetBed = "single" | "double" | "treble" | "bull";
+
+/** Random Targets' Track extras: hits and darts per kind of bed, darts on the target's number, visits of three hits. */
+export type RandomTargetsTrackExt = Record<
+  `${RandomTargetBed}${"Hits" | "Darts"}` | "rightNumbers" | "perfectVisits",
+  number
+>;
+
+/**
+ * Random Targets state, derived by replaying `facts()`
+ * (`foldRandomTargetsState`). `targets` are the drawn beds of the visit in
+ * play and `targetIndex` (0 to 2) the one the next dart goes at.
+ */
+export type RandomTargetsState = RandomTargetsTrackExt &
+  Record<"targetIndex" | "hits" | "dartsThrown", number> & {
+    targets: readonly RandomTarget[];
+    status: "IN_PROGRESS" | "COMPLETE";
+  };
+
 /** The JDC Challenge's three parts: Shanghai 10 to 15, the doubles, Shanghai 15 to 20. */
 export type JdcChallengePart = "lowNumbers" | "doubles" | "highNumbers";
 

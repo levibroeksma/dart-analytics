@@ -29,6 +29,7 @@ import CloseSequencePanel from "@components/layout/training/exercises/CloseSeque
 import ExactTotalPanel from "@components/layout/training/exercises/ExactTotalPanel.astro";
 import CricketNumbersPanel from "@components/layout/training/exercises/CricketNumbersPanel.astro";
 import DoubleDownPanel from "@components/layout/training/exercises/DoubleDownPanel.astro";
+import RandomTargetsPanel from "@components/layout/training/exercises/RandomTargetsPanel.astro";
 import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import CountdownResumePrompt from "@components/layout/games/CountdownResumePrompt.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
@@ -159,6 +160,9 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         </template>
         <template x-if="adapter?.panel === 'double-down' && doubleDownEngine">
           <DoubleDownPanel />
+        </template>
+        <template x-if="adapter?.panel === 'random-targets' && randomTargetsEngine">
+          <RandomTargetsPanel />
         </template>
 
         <RoutineGameSteps />

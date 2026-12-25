@@ -26,6 +26,7 @@ import { closeSequenceAdapter } from "./close-sequence.adapter";
 import { exactTotalAdapter } from "./exact-total.adapter";
 import { cricketNumbersAdapter } from "./cricket-numbers.adapter";
 import { doubleDownAdapter } from "./double-down.adapter";
+import { randomTargetsAdapter } from "./random-targets.adapter";
 import { GAME_STEP_ADAPTERS } from "./game-step.registry";
 import type { StepAdapter } from "./interfaces";
 import type { StepAdapterKey } from "./types";
@@ -63,6 +64,7 @@ export const STEP_ADAPTERS: Record<StepAdapterKey, StepAdapter> = {
   EXACT_TOTAL: exactTotalAdapter,
   CRICKET_NUMBERS: cricketNumbersAdapter,
   DOUBLE_DOWN: doubleDownAdapter,
+  RANDOM_TARGETS: randomTargetsAdapter,
   ...GAME_STEP_ADAPTERS,
 };
 

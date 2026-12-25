@@ -182,6 +182,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Leave D20, D16 or D8. They give you a second chance.",
     "Pick your route before the first dart, then trust it.",
   ],
+  RANDOM_TARGETS: [
+    "Read all three targets first, then throw one at a time.",
+    "Move your eyes to the next bed before you lift the dart.",
+    "Missed? Let it go. The next dart has its own target.",
+  ],
   DOUBLES_SNAKES_LADDERS: [
     "Aim for 3 hits, but take 2 to hold your level.",
     "Every double gets its turn. Treat each one the same.",

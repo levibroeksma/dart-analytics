@@ -90,6 +90,7 @@ export type TrainingStepResolved = {
     | "EXACT_TOTAL"
     | "CRICKET_NUMBERS"
     | "DOUBLE_DOWN"
+    | "RANDOM_TARGETS"
     | "GAME";
   exerciseRulesetVersionKey: string | null;
   gameTypeKey: string | null;

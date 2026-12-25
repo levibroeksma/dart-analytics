@@ -275,6 +275,21 @@ export const STEP_METRIC_SPECS: Readonly<
   },
 
   DOUBLE_DOWN: ENDLESS_CHECKOUT_SPEC,
+
+  RANDOM_TARGETS: {
+    metrics: {
+      hits: "sum",
+      rightNumbers: "sum",
+      perfectVisits: "sum",
+      darts: "sum",
+    },
+    headline: "hits",
+    direction: "higher",
+    rates: [
+      ["hits", "darts"],
+      ["rightNumbers", "darts"],
+    ],
+  },
 };
 
 /**
@@ -434,6 +449,13 @@ const STATE_FIELDS: Readonly<
   },
 
   DOUBLE_DOWN: ENDLESS_CHECKOUT_FIELDS,
+
+  RANDOM_TARGETS: {
+    hits: "hits",
+    rightNumbers: "rightNumbers",
+    perfectVisits: "perfectVisits",
+    darts: "dartsThrown",
+  },
 };
 
 /**

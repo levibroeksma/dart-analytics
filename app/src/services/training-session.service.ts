@@ -50,10 +50,11 @@ import type {
  * the one step kind `stepConfigurationIssues` has no validator to apply.
  */
 const GAME_EXERCISE_TYPE_KEY = "GAME";
-/** Exercise types whose scores are drawn from a seed the server mints per run. */
+/** Exercise types whose scores or targets are drawn from a seed the server mints per run. */
 const SEEDED_EXERCISE_TYPE_KEYS: ReadonlySet<string> = new Set([
   "RANDOM_CHECKOUT",
   "DOUBLE_DOWN",
+  "RANDOM_TARGETS",
 ]);
 
 function durationSecondsFor(
@@ -511,6 +512,7 @@ const DART_EXERCISE_TYPE_KEYS = new Set([
   "EXACT_TOTAL",
   "CRICKET_NUMBERS",
   "DOUBLE_DOWN",
+  "RANDOM_TARGETS",
 ]);
 
 type NonGameReferences = {

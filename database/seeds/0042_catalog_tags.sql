@@ -1675,6 +1675,19 @@ SELECT * FROM (VALUES
   ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_CHECKOUT'), 32, FALSE, now())
 ) AS v (exercise_type_id, tag_id, is_primary, created_at)
 WHERE v.exercise_type_id IS NOT NULL;
+-- exercise RANDOM_TARGETS
+INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
+SELECT * FROM (VALUES
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 2, TRUE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 6, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 9, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 13, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 14, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 19, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 24, FALSE, now()),
+  ((SELECT id FROM exercise_types WHERE implementation_key = 'RANDOM_TARGETS'), 32, FALSE, now())
+) AS v (exercise_type_id, tag_id, is_primary, created_at)
+WHERE v.exercise_type_id IS NOT NULL;
 -- exercise SCORE_THRESHOLD
 INSERT INTO exercise_type_tags (exercise_type_id, tag_id, is_primary, created_at)
 SELECT * FROM (VALUES

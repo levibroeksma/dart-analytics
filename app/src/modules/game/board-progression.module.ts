@@ -94,14 +94,19 @@ export function targetAt<TTarget extends TrackTarget = BoardTarget>(
   return target;
 }
 
-const RING_PREFIX: Record<"DOUBLE" | "TREBLE", string> = {
+const RING_PREFIX: Record<"SINGLE" | "DOUBLE" | "TREBLE", string> = {
+  SINGLE: "S",
   DOUBLE: "D",
   TREBLE: "T",
 };
 
-const RING_ZONE: Record<"DOUBLE" | "TREBLE", DartZoneKey> = {
-  DOUBLE: "DOUBLE",
-  TREBLE: "TREBLE",
+const RING_ZONES: Record<
+  "SINGLE" | "DOUBLE" | "TREBLE",
+  readonly DartZoneKey[]
+> = {
+  SINGLE: ["SINGLE", "INNER_SINGLE", "OUTER_SINGLE"],
+  DOUBLE: ["DOUBLE"],
+  TREBLE: ["TREBLE"],
 };
 
 const ZONE_LABEL: Record<ZoneTarget["kind"], string> = {
@@ -115,7 +120,7 @@ export function isZoneTarget(target: TrackTarget): target is ZoneTarget {
   return target.kind in ZONE_LABEL;
 }
 
-/** A path target's display label: `BULL`, `D16` for a double, `T20` for a treble, `Any double`/`Any treble`/`Outer bull` for a zone, the bare number otherwise. */
+/** A path target's display label: `BULL`, `D16` for a double, `T20` for a treble, `S3` for a single alone, `Any double`/`Any treble`/`Outer bull` for a zone, the bare number otherwise. */
 export function boardTargetLabel(target: TrackTarget): string {
   if (isZoneTarget(target)) return ZONE_LABEL[target.kind];
   if (target.kind === "BULL") return "BULL";
@@ -148,7 +153,7 @@ export function isEitherBull(
 
 /**
  * Whether a dart hits `target`: the bullseye for BULL; any ring for a
- * NUMBER; the named ring for DOUBLE/TREBLE; any double or the bullseye for
+ * NUMBER; the named ring for DOUBLE/TREBLE, either one for SINGLE; any double or the bullseye for
  * ANY_DOUBLE; any treble for ANY_TREBLE; the outer bull alone for OUTER_BULL.
  */
 export function isHitOn(
@@ -172,5 +177,5 @@ export function isHitOn(
   if (observation.hitTargetNumber !== target.number) return false;
   return target.kind === "NUMBER"
     ? observation.hitZoneKey !== "MISS"
-    : observation.hitZoneKey === RING_ZONE[target.kind];
+    : RING_ZONES[target.kind].includes(observation.hitZoneKey);
 }

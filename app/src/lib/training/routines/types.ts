@@ -41,6 +41,7 @@ import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequ
 import type { ExactTotalEngine } from "@modules/training/exercises/exact-total.engine.module";
 import type { CricketNumbersEngine } from "@modules/training/exercises/cricket-numbers.engine.module";
 import type { DoubleDownEngine } from "@modules/training/exercises/double-down.engine.module";
+import type { RandomTargetsEngine } from "@modules/training/exercises/random-targets.engine.module";
 import type { DartFact, DartObservation } from "@modules/types";
 import type {
   BoardMarker,
@@ -76,7 +77,8 @@ export type ExercisePreviewFamily =
   | "marks"
   | "setupFinish"
   | "halvingDoubles"
-  | "jdcChallenge";
+  | "jdcChallenge"
+  | "randomTargets";
 
 /** The engine slots `exerciseFamily()` reads. */
 export type ExerciseEngineSlots = Pick<
@@ -107,6 +109,7 @@ export type ExerciseEngineSlots = Pick<
   | "exactTotalEngine"
   | "cricketNumbersEngine"
   | "doubleDownEngine"
+  | "randomTargetsEngine"
 >;
 
 /** Every dart exercise's engine slot on the routine play context. */
@@ -197,6 +200,7 @@ type NumberReadouts = {
   exactTotal: "Total" | "Left" | "AttemptDart";
   cricketNumbers: "Marks" | "Laps";
   doubleDown: "Left" | "Outshot" | "Try" | "Checkouts";
+  randomTargets: "Hits" | "Perfect";
 };
 
 /** Panel readouts that show a label: exercise prefix to readout names. */
@@ -227,6 +231,7 @@ type LabelReadouts = {
   exactTotal: "LastResult" | "Successes" | "DartsPerSuccess";
   cricketNumbers: "TargetLabel" | "TargetMarks" | "MarksPerVisit";
   doubleDown: "LastResult" | "Rate";
+  randomTargets: "TargetLabel" | "Rate";
 };
 
 /** The full readout names of such a map, `bullRunTotal` for `bullRun: "Total"`. */
@@ -246,14 +251,15 @@ export type PathExercise =
   | "checkoutTiers"
   | "jdcChallenge"
   | "closeSequence"
-  | "cricketNumbers";
+  | "cricketNumbers"
+  | "randomTargets";
 
 /** Every exercise panel's readouts and dart recorders, by name. */
 type ExerciseReadouts = PathChipReadouts<PathExercise> &
   Record<ReadoutName<NumberReadouts>, Readout<number>> &
   Record<ReadoutName<LabelReadouts>, Readout<string>> &
   Record<
-    `record${"HitCount" | "Switchblade" | "DoublesLock" | "HalveIt" | "SnakesLadders" | "Switching" | "DoublePattern" | "TargetScoring" | "SwitchingChain" | "ScoreThreshold" | "BullseyeCheckout" | "BullUp" | "CheckoutSequence" | "RandomCheckout" | "VisitPath" | "DoublesCountdown" | "MarksToClose" | "BullRun" | "CheckoutPyramid" | "SetupFinish" | "HalvingDoubles" | "CheckoutTiers" | "JdcChallenge" | "CloseSequence" | "ExactTotal" | "CricketNumbers" | "DoubleDown"}Dart`,
+    `record${"HitCount" | "Switchblade" | "DoublesLock" | "HalveIt" | "SnakesLadders" | "Switching" | "DoublePattern" | "TargetScoring" | "SwitchingChain" | "ScoreThreshold" | "BullseyeCheckout" | "BullUp" | "CheckoutSequence" | "RandomCheckout" | "VisitPath" | "DoublesCountdown" | "MarksToClose" | "BullRun" | "CheckoutPyramid" | "SetupFinish" | "HalvingDoubles" | "CheckoutTiers" | "JdcChallenge" | "CloseSequence" | "ExactTotal" | "CricketNumbers" | "DoubleDown" | "RandomTargets"}Dart`,
     DartRecorder
   >;
 
@@ -293,6 +299,7 @@ export type RoutinePlayContext = ExerciseReadouts & {
   exactTotalEngine: ExactTotalEngine | null;
   cricketNumbersEngine: CricketNumbersEngine | null;
   doubleDownEngine: DoubleDownEngine | null;
+  randomTargetsEngine: RandomTargetsEngine | null;
   stepTimer: SegmentTimer | null;
   stepRemainingSeconds: number;
   warmUpTimer: SegmentTimer | null;
@@ -414,6 +421,7 @@ export type RoutinePlayContext = ExerciseReadouts & {
     | ExactTotalEngine
     | CricketNumbersEngine
     | DoubleDownEngine
+    | RandomTargetsEngine
     | null;
   visitMarkers(this: RoutinePlayContext): BoardMarker[];
   previewSegments(this: RoutinePlayContext): PreviewSegment[];

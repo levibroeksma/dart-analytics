@@ -34,6 +34,7 @@ import {
   chipPage,
   windowIndex,
   windowPage,
+  randomTargetLabel,
 } from "./exercise-preview";
 import { routineIdFromLocation } from "./routine-route";
 import { readyGate } from "./ready-gate";
@@ -112,6 +113,7 @@ import type { CloseSequenceEngine } from "@modules/training/exercises/close-sequ
 import type { ExactTotalEngine } from "@modules/training/exercises/exact-total.engine.module";
 import type { CricketNumbersEngine } from "@modules/training/exercises/cricket-numbers.engine.module";
 import type { DoubleDownEngine } from "@modules/training/exercises/double-down.engine.module";
+import type { RandomTargetsEngine } from "@modules/training/exercises/random-targets.engine.module";
 import {
   CRICKET_NUMBERS_MARKS,
   CRICKET_NUMBERS_PATH,
@@ -183,6 +185,7 @@ const DART_ENGINE_RECORDERS = [
   ["exactTotalEngine", "recordExactTotalDart"],
   ["cricketNumbersEngine", "recordCricketNumbersDart"],
   ["doubleDownEngine", "recordDoubleDownDart"],
+  ["randomTargetsEngine", "recordRandomTargetsDart"],
 ] as const satisfies readonly (readonly [
   DartEngineSlot,
   keyof RoutinePlayContext,
@@ -242,12 +245,12 @@ const WIDE_CHIPS = 4;
 /** Chips per page for JDC Challenge: three keep each of its parts on pages of its own. */
 const JDC_CHIPS = 3;
 
-/** One stop on a chip route: a board target, or a score to check out. */
-type ChipStop = TrackTarget | number;
+/** One stop on a chip route: a board target, a score to check out, or a ready label. */
+type ChipStop = TrackTarget | number | string;
 
 /** A stop's chip text: `RouteChips` splits on spaces, so a zone's words join with a no-break space. */
 function chipLabel(target: ChipStop): string {
-  if (typeof target === "number") return String(target);
+  if (typeof target !== "object") return String(target);
   return boardTargetLabel(target).replace(" ", "\u00a0");
 }
 
@@ -446,6 +449,7 @@ const routinePlayMethods = {
     | ExactTotalEngine
     | CricketNumbersEngine
     | DoubleDownEngine
+    | RandomTargetsEngine
     | null {
     const open = DART_ENGINE_RECORDERS.find(([slot]) => this[slot]);
     return open ? this[open[0]] : null;
@@ -472,6 +476,7 @@ const routinePlayMethods = {
       visitLabels: (visitIndex) => this.exerciseVisitLabels(visitIndex),
       judge: (dart, _index, visitIndex) =>
         this.judgeExerciseDart(dart, visitIndex),
+      captionHits: this.randomTargetsEngine !== null,
     });
   },
 
@@ -1509,6 +1514,25 @@ const routinePlayMethods = {
     doubleDownRate: ["checkouts", "attempts"],
   }),
 
+  /** The bed the next dart goes at, "T13", "S3", "25" or "BULL". */
+  randomTargetsTargetLabel(this: RoutinePlayContext): string {
+    const state = this.randomTargetsEngine?.state();
+    return state ? randomTargetLabel(state.targets[state.targetIndex]) : "";
+  },
+  ...countReadouts("randomTargetsEngine", {
+    randomTargetsHits: "hits",
+    randomTargetsPerfect: "perfectVisits",
+  }),
+  ...rateReadouts("randomTargetsEngine", {
+    randomTargetsRate: ["hits", "dartsThrown"],
+  }),
+  ...pathChipReadouts(
+    "randomTargets",
+    (ctx) =>
+      ctx.randomTargetsEngine?.state().targets.map(randomTargetLabel) ?? [],
+    (ctx) => ctx.randomTargetsEngine?.state().targetIndex ?? 0,
+  ),
+
   /** Halve-It's list as chips; a zone keeps its words with a no-break space. */
   ...pathChipReadouts(
     "halveIt",
@@ -1732,6 +1756,7 @@ function emptyEngineSlots() {
     exactTotalEngine: null,
     cricketNumbersEngine: null,
     doubleDownEngine: null,
+    randomTargetsEngine: null,
   };
 }
 

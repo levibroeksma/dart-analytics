@@ -15,6 +15,7 @@ import { closeSequenceEngineFactory } from "@modules/training/exercises/close-se
 import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
 import { cricketNumbersEngineFactory } from "@modules/training/exercises/cricket-numbers.engine.module";
 import { doubleDownEngineFactory } from "@modules/training/exercises/double-down.engine.module";
+import { randomTargetsEngineFactory } from "@modules/training/exercises/random-targets.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -484,6 +485,13 @@ const EXERCISE_FIXTURES: Record<
     typeKey: "DOUBLE_DOWN",
     rulesetKey: "DOUBLE_DOWN_V1",
     factory: doubleDownEngineFactory,
+    config: { drawSeed: 1 },
+    darts: [dart(1, "SINGLE"), dart(null, "MISS"), dart(null, "MISS")],
+  },
+  RANDOM_TARGETS: {
+    typeKey: "RANDOM_TARGETS",
+    rulesetKey: "RANDOM_TARGETS_V1",
+    factory: randomTargetsEngineFactory,
     config: { drawSeed: 1 },
     darts: [dart(1, "SINGLE"), dart(null, "MISS"), dart(null, "MISS")],
   },

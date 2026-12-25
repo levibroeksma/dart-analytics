@@ -28,6 +28,7 @@ import { closeSequenceEngineFactory } from "@modules/training/exercises/close-se
 import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
 import { cricketNumbersEngineFactory } from "@modules/training/exercises/cricket-numbers.engine.module";
 import { doubleDownEngineFactory } from "@modules/training/exercises/double-down.engine.module";
+import { randomTargetsEngineFactory } from "@modules/training/exercises/random-targets.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { snakesLaddersEngineFactory } from "@modules/training/exercises/snakes-ladders.engine.module";
@@ -322,6 +323,11 @@ function fixtures(): Fixture[] {
     doubleDown.record(d),
   );
 
+  const randomTargets = randomTargetsEngineFactory.create({ drawSeed: 1 });
+  Array.from({ length: 4 }, () => dart(null, "MISS")).forEach((d) =>
+    randomTargets.record(d),
+  );
+
   return [
     {
       kind: "SWITCHING:STANDARD",
@@ -530,6 +536,12 @@ function fixtures(): Fixture[] {
       state: doubleDown.state(),
       facts: doubleDown.facts(),
       expected: { checkouts: 0, attempts: 1, darts: 3 },
+    },
+    {
+      kind: "RANDOM_TARGETS",
+      state: randomTargets.state(),
+      facts: randomTargets.facts(),
+      expected: { hits: 0, rightNumbers: 0, perfectVisits: 0, darts: 4 },
     },
   ];
 }

@@ -149,7 +149,7 @@ describe("STEP_REPLAY_PRESENTERS (every kind, real engine runs)", () => {
   });
 
   it("is exactly twenty-seven kinds — a presenter per STEP_METRIC_SPECS entry, no more and no fewer", () => {
-    expect(KINDS).toHaveLength(27);
+    expect(KINDS).toHaveLength(28);
     expect(Object.keys(STEP_REPLAY_PRESENTERS).sort()).toEqual(
       [...KINDS].sort(),
     );

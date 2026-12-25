@@ -45,6 +45,7 @@ describe("step adapter registry", () => {
         "EXACT_TOTAL",
         "CRICKET_NUMBERS",
         "DOUBLE_DOWN",
+        "RANDOM_TARGETS",
         ...Object.keys(GAME_STEP_ADAPTERS),
       ].sort(),
     );
@@ -193,6 +194,7 @@ describe("STEP_ADAPTERS titles", () => {
         "JDC_CHALLENGE": "JDC Challenge",
         "MARKS_TO_CLOSE": "A1 Routine",
         "RANDOM_CHECKOUT": "Random Checkout",
+        "RANDOM_TARGETS": "Random Targets",
         "SCORE_THRESHOLD": "65 or More",
         "SETUP_FINISH": "Frustration",
         "SWITCHBLADE": "SwitchBlade",

@@ -394,6 +394,7 @@ describe("StartTrainingResponse", () => {
     "EXACT_TOTAL",
     "CRICKET_NUMBERS",
     "DOUBLE_DOWN",
+    "RANDOM_TARGETS",
   ])("accepts a %s step", (key) => {
     expect(
       StartTrainingResponse.safeParse({

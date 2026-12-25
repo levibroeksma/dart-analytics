@@ -1,6 +1,6 @@
 # Random Targets
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-26)
 Entry points: routine step
 Kernel: TRACK
 
@@ -8,21 +8,21 @@ Kernel: TRACK
 
 Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.md`.
 
-| Feature | Version | Applies to | Reason |
-| --- | --- | --- | --- |
-| Single player | V1 | Single | |
-| Three random targets per visit, one per dart | V1 | All | |
-| Every bed can come up: singles, doubles, trebles, outer bull, bullseye | V1 | All | |
-| Three different numbers within a visit | V1 | All | |
-| A dart hits only in its own bed | V1 | All | |
-| New targets after every visit | V1 | All | |
-| Time-bound run | V1 | All | |
-| Draw seed | V1 | All | |
-| Hits, Hit rate, Perfect visit and Right number readouts | V1 | All | |
-| Bed filter | V2+ | All | Wanted, unscheduled: leaving beds out (for example no doubles) is a configuration widening; the full board is usable alone |
-| Points per bed | V2+ | All | Wanted, unscheduled: a weighted total is not needed to play or to compare runs; the hit rate does that |
-| Head-to-head | V2+ | 1v1 | Wanted, unscheduled: exercise engines run a single solo seat (`app/src/modules/training/exercises/solo-participant.module.ts`) |
-| Standalone entry | V2+ | All | Wanted, unscheduled: no exercise has a standalone play page |
+| Feature                                                                | Version | Applies to | Reason                                                                                                                         |
+| ---------------------------------------------------------------------- | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Single player                                                          | V1      | Single     |                                                                                                                                |
+| Three random targets per visit, one per dart                           | V1      | All        |                                                                                                                                |
+| Every bed can come up: singles, doubles, trebles, outer bull, bullseye | V1      | All        |                                                                                                                                |
+| Three different numbers within a visit                                 | V1      | All        |                                                                                                                                |
+| A dart hits only in its own bed                                        | V1      | All        |                                                                                                                                |
+| New targets after every visit                                          | V1      | All        |                                                                                                                                |
+| Time-bound run                                                         | V1      | All        |                                                                                                                                |
+| Draw seed                                                              | V1      | All        |                                                                                                                                |
+| Hits, Hit rate, Perfect visit and Right number readouts                | V1      | All        |                                                                                                                                |
+| Bed filter                                                             | V2+     | All        | Wanted, unscheduled: leaving beds out (for example no doubles) is a configuration widening; the full board is usable alone     |
+| Points per bed                                                         | V2+     | All        | Wanted, unscheduled: a weighted total is not needed to play or to compare runs; the hit rate does that                         |
+| Head-to-head                                                           | V2+     | 1v1        | Wanted, unscheduled: exercise engines run a single solo seat (`app/src/modules/training/exercises/solo-participant.module.ts`) |
+| Standalone entry                                                       | V2+     | All        | Wanted, unscheduled: no exercise has a standalone play page                                                                    |
 
 ## Identity
 
@@ -33,18 +33,19 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Tags
 
-| Axis | Tags |
-| --- | --- |
-| Skill | SWITCHING (primary), ACCURACY |
-| Session role | CORE |
-| Format | SOLO, ONE_V_ONE |
-| Difficulty | ADVANCED |
-| Mechanic | ACCUMULATION |
-| Pressure | NONE |
+| Axis         | Tags                          |
+| ------------ | ----------------------------- |
+| Skill        | SWITCHING (primary), ACCURACY |
+| Session role | CORE                          |
+| Format       | SOLO, ONE_V_ONE               |
+| Difficulty   | ADVANCED                      |
+| Mechanic     | ACCUMULATION                  |
+| Pressure     | NONE                          |
 
 ## Exercise type
 
-- Type constant: `RANDOM_TARGETS`.
+- Type constant: `RANDOM_TARGETS`, seeded in
+  `database/seeds/20261225231354_random_targets_exercise_type.sql`.
 - Wraps no game.
 - Behaviour no existing type provides: a drawn bed per dart. SwitchBlade
   (`switchblade.md`) also aims per dart but on a fixed path; Random Checkout
@@ -57,11 +58,11 @@ Version and `Applies to` vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.
 
 ## Config & presets
 
-| Setting | Preset | On config screen |
-| --- | --- | --- |
-| Duration | 10 minutes | Routine step configuration |
-| Targets | All 62 beds | Shown, locked |
-| Draw seed | minted per run | Not shown |
+| Setting   | Preset         | On config screen           |
+| --------- | -------------- | -------------------------- |
+| Duration  | 10 minutes     | Routine step configuration |
+| Targets   | All 62 beds    | Shown, locked              |
+| Draw seed | minted per run | Not shown                  |
 
 A routine step may override any of these
 (`routine_steps.configuration`); the values here are the exercise type's own
@@ -78,7 +79,7 @@ defaults. The 10-minute preset is a draft value.
 - Each visit draws three targets, shown before the first dart. Dart 1 aims at
   the first, dart 2 at the second, dart 3 at the third.
 - **All 62 beds:** S1–S20, D1–D20, T1–T20, the outer bull (25) and the
-  bullseye. Each bed is equally likely.
+  bullseye. Every bed still open in the visit is equally likely.
 - **Three different numbers:** no number comes up twice in one visit. The
   outer bull and the bullseye count as the same number.
 - A dart is a **hit** only in its own bed. A single counts in either single
@@ -128,19 +129,21 @@ defaults. The 10-minute preset is a draft value.
 
 ## Glossary
 
-| Term | Version | Meaning |
-| --- | --- | --- |
-| **Draw seed** | V1 | The per-run number every visit's targets are derived from |
-| **Bed** | V1 | One scoring area: a single, double or treble of a number, the outer bull or the bullseye |
-| **Perfect visit** | V1 | A visit in which all three darts hit |
-| **Right number** | V1 | A dart on its target's number, in any bed |
-| **Hit rate** | V1 | Hits ÷ darts thrown |
-| **Bed filter** | V2+ | Leaving kinds of bed out of the draw |
-| **Points per bed** | V2+ | A total that weighs harder beds higher |
-| **Head-to-head** | V2+ | Two players, same draws, most hits wins |
-| **Standalone entry** | V2+ | Playing a run outside a routine |
+| Term                 | Version | Meaning                                                                                  |
+| -------------------- | ------- | ---------------------------------------------------------------------------------------- |
+| **Draw seed**        | V1      | The per-run number every visit's targets are derived from                                |
+| **Bed**              | V1      | One scoring area: a single, double or treble of a number, the outer bull or the bullseye |
+| **Perfect visit**    | V1      | A visit in which all three darts hit                                                     |
+| **Right number**     | V1      | A dart on its target's number, in any bed                                                |
+| **Hit rate**         | V1      | Hits ÷ darts thrown                                                                      |
+| **Bed filter**       | V2+     | Leaving kinds of bed out of the draw                                                     |
+| **Points per bed**   | V2+     | A total that weighs harder beds higher                                                   |
+| **Head-to-head**     | V2+     | Two players, same draws, most hits wins                                                  |
+| **Standalone entry** | V2+     | Playing a run outside a routine                                                          |
 
 ## Open questions
 
-- Awaiting the owner's approval: the full-board draw, the exact-bed hit rule
-  and the 10-minute preset.
+- ~~Which targets can come up, and does a dart in the right number but the
+  wrong bed count?~~ **Resolved (2026-12-25, user):** any of the 62 beds, three
+  different numbers per visit, and only the exact bed is a hit; the summary
+  shows the right number apart ([pending:random-targets-exercise]).

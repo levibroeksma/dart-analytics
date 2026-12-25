@@ -35,7 +35,8 @@ export type ExerciseRulesetVersionKey =
   | "CLOSE_SEQUENCE_V1"
   | "EXACT_TOTAL_V1"
   | "CRICKET_NUMBERS_V1"
-  | "DOUBLE_DOWN_V1";
+  | "DOUBLE_DOWN_V1"
+  | "RANDOM_TARGETS_V1";
 
 /**
  * One timed section of a warm-up. `targets` are board numbers the player
@@ -294,6 +295,15 @@ export const DoubleDownV1Config = z.object({ drawSeed: DrawSeed }).strict();
 
 export type DoubleDownConfigData = z.infer<typeof DoubleDownV1Config>;
 
+/**
+ * Random Targets v1: three beds per visit, drawn from `drawSeed`
+ * (`docs/game-rules/training/exercises/random-targets.md`). The full board is
+ * fixed.
+ */
+export const RandomTargetsV1Config = z.object({ drawSeed: DrawSeed }).strict();
+
+export type RandomTargetsConfigData = z.infer<typeof RandomTargetsV1Config>;
+
 const BoardNumber = z.number().int().min(1).max(20);
 
 const HitCountTarget = z.discriminatedUnion("kind", [
@@ -448,4 +458,5 @@ export const EXERCISE_RULESET_CONFIGS: Record<
   EXACT_TOTAL_V1: EmptyV1Config,
   CRICKET_NUMBERS_V1: EmptyV1Config,
   DOUBLE_DOWN_V1: DoubleDownV1Config,
+  RANDOM_TARGETS_V1: RandomTargetsV1Config,
 };
