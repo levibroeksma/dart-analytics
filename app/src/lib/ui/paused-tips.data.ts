@@ -25,6 +25,31 @@ function isolate(root: Element): () => void {
   };
 }
 
+type TipKey = string | null | undefined;
+
+/** Loads the statistics tips on first use, so a game that is never paused does not ship them. */
+async function defaultStatTips(key: TipKey): Promise<string[]> {
+  const { loadStatTips } = await import("@lib/training/tips/stat-tips");
+  return loadStatTips(key);
+}
+
+/** The statistics tips per key: `request` loads a key once, `pick` draws with whatever has arrived. */
+function statsByKey(load: (key: TipKey) => Promise<string[]>) {
+  const loaded = new Map<TipKey, readonly string[]>();
+  return {
+    pick: (key: TipKey, previous: string | null) =>
+      pickTip(key, previous, undefined, undefined, loaded.get(key)),
+    request(key: TipKey) {
+      if (loaded.has(key)) return;
+      loaded.set(key, []);
+      void load(key).then(
+        (tips) => loaded.set(key, tips),
+        () => {},
+      );
+    },
+  };
+}
+
 /**
  * Alpine factory for the paused-screen tip: `start()` shows a tip for the
  * key `readKey()` returns and changes it after `tipDisplayMs(tip)`: the card
@@ -32,14 +57,20 @@ function isolate(root: Element): () => void {
  * the right (`slide`: `rest`, `out`, `in`). With reduced motion the tip swaps
  * in place. `stop()`
  * ends the rotation; the last tip is remembered so the next one differs.
+ * The first `start()` for a key also loads the player's statistics tips; they
+ * join the rotation once they arrive, and a failed load leaves the fixed ones.
  * While started it also makes everything outside the screen `inert`; `stop()`
  * and `destroy()` lift that. The screen is not a dialog (D526), so it carries
  * no dialog role.
  */
-export function pausedTipsData(readKey: () => string | null | undefined) {
+export function pausedTipsData(
+  readKey: () => TipKey,
+  loadStats: (key: TipKey) => Promise<string[]> = defaultStatTips,
+) {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let last: string | null = null;
   let release = () => {};
+  const stats = statsByKey(loadStats);
 
   const clear = () => {
     if (timer !== null) clearTimeout(timer);
@@ -57,7 +88,7 @@ export function pausedTipsData(readKey: () => string | null | undefined) {
     },
 
     show(entering = false) {
-      last = pickTip(readKey(), last);
+      last = stats.pick(readKey(), last);
       this.tip = last;
       this.entering = entering;
       this.visible = true;
@@ -78,6 +109,7 @@ export function pausedTipsData(readKey: () => string | null | undefined) {
       release();
       const root = (this as { $el?: Element }).$el;
       if (root) release = isolate(root);
+      stats.request(readKey());
       this.show();
     },
 
@@ -87,8 +119,7 @@ export function pausedTipsData(readKey: () => string | null | undefined) {
     },
 
     destroy() {
-      clear();
-      release();
+      this.stop();
     },
   };
 }
