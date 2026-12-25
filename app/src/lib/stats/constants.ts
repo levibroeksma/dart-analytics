@@ -49,6 +49,7 @@ export const MARKS_LAYOUTS: ReadonlySet<string> = new Set([
   "CRICKET_V3",
   "TACTICS_V1",
   "TACTICS_V2",
+  "TACTICS_V3",
   "MICKEY_MOUSE_V1",
 ]);
 

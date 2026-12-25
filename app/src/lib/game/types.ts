@@ -859,7 +859,7 @@ export type TimedMarksSetupContext = PresetSetupContext & {
 };
 
 export type CricketSetupContext = TimedMarksSetupContext;
-export type TacticsSetupContext = PresetSetupContext;
+export type TacticsSetupContext = TimedMarksSetupContext;
 
 export type MickeyMouseSetupContext = PresetSetupContext;
 
@@ -1369,7 +1369,7 @@ export type TacticsSeatResult = {
   bulls: number;
   points: number;
   dartsToClose: (number | null)[];
-};
+} & Partial<Pick<MarksRunsResult, "runs" | "bestRun">>;
 
 export type TacticsResultsSnapshot = {
   status: "COMPLETE";
@@ -1378,48 +1378,51 @@ export type TacticsResultsSnapshot = {
 };
 
 export type TacticsPlayContext = PlayLifecycleContext<
-  TacticsSnapshot,
+  TacticsSnapshot | MarksTimedSnapshot,
   TacticsEngine,
   TacticsResultsSnapshot
-> & {
-  ring: TacticsRing;
-  starterOpen: boolean;
-  playAgainStarter: 0 | 1 | null;
-  requestPlayAgain(): unknown;
-  playAgainStarterOptions(): StarterStepOptions;
-  visitMarkers(this: TacticsPlayContext): BoardMarker[];
-  state(this: TacticsPlayContext): TacticsState | null;
-  subtitle(this: TacticsPlayContext): string;
-  objectiveRowsFor(
-    this: TacticsPlayContext,
-    ref: string | undefined,
-  ): TacticsObjectiveRow[];
-  pointsFor(this: TacticsPlayContext, ref: string | undefined): string;
-  closedCountFor(this: TacticsPlayContext, ref: string | undefined): string;
-  dartsThrownFor(this: TacticsPlayContext, ref: string | undefined): string;
-  dartsThrown(this: TacticsPlayContext): string;
-  previewSegments(this: TacticsPlayContext): Bobs27PreviewSegment[];
-  init(this: TacticsPlayContext): Promise<void>;
-  retryReconciliation(this: TacticsPlayContext): Promise<void>;
-  setRing(this: TacticsPlayContext, ring: TacticsRing): void;
-  recordTarget(this: TacticsPlayContext, number: number): Promise<void>;
-  tapTargets(this: TacticsPlayContext): TacticsTapTarget[];
-  recordMiss(this: TacticsPlayContext): Promise<void>;
-  recordDart(
-    this: TacticsPlayContext,
-    observation: DartObservation,
-  ): Promise<void>;
-  commitDart(
-    this: TacticsPlayContext,
-    observation: DartObservation,
-  ): Promise<void>;
-  undoVisit(this: TacticsPlayContext): Promise<void>;
-  uploadAndCompleteSession(this: TacticsPlayContext): Promise<void>;
-  resultsTitle(this: TacticsPlayContext): string;
-  back(this: TacticsPlayContext): Promise<void>;
-  playAgain(this: TacticsPlayContext): Promise<void>;
-  abandonAndExit(this: TacticsPlayContext): Promise<void>;
-};
+> &
+  TimedMarksClock & {
+    ring: TacticsRing;
+    isTimed(this: TacticsPlayContext): boolean;
+    remainingLabel(this: TacticsPlayContext): string;
+    starterOpen: boolean;
+    playAgainStarter: 0 | 1 | null;
+    requestPlayAgain(): unknown;
+    playAgainStarterOptions(): StarterStepOptions;
+    visitMarkers(this: TacticsPlayContext): BoardMarker[];
+    state(this: TacticsPlayContext): TacticsState | null;
+    subtitle(this: TacticsPlayContext): string;
+    objectiveRowsFor(
+      this: TacticsPlayContext,
+      ref: string | undefined,
+    ): TacticsObjectiveRow[];
+    pointsFor(this: TacticsPlayContext, ref: string | undefined): string;
+    closedCountFor(this: TacticsPlayContext, ref: string | undefined): string;
+    dartsThrownFor(this: TacticsPlayContext, ref: string | undefined): string;
+    dartsThrown(this: TacticsPlayContext): string;
+    previewSegments(this: TacticsPlayContext): Bobs27PreviewSegment[];
+    init(this: TacticsPlayContext): Promise<void>;
+    retryReconciliation(this: TacticsPlayContext): Promise<void>;
+    setRing(this: TacticsPlayContext, ring: TacticsRing): void;
+    recordTarget(this: TacticsPlayContext, number: number): Promise<void>;
+    tapTargets(this: TacticsPlayContext): TacticsTapTarget[];
+    recordMiss(this: TacticsPlayContext): Promise<void>;
+    recordDart(
+      this: TacticsPlayContext,
+      observation: DartObservation,
+    ): Promise<void>;
+    commitDart(
+      this: TacticsPlayContext,
+      observation: DartObservation,
+    ): Promise<void>;
+    undoVisit(this: TacticsPlayContext): Promise<void>;
+    uploadAndCompleteSession(this: TacticsPlayContext): Promise<void>;
+    resultsTitle(this: TacticsPlayContext): string;
+    back(this: TacticsPlayContext): Promise<void>;
+    playAgain(this: TacticsPlayContext): Promise<void>;
+    abandonAndExit(this: TacticsPlayContext): Promise<void>;
+  };
 
 /** The ring the Mickey Mouse recreational input applies to the next number tap. */
 export type MickeyMouseRing = MarksRing;
