@@ -206,6 +206,25 @@ describe("warfarePlay", () => {
     ]);
   });
 
+  it("replays with the army the player chose", async () => {
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "s2",
+      participants: SEATS.map((seat) => ({
+        ...seat,
+        ref: seat.participantRef,
+      })),
+    } as never);
+    const ctx = await started({
+      configSnapshot: { ...SNAPSHOT, playerArmy: "BOTTOM" },
+    });
+    await ctx.playAgain();
+    const { config } = vi.mocked(createSession).mock.calls[0][0] as never as {
+      config: { overrides?: { player_army?: string } };
+    };
+    expect(config.overrides?.player_army).toBe("BOTTOM");
+    expect(ctx.armyLabelFor("p1")).toBe("Bottom");
+  });
+
   it("keeps its keys, in order, with no shared per-instance state", () => {
     expect(shapeOf(warfarePlay())).toMatchSnapshot();
     expect(sharedStateKeys(warfarePlay(), warfarePlay())).toEqual([]);

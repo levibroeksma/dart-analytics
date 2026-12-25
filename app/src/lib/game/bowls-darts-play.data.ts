@@ -15,6 +15,7 @@ import {
   scoreEnd,
   segmentOf,
 } from "@modules/game/bowls-darts.engine.module";
+import type { BowlsDartsSnapshot, Seated } from "@lib/types";
 import type { BowlsDartsSeatState, BowlsDartsState } from "@modules/types";
 import type { BowlsDartsPlayContext, BowlsEndChip, BowlsEndRow } from "./types";
 
@@ -112,6 +113,7 @@ export function bowlsDartsPlay() {
       isEngine: (engine): engine is BowlsDartsEngine =>
         engine instanceof BowlsDartsEngine,
       seatResult: bowlsDartsSeatResult,
+      wire: (prior: Seated<BowlsDartsSnapshot>) => ({ target: prior.target }),
       previewHit: (dart) => segmentOf(dart) !== null,
     },
     bowlsDartsPlayReadouts,
