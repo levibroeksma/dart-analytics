@@ -625,3 +625,31 @@ describe("cardForRuleset — Doubles Training Hard and Challenge", () => {
     expect(card?.rulesetVersionKey).toBe("DOUBLES_TRAINING_V1");
   });
 });
+
+describe("GAME_CARDS captions", () => {
+  it("shares a caption only between 121 and Ten Up One Down, both checkout ladders", () => {
+    const gamesByCaption = new Map<string, Set<string>>();
+    for (const { caption, gameTypeKey } of GAME_CARDS) {
+      const games = gamesByCaption.get(caption) ?? new Set<string>();
+      gamesByCaption.set(caption, games.add(gameTypeKey));
+    }
+    const shared = [...gamesByCaption.values()].filter((g) => g.size > 1);
+    expect(shared.map((games) => [...games])).toEqual([
+      ["ONE_TWENTY_ONE", "TUOD"],
+    ]);
+  });
+
+  it.each([
+    [
+      "BINGO_DARTS",
+      "Close the five numbers on your dealt card before anyone else.",
+    ],
+    [
+      "POKER_DARTS",
+      "Three darts make your poker hand; the best hand takes the round.",
+    ],
+  ])("%s describes its own game", (gameTypeKey, caption) => {
+    const card = GAME_CARDS.find((each) => each.gameTypeKey === gameTypeKey);
+    expect(card?.caption).toBe(caption);
+  });
+});
