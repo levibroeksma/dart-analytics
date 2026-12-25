@@ -6,7 +6,9 @@
  * and keeps its raised z-index until the close transition ends, so a later
  * Select on the page cannot cover it while it collapses. While open it
  * reserves room below the list (`pb-above-bars`) and scrolls itself into view,
- * so the last options clear the fixed start and navigation bars.
+ * so the last options clear the fixed start and navigation bars. The panel is
+ * opaque from opening until it has collapsed: its blur has no effect inside a
+ * card that has a backdrop filter of its own.
  *
  * Options stay laid out while closed: a `grid-template-rows` transition
  * (`0fr` ↔ `1fr`) animates the panel's own height, so nothing is measured or
@@ -81,7 +83,7 @@ const wrapperClass = cn("relative h-12", classNameProp);
     :data-open="open"
     x-ref="menu"
   >
-    <div class="inset-well pointer-events-auto overflow-hidden rounded-full backdrop-blur-sm group-data-open:rounded-3xl">
+    <div class="inset-well pointer-events-auto overflow-hidden rounded-full backdrop-blur-sm transition-colors delay-250 duration-0 group-data-open:rounded-3xl group-data-open:bg-surface group-data-open:delay-0">
       <Button
         variant="ghost"
         class="h-12 w-full justify-between rounded-full px-4.5 text-control font-medium text-foreground"
