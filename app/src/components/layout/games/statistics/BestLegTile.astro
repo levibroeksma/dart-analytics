@@ -6,7 +6,6 @@
  * tile showing a pulse bar while the read is in flight and a dash after. Reads the enclosing `x01Overview()` scope.
  */
 import GrowingCard from "@components/ui/GrowingCard.astro";
-import GrowingCardClose from "./GrowingCardClose.astro";
 import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
 ---
 
@@ -29,7 +28,6 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
       ></span>
       <span class="text-caption text-muted">Tap to replay</span>
     </div>
-    <GrowingCardClose ariaLabel="Close replay" />
     <template x-if="open">
       <SessionReplay />
     </template>
