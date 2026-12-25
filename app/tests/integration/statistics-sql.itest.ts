@@ -351,6 +351,11 @@ describe("statistics SQL executes against Postgres", () => {
           player,
           run: () => stats.getStatisticsOverview(player),
         },
+        {
+          label: `doubles ${player}`,
+          player,
+          run: () => stats.getDoublesProgress(player),
+        },
         ...GAMES.flatMap((game) => gameCalls(player, game)),
       ]);
       const result = await sweep(db, calls);

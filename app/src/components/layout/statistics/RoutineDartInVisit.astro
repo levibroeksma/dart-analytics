@@ -1,0 +1,40 @@
+---
+/**
+ * Dart in the visit card of the Doubles section: the hit rate of the first,
+ * second and third dart, the best one in full accent. Reads `visit` of
+ * `routineDoublesSection()`.
+ */
+import ShareBar from "./ShareBar.astro";
+import StatText from "./StatText.astro";
+
+// Styles
+const eyebrow =
+  "font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
+---
+
+<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+  <div class="flex items-baseline justify-between">
+    <h3 class="font-display text-base tracking-wide">Dart in the visit</h3>
+    <span class={eyebrow}>All darts</span>
+  </div>
+  <div class="grid grid-cols-3 gap-2">
+    <template
+      x-for="dart in visit"
+      :key="dart.name"
+    >
+      <div class="inset-well flex flex-col gap-2 rounded-xl p-3">
+        <span
+          class={eyebrow}
+          x-text="`${dart.name} dart`"
+        ></span>
+        <span class="font-display text-base">
+          <StatText text="dart.rate" />
+        </span>
+        <ShareBar
+          width="dart.width"
+          fillClass="dart.best ? 'bg-accent' : 'bg-accent/40'"
+        />
+      </div>
+    </template>
+  </div>
+</div>

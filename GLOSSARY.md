@@ -74,5 +74,7 @@ Owner paths are relative to `docs/architecture/`; `06-Spec/` is
 | --- | --- | --- | --- |
 | **3-dart average** | Points per three darts thrown. The career figure leaves out darts at a finishing double where those darts are known. | points per visit | `app/src/modules/stats/scoring-average.module.ts` (repo path) |
 | **First nine** | The average over a player's first three visits of a leg. | the first nine legs | `10-Statistics/01-Section-Catalog.md` |
+| **Preferred double** | The first double a player leaves and throws from in a checkout attempt, by how often. | best double | `10-Statistics/01-Section-Catalog.md` § 4.1 |
+| **Drift** | How far, and which way, darts land off the centre of the target on average or by median. | a miss | `10-Statistics/01-Section-Catalog.md` § 4.1 |
 | **View** | A `v_*` SQL view: the only thing the API reads statistics from. | a screen | `05-Database/05-Views/00-Overview.md` |
 | **Section** | One self-contained block of a statistics page, with its own data request. | a view | `10-Statistics/01-Section-Catalog.md` |

@@ -1,0 +1,50 @@
+---
+/**
+ * Preferred double card of the Doubles section: the three doubles left first
+ * most often in a checkout, each with its share and that double's own hit
+ * rate, or what to play to fill it. Reads `preferred` of
+ * `routineDoublesSection()`.
+ */
+import ShareBar from "./ShareBar.astro";
+import StatText from "./StatText.astro";
+---
+
+<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+  <div>
+    <h3 class="font-display text-base tracking-wide">Preferred double</h3>
+    <p class="mt-1 text-xs text-muted-foreground">
+      The first double you leave yourself
+    </p>
+  </div>
+  <template x-if="preferred.rows.length === 0">
+    <p class="inset-well rounded-xl p-3 text-body-sm leading-normal text-muted-foreground">
+      Play 121, Ten Up One Down or a checkout exercise in a routine to see which
+      double you leave.
+    </p>
+  </template>
+  <template
+    x-for="row in preferred.rows"
+    :key="row.name"
+  >
+    <div class="flex items-center gap-2">
+      <span class="w-10 shrink-0 text-sm font-semibold">
+        <StatText text="row.name" />
+      </span>
+      <ShareBar
+        width="row.width"
+        class="h-1.5 flex-1"
+      />
+      <span class="w-14 shrink-0 text-right font-mono text-body-sm">
+        <StatText text="row.share" />
+      </span>
+      <span class="w-18 shrink-0 text-right font-mono text-caption text-muted-foreground">
+        <StatText text="`hit ${row.hitRate}`" />
+      </span>
+    </div>
+  </template>
+  <template x-if="preferred.rows.length > 0">
+    <p class="text-caption text-muted">
+      <StatText text="preferred.caption" />
+    </p>
+  </template>
+</div>

@@ -1,0 +1,33 @@
+---
+/**
+ * The worse, same and better scale of the Doubles hero with its marker, and
+ * the sentence on how the verdict is judged. Reads `hero.comparison` of
+ * `routineDoublesSection()`.
+ */
+import StatText from "./StatText.astro";
+---
+
+<div class="inset-well flex flex-col gap-2 rounded-xl p-3">
+  <div class="relative flex h-1.5 gap-0.5">
+    <span class="flex-1 rounded-l-full bg-error/50"></span>
+    <span class="flex-2 bg-foreground/25"></span>
+    <span class="flex-1 rounded-r-full bg-success/50"></span>
+    <template x-if="!loading && hero.comparison.marker !== null">
+      <span
+        class="absolute top-1/2 size-3.5 -translate-1/2 rounded-full border-2 border-surface bg-foreground"
+        :style="`left:${hero.comparison.marker}%`"
+      ></span>
+    </template>
+  </div>
+  <div class="flex font-mono text-eyebrow-sm text-muted-foreground uppercase">
+    <span class="flex-1">Worse</span>
+    <span class="flex-2 text-center">Same</span>
+    <span class="flex-1 text-right">Better</span>
+  </div>
+  <p class="text-xs leading-normal text-foreground/90">
+    <StatText
+      text="hero.comparison.sentence"
+      wrap
+    />
+  </p>
+</div>

@@ -8,6 +8,7 @@ import {
   fetchStatisticsHome,
   fetchGameSessions,
   fetchGameSection,
+  fetchDoublesProgress,
   fetchGameVariations,
   fetchSessionReplay,
   fetchTrainedRoutines,
@@ -729,6 +730,21 @@ describe("fetchGameVariations", () => {
     await expect(fetchGameVariations("501")).resolves.toEqual(data);
     expect(vi.mocked(apiRequest).mock.calls[0][0]).toBe(
       "/api/statistics/games/501/variations",
+    );
+  });
+});
+
+describe("fetchDoublesProgress", () => {
+  it("reads /api/statistics/skills/doubles", async () => {
+    const data = { darts: 0 };
+    vi.mocked(apiRequest).mockResolvedValue({
+      ok: true,
+      requestId: "r1",
+      data,
+    });
+    await expect(fetchDoublesProgress()).resolves.toEqual(data);
+    expect(vi.mocked(apiRequest).mock.lastCall![0]).toBe(
+      "/api/statistics/skills/doubles",
     );
   });
 });

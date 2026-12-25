@@ -1,0 +1,57 @@
+---
+/**
+ * Misses card of the Doubles section: the missed darts split into outside
+ * the double ring, inside it and the rest. Reads `misses` of
+ * `routineDoublesSection()`.
+ */
+import StatText from "./StatText.astro";
+
+// Styles
+const shareClass =
+  "{ Outside: 'bg-accent', Inside: 'bg-accent/40', Other: 'bg-foreground/30' }[miss.name]";
+---
+
+<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+  <div class="flex items-baseline justify-between">
+    <h3 class="font-display text-base tracking-wide">Misses</h3>
+    <span class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase">
+      All darts
+    </span>
+  </div>
+  <div
+    class="flex h-2 gap-0.5 overflow-hidden rounded-full"
+    :class="loading && 'animate-pulse bg-skeleton'"
+  >
+    <template
+      x-for="miss in loading ? [] : misses"
+      :key="miss.name"
+    >
+      <span
+        :class={shareClass}
+        :style="`width:${miss.width}%`"
+      ></span>
+    </template>
+  </div>
+  <div class="grid grid-cols-3 gap-2">
+    <template
+      x-for="miss in misses"
+      :key="miss.name"
+    >
+      <div class="flex flex-col gap-1">
+        <span class="flex items-center gap-1.5 font-mono text-eyebrow text-muted-foreground uppercase">
+          <span
+            class="size-1.5 rounded-xs"
+            :class={shareClass}
+          ></span>
+          <span x-text="miss.name"></span>
+        </span>
+        <span class="font-display text-base">
+          <StatText text="miss.share" />
+        </span>
+      </div>
+    </template>
+  </div>
+  <p class="text-caption leading-normal text-muted">
+    Outside keeps your double, inside changes it.
+  </p>
+</div>

@@ -38,10 +38,16 @@ vi.mock("@repositories/statistics.repository", () => ({
   findStepSessionPage: vi.fn(),
   findStepFoldRows: vi.fn(),
   findStepScopeDartCount: vi.fn(),
+  findRoutineDoubleCounts: vi.fn(),
+  findLatestRoutineDoubleDarts: vi.fn(),
+  findRoutineCheckoutSessionIds: vi.fn(),
+  findX01RowsOfSessions: vi.fn(),
+  findStepRowsOfSessions: vi.fn(),
 }));
 
 import * as repo from "@repositories/statistics.repository";
 import {
+  getDoublesProgress,
   getStatisticsOverview,
   getHomeStats,
   listGameSessions,
@@ -4073,5 +4079,78 @@ describe("getHomeStats", () => {
       expect(result.data.landing.cells).toEqual([[0, 0, 2]]);
       expect(result.data.daily).toHaveLength(7);
     }
+  });
+});
+
+describe("getDoublesProgress", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(repo.findSetSequences).mockResolvedValue(new Map());
+    vi.mocked(repo.findRoutineDoubleCounts).mockResolvedValue([]);
+    vi.mocked(repo.findLatestRoutineDoubleDarts).mockResolvedValue([]);
+    vi.mocked(repo.findRoutineCheckoutSessionIds).mockResolvedValue({
+      x01: [],
+      exercise: [],
+    });
+    vi.mocked(repo.findX01RowsOfSessions).mockResolvedValue([]);
+    vi.mocked(repo.findStepRowsOfSessions).mockResolvedValue([]);
+  });
+
+  it("answers zeros, not NOT_FOUND, without routine darts", async () => {
+    const result = await getDoublesProgress(playerId);
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        darts: 0,
+        latest: { darts: 0, hits: 0, medianMm: null },
+        previous: null,
+        verdict: null,
+        doubles: [],
+        preferred: { attempts: 0, doubles: [] },
+      },
+    });
+  });
+
+  it("reads only the player's data, two comparison groups and the named sessions", async () => {
+    vi.mocked(repo.findRoutineDoubleCounts).mockResolvedValue([
+      { intendedTargetNumber: 16, dartNumber: 1, outcome: "HIT", darts: 2 },
+    ]);
+    vi.mocked(repo.findLatestRoutineDoubleDarts).mockResolvedValue([
+      { intendedTargetNumber: 20, hit: true, locationX: 0, locationY: -166 },
+    ]);
+    vi.mocked(repo.findRoutineCheckoutSessionIds).mockResolvedValue({
+      x01: ["s1"],
+      exercise: ["s2"],
+    });
+
+    const result = await getDoublesProgress(playerId);
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: { darts: 2, latest: { darts: 1, hits: 1, medianMm: 0 } },
+    });
+    const db = expect.anything();
+    expect(repo.findRoutineDoubleCounts).toHaveBeenCalledWith(db, playerId, {
+      inner: 162,
+      outer: 170,
+    });
+    expect(repo.findLatestRoutineDoubleDarts).toHaveBeenCalledWith(
+      db,
+      playerId,
+      600,
+    );
+    expect(repo.findRoutineCheckoutSessionIds).toHaveBeenCalledWith(
+      db,
+      playerId,
+      expect.arrayContaining(["CHECKOUT_SEQUENCE_V1"]),
+      MAX_FOLD_DARTS,
+    );
+    expect(repo.findX01RowsOfSessions).toHaveBeenCalledWith(db, playerId, [
+      "s1",
+    ]);
+    expect(repo.findStepRowsOfSessions).toHaveBeenCalledWith(db, playerId, [
+      "s2",
+    ]);
+    expect(repo.findSetSequences).toHaveBeenCalledWith(db, playerId);
   });
 });

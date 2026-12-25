@@ -1,0 +1,39 @@
+---
+/**
+ * A figure or line of text read from an Alpine scope: a skeleton of the
+ * text's own size while the scope's `loading` is true. A sentence passes
+ * `wrap`, so its skeleton follows the lines it breaks into.
+ * @param {string} text Alpine expression for the text
+ * @param {boolean} [wrap] The text may break over several lines
+ * @param {string} [class] Extra classes
+ */
+import { cn } from "@client/cn";
+
+interface Props {
+  text: string;
+  wrap?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+// Props
+const {
+  text,
+  wrap = false,
+  class: classNameProp,
+  ...props
+}: Props = Astro.props;
+
+// Styles
+const className = cn(
+  wrap ? "box-decoration-clone" : "inline-block align-top",
+  classNameProp,
+);
+---
+
+<span
+  class={className}
+  :class="loading && 'animate-pulse rounded-md bg-skeleton text-transparent'"
+  x-text={text}
+  {...props}
+></span>

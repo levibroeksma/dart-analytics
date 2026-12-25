@@ -1,0 +1,54 @@
+---
+/**
+ * Hero of the Doubles section: the hit rate of the latest darts and a pill
+ * with the verdict, over the distance scale it is judged on, or over the
+ * count of darts still needed. Reads `hero` of `routineDoublesSection()`.
+ */
+import RoutineDoublesComparison from "./RoutineDoublesComparison.astro";
+import ShareBar from "./ShareBar.astro";
+import StatText from "./StatText.astro";
+
+// Styles
+const eyebrow = "font-mono text-eyebrow font-semibold uppercase";
+const pillClass =
+  "loading ? 'animate-pulse bg-skeleton text-transparent' : { good: 'bg-success/20 text-success', bad: 'bg-error/20 text-error', neutral: 'bg-foreground/10' }[hero.tone]";
+---
+
+<div class="glass-blue flex flex-col gap-3 rounded-2xl p-4">
+  <div class={`flex items-center justify-between gap-2 ${eyebrow}`}>
+    <h3 class={eyebrow}>Hit rate</h3>
+    <span
+      class="text-foreground/80"
+      x-text="hero.scope"
+    ></span>
+  </div>
+  <div class="flex items-end justify-between gap-2">
+    <span class="font-display text-5xl leading-none">
+      <StatText text="hero.rate" />
+    </span>
+    <span
+      class={`shrink-0 rounded-full px-2.5 py-1 ${eyebrow}`}
+      :class={pillClass}
+      x-text="hero.verdict"
+    ></span>
+  </div>
+  <template x-if="hero.untilComparison">
+    <div class="inset-well flex flex-col gap-2.5 rounded-xl p-3">
+      <div class={`flex justify-between ${eyebrow}`}>
+        <span class="text-muted-foreground">Until first comparison</span>
+        <span x-text="hero.untilComparison.count"></span>
+      </div>
+      <ShareBar
+        width="hero.untilComparison.width"
+        class="h-1.5"
+      />
+      <p
+        class="text-xs leading-normal text-foreground/90"
+        x-text="hero.untilComparison.sentence"
+      ></p>
+    </div>
+  </template>
+  <template x-if="hero.comparison">
+    <RoutineDoublesComparison />
+  </template>
+</div>

@@ -2,39 +2,44 @@ import { describe, it, expect, vi } from "vitest";
 import { renderingDb, onlyStatement } from "./render-sql";
 import {
   countGameSessions,
-  findGameSessionsPage,
-  findGameDataVersion,
-  findGameVariations,
   findBucketedSessionAggregates,
+  findDartFoldRows,
+  findGameDataVersion,
+  findGameSessionsPage,
+  findGameVariations,
+  findHeatmapCells,
+  findHitNumberCells,
+  findHomeHeatmapCells,
+  findHomeScoring,
   findIntentCells,
   findIntentLandings,
   findIntentMoments,
-  findMissSectors,
-  findHeatmapCells,
-  findHomeScoring,
+  findLatestRoutineDoubleDarts,
   findLegFacts,
-  findHomeHeatmapCells,
-  findScopeDartCount,
-  findX01CheckoutDarts,
-  findX01FoldRows,
-  findDartFoldRows,
-  findVisitScoring,
-  findHitNumberCells,
+  findMissSectors,
+  findReplayFoldRows,
+  findReplayParticipants,
   findReplaySession,
   findReplayStages,
-  findSetSequences,
-  findReplayParticipants,
   findReplayTurnPage,
-  findTrainedRoutines,
-  findRoutineHeader,
-  findRoutineStepDescriptors,
+  findRoutineCheckoutSessionIds,
   findRoutineDataVersion,
+  findRoutineDoubleCounts,
+  findRoutineHeader,
   findRoutineRunBuckets,
+  findRoutineStepDescriptors,
+  findScopeDartCount,
+  findSetSequences,
   findStepBuckets,
-  findStepSessionPage,
   findStepFoldRows,
-  findReplayFoldRows,
+  findStepRowsOfSessions,
   findStepScopeDartCount,
+  findStepSessionPage,
+  findTrainedRoutines,
+  findVisitScoring,
+  findX01CheckoutDarts,
+  findX01FoldRows,
+  findX01RowsOfSessions,
 } from "@repositories/statistics.repository";
 
 function fakeSelect(rows: unknown[]) {
@@ -4157,5 +4162,113 @@ describe("Score Training variant filter", () => {
     await findGameSessionsPage(page.db, { ...scope, limit: 10 });
     for (const { statements } of [count, page])
       expect(onlyStatement(statements)).not.toContain("'variant'");
+  });
+});
+
+describe("routine doubles reads", () => {
+  const PLAYER = "0190a000-0000-7000-8000-000000000001";
+  const RADII = { inner: 162, outer: 170 };
+  const relations = (statement: string) =>
+    [...statement.matchAll(/(?:from|join) "(\w+)"/g)].map(([, name]) => name);
+
+  it.each([
+    [
+      "findRoutineDoubleCounts",
+      (db: never) => findRoutineDoubleCounts(db, PLAYER, RADII),
+    ],
+    [
+      "findLatestRoutineDoubleDarts",
+      (db: never) => findLatestRoutineDoubleDarts(db, PLAYER, 600),
+    ],
+  ])(
+    "%s reads only the player's own numbered board doubles of finished routine steps",
+    async (_name, read) => {
+      const { db, statements } = renderingDb([]);
+      await read(db);
+      const statement = onlyStatement(statements);
+      expect(relations(statement)).toEqual([
+        "v_game_replay",
+        "v_stats_routine_step_facts",
+      ]);
+      expect(statement).toMatch(
+        /"v_game_replay"."intended_target_number" is not null/,
+      );
+      const bound = statements[0]!.params;
+      expect(bound.filter((param) => param === PLAYER)).toHaveLength(2);
+      for (const param of ["VISUAL_BOARD", "COMPLETED", "ABANDONED", "DOUBLE"])
+        expect(bound).toContain(param);
+    },
+  );
+
+  it("counts per double, dart and outcome", async () => {
+    const { db } = renderingDb([[16, 2, "INSIDE", "7"]]);
+    await expect(findRoutineDoubleCounts(db, PLAYER, RADII)).resolves.toEqual([
+      { intendedTargetNumber: 16, dartNumber: 2, outcome: "INSIDE", darts: 7 },
+    ]);
+  });
+
+  it("reads the newest darts first, capped, with numeric landing points", async () => {
+    const { db, statements } = renderingDb([
+      [16, true, "10.50", "-3.25"],
+      [8, false, null, null],
+    ]);
+    await expect(
+      findLatestRoutineDoubleDarts(db, PLAYER, 600),
+    ).resolves.toEqual([
+      {
+        intendedTargetNumber: 16,
+        hit: true,
+        locationX: 10.5,
+        locationY: -3.25,
+      },
+      {
+        intendedTargetNumber: 8,
+        hit: false,
+        locationX: null,
+        locationY: null,
+      },
+    ]);
+    const statement = onlyStatement(statements);
+    const [, order] = statement.split(" order by ");
+    expect(order!.match(/ desc/g)).toHaveLength(5);
+    expect(order).toMatch(/ limit \$\d+$/);
+    expect(statements[0]!.params).toContain(600);
+  });
+
+  it("splits checkout sessions into x01 games and exercises under the dart cap", async () => {
+    const { db, statements } = renderingDb([
+      ["s1", "TUOD"],
+      ["s2", null],
+    ]);
+    await expect(
+      findRoutineCheckoutSessionIds(db, PLAYER, ["CHECKOUT_SEQUENCE_V1"], 5000),
+    ).resolves.toEqual({ x01: ["s1"], exercise: ["s2"] });
+    expect(statements[0]!.params).toEqual(
+      expect.arrayContaining([
+        PLAYER,
+        "501",
+        "TUOD",
+        "ONE_TWENTY_ONE",
+        "CHECKOUT_SEQUENCE_V1",
+        5000,
+      ]),
+    );
+  });
+
+  it("sends no query for an empty session list", async () => {
+    const { db, statements } = renderingDb([]);
+    await expect(findX01RowsOfSessions(db, PLAYER, [])).resolves.toEqual([]);
+    await expect(findStepRowsOfSessions(db, PLAYER, [])).resolves.toEqual([]);
+    expect(statements).toEqual([]);
+  });
+
+  it("scopes both session reads to the player", async () => {
+    for (const read of [findX01RowsOfSessions, findStepRowsOfSessions]) {
+      const { db, statements } = renderingDb([]);
+      await read(db, PLAYER, ["s1"]);
+      expect(statements[0]!.params).toEqual(
+        expect.arrayContaining([PLAYER, "s1"]),
+      );
+    }
   });
 });

@@ -812,6 +812,85 @@ exports[`statistics readers rendered SQL > findX01CheckoutDarts 1`] = `
 ]
 `;
 
+exports[`statistics readers rendered SQL > routine doubles > findLatestRoutineDoubleDarts 1`] = `
+[
+  {
+    "params": [
+      "0190a000-0000-7000-8000-000000000001",
+      "VISUAL_BOARD",
+      "COMPLETED",
+      "ABANDONED",
+      "0190a000-0000-7000-8000-000000000001",
+      "DOUBLE",
+      600,
+    ],
+    "sql": "select "v_game_replay"."intended_target_number", coalesce("v_game_replay"."hit_zone_key" = 'DOUBLE' and "v_game_replay"."hit_target_number" = "v_game_replay"."intended_target_number", false), "v_game_replay"."location_x", "v_game_replay"."location_y" from "v_game_replay" inner join "v_stats_routine_step_facts" on "v_game_replay"."session_id" = "v_stats_routine_step_facts"."session_id" where ("v_stats_routine_step_facts"."player_id" = $1 and "v_stats_routine_step_facts"."input_mode_key" = $2 and "v_stats_routine_step_facts"."status_key" in ($3, $4) and "v_game_replay"."player_id" = $5 and "v_game_replay"."intended_zone_key" = $6 and "v_game_replay"."intended_target_number" is not null and "v_game_replay"."dart_number" is not null) order by "v_stats_routine_step_facts"."completed_at" desc, "v_game_replay"."session_id" desc, "v_game_replay"."stage_sequence" desc, "v_game_replay"."turn_sequence" desc, "v_game_replay"."dart_number" desc limit $7",
+  },
+]
+`;
+
+exports[`statistics readers rendered SQL > routine doubles > findRoutineCheckoutSessionIds 1`] = `
+[
+  {
+    "params": [
+      "0190a000-0000-7000-8000-000000000001",
+      "VISUAL_BOARD",
+      "COMPLETED",
+      "ABANDONED",
+      "501",
+      "TUOD",
+      "ONE_TWENTY_ONE",
+      "CHECKOUT_SEQUENCE_V1",
+      5000,
+    ],
+    "sql": "select "session_id", "game_type_key" from (select "session_id", "game_type_key", sum("dart_count") over (order by "completed_at" desc, "session_id" desc) as "running_darts" from "v_stats_routine_step_facts" where ("v_stats_routine_step_facts"."player_id" = $1 and "v_stats_routine_step_facts"."input_mode_key" = $2 and "v_stats_routine_step_facts"."status_key" in ($3, $4) and ("v_stats_routine_step_facts"."game_type_key" in ($5, $6, $7) or "v_stats_routine_step_facts"."exercise_ruleset_version_key" in ($8)))) "checkout_steps" where "running_darts" <= $9",
+  },
+]
+`;
+
+exports[`statistics readers rendered SQL > routine doubles > findRoutineDoubleCounts 1`] = `
+[
+  {
+    "params": [
+      162,
+      170,
+      "0190a000-0000-7000-8000-000000000001",
+      "VISUAL_BOARD",
+      "COMPLETED",
+      "ABANDONED",
+      "0190a000-0000-7000-8000-000000000001",
+      "DOUBLE",
+    ],
+    "sql": "select "v_game_replay"."intended_target_number", "v_game_replay"."dart_number", case when coalesce("v_game_replay"."hit_zone_key" = 'DOUBLE' and "v_game_replay"."hit_target_number" = "v_game_replay"."intended_target_number", false) then 'HIT' when sqrt("v_game_replay"."location_x" * "v_game_replay"."location_x" + "v_game_replay"."location_y" * "v_game_replay"."location_y") < $1::numeric then 'INSIDE' when sqrt("v_game_replay"."location_x" * "v_game_replay"."location_x" + "v_game_replay"."location_y" * "v_game_replay"."location_y") > $2::numeric then 'OUTSIDE' else 'OTHER' end, count(*) from "v_game_replay" inner join "v_stats_routine_step_facts" on "v_game_replay"."session_id" = "v_stats_routine_step_facts"."session_id" where ("v_stats_routine_step_facts"."player_id" = $3 and "v_stats_routine_step_facts"."input_mode_key" = $4 and "v_stats_routine_step_facts"."status_key" in ($5, $6) and "v_game_replay"."player_id" = $7 and "v_game_replay"."intended_zone_key" = $8 and "v_game_replay"."intended_target_number" is not null and "v_game_replay"."dart_number" is not null) group by 1, 2, 3",
+  },
+]
+`;
+
+exports[`statistics readers rendered SQL > routine doubles > findStepRowsOfSessions 1`] = `
+[
+  {
+    "params": [
+      "0190a000-0000-7000-8000-000000000001",
+      "0190a000-0000-7000-8000-000000000001",
+      "0190a000-0000-7000-8000-000000000002",
+    ],
+    "sql": "select "v_game_replay"."session_id", "v_stats_routine_step_facts"."completed_at", "v_stats_routine_step_facts"."exercise_ruleset_version_key", "v_stats_routine_step_facts"."configuration", "v_game_replay"."stage_id", "v_game_replay"."stage_sequence", "v_game_replay"."stage_type_key", "v_game_replay"."parent_stage_id", "v_game_replay"."turn_sequence", "v_game_replay"."participant_id", "v_game_replay"."participant_name", "v_game_replay"."participant_type_key", "v_game_replay"."turn_total_score", "v_game_replay"."dart_number", "v_game_replay"."intended_target_number", "v_game_replay"."intended_zone_key", "v_game_replay"."hit_target_number", "v_game_replay"."hit_zone_key", "v_game_replay"."score", "v_game_replay"."location_x", "v_game_replay"."location_y", "v_game_replay"."kept", "v_game_replay"."declared_result_key", "v_game_replay"."picked_numbers" from "v_game_replay" inner join "v_stats_routine_step_facts" on "v_game_replay"."session_id" = "v_stats_routine_step_facts"."session_id" where ("v_stats_routine_step_facts"."player_id" = $1 and "v_game_replay"."player_id" = $2 and "v_game_replay"."session_id" in ($3)) order by "v_game_replay"."session_id", "v_game_replay"."stage_sequence", "v_game_replay"."turn_sequence", "v_game_replay"."dart_number"",
+  },
+]
+`;
+
+exports[`statistics readers rendered SQL > routine doubles > findX01RowsOfSessions 1`] = `
+[
+  {
+    "params": [
+      "0190a000-0000-7000-8000-000000000001",
+      "0190a000-0000-7000-8000-000000000002",
+    ],
+    "sql": "select "session_id", "game_type_key", "ruleset_version_key", "configuration", "stage_id", "stage_sequence", "stage_type_key", "parent_stage_id", "turn_id", "turn_sequence", "turn_total_score", "turn_completed_at", "participant_id", "dart_number", "hit_target_number", "hit_zone_key", "score", "location_x", "location_y" from "v_x01_checkout_darts" where ("v_x01_checkout_darts"."player_id" = $1 and ("v_x01_checkout_darts"."game_type_key" <> '501' OR (coalesce("v_x01_checkout_darts"."configuration" ->> 'check_in', 'STRAIGHT_IN') = 'STRAIGHT_IN' AND coalesce("v_x01_checkout_darts"."configuration" ->> 'check_out', 'DOUBLE_OUT') = 'DOUBLE_OUT' AND coalesce("v_x01_checkout_darts"."configuration" ->> 'duration_type', 'MATCH') = 'MATCH')) and "v_x01_checkout_darts"."session_id" in ($2)) order by "v_x01_checkout_darts"."session_id", "v_x01_checkout_darts"."stage_sequence", "v_x01_checkout_darts"."turn_sequence", "v_x01_checkout_darts"."dart_number"",
+  },
+]
+`;
+
 exports[`statistics readers rendered SQL > routineStep scope > findBucketedSessionAggregates 1`] = `
 [
   {

@@ -7,6 +7,7 @@ import {
   StatisticsHomeResponse,
   StatisticsRangeQuery,
   SessionListQuery,
+  DoublesProgressResponse,
   GameVariationsResponse,
   MAX_BUCKETS,
   GameSessionListResponse,
@@ -2061,5 +2062,39 @@ describe("GameVariationsResponse", () => {
         variations: [{ startingScore: 501, sessions: -1 }],
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("DoublesProgressResponse", () => {
+  const empty = {
+    darts: 0,
+    hits: 0,
+    medianMm: null,
+    driftX: null,
+    driftY: null,
+  };
+  const progress = {
+    darts: 0,
+    latest: empty,
+    previous: null,
+    verdict: null,
+    doubles: [],
+    misses: { inside: 0, outside: 0, other: 0 },
+    byDart: [],
+    preferred: { attempts: 0, doubles: [] },
+  };
+
+  it("accepts a player without routine darts", () => {
+    expect(DoublesProgressResponse.safeParse(progress).success).toBe(true);
+  });
+
+  it("rejects an unknown verdict and the bull as a double's number", () => {
+    for (const change of [
+      { verdict: "FASTER" },
+      { doubles: [{ number: 25, darts: 1, hits: 0 }] },
+    ])
+      expect(
+        DoublesProgressResponse.safeParse({ ...progress, ...change }).success,
+      ).toBe(false);
   });
 });

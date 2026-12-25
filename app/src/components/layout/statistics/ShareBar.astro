@@ -1,0 +1,37 @@
+---
+/**
+ * A thin rounded bar filled to a percentage; empty while the scope's
+ * `loading` is true.
+ * @param {string} width Alpine expression for the fill in percent
+ * @param {string} [fillClass] Alpine class expression for the fill
+ * @param {string} [class] Height and layout classes
+ */
+import { cn } from "@client/cn";
+
+interface Props {
+  width: string;
+  fillClass?: string;
+  class?: string;
+}
+
+// Props
+const {
+  width,
+  fillClass = "'bg-accent'",
+  class: classNameProp,
+}: Props = Astro.props;
+---
+
+<span
+  class={cn(
+    "block h-1 overflow-hidden rounded-full bg-foreground/10",
+    classNameProp,
+  )}
+  :class="loading && 'animate-pulse'"
+>
+  <span
+    class="block h-full rounded-full"
+    :class={fillClass}
+    :style={`\`width:\${loading ? 0 : ${width}}%\``}
+  ></span>
+</span>

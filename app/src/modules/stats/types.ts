@@ -1283,3 +1283,64 @@ export type FoldedSession<M> = {
   bucketEnd: string;
   metrics: M;
 };
+
+/** One dart thrown at a double inside a routine; the landing point is `null` when it was not recorded. */
+export type DoubleDartRow = {
+  intendedTargetNumber: number;
+  hit: boolean;
+  locationX: number | null;
+  locationY: number | null;
+};
+
+/** Where a dart at a double ended: the hit, inside or outside the double ring, or `OTHER` (level with the ring on another number, or no landing point). */
+export type DoubleOutcome = "HIT" | "INSIDE" | "OUTSIDE" | "OTHER";
+
+/** Routine darts at one double, counted per dart in the visit and outcome. */
+export type DoubleCountRow = {
+  intendedTargetNumber: number;
+  dartNumber: number;
+  outcome: DoubleOutcome;
+  darts: number;
+};
+
+/** A group of darts at doubles. Median millimetres from the centre of the double; drift is positive to the right and downwards. */
+export type DoublesWindow = {
+  darts: number;
+  hits: number;
+  medianMm: number | null;
+  driftX: number | null;
+  driftY: number | null;
+};
+
+/** Whether the latest group lands closer to the double than the group before it. */
+export type DoublesVerdict = "BETTER" | "SAME" | "WORSE";
+
+/** One attempt at a checkout, visit by visit, each from the score it opened on. */
+export type CheckoutAttempt = {
+  visits: {
+    startingRemaining: number;
+    darts: readonly { score: number }[];
+  }[];
+  bullFinish: boolean;
+};
+
+/** How often each finish was the first double left; `finish` is the score, 50 for the bull. */
+export type PreferredDoubles = {
+  attempts: number;
+  doubles: { finish: number; attempts: number }[];
+};
+
+/** Everything the Doubles section of the Routines tab shows. */
+export type DoublesProgress = {
+  darts: number;
+  latest: DoublesWindow;
+  previous: DoublesWindow | null;
+  verdict: DoublesVerdict | null;
+  doubles: { number: number; darts: number; hits: number }[];
+  misses: { inside: number; outside: number; other: number };
+  byDart: { dartNumber: number; darts: number; hits: number }[];
+  preferred: PreferredDoubles;
+};
+
+/** The routine sessions whose checkouts feed the preferred double, split by how they replay. */
+export type RoutineCheckoutSessions = { x01: string[]; exercise: string[] };

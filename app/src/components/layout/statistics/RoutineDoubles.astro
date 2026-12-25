@@ -1,0 +1,64 @@
+---
+/**
+ * The Doubles section of the Statistics page's Routines tab: every dart
+ * aimed at a double inside a routine, plus the double checkouts are set up
+ * for. Mounts the `routineDoublesSection()` scope the cards read; a failed
+ * read replaces the cards with the error and a retry.
+ */
+import Button from "@components/forms/Button.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import RoutineBestDouble from "./RoutineBestDouble.astro";
+import RoutineDartInVisit from "./RoutineDartInVisit.astro";
+import RoutineDoublesHero from "./RoutineDoublesHero.astro";
+import RoutineDrift from "./RoutineDrift.astro";
+import RoutineMisses from "./RoutineMisses.astro";
+import RoutinePreferredDouble from "./RoutinePreferredDouble.astro";
+import StatText from "./StatText.astro";
+---
+
+<section
+  class="flex flex-col gap-2"
+  x-data="routineDoublesSection()"
+  aria-labelledby="routine-doubles-title"
+  :aria-busy="loading"
+>
+  <div class="flex items-baseline justify-between px-1 pb-1">
+    <h2
+      id="routine-doubles-title"
+      class="font-display text-lg tracking-wide"
+    >
+      Doubles
+    </h2>
+    <span
+      class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+      x-show="error === null"
+      x-cloak
+    >
+      <StatText text="hero.total" />
+    </span>
+  </div>
+  <ErrorAlert showExpr="error !== null" />
+  <Button
+    variant="ghost"
+    title="Try again"
+    x-show="error !== null"
+    x-cloak
+    @click="load()"
+  />
+  <template x-if="error === null">
+    <div class="flex flex-col gap-2">
+      <RoutineDoublesHero />
+      <template x-if="hasDarts">
+        <RoutineBestDouble />
+      </template>
+      <RoutinePreferredDouble />
+      <template x-if="hasDarts">
+        <div class="flex flex-col gap-2">
+          <RoutineDrift />
+          <RoutineMisses />
+          <RoutineDartInVisit />
+        </div>
+      </template>
+    </div>
+  </template>
+</section>
