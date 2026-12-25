@@ -2,7 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { TacticsEngine } from "@modules/game/tactics.engine.module";
 import { goldenTrace } from "./support/engine-oracle";
 import { marksObservation } from "./support/marks-observations";
-import type { TacticsSnapshot, RulesetVersionKey, Seated } from "@lib/types";
+import type {
+  RulesetVersionKey,
+  Seated,
+  TacticsEngineConfig,
+  TacticsSnapshot,
+} from "@lib/types";
 
 /*
  * Recorded on the MarksEngine-based engine before its rebind onto the marks
@@ -20,10 +25,15 @@ const config = (n: number): Seated<TacticsSnapshot> => ({
   seats: Array.from({ length: n }, (_, i) => seat(i + 1, "AB"[i]!)),
 });
 
-const CASES: [string, Seated<TacticsSnapshot>, RulesetVersionKey][] = [
+const CASES: [string, TacticsEngineConfig, RulesetVersionKey][] = [
   ["solo V1", config(1), "TACTICS_V1"],
   ["solo V2", config(1), "TACTICS_V2"],
   ["duel V2", config(2), "TACTICS_V2"],
+  [
+    "timed V3",
+    { ...config(1), durationType: "MINUTES", durationValue: 10 },
+    "TACTICS_V3",
+  ],
 ];
 
 beforeEach(() => {

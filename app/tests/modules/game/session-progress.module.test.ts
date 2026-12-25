@@ -13,7 +13,10 @@ import {
   cricketEngineFactory,
   cricketV3EngineFactory,
 } from "@modules/game/cricket.engine.module";
-import { tacticsEngineFactory } from "@modules/game/tactics.engine.module";
+import {
+  tacticsEngineFactory,
+  tacticsV3EngineFactory,
+} from "@modules/game/tactics.engine.module";
 import { mickeyMouseEngineFactory } from "@modules/game/mickey-mouse.engine.module";
 import {
   aceEngineFactory,
@@ -566,6 +569,24 @@ describe("summarizeProgress — TACTICS_V2", () => {
     expect(
       summarizeProgress("TACTICS_V2", { seats: [YOU] }, EMPTY_FACTS)?.detail,
     ).toBe("Solo · 9 objectives");
+  });
+});
+
+describe("summarizeProgress — TACTICS_V3", () => {
+  it("reads a run against the clock from its own facts", () => {
+    const config = {
+      seats: [YOU],
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    const facts = factsAfter(tacticsV3EngineFactory, config, [
+      single(20),
+      MISS,
+    ]);
+    expect(summarizeProgress("TACTICS_V3", config, facts)).toEqual({
+      detail: "Solo · 9 objectives",
+      big: { value: "2", label: "DARTS" },
+    });
   });
 });
 

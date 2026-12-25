@@ -172,6 +172,17 @@ describe("mickeyMousePlay", () => {
     expect(ctx.tapTargets()).toHaveLength(21);
   });
 
+  it("results count a tapped treble bull as one bull hit", async () => {
+    const ctx = await started();
+    ctx.setRing("TREBLE");
+    await ctx.recordTarget(25);
+    await ctx.recordTarget(20);
+    expect(mickeyMouseSeatResult(ctx.state()!.seats[0])).toMatchObject({
+      darts: 2,
+      bulls: 1,
+    });
+  });
+
   it("T20 on an open 20 closes it and marks Triples once", async () => {
     const ctx = await started();
     ctx.setRing("TREBLE");

@@ -1248,6 +1248,7 @@ export type RulesetVersionKey =
   | "CRICKET_V3"
   | "TACTICS_V1"
   | "TACTICS_V2"
+  | "TACTICS_V3"
   | "BASEBALL_V1"
   | "BASEBALL_V2"
   | "KILLER_V1"
@@ -1338,6 +1339,7 @@ export const RULESET_CONFIGS: Record<
   CRICKET_V3: MarksTimedConfig,
   TACTICS_V1: TacticsConfig,
   TACTICS_V2: TacticsConfig,
+  TACTICS_V3: MarksTimedConfig,
   BASEBALL_V1: BaseballConfig,
   BASEBALL_V2: BaseballV2Config,
   KILLER_V1: KillerConfig,
@@ -1884,6 +1886,7 @@ type ConfigSnapshotByRuleset = {
   CRICKET_V3: MarksTimedSnapshot;
   TACTICS_V1: TacticsSnapshot;
   TACTICS_V2: TacticsSnapshot;
+  TACTICS_V3: MarksTimedSnapshot;
   KILLER_V1: KillerSnapshot;
   FOLLOW_THE_LEADER_V1: FollowTheLeaderSnapshot;
   MICKEY_MOUSE_V1: MickeyMouseSnapshot;
@@ -2088,3 +2091,7 @@ export type AroundTheClockEngineConfig =
 /** Any Cricket snapshot, seated: untimed (V1, V2) or against the clock (V3). */
 export type CricketEngineConfig =
   Seated<CricketSnapshot> | Seated<MarksTimedSnapshot>;
+
+/** Any Tactics snapshot, seated: untimed (V1, V2) or against the clock (V3). */
+export type TacticsEngineConfig =
+  Seated<TacticsSnapshot> | Seated<MarksTimedSnapshot>;

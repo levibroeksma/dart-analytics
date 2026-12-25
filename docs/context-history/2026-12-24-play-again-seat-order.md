@@ -1,0 +1,1 @@
+Play Again skips the who-throws-first step with three or more seats (#1599): the step decides between two sides, so seats 3 and 4 could never be chosen. `requestPlayAgain` (`app/src/lib/game/play-again-starter.ts`) now replays in the stored seat order there, as Knockout already did (D0603). Two-seat rematches keep the step (D0464).
