@@ -4,6 +4,29 @@ import { ERROR_HTTP } from "./errors";
 
 export type ErrorCode = keyof typeof ERROR_HTTP;
 
+/** One email as Cloudflare Email Service's `send()` takes it, as far as this app uses it. */
+type OutgoingEmail = {
+  from: { email: string; name: string };
+  to: string;
+  subject: string;
+  text: string;
+  replyTo?: string;
+  attachments?: {
+    content: string;
+    filename: string;
+    type: string;
+    disposition: "attachment";
+  }[];
+};
+
+/** Everything a bug report needs from the Worker environment. */
+export type BugReportMail = {
+  email: { send(message: OutgoingEmail): Promise<unknown> };
+  limiter: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  from: string;
+  to: string;
+};
+
 /** A request body schema: any input, parsed to `T`. */
 type BodySchema<T> = z.ZodType<T, unknown>;
 

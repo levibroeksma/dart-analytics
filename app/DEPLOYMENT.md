@@ -219,6 +219,27 @@ Run this while reproducing an issue in the browser — it streams the Worker's r
 
 ---
 
+## Phase 6: Bug Report Form (optional, one-time, manual)
+
+The in-app bug report form is left out of the app until this phase is done. It emails each report to one address through Cloudflare Email Service. The repository is public: neither address may appear in a file, an issue or a PR.
+
+1. **Sender domain.** In the Cloudflare dashboard, open Email Service → Email Sending and onboard a domain you own. It must use Cloudflare DNS. Accept the DNS records it proposes and wait until the domain is verified.
+2. **Recipient.** Under Email Routing → Destination addresses, add the mailbox that receives the reports and confirm it with the link Cloudflare mails to it. The Workers Free plan sends to verified destination addresses only.
+3. **Addresses as Worker secrets**, from `app/` (no `--env`):
+
+   ```bash
+   wrangler secret put BUG_REPORT_FROM   # an address on the sender domain
+   wrangler secret put BUG_REPORT_TO     # the verified destination address
+   ```
+
+4. **Switch.** GitHub repo → Settings → Environments → `production` → Variables → `PUBLIC_BUG_REPORTS` = `on`.
+5. **Deploy.** The switch is read at build time, so it takes effect with the next deploy: the next merge that touches `app/**`, or at once by re-running the latest deploy run (GitHub → Actions → that run → Re-run all jobs). That build adds the form and its two bindings, `BUG_REPORT_EMAIL` and `BUG_REPORT_LIMIT` (3 reports a minute per player).
+6. **Check.** Send a report from Profile → "Report a bug". "Report sent" means Cloudflare accepted the email. "Your report was not sent" leaves the cause in the Worker log (`wrangler tail`, search `[bug-report]`).
+
+To switch it off, delete the variable and deploy again.
+
+---
+
 ## Rollback
 
 ```bash

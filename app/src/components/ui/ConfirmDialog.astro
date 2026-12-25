@@ -12,6 +12,7 @@
  * @param {boolean} [dismissible=true] When true, dismiss uses `onCancel`
  * @param {string} [class] Extra Modal panel classes
  * @slot context Optional `InlayRow` between the description and the actions
+ * @slot below Optional quiet action under the action row
  */
 interface Props {
   title: string;
@@ -89,4 +90,8 @@ const descriptionId = `${titleId}-desc`;
       grow
     />
   </SheetActions>
+  <slot
+    name="below"
+    slot="footer"
+  />
 </Modal>

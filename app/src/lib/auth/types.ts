@@ -21,4 +21,6 @@ export type VerifiedAuth = {
   authUserId: string;
   /** Optional display-name claim, used only by provisioning (D76). */
   name?: string;
+  /** Optional email claim, the reply address of a bug report. */
+  email?: string;
 };

@@ -129,6 +129,32 @@ describe("pausedTipsData", () => {
     expect(vi.getTimerCount()).toBe(1);
   });
 
+  it("shuts off what the screen covers, except what opens above it", () => {
+    const element = (name = "") => ({
+      tagName: "DIV",
+      attributes: new Set([name]),
+      hasAttribute(attribute: string) {
+        return this.attributes.has(attribute);
+      },
+      setAttribute(attribute: string) {
+        this.attributes.add(attribute);
+      },
+      removeAttribute(attribute: string) {
+        this.attributes.delete(attribute);
+      },
+    });
+    const board = element();
+    const sheet = element("data-above-pause");
+    const screen = { parentElement: { children: [board, sheet] } };
+    const tips = Object.assign(setup(), { $el: screen as never });
+
+    tips.start();
+    expect(board.hasAttribute("inert")).toBe(true);
+    expect(sheet.hasAttribute("inert")).toBe(false);
+    tips.stop();
+    expect(board.hasAttribute("inert")).toBe(false);
+  });
+
   describe("statistics tips", () => {
     const next = (tip: string) =>
       vi.advanceTimersByTimeAsync(tipDisplayMs(tip) + TIP_SLIDE_MS);

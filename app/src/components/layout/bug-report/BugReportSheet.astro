@@ -1,0 +1,255 @@
+---
+/**
+ * The bug report sheet, one per page: where, what went wrong, an optional
+ * screenshot and the details the app adds, then a confirmation once sent.
+ * A `bug-report-open` window event opens it (`bugReport()`). Mount it outside
+ * any glass surface, which would trap its fixed scrim. It opens over the
+ * paused screen of a timed game, so it opts out of that screen's `inert`.
+ */
+
+// Components
+import Modal from "@components/ui/Modal.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import SheetActions from "@components/ui/SheetActions.astro";
+import Button from "@components/forms/Button.astro";
+import Select from "@components/forms/Select.astro";
+import TextArea from "@components/forms/TextArea.astro";
+
+// Icons
+import CheckIcon from "@icons/check.svg";
+import ChevronDownIcon from "@icons/chevron-down.svg";
+import CrossIcon from "@icons/cross.svg";
+import PlusIcon from "@icons/plus.svg";
+
+// Data
+const maxLength = 2000;
+
+// Styles
+const labelClass =
+  "flex items-center justify-between px-0.5 font-mono text-eyebrow font-semibold uppercase text-muted-foreground";
+const hintClass = "font-medium normal-case tracking-normal text-muted";
+const titleClass = "text-balance font-display text-xl text-foreground";
+const introClass = "text-pretty text-sm text-muted-foreground";
+---
+
+<div
+  data-above-pause
+  x-data="bugReport()"
+  @bug-report-open.window="open()"
+>
+  <template x-if="isOpen && !sent">
+    <Modal
+      titleId="bug-report-title"
+      onDismiss="close()"
+    >
+      <h2
+        slot="header"
+        id="bug-report-title"
+        class={titleClass}
+      >
+        Report a bug
+      </h2>
+      <p
+        slot="header"
+        class={introClass}
+      >
+        Sent by email to the developer.
+      </p>
+
+      <div
+        class="flex flex-col gap-3 transition-opacity duration-150"
+        :class="loading && 'opacity-40'"
+        :inert="loading"
+      >
+        <div class="flex flex-col gap-2">
+          <span class={labelClass}>Where</span>
+          <Select
+            optionsExpr="options"
+            model="where"
+            ariaLabel="Where did it go wrong?"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label
+            for="bug-report-description"
+            class={labelClass}
+          >
+            What went wrong
+            <span
+              class={hintClass}
+              x-show="description"
+              x-cloak
+              x-text={`description.length + " / ${maxLength}"`}
+            ></span>
+          </label>
+          <TextArea
+            id="bug-report-description"
+            placeholder="What did you do, what happened, and what did you expect?"
+            maxlength={maxLength}
+            x-model="description"
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span class={labelClass}>
+            Screenshot
+            <span class={hintClass}>optional</span>
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            class="hidden"
+            x-ref="file"
+            @change="pick($el)"
+          />
+          <Button
+            variant="dashed"
+            title="Add a screenshot"
+            loadingExpr="false"
+            class="h-13 rounded-xl"
+            x-show="!screenshot"
+            x-cloak
+            @click="$refs.file.click()"
+          >
+            <PlusIcon
+              slot="iconBefore"
+              class="size-4"
+            />
+          </Button>
+          <div
+            class="field-inset flex h-16 items-center gap-3 rounded-xl p-2"
+            x-show="screenshot"
+            x-cloak
+          >
+            <img
+              class="h-12 w-9 shrink-0 rounded-lg object-cover"
+              alt=""
+              :src="screenshot && 'data:image/jpeg;base64,' + screenshot.base64"
+            />
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span
+                class="truncate text-sm font-medium"
+                x-text="screenshot?.name"
+              ></span>
+              <span
+                class="font-mono text-caption text-muted"
+                x-text="screenshot?.size"
+              ></span>
+            </span>
+            <Button
+              variant="ghost"
+              icon
+              ariaLabel="Remove screenshot"
+              loadingExpr="false"
+              class="size-11 shrink-0 p-0"
+              @click="screenshot = null"
+            >
+              <CrossIcon
+                slot="iconBefore"
+                class="size-4"
+              />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-inset mt-1 shrink-0 rounded-xl px-4">
+        <Button
+          variant="ghost"
+          loadingExpr="false"
+          title="Details sent with your report"
+          class="h-11 w-full justify-between p-0 text-body-sm text-soft-foreground"
+          :aria-expanded="detailsOpen"
+          @click="detailsOpen = !detailsOpen"
+        >
+          <ChevronDownIcon
+            slot="iconAfter"
+            class="size-4 transition-transform duration-250"
+            :class="detailsOpen && 'rotate-180'"
+          />
+        </Button>
+        <div
+          x-show="detailsOpen"
+          x-collapse
+          x-cloak
+        >
+          <dl class="flex flex-col gap-1.5 pb-3.5 font-mono text-caption">
+            <template
+              x-for="detail in details"
+              :key="detail.label"
+            >
+              <div class="flex justify-between gap-4">
+                <dt
+                  class="shrink-0 text-muted"
+                  x-text="detail.label"
+                ></dt>
+                <dd
+                  class="min-w-0 text-right wrap-anywhere text-strong-foreground"
+                  x-text="detail.value"
+                ></dd>
+              </div>
+            </template>
+          </dl>
+        </div>
+      </div>
+
+      <ErrorAlert class="shrink-0" />
+
+      <SheetActions slot="footer">
+        <Button
+          variant="sheet-muted"
+          title="Cancel"
+          loadingExpr="false"
+          grow
+          :disabled="loading"
+          @click="close()"
+        />
+        <Button
+          variant="sheet-raised"
+          grow
+          :disabled="!canSend"
+          @click="send()"
+        >
+          <span x-text="error ? 'Try again' : 'Send report'"></span>
+        </Button>
+      </SheetActions>
+    </Modal>
+  </template>
+
+  <template x-if="isOpen && sent">
+    <Modal
+      titleId="bug-report-sent-title"
+      onDismiss="close()"
+    >
+      <span
+        slot="header"
+        class="accent-orb mt-3 mb-1 flex size-14 items-center justify-center rounded-full"
+      >
+        <CheckIcon class="size-6" />
+      </span>
+      <h2
+        slot="header"
+        id="bug-report-sent-title"
+        class={titleClass}
+      >
+        Report sent
+      </h2>
+      <p
+        slot="header"
+        class={introClass}
+      >
+        Thank you. If we need to know more, we will reply by email.
+      </p>
+      <SheetActions slot="footer">
+        <Button
+          variant="sheet-raised"
+          title="Done"
+          loadingExpr="false"
+          grow
+          @click="close()"
+        />
+      </SheetActions>
+    </Modal>
+  </template>
+</div>

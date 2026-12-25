@@ -12,6 +12,10 @@ const { description = "This session will be recorded as abandoned." }: Props =
 // Components
 import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
 import InlayRow from "@components/ui/InlayRow.astro";
+import Button from "@components/forms/Button.astro";
+
+// Lib
+import { bugReportsEnabled } from "@lib/bug-report/enabled";
 ---
 
 <ConfirmDialog
@@ -28,4 +32,14 @@ import InlayRow from "@components/ui/InlayRow.astro";
     slot="context"
     rowExpr="$store.game.contextRow($store.trainingSession.active ? $store.trainingSession.gameSessionId : undefined)"
   />
+  {bugReportsEnabled && (
+    <Button
+      slot="below"
+      variant="ghost"
+      title="Something wrong? Report a bug"
+      loadingExpr="false"
+      class="-mb-2 h-11 self-center py-0 text-body-sm text-accent-bright"
+      x-on:click="$dispatch('bug-report-open'); showExitModal = false"
+    />
+  )}
 </ConfirmDialog>

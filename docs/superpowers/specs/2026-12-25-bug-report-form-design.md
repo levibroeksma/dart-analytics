@@ -1,6 +1,6 @@
 # Bug report form
 
-This spec is for the builder of the in-app bug report form and for the owner who reviews it. Testers report a defect from the app; the report arrives in the owner's mailbox, and the owner files the GitHub issue. Screens: `Bug Report.html` in the Design System artifact. Status: design approved by the owner (2026-12-25); building waits for the owner's go-ahead.
+This spec is for the builder of the in-app bug report form and for the owner who reviews it. Testers report a defect from the app; the report arrives in the owner's mailbox, and the owner files the GitHub issue. Screens: `Bug Report.html` in the Design System artifact. Status: design approved by the owner (2026-12-25); the owner approved building the app side, hidden behind a switch until the Cloudflare setup is done (§ 8).
 
 ## 1. Scope
 
@@ -36,7 +36,7 @@ The link closes the Leave game sheet and opens the report sheet over the game. C
 | Player name and id | Server, from the verified session; never from the body |
 | Screen, last screens | Session storage ring of at most 8 paths, without query strings |
 | Game or training session id | The game and training stores, when one is open |
-| App version | Release tag or commit, fixed at build time |
+| App version | Commit, fixed at build time |
 | Device | User agent, viewport size, home-screen app or browser |
 | Last failed request | Error code, method, path and request id, recorded by `apiRequest`; request and response bodies are never kept |
 | Time and time zone | Browser |
@@ -51,7 +51,7 @@ The request id matches the Worker log line, so a server fault can be looked up.
 | ---- | ------ |
 | Sent | `201` with an empty data object |
 | Invalid body | `VALIDATION_FAILED` |
-| More than 3 reports in a minute from one player | A rate-limit error, `429`; a new code in the error registry if none fits |
+| More than 3 reports in a minute from one player | `RATE_LIMITED`, `429`, a new code in the error registry |
 | Email refused, or binding or addresses missing | `SERVICE_UNAVAILABLE`; the cause goes to the Worker log |
 
 A failure leaves the text and screenshot in the form. The client never retries on its own, so one press sends at most one email.
@@ -70,3 +70,7 @@ The Workers Free plan sends to verified destination addresses without a quota. T
 ## 7. Tests
 
 Schema bounds, service (body, subject, missing configuration, refused send, rate limit), handler, screen ring, last-error record, form state (empty, sending, failure keeps the text, sent), and that the message can only go to the configured address.
+
+## 8. Switch
+
+`PUBLIC_BUG_REPORTS=on`, a build variable. Any other value builds the app without the form, its buttons and its Cloudflare bindings, records no screens or errors, and leaves every header as it was. The endpoint then answers `SERVICE_UNAVAILABLE`. Setup steps: `app/DEPLOYMENT.md` Phase 6.

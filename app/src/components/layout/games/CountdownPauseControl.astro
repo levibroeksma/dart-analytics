@@ -4,7 +4,8 @@
  * `GameLayout`'s `header-end` slot by the four countdown play pages. It
  * shows a pause icon and `remainingLabel()`, and a tap pauses. While paused
  * it stays visible with the remaining time but is disabled ("Timer paused"):
- * resuming is `CountdownResumePrompt`'s job. Reads `remainingLabel()`,
+ * resuming is `CountdownResumePrompt`'s job. Opening a bug report pauses
+ * too. Reads `remainingLabel()`,
  * `togglePause()`, `hasActiveSession` and `finished` from the play scope,
  * or from `scopeExpr` when the play store is a nullable member of the page
  * scope. A scope with its own pause (the routine page, Quick Subtract)
@@ -44,6 +45,17 @@ const shown =
 const label = labelExpr ?? `${scope}remainingLabel()`;
 const toggle = toggleExpr ?? `${scope}togglePause()`;
 
+// Lib
+import { bugReportsEnabled } from "@lib/bug-report/enabled";
+
+/** Opening a bug report pauses; `data-clock` tells the header a clock shows. */
+const reportAttrs = bugReportsEnabled
+  ? {
+      "x-on:bug-report-open.window": `if ((${shown}) && !(${disabledExpr}) && !(${pausedExpr})) ${toggle}`,
+      "x-bind:data-clock": shown,
+    }
+  : {};
+
 // Components
 import Button from "@components/forms/Button.astro";
 
@@ -59,6 +71,7 @@ import PauseIcon from "@icons/pause.svg";
   :aria-label={`${pausedExpr} ? 'Timer paused' : 'Pause timer'`}
   :disabled={`(${disabledExpr}) || ${pausedExpr}`}
   @click={toggle}
+  {...reportAttrs}
   x-show={shown}
   x-cloak
 >

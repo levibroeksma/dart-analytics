@@ -1,0 +1,26 @@
+---
+/**
+ * Round 44px bug button at the right end of the play header, the mirror of
+ * the exit button. Opens the page's `BugReportSheet`.
+ */
+
+// Components
+import Button from "@components/forms/Button.astro";
+
+// Icons
+import BugIcon from "@icons/bug.svg";
+---
+
+<Button
+  variant="sheet-muted"
+  icon
+  ariaLabel="Report a bug"
+  loadingExpr="false"
+  class="size-11 shrink-0 rounded-full p-0"
+  @click="$dispatch('bug-report-open')"
+>
+  <BugIcon
+    slot="iconBefore"
+    class="size-5 text-muted-foreground"
+  />
+</Button>
