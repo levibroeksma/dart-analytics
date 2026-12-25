@@ -5,6 +5,7 @@
  * to 50%. Rows that carry `opponentMarks` (1v1) add a muted second pip
  * group, light the label while the row scores (`scoring`) and fade it once
  * both seats closed it (`dead`) and strike a line through label and pips.
+ * The label gives way on a narrow phone, so the pips stay in line.
  * With `compact`, a short screen gets smaller labels, dots and gaps, so nine
  * or more rows fit the scoreboard.
  * @param {string} [rowsExpr] Alpine expression for the rows (default `objectiveRowsFor(rowsRef)`)
@@ -28,7 +29,7 @@ const listClass = cn(
   compact && "short:gap-0.5",
 );
 const labelClass = cn(
-  "text-body-sm font-medium text-foreground",
+  "min-w-0 truncate text-body-sm font-medium text-foreground",
   compact && "short:text-caption",
 );
 const pipClass = cn("size-2.5 rounded-full", compact && "short:size-2");
@@ -40,18 +41,18 @@ const pipClass = cn("size-2.5 rounded-full", compact && "short:size-2");
     :key="row.objective"
   >
     <div
-      class="relative flex items-center justify-between gap-2"
+      class="relative flex items-center justify-between gap-1"
       role="img"
       :class="row.dead ? 'opacity-60' : row.closed && !row.scoring && 'opacity-50'"
       :aria-label="`${row.label}: ${row.marks} of 3 marks` + (row.opponentMarks != null ? `, opponent ${row.opponentMarks} of 3` : '') + (row.scoring ? ', scoring' : row.dead ? ', dead' : '')"
     >
       <span
         class={labelClass}
-        :class="row.scoring && 'text-accent-bright'"
+        :class="{ 'text-accent-bright': row.scoring, 'tracking-tight': row.opponentMarks != null }"
         x-text="row.label"
       ></span>
       <template x-if="row.opponentMarks != null">
-        <span class="ml-auto flex gap-0.5 opacity-40">
+        <span class="ml-auto flex shrink-0 gap-0.5 opacity-40">
           <template
             x-for="pip in [1, 2, 3]"
             :key="pip"
@@ -63,7 +64,7 @@ const pipClass = cn("size-2.5 rounded-full", compact && "short:size-2");
           </template>
         </span>
       </template>
-      <span class="flex gap-1">
+      <span class="ml-1 flex shrink-0 gap-1">
         <template
           x-for="pip in [1, 2, 3]"
           :key="pip"
