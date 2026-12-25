@@ -6,6 +6,7 @@ const TIP_MIN_MS = 6500;
 const TIP_MAX_MS = 13500;
 export const TIP_MAX_CHARS = 120;
 
+const STAT_TIP_SHARE = 1 / 3;
 const KEY_TIP_SHARE = 2 / 3;
 
 /** The tips family of a ruleset, exercise or routine game-step key. */
@@ -19,13 +20,21 @@ export function tipsFor(key: string | null | undefined): readonly string[] {
   return KEY_TIPS[tipFamily(key)] ?? [];
 }
 
-/** Picks a tip: a key tip in 2 of 3 draws, never the previous tip unless it is the only one. */
+/**
+ * Picks a tip: one from the player's own statistics in 1 of 3 draws when
+ * there is a fresh one, else a key tip in 2 of 3 draws. Never the previous
+ * tip unless it is the only one.
+ */
 export function pickTip(
   key: string | null | undefined,
   previous: string | null,
   random: () => number = Math.random,
   general: readonly string[] = GENERAL_TIPS,
+  stats: readonly string[] = [],
 ): string {
+  const freshStats = stats.filter((tip) => tip !== previous);
+  if (freshStats.length > 0 && random() < STAT_TIP_SHARE)
+    return freshStats[Math.floor(random() * freshStats.length)];
   const keyed = tipsFor(key);
   const pool = random() < KEY_TIP_SHARE && keyed.length > 0 ? keyed : general;
   const fresh = pool.filter((tip) => tip !== previous);
