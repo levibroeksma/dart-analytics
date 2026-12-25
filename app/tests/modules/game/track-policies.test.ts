@@ -333,7 +333,7 @@ describe("track policies", () => {
     points,
   });
 
-  it("sectionOf: a NUMBER target's number, 25 for BULL", () => {
+  it("sectionOf: a NUMBER or SINGLE target's number, 25 for BULL", () => {
     expect(sectionOf(FIVE)).toBe(5);
     expect(sectionOf({ kind: "SINGLE", number: 3 })).toBe(3);
     expect(sectionOf(BULL)).toBe(25);
