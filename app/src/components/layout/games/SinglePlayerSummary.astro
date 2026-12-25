@@ -2,7 +2,8 @@
 /**
  * Solo results stat block: hero value with side stats, an optional tile
  * grid, then the default slot. Values pulse until results are saved; the
- * layout is identical in both states.
+ * layout is identical in both states. A hero value too long for its design
+ * size steps down (`$resultHeroSize`).
  * @param {readonly object[]} statRows Rows: `hero`, `side`, else tile
  * @param {"lg" | "sm"} [heroSize] Hero value size
  * @param {2 | 3 | 4} [tileCols] Tile grid columns
@@ -59,13 +60,14 @@ const tileRows = statRows.filter(
 >
   {heroRow && (
     <div class="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-4">
-      <div class="flex flex-col gap-2">
+      <div class="@container flex min-w-0 flex-col gap-2">
         <ResultValue
           class={cn(
             "font-display leading-none tabular-nums text-foreground text-shadow-glow",
             HERO_SIZE[heroSize],
           )}
           valueExpr={seatValueExpr(heroRow)}
+          sizeExpr={`$resultHeroSize(${seatValueExpr(heroRow)})`}
           skeletonWidth={heroRow.skeletonWidth}
         />
         <span class="font-mono text-eyebrow font-semibold uppercase text-muted">

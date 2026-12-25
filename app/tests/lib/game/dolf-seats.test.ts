@@ -24,7 +24,7 @@ describe("dolfParLabel", () => {
 });
 
 describe("dolfSeatResult", () => {
-  it("projects the total, the named darts and the holes in two lines of ten", () => {
+  it("projects the total, the named darts and the holes in four lines of five", () => {
     const scores = [...Array(10).fill(1), ...Array(9).fill(0), -2];
     expect(dolfSeatResult(seat(scores))).toEqual({
       participantRef: "p1",
@@ -35,12 +35,11 @@ describe("dolfSeatResult", () => {
       pars: 40,
       bogeys: 15,
       bonusDarts: 4,
-      front: Array(10).fill("+1").join(" "),
-      back: [...Array(9).fill("E"), "-2"].join(" "),
+      holes: ["+1 +1 +1 +1 +1", "+1 +1 +1 +1 +1", "E E E E E", "E E E E -2"],
     });
   });
 
-  it("marks an unplayed half with a dash", () => {
-    expect(dolfSeatResult(seat([1])).back).toBe("—");
+  it("marks every unplayed line with a dash", () => {
+    expect(dolfSeatResult(seat([1])).holes).toEqual(["+1", "—", "—", "—"]);
   });
 });

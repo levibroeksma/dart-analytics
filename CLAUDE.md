@@ -112,6 +112,7 @@ Decisions are one MADR file each, domain-scoped (D564): the chosen option and th
 | Context packs, authority order | `docs/architecture/00-Context-Map.md` |
 | File inventory (escalation only) | `docs/architecture/00-File-Inventory.md` |
 | Why a decision was made | `DECISIONS.md` (router); domain files live in `decisions/**` |
+| What a word means here (visit or turn, routine or training) and which word to use | `GLOSSARY.md` |
 | Something noticed but not fixed | GitHub issue, `discovered-work` label — see `.claude/skills/capturing-discovered-work/SKILL.md` |
 | App implementation rules + validation procedure | `app/CLAUDE.md` |
 | Condensed database rules | `docs/architecture/05-Database/10-Database-Agent-Guide.md` |
