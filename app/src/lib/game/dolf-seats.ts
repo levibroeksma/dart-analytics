@@ -2,7 +2,11 @@ import { DOLF_HOLES } from "@modules/game/dolf.engine.module";
 import type { DolfSeatResult } from "@lib/types";
 import type { DolfSeatState } from "@modules/types";
 
-const HALF = DOLF_HOLES / 2;
+const HOLES_PER_LINE = 5;
+const LINE_STARTS = Array.from(
+  { length: DOLF_HOLES / HOLES_PER_LINE },
+  (_, line) => line * HOLES_PER_LINE,
+);
 
 /** A score against par: `+3` over, `E` level, `-2` under. */
 export function dolfParLabel(score: number): string {
@@ -13,7 +17,7 @@ export function dolfParLabel(score: number): string {
 const holeLine = (scores: readonly number[]) =>
   scores.length > 0 ? scores.map(dolfParLabel).join(" ") : "—";
 
-/** Projects one folded DOLF seat to its stored result row: total against par, named-dart counts, bonus darts and the hole scores in two lines of ten. */
+/** Projects one folded DOLF seat to its stored result row: total against par, named-dart counts, bonus darts and the hole scores in four lines of five. */
 export function dolfSeatResult(seat: DolfSeatState): DolfSeatResult {
   return {
     participantRef: seat.participantRef,
@@ -24,7 +28,8 @@ export function dolfSeatResult(seat: DolfSeatState): DolfSeatResult {
     pars: seat.names.PAR,
     bogeys: seat.names.BOGEY,
     bonusDarts: seat.bonusDarts,
-    front: holeLine(seat.holeScores.slice(0, HALF)),
-    back: holeLine(seat.holeScores.slice(HALF)),
+    holes: LINE_STARTS.map((start) =>
+      holeLine(seat.holeScores.slice(start, start + HOLES_PER_LINE)),
+    ),
   };
 }
