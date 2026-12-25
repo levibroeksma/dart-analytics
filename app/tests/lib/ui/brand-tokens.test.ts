@@ -343,8 +343,12 @@ describe("brand surfaces", () => {
 
   it("inset-well is black 35% with inner shadow", () => {
     const b = block("@utility inset-well");
-    expect(b).toMatch(/background: oklch\(0% 0 0 \/ 0\.35\)/);
-    expect(b).toMatch(/inset 0 1px 2px oklch\(0% 0 0 \/ 0\.4\)/);
+    expect(b).toMatch(/background: var\(--inset-bg\);/);
+    expect(b).toMatch(/box-shadow: var\(--inset-shadow\);/);
+    expect(decl("inset-bg")).toBe("oklch(0% 0 0 / 0.35)");
+    expect(decl("inset-shadow")).toBe(
+      "inset 0 0.0625rem 0.125rem oklch(0% 0 0 / 0.4)",
+    );
   });
 
   it("inset-well has no backdrop blur, so it stays dark inside a blurred glass parent", () => {
@@ -353,8 +357,9 @@ describe("brand surfaces", () => {
 
   it("inset-well-muted is black 20%", () => {
     expect(block("@utility inset-well-muted")).toMatch(
-      /oklch\(0% 0 0 \/ 0\.2\)/,
+      /background: var\(--inset-muted-bg\);/,
     );
+    expect(decl("inset-muted-bg")).toBe("oklch(0% 0 0 / 0.2)");
   });
 
   it("glass-sheet uses the sheet radius and 16px blur", () => {
@@ -533,13 +538,69 @@ describe("login surfaces", () => {
 
   it("draws a coral inset ring on an errored inset field", () => {
     expect(css).toMatch(
-      /\.field-inset-error \{\s*box-shadow:\s*inset 0 1px 2px oklch\(0% 0 0 \/ 0\.4\),\s*inset 0 0 0 1px var\(--error\);\s*\}/,
+      /\.field-inset-error \{\s*box-shadow: var\(--field-error-ring\);\s*\}/,
+    );
+    expect(decl("field-error-ring")).toMatch(
+      /inset 0 0 0 0\.0625rem oklch\(68% 0\.15 30\)$/,
     );
   });
 
   it("keeps the focus ring above the error ring", () => {
     expect(css.indexOf(".field-inset-error {")).toBeGreaterThan(-1);
     expect(css).not.toMatch(/\.field-inset-error:focus/);
+  });
+});
+
+describe("component classes read the tokens (#1644)", () => {
+  it("global.css holds no px length at all", () => {
+    expect(css.match(/^.*\dpx\b.*$/gm)).toBeNull();
+  });
+
+  it.each([
+    [".mode-pill", ["tint-bg", "tint-edge-top", "tint-edge-bottom"]],
+    [".home-day-today", ["today-bg", "today-shadow"]],
+    [".field-inset:focus", ["inset-bg", "field-focus-ring"]],
+    [".field-inset-error", ["field-error-ring"]],
+    [".catalog-card", ["hairline", "glass-bg"]],
+    [".catalog-well", ["inset-bg", "inset-shadow"]],
+  ])("%s reads its design tokens", (selector, tokens) => {
+    const rule = css.slice(css.indexOf(`\n  ${selector} {`));
+    for (const token of tokens)
+      expect(rule.slice(0, rule.indexOf("}"))).toContain(`var(--${token})`);
+  });
+});
+
+describe("utility rules read the tokens (#1134)", () => {
+  const utilities = [...css.matchAll(/^@utility ([\w-]+) \{\n[^]*?\n\}/gm)];
+
+  it.each(utilities.map((m) => [m[1], m[0]]))("%s holds no px value", (_, b) =>
+    expect(b).not.toMatch(/\dpx\b/),
+  );
+
+  it.each([
+    ["glass", ["glass-bg"]],
+    ["glass-raised", ["glass-bg"]],
+    ["glass-sheet", ["glass-bg", "sheet-shadow"]],
+    [
+      "glass-button",
+      ["raised-bg", "raised-edge-top", "raised-edge-bottom", "raised-shadow"],
+    ],
+    ["glass-info", ["info-bg", "info-edge-top", "info-edge-bottom"]],
+    ["inset-well-muted", ["inset-muted-bg", "inset-muted-shadow"]],
+    ["setting-badge", ["setting-badge-bg"]],
+    ["slider-fill", ["slider-fill"]],
+    ["slider-thumb", ["slider-thumb-shadow"]],
+    ["slider-bubble", ["tint-bg", "tint-edge-bottom"]],
+    ["slide-thumb", ["slide-thumb-bg", "slide-thumb-glow"]],
+    ["slide-fill", ["slide-fill"]],
+    ["start-bar-fade", ["start-bar-fade"]],
+    ["starter-winner", ["active-glow"]],
+    ["key-press", ["press-ring", "inset-shadow", "dur-press"]],
+    ["next-dart-ring", ["inset-bg"]],
+    ["target-key-ring", ["inset-bg", "inset-shadow"]],
+  ])("%s reads its tokens", (name, tokens) => {
+    const b = block(`@utility ${name}`);
+    for (const token of tokens) expect(b).toContain(`var(--${token})`);
   });
 });
 
@@ -568,8 +629,9 @@ describe("game play surfaces", () => {
     expect(b).not.toMatch(/radial-gradient/);
     expect(b).not.toMatch(/border-white\/25/);
     expect(b).not.toMatch(/backdrop-blur/);
-    expect(b).toMatch(
-      /box-shadow:\s*0 0 18px 2px color-mix\(in oklch, var\(--accent\) 30%, transparent\)/,
+    expect(b).toMatch(/box-shadow: var\(--active-glow\);/);
+    expect(decl("active-glow")).toBe(
+      "0 0 1.125rem 0.125rem oklch(68.5% 0.169 237.323 / 0.3)",
     );
   });
 
@@ -581,41 +643,44 @@ describe("game play surfaces", () => {
 
   it("key-press rings the key in accent on :active, with no scale", () => {
     const b = block("@utility key-press");
-    expect(b).toMatch(/transition: box-shadow 120ms var\(--ease-out\)/);
-    expect(b).toMatch(/&:active:not\(:disabled\)/);
     expect(b).toMatch(
-      /inset 0 0 0 1px color-mix\(in oklch, var\(--accent\) 60%, transparent\)/,
+      /transition: box-shadow var\(--dur-press\) var\(--ease-out\)/,
+    );
+    expect(b).toMatch(/&:active:not\(:disabled\)/);
+    expect(b).toMatch(/var\(--press-ring\)/);
+    expect(decl("press-ring")).toBe(
+      "inset 0 0 0 0.0625rem oklch(68.5% 0.169 237.323 / 0.6)",
     );
     expect(b).not.toMatch(/scale/);
   });
 
   it("next-dart-ring is an accent/70 inset ring with an accent/30 glow on a well", () => {
     const b = block("@utility next-dart-ring");
-    expect(b).toMatch(/background: oklch\(0% 0 0 \/ 0\.35\)/);
+    expect(b).toMatch(/background: var\(--inset-bg\);/);
     expect(b).toMatch(
-      /inset 0 0 0 1px color-mix\(in oklch, var\(--accent\) 70%, transparent\)/,
+      /inset 0 0 0 0\.0625rem color-mix\(in oklch, var\(--accent\) 70%, transparent\)/,
     );
     expect(b).toMatch(
-      /0 0 6px color-mix\(in oklch, var\(--accent\) 30%, transparent\)/,
+      /0 0 0\.375rem color-mix\(in oklch, var\(--accent\) 30%, transparent\)/,
     );
   });
 
   it("target-key-ring keeps the accent ring but drops the glow", () => {
     const b = block("@utility target-key-ring");
     expect(b).toMatch(
-      /inset 0 0 0 1px color-mix\(in oklch, var\(--accent\) 70%, transparent\)/,
+      /inset 0 0 0 0\.0625rem color-mix\(in oklch, var\(--accent\) 70%, transparent\)/,
     );
     expect(b).not.toMatch(/0 0 10px/);
   });
 
   it("glass-pill is the glass-button wash over a dark base, blurred", () => {
     const b = block("@utility glass-pill");
+    expect(b).toMatch(/var\(--raised-bg\),\s*oklch\(4% 0\.01 245 \/ 0\.6\)/);
+    expect(b).toMatch(/border-top: var\(--raised-edge-top\);/);
+    expect(b).toMatch(/border-bottom: var\(--raised-edge-bottom\);/);
     expect(b).toMatch(
-      /oklch\(100% 0 0 \/ 0\.16\) 85%\s*\),\s*oklch\(4% 0\.01 245 \/ 0\.6\)/,
+      /box-shadow: 0 0\.125rem 0\.5rem oklch\(0% 0 0 \/ 0\.35\)/,
     );
-    expect(b).toMatch(/border-top-color: oklch\(100% 0 0 \/ 0\.35\)/);
-    expect(b).toMatch(/border-bottom-color: oklch\(100% 0 0 \/ 0\.15\)/);
-    expect(b).toMatch(/box-shadow: 0 2px 8px oklch\(0% 0 0 \/ 0\.35\)/);
     expect(b).toMatch(/backdrop-blur-sm/);
   });
 
@@ -623,7 +688,7 @@ describe("game play surfaces", () => {
     const b = block("@utility pip-on");
     expect(b).toMatch(/background: var\(--accent\)/);
     expect(b).toMatch(
-      /box-shadow:\s*0 0 6px color-mix\(in oklch, var\(--accent\) 40%, transparent\)/,
+      /box-shadow:\s*0 0 0\.375rem color-mix\(in oklch, var\(--accent\) 40%, transparent\)/,
     );
   });
 

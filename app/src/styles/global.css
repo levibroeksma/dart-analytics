@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone too short for nine or more scoreboard rows at full size (#1592). */
+@custom-variant short (@media (max-height: 52rem));
+
 /* ─────────────────────────────────────────────────────────────
    ACCENT — Tailwind sky (Raycast red → sky)
    sky-400 #38bdf8 · sky-500 #0ea5e9 · sky-600 #0284c7
@@ -691,11 +694,12 @@
 }
 
 @utility catalog-grid {
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
 }
 
 @utility glass {
-  @apply bg-radial-[at_50%_0%] from-white/5 to-white/10 to-85% border-y border-white/25 backdrop-blur-sm;
+  @apply border-y border-white/25 backdrop-blur-sm;
+  background-image: var(--glass-bg);
 }
 
 @utility glass-tinted {
@@ -703,7 +707,8 @@
 }
 
 @utility glass-raised {
-  @apply shadow-md bg-radial-[at_50%_0%] from-white/5 to-white/10 to-85% border-y border-white/25 backdrop-blur-md;
+  @apply shadow-md border-y border-white/25 backdrop-blur-md;
+  background-image: var(--glass-bg);
 }
 
 @utility glass-tinted-raised {
@@ -711,17 +716,11 @@
 }
 
 @utility glass-button {
-  @apply border-x-0 border-y backdrop-blur-md;
-  background: radial-gradient(
-    at 50% 0%,
-    oklch(100% 0 0 / 0.08),
-    oklch(100% 0 0 / 0.16) 85%
-  );
-  border-top-color: oklch(100% 0 0 / 0.35);
-  border-bottom-color: oklch(100% 0 0 / 0.15);
-  box-shadow:
-    0 2px 8px oklch(0% 0 0 / 0.25),
-    inset 0 1px 0 oklch(100% 0 0 / 0.12);
+  @apply border-x-0 backdrop-blur-md;
+  background: var(--raised-bg);
+  border-top: var(--raised-edge-top);
+  border-bottom: var(--raised-edge-bottom);
+  box-shadow: var(--raised-shadow);
 }
 
 @utility glass-button-lg {
@@ -756,8 +755,8 @@
   border-top-color: oklch(72% 0.15 30 / 0.55);
   border-bottom-color: oklch(68% 0.15 30 / 0.25);
   box-shadow:
-    0 2px 8px oklch(0% 0 0 / 0.25),
-    inset 0 1px 0 oklch(80% 0.12 30 / 0.2);
+    0 0.125rem 0.5rem oklch(0% 0 0 / 0.25),
+    inset 0 0.0625rem 0 oklch(80% 0.12 30 / 0.2);
 }
 
 @utility chip {
@@ -771,25 +770,26 @@
 }
 
 @utility glass-info {
-  @apply border-x-0 border-y backdrop-blur-sm;
-  background: color-mix(in oklch, var(--accent) 8%, transparent);
-  border-top-color: color-mix(in oklch, var(--accent) 45%, transparent);
-  border-bottom-color: color-mix(in oklch, var(--accent) 25%, transparent);
+  @apply border-x-0 backdrop-blur-sm;
+  background: var(--info-bg);
+  border-top: var(--info-edge-top);
+  border-bottom: var(--info-edge-bottom);
 }
 
 @utility inset-well {
-  background: oklch(0% 0 0 / 0.35);
-  box-shadow: inset 0 1px 2px oklch(0% 0 0 / 0.4);
+  background: var(--inset-bg);
+  box-shadow: var(--inset-shadow);
 }
 
 @utility inset-well-muted {
-  background: oklch(0% 0 0 / 0.2);
-  box-shadow: inset 0 1px 2px oklch(0% 0 0 / 0.3);
+  background: var(--inset-muted-bg);
+  box-shadow: var(--inset-muted-shadow);
 }
 
 @utility glass-sheet {
-  @apply rounded-sheet bg-radial-[at_50%_0%] from-white/5 to-white/10 to-85% border-y border-white/25 backdrop-blur-lg;
-  box-shadow: 0 24px 60px oklch(0% 0 0 / 0.5);
+  @apply rounded-sheet border-y border-white/25 backdrop-blur-lg;
+  background-image: var(--glass-bg);
+  box-shadow: var(--sheet-shadow);
 }
 
 @utility glass-overlay {
@@ -805,61 +805,42 @@
 
 @utility setting-badge {
   @apply rounded-md px-1.5 py-0.5 font-mono text-eyebrow-sm font-semibold text-accent-bright;
-  background: var(--accent-muted);
+  background: var(--setting-badge-bg);
 }
 
 @utility slider-fill {
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklch, var(--accent) 30%, transparent),
-    var(--accent)
-  );
+  background: var(--slider-fill);
 }
 
 @utility slider-thumb {
   background: var(--foreground);
-  box-shadow:
-    0 0 0 3px color-mix(in oklch, var(--accent) 35%, transparent),
-    0 2px 8px oklch(0% 0 0 / 0.4);
+  box-shadow: var(--slider-thumb-shadow);
 }
 
 @utility slider-bubble {
   @apply border-x-0 border-y backdrop-blur-sm;
-  background: radial-gradient(
-    at 50% 0%,
-    color-mix(in oklch, var(--accent) 35%, transparent),
-    oklch(40% 0.12 240 / 0.55) 85%
-  );
+  background: var(--tint-bg);
   border-top-color: color-mix(in oklch, var(--accent-bright) 50%, transparent);
-  border-bottom-color: color-mix(in oklch, var(--accent) 30%, transparent);
+  border-bottom: var(--tint-edge-bottom);
 }
 
 @utility slide-thumb {
   @apply border-t border-white/35;
-  background: linear-gradient(
-    138deg,
-    var(--accent) 10%,
-    oklch(42% 0.13 242) 90%
-  );
-  box-shadow: 0 0 20px 2px color-mix(in oklch, var(--accent) 40%, transparent);
+  background: var(--slide-thumb-bg);
+  box-shadow: var(--slide-thumb-glow);
 }
 
 @utility slide-fill {
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklch, var(--accent) 11%, transparent),
-    color-mix(in oklch, var(--accent) 32%, transparent) 55%,
-    color-mix(in oklch, var(--accent) 47%, transparent)
-  );
-  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.12);
+  background: var(--slide-fill);
+  box-shadow: inset 0 0.0625rem 0 oklch(100% 0 0 / 0.12);
 }
 
 @utility start-bar-fade {
-  background: linear-gradient(180deg, transparent, oklch(0% 0 0 / 0.85) 45%);
+  background: var(--start-bar-fade);
 }
 
 @utility coin-stage {
-  perspective: 700px;
+  perspective: 43.75rem;
 }
 
 @utility coin-body {
@@ -877,7 +858,7 @@
     oklch(90% 0.01 245) 0 3deg,
     oklch(58% 0.01 245) 3deg 6deg
   );
-  box-shadow: 0 0 24px oklch(0% 0 0 / 0.4);
+  box-shadow: 0 0 1.5rem oklch(0% 0 0 / 0.4);
 }
 
 @utility coin-back {
@@ -892,9 +873,9 @@
     oklch(56% 0.015 245)
   );
   box-shadow:
-    inset 0 0 0 3px oklch(100% 0 0 / 0.5),
-    inset 0 0 0 5px oklch(50% 0.01 245 / 0.4),
-    inset 0 -6px 12px oklch(0% 0 0 / 0.25);
+    inset 0 0 0 0.1875rem oklch(100% 0 0 / 0.5),
+    inset 0 0 0 0.3125rem oklch(50% 0.01 245 / 0.4),
+    inset 0 -0.375rem 0.75rem oklch(0% 0 0 / 0.25);
   color: oklch(32% 0.02 245);
 }
 
@@ -906,9 +887,9 @@
     oklch(46% 0.015 245)
   );
   box-shadow:
-    inset 0 0 0 3px oklch(100% 0 0 / 0.4),
-    inset 0 0 0 5px oklch(40% 0.01 245 / 0.4),
-    inset 0 -6px 12px oklch(0% 0 0 / 0.25);
+    inset 0 0 0 0.1875rem oklch(100% 0 0 / 0.4),
+    inset 0 0 0 0.3125rem oklch(40% 0.01 245 / 0.4),
+    inset 0 -0.375rem 0.75rem oklch(0% 0 0 / 0.25);
   color: oklch(26% 0.02 245);
 }
 
@@ -973,8 +954,8 @@
     color-mix(in oklch, var(--accent) 8%, transparent)
   );
   box-shadow:
-    inset 0 0 0 1px color-mix(in oklch, var(--accent) 70%, transparent),
-    0 0 18px 2px color-mix(in oklch, var(--accent) 30%, transparent);
+    inset 0 0 0 0.0625rem color-mix(in oklch, var(--accent) 70%, transparent),
+    var(--active-glow);
 }
 
 @utility seat-panel {
@@ -1116,13 +1097,13 @@
 
 @utility deck-tint {
   background-color: var(--color-deck-tint);
-  box-shadow: inset 0 -1px 0 oklch(100% 0 0 / 0.14);
+  box-shadow: inset 0 -0.0625rem 0 oklch(100% 0 0 / 0.14);
   opacity: var(--deck-tint);
   transition: opacity var(--deck-rise-duration) ease var(--deck-rise-delay);
 }
 
 @utility border-medium {
-  border-width: 1.5px;
+  border-width: 0.09375rem;
 }
 
 @utility pt-safe {
@@ -1165,7 +1146,7 @@
     color-mix(in oklch, var(--accent) 18%, transparent),
     color-mix(in oklch, var(--accent) 4%, transparent)
   );
-  box-shadow: 0 0 18px 2px color-mix(in oklch, var(--accent) 30%, transparent);
+  box-shadow: var(--active-glow);
 }
 
 @utility input-well {
@@ -1173,32 +1154,30 @@
 }
 
 @utility key-press {
-  transition: box-shadow 120ms var(--ease-out);
+  transition: box-shadow var(--dur-press) var(--ease-out);
 
   &:active:not(:disabled) {
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklch, var(--accent) 60%, transparent),
-      inset 0 1px 2px oklch(0% 0 0 / 0.4);
+    box-shadow: var(--press-ring), var(--inset-shadow);
   }
 }
 
 @utility next-dart-ring {
-  background: oklch(0% 0 0 / 0.35);
+  background: var(--inset-bg);
   box-shadow:
-    inset 0 0 0 1px color-mix(in oklch, var(--accent) 70%, transparent),
-    0 0 6px color-mix(in oklch, var(--accent) 30%, transparent);
+    inset 0 0 0 0.0625rem color-mix(in oklch, var(--accent) 70%, transparent),
+    0 0 0.375rem color-mix(in oklch, var(--accent) 30%, transparent);
 }
 
 @utility target-key-ring {
-  background: oklch(0% 0 0 / 0.35);
+  background: var(--inset-bg);
   box-shadow:
-    inset 0 0 0 1px color-mix(in oklch, var(--accent) 70%, transparent),
-    inset 0 1px 2px oklch(0% 0 0 / 0.4);
+    inset 0 0 0 0.0625rem color-mix(in oklch, var(--accent) 70%, transparent),
+    var(--inset-shadow);
 }
 
 @utility pip-on {
   background: var(--accent);
-  box-shadow: 0 0 6px color-mix(in oklch, var(--accent) 40%, transparent);
+  box-shadow: 0 0 0.375rem color-mix(in oklch, var(--accent) 40%, transparent);
 }
 
 @utility board-dim {
@@ -1207,7 +1186,7 @@
 
 @utility highlight-glow {
   filter: drop-shadow(
-    0 0 6px color-mix(in oklch, var(--accent) 70%, transparent)
+    0 0 0.375rem color-mix(in oklch, var(--accent) 70%, transparent)
   );
 }
 
@@ -1225,17 +1204,11 @@
 }
 
 @utility glass-pill {
-  @apply border-x-0 border-y backdrop-blur-sm;
-  background:
-    radial-gradient(
-      at 50% 0%,
-      oklch(100% 0 0 / 0.08),
-      oklch(100% 0 0 / 0.16) 85%
-    ),
-    oklch(4% 0.01 245 / 0.6);
-  border-top-color: oklch(100% 0 0 / 0.35);
-  border-bottom-color: oklch(100% 0 0 / 0.15);
-  box-shadow: 0 2px 8px oklch(0% 0 0 / 0.35);
+  @apply border-x-0 backdrop-blur-sm;
+  background: var(--raised-bg), oklch(4% 0.01 245 / 0.6);
+  border-top: var(--raised-edge-top);
+  border-bottom: var(--raised-edge-bottom);
+  box-shadow: 0 0.125rem 0.5rem oklch(0% 0 0 / 0.35);
 }
 
 @layer components {
@@ -1265,17 +1238,17 @@
 
   .btn-primary {
     box-shadow:
-      0 0 24px oklch(100% 0 0 / 0.12),
-      0 1px 2px oklch(0% 0 0 / 0.2);
+      0 0 1.5rem oklch(100% 0 0 / 0.12),
+      0 0.0625rem 0.125rem oklch(0% 0 0 / 0.2);
   }
 
   .btn-secondary {
     background: oklch(100% 0 0 / 0.05);
-    box-shadow: inset 0 1px 0 0 oklch(100% 0 0 / 0.06);
+    box-shadow: inset 0 0.0625rem 0 0 oklch(100% 0 0 / 0.06);
   }
 
   .btn-error {
-    box-shadow: 0 0 18px color-mix(in oklch, var(--error) 30%, transparent);
+    box-shadow: 0 0 1.125rem color-mix(in oklch, var(--error) 30%, transparent);
   }
 
   .feature-card {
@@ -1287,13 +1260,9 @@
   .mode-pill {
     @apply rounded-full px-3 py-1 font-mono text-caption font-semibold tracking-widest backdrop-blur-sm;
     color: oklch(92% 0.06 237);
-    background: radial-gradient(
-      at 50% 0%,
-      color-mix(in oklch, var(--accent) 35%, transparent),
-      oklch(40% 0.12 240 / 0.55) 85%
-    );
-    border-top: 1px solid oklch(80% 0.12 237 / 0.5);
-    border-bottom: 1px solid color-mix(in oklch, var(--accent) 30%, transparent);
+    background: var(--tint-bg);
+    border-top: var(--tint-edge-top);
+    border-bottom: var(--tint-edge-bottom);
   }
 
   .section-eyebrow {
@@ -1312,10 +1281,10 @@
       var(--deck-top-to) 82%
     );
     box-shadow:
-      inset 0 1px 0 oklch(100% 0 0 / 0.1),
-      0 8px 20px oklch(0% 0 0 / 0.4),
-      0 0 40px 20px color-mix(in oklch, var(--accent) 8%, transparent),
-      inset 0 0 0 1px oklch(100% 0 0 / 0.06);
+      inset 0 0.0625rem 0 oklch(100% 0 0 / 0.1),
+      0 0.5rem 1.25rem oklch(0% 0 0 / 0.4),
+      0 0 2.5rem 1.25rem color-mix(in oklch, var(--accent) 8%, transparent),
+      inset 0 0 0 0.0625rem oklch(100% 0 0 / 0.06);
   }
 
   .home-backdrop-shade {
@@ -1338,15 +1307,8 @@
   }
 
   .home-day-today {
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent) 45%, transparent),
-      color-mix(in oklch, var(--accent) 12%, transparent)
-    );
-    box-shadow:
-      inset 0 0 0 2px var(--accent),
-      0 0 14px 3px color-mix(in oklch, var(--accent) 60%, transparent),
-      0 0 28px 6px color-mix(in oklch, var(--accent) 25%, transparent);
+    background: var(--today-bg);
+    box-shadow: var(--today-shadow);
   }
 
   .accent-orb {
@@ -1370,7 +1332,7 @@
   }
 
   .tab-wrapper {
-    box-shadow: inset 0 1px 0 0 var(--color-tab-inset);
+    box-shadow: inset 0 0.0625rem 0 0 var(--color-tab-inset);
     /* Keep text-accent sky inside toggles after global accent → sky */
     --color-accent: var(--color-sky-400);
     --accent: var(--color-sky-400);
@@ -1380,8 +1342,8 @@
     .btn-primary:hover:not(:disabled) {
       background-color: oklch(96% 0 0);
       box-shadow:
-        0 0 32px oklch(100% 0 0 / 0.18),
-        0 1px 2px oklch(0% 0 0 / 0.2);
+        0 0 2rem oklch(100% 0 0 / 0.18),
+        0 0.0625rem 0.125rem oklch(0% 0 0 / 0.2);
     }
 
     .btn-secondary:hover:not(:disabled) {
@@ -1429,12 +1391,9 @@
 
   .field-inset:focus {
     outline: none;
-    background: oklch(0% 0 0 / 0.35);
+    background: var(--inset-bg);
     caret-color: var(--accent);
-    box-shadow:
-      inset 0 1px 2px oklch(0% 0 0 / 0.4),
-      inset 0 0 0 1px var(--accent),
-      0 0 0 3px color-mix(in oklch, var(--accent) 25%, transparent);
+    box-shadow: var(--field-focus-ring);
   }
 
   .field-inset:-webkit-autofill,
@@ -1446,9 +1405,7 @@
   }
 
   .field-inset-error {
-    box-shadow:
-      inset 0 1px 2px oklch(0% 0 0 / 0.4),
-      inset 0 0 0 1px var(--error);
+    box-shadow: var(--field-error-ring);
   }
 
   .control {
@@ -1477,8 +1434,8 @@
   }
 
   .control:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
   }
 
   .tab {
@@ -1494,7 +1451,7 @@
   .tab[aria-selected="true"] {
     @apply text-foreground;
     background: oklch(100% 0 0 / 0.08);
-    box-shadow: inset 0 1px 0 0 oklch(100% 0 0 / 0.1);
+    box-shadow: inset 0 0.0625rem 0 0 oklch(100% 0 0 / 0.1);
   }
 
   .alert {
@@ -1531,10 +1488,10 @@
         oklch(16% 0.004 260) 100%
       );
     background: var(--gradient-card-bg);
-    border: 1px solid oklch(100% 0 0 / 0.06);
+    border: 0.0625rem solid oklch(100% 0 0 / 0.06);
     box-shadow:
-      0 1px 24px color-mix(in oklch, var(--accent) 4%, transparent),
-      inset 0 1px 0 oklch(100% 0 0 / 0.08);
+      0 0.0625rem 1.5rem color-mix(in oklch, var(--accent) 4%, transparent),
+      inset 0 0.0625rem 0 oklch(100% 0 0 / 0.08);
   }
 
   /* Community link cards (Slack / X) */
@@ -1544,7 +1501,7 @@
       oklch(18% 0.005 260 / 0.75) 4.87%,
       oklch(14% 0.004 260 / 0.9) 75.88%
     );
-    box-shadow: inset 0 1px 1px oklch(100% 0 0 / 0.15);
+    box-shadow: inset 0 0.0625rem 0.0625rem oklch(100% 0 0 / 0.15);
     transition:
       background 150ms var(--ease-out),
       box-shadow 150ms var(--ease-out),
@@ -1559,8 +1516,8 @@
         oklch(16% 0.005 260 / 0.95) 75.88%
       );
       box-shadow:
-        inset 0 1px 1px oklch(100% 0 0 / 0.2),
-        0 0 24px color-mix(in oklch, var(--accent) 10%, transparent);
+        inset 0 0.0625rem 0.0625rem oklch(100% 0 0 / 0.2),
+        0 0 1.5rem color-mix(in oklch, var(--accent) 10%, transparent);
     }
   }
 
@@ -1573,10 +1530,11 @@
       color-mix(in oklch, var(--card-tint) 12%, oklch(8% 0.02 260 / 0.85)) 82%
     );
     box-shadow:
-      inset 0 1px 0 oklch(100% 0 0 / 0.1),
-      0 0 20px 3px color-mix(in oklch, var(--card-tint) 12%, transparent),
-      0 0 40px 20px color-mix(in oklch, var(--card-tint) 8%, transparent),
-      inset 0 0 0 1px oklch(100% 0 0 / 0.06);
+      inset 0 0.0625rem 0 oklch(100% 0 0 / 0.1),
+      0 0 1.25rem 0.1875rem
+        color-mix(in oklch, var(--card-tint) 12%, transparent),
+      0 0 2.5rem 1.25rem color-mix(in oklch, var(--card-tint) 8%, transparent),
+      inset 0 0 0 0.0625rem oklch(100% 0 0 / 0.06);
     @apply backdrop-blur-md;
     transition:
       transform 150ms var(--ease-out),
@@ -1586,10 +1544,11 @@
   @media (hover: hover) and (pointer: fine) {
     .card-wrapper:hover {
       box-shadow:
-        inset 0 1px 0 oklch(100% 0 0 / 0.14),
-        0 0 24px 4px color-mix(in oklch, var(--card-tint) 18%, transparent),
-        0 0 48px 24px color-mix(in oklch, var(--card-tint) 12%, transparent),
-        inset 0 0 0 1px oklch(100% 0 0 / 0.08);
+        inset 0 0.0625rem 0 oklch(100% 0 0 / 0.14),
+        0 0 1.5rem 0.25rem
+          color-mix(in oklch, var(--card-tint) 18%, transparent),
+        0 0 3rem 1.5rem color-mix(in oklch, var(--card-tint) 12%, transparent),
+        inset 0 0 0 0.0625rem oklch(100% 0 0 / 0.08);
     }
   }
 
@@ -1659,12 +1618,12 @@
     --tag-h: var(--tag-family-h);
     display: inline-flex;
     align-items: center;
-    padding: 3px 9px;
-    border-radius: 9999px;
-    border: 1px solid oklch(72% 0.14 var(--tag-h) / 0.6);
+    @apply rounded-full;
+    padding: 0.1875rem 0.5625rem;
+    border: 0.0625rem solid oklch(72% 0.14 var(--tag-h) / 0.6);
     color: oklch(82% 0.12 var(--tag-h));
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
@@ -1689,8 +1648,8 @@
 
   .tag-players {
     --tag-h: var(--tag-format-h);
-    gap: 5px;
-    padding-left: 7px;
+    gap: 0.3125rem;
+    padding-left: 0.4375rem;
   }
 
   .tag-players-group {
@@ -1700,8 +1659,8 @@
   }
 
   .tag-dartbot {
-    gap: 5px;
-    padding-left: 7px;
+    gap: 0.3125rem;
+    padding-left: 0.4375rem;
   }
 
   .filter-chip {
@@ -1729,7 +1688,7 @@
     background: oklch(100% 0 0 / 0.08);
     color: oklch(88% 0 0);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 0.625rem;
     letter-spacing: 0.08em;
   }
 
@@ -1741,55 +1700,49 @@
   .meter {
     display: inline-flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: 0.125rem;
   }
 
   .meter-bar {
     display: block;
-    width: 4px;
-    border-radius: 1px;
+    width: 0.25rem;
+    border-radius: 0.0625rem;
     background: var(--meter-off);
   }
 
   .meter-bar:nth-child(1) {
-    height: 5px;
+    height: 0.3125rem;
   }
 
   .meter-bar:nth-child(2) {
-    height: 8px;
+    height: 0.5rem;
   }
 
   .meter-bar:nth-child(3) {
-    height: 11px;
+    height: 0.6875rem;
   }
 
   .meter-bar:nth-child(4) {
-    height: 14px;
+    height: 0.875rem;
   }
 
   .catalog-card {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.75rem;
     overflow: hidden;
-    padding: 16px;
-    border-radius: 20px;
-    border: 1px solid oklch(100% 0 0 / 0.08);
-    background:
-      radial-gradient(
-        at 50% 0%,
-        oklch(100% 0 0 / 0.05),
-        oklch(100% 0 0 / 0.1) 85%
-      ),
-      #000;
+    padding: 1rem;
+    border-radius: 1.25rem;
+    border: var(--hairline);
+    background: var(--glass-bg), #000;
     color: var(--foreground);
     text-decoration: none;
   }
 
   .catalog-card:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
   }
 
   .catalog-rows {
@@ -1801,16 +1754,16 @@
   }
 
   .catalog-row:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
   }
 
   .catalog-rows > .catalog-row:not([style*="display: none"]) ~ .catalog-row {
-    border-top: 1px solid oklch(100% 0 0 / 0.08);
+    border-top: var(--hairline);
   }
 
   .catalog-rows.catalog-rows-sorted > .catalog-row {
-    border-top: 1px solid oklch(100% 0 0 / 0.08);
+    border-top: var(--hairline);
   }
 
   .catalog-rows.catalog-rows-sorted > .catalog-row.catalog-row-lead {
@@ -1819,20 +1772,20 @@
 
   .card-dart {
     flex: none;
-    width: 26px;
-    height: 26px;
+    width: 1.625rem;
+    height: 1.625rem;
     transform: rotate(-45deg);
     transition: transform 0.2s ease-out;
   }
 
   .card-dart-wind {
-    transform: translateX(-8px) rotate(-45deg);
+    transform: translateX(-0.5rem) rotate(-45deg);
     transition: transform 0.16s ease-out;
   }
 
   .card-dart-throw {
     opacity: 0;
-    transform: translateX(80px) rotate(-45deg);
+    transform: translateX(5rem) rotate(-45deg);
     transition:
       transform 0.38s cubic-bezier(0.55, 0, 0.85, 0.4),
       opacity 0.38s ease-in;
@@ -1844,15 +1797,15 @@
 
   @media (hover: hover) {
     .card-dart-hover {
-      transform: translateX(-4px) rotate(-45deg);
+      transform: translateX(-0.25rem) rotate(-45deg);
     }
   }
 
   .catalog-well {
-    border-radius: 14px;
-    padding: 0 6px 0 12px;
-    background: oklch(0% 0 0 / 0.35);
-    box-shadow: inset 0 1px 2px oklch(0% 0 0 / 0.4);
+    border-radius: 0.875rem;
+    padding: 0 0.375rem 0 0.75rem;
+    background: var(--inset-bg);
+    box-shadow: var(--inset-shadow);
   }
 
   @media (prefers-reduced-motion: reduce) {

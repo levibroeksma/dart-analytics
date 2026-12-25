@@ -150,10 +150,11 @@ function foldBowlingDartsSeat(
   const walks = turns.map((turn, index) =>
     walkBowlingFrame(turn.darts, bowlingFrameKind(index), alley),
   );
-  const running = walks.map(
-    (_, index) =>
-      scoreBowlingFrames(walks.slice(0, index + 1).map((walk) => walk.pins))
-        .running,
+  const regularPins = walks
+    .slice(0, BOWLING_DARTS_FRAMES)
+    .map((walk) => walk.pins);
+  const running = regularPins.map(
+    (_, index) => scoreBowlingFrames(regularPins.slice(0, index + 1)).running,
   );
   const kernel = foldVisitPoints(turns, {
     dartsPerVisit: MAX_FRAME_DARTS,

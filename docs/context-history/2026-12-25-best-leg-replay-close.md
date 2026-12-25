@@ -1,0 +1,1 @@
+The best leg replay on the 501 stats page has one close button (#1648): `BestLegTile.astro` drops its `GrowingCardClose`, since `SessionReplay.astro` already carries the glass one. `tests/components/layout/statistics/session-replay-close.test.ts` pins it for both cards that open a replay; `07-Frontend/08-Component-Inventory.md` row updated.

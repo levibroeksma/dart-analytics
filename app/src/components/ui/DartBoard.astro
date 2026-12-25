@@ -13,6 +13,9 @@
  * `<svg>` into the SVG namespace, where it has no `.content` and `x-for`
  * cannot clone it. An absolutely positioned overlay, positioned in percent of
  * the wrapper, scales with the board without that trap.
+ *
+ * An opaque disc sits behind the segments, because the accent
+ * palette's colours are see-through and the page must not show through.
  * @param {string} [boardRef] `x-ref` name for the root `<svg>`; omit on an
  *   instance that is not the controller's binding target
  * @param {string} [class] Extra wrapper classes
@@ -59,6 +62,10 @@ const refAttrs = boardRef ? { "x-ref": boardRef } : {};
     aria-label="Dartboard: twenty numbered segments with treble and double rings around a bullseye"
     {...refAttrs}
   >
+    <circle
+      r="169"
+      class="pointer-events-none fill-surface"
+    ></circle>
     <g class="dartboard-group">
       {BOARD_SEGMENTS.map((segment) => (
         <g class={`segment ${segment.tone}`}>

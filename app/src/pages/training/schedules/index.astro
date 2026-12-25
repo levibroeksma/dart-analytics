@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import AppLayout from "@layouts/AppLayout.astro";
+import PageHeader from "@components/layout/PageHeader.astro";
 import CardWrapper from "@components/ui/CardWrapper.astro";
 import Badge from "@components/ui/Badge.astro";
 import Button from "@components/forms/Button.astro";
@@ -14,7 +15,11 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
     class="p-4 space-y-4"
     x-data="schedulesIndex()"
   >
-    <h1 class="text-xl font-semibold text-foreground">Schedules</h1>
+    <PageHeader
+      backHref="/training"
+      backLabel="Back to training"
+      title="Schedules"
+    />
     <ErrorAlert />
     <template
       x-for="schedule in schedules"

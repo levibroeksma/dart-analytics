@@ -641,6 +641,7 @@ export type HomeStats = {
     delta: number | null;
   };
   daily: HomeDay[];
+  weekAverage: number | null;
   landing: { cellMm: number; cells: [number, number, number][] };
 };
 

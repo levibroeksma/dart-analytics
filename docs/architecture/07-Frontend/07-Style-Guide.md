@@ -86,13 +86,14 @@ Chart.js line/bar/doughnut charts via `components/ui/Chart.astro` and `modules/u
 - A doughnut's slices take `sliceColors` (same names, same rules) from its one series (2026-10-03, D401).
 - Default order: `sky, orange, emerald, violet, rose, amber`; never cycled, and a repeated or missing color is a `RangeError`.
 - `teal`, `fuchsia` and `blue` are explicit-only: they are near-twins of `emerald`, `rose` and `sky` under CVD.
+- A small card's bar chart uses `compact: true`: one series in `--accent` (0.35 alpha unless `highlighted`), no value axis, each value written in its bar in `--font-mono`, and an optional dashed `referenceLine` in `--chart-amber` D0666.
 - The tokens are validated with the dataviz validator against `--surface`; re-run it when a value changes.
 
 ---
 
 # Primitives
 
-Implement a reusable class contract once in `global.css` (`@utility` / `@layer components`) and reuse it everywhere. Prefer shared Astro wrappers (`Button.astro`, `Input.astro`, `Modal.astro`, …) that already apply these classes via `cn()`.
+Implement a reusable class contract once in `global.css` (`@utility` / `@layer components`) and reuse it everywhere. Prefer shared Astro wrappers (`Button.astro`, `Input.astro`, `Modal.astro`, …) that already apply these classes via `cn()`. A `@utility` reads `var(--token)` wherever a `:root` token holds its value, and writes any other length in rem; `brand-tokens.test.ts` checks both (#1134, 2026-12-25). Component classes follow the same rule: `global.css` holds no px length at all (#1644, 2026-12-25).
 
 | Class / contract | Role |
 | ---------------- | ---- |

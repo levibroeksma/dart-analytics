@@ -9,9 +9,8 @@ vi.mock("@client/api/statistics", () => ({
 }));
 
 const {
-  barHeight,
   careerTiles,
-  dailyBars,
+  dailyChart,
   dailyFromStats,
   dailyPeak,
   heroFromStats,
@@ -60,6 +59,7 @@ const HOME = {
     { date: "2026-10-24", weekday: 6, value: null },
     { date: "2026-10-25", weekday: 7, value: 70 },
   ],
+  weekAverage: 68.44,
   landing: {
     cellMm: 4,
     cells: [
@@ -68,6 +68,10 @@ const HOME = {
     ] as [number, number, number][],
   },
 };
+
+function day(name: string, value: number | null) {
+  return { day: name.charAt(0), name, value };
+}
 
 describe("heroFromStats", () => {
   it("formats value and an upward delta", () => {
@@ -137,30 +141,49 @@ describe("dailyFromStats", () => {
   });
 });
 
-describe("daily bars with empty days", () => {
-  it("skips empty days for the peak and gives them no height", () => {
-    const days = dailyFromStats(HOME);
-    expect(dailyPeak(days)).toBe("74.10");
-    const bars = dailyBars(days);
-    expect(bars.map((b) => b.peak)).toEqual([
-      false,
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
+describe("dailyChart", () => {
+  it("is a compact bar chart with the week average as its line", () => {
+    const chart = dailyChart(dailyFromStats(HOME), HOME.weekAverage);
+    expect(chart).toMatchObject({
+      kind: "bar",
+      compact: true,
+      referenceLine: 68.44,
+      labels: ["M", "T", "W", "T", "F", "S", "S"],
+    });
+    expect(chart?.series).toHaveLength(1);
+    expect(chart?.series[0].data).toEqual([
+      61.2,
+      null,
+      74.1,
+      null,
+      null,
+      null,
+      70,
     ]);
-    expect(bars[1].height).toBe("0%");
   });
 
-  it("has a dash peak and no peak bar when every day is empty", () => {
-    const days = dailyFromStats({
-      ...HOME,
-      daily: HOME.daily.map((d) => ({ ...d, value: null })),
-    });
-    expect(dailyPeak(days)).toBe("—");
-    expect(dailyBars(days).some((b) => b.peak)).toBe(false);
+  it("highlights every day sharing the highest value", () => {
+    const chart = dailyChart(
+      [
+        day("Monday", 70),
+        day("Tuesday", 74.1),
+        day("Wednesday", 74.1),
+        day("Tuesday", null),
+      ],
+      72,
+    );
+    expect(chart?.series[0].highlighted).toEqual([1, 2]);
+  });
+
+  it("names each measured day and the average for a screen reader", () => {
+    expect(dailyChart(dailyFromStats(HOME), HOME.weekAverage)?.ariaLabel).toBe(
+      "Daily average, last 7 days: Monday 61.2, Wednesday 74.1, Sunday 70.0. Week average 68.4.",
+    );
+  });
+
+  it("is null with no measured day", () => {
+    expect(dailyChart([], null)).toBeNull();
+    expect(dailyChart([day("Monday", null)], null)).toBeNull();
   });
 });
 
@@ -186,22 +209,24 @@ describe("landingFromStats", () => {
 });
 
 describe("homeSnapshot init", () => {
-  it("starts empty: dash hero, no bars, no stamps", () => {
+  it("starts empty: dash hero, no chart, no stamps", () => {
     const s = homeSnapshot();
     expect(s.hero.value).toBe("—");
-    expect(s.bars).toEqual([]);
+    expect(s.dailyChart).toBeNull();
+    expect(s.average).toBe("—");
     expect(s.peak).toBe("—");
     expect(s.landing.stamps).toEqual([]);
   });
 
-  it("fills hero, bars and landing from the home stats", async () => {
+  it("fills hero, daily chart and landing from the home stats", async () => {
     fetchStatisticsOverview.mockResolvedValue(OVERVIEW);
     fetchStatisticsHome.mockResolvedValue(HOME);
     const s = homeSnapshot();
     await s.init();
     expect(s.hero.value).toBe("72.4");
-    expect(s.bars).toHaveLength(7);
-    expect(s.peak).toBe("74.10");
+    expect(s.dailyChart?.series[0].data).toHaveLength(7);
+    expect(s.average).toBe("68.4");
+    expect(s.peak).toBe("74.1");
     expect(s.landing.stamps.length).toBeGreaterThan(0);
     expect(fetchStatisticsHome).toHaveBeenCalledWith(expect.any(String));
   });
@@ -220,19 +245,7 @@ describe("homeSnapshot init", () => {
     await t.init();
     expect(t.careerTiles[0].value).toBe("84.6");
     expect(t.hero.value).toBe("—");
-    expect(t.bars).toEqual([]);
-  });
-
-  it("has seven Monday-first placeholder bars for the loading card", () => {
-    expect(homeSnapshot().placeholderBars.map((bar) => bar.day)).toEqual([
-      "M",
-      "T",
-      "W",
-      "T",
-      "F",
-      "S",
-      "S",
-    ]);
+    expect(t.dailyChart).toBeNull();
   });
 
   it("is loading until both reads settle, failed or not", async () => {
@@ -285,55 +298,18 @@ describe("careerTiles", () => {
 });
 
 describe("dailyPeak", () => {
-  it("formats the max to two decimals", () => {
+  it("formats the max to one decimal, skipping empty days", () => {
     expect(
       dailyPeak([
-        { day: "M", value: 61.2 },
-        { day: "T", value: 74.1 },
+        day("Monday", 61.2),
+        day("Tuesday", 74.1),
+        day("Wednesday", null),
       ]),
-    ).toBe("74.10");
+    ).toBe("74.1");
   });
 
   it("is a dash with no days", () => {
     expect(dailyPeak([])).toBe("—");
-  });
-});
-
-describe("barHeight", () => {
-  it("scales a value against the peak", () => {
-    expect(barHeight(43.76, 43.76)).toBe("100%");
-    expect(barHeight(21.88, 43.76)).toBe("50%");
-    expect(barHeight(0, 43.76)).toBe("0%");
-  });
-
-  it("is zero for an empty day or no peak", () => {
-    expect(barHeight(null, 43.76)).toBe("0%");
-    expect(barHeight(40, null)).toBe("0%");
-    expect(barHeight(40, 0)).toBe("0%");
-  });
-});
-
-describe("dailyBars", () => {
-  it("marks every max-valued day as peak", () => {
-    const bars = dailyBars([
-      { day: "M", value: 70 },
-      { day: "T", value: 74.1 },
-      { day: "W", value: 74.1 },
-    ]);
-    expect(bars.map((b) => b.peak)).toEqual([false, true, true]);
-    expect(bars[0].height).toBe("94.5%");
-  });
-
-  it("sizes bars against the peak even when every average is below 50", () => {
-    const bars = dailyBars([
-      { day: "M", value: 21.88 },
-      { day: "T", value: 43.76 },
-    ]);
-    expect(bars.map((b) => b.height)).toEqual(["50%", "100%"]);
-  });
-
-  it("is empty with no days", () => {
-    expect(dailyBars([])).toEqual([]);
   });
 });
 
