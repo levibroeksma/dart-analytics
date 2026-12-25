@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   applyMarksDart,
+  bestMarksRun,
   effectiveMarks,
   initialMarksSeat,
   marksPerRound,
+  marksTotals,
+  nextMarksRun,
   tallyMarksDart,
+  withMarksRuns,
 } from "@modules/game/marks-close.module";
 
 const seat = { participantRef: "p1", sideKey: "A" };
@@ -235,5 +239,49 @@ describe("dip", () => {
     );
     expect(next.status).toBe("COMPLETE");
     expect(next.dartsThisVisit).toBe(0);
+  });
+});
+
+describe("runs against the clock", () => {
+  const fresh = withMarksRuns(initialMarksSeat(seat, 1));
+  const TREBLE = { objectiveIndex: 0, marks: 3 };
+  const SINGLE = { objectiveIndex: 0, marks: 1 };
+  /** Plays every list as one run, banking each close-out. */
+  const play = (...darts: (typeof SINGLE | null)[]) =>
+    darts.reduce(
+      (state, hit) => nextMarksRun(applyMarksDart(state, hit), fresh),
+      fresh,
+    );
+
+  it("returns a seat that is still closing as is", () => {
+    const open = applyMarksDart(fresh, SINGLE);
+    expect(nextMarksRun(open, fresh)).toBe(open);
+  });
+
+  it("totals darts, marks and marks per round over every run", () => {
+    const state = play(null, TREBLE, TREBLE, SINGLE);
+    expect(state.runs?.finished.map((run) => run.darts)).toEqual([2, 1]);
+    expect(marksTotals(state)).toMatchObject({
+      darts: 4,
+      marks: 7,
+      marksPerObjective: [7],
+    });
+    expect(marksPerRound(state)).toBeCloseTo((7 / 4) * 3);
+  });
+
+  it("totals an untimed seat from its one run", () => {
+    const state = applyMarksDart(initialMarksSeat(seat, 2), SINGLE);
+    expect(marksTotals(state)).toMatchObject({
+      darts: 1,
+      marks: 1,
+      marksPerObjective: [1, 0],
+    });
+    expect(bestMarksRun(state)).toBeNull();
+  });
+
+  it("picks the run with the fewest darts, the earliest on a tie", () => {
+    expect(bestMarksRun(fresh)).toBeNull();
+    const state = play(null, TREBLE, TREBLE, TREBLE);
+    expect(bestMarksRun(state)).toBe(state.runs?.finished[1]);
   });
 });

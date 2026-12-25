@@ -108,6 +108,34 @@ describe("RULES_BY_GAME", () => {
 });
 
 describe("marksSessionMetrics", () => {
+  it("counts every run of a session against the clock", () => {
+    const run: Visit[] = [
+      [OWNER, [T(20), T(19), T(18)]],
+      [OWNER, [T(17), T(16), T(15)]],
+      [OWNER, [MISS, BULL, BULL]],
+    ];
+    const seats = [seat(OWNER, "A")];
+    const m = marksSessionMetrics(
+      session("CRICKET", [...run, ...run, [OWNER, [T(20), T(20)]]], seats, {
+        config: {
+          seats,
+          durationType: "MINUTES",
+          durationValue: 10,
+        } as MarksSession["config"],
+      }),
+    );
+    expect(m).toMatchObject({
+      darts: 20,
+      marks: 45,
+      wasted: 3,
+      rings: { single: 0, double: 6, treble: 39 },
+      closeOuts: { games: 2, darts: 18 },
+      duel: { games: 0 },
+    });
+    expect(m.objectives[0]).toEqual({ key: "20", marks: 9, darts: 4 });
+    expect(m.objectives.at(-1)).toEqual({ key: "BULL", marks: 6, darts: 4 });
+  });
+
   it("counts marks, wasted darts, rings and objectives in solo Cricket", () => {
     const m = marksSessionMetrics(
       session("CRICKET", [

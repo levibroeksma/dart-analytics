@@ -7,10 +7,13 @@ import {
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { botThrowObservation } from "@lib/game/play-bot-seat";
 import { chooseTarget } from "@modules/dartbot/strategy/marks.strategy.module";
+import { playUploadAndCompleteSession } from "@lib/game/play-lifecycle";
 import {
-  playUploadAndCompleteSession,
-  runPlayAgain,
-} from "@lib/game/play-lifecycle";
+  marksClockActions,
+  marksRunsResult,
+  playMarksAgain,
+} from "@lib/game/marks-timed-play";
+import { resumeTimedRun } from "@lib/game/timed-run-play";
 import {
   duelWinningSideKey,
   marksObjectiveLabel,
@@ -45,9 +48,13 @@ import {
 } from "@modules/game/cricket.engine.module";
 
 const GAME_TYPE_KEY = "CRICKET";
-const RESUMABLE = new Set<RulesetVersionKey>(["CRICKET_V1", "CRICKET_V2"]);
+const RESUMABLE = new Set<RulesetVersionKey>([
+  "CRICKET_V1",
+  "CRICKET_V2",
+  "CRICKET_V3",
+]);
 
-/** One seat's results row: darts, MPR to 2 dp, treble hits, the dart each objective closed on. */
+/** One seat's results row: darts, MPR to 2 dp, treble hits, the dart each objective closed on; against the clock, over every run (`marksRunsResult`). */
 export function cricketSeatResult(seat: CricketSeatState): CricketSeatResult {
   return {
     participantRef: seat.participantRef,
@@ -57,6 +64,7 @@ export function cricketSeatResult(seat: CricketSeatState): CricketSeatResult {
     trebles: seat.trebleHits,
     points: seat.points,
     dartsToClose: [...seat.closedAtDart],
+    ...marksRunsResult(seat),
   };
 }
 
@@ -118,6 +126,7 @@ const cricketPlayMethods1 = {
     return foldCricketState(
       { stages: this.$store.game.stages, turns: this.$store.game.turns },
       config,
+      this.$store.game.timerExpired ?? false,
     );
   },
 };
@@ -153,14 +162,9 @@ const cricketPlayMethods2 = {
     return playUploadAndCompleteSession(this, computeStats);
   },
 
-  /**
-   * Replays the same configuration template the first session used, under
-   * the session's own ruleset key, with no overrides.
-   */
+  /** Replays under the session's own ruleset key, with its minutes when timed. */
   playAgain(this: CricketPlayContext) {
-    const key = this.$store.game.rulesetVersionKey;
-    if (!key) return Promise.resolve();
-    return runPlayAgain(this, GAME_TYPE_KEY, key, (engine) =>
+    return playMarksAgain(this, GAME_TYPE_KEY, (engine) =>
       engine instanceof CricketEngine ? engine : null,
     );
   },
@@ -170,9 +174,14 @@ export function cricketPlay() {
   return {
     ...playScreenState<CricketEngine, CricketResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
+    ...boardPlayActions({
+      gameTypeKey: GAME_TYPE_KEY,
+      resume: resumeEngine,
+      afterInit: (context: CricketPlayContext) => resumeTimedRun(context),
+    }),
     ...botVisualBoardData(throwBotDart),
     ...playScreenActions(),
+    ...marksClockActions(),
 
     ring: "SINGLE" as CricketRing,
     ...cricketPlayMethods1,

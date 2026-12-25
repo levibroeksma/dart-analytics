@@ -750,6 +750,22 @@ export const AroundTheClockConfig = z.object({}).strict();
 /** Cricket V1 and V2 lock every rule (objectives, marks, seats) — nothing to configure. */
 export const CricketConfig = z.object({}).strict();
 
+/** The config of a version that is always played against the clock and has nothing else to set. */
+const timedOnlyFields = {
+  duration_type: z.literal("MINUTES"),
+  duration_value: z
+    .number()
+    .int()
+    .min(timedRunMinuteBounds().min)
+    .max(timedRunMinuteBounds().max),
+};
+
+/**
+ * A marks game against the clock: minutes and nothing else. Every other rule
+ * is locked, and an untimed game stays on its own earlier ruleset version.
+ */
+export const MarksTimedConfig = z.object(timedOnlyFields).strict();
+
 /** Tactics V1 locks every rule (objectives, marks, D/T rule, solo seat) — nothing to configure. */
 export const TacticsConfig = z.object({}).strict();
 
@@ -983,16 +999,7 @@ export const DolfConfig = z.object({ holes: z.literal(20) }).strict();
 export const BaseballConfig = z.object({}).strict();
 
 /** Baseball Darts V2 is the timed mode alone: games of nine innings repeat for `duration_value` minutes, solo. */
-export const BaseballV2Config = z
-  .object({
-    duration_type: z.literal("MINUTES"),
-    duration_value: z
-      .number()
-      .int()
-      .min(timedRunMinuteBounds().min)
-      .max(timedRunMinuteBounds().max),
-  })
-  .strict();
+export const BaseballV2Config = z.object(timedOnlyFields).strict();
 
 const AroundTheClockV2Fields = z.object({
   path_direction: z.enum(["LOW_TO_HIGH", "HIGH_TO_LOW"]),
@@ -1238,6 +1245,7 @@ export type RulesetVersionKey =
   | "AROUND_THE_CLOCK_V5"
   | "CRICKET_V1"
   | "CRICKET_V2"
+  | "CRICKET_V3"
   | "TACTICS_V1"
   | "TACTICS_V2"
   | "BASEBALL_V1"
@@ -1327,6 +1335,7 @@ export const RULESET_CONFIGS: Record<
   AROUND_THE_CLOCK_V5: AroundTheClockV5Config,
   CRICKET_V1: CricketConfig,
   CRICKET_V2: CricketConfig,
+  CRICKET_V3: MarksTimedConfig,
   TACTICS_V1: TacticsConfig,
   TACTICS_V2: TacticsConfig,
   BASEBALL_V1: BaseballConfig,
@@ -1682,6 +1691,14 @@ export type AroundTheClockV5Snapshot = {
 /** Cricket V1 has nothing to configure — no fields to carry. */
 export type CricketSnapshot = Record<string, never>;
 
+export type MarksTimedConfigData = z.infer<typeof MarksTimedConfig>;
+
+/** A marks game against the clock carries its minutes, camel-cased. */
+export type MarksTimedSnapshot = {
+  durationType: MarksTimedConfigData["duration_type"];
+  durationValue: MarksTimedConfigData["duration_value"];
+};
+
 /** Tactics V1 has nothing to configure — no fields to carry. */
 export type TacticsSnapshot = Record<string, never>;
 
@@ -1864,6 +1881,7 @@ type ConfigSnapshotByRuleset = {
   AROUND_THE_CLOCK_V5: AroundTheClockV5Snapshot;
   CRICKET_V1: CricketSnapshot;
   CRICKET_V2: CricketSnapshot;
+  CRICKET_V3: MarksTimedSnapshot;
   TACTICS_V1: TacticsSnapshot;
   TACTICS_V2: TacticsSnapshot;
   KILLER_V1: KillerSnapshot;
@@ -2066,3 +2084,7 @@ export type AroundTheClockEngineConfig =
   | Seated<AroundTheClockV2Snapshot>
   | Seated<AroundTheClockV3Snapshot>
   | Seated<AroundTheClockV5Snapshot>;
+
+/** Any Cricket snapshot, seated: untimed (V1, V2) or against the clock (V3). */
+export type CricketEngineConfig =
+  Seated<CricketSnapshot> | Seated<MarksTimedSnapshot>;

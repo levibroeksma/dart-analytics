@@ -7,7 +7,7 @@ updated: 2026-12-24
 
 # Statistics — Section Catalog
 
-> **Version:** 1.21.0 (2026-12-24, `training-result` reads the best run of `SINGLES_V5`, D0654; prior 1.20.0 2026-12-24, `training-result` groups `SINGLES_V4` by `target_set`, D0651; prior 1.19.0 2026-12-24, D0648: 501 standard-rules filter; prior 1.18.0 2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
+> **Version:** 1.22.0 (2026-12-24, `marks` counts every run of a timed session, [pending:cricket-v3-timed-runs]; prior 1.21.0 2026-12-24, `training-result` reads the best run of `SINGLES_V5`, D0654; prior 1.20.0 2026-12-24, `training-result` groups `SINGLES_V4` by `target_set`, D0651; prior 1.19.0 2026-12-24, D0648: 501 standard-rules filter; prior 1.18.0 2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
 >
 > The shared insight-section library and the section list of each game page.
 > Registry fields, tags, compute sites and the query contract are defined once in
@@ -241,7 +241,9 @@ Metrics (all additive; grouped by `configGroupKey`, D370 decision 13):
   points; `rings` holds effective marks by the ring of the dart that added
   them (outer bull single, inner bull double); `objectives` follow the game's own order (`"BULL"`,
   `"DOUBLES"`, `"TRIPLES"` by name) and merge by `key`; a close-out is a seat
-  with every objective closed, its darts the closing dart's number; `duel`
+  with every objective closed, its darts the closing dart's number; a timed
+  session (`CRICKET_V3`) counts every finished run as a close-out and sums all
+  other counts over its runs ([pending:cricket-v3-timed-runs]); `duel`
   counts two-seat sessions only, `games` the finished ones and `wins` those
   the owner won. A session whose snapshot does not decode, with no single
   `PLAYER` seat (the owner), or whose fold throws is skipped and counted in

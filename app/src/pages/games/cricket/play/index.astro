@@ -2,6 +2,7 @@
 export const prerender = true;
 import GameLayout from "@layouts/GameLayout.astro";
 import Cricket from "@components/layout/games/interfaces/Cricket.astro";
+import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import CricketResults from "@components/layout/games/result-modals/CricketResults.astro";
 import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
 ---
@@ -13,6 +14,10 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
   x-data="cricketPlay()"
   @confirm-exit.window="abandonAndExit()"
 >
+  <CountdownPauseControl
+    slot="header-end"
+    disabledExpr="finished"
+  />
   <PlayPageShell setupHref="/games/cricket/setup">
     {/* Gameplay view */}
     <Cricket

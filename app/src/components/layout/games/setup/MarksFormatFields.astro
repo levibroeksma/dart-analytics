@@ -1,0 +1,33 @@
+---
+/**
+ * The solo DURATION section of a marks game's setup form: close out once, or
+ * run after run against the clock. Hidden once a guest or DartBot is seated.
+ * Binds `durationType` and `durationValue` from the setup scope.
+ */
+
+// Components
+import SettingSectionShell from "./SettingSectionShell.astro";
+import TimedRunFields from "./TimedRunFields.astro";
+
+// Lib
+import {
+  timedRunMinuteBounds,
+  TIMED_RUN_DEFAULT_MINUTES,
+} from "@lib/game/timed-run-duration";
+
+// Data
+const minutes = timedRunMinuteBounds();
+---
+
+<div
+  x-show="guests.length === 0 && !bot"
+  x-cloak
+>
+  <SettingSectionShell>
+    <TimedRunFields
+      minutes={minutes}
+      defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+      hint={`${minutes.min}–${minutes.max} minutes, solo only. A new run starts when you close out.`}
+    />
+  </SettingSectionShell>
+</div>
