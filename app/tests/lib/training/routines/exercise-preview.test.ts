@@ -207,40 +207,48 @@ describe("chipPage", () => {
     "BULL",
   ];
 
-  it("fills a page with short labels up to six", () => {
+  it("fills a page with single digits up to six", () => {
+    const labels = ["1", "2", "3", "4", "5", "6", "7"];
+
+    expect(chipPage(labels, 0).chips).toEqual(labels.slice(0, 6));
+    expect(chipPage(labels, 6)).toEqual({ chips: ["7"], index: 0 });
+  });
+
+  it("fits five two-character labels on one page", () => {
     const labels = ["20", "19", "18", "17", "16", "15", "14", "13"];
 
     expect(chipPage(labels, 0)).toEqual({
-      chips: labels.slice(0, 6),
+      chips: labels.slice(0, 5),
       index: 0,
     });
-    expect(chipPage(labels, 7)).toEqual({ chips: ["14", "13"], index: 1 });
+    expect(chipPage(labels, 7)).toEqual({ chips: labels.slice(5), index: 2 });
   });
 
-  it("fits six three-character labels on one page", () => {
+  it("fits four two-digit doubles on one page, not five", () => {
     const labels = ["D20", "D19", "D18", "D17", "D16", "D15", "D14"];
 
-    expect(chipPage(labels, 5).chips).toHaveLength(6);
+    expect(chipPage(labels, 3).chips).toEqual(labels.slice(0, 4));
+    expect(chipPage(labels, 4)).toEqual({ chips: labels.slice(4), index: 0 });
   });
 
   it("breaks a page early when wide labels would overflow the row", () => {
-    expect(chipPage(halveIt, 0).chips).toEqual(halveIt.slice(0, 5));
-    expect(chipPage(halveIt, 4)).toEqual({
-      chips: halveIt.slice(0, 5),
-      index: 4,
+    expect(chipPage(halveIt, 0).chips).toEqual(halveIt.slice(0, 3));
+    expect(chipPage(halveIt, 2)).toEqual({
+      chips: halveIt.slice(0, 3),
+      index: 2,
     });
   });
 
   it("starts the next page at the label that did not fit", () => {
-    expect(chipPage(halveIt, 5)).toEqual({
-      chips: halveIt.slice(5),
+    expect(chipPage(halveIt, 3)).toEqual({
+      chips: halveIt.slice(3, 6),
       index: 0,
     });
-    expect(chipPage(halveIt, 8)).toEqual({ chips: halveIt.slice(5), index: 3 });
+    expect(chipPage(halveIt, 8)).toEqual({ chips: halveIt.slice(6), index: 2 });
   });
 
   it("clamps an out-of-range focus to the list", () => {
-    expect(chipPage(halveIt, 99).chips).toEqual(halveIt.slice(5));
+    expect(chipPage(halveIt, 99).chips).toEqual(halveIt.slice(6));
     expect(chipPage(halveIt, -1).index).toBe(0);
   });
 

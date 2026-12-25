@@ -1,0 +1,1 @@
+An exercise's route chips stay inside the panel (#1556): `chipPage` (`app/src/lib/training/routines/exercise-preview.ts`) paged against a budget wider than the 180px score column of `ExercisePanelShell` at 390px. The budget now comes from a measured row, so a page holds five two-character chips or four two-digit doubles; Halve-It's list splits three by three.
