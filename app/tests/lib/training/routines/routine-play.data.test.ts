@@ -4030,7 +4030,7 @@ describe("routinePlay — Halve-It play", () => {
     expect(store.halveItRound()).toBe(1);
     expect(store.halveItPasses()).toBe(0);
     expect(store.halveItRate()).toBe("—");
-    expect(store.halveItRoute()).toBe("20 16 Any\u00a0double 17 18");
+    expect(store.halveItRoute()).toBe("20 16 Any\u00a0double");
     expect(store.halveItChipIndex()).toBe(0);
   });
 
@@ -4051,7 +4051,7 @@ describe("routinePlay — Halve-It play", () => {
 
     [S(20), MISS, MISS, ...BLANK].forEach((d) => store.recordHalveItDart(d));
     expect(store.halveItRate()).toBe("16.67%");
-    expect(store.halveItRoute()).toBe("20 16 Any\u00a0double 17 18");
+    expect(store.halveItRoute()).toBe("20 16 Any\u00a0double");
   });
 
   it("a blank visit halves the total the readout shows", async () => {
@@ -4063,15 +4063,15 @@ describe("routinePlay — Halve-It play", () => {
     expect(store.halveItRound()).toBe(3);
   });
 
-  it("the route pages to the last four rounds", async () => {
+  it("the route pages to the last three rounds", async () => {
     const store = makeStore();
     await startRoutine(store);
 
     Array.from({ length: 6 }, () => BLANK)
       .flat()
       .forEach((d) => store.recordHalveItDart(d));
-    expect(store.halveItRoute()).toBe("Any\u00a0treble 19 20 BULL");
-    expect(store.halveItChipIndex()).toBe(1);
+    expect(store.halveItRoute()).toBe("19 20 BULL");
+    expect(store.halveItChipIndex()).toBe(0);
   });
 
   it("previewSegments() judges the open visit against the current round", async () => {
@@ -4201,7 +4201,7 @@ describe("routinePlay — Doubles Snakes & Ladders play", () => {
     expect(store.activeDartEngine()).toBe(store.snakesLaddersEngine);
   });
 
-  it("the readouts start at level 1 with the first six levels as chips", async () => {
+  it("the readouts start at level 1 with the first five levels as chips", async () => {
     const store = makeStore();
     await startRoutine(store);
 
@@ -4210,7 +4210,7 @@ describe("routinePlay — Doubles Snakes & Ladders play", () => {
     expect(store.snakesLaddersHighest()).toBe("D1");
     expect(store.snakesLaddersRounds()).toBe(0);
     expect(store.snakesLaddersRate()).toBe("—");
-    expect(store.snakesLaddersRoute()).toBe("D1 D2 D3 D4 D5 D6");
+    expect(store.snakesLaddersRoute()).toBe("D1 D2 D3 D4 D5");
     expect(store.snakesLaddersChipIndex()).toBe(0);
   });
 
@@ -4387,7 +4387,7 @@ describe("routinePlay — 420 play", () => {
     expect(store.activeDartEngine()).toBe(store.doublesCountdownEngine);
     expect(store.doublesCountdownRemaining()).toBe(420);
     expect(store.doublesCountdownRound()).toBe("1/21");
-    expect(store.doublesCountdownRoute()).toBe("D1 D2 D3 D4 D5 D6");
+    expect(store.doublesCountdownRoute()).toBe("D1 D2 D3 D4 D5");
     expect(store.doublesCountdownChipIndex()).toBe(0);
     expect(store.doublesCountdownHits()).toBe(0);
     expect(store.doublesCountdownRate()).toBe("—");
@@ -4432,7 +4432,7 @@ const A1_STEP = {
   exerciseTypeKey: "MARKS_TO_CLOSE",
   exerciseRulesetVersionKey: "MARKS_TO_CLOSE_V1",
 };
-const A1_ROUTE = "20 19 18 17 16 15";
+const A1_ROUTE = "20 19 18 17 16";
 
 describe("routinePlay — A1 Routine play", () => {
   const S20 = {

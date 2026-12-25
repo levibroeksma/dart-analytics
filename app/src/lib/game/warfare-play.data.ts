@@ -3,7 +3,7 @@ import { seatRaceBoardPlay, storeFoldedState } from "@lib/game/seat-race-play";
 import { warfareSeatResult } from "@lib/game/warfare-seats";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
-import type { RulesetVersionKey } from "@lib/types";
+import type { RulesetVersionKey, Seated, WarfareSnapshot } from "@lib/types";
 import type { WarfareSeatState } from "@modules/types";
 import type { GamePreviewSegment, WarfarePlayContext } from "./types";
 import {
@@ -72,6 +72,9 @@ export function warfarePlay() {
       isEngine: (engine): engine is WarfareEngine =>
         engine instanceof WarfareEngine,
       seatResult: warfareSeatResult,
+      wire: (prior: Seated<WarfareSnapshot>) => ({
+        player_army: prior.playerArmy,
+      }),
     },
     warfarePlayReadouts,
   );

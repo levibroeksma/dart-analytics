@@ -2,17 +2,23 @@
 /**
  * One ledger row. Reads `winner` (0, 1 or -1) from the enclosing
  * `ComparisonSummary` scope. Values pulse until results are saved.
+ * `dense` sets a value that lists several scores in smaller type on one line.
  */
 interface Props {
   label: string;
   leftValue: string;
   rightValue: string;
+  dense?: boolean;
 }
-const { label, leftValue, rightValue }: Props = Astro.props;
+const { label, leftValue, rightValue, dense = false }: Props = Astro.props;
 
 // Components
 import ResultValue from "@components/layout/games/ResultValue.astro";
 
+// Lib
+import { cn } from "@client/cn";
+
+const valueSize = dense ? "whitespace-nowrap text-xs" : "text-control";
 const tint = (index: 0 | 1) =>
   `(${leftValue}) === (${rightValue}) || winner < 0 ? 'text-foreground' : winner === ${index} ? 'text-accent-bright' : 'text-muted-foreground'`;
 const leftAttrs = { ":class": tint(0) };
@@ -21,7 +27,7 @@ const rightAttrs = { ":class": tint(1) };
 
 <div class="grid h-10 grid-cols-mirror items-center border-t border-border first:border-t-0">
   <dd
-    class="justify-self-start font-mono text-control tabular-nums"
+    class={cn("justify-self-start font-mono tabular-nums", valueSize)}
     {...leftAttrs}
   >
     <ResultValue
@@ -33,7 +39,7 @@ const rightAttrs = { ":class": tint(1) };
     {label}
   </dt>
   <dd
-    class="justify-self-end font-mono text-control tabular-nums"
+    class={cn("justify-self-end font-mono tabular-nums", valueSize)}
     {...rightAttrs}
   >
     <ResultValue

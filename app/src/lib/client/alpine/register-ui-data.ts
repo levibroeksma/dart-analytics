@@ -17,6 +17,7 @@ import {
   bigValueSize,
   legBarStates,
   previewColumnState,
+  resultHeroSize,
   ringKeyActive,
   seatValueSize,
 } from "@lib/ui/play-display";
@@ -39,6 +40,7 @@ export function registerUiData(Alpine: Alpine) {
   Alpine.magic("playerCount", () => playerCountLabel);
   Alpine.magic("bigValueSize", () => bigValueSize);
   Alpine.magic("seatValueSize", () => seatValueSize);
+  Alpine.magic("resultHeroSize", () => resultHeroSize);
   Alpine.magic("legBarStates", () => legBarStates);
   Alpine.magic("previewColumnState", () => previewColumnState);
   Alpine.magic("ringKeyActive", () => ringKeyActive);
