@@ -1593,6 +1593,11 @@
     }
   }
 
+  /* Opaque disc behind the segments: the accent palette is see-through */
+  .dartboard-group .board-base {
+    fill: var(--surface);
+  }
+
   /* Singles */
   .dartboard-group .segment.dark .single {
     fill: var(--dartboard-single-dark);
