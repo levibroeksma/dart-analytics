@@ -4,6 +4,7 @@ import {
   CricketEngine,
   cricketEngineFactory,
   cricketV2EngineFactory,
+  cricketV3EngineFactory,
   cricketMarksOf,
   effectiveMarks,
   foldCricketState,
@@ -49,6 +50,40 @@ describe("cricketEngineFactory", () => {
   it("registers itself under CRICKET_V1", () => {
     expect(cricketEngineFactory.rulesetVersionKey).toBe("CRICKET_V1");
     expect(getEngineFactory("CRICKET_V1")).toBe(cricketEngineFactory);
+  });
+});
+
+describe("cricketV3EngineFactory", () => {
+  const timed = {
+    ...config,
+    durationType: "MINUTES" as const,
+    durationValue: 10,
+  };
+
+  it("registers itself under CRICKET_V3", () => {
+    expect(cricketV3EngineFactory.rulesetVersionKey).toBe("CRICKET_V3");
+    expect(getEngineFactory("CRICKET_V3")).toBe(cricketV3EngineFactory);
+  });
+
+  it("starts a second run after a close-out instead of ending", () => {
+    const engine = new CricketEngine(timed, undefined, "CRICKET_V3");
+    closeAllButBull(engine);
+    engine.record(dart(25, "INNER_BULL"));
+    engine.record(dart(25, "OUTER_BULL"));
+    expect(engine.isComplete()).toBe(false);
+    expect(engine.state().seats[0].runs?.finished).toEqual([
+      { darts: 8, closedAtDart: [1, 2, 3, 4, 5, 6, 8] },
+    ]);
+    expect(marksPerRound(engine.state().seats[0])).toBe((21 / 8) * 3);
+  });
+
+  it("folds the same log to the same state with the clock handed in", () => {
+    const engine = new CricketEngine(timed, undefined, "CRICKET_V3");
+    [MISS, MISS, MISS].forEach((miss) => engine.record(miss));
+    expect(foldCricketState(engine.facts(), timed).status).toBe("IN_PROGRESS");
+    expect(foldCricketState(engine.facts(), timed, true).status).toBe(
+      "COMPLETE",
+    );
   });
 });
 

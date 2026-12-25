@@ -46,6 +46,7 @@ export const CHECKOUT_LAYOUTS: ReadonlySet<string> = new Set([
 export const MARKS_LAYOUTS: ReadonlySet<string> = new Set([
   "CRICKET_V1",
   "CRICKET_V2",
+  "CRICKET_V3",
   "TACTICS_V1",
   "TACTICS_V2",
   "MICKEY_MOUSE_V1",
