@@ -1145,6 +1145,11 @@
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--nav-clearance));
 }
 
+/* Room below an open menu for the fixed navigation bar and the start bar above it. */
+@utility pb-above-bars {
+  padding-bottom: calc(var(--nav-bottom) + var(--nav-clearance) + 4.75rem);
+}
+
 @utility input-number-plain {
   appearance: textfield;
 
