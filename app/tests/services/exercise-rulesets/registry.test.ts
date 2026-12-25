@@ -312,10 +312,11 @@ describe("Exact Total (Nine Dart Century) validator", () => {
   });
 });
 
-describe("Cricket Numbers and Double Down validators", () => {
+describe("Cricket Numbers, Double Down and Random Targets validators", () => {
   it.each([
     ["CRICKET_NUMBERS_V1", {}, { marks: 5 }],
     ["DOUBLE_DOWN_V1", { drawSeed: 7 }, {}],
+    ["RANDOM_TARGETS_V1", { drawSeed: 7 }, {}],
   ])(
     "resolves %s to a dart-writing validator of its config",
     (key, good, bad) => {

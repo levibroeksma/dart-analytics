@@ -5,6 +5,7 @@ import {
   cycleFrom,
   exerciseFamily,
   judgeDart,
+  randomTargetLabel,
   visitLabelsFor,
   chipPage,
   windowIndex,
@@ -311,6 +312,7 @@ describe("exerciseFamily", () => {
     exactTotalEngine: null,
     cricketNumbersEngine: null,
     doubleDownEngine: null,
+    randomTargetsEngine: null,
   };
   const engine = {} as never;
 
@@ -325,6 +327,7 @@ describe("exerciseFamily", () => {
     ["exactTotalEngine", "freeAim"],
     ["cricketNumbersEngine", "marks"],
     ["doubleDownEngine", "freeAim"],
+    ["randomTargetsEngine", "randomTargets"],
     ["doublePatternEngine", "doublePattern"],
     ["targetScoringEngine", "targetScoring"],
     ["switchingChainEngine", "switchingChain"],
@@ -909,5 +912,56 @@ describe("Snakes & Ladders preview", () => {
         dartsInOpenVisit: 0,
       }),
     ).toEqual(["D4", "D4", "D4"]);
+  });
+});
+
+describe("Random Targets preview", () => {
+  it("labels the outer bull 25 and every other bed as the board does", () => {
+    expect(randomTargetLabel({ kind: "OUTER_BULL" })).toBe("25");
+    expect(randomTargetLabel({ kind: "BULL" })).toBe("BULL");
+    expect(randomTargetLabel({ kind: "SINGLE", number: 3 })).toBe("S3");
+  });
+
+  it.each([
+    ["SINGLE", "INNER_SINGLE", "hit"],
+    ["SINGLE", "OUTER_SINGLE", "hit"],
+    ["SINGLE", "TREBLE", "miss"],
+    ["TREBLE", "TREBLE", "hit"],
+    ["TREBLE", "OUTER_SINGLE", "miss"],
+  ] as const)(
+    "judges a %s aim landing in %s as a %s",
+    (aim, zone, judgement) => {
+      const thrown = dart({
+        intendedTargetNumber: 20,
+        intendedZoneKey: aim,
+        hitZoneKey: zone,
+      });
+      expect(judgeDart("randomTargets", thrown)).toBe(judgement);
+    },
+  );
+
+  it("has no captions before the configuration is known", () => {
+    const input = {
+      config: null,
+      visitIndex: 0,
+      currentTargetNumber: undefined,
+      targetIndex: 0,
+      dartsInOpenVisit: 0,
+    };
+    expect(visitLabelsFor("randomTargets", input)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("keeps the slot's caption on a hit when asked to", () => {
+    const input = {
+      turns: [turn([dart({ hitTargetNumber: 3 })])],
+      visitLabels: () => ["S3", "D6", "T13"],
+      judge: () => "hit" as const,
+    };
+    expect(visitPreview({ ...input, captionHits: true })[0].label).toBe("S3");
+    expect(visitPreview(input)[0].label).toBe("3");
   });
 });

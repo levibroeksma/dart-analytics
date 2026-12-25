@@ -27,6 +27,7 @@ import {
   summariseExactTotal,
   summariseCricketNumbers,
   summariseDoubleDown,
+  summariseRandomTargets,
 } from "@modules/training/routines/routine-summary.module";
 import { switchingEngineFactory } from "@modules/training/exercises/switching.engine.module";
 import { doublePatternEngineFactory } from "@modules/training/exercises/double-pattern.engine.module";
@@ -52,6 +53,7 @@ import { closeSequenceEngineFactory } from "@modules/training/exercises/close-se
 import { exactTotalEngineFactory } from "@modules/training/exercises/exact-total.engine.module";
 import { cricketNumbersEngineFactory } from "@modules/training/exercises/cricket-numbers.engine.module";
 import { doubleDownEngineFactory } from "@modules/training/exercises/double-down.engine.module";
+import { randomTargetsEngineFactory } from "@modules/training/exercises/random-targets.engine.module";
 import { doublesCountdownEngineFactory } from "@modules/training/exercises/doubles-countdown.engine.module";
 import { visitPathEngineFactory } from "@modules/training/exercises/visit-path.engine.module";
 import { halveItEngineFactory } from "@modules/training/exercises/halve-it.engine.module";
@@ -891,5 +893,39 @@ describe("summariseDoubleDown", () => {
       { label: "Checkout rate", value: "0.00%" },
       { label: "Darts", value: "3" },
     ]);
+  });
+});
+
+describe("summariseRandomTargets", () => {
+  it("reads hits, the right number, perfect visits and a rate per kind of bed", () => {
+    const state = {
+      ...randomTargetsEngineFactory.create({ drawSeed: 1 }).state(),
+      hits: 19,
+      rightNumbers: 34,
+      perfectVisits: 1,
+      singleHits: 13,
+      singleDarts: 25,
+      doubleHits: 3,
+      doubleDarts: 23,
+      trebleHits: 3,
+      trebleDarts: 24,
+      dartsThrown: 72,
+    };
+
+    expect(summariseRandomTargets(state)).toEqual({
+      stepKey: "RANDOM_TARGETS",
+      label: "Random Targets",
+      rows: [
+        { label: "Hits", value: "19" },
+        { label: "Hit rate", value: "26.39%" },
+        { label: "Right number", value: "47.22%" },
+        { label: "Perfect visits", value: "1" },
+        { label: "Single rate", value: "52.00%" },
+        { label: "Double rate", value: "13.04%" },
+        { label: "Treble rate", value: "12.50%" },
+        { label: "Bull rate", value: "—" },
+        { label: "Darts", value: "72" },
+      ],
+    });
   });
 });

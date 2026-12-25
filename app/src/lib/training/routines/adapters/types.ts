@@ -39,6 +39,7 @@ export type StepAdapterKey =
   | "EXACT_TOTAL"
   | "CRICKET_NUMBERS"
   | "DOUBLE_DOWN"
+  | "RANDOM_TARGETS"
   | `GAME:${string}`;
 
 /** The play page's own `x-if` switch — one template block per panel. A game step's panel is its adapter key. */
@@ -71,6 +72,7 @@ export type StepPanel =
   | "exact-total"
   | "cricket-numbers"
   | "double-down"
+  | "random-targets"
   | `GAME:${string}`;
 
 /** What a game step reports for the routine summary; its step key is the adapter's. */

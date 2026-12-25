@@ -1,5 +1,10 @@
 import { dartLabel } from "@modules/stats/sections/checkout-path.module";
-import type { DartFact, TrackTarget, TurnFact } from "@modules/types";
+import type {
+  DartFact,
+  RandomTarget,
+  TrackTarget,
+  TurnFact,
+} from "@modules/types";
 import type { PreviewSegment } from "@lib/types";
 import {
   targetScoringPoints,
@@ -10,9 +15,11 @@ import { switchbladeRoundSlots } from "@modules/training/exercises/switchblade.e
 import { isSingleOf } from "@modules/training/exercises/halving-doubles.engine.module";
 import { HALVE_IT_PATH } from "@modules/training/exercises/halve-it.engine.module";
 import { JDC_CHALLENGE_VISITS } from "@modules/training/exercises/jdc-challenge.engine.module";
-import { anyRingEitherBull } from "@modules/game/track-policies";
+import { drawVisitTargets } from "@modules/training/exercises/random-targets.engine.module";
+import { anyRingEitherBull, zoneBucketOf } from "@modules/game/track-policies";
 import type {
   DoublePatternConfigData,
+  RandomTargetsConfigData,
   SwitchingChainConfigData,
   SwitchingConfigData,
 } from "@lib/types";
@@ -55,6 +62,7 @@ const ENGINE_FAMILIES: readonly [
   ["exactTotalEngine", "freeAim"],
   ["cricketNumbersEngine", "marks"],
   ["doubleDownEngine", "freeAim"],
+  ["randomTargetsEngine", "randomTargets"],
 ];
 
 /** The preview family of whichever exercise engine is open, or null. */
@@ -90,6 +98,12 @@ function judgeIntendedBed(dart: DartFact): DartJudgement {
     dart.hitZoneKey === dart.intendedZoneKey
     ? "hit"
     : "miss";
+}
+
+/** The intended bed hits, a single in either single ring. */
+function judgeDrawnBed(dart: DartFact): DartJudgement {
+  const bed = zoneBucketOf(dart.hitZoneKey) ?? dart.hitZoneKey;
+  return judgeIntendedBed({ ...dart, hitZoneKey: bed });
 }
 
 function judgeSetupThenBed(dart: DartFact): DartJudgement {
@@ -141,6 +155,7 @@ const JUDGES: Record<
   halveIt: judgeHalveIt,
   marks: judgeOnTarget,
   jdcChallenge: judgeNumberOrBed,
+  randomTargets: judgeDrawnBed,
 };
 
 /**
@@ -156,6 +171,7 @@ const JUDGES: Record<
  * Bullseye 500 judge on the number (any bed; 25 for either bull). Halving
  * Doubles judges the aimed double, a single that leaves an even score a value.
  * JDC Challenge judges its numbers in any ring and its doubles in the bed.
+ * Random Targets judges the drawn bed, a single in either single ring.
  */
 export function judgeDart(
   family: ExercisePreviewFamily,
@@ -210,6 +226,17 @@ function jdcChallengeCaptions(input: VisitLabelInput): Captions {
   return JDC_CHALLENGE_VISITS[input.visitIndex].map(boardTargetLabel);
 }
 
+/** A drawn target's label, the outer bull as "25". */
+export function randomTargetLabel(target: RandomTarget): string {
+  return target.kind === "OUTER_BULL" ? "25" : boardTargetLabel(target);
+}
+
+function randomTargetsCaptions(input: VisitLabelInput): Captions {
+  const config = input.config as RandomTargetsConfigData | null;
+  if (!config) return noCaptions();
+  return drawVisitTargets(config, input.visitIndex).map(randomTargetLabel);
+}
+
 function halveItCaptions(input: VisitLabelInput): Captions {
   const label = boardTargetLabel(halveItRoundTarget(input.visitIndex));
   return [label, label, label];
@@ -230,6 +257,7 @@ const CAPTIONS: Partial<
   setupFinish: setupFinishCaptions,
   halvingDoubles: hitCountCaptions,
   jdcChallenge: jdcChallengeCaptions,
+  randomTargets: randomTargetsCaptions,
 };
 
 /**
@@ -330,11 +358,13 @@ export function cycleFrom<T>(
  * unless it missed; an empty slot with the target it will be thrown at. A
  * finished visit stays on screen until the next dart opens a new one. A visit
  * longer than one row shows only the page holding the next (or last) dart.
+ * With `captionHits` a hit keeps its slot's caption (`S3`, not `3`).
  */
 export function visitPreview(input: {
   turns: readonly TurnFact[];
   visitLabels: (visitIndex: number) => readonly (string | undefined)[];
   judge: (dart: DartFact, index: number, visitIndex: number) => DartJudgement;
+  captionHits?: boolean;
 }): PreviewSegment[] {
   const visitIndex = Math.max(input.turns.length - 1, 0);
   const darts = input.turns.at(-1)?.darts ?? [];
@@ -344,9 +374,9 @@ export function visitPreview(input: {
       const dart = darts[index];
       if (!dart) return { status: "empty", label };
       const status = input.judge(dart, index, visitIndex);
-      return status === "miss"
-        ? { status }
-        : { status, label: dartLabel(dart) };
+      if (status === "miss") return { status };
+      const caption = input.captionHits ? label : undefined;
+      return { status, label: caption ?? dartLabel(dart) };
     });
   return windowPage(segments, darts.length);
 }

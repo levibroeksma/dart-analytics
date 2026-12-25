@@ -33,6 +33,7 @@ const ExerciseTypeKey = z.enum([
   "EXACT_TOTAL",
   "CRICKET_NUMBERS",
   "DOUBLE_DOWN",
+  "RANDOM_TARGETS",
   "GAME",
 ]);
 

@@ -5046,7 +5046,7 @@ describe("routinePlay — Nine Dart Century play", () => {
   });
 });
 
-describe("routinePlay — Pre-Match Warm-Up exercises", () => {
+describe("routinePlay — Pre-Match Warm-Up exercises and Random Targets", () => {
   const thrown = (
     hitTargetNumber: number | null,
     hitZoneKey: "TREBLE" | "DOUBLE" | "OUTER_SINGLE" | "MISS",
@@ -5054,7 +5054,7 @@ describe("routinePlay — Pre-Match Warm-Up exercises", () => {
   const MISS = thrown(null, "MISS");
 
   const startStep = async (
-    key: "CRICKET_NUMBERS" | "DOUBLE_DOWN",
+    key: "CRICKET_NUMBERS" | "DOUBLE_DOWN" | "RANDOM_TARGETS",
     configuration: Record<string, unknown>,
   ) => {
     vi.mocked(trainingApi.startTraining).mockResolvedValue({
@@ -5127,6 +5127,31 @@ describe("routinePlay — Pre-Match Warm-Up exercises", () => {
     expect(store.doubleDownLastResult()).toBe("✗");
     expect(store.doubleDownCheckouts()).toBe(0);
     expect(store.doubleDownRate()).toBe("0.00%");
+  });
+
+  it("Random Targets shows the visit's three targets and moves on every dart", async () => {
+    const idle = makeStore();
+    expect(idle.randomTargetsTargetLabel()).toBe("");
+    expect(idle.randomTargetsRoute()).toBe("");
+
+    const store = await startStep("RANDOM_TARGETS", { drawSeed: 1 });
+    expect(store.activeDartEngine()).toBe(store.randomTargetsEngine);
+    const labels = store.randomTargetsRoute().split(" ");
+    expect(labels).toHaveLength(3);
+    expect(store.randomTargetsTargetLabel()).toBe(labels[0]);
+    expect(store.previewSegments().map(({ label }) => label)).toEqual(labels);
+
+    store.recordRandomTargetsDart(MISS);
+    expect(store.randomTargetsChipIndex()).toBe(1);
+    expect(store.randomTargetsTargetLabel()).toBe(labels[1]);
+    expect(store.previewSegments()[0]).toEqual({ status: "miss" });
+    expect(store.randomTargetsHits()).toBe(0);
+    expect(store.randomTargetsRate()).toBe("0.00%");
+
+    [MISS, MISS].forEach((dart) => store.recordRandomTargetsDart(dart));
+    expect(store.randomTargetsRoute()).not.toBe(labels.join(" "));
+    expect(store.randomTargetsChipIndex()).toBe(0);
+    expect(store.randomTargetsPerfect()).toBe(0);
   });
 });
 

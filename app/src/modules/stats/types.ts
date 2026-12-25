@@ -446,6 +446,7 @@ export type DartExerciseKind =
   | "EXACT_TOTAL"
   | "CRICKET_NUMBERS"
   | "DOUBLE_DOWN"
+  | "RANDOM_TARGETS"
   | "CLOSE_SEQUENCE";
 
 /**

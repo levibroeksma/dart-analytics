@@ -1,0 +1,15 @@
+---
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="randomTargetsTargetLabel()"
+  caption="AIM AT"
+  path="randomTargets"
+  tiles={[
+    { label: "Hits", value: "randomTargetsHits()" },
+    { label: "Hit rate", value: "randomTargetsRate()" },
+    { label: "Perfect", value: "randomTargetsPerfect()" },
+  ]}
+/>

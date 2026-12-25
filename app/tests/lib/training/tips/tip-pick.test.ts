@@ -74,6 +74,7 @@ describe("tip copy", () => {
       "EXACT_TOTAL",
       "CRICKET_NUMBERS",
       "DOUBLE_DOWN",
+      "RANDOM_TARGETS",
     ])
       expect(KEY_TIPS[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
   });

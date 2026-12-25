@@ -23,6 +23,7 @@ import type {
   RoundTallyExt,
   RunsTrackExt,
   SequenceTrackExt,
+  SingleTarget,
   TargetTallyExt,
   TrackSeat,
   TrackTarget,
@@ -93,7 +94,7 @@ const EITHER_BULL: ReadonlySet<DartZoneKey> = new Set([
 ]);
 
 /** The board number a target's darts must land on: its own number, or 25 for BULL. */
-export function sectionOf(target: BoardTarget): number {
+export function sectionOf(target: BoardTarget | SingleTarget): number {
   return target.kind === "BULL" ? BULL_TARGET_NUMBER : target.number;
 }
 

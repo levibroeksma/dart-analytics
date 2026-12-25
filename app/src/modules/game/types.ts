@@ -638,6 +638,9 @@ export type BoardTarget =
 export type ZoneTarget =
   { kind: "ANY_DOUBLE" } | { kind: "ANY_TREBLE" } | { kind: "OUTER_BULL" };
 
+/** The single of a number, in either ring; a `NUMBER` target takes any bed. */
+export type SingleTarget = { kind: "SINGLE"; number: number };
+
 /** An Around the Clock path entry: one bed of the board, or the outer bull alone. */
 export type ClockTarget = BoardTarget | { kind: "OUTER_BULL" };
 
@@ -646,7 +649,7 @@ export type ClockDirection =
   "LOW_TO_HIGH" | "HIGH_TO_LOW" | "CLOCKWISE" | "COUNTER_CLOCKWISE";
 
 /** A Track path entry: one bed of the board, or a whole zone. */
-export type TrackTarget = BoardTarget | ZoneTarget;
+export type TrackTarget = BoardTarget | ZoneTarget | SingleTarget;
 
 /** A Track seat's lifecycle: still throwing, finished the path, or knocked out. */
 type TrackStatus = "IN_PROGRESS" | "DONE" | "OUT";

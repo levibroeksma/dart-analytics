@@ -36,6 +36,7 @@ import type {
   ExactTotalState,
   CricketNumbersState,
   DoubleDownState,
+  RandomTargetsState,
   RoutineStatRow,
   RoutineStepSummary,
 } from "@modules/types";
@@ -708,6 +709,43 @@ export function summariseCricketNumbers(
       { label: "Closed", value: String(closed) },
       { label: "Laps", value: String(state.laps) },
       { label: "Marks per visit", value: marksPerVisitDisplay(marks, darts) },
+      { label: "Darts", value: String(darts) },
+    ],
+  };
+}
+
+/**
+ * Random Targets' result: hits in the drawn bed, darts on its number in any
+ * bed, visits of three hits, and a rate per kind of bed (a dash for a kind
+ * that never came up).
+ */
+export function summariseRandomTargets(
+  state: RandomTargetsState,
+): RoutineStepSummary {
+  const metrics = stepMetrics("RANDOM_TARGETS", state, NO_FACTS);
+  const { hits, rightNumbers, perfectVisits, darts } = metrics;
+  const rate = checkoutPercentageDisplay;
+  return {
+    stepKey: "RANDOM_TARGETS",
+    label: "Random Targets",
+    rows: [
+      { label: "Hits", value: String(hits) },
+      { label: "Hit rate", value: rate(hits, darts) },
+      { label: "Right number", value: rate(rightNumbers, darts) },
+      { label: "Perfect visits", value: String(perfectVisits) },
+      {
+        label: "Single rate",
+        value: rate(state.singleHits, state.singleDarts),
+      },
+      {
+        label: "Double rate",
+        value: rate(state.doubleHits, state.doubleDarts),
+      },
+      {
+        label: "Treble rate",
+        value: rate(state.trebleHits, state.trebleDarts),
+      },
+      { label: "Bull rate", value: rate(state.bullHits, state.bullDarts) },
       { label: "Darts", value: String(darts) },
     ],
   };
