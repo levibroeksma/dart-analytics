@@ -1,0 +1,1 @@
+The component classes in `global.css` hold no px (#1644): `.mode-pill`, `.home-day-today`, `.field-inset` (focus and error), `.catalog-card`, `.catalog-rows` and `.catalog-well` read the design tokens they repeated, every other length is in rem. `brand-tokens.test.ts` fails on any px in the file; `07-Style-Guide.md` states the rule.

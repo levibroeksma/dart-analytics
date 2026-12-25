@@ -538,13 +538,35 @@ describe("login surfaces", () => {
 
   it("draws a coral inset ring on an errored inset field", () => {
     expect(css).toMatch(
-      /\.field-inset-error \{\s*box-shadow:\s*inset 0 1px 2px oklch\(0% 0 0 \/ 0\.4\),\s*inset 0 0 0 1px var\(--error\);\s*\}/,
+      /\.field-inset-error \{\s*box-shadow: var\(--field-error-ring\);\s*\}/,
+    );
+    expect(decl("field-error-ring")).toMatch(
+      /inset 0 0 0 0\.0625rem oklch\(68% 0\.15 30\)$/,
     );
   });
 
   it("keeps the focus ring above the error ring", () => {
     expect(css.indexOf(".field-inset-error {")).toBeGreaterThan(-1);
     expect(css).not.toMatch(/\.field-inset-error:focus/);
+  });
+});
+
+describe("component classes read the tokens (#1644)", () => {
+  it("global.css holds no px length at all", () => {
+    expect(css.match(/^.*\dpx\b.*$/gm)).toBeNull();
+  });
+
+  it.each([
+    [".mode-pill", ["tint-bg", "tint-edge-top", "tint-edge-bottom"]],
+    [".home-day-today", ["today-bg", "today-shadow"]],
+    [".field-inset:focus", ["inset-bg", "field-focus-ring"]],
+    [".field-inset-error", ["field-error-ring"]],
+    [".catalog-card", ["hairline", "glass-bg"]],
+    [".catalog-well", ["inset-bg", "inset-shadow"]],
+  ])("%s reads its design tokens", (selector, tokens) => {
+    const rule = css.slice(css.indexOf(`\n  ${selector} {`));
+    for (const token of tokens)
+      expect(rule.slice(0, rule.indexOf("}"))).toContain(`var(--${token})`);
   });
 });
 
