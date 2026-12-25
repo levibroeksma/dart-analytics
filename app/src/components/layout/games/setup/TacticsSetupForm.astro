@@ -1,6 +1,7 @@
 ---
 // Components
 import InfoSection from "@components/ui/InfoSection.astro";
+import MarksFormatFields from "./MarksFormatFields.astro";
 import SetupShell from "./SetupShell.astro";
 import UserSection from "./UserSection.astro";
 
@@ -11,7 +12,7 @@ import { supportsDartbot } from "@lib/game/rulesets/capabilities";
 const infoSection = {
   title: "Tactics rules",
   description:
-    "Close 20, 19, 18, 17, 16, 15, the bull, Doubles and Triples — three marks each — in as few darts as you can. A single marks once, a double twice, a treble three times; the outer bull marks once, the bullseye twice. A double or treble marks its number while it is open, otherwise Doubles or Triples; any double or treble on the board counts. Add a guest for 1v1: a closed number scores points while your opponent has it open, and the first seat closed out with points at least equal to the other's wins. Locked rules.",
+    "Close 20, 19, 18, 17, 16, 15, the bull, Doubles and Triples — three marks each — in as few darts as you can. A single marks once, a double twice, a treble three times; the outer bull marks once, the bullseye twice. A double or treble marks its number while it is open, otherwise Doubles or Triples; any double or treble on the board counts. Timed (solo only) starts a new run on a clean board each time you close out, until the clock runs out; your best run counts. Add a guest for 1v1: a closed number scores points while your opponent has it open, and the first seat closed out with points at least equal to the other's wins. Locked rules.",
 };
 ---
 
@@ -24,4 +25,5 @@ const infoSection = {
     title={infoSection.title}
     description={infoSection.description}
   />
+  <MarksFormatFields />
 </SetupShell>

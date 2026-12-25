@@ -2,6 +2,7 @@
 export const prerender = true;
 import GameLayout from "@layouts/GameLayout.astro";
 import Tactics from "@components/layout/games/interfaces/Tactics.astro";
+import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import TacticsResults from "@components/layout/games/result-modals/TacticsResults.astro";
 import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
 ---
@@ -13,6 +14,10 @@ import PlayPageShell from "@components/layout/games/PlayPageShell.astro";
   x-data="tacticsPlay()"
   @confirm-exit.window="abandonAndExit()"
 >
+  <CountdownPauseControl
+    slot="header-end"
+    disabledExpr="finished"
+  />
   <PlayPageShell setupHref="/games/tactics/setup">
     {/* Gameplay view */}
     <Tactics
