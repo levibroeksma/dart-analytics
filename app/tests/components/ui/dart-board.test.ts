@@ -11,24 +11,27 @@ const read = (path: string) =>
 const board = read("components/ui/DartBoard.astro");
 const css = read("styles/global.css");
 
+const disc = board.match(/<circle\s+r="169"[^>]*>/)?.[0] ?? "";
+
 describe("DartBoard base", () => {
   it("draws the disc behind every segment, out to the double ring", () => {
-    const disc = board.match(/<circle[^>]*class="board-base[^>]*>/)?.[0] ?? "";
-    expect(disc).toContain('r="169"');
+    expect(disc).not.toBe("");
     expect(board.indexOf(disc)).toBeLessThan(
-      board.indexOf("BOARD_SEGMENTS.map"),
+      board.indexOf('class="dartboard-group"'),
     );
   });
 
-  it("leaves pointer input to the segments", () =>
-    expect(board).toMatch(/class="board-base pointer-events-none"/));
+  it("fills it with the surface colour and leaves pointer input to the segments", () =>
+    expect(
+      disc
+        .match(/class="([^"]*)"/)?.[1]
+        .split(" ")
+        .sort(),
+    ).toEqual(["fill-surface", "pointer-events-none"]));
 
-  it("fills the disc with the opaque surface colour", () => {
-    expect(css).toMatch(
-      /\.dartboard-group \.board-base \{\s+fill: var\(--surface\);/,
-    );
-    expect(css.match(/^\s+--surface: (oklch\([^)]*\));/m)?.[1]).not.toContain(
-      "/",
-    );
+  it("has an opaque surface colour", () => {
+    const surface = css.match(/^\s+--surface: (oklch\([^)]*\));/m)?.[1];
+    expect(surface).toBeDefined();
+    expect(surface).not.toContain("/");
   });
 });
