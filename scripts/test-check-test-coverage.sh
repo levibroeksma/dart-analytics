@@ -3,9 +3,10 @@
 # HEAD (running the working copy of the gate), an unstaged runtime source edit
 # alone must fail, and with an unstaged edit to its covering test it must pass.
 # Then, against HEAD only: a pure rename of a declared name and a block moved
-# whole into another changed file are exempt; a rename of an undeclared name
-# (a parameter), a rename plus a logic edit, and a moved block whose new home's
-# test is untouched still fail.
+# whole into another changed file are exempt, and a test importing its source
+# through a ../ path covers it; a rename of an undeclared name (a parameter), a
+# rename plus a logic edit, and a moved block whose new home's test is untouched
+# still fail.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -48,29 +49,35 @@ expect "unstaged source and test edits" 0
 DEST="app/src/lib/utils/route-class.ts"
 DEST_TEST="app/tests/utils/route-class.test.ts"
 reset() { git -C "$WT" checkout -q -- app && git -C "$WT" clean -qfd -- app; }
+rewrite() { "$@" "$WT/$SOURCE" > "$TMP/src" && cp "$TMP/src" "$WT/$SOURCE"; }
 BASE=HEAD
 
 reset
-sed -i 's/isNavActive/isNavRouteActive/' "$WT/$SOURCE"
+rewrite sed 's/isNavActive/isNavRouteActive/'
 expect "rename of a declared function" 0
 
 reset
-sed -i 's/matchPrefix/prefixToMatch/g' "$WT/$SOURCE"
+rewrite sed 's/matchPrefix/prefixToMatch/g'
 expect "rename of an undeclared name (parameter)" 1
 
 reset
-sed -i 's/isNavActive/isNavRouteActive/; s/return false;/return true;/' "$WT/$SOURCE"
+rewrite sed 's/isNavActive/isNavRouteActive/; s/return false;/return true;/'
 expect "rename plus a logic edit" 1
 
 reset
 printf '\nexport function probeMoved(a: number): number {\n  return a + 1;\n}\n' >> "$WT/$SOURCE"
 git -C "$WT" -c core.hooksPath=/dev/null -c user.name=probe -c user.email=probe@example.com \
   commit -qam "probe: block to move" || { echo "could not commit probe" >&2; exit 1; }
-head -n -4 "$WT/$SOURCE" > "$TMP/src" && cp "$TMP/src" "$WT/$SOURCE"
+git -C "$WT" show "HEAD~1:$SOURCE" > "$WT/$SOURCE"
 printf '\nexport function probeMoved(a: number): number {\n  return a + 1;\n}\n' >> "$WT/$DEST"
 expect "block moved, new home's test untouched" 1
 printf '\n// probe\n' >> "$WT/$DEST_TEST"
 expect "block moved, new home's test touched" 0
+
+reset
+printf '\nexport const probeRelative = 1;\n' >> "$WT/app/scripts/new-sql.ts"
+printf '\n// probe\n' >> "$WT/app/tests/scripts/sql-files.test.ts"
+expect "script edit, test importing it through ../ touched" 0
 
 echo "test-check-test-coverage: $PASSED passed, $FAILED failed"
 [ "$FAILED" -eq 0 ]
