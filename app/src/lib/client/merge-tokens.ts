@@ -141,6 +141,7 @@ export const UTILITY_GROUPS: Readonly<Record<string, string | null>> = {
   "pb-safe": "pb",
   "bottom-nav": "bottom",
   "bottom-above-nav": "bottom",
+  "pb-above-bars": "pb",
   "pb-nav": "pb",
   "input-number-plain": null,
   "glass-active-seat": null,

@@ -14,6 +14,7 @@ import {
   foldPokerDartsState,
   pokerHand,
 } from "@modules/game/poker-darts.engine.module";
+import type { PokerDartsSnapshot, Seated } from "@lib/types";
 import type { PokerDartsSeatState } from "@modules/types";
 import type { PokerDartsPlayContext } from "./types";
 
@@ -63,6 +64,7 @@ export function pokerDartsPlay() {
       isEngine: (engine): engine is PokerDartsEngine =>
         engine instanceof PokerDartsEngine,
       seatResult: pokerDartsSeatResult,
+      wire: (prior: Seated<PokerDartsSnapshot>) => ({ rounds: prior.rounds }),
       previewHit: (dart) => pokerHand([dart]).category !== "NONE",
     },
     pokerDartsPlayReadouts,

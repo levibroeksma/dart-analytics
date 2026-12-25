@@ -51,6 +51,7 @@ describe("cn", () => {
       "border-medium border-white/20",
     );
     expect(cn("px-4", "pt-safe", "pb-safe")).toBe("px-4 pt-safe pb-safe");
+    expect(cn("pb-2", "pb-above-bars")).toBe("pb-above-bars");
     expect(cn("fixed", "bottom-above-nav")).toBe("fixed bottom-above-nav");
   });
 
