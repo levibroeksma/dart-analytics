@@ -16,6 +16,7 @@ import {
   isAce,
 } from "@modules/game/tennis-darts.engine.module";
 import { TENNIS_HALVES } from "@modules/game/tennis-match.module";
+import type { TennisDartsSnapshot, Seated } from "@lib/types";
 import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type {
   DartObservation,
@@ -137,6 +138,7 @@ export function tennisMatchPlay(
       isEngine: (engine): engine is TennisDartsEngine | AcesEngine =>
         engine instanceof game.engineClass,
       seatResult: tennisDartsSeatResult,
+      wire: (prior: Seated<TennisDartsSnapshot>) => ({ sets: prior.sets }),
     },
     {
       ...tennisMatchReadouts,
