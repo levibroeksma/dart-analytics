@@ -118,6 +118,7 @@ describe("catalog primitives (static source)", () => {
 
   it("CatalogCard is a static exercise card with no dart", () => {
     const src = read("src/components/ui/CatalogCard.astro");
+    expect(src).not.toContain("variant");
     expect(src).not.toMatch(/<a\b/);
     expect(src).not.toContain("cardThrow()");
     expect(src).toMatch(/<div class="catalog-card">/);
