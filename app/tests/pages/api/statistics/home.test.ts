@@ -53,6 +53,7 @@ describe("GET /api/statistics/home", () => {
     const stats = {
       firstNine: { current: 90, previous: 60, delta: 30 },
       daily: [],
+      weekAverage: null,
       landing: { cellMm: 4, cells: [] },
     };
     vi.mocked(getHomeStats).mockResolvedValue({ ok: true, data: stats });

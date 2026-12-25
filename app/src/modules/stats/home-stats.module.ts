@@ -138,10 +138,23 @@ function dailyAverages(
   });
 }
 
+/** The 3-dart average over all darts of the daily window, so a short day weighs less than a long one. */
+function weekAverage(
+  days: readonly DayScoring[],
+  windows: HomeWindows,
+): number | null {
+  const week = days.filter(
+    (day) => day.date >= windows.dailyStartDate && day.date <= windows.today,
+  );
+  const points = week.reduce((sum, day) => sum + day.points, 0);
+  const darts = week.reduce((sum, day) => sum + day.darts, 0);
+  return darts === 0 ? null : (3 * points) / darts;
+}
+
 /**
  * Folds the day-bucketed scoring rows and heatmap cells into the Home
  * payload: first-9 average per window with their difference, seven daily
- * averages, and the landing cells. A window or day with no darts is `null`.
+ * averages with their average over all darts, and the landing cells. A window or day with no darts is `null`.
  */
 export function shapeHomeStats(input: {
   rows: readonly VisitScoringRow[];
@@ -168,6 +181,7 @@ export function shapeHomeStats(input: {
       delta: current === null || previous === null ? null : current - previous,
     },
     daily: dailyAverages(days, windows),
+    weekAverage: weekAverage(days, windows),
     landing: {
       cellMm: HOME_CELL_MM,
       cells: cells.map((cell) => [cell.ix, cell.iy, cell.darts]),

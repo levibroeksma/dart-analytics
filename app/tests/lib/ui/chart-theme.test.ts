@@ -46,6 +46,13 @@ describe("buildChartTheme", () => {
     expect(buildChartTheme(env()).grid).toBe("rgba(255, 255, 255, 0.059)");
   });
 
+  it("reads the accent, the foreground and the mono label font", () => {
+    const theme = buildChartTheme(env());
+    expect(theme.accent).toBe("rgb(1, 2, 3)");
+    expect(theme.foreground).toBe("rgb(1, 2, 3)");
+    expect(theme.labelFont).toBe("css(--font-mono)");
+  });
+
   it("takes text, surface, font, order, tooltip class and motion preference", () => {
     const theme = buildChartTheme(env({ prefersReducedMotion: () => true }));
     expect(theme.text).toBe("rgb(1, 2, 3)");
