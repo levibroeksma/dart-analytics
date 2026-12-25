@@ -38,6 +38,18 @@ describe("playAgainStarterData", () => {
     expect(ctx.starterOpen).toBe(true);
   });
 
+  it.each([3, 4])(
+    "play again on %i seats keeps the seat order and skips the step",
+    (count) => {
+      const guests = Array.from({ length: count - 1 }, () => BOT);
+      const ctx = make([PLAYER, ...guests]);
+      ctx.requestPlayAgain();
+      expect(ctx.playAgain).toHaveBeenCalledOnce();
+      expect(ctx.starterOpen).toBe(false);
+      expect(ctx.playAgainStarter).toBeNull();
+    },
+  );
+
   it("always offers the player as side 0, whichever seat they hold", () => {
     const options = make([BOT, PLAYER]).playAgainStarterOptions();
     expect(options.sides()).toEqual(["Levi", "Dartbot"]);
