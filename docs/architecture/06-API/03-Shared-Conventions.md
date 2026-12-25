@@ -291,7 +291,7 @@ A single enumerated registry is the only source of domain code → HTTP status �
 | `SERVICE_UNAVAILABLE` | 503 | **yes** | 2026-07-13 |
 | `RATE_LIMITED` | 429 | no | 2026-12-25 |
 
-`VALIDATION_FAILED` covers all input-schema, config, template-resolution, and ruleset validation failures; specifics travel in `error.details`, never as new codes. `SERVICE_UNAVAILABLE` is the only retryable code — it is what activates the client retry rule. The registry was closed for v1 (D70); reopened by explicit decision for `SESSION_ALREADY_ACTIVE` (D132) and for `RATE_LIMITED`, which only `POST /api/bug-reports` returns [pending:bug-report-email]. <!-- 2026-07-22 --> <!-- 2026-12-25 -->
+`VALIDATION_FAILED` covers all input-schema, config, template-resolution, and ruleset validation failures; specifics travel in `error.details`, never as new codes. `SERVICE_UNAVAILABLE` is the only retryable code — it is what activates the client retry rule. The registry was closed for v1 (D70); reopened by explicit decision for `SESSION_ALREADY_ACTIVE` (D132) and for `RATE_LIMITED`, which only `POST /api/bug-reports` returns D0667. <!-- 2026-07-22 --> <!-- 2026-12-25 -->
 
 ---
 

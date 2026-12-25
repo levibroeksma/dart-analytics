@@ -89,7 +89,7 @@ evaluated in the page's own Alpine scope.
 
 ## `components/layout/bug-report/`
 
-All three render only while `bugReportsEnabled` (`PUBLIC_BUG_REPORTS=on` at build time) [pending:bug-report-email].
+All three render only while `bugReportsEnabled` (`PUBLIC_BUG_REPORTS=on` at build time) D0667.
 
 | Component | Purpose | Key props |
 | --------- | ------- | --------- |
