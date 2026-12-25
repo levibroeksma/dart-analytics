@@ -11,7 +11,10 @@ import MarksPlayScreen from "@components/layout/games/MarksPlayScreen.astro";
 import MickeyMouseRecreationalInput from "@components/layout/games/MickeyMouseRecreationalInput.astro";
 ---
 
-<MarksPlayScreen {...props}>
+<MarksPlayScreen
+  compactOnShort
+  {...props}
+>
   <MickeyMouseRecreationalInput
     x-show="$store.game.inputModeKey !== 'VISUAL_BOARD'"
     x-cloak

@@ -4,6 +4,7 @@ import {
   buildConfig,
   createTooltip,
 } from "@modules/ui/chart.module";
+import { compactBarsPlugin } from "@modules/ui/chart-compact.module";
 import type { ChartCtor, ChartSpec, ChartTheme } from "@modules/types";
 
 const theme: ChartTheme = {
@@ -22,7 +23,10 @@ const theme: ChartTheme = {
   surface: "rgb(0, 0, 0)",
   text: "rgb(179, 179, 179)",
   grid: "rgba(255, 255, 255, 0.06)",
+  accent: "rgb(0, 150, 255)",
+  foreground: "rgb(255, 255, 255)",
   font: "Montserrat",
+  labelFont: "JetBrains Mono",
   tooltipClass: "glass-tinted",
   reducedMotion: false,
 };
@@ -696,4 +700,119 @@ describe("ChartView", () => {
     expect(() => view.update(spec({ series: seriesOf(7) }))).not.toThrow();
     expect(FakeChart.instances[0].update).not.toHaveBeenCalled();
   });
+});
+
+describe("compact bar chart", () => {
+  const compact = (over: Partial<ChartSpec> = {}) =>
+    spec({
+      kind: "bar",
+      compact: true,
+      referenceLine: 55,
+      labels: ["M", "T", "W"],
+      series: [
+        { key: "a", label: "A", data: [50, null, 60], highlighted: [2] },
+      ],
+      format: (value) => value.toFixed(1),
+      ...over,
+    });
+  const overlay = (over: Partial<ChartSpec> = {}) =>
+    (
+      buildConfig(compact(over), theme).options as unknown as {
+        plugins: {
+          compactBars: Parameters<
+            typeof compactBarsPlugin.afterDatasetsDraw
+          >[2];
+        };
+      }
+    ).plugins.compactBars;
+
+  it("draws accent bars, full strength only for the highlighted ones", () => {
+    expect(dataset(buildConfig(compact(), theme), 0).backgroundColor).toEqual([
+      "rgba(0, 150, 255, 0.35)",
+      "rgba(0, 150, 255, 0.35)",
+      "rgb(0, 150, 255)",
+    ]);
+  });
+
+  it("hides the value axis and fills the height with the highest value", () => {
+    const { y } = (
+      buildConfig(compact(), theme).options as unknown as {
+        scales: { y: { display: boolean; min: number; max: number } };
+      }
+    ).scales;
+    expect(y).toMatchObject({ display: false, min: 0, max: 60 });
+  });
+
+  it("keeps a reference line above every bar inside the chart", () => {
+    const { y } = (
+      buildConfig(compact({ referenceLine: 80 }), theme).options as unknown as {
+        scales: { y: { max: number } };
+      }
+    ).scales;
+    expect(y.max).toBe(80);
+  });
+
+  it("carries the overlay plugin with formatted values, a dash for no value", () => {
+    expect(buildConfig(compact(), theme).plugins).toEqual([compactBarsPlugin]);
+    expect(overlay()).toMatchObject({
+      values: ["50.0", "–", "60.0"],
+      line: 55,
+    });
+    expect(buildConfig(spec({ kind: "bar" }), theme).plugins).toBeUndefined();
+  });
+
+  function draw(over: Partial<ChartSpec> = {}, top = [10, 100, 0]) {
+    const calls: unknown[][] = [];
+    const record =
+      (name: string) =>
+      (...args: unknown[]) =>
+        void calls.push([name, ...args]);
+    const ctx = Object.fromEntries(
+      [
+        "save",
+        "restore",
+        "setLineDash",
+        "beginPath",
+        "moveTo",
+        "lineTo",
+        "stroke",
+        "fillText",
+      ].map((name) => [name, record(name)]),
+    );
+    compactBarsPlugin.afterDatasetsDraw(
+      {
+        ctx: ctx as never,
+        chartArea: { left: 0, right: 300, bottom: 100 },
+        scales: { y: { getPixelForValue: (value) => 100 - value } },
+        getDatasetMeta: () => ({ data: top.map((y, i) => ({ x: i * 50, y })) }),
+      },
+      {},
+      overlay(over),
+    );
+    return (name: string) => calls.filter(([called]) => called === name);
+  }
+
+  it("draws the reference line across the whole chart", () => {
+    const calls = draw();
+    expect(calls("moveTo")).toEqual([["moveTo", 0, 45]]);
+    expect(calls("lineTo")).toEqual([["lineTo", 300, 45]]);
+  });
+
+  it("draws no line without a reference value", () =>
+    expect(draw({ referenceLine: undefined })("stroke")).toEqual([]));
+
+  it("writes each value at the foot of its bar", () =>
+    expect(draw()("fillText")).toEqual([
+      ["fillText", "50.0", 0, 91],
+      ["fillText", "–", 50, 91],
+      ["fillText", "60.0", 100, 91],
+    ]));
+
+  it("writes a value above a bar too short to hold it", () =>
+    expect(draw({}, [90, 100, 0])("fillText")[0]).toEqual([
+      "fillText",
+      "50.0",
+      0,
+      85,
+    ]));
 });

@@ -34,7 +34,7 @@ type ChartKind = "line" | "bar" | "doughnut";
 
 export type ChartFormatter = (value: number) => string;
 
-/** One chart series; `as` draws it as the other kind inside a line or bar chart (a line over bars), `highlightLast` dims every bar but the last. */
+/** One chart series; `as` draws it as the other kind inside a line or bar chart (a line over bars), `highlightLast` dims every bar but the last; `highlighted` holds the full-strength bars of a compact chart, by index. */
 export type ChartSeries = {
   key: string;
   label: string;
@@ -43,23 +43,48 @@ export type ChartSeries = {
   sliceColors?: TintName[];
   as?: "line" | "bar";
   highlightLast?: boolean;
+  highlighted?: number[];
 };
 
+/** What a chart shows. `compact` is a one-series bar chart without a value axis: each bar carries its own value, and `referenceLine` is a dashed line at that value. */
 export type ChartSpec = {
   kind: ChartKind;
   labels: string[];
   series: ChartSeries[];
   ariaLabel: string;
   format?: ChartFormatter;
+  compact?: boolean;
+  referenceLine?: number;
+};
+
+/** What `compactBarsPlugin` draws: one text per bar, and the reference line's value. */
+export type CompactBarsOverlay = {
+  values: string[];
+  line: number | null;
+  lineColor: string;
+  valueColor: string;
+  mutedColor: string;
+  font: string;
+};
+
+/** The slice of a Chart.js chart `compactBarsPlugin` reads. */
+export type CompactBarsChart = {
+  ctx: CanvasRenderingContext2D;
+  chartArea: { left: number; right: number; bottom: number };
+  scales: { y: { getPixelForValue(value: number): number } };
+  getDatasetMeta(index: number): { data: { x: number; y: number }[] };
 };
 
 export type ChartTheme = {
   palette: Record<TintName, string>;
   order: TintName[];
+  accent: string;
+  foreground: string;
   surface: string;
   text: string;
   grid: string;
   font: string;
+  labelFont: string;
   tooltipClass: string;
   reducedMotion: boolean;
 };

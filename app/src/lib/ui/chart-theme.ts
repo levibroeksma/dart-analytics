@@ -48,10 +48,13 @@ export function buildChartTheme(env: ChartThemeEnv): ChartTheme {
   return {
     palette,
     order: [...CHART_ORDER],
+    accent: color("--accent"),
+    foreground: color("--foreground"),
     surface: color("--surface"),
     text: color("--muted-foreground"),
     grid: color("--chart-grid"),
     font: env.readFont(),
+    labelFont: env.readVar("--font-mono"),
     tooltipClass: TOOLTIP_CLASS,
     reducedMotion: env.prefersReducedMotion(),
   };

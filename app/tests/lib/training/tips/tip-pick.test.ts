@@ -100,6 +100,20 @@ describe("pickTip", () => {
       prev = t;
     }
   });
+  it("takes a statistics tip when the first draw is below 1/3", () =>
+    expect(pickTip("TUOD_V1", null, seq(0.33, 0), GENERAL_TIPS, ["mine"])).toBe(
+      "mine",
+    ));
+  it("keeps the 2 in 3 key-tip rule for the other draws", () => {
+    const pick = (second: number) =>
+      pickTip("TUOD_V1", null, seq(0.34, second, 0), GENERAL_TIPS, ["mine"]);
+    expect(KEY_TIPS.TUOD).toContain(pick(0.66));
+    expect(GENERAL_TIPS).toContain(pick(0.67));
+  });
+  it("never repeats the only statistics tip", () =>
+    expect(
+      pickTip("TUOD_V1", "mine", seq(0, 0), GENERAL_TIPS, ["mine"]),
+    ).not.toBe("mine"));
   it("returns the only tip of a single-tip pool", () =>
     expect(pickTip(null, "x", seq(0.9, 0), ["x"])).toBe("x"));
 });

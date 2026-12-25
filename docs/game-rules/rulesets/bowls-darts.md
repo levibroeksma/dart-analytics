@@ -1,6 +1,6 @@
 # Bowls Darts
 
-Current version: V1 (shipped 2026-12-19)
+Current version: V1 (shipped 2026-12-23)
 Game type: `BOWLS_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN

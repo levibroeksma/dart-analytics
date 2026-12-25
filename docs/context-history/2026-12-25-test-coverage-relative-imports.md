@@ -1,0 +1,1 @@
+`check_test_coverage.py` resolves `../` in a test's import path (#1589), so a test that imports `app/scripts/*` relatively counts as covering it whatever its file name; `test-check-test-coverage.sh` proves it.

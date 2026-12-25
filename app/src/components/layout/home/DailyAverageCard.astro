@@ -1,49 +1,60 @@
 ---
 /**
- * Homepage daily-average card inside the `homeSnapshot()` scope: seven
- * CSS bars sized by `bars[].height`, every peak day in full accent, the
- * rest in muted accent, with the peak value in the header. While `loading`
- * the bars and the peak pulse; hidden once loaded without data.
+ * Homepage daily-average card inside the `homeSnapshot()` scope: the last
+ * seven days as a compact bar chart (`dailyChart`), each bar carrying its own
+ * average, with the week average as a dashed line. The header names the
+ * average, keyed by the line's dash, and the peak. While `loading` both
+ * numbers and the chart box pulse; hidden once loaded without data.
  */
+import Chart from "@components/ui/Chart.astro";
 
 // Styles
-const barClass =
-  "loading ? 'h-16 animate-pulse bg-skeleton' : bar.peak ? 'bg-accent' : 'bg-accent/35'";
-const peakClass =
+const valueClass =
   "loading && 'animate-pulse rounded-md bg-skeleton text-transparent'";
 ---
 
 <section
   class="glass flex flex-col gap-2 rounded-2xl p-4"
-  x-show="loading || peak !== '—'"
+  x-show="loading || dailyChart"
   x-cloak
 >
-  <div class="flex items-baseline justify-between">
+  <div class="flex items-center justify-between gap-2">
     <h2 class="font-display text-card-title">Daily average</h2>
-    <span
-      class="font-mono text-caption font-medium text-muted-foreground"
-      :class={peakClass}
-      x-text="loading ? 'PEAK 00.00' : `PEAK ${peak}`"
-    ></span>
-  </div>
-  <div class="grid h-27.5 grid-cols-7 items-end gap-2">
-    <template
-      x-for="(bar, index) in loading ? placeholderBars : bars"
-      :key="index"
-    >
-      <div class="flex h-full flex-col items-center justify-end gap-2">
-        <div class="flex min-h-0 w-full flex-1 items-end">
-          <div
-            class="w-full rounded-lg"
-            :class={barClass}
-            :style="loading ? {} : { height: bar.height }"
-          ></div>
-        </div>
+    <div class="flex items-center gap-3 font-mono text-caption font-medium text-muted-foreground">
+      <span
+        class="flex items-center gap-1.5"
+        :class={valueClass}
+      >
         <span
-          class="font-mono text-caption font-medium text-muted-foreground"
-          x-text="bar.day"
+          class="w-3.5 border-t-2 border-dashed"
+          style="border-color: var(--chart-amber)"
+          :class="loading && 'invisible'"
+          aria-hidden="true"
         ></span>
-      </div>
-    </template>
+        <span x-text="loading ? 'AVG 00.0' : `AVG ${average}`"></span>
+      </span>
+      <span
+        :class={valueClass}
+        x-text="loading ? 'PEAK 00.0' : `PEAK ${peak}`"
+      ></span>
+    </div>
+  </div>
+  <div
+    class="h-32 animate-pulse rounded bg-skeleton"
+    x-show="loading"
+    x-cloak
+  ></div>
+  <div
+    x-show="!loading"
+    x-cloak
+  >
+    <Chart
+      flat
+      table={false}
+      specExpr="dailyChart"
+      formatter="one-decimal"
+      heightClass="h-32"
+      class="space-y-0"
+    />
   </div>
 </section>

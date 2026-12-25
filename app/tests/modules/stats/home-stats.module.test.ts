@@ -147,8 +147,29 @@ describe("shapeHomeStats", () => {
     });
   });
 
+  it("weights the week average by darts and leaves older days out", () => {
+    const facts = (points: number, darts: number) => ({
+      points,
+      darts,
+      firstNinePoints: 0,
+      firstNineDarts: 0,
+    });
+    const stats = shapeHomeStats({
+      rows: [
+        row("2026-10-24T22:00:00.000Z", facts(1800, 90)),
+        row("2026-10-22T22:00:00.000Z", facts(60, 10)),
+        row("2026-10-10T22:00:00.000Z", facts(9000, 90)),
+      ],
+      cells: [],
+      windows,
+      tz: TZ,
+    });
+    expect(stats.weekAverage).toBeCloseTo(55.8);
+  });
+
   it("is all null and empty with no data", () => {
     const stats = shapeHomeStats({ rows: [], cells: [], windows, tz: TZ });
+    expect(stats.weekAverage).toBeNull();
     expect(stats.firstNine).toEqual({
       current: null,
       previous: null,

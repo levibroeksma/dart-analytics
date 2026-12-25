@@ -58,6 +58,7 @@ export const StatisticsHomeResponse = z.object({
       }),
     )
     .length(7),
+  weekAverage: z.number().nullable(),
   landing: z.object({
     cellMm: z.number(),
     cells: z.array(
