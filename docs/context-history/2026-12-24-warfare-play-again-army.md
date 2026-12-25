@@ -1,0 +1,1 @@
+Warfare's Play Again resends the chosen army (#1476): `warfarePlay` (`app/src/lib/game/warfare-play.data.ts`) passes `player_army` as `wire`, as Gold Hunt does for its rounds. Without it the server stored the preset's top army for the rematch, against D0594.
