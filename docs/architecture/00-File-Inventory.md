@@ -1035,8 +1035,8 @@ Design in `docs/superpowers/specs/2026-09-29-chart-module-design.md`; rules in `
 | File | Answers | Status |
 | ---- | ------- | ------ |
 | `app/src/modules/ui/chart.module.ts` | How a plain `ChartSpec` becomes a Chart.js config and a mounted chart: `buildConfig` (a series' `as` mixes a line over bars; `highlightLast` dims every bar but the last), `createTooltip` (HTML glass tooltip), `ChartView` (lazy `import()`, never throws from `mount`/`update`/`destroy`); takes an injected `ChartTheme`, imports no store, token or Alpine (2026-09-30, D374) | canonical |
-| `app/src/modules/ui/chart-compact.module.ts` | How a `compact` bar spec becomes a Chart.js config: `buildCompactConfig`, and `compactBarsPlugin`, which draws each value and the dashed reference line [pending:home-daily-average-chart] | canonical |
-| `app/src/modules/ui/chart-alpha.module.ts` | `withAlpha` and `DIMMED_BAR_ALPHA`, shared by both chart configs [pending:home-daily-average-chart] | canonical |
+| `app/src/modules/ui/chart-compact.module.ts` | How a `compact` bar spec becomes a Chart.js config: `buildCompactConfig`, and `compactBarsPlugin`, which draws each value and the dashed reference line D0666 | canonical |
+| `app/src/modules/ui/chart-alpha.module.ts` | `withAlpha` and `DIMMED_BAR_ALPHA`, shared by both chart configs D0666 | canonical |
 | `app/src/lib/ui/chart-theme.ts` | The app adapter that builds a `ChartTheme` from the `--chart-<name>` and `--chart-grid` tokens by pixel readback; owns `CHART_ORDER`, `TINT_NAMES`, `TOOLTIP_CLASS` (2026-09-30, D374) | canonical |
 | `app/src/lib/ui/chart.data.ts` | The `chartData({ formatter })` Alpine factory: holds the `ChartView` in a closure, hands Chart.js a JSON-plain copy of the spec, exposes `setSpec`/`swatch`/`cell`/`destroy` for the legend and table view (2026-09-30, D374) | canonical |
 | `app/src/lib/ui/heatmap-canvas.data.ts` | The `heatmapCanvas()` Alpine factory: `HEATMAP_CANVAS_PX`, `draw(stamps)` sizes the `canvas` ref and calls `drawHeatmap` (D387, 2026-10-02) | canonical |
