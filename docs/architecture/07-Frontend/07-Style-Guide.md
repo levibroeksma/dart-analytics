@@ -92,7 +92,7 @@ Chart.js line/bar/doughnut charts via `components/ui/Chart.astro` and `modules/u
 
 # Primitives
 
-Implement a reusable class contract once in `global.css` (`@utility` / `@layer components`) and reuse it everywhere. Prefer shared Astro wrappers (`Button.astro`, `Input.astro`, `Modal.astro`, …) that already apply these classes via `cn()`.
+Implement a reusable class contract once in `global.css` (`@utility` / `@layer components`) and reuse it everywhere. Prefer shared Astro wrappers (`Button.astro`, `Input.astro`, `Modal.astro`, …) that already apply these classes via `cn()`. A `@utility` reads `var(--token)` wherever a `:root` token holds its value, and writes any other length in rem; `brand-tokens.test.ts` checks both (#1134, 2026-12-25).
 
 | Class / contract | Role |
 | ---------------- | ---- |
