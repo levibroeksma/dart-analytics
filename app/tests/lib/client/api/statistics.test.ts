@@ -549,6 +549,7 @@ describe("fetchStatisticsHome", () => {
     const data = {
       firstNine: { current: null, previous: null, delta: null },
       daily: [],
+      weekAverage: null,
       landing: { cellMm: 4, cells: [] },
     };
     vi.mocked(apiRequest).mockResolvedValue({ ok: true, data } as never);
