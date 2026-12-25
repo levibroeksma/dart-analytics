@@ -3,6 +3,7 @@ import {
   bigValueSize,
   legBarStates,
   previewColumnState,
+  resultHeroSize,
   ringKeyActive,
   seatValueSize,
 } from "@lib/ui/play-display";
@@ -43,6 +44,20 @@ describe("seatValueSize", () => {
     ["501 - 180", "text-numeral-6"],
   ])("sizes %s as %s", (value, expected) => {
     expect(seatValueSize(value)).toBe(expected);
+  });
+});
+
+describe("resultHeroSize", () => {
+  it.each([
+    [null, ""],
+    ["62.4", ""],
+    ["9999", ""],
+    ["100.0", "text-summary"],
+    ["167.0", "text-summary"],
+    ["10,000", "text-numeral-4"],
+    ["12,345.6", "text-numeral-5"],
+  ])("sizes %s as '%s'", (value, expected) => {
+    expect(resultHeroSize(value)).toBe(expected);
   });
 });
 

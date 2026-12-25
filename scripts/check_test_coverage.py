@@ -8,6 +8,7 @@ behaviour move, which tests import it, and did any of those tests move too.
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import Counter
 import subprocess
@@ -75,7 +76,7 @@ ALIASES = load_aliases()
 def resolve(specifier: str, importer: Path) -> Path | None:
     """The file a specifier points at, using the compiler's own alias table."""
     if specifier.startswith("."):
-        base = (importer.parent / specifier).as_posix()
+        base = os.path.normpath(importer.parent / specifier)
     else:
         base = None
         for alias, root in sorted(ALIASES.items(), key=lambda kv: -len(kv[0])):

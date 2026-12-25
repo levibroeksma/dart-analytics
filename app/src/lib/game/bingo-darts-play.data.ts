@@ -10,6 +10,7 @@ import {
   bingoDartsSeatResult,
   bingoDartsStandings,
 } from "@lib/game/bingo-darts-seats";
+import type { BingoDartsSnapshot, Seated } from "@lib/types";
 import type { BingoDartsSeatState } from "@modules/types";
 import type { BingoDartsPlayContext } from "./types";
 import { effectiveMarks } from "@modules/game/marks-close.module";
@@ -71,6 +72,7 @@ const BINGO_DARTS_PLAY = {
   isEngine: (engine: unknown): engine is BingoDartsEngine =>
     engine instanceof BingoDartsEngine,
   seatResult: bingoDartsSeatResult,
+  wire: (prior: Seated<BingoDartsSnapshot>) => ({ cards: prior.cards }),
 } as const;
 
 export const bingoDartsPlay = () =>

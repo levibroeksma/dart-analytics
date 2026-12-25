@@ -260,16 +260,20 @@ export function windowPage<T>(items: readonly T[], focus: number): T[] {
   return items.slice(start, start + WINDOW_SIZE);
 }
 
-/** Row budget for `chipPage()`: a chip costs twice its length plus a separator, and a row holds `CHIP_ROW_BUDGET`. */
-const CHIP_ROW_BUDGET = 77;
+/**
+ * Row budget for `chipPage()`: a chip costs twice its length plus a separator,
+ * at about 3.9px a unit, and a row holds `CHIP_ROW_BUDGET`: the 180px score
+ * column of `ExercisePanelShell` on a 390px phone, less the pill's padding.
+ */
+const CHIP_ROW_BUDGET = 45;
 const CHIP_SEPARATOR_COST = 5;
 
 /**
  * The page of chip `labels` holding index `focus` (clamped into the list),
  * and the focus chip's position in it. A page closes at `maxChips` chips or
  * when the next label would overflow the row, so a wide label (`Any double`)
- * starts the next page instead of spilling out of the pill; labels of up to
- * three characters still fill six to a page.
+ * starts the next page instead of spilling out of the column. Five
+ * two-character labels fit a page, or four of three characters.
  */
 export function chipPage(
   labels: readonly string[],

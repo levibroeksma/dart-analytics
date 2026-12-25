@@ -7,7 +7,12 @@
  */
 interface Props {
   overline: string;
-  statRows: readonly { label: string; key: string; fallback?: string }[];
+  statRows: readonly {
+    label: string;
+    key: string;
+    fallback?: string;
+    dense?: boolean;
+  }[];
 }
 
 // Props

@@ -5,12 +5,14 @@
  * @param {string} valueExpr Alpine expression for the value
  * @param {string} skeletonWidth Width class for the pulse bar
  * @param {string} [readyExpr] Alpine expression; default `completionStatus === 'succeeded'`
+ * @param {string} [sizeExpr] Alpine expression for a font-size class on the value alone; the line box keeps its height
  * @param {string} [class] Font and colour classes for the line box
  */
 interface Props {
   valueExpr: string;
   skeletonWidth: string;
   readyExpr?: string;
+  sizeExpr?: string;
   class?: string;
 }
 
@@ -19,6 +21,7 @@ const {
   valueExpr,
   skeletonWidth,
   readyExpr = "completionStatus === 'succeeded'",
+  sizeExpr,
   class: classNameProp,
   ...props
 }: Props = Astro.props;
@@ -35,6 +38,7 @@ import { cn } from "@client/cn";
     x-show={readyExpr}
     x-cloak
     x-text={`(${valueExpr}) ?? '–'`}
+    :class={sizeExpr}
   ></span>
   <span
     class={cn(
