@@ -1,8 +1,10 @@
 import type {
   DartZoneKey,
   MarksHit,
+  MarksRun,
   MarksSeatState,
   MarksTally,
+  MarksTotals,
 } from "./types";
 import { refuseWhenEnded } from "./turn-log.module";
 
@@ -114,9 +116,70 @@ export function effectiveMarks(seat: MarksSeatState): number {
   return seat.marks.reduce((sum, count) => sum + count, 0);
 }
 
-/** Marks per round of 3 darts; 0 before the first dart. */
+/** Element-wise sum of two equally long lists. */
+function addLists(a: readonly number[], b: readonly number[]): number[] {
+  return a.map((value, index) => value + b[index]);
+}
+
+/** A seat's totals over every run: an untimed seat has only the run in hand. */
+export function marksTotals(seat: MarksSeatState): MarksTotals {
+  const finished = seat.runs?.finished ?? [];
+  const closedMarks = finished.length * MARKS_TO_CLOSE;
+  return {
+    darts: finished.reduce((sum, run) => sum + run.darts, seat.dartsThrown),
+    marks: effectiveMarks(seat) + closedMarks * seat.marks.length,
+    trebles: seat.trebleHits + (seat.runs?.trebleHits ?? 0),
+    marksPerObjective: seat.marks.map((count) => count + closedMarks),
+    objectiveHits: seat.runs
+      ? addLists(seat.objectiveHits, seat.runs.objectiveHits)
+      : [...seat.objectiveHits],
+  };
+}
+
+/** Marks per round of 3 darts over every run; 0 before the first dart. */
 export function marksPerRound(seat: MarksSeatState): number {
-  return seat.dartsThrown === 0
-    ? 0
-    : (effectiveMarks(seat) / seat.dartsThrown) * DARTS_PER_VISIT;
+  const { darts, marks } = marksTotals(seat);
+  return darts === 0 ? 0 : (marks / darts) * DARTS_PER_VISIT;
+}
+
+/** A timed seat's finished run with the fewest darts, the earliest on a tie; null before one is finished. */
+export function bestMarksRun(seat: MarksSeatState): MarksRun | null {
+  return (seat.runs?.finished ?? []).reduce<MarksRun | null>(
+    (best, run) => (best === null || run.darts < best.darts ? run : best),
+    null,
+  );
+}
+
+/** `seat` as a timed seat that has finished no run yet. */
+export function withMarksRuns<TSeat extends MarksSeatState>(
+  seat: TSeat,
+): TSeat {
+  return {
+    ...seat,
+    runs: {
+      finished: [],
+      objectiveHits: seat.marks.map(() => 0),
+      trebleHits: 0,
+    },
+  };
+}
+
+/** Banks a closed-out seat's run and hands it a clean board; a seat still closing is returned as is. */
+export function nextMarksRun<TSeat extends MarksSeatState>(
+  seat: TSeat,
+  fresh: TSeat,
+): TSeat {
+  if (seat.status !== "COMPLETE") return seat;
+  const { trebles, objectiveHits } = marksTotals(seat);
+  return {
+    ...fresh,
+    runs: {
+      finished: [
+        ...(seat.runs?.finished ?? []),
+        { darts: seat.dartsThrown, closedAtDart: seat.closedAtDart },
+      ],
+      objectiveHits,
+      trebleHits: trebles,
+    },
+  };
 }

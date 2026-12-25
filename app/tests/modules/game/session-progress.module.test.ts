@@ -9,7 +9,10 @@ import {
   oneTwentyOneV2EngineFactory,
   oneTwentyOneV3EngineFactory,
 } from "@modules/game/one-twenty-one.engine.module";
-import { cricketEngineFactory } from "@modules/game/cricket.engine.module";
+import {
+  cricketEngineFactory,
+  cricketV3EngineFactory,
+} from "@modules/game/cricket.engine.module";
 import { tacticsEngineFactory } from "@modules/game/tactics.engine.module";
 import { mickeyMouseEngineFactory } from "@modules/game/mickey-mouse.engine.module";
 import {
@@ -513,6 +516,24 @@ describe("summarizeProgress — CRICKET_V2", () => {
     expect(
       summarizeProgress("CRICKET_V2", { seats: [YOU] }, EMPTY_FACTS)?.detail,
     ).toBe("Solo · 7 objectives");
+  });
+});
+
+describe("summarizeProgress — CRICKET_V3", () => {
+  it("reads a run against the clock from its own facts", () => {
+    const config = {
+      seats: [YOU],
+      durationType: "MINUTES" as const,
+      durationValue: 10,
+    };
+    const facts = factsAfter(cricketV3EngineFactory, config, [
+      single(20),
+      MISS,
+    ]);
+    expect(summarizeProgress("CRICKET_V3", config, facts)).toEqual({
+      detail: "Solo · 7 objectives",
+      big: { value: "2", label: "DARTS" },
+    });
   });
 });
 

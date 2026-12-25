@@ -7,6 +7,13 @@ vi.mock("@client/api/sessions", () => ({
   fetchActiveSessions: vi.fn(),
   createSession: vi.fn(),
 }));
+vi.mock("@modules/ui/segment-timer.module", () => ({
+  SegmentTimer: class {
+    start = vi.fn();
+    stop = vi.fn();
+    unlockAudio = vi.fn();
+  },
+}));
 
 import {
   appendBatch,
@@ -23,6 +30,7 @@ import {
   CricketEngine,
   cricketEngineFactory,
   cricketV2EngineFactory,
+  cricketV3EngineFactory,
   initialCricketState,
 } from "@modules/game/cricket.engine.module";
 import {
@@ -109,6 +117,7 @@ function gameStub(overrides: Partial<GameStub> = {}): GameStub {
 function makeContext(gameOverrides: Partial<GameStub> = {}) {
   return {
     ...cricketPlay(),
+    $watch: vi.fn(),
     $store: {
       game: gameStub(gameOverrides),
       settings: {
@@ -130,6 +139,7 @@ beforeEach(() => {
   resetEngineRegistry();
   registerEngineFactory(cricketEngineFactory);
   registerEngineFactory(cricketV2EngineFactory);
+  registerEngineFactory(cricketV3EngineFactory);
   vi.mocked(fetchActiveSessions).mockResolvedValue([{ ...ACTIVE_SESSION }]);
 });
 
@@ -258,6 +268,132 @@ describe("subtitle", () => {
   it("names solo play and the seven objectives", () => {
     const ctx = makeContext();
     expect(ctx.subtitle.call(ctx)).toBe("SOLO · 7 OBJECTIVES");
+  });
+});
+
+describe("Cricket against the clock", () => {
+  const timedSnapshot = {
+    seats: SEATS,
+    durationType: "MINUTES",
+    durationValue: 10,
+  } as unknown as GameStub["configSnapshot"];
+
+  async function timed(overrides: Partial<GameStub> = {}) {
+    vi.mocked(appendBatch).mockResolvedValue({} as never);
+    vi.mocked(completeSession).mockResolvedValue({} as never);
+    vi.mocked(fetchActiveSessions).mockResolvedValue([
+      { ...ACTIVE_SESSION, rulesetVersionKey: "CRICKET_V3" },
+    ]);
+    return started({
+      rulesetVersionKey: "CRICKET_V3",
+      configSnapshot: timedSnapshot,
+      timerRemainingMs: 221_000,
+      timerPaused: false,
+      timerExpired: false,
+      ...overrides,
+    } as Partial<GameStub>);
+  }
+
+  /** Six trebles, then the bull on the second dart of the third visit. */
+  async function closeOut(ctx: CricketPlayContext) {
+    for (const n of [20, 19, 18, 17, 16, 15]) {
+      ctx.setRing("TREBLE");
+      await ctx.recordObjective(n);
+    }
+    ctx.setRing("DOUBLE");
+    await ctx.recordObjective(25);
+    await ctx.recordObjective(25);
+  }
+
+  function expire(ctx: CricketPlayContext) {
+    ctx.$store.game.timerExpired = true;
+    ctx.engine?.expireTimer();
+    return ctx.finishIfExpired();
+  }
+
+  it("starts a new run on a clean board after a close-out", async () => {
+    const ctx = await timed();
+    expect(ctx.isTimed()).toBe(true);
+    expect(ctx.subtitle()).toBe("RUN 1 · 7 OBJECTIVES");
+    await closeOut(ctx);
+    expect(ctx.finished).toBe(false);
+    expect(ctx.subtitle()).toBe("RUN 2 · 7 OBJECTIVES");
+    expect(ctx.dartsThrown()).toBe("0");
+    expect(ctx.objectiveRowsFor("participant-1")[0].marks).toBe(0);
+    expect(ctx.remainingLabel()).toBe("03:41");
+  });
+
+  it("restores finished runs from the store's facts on resume", async () => {
+    const first = await timed();
+    await closeOut(first);
+    const resumed = await timed({ turns: first.$store.game.turns });
+    expect(resumed.subtitle()).toBe("RUN 2 · 7 OBJECTIVES");
+  });
+
+  it("finishes at once when the clock runs out between visits", async () => {
+    const ctx = await timed();
+    await closeOut(ctx);
+    await expire(ctx);
+    expect(ctx.finished).toBe(true);
+    expect(ctx.resultsTitle()).toBe("Time's up");
+    expect(ctx.resultsSnapshot?.seats[0]).toMatchObject({
+      runs: 1,
+      bestRun: 8,
+      darts: 8,
+      dartsToClose: [1, 2, 3, 4, 5, 6, 8],
+    });
+  });
+
+  it("plays the open visit out, and shows the open run when none was finished", async () => {
+    const ctx = await timed();
+    ctx.setRing("TREBLE");
+    await ctx.recordObjective(20);
+    await expire(ctx);
+    expect(ctx.finished).toBe(false);
+    await ctx.recordMiss();
+    await ctx.recordMiss();
+    expect(ctx.finished).toBe(true);
+    expect(ctx.resultsSnapshot?.seats[0]).toMatchObject({
+      runs: 0,
+      bestRun: null,
+      darts: 3,
+      dartsToClose: [1, null, null, null, null, null, null],
+    });
+  });
+
+  it("replays with the same minutes", async () => {
+    const ctx = await timed();
+    vi.mocked(createSession).mockResolvedValue({
+      sessionId: "s2",
+      participants: [
+        { ref: "participant-1", displayName: "Levi", sideKey: "A" },
+      ],
+    } as never);
+    await ctx.playAgain();
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rulesetVersionKey: "CRICKET_V3",
+        config: expect.objectContaining({
+          overrides: { duration_type: "MINUTES", duration_value: 10 },
+        }),
+      }),
+    );
+  });
+
+  it("starts a full countdown for the replay, and stops it on leaving", async () => {
+    const ctx = await timed();
+    const { timer: first } = ctx;
+    await ctx.playAgain();
+    expect(ctx.timer).not.toBeNull();
+    expect(ctx.timer).not.toBe(first);
+    expect(ctx.remainingLabel()).toBe("10:00");
+    const stop = vi.spyOn(ctx.timer!, "stop");
+    (ctx as unknown as { destroy(): void }).destroy();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("has no clock in an untimed game", () => {
+    expect(makeContext().isTimed()).toBe(false);
   });
 });
 
