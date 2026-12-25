@@ -197,7 +197,7 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     group: "SCORE_RACES",
     href: "/games/poker-darts/setup",
     title: "Poker Darts",
-    caption: "Get closest to 21 in one visit, sticking after any dart.",
+    caption: "Three darts make your poker hand; the best hand takes the round.",
   },
   {
     rulesetVersionKey: "INDY_500_V1",
@@ -271,7 +271,7 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     group: "CLAIM_THE_BOARD",
     href: "/games/bingo-darts/setup",
     title: "Bingo Darts",
-    caption: "Close beds 1 to 9 first; your surplus marks go to your opponent.",
+    caption: "Close the five numbers on your dealt card before anyone else.",
   },
   {
     rulesetVersionKey: "CASTLE_V1",

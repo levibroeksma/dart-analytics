@@ -10,7 +10,12 @@ import StatRowComparison from "@components/layout/games/StatRowComparison.astro"
  * values pulse in place until results are saved.
  */
 interface Props {
-  statRows: readonly { label: string; key: string; fallback?: string }[];
+  statRows: readonly {
+    label: string;
+    key: string;
+    fallback?: string;
+    dense?: boolean;
+  }[];
   winnerExpr?: string;
   legsBars?: boolean;
 }
@@ -117,6 +122,7 @@ const seatSides = ([0, 1] as const).map((index) => {
         label={row.label}
         leftValue={seatValueExpr(0, row)}
         rightValue={seatValueExpr(1, row)}
+        dense={row.dense}
       />
     ))}
   </dl>

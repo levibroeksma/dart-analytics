@@ -1,0 +1,1 @@
+The Bingo Darts and Poker Darts cards on the games page describe their own game (#1542): both carried the caption of the card next to them (`app/src/lib/game/rulesets/games-visibility.ts`). A test now fails when two games share a caption, 121 and Ten Up One Down excepted.
