@@ -1,0 +1,1 @@
+Tactics and Mickey Mouse mark rows fit the scoreboard on phones under 52rem high (#1592): `MarkRows` gets `compact`, switched on by `MarksPlayScreen`'s `compactOnShort`; new `short` variant in `global.css`. Component inventory rows updated.
