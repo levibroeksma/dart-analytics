@@ -1,0 +1,1 @@
+The "Doubles" row keeps its marks in line in a Tactics 1v1 (#1645): in `MarkRows.astro` the label sits closer to the marks when a row has two pip groups, and is cut off with an ellipsis where it still does not fit (320px), so the pips never move. `mark-rows-1v1-width.test.ts` pins it. Component inventory row updated.
