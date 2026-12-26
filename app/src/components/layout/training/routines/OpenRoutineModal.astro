@@ -31,7 +31,7 @@ import InlayRow from "@components/ui/InlayRow.astro";
     id="open-routine-desc"
     class="text-pretty text-sm text-muted-foreground"
   >
-    <span x-text="openRoutine.routineName || 'A routine'"></span>
+    <span x-text="openRoutine.routineName || 'A routine'"></span>{" "}
     <span
       x-show="openRoutineStartedLabel()"
       x-cloak
