@@ -1,0 +1,1 @@
+Fixes the loading blocks of the same day: `GameLayout` bound `inert` to an undefined value on the routine page and Quick Subtract, which Alpine writes as an empty attribute, so both pages took no taps. The expression is now a `Boolean` D0674.

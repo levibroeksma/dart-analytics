@@ -93,7 +93,7 @@ const titleCover = titleCoveredExpr
   >
     <div
       class="flex min-h-0 flex-1 flex-col"
-      :class={`(${coveredExpr}) && 'play-loading'`}
+      :class={`${coveredExpr} && 'play-loading'`}
       :aria-busy={coveredExpr}
       {...props}
     >

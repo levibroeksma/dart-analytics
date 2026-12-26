@@ -16,7 +16,7 @@ describe("play page loading blocks (static source)", () => {
 
   it("covers the values only while the stored game stands in", () => {
     expect(layout).toMatch(/coveredExpr = waitingForSessionExpr/);
-    expect(layout).toContain(":class={`(${coveredExpr}) && 'play-loading'`}");
+    expect(layout).toContain(":class={`${coveredExpr} && 'play-loading'`}");
     expect(layout).toMatch(/:aria-busy=\{coveredExpr\}/);
   });
 
