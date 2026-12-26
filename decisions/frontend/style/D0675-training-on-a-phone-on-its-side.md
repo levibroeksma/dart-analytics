@@ -1,5 +1,5 @@
 ---
-id: pending
+id: D0675
 status: accepted
 date: 2026-12-26
 origin: contemporaneous
