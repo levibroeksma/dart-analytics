@@ -2,28 +2,49 @@
 /**
  * Homepage "Where you land" card inside the `homeSnapshot()` scope: the
  * density heatmap board fed `landing.stamps`, with the window label; a
- * pulsing disc while `loading`, hidden once loaded without data.
+ * pulsing disc while `loading`, hidden on a phone once loaded without data, while
+ * a tablet keeps the empty board. On a tablet the board fills the card.
+ * @param {string} [class] extra classes, such as its cell in the tablet grid
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
 
 // Components
 import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const className = cn(
+  "glass flex flex-col gap-2 rounded-2xl px-3.5 pt-3.5 pb-1.5 tablet:gap-4 tablet:p-5",
+  classNameProp,
+);
 ---
 
 <section
-  class="glass flex flex-col gap-2 rounded-2xl px-3.5 pt-3.5 pb-1.5"
-  x-show="loading || landing.stamps.length > 0"
+  class={className}
+  :class="!loading && landing.stamps.length === 0 && 'hidden tablet:flex'"
   x-cloak
 >
   <div class="flex items-baseline justify-between">
-    <h2 class="font-display text-card-title">Where you land</h2>
+    <h2 class="font-display text-card-title tablet:text-card-title-lg">
+      Where you land
+    </h2>
     <span
-      class="font-mono text-caption font-semibold text-muted-foreground"
+      class="font-mono text-caption font-semibold text-muted-foreground tablet:text-body-sm"
       x-text="landing.window"
     ></span>
   </div>
-  <StatsDensityHeatmap
-    stampsExpr="landing.stamps"
-    loadingExpr="loading"
-    class="mx-auto aspect-square w-full max-w-72"
-  />
+  <div class="tablet:flex tablet:min-h-0 tablet:flex-1 tablet:items-center tablet:square-frame">
+    <StatsDensityHeatmap
+      stampsExpr="landing.stamps"
+      loadingExpr="loading"
+      class="mx-auto aspect-square w-full max-w-72 tablet:w-square-fit tablet:max-w-none"
+    />
+  </div>
 </section>

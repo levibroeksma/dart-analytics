@@ -4,18 +4,26 @@
  * distance to the top of the page: the row is 44px high whatever it holds, so
  * a title sits at the same height with or without a trailing action.
  * @param {string} [title] screen title; leave out when the `lead` slot replaces it
+ * @param {string} [class] extra classes for the header
  * @slot lead replaces the title (the logo on Home)
  * @slot default optional trailing actions
  */
 interface Props {
   title?: string;
+  class?: string;
 }
 
 // Props
-const { title }: Props = Astro.props;
+const { title, class: classNameProp }: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const className = cn("px-1 pt-5 pb-3", classNameProp);
 ---
 
-<header class="px-1 pt-5 pb-3">
+<header class={className}>
   <div class="flex min-h-11 items-center justify-between gap-2">
     <slot name="lead">
       <h1 class="font-display text-title">{title}</h1>
