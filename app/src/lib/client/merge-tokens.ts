@@ -10,6 +10,7 @@ export const MERGE_TOKENS = {
     "hero-md",
     "hero-lg",
     "title",
+    "title-lg",
     "value",
     "stepper",
     "overline",
@@ -60,6 +61,7 @@ export const MERGE_TOKENS = {
   spacing: ["hit"],
   animate: [
     "sheet-in",
+    "window-in",
     "skpulse",
     "reticle-aim",
     "dart-fly",
@@ -159,6 +161,7 @@ export const UTILITY_GROUPS: Readonly<Record<string, string | null>> = {
   "w-phone-rail": "w",
   "grid-home-phone": null,
   "row-rule": "shadow",
+  "catalog-columns": null,
   "pb-home-bar": "pb",
   "bottom-nav": "bottom",
   "bottom-above-nav": "bottom",

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   GAME_CARDS,
   GAME_GROUPS,
+  THREE_TAG_CARDS,
   cardForRuleset,
   cardPlayers,
   groupedGames,
@@ -651,5 +652,40 @@ describe("GAME_CARDS captions", () => {
   ])("%s describes its own game", (gameTypeKey, caption) => {
     const card = GAME_CARDS.find((each) => each.gameTypeKey === gameTypeKey);
     expect(card?.caption).toBe(caption);
+  });
+});
+
+describe("THREE_TAG_CARDS", () => {
+  const seed = readFileSync(
+    join(__dirname, "../../../../../database/seeds/0042_catalog_tags.sql"),
+    "utf8",
+  );
+  const rows = (pattern: RegExp) => [...seed.matchAll(pattern)];
+  const shown = (tagId: number, primary: string) =>
+    (tagId <= 7 && primary === "TRUE") || (tagId >= 33 && tagId <= 40);
+  const countBy = (pattern: RegExp) => {
+    const counts = new Map<string, number>();
+    for (const [, key, tagId, primary] of rows(pattern))
+      if (shown(Number(tagId), primary))
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+    return counts;
+  };
+
+  it("lists the cards without DartBot whose seed shows three tags or more", () => {
+    const byGame = countBy(
+      /game_types WHERE implementation_key = '(\w+)'\), \(SELECT id FROM tag_contexts WHERE implementation_key = 'STANDALONE'\), (\d+), (TRUE|FALSE)/g,
+    );
+    const byRuleset = countBy(
+      /ruleset_versions WHERE implementation_key = '(\w+)'\), (\d+), (TRUE|FALSE)/g,
+    );
+    const expected = GAME_CARDS.filter(
+      (card) =>
+        !cardPlayers(card).dartbot &&
+        (byRuleset.get(card.rulesetVersionKey) ??
+          byGame.get(card.gameTypeKey) ??
+          0) >= 3,
+    ).map((card) => card.rulesetVersionKey);
+    expect(expected.length).toBeGreaterThan(0);
+    expect([...THREE_TAG_CARDS].sort()).toEqual(expected.sort());
   });
 });

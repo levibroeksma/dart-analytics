@@ -5,20 +5,26 @@
  * accent dart on the right. A tap winds the dart, throws it off the row and
  * navigates (`cardThrow()`). Leftover attributes (e.g. `x-show`) go on the row.
  * @param {string} href Destination
+ * @param {string} [tagsClass] Extra classes for the tags line, such as `tag-room`
  * Slots: `title`, `meter`, `caption`, `tags`.
  */
 interface Props {
   href: string;
+  tagsClass?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { href, ...props }: Props = Astro.props;
+const { href, tagsClass, ...props }: Props = Astro.props;
 
 // Icons
 import dartAccentUrl from "@icons/dart-accent.svg?url";
 
+// Lib
+import { cn } from "@client/cn";
+
 // Styles
+const tagsLineClass = cn("flex flex-wrap gap-1.5 empty:hidden", tagsClass);
 const activate = `activate($event, ${JSON.stringify(href)})`;
 ---
 
@@ -33,17 +39,17 @@ const activate = `activate($event, ${JSON.stringify(href)})`;
   {...{ "@click": activate }}
   {...props}
 >
-  <div class="flex min-w-0 flex-1 flex-col gap-1 phone-wide:self-start">
+  <div class="catalog-row-body flex min-w-0 flex-1 flex-col gap-1 tablet:gap-1.5 tablet:self-start phone-wide:self-start">
     <div class="flex items-center gap-2">
-      <span class="font-display text-sm tracking-wide">
+      <span class="font-display text-sm tracking-wide tablet:text-control tablet:tracking-wide">
         <slot name="title" />
       </span>
       <slot name="meter" />
     </div>
-    <span class="text-xs text-muted">
+    <span class="text-xs text-muted tablet:text-body-sm">
       <slot name="caption" />
     </span>
-    <div class="flex flex-wrap gap-1.5 empty:hidden">
+    <div class={tagsLineClass}>
       <slot name="tags" />
     </div>
   </div>

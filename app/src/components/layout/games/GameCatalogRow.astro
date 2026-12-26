@@ -3,7 +3,8 @@
  * One game on the games page: a `CatalogRow` with the difficulty meter, the
  * Players pill (seat range from code, so it renders with the page), a DartBot
  * pill where a bot seat is offered, and the catalog tags once they load.
- * Visibility and placement come from the enclosing `gamesIndex()` scope.
+ * Where rows stand in columns, a row that needs two lines of tags has that
+ * height before the tags load. Visibility and placement come from the enclosing `gamesIndex()` scope.
  * Leftover attributes go on the row.
  * @param {GameCardDescriptor} game The card
  */
@@ -25,15 +26,24 @@ import DifficultyMeter from "@components/ui/DifficultyMeter.astro";
 import SeatTags from "@components/ui/SeatTags.astro";
 
 // Lib
-import { cardPlayers, playersLabel } from "@lib/game/rulesets/games-visibility";
+import {
+  THREE_TAG_CARDS,
+  cardPlayers,
+  playersLabel,
+} from "@lib/game/rulesets/games-visibility";
 
 // Styles
 const range = cardPlayers(game);
+const narrowRoom = THREE_TAG_CARDS.has(game.rulesetVersionKey)
+  ? "tag-room-narrow"
+  : undefined;
+const tagsClass = range.dartbot ? "tag-room" : narrowRoom;
 const args = `'${game.gameTypeKey}', '${game.rulesetVersionKey}'`;
 ---
 
 <CatalogRow
   href={game.href}
+  tagsClass={tagsClass}
   {...props}
 >
   <Fragment slot="title">{game.title}</Fragment>

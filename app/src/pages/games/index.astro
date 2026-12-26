@@ -6,6 +6,7 @@ import ScreenHeader from "@components/layout/ScreenHeader.astro";
 import DifficultyLegend from "@components/ui/DifficultyLegend.astro";
 import Button from "@components/forms/Button.astro";
 import ResumeSessionCompact from "@components/layout/sessions/ResumeSessionCompact.astro";
+import CatalogRows from "@components/ui/CatalogRows.astro";
 import GameCatalogRow from "@components/layout/games/GameCatalogRow.astro";
 import FilterButton from "@components/ui/FilterButton.astro";
 import FilterChips from "@components/ui/FilterChips.astro";
@@ -21,26 +22,32 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
 
 <AppLayout
   title="Games"
+  tablet
   phoneWide
 >
   <div
-    class="flex flex-col gap-2 px-4 pt-2 phone-wide:px-beside-menu phone-wide:pt-0"
+    class="flex flex-col gap-2 px-4 pt-2 tablet:gap-3 tablet:px-6 tablet:pt-0 tablet-wide:pl-30 phone-wide:px-beside-menu phone-wide:pt-0"
     x-data="gamesIndex()"
   >
-    <ScreenHeader title="Games">
-      <div class="flex items-center gap-2">
+    <ScreenHeader
+      title="Games"
+      class="tablet:-mb-1 tablet:pt-1.5 tablet:pr-0 tablet:pb-1.5"
+    >
+      <div class="flex items-center gap-2 tablet:flex-1 tablet:pl-2">
         <span
-          class="mode-pill"
+          class="mode-pill tablet:mr-auto"
           x-show="analyticsMode()"
           x-cloak
         >
           ANALYTICS
         </span>
-        <FilterButton />
+        <FilterButton class="tablet:ml-auto tablet:h-11" />
       </div>
     </ScreenHeader>
 
-    <ResumeSessionCompact />
+    <div class="contents tablet:block tablet:h-19">
+      <ResumeSessionCompact />
+    </div>
 
     <div
       class="flex flex-col gap-2"
@@ -77,12 +84,12 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
     >
       {sectionedGames().map((section) => (
         <div
-          class="flex flex-col gap-2"
+          class="flex flex-col gap-2 tablet:gap-3"
           x-show={`sectionVisible('${section.key}')`}
           x-cloak
         >
-          <div class="flex flex-col gap-0.5 px-1 pt-3.5 phone-wide:flex-row phone-wide:items-baseline phone-wide:gap-3 phone-wide:pt-3">
-            <h2 class="flex items-center gap-2 font-display text-lg">
+          <div class="flex flex-col gap-0.5 px-1 pt-3.5 tablet:flex-row tablet:items-baseline tablet:gap-3 tablet:pt-4 phone-wide:flex-row phone-wide:items-baseline phone-wide:gap-3 phone-wide:pt-3">
+            <h2 class="flex items-center gap-2 font-display text-lg tablet:text-xl">
               {section.key === "GROUP" ? (
                 <PeopleIcon
                   class="size-4"
@@ -96,16 +103,18 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
               )}
               {section.title}
             </h2>
-            <span class="text-xs text-muted-foreground">{section.caption}</span>
+            <span class="text-xs text-muted-foreground tablet:text-sm">
+              {section.caption}
+            </span>
           </div>
           {section.groups.map((group) => (
             <div
-              class="flex flex-col gap-2 pt-2.5"
+              class="flex flex-col gap-2 pt-2.5 tablet:pt-1.5"
               x-show={`groupVisible('${group.key}')`}
               x-cloak
             >
               <span class="section-eyebrow">{group.title}</span>
-              <div class="catalog-rows">
+              <CatalogRows>
                 {group.games.map((game) => (
                   <GameCatalogRow
                     game={game}
@@ -113,15 +122,15 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
                     x-cloak
                   />
                 ))}
-              </div>
+              </CatalogRows>
             </div>
           ))}
         </div>
       ))}
     </div>
 
-    <div
-      class="catalog-rows catalog-rows-sorted mt-2.5"
+    <CatalogRows
+      class="catalog-rows-sorted mt-2.5"
       x-show="sorted() && shownCount() > 0"
       x-cloak
     >
@@ -136,7 +145,7 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
           }}
         />
       ))}
-    </div>
+    </CatalogRows>
 
     <div
       class="alert rounded-md border border-border px-4 py-3 space-y-2"
