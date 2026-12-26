@@ -37,7 +37,7 @@ import {
   randomTargetLabel,
 } from "./exercise-preview";
 import { routineIdFromLocation } from "./routine-route";
-import { readyGate } from "./ready-gate";
+import { LOADING_STEPS, clock, readyGate } from "./ready-gate";
 import { routineHeader } from "./routine-header";
 import { routineStartErrorMessage } from "./routine-start-error";
 import { stepAdvanceErrorMessage } from "./step-advance-error";
@@ -72,6 +72,7 @@ import type {
   DartEngineSlot,
   DartJudgement,
   ReadyGateView,
+  WarmUpSectionView,
   RoutineHeader,
   PathChipReadouts,
   RoutinePlayContext,
@@ -136,6 +137,7 @@ import {
   checkoutPercentageDisplay,
   dartsPerSuccessDisplay,
   marksPerVisitDisplay,
+  wholePercentageDisplay,
 } from "@lib/game/play-visit-stats";
 import type { DartFact } from "@modules/types";
 
@@ -331,6 +333,7 @@ function countReadouts<S extends DartEngineSlot, N extends string>(
 function rateReadouts<S extends DartEngineSlot, N extends string>(
   slot: S,
   rates: Record<N, readonly [keyof SlotState<S>, keyof SlotState<S>]>,
+  display = checkoutPercentageDisplay,
 ): Record<N, (this: RoutinePlayContext) => string> {
   const readout = ([part, whole]: readonly [
     keyof SlotState<S>,
@@ -338,10 +341,7 @@ function rateReadouts<S extends DartEngineSlot, N extends string>(
   ]) =>
     function (this: RoutinePlayContext): string {
       const state = this[slot]?.state() as SlotState<S> | undefined;
-      return checkoutPercentageDisplay(
-        Number(state?.[part] ?? 0),
-        Number(state?.[whole] ?? 0),
-      );
+      return display(Number(state?.[part] ?? 0), Number(state?.[whole] ?? 0));
     };
   return Object.fromEntries(
     Object.entries<readonly [keyof SlotState<S>, keyof SlotState<S>]>(
@@ -406,6 +406,7 @@ async function advanceAfterStepCompletion(
   ctx.currentParticipantRef = null;
   ctx.adapter?.close(ctx);
   ctx.adapter = null;
+  ctx.stepDetail = "";
   const state = training.completeStep();
   if (state.status === "COMPLETE") {
     ctx.stopSessionClock();
@@ -622,7 +623,23 @@ const routinePlayMethods = {
     }
   },
 
+  /**
+   * Between two steps: the last one is closed and the next has not opened.
+   * An error, a blocking game or the results take the screen instead.
+   */
+  stepLoading(this: RoutinePlayContext): boolean {
+    return (
+      this.routineReady &&
+      !this.adapter &&
+      !this.routineFinished &&
+      !this.error &&
+      !this.blockingSession
+    );
+  },
+
+  /** The gate's copy; stand-in steps while the routine loads. */
   readyGateView(this: RoutinePlayContext): ReadyGateView {
+    if (this.loading) return readyGate(LOADING_STEPS);
     return readyGate(
       this.steps.map((step) => ({
         title:
@@ -722,7 +739,7 @@ const routinePlayMethods = {
   header(this: RoutinePlayContext): RoutineHeader {
     const step = this.currentStep();
     return routineHeader({
-      routineName: this.routineName,
+      routineName: this.loading ? "Routine" : this.routineName,
       ready: this.routineReady,
       finished: this.routineFinished,
       stepIndex: step ? this.steps.indexOf(step) : -1,
@@ -970,6 +987,26 @@ const routinePlayMethods = {
     const minutes = Math.floor(this.warmUpElapsedSeconds / 60);
     const seconds = this.warmUpElapsedSeconds % 60;
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  },
+
+  warmUpSection(this: RoutinePlayContext): WarmUpSectionView {
+    const state = this.warmUpEngine?.state();
+    const configuration = this.warmUpConfiguration as WarmUpEngineInput | null;
+    if (!state || !configuration) {
+      return { name: "", position: "", targets: "", next: "", remaining: "" };
+    }
+    const endsAt = resolveWarmUpPhaseDurations(configuration)
+      .slice(0, state.phaseIndex + 1)
+      .reduce((sum, seconds) => sum + seconds, 0);
+    return {
+      name: state.phaseName,
+      position: `SECTION ${state.phaseIndex + 1} OF ${state.phaseCount}`,
+      targets: state.targets
+        .map((target) => targetScoringTargetLabel(target).toUpperCase())
+        .join(" "),
+      next: configuration.phases[state.phaseIndex + 1]?.name ?? "Done",
+      remaining: clock(Math.max(0, endsAt - this.warmUpElapsedSeconds)),
+    };
   },
 
   warmUpHighlightPath(this: RoutinePlayContext): string {
@@ -1360,10 +1397,14 @@ const routinePlayMethods = {
   ...rateReadouts("bullseyeCheckoutEngine", {
     bullseyeCheckoutRate: ["checkouts", "visits"],
   }),
-  ...rateReadouts("bullUpEngine", {
-    bullUpBullseyeRate: ["bullseyes", "throws"],
-    bullUpBullRate: ["bulls", "throws"],
-  }),
+  ...rateReadouts(
+    "bullUpEngine",
+    {
+      bullUpBullseyeRate: ["bullseyes", "throws"],
+      bullUpBullRate: ["bulls", "throws"],
+    },
+    wholePercentageDisplay,
+  ),
   ...rateReadouts("randomCheckoutEngine", {
     randomCheckoutRate: ["checkouts", "attempts"],
   }),
@@ -1780,6 +1821,7 @@ export function routinePlay() {
     warmUpElapsedSeconds: 0,
     warmUpConfiguration: null,
     stepConfiguration: null,
+    stepDetail: "",
     adapter: null as StepAdapter | null,
     game: null,
     sessionClock: null,

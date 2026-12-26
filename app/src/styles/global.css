@@ -479,6 +479,7 @@
   --grid-template-columns-scoreboard: 1.3fr 1fr;
   --grid-template-columns-scoreboard-wide: 1.12fr 1fr;
   --grid-template-columns-scoreboard-rows: 0.7fr 1fr;
+  --grid-template-rows-fill: minmax(0, 1fr) auto;
 
   --animate-sheet-in: sheet-in 300ms var(--ease-out);
   --animate-skpulse: skpulse 1.4s ease-in-out infinite;
@@ -1287,6 +1288,21 @@
 }
 
 /*
+ * Covers a text with a pulsing block of its own size while it loads. The fill
+ * colour hides the text whatever `text-*` colour stands beside it.
+ */
+@utility loading-block {
+  border-radius: 0.5rem;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  background: var(--skeleton);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: play-loading 2s ease-in-out infinite;
+  }
+}
+
+/*
  * A play page while its game loads: the game's own screen, each text covered
  * by a block of its own size, the keys and the board dimmed. A covered text
  * is an element that holds only text, with or without an icon; a list cell or
@@ -1305,13 +1321,7 @@
     ),
   main :is(li, [role="img"]):not([data-board] *),
   header p {
-    border-radius: 0.5rem;
-    color: transparent;
-    text-shadow: none;
-    background: var(--skeleton);
-    @media (prefers-reduced-motion: no-preference) {
-      animation: play-loading 2s ease-in-out infinite;
-    }
+    @apply loading-block;
   }
   main :is(li, [role="img"]):not([data-board] *) * {
     visibility: hidden;

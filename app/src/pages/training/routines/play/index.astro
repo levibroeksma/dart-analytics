@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 import GameLayout from "@layouts/GameLayout.astro";
+import StepLoadingPanel from "@components/layout/training/exercises/StepLoadingPanel.astro";
 import WarmUpPanel from "@components/layout/training/exercises/WarmUpPanel.astro";
 import SwitchingPanel from "@components/layout/training/exercises/SwitchingPanel.astro";
 import DoublePatternPanel from "@components/layout/training/exercises/DoublePatternPanel.astro";
@@ -41,10 +42,12 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
 ---
 
 <GameLayout
-  phoneWide={false}
   title="Routine — Play"
   gameTitleExpr="headerTitle()"
   gameSubtitleExpr="headerSubtitle()"
+  gameDetailExpr="stepDetail"
+  titleCoveredExpr="loading || stepLoading()"
+  coveredExpr="stepLoading()"
   x-data="routinePlay()"
   @confirm-exit.window="abandonAndExit()"
 >
@@ -57,9 +60,9 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
     disabledExpr="routineFinished || game?.finished || game?.showDoubleConfirm || game?.showFinishConfirm || game?.showSessionFinishConfirm || game?.showMatchFinishConfirm"
   />
   <div class="flex flex-col flex-1 min-h-0">
-    <ErrorAlert />
+    <ErrorAlert class="phone-wide:mb-1.5" />
 
-    <template x-if="!loading && !routineReady && training">
+    <template x-if="!routineReady && (loading || training)">
       <RoutineReadyGate />
     </template>
 
@@ -69,6 +72,10 @@ import OpenRoutineModal from "@components/layout/training/routines/OpenRoutineMo
         x-show="!(paused() && !game)"
         x-cloak
       >
+        <template x-if="stepLoading()">
+          <StepLoadingPanel />
+        </template>
+
         <template x-if="adapter?.panel === 'warm-up' && warmUpEngine">
           <WarmUpPanel />
         </template>

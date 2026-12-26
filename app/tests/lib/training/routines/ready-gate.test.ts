@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readyGate } from "@lib/training/routines/ready-gate";
+import { LOADING_STEPS, readyGate } from "@lib/training/routines/ready-gate";
 
 describe("readyGate", () => {
   it("counts the steps and their minutes, and lists each step", () => {
@@ -21,5 +21,17 @@ describe("readyGate", () => {
     expect(
       readyGate([{ title: "Catch 40", durationSeconds: 61 }]).eyebrow,
     ).toBe("1 STEP · 2 MIN");
+  });
+
+  it("gives the loading screen five stand-in rows", () => {
+    const { eyebrow, rows } = readyGate(LOADING_STEPS);
+    expect(eyebrow).toBe("5 STEPS · 50 MIN");
+    expect(rows.map((row) => row.number)).toEqual([
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+    ]);
   });
 });

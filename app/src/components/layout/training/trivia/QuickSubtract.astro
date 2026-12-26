@@ -1,4 +1,10 @@
 ---
+/**
+ * Quick Subtract: the settings, the sum with its keypad, and the results. On
+ * a phone on its side the sum stands left and the keypad right; the running
+ * time is then only in the header's clock.
+ */
+
 // Components
 import ScoreInput from "@components/layout/games/ScoreInput.astro";
 import Button from "@components/forms/Button.astro";
@@ -32,11 +38,11 @@ const modeOptions = [
   x-data="{ mode: 'count', count: 20, minutes: 5 }"
 >
   <div
-    class="flex flex-col gap-4"
+    class="flex flex-col gap-4 phone-wide:gap-2.5"
     x-show="status === 'idle'"
     x-cloak
   >
-    <SettingSectionShell>
+    <SettingSectionShell bodyClass="phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3">
       <Toggle
         orientation="horizontal"
         options={modeOptions}
@@ -51,11 +57,11 @@ const modeOptions = [
             type="text"
             inputmode="numeric"
             x-model.number="count"
-            class="glass border-tab-border rounded-full mt-4"
+            class="glass border-tab-border rounded-full mt-4 phone-wide:mt-0"
           />
           <label
             for="count"
-            class="text-xs text-muted-foreground px-4 py-0 italic"
+            class="text-xs text-muted-foreground px-4 py-0 italic phone-wide:col-start-2"
           >
             Correct answers to finish (10–100)
           </label>
@@ -69,11 +75,11 @@ const modeOptions = [
             type="text"
             inputmode="numeric"
             x-model.number="minutes"
-            class="glass border-tab-border rounded-full mt-4"
+            class="glass border-tab-border rounded-full mt-4 phone-wide:mt-0"
           />
           <label
             for="minutes"
-            class="text-xs text-muted-foreground px-4 py-0 italic"
+            class="text-xs text-muted-foreground px-4 py-0 italic phone-wide:col-start-2"
           >
             Minutes (1–15)
           </label>
@@ -90,7 +96,7 @@ const modeOptions = [
   </div>
 
   <div
-    class="flex flex-col flex-1 min-h-0 gap-3"
+    class="flex flex-col flex-1 min-h-0 gap-3 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1"
     x-show="status === 'running' && !paused"
     x-cloak
   >
@@ -100,7 +106,7 @@ const modeOptions = [
     >
       <div
         slot="above"
-        class="text-sm text-muted-foreground tabular-nums"
+        class="text-sm text-muted-foreground tabular-nums phone-wide:hidden"
         x-text="mode === 'count' ? formattedElapsed() : formattedRemaining()"
       ></div>
       <PlayStatTileList
@@ -132,6 +138,7 @@ const modeOptions = [
     <Modal
       titleId="quick-subtract-results-title"
       dismissible={false}
+      split
       overline="Trivia"
     >
       <h2
@@ -141,7 +148,7 @@ const modeOptions = [
       >
         Session complete
       </h2>
-      <dl class="grid w-full grid-cols-2 gap-2">
+      <dl class="grid w-full grid-cols-2 gap-2 phone-wide:sheet-split-body phone-wide:auto-rows-fr">
         <StatTile
           labelExpr="'Correct'"
           valueExpr="correctAnswers"

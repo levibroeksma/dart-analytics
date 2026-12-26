@@ -11,6 +11,9 @@
  * @param {string} [gameTitle] Static header title
  * @param {string} [gameTitleExpr] Alpine `x-text` title; wins over `gameTitle`
  * @param {string} [gameSubtitleExpr] Alpine `x-text` mono line under the title
+ * @param {string} [gameDetailExpr] Alpine text after the subtitle, on a phone on its side only
+ * @param {string} [coveredExpr] Alpine expression: the screen shows with its values covered and takes no input; default a game waiting for its open session
+ * @param {string} [titleCoveredExpr] Alpine expression: a loading block covers the title
  * @param {string} [exitDescription] Overrides ExitModal's default "recorded as abandoned" copy
  * @param {boolean} [phoneWide=true] The page has the layout for a phone on its side: scores left, input right
  * @slot header-end Right of the title (the countdown pill); the 44px box keeps the title centred when empty
@@ -20,10 +23,21 @@ interface Props {
   gameTitle?: string;
   gameTitleExpr?: string;
   gameSubtitleExpr?: string;
+  gameDetailExpr?: string;
+  coveredExpr?: string;
+  titleCoveredExpr?: string;
   exitDescription?: string;
   phoneWide?: boolean;
   [key: string]: unknown;
 }
+
+/**
+ * True while a game's screen stands in for the session the server has yet to
+ * confirm. Read through `$data`, as Quick Subtract has no such state;
+ * `Boolean` because Alpine sets an attribute whose value is undefined.
+ */
+const waitingForSessionExpr =
+  "Boolean($data.loadingReconciliation && $data.hasActiveSession)";
 
 // Props
 const {
@@ -31,6 +45,9 @@ const {
   gameTitle,
   gameTitleExpr,
   gameSubtitleExpr,
+  gameDetailExpr,
+  coveredExpr = waitingForSessionExpr,
+  titleCoveredExpr,
   exitDescription,
   phoneWide = true,
   ...props
@@ -53,14 +70,6 @@ import { bugReportsEnabled } from "@lib/bug-report/enabled";
 import ExitIcon from "@icons/exit.svg";
 
 // Styles
-/**
- * True while the game's screen shows with its values covered. Read through
- * `$data`: the routine and Quick Subtract scopes have no such state. The
- * `Boolean` matters there: Alpine binds an undefined value as an empty
- * attribute, and an empty `inert` blocks the page.
- */
-const coveredExpr =
-  "Boolean($data.loadingReconciliation && $data.hasActiveSession)";
 /** With the bug button in the corner, a visible clock pill moves the title to the left. */
 const titleBoxClass = cn(
   "flex min-w-0 flex-1 flex-col items-center text-center",
@@ -69,6 +78,9 @@ const titleBoxClass = cn(
 );
 const titleClass =
   "max-w-full truncate font-display text-sm leading-tight tracking-wider text-foreground";
+const titleCover = titleCoveredExpr
+  ? { ":class": `(${titleCoveredExpr}) && 'loading-block'` }
+  : {};
 ---
 
 <BaseLayout
@@ -105,16 +117,22 @@ const titleClass =
             {gameTitleExpr ? (
               <h1
                 class={titleClass}
+                {...titleCover}
                 x-text={gameTitleExpr}
               />
             ) : gameTitle ? (
               <h1 class={titleClass}>{gameTitle}</h1>
             ) : null}
             {gameSubtitleExpr && (
-              <p
-                class="max-w-full truncate font-mono text-eyebrow leading-tight text-muted-foreground"
-                x-text={gameSubtitleExpr}
-              />
+              <p class="max-w-full truncate font-mono text-eyebrow leading-tight text-muted-foreground">
+                <span x-text={gameSubtitleExpr} />
+                {gameDetailExpr && (
+                  <span
+                    class="hidden uppercase phone-wide:inline"
+                    x-text={`${gameDetailExpr} && '\u00a0· ' + ${gameDetailExpr}`}
+                  />
+                )}
+              </p>
             )}
           </div>
           <div class="flex min-w-11 shrink-0 justify-end gap-2">

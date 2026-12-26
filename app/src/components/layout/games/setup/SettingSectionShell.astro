@@ -1,13 +1,21 @@
 ---
 /**
  * Titled card wrapping a setup form's setting controls.
+ * @param {string} [bodyClass] Extra classes on the box around the controls
  */
 interface Props {
+  bodyClass?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { ...props }: Props = Astro.props;
+const { bodyClass, ...props }: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const controlsClass = cn("flex flex-col gap-2", bodyClass);
 ---
 
 <div
@@ -15,7 +23,7 @@ const { ...props }: Props = Astro.props;
   {...props}
 >
   <h2 class="font-display text-card-title">Settings</h2>
-  <fieldset class="flex flex-col gap-2">
+  <fieldset class={controlsClass}>
     <slot />
   </fieldset>
 </div>
