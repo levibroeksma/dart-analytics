@@ -44,3 +44,6 @@ export type BoardSegment = {
 
 /** A pager slot: a 1-based page number, or an ellipsis standing for the pages it hides. */
 export type PageItem = number | "…";
+
+/** What a seat card holds beside its score: stat tiles, a table, or mark rows. */
+export type ScoreboardContent = "tiles" | "table" | "marks";

@@ -46,6 +46,17 @@ describe("phone-wide play layout (static source)", () => {
     },
   );
 
+  it("gives mark rows columns of their own, and fills the card with them", () => {
+    expect(game("MarksPlayScreen")).toMatch(/^ {2}marks$/m);
+    expect(game("SeatedPlayScreen")).toContain(
+      'marks ? "marks" : hasRows ? "table" : "tiles"',
+    );
+    const rows = game("MarkRows");
+    for (const part of ["", "-row", "-label", "-pip"])
+      expect(rows).toContain(`phone-wide:marks-fit${part}`);
+    expect(rows).toContain("'--rows': ${rowsExpr}.length");
+  });
+
   it("runs the header over the full width", () => {
     const layout = read("src/layouts/GameLayout.astro");
     expect(layout).toMatch(/max-w-lg flex-col phone-wide:max-w-none/);

@@ -492,6 +492,7 @@
   --grid-template-columns-scoreboard: 1.3fr 1fr;
   --grid-template-columns-scoreboard-wide: 1.12fr 1fr;
   --grid-template-columns-scoreboard-rows: 0.7fr 1fr;
+  --grid-template-columns-scoreboard-marks: 1fr 2fr;
   --grid-template-rows-fill: minmax(0, 1fr) auto;
 
   --animate-sheet-in: sheet-in 300ms var(--ease-out);
@@ -864,6 +865,35 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   column-gap: 1.25rem;
+}
+
+/*
+ * Mark rows that share the height of their card, `--rows` of them. A row stops
+ * growing at 2rem, and at the width where its longest label still fits beside
+ * the dots; `--opponent-dots` is the room a second seat's dots take.
+ */
+@utility marks-fit {
+  flex: 1;
+  container-type: size;
+}
+
+@utility marks-fit-row {
+  --mark-row: min(
+    2rem,
+    100cqh / var(--rows, 9),
+    (100cqw - 1.25rem - var(--opponent-dots, 0rem)) / 4
+  );
+  height: var(--mark-row);
+}
+
+@utility marks-fit-label {
+  font-size: calc(var(--mark-row) * 0.62);
+  line-height: 1.2;
+}
+
+@utility marks-fit-pip {
+  width: calc(var(--mark-row) * 0.45);
+  height: calc(var(--mark-row) * 0.45);
 }
 
 @utility sheet-split-body {
