@@ -1,0 +1,1 @@
+On a phone on its side, the card with mark rows (Cricket, Tactics, Mickey Mouse) gives the score one third and the rows two thirds, and the rows grow to fill the height (`marks-fit`), with larger labels and dots. Tables keep their own columns D0673.

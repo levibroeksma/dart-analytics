@@ -9,20 +9,22 @@
  * @param {boolean} [isTarget] Which of `target` / `score` drives the big value
  * @param {string} [caption] Mono eyebrow under the big value (e.g. "DARTS USED")
  * @param {string} [captionExpr] Alpine expression that replaces `caption` when it reads non-empty
- * @param {boolean} [rows=false] The right column holds a table: it gets the wider column on a phone on its side
+ * @param {ScoreboardContent} [content="tiles"] What the right column holds; sets the columns on a phone on its side
  * @param {string} [class] Extra classes
  * @slot above Over the big value
  * @slot route Under the big value — a `RouteChips`
  * @slot default Right column: stat tiles or mark rows
  * @slot progress Right column, after the default slot
  */
+import type { ScoreboardContent } from "@lib/types";
+
 interface Props {
   score?: string;
   target?: string;
   isTarget?: boolean;
   caption?: string;
   captionExpr?: string;
-  rows?: boolean;
+  content?: ScoreboardContent;
   class?: string;
 }
 
@@ -33,12 +35,13 @@ const {
   isTarget = true,
   caption,
   captionExpr,
-  rows = false,
+  content = "tiles",
   class: classNameProp = "",
 }: Props = Astro.props;
 
 // Lib
 import { cn } from "@client/cn";
+import { scoreboardColumns } from "@lib/ui/scoreboard-columns";
 
 // Data
 const valueExpr = isTarget ? target : score;
@@ -46,9 +49,7 @@ const valueExpr = isTarget ? target : score;
 // Styles
 const className = cn(
   "glass grid min-h-2/5 max-h-2/5 flex-1 grid-cols-scoreboard grid-rows-1 rounded-3xl p-5 phone-wide:max-h-none phone-wide:px-4 phone-wide:py-3.5",
-  rows
-    ? "phone-wide:grid-cols-scoreboard-rows"
-    : "phone-wide:grid-cols-scoreboard-wide",
+  scoreboardColumns(content),
   classNameProp,
 );
 ---

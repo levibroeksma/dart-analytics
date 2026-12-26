@@ -55,6 +55,14 @@ describe("cn", () => {
       "px-safe pb-home-bar",
     );
     expect(cn("pb-2", "pb-above-bars")).toBe("pb-above-bars");
+    expect(cn("text-sm size-2", "marks-fit-label")).toBe(
+      "size-2 marks-fit-label",
+    );
+    expect(cn("grid-cols-scoreboard", "grid-cols-scoreboard-marks")).toBe(
+      "grid-cols-scoreboard-marks",
+    );
+    expect(cn("h-6", "marks-fit-row")).toBe("marks-fit-row");
+    expect(cn("size-2", "marks-fit-pip")).toBe("marks-fit-pip");
     expect(cn("flex flex-1", "play-loading")).toBe("flex flex-1 play-loading");
     expect(cn("flex", "loading-block")).toBe("flex loading-block");
     expect(cn("fixed", "bottom-above-nav")).toBe("fixed bottom-above-nav");
