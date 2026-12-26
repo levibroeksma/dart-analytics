@@ -290,6 +290,8 @@ For data-heavy pages:
 
 Every dynamic part of a component has a skeleton at its loaded size, and lists render their known (or last) row count while loading, so nothing jumps on hydration (D0582).
 
+A play page needs no skeleton markup of its own. While `playInit` asks the server which session is open, it resumes this device's stored record, and `GameLayout` covers the real screen with `play-loading` and makes it inert. Without a usable record the page says "Loading..." (2026-12-26) [pending:play-page-loading-blocks].
+
 Details: `00-Overview.md`.
 
 ---

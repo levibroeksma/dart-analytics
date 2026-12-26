@@ -116,6 +116,35 @@ export function resumeVersionedEngine<TConfig, TEngine>(
   return isEngine(engine) ? engine : null;
 }
 
+/**
+ * Shows this device's own record of the game while the server is asked which
+ * session is open, so the page draws the game's real screen with its values
+ * covered (`play-loading`) and nothing moves once they show. It takes no
+ * input until then. Skipped for a complete game, which goes straight to its
+ * results, and without a readable record, whose fate reconciliation decides.
+ */
+function previewStoredGame<
+  TConfig,
+  TEngine extends GameEngine<DartObservation, unknown>,
+  TResults,
+>(
+  context: PlayLifecycleContext<TConfig, TEngine, TResults>,
+  gameTypeKey: string,
+  resumeEngine: (game: PlayStoreContext<TConfig>["game"]) => TEngine | null,
+): void {
+  const { game } = context.$store;
+  const record = game.recordFor(gameTypeKey);
+  if (!record || !game.select(record.sessionId)) return;
+  try {
+    const engine = resumeEngine(game);
+    if (!engine || engine.isComplete()) return;
+    context.engine = engine;
+    context.hasActiveSession = true;
+  } catch {
+    return;
+  }
+}
+
 export async function playInit<
   TConfig,
   TEngine extends GameEngine<DartObservation, unknown>,
@@ -127,6 +156,7 @@ export async function playInit<
   options: PlayInitOptions<TConfig, TEngine> = {},
 ): Promise<void> {
   context.loadingReconciliation = true;
+  previewStoredGame(context, gameTypeKey, resumeEngine);
   try {
     const activeSessions = await fetchActiveSessions();
     const result = await reconcileActiveSession(
@@ -136,20 +166,16 @@ export async function playInit<
     );
 
     context.reconciliationFailed = false;
+    context.hasActiveSession = false;
+    context.engine = null;
 
-    if (result.action !== "match" || !result.activeSession) {
-      context.hasActiveSession = false;
-      return;
-    }
+    if (result.action !== "match" || !result.activeSession) return;
 
     context.$store.game.setSessionModes(result.activeSession);
 
     const config = context.$store.game.configSnapshot;
     const engine = resumeEngine(context.$store.game);
-    if (!config || !engine) {
-      context.hasActiveSession = false;
-      return;
-    }
+    if (!config || !engine) return;
     context.engine = engine;
     context.$store.game.recordFacts(engine.facts());
     options.onResumed?.(engine, config);
@@ -163,6 +189,7 @@ export async function playInit<
   } catch {
     context.reconciliationFailed = true;
     context.hasActiveSession = false;
+    context.engine = null;
   } finally {
     context.loadingReconciliation = false;
   }

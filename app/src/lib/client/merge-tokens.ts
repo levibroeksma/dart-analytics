@@ -169,6 +169,7 @@ export const UTILITY_GROUPS: Readonly<Record<string, string | null>> = {
   "target-key-ring": null,
   "tip-slide-out": null,
   "tip-slide-in": null,
+  "play-loading": null,
   "pip-on": null,
   "board-dim": null,
   "highlight-glow": null,

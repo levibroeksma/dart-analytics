@@ -53,6 +53,11 @@ import { bugReportsEnabled } from "@lib/bug-report/enabled";
 import ExitIcon from "@icons/exit.svg";
 
 // Styles
+/**
+ * True while the game's screen shows with its values covered. Read through
+ * `$data`: the routine and Quick Subtract scopes have no such state.
+ */
+const coveredExpr = "$data.loadingReconciliation && $data.hasActiveSession";
 /** With the bug button in the corner, a visible clock pill moves the title to the left. */
 const titleBoxClass = cn(
   "flex min-w-0 flex-1 flex-col items-center text-center",
@@ -73,6 +78,8 @@ const titleClass =
   >
     <div
       class="flex min-h-0 flex-1 flex-col"
+      :class={`(${coveredExpr}) && 'play-loading'`}
+      :aria-busy={coveredExpr}
       {...props}
     >
       <div class="shrink-0 px-4 pt-2 phone-wide:px-safe phone-wide:pt-0">
@@ -113,7 +120,10 @@ const titleClass =
           </div>
         </header>
       </div>
-      <main class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-4 pt-1.5 pb-7.5 phone-wide:px-safe phone-wide:pb-home-bar">
+      <main
+        class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-4 pt-1.5 pb-7.5 phone-wide:px-safe phone-wide:pb-home-bar"
+        :inert={coveredExpr}
+      >
         <slot />
       </main>
     </div>
