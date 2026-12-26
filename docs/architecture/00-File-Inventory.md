@@ -1102,7 +1102,7 @@ Registered for discoverability, not as reading material — the contract lives i
 | ---- | ------- | ------ |
 | `app/src/components/layout/training/routines/RoutineReadyGate.astro` | The routine's one "Are you ready?" gate: step list plus inline `SlideToStart`, the audio-unlock gesture (D454, 2026-10-13) | canonical |
 | `app/src/components/layout/training/routines/RoutineCompletionStates.astro` | The routine play page's shared per-step completion states — finish confirm, failed upload, saving (2026-10-21) | canonical |
-| `app/src/components/layout/training/exercises/StepLoadingPanel.astro` | The exercise screen under loading blocks between two routine steps (2026-12-26) [pending:training-on-a-phone-on-its-side] | canonical |
+| `app/src/components/layout/training/exercises/StepLoadingPanel.astro` | The exercise screen under loading blocks between two routine steps (2026-12-26) D0675 | canonical |
 | `app/src/components/layout/training/routines/GameStepPanel.astro` | One routine game step on the play page: game scope, subtitle, slot, completion states (2026-12-24) | canonical |
 | `app/src/components/ui/SectionRing.astro` | Sectioned progress ring around a square board (Warm-Up spotlight; 2026-10-13) | canonical |
 | `app/src/lib/training/routines/routine-header.ts` | `routineHeader()` — pure header title / subtitle / clock for the routine play page (D454, 2026-10-13) | canonical |
