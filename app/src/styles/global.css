@@ -411,6 +411,9 @@
   --text-title: 1.625rem;
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: 0.02em;
+  --text-title-lg: 1.75rem;
+  --text-title-lg--line-height: 1.2;
+  --text-title-lg--letter-spacing: 0.02em;
   --text-value: 1.875rem;
   --text-value--line-height: 1;
   --text-value--letter-spacing: 0;
@@ -503,6 +506,15 @@
   @keyframes sheet-in {
     from {
       transform: translateY(calc(100% + 1.75rem + env(safe-area-inset-bottom)));
+    }
+  }
+
+  --animate-window-in: window-in 240ms var(--ease-out);
+
+  @keyframes window-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
     }
   }
 
@@ -1258,6 +1270,67 @@
   box-shadow: 0 -0.0625rem 0 var(--border);
 }
 
+/*
+ * A `.catalog-rows` list in columns, each column its own card: the cards are
+ * the list's `.catalog-column` children, drawn behind the rows, one for each
+ * of the first `--columns` rows that show. A thrown dart is cut off at the
+ * edge of its own card, so it never crosses the next one.
+ */
+@utility catalog-columns {
+  --columns: 2;
+  --row-line: 0;
+  --column-width: calc(
+    (100% - (var(--columns) - 1) * 0.75rem) / var(--columns)
+  );
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: 2.75rem;
+  overflow: clip;
+  border-width: 0;
+  background: none;
+  backdrop-filter: none;
+
+  & > .catalog-row {
+    @apply row-rule;
+    position: relative;
+  }
+
+  & > .catalog-row:has(> .card-dart-throw) {
+    clip-path: inset(-0.0625rem -1rem 0);
+  }
+
+  & > .catalog-column {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--column) * (var(--column-width) + 0.75rem));
+    width: var(--column-width);
+  }
+
+  & > .catalog-column:nth-child(1),
+  &:has(
+      > .catalog-row:nth-child(2 of .catalog-row:not([style*="display: none"]))
+    )
+    > .catalog-column:nth-child(2) {
+    display: block;
+  }
+
+  @media (min-width: 70.5rem) {
+    &:where([data-tablet] *) {
+      --columns: 3;
+    }
+
+    &:where([data-tablet] *):has(
+        > .catalog-row:nth-child(
+            3 of .catalog-row:not([style*="display: none"])
+          )
+      )
+      > .catalog-column:nth-child(3) {
+      display: block;
+    }
+  }
+}
+
 @utility pb-home-bar {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
@@ -1978,23 +2051,52 @@
   }
 
   .catalog-rows {
-    @apply glass flex flex-col rounded-2xl px-4;
-    @apply phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-8 phone-wide:overflow-clip;
     --row-line: var(--hairline);
+    @apply glass flex flex-col rounded-2xl px-4;
+    @apply tablet:catalog-columns phone-wide:catalog-columns;
+  }
 
-    @variant phone-wide {
-      --row-line: 0;
+  .catalog-column {
+    @apply glass hidden rounded-2xl;
+    --column: 0;
+
+    &:nth-child(2) {
+      --column: 1;
+    }
+
+    &:nth-child(3) {
+      --column: 2;
     }
   }
 
   .catalog-row {
     @apply flex items-center gap-2 py-3.5 text-foreground;
-    @apply phone-wide:row-rule;
+    @apply tablet:py-4;
   }
 
   .catalog-row:focus-visible {
     outline: 0.125rem solid var(--accent);
     outline-offset: 0.125rem;
+  }
+
+  .catalog-row-body {
+    @variant tablet {
+      container-type: inline-size;
+    }
+
+    @variant phone-wide {
+      container-type: inline-size;
+    }
+  }
+
+  .tag-room {
+    @apply tablet:min-h-12.25 tablet:content-start phone-wide:min-h-12.25 phone-wide:content-start;
+  }
+
+  .tag-room-narrow {
+    @container (width < 19.625rem) {
+      @apply tablet:min-h-12.25 tablet:content-start phone-wide:min-h-12.25 phone-wide:content-start;
+    }
   }
 
   .catalog-rows > .catalog-row:not([style*="display: none"]) ~ .catalog-row {

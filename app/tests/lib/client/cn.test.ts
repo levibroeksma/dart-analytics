@@ -162,6 +162,15 @@ describe("cn", () => {
     );
   });
 
+  it("lets the tablet title size and window animation replace their phone ones", () => {
+    expect(cn("text-title text-foreground", "text-title-lg")).toBe(
+      "text-foreground text-title-lg",
+    );
+    expect(cn("animate-sheet-in", "animate-window-in")).toBe(
+      "animate-window-in",
+    );
+  });
+
   it("no longer registers the retired card-stack slabs", () => {
     expect(UTILITY_GROUPS).not.toHaveProperty("stack-slab-1");
     expect(UTILITY_GROUPS).not.toHaveProperty("stack-slab-2");

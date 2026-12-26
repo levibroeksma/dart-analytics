@@ -545,6 +545,26 @@ function cardRulesets(
   return [card.rulesetVersionKey, ...siblings];
 }
 
+/**
+ * Cards without a DartBot pill whose game shows three catalog tags. In a
+ * narrow column those pills take two lines, so the row keeps that room while
+ * the tags load. The test holds this against the catalog tag seed.
+ */
+export const THREE_TAG_CARDS: ReadonlySet<RulesetVersionKey> =
+  new Set<RulesetVersionKey>([
+    "AROUND_THE_CLOCK_V3",
+    "OVERS_V1",
+    "HIGH_AND_LOW_V1",
+    "KNOCKOUT_V1",
+    "FOLLOW_THE_LEADER_V1",
+    "STEEPLECHASE_V1",
+    "WARFARE_V1",
+    "PRISONER_V1",
+    "GOLF_DARTS_V1",
+    "DOLF_V1",
+    "SNOOKER_DARTS_V1",
+  ]);
+
 /** How many seats a card's setup can create, from the session seat limits (`SEAT_FLOORS`/`SEAT_CAPS`), not the catalog Format tags. */
 export function cardPlayers(
   card: GameCardDescriptor,

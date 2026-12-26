@@ -2,19 +2,29 @@
 /**
  * Opens a page's `FilterSheet` (`openSheet()`), with a badge counting the
  * applied filters (`filterCount()`), both from the host scope.
+ * @param {string} [class] Extra classes for the button
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
 
 // Components
 import Button from "@components/forms/Button.astro";
 
 // Icons
 import SlidersIcon from "@icons/sliders.svg";
+
+// Lib
+import { cn } from "@client/cn";
 ---
 
 <Button
   variant="sheet-raised"
   loadingExpr="false"
-  class="h-10 rounded-lg px-3.5"
+  class={cn("h-10 rounded-lg px-3.5", classNameProp)}
   @click="openSheet()"
 >
   <SlidersIcon

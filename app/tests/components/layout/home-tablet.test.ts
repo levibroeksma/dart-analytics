@@ -36,7 +36,6 @@ describe("tablet layout (static source)", () => {
   });
 
   it.each([
-    "src/pages/games/index.astro",
     "src/pages/training/index.astro",
     "src/pages/statistics/index.astro",
     "src/pages/profile/index.astro",
