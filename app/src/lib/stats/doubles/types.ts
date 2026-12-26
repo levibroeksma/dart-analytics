@@ -37,27 +37,6 @@ export type DoublesTrainingCard = {
   rows: DoublesTrainingRow[];
 };
 
-/** How a Doubles hero verdict is coloured. */
-export type VerdictTone = "good" | "bad" | "neutral";
-
-/** The hero of the Doubles section; `total` counts every dart, `comparison` is `null` until two full groups of darts exist. */
-export type RoutineDoublesHero = {
-  total: string;
-  scope: string;
-  rate: string;
-  verdict: string;
-  tone: VerdictTone;
-  comparison: {
-    distance: string;
-    change: string;
-    previousRate: string;
-    previousDistance: string;
-    marker: number | null;
-    sentence: string;
-  } | null;
-  untilComparison: { count: string; width: number; sentence: string } | null;
-};
-
 /** One figure of the Best double card: the double and its two captions. */
 export type BestDoubleFigure = { name: string; value: string; detail: string };
 
@@ -90,15 +69,4 @@ export type DoublesDriftView = {
   text: string;
   spread: string;
   mark: { radius: number; x: number; y: number } | null;
-};
-
-/** One share of a whole, as text and as a bar width in percent. */
-export type DoublesShare = { name: string; share: string; width: number };
-
-/** One dart of the visit; `best` marks the dart with the highest hit rate. */
-export type DartInVisit = {
-  name: string;
-  rate: string;
-  width: number;
-  best: boolean;
 };

@@ -1,25 +1,17 @@
 import { zoneCentroid } from "@lib/game/board/board-geometry.module";
-import { DOUBLES_GROUP_DARTS, DOUBLES_VERDICT_MM } from "@lib/stats/constants";
+import {
+  compareGroups,
+  median,
+  VISIT_DARTS,
+} from "@modules/stats/skill-progress.module";
 import type { BoardPoint } from "@lib/types";
 import type {
   DoubleCountRow,
   DoubleDartRow,
   DoublesProgress,
-  DoublesVerdict,
   DoublesWindow,
+  SkillComparison,
 } from "@modules/types";
-
-/** The darts of a visit, first to third. */
-const VISIT_DARTS = [1, 2, 3] as const;
-
-function median(values: readonly number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = sorted.length >> 1;
-  return sorted.length % 2 === 1
-    ? sorted[middle]!
-    : (sorted[middle - 1]! + sorted[middle]!) / 2;
-}
 
 /** Millimetres from the centre of the intended double, or `null` without a landing point. */
 function offsetOf(row: DoubleDartRow): BoardPoint | null {
@@ -41,32 +33,11 @@ export function doublesWindow(rows: readonly DoubleDartRow[]): DoublesWindow {
   };
 }
 
-function verdictOf(
-  latest: DoublesWindow,
-  previous: DoublesWindow,
-): DoublesVerdict | null {
-  if (latest.medianMm === null || previous.medianMm === null) return null;
-  const closer = previous.medianMm - latest.medianMm;
-  if (closer >= DOUBLES_VERDICT_MM) return "BETTER";
-  return closer <= -DOUBLES_VERDICT_MM ? "WORSE" : "SAME";
-}
-
-/**
- * The latest group of darts at doubles against the group before it. `rows`
- * are newest first; below two full groups every row is the latest group and
- * there is nothing to compare with.
- */
+/** The latest group of darts at doubles against the group before it; `rows` are newest first. */
 export function compareDoubles(
   rows: readonly DoubleDartRow[],
-): Pick<DoublesProgress, "latest" | "previous" | "verdict"> {
-  if (rows.length < 2 * DOUBLES_GROUP_DARTS) {
-    return { latest: doublesWindow(rows), previous: null, verdict: null };
-  }
-  const latest = doublesWindow(rows.slice(0, DOUBLES_GROUP_DARTS));
-  const previous = doublesWindow(
-    rows.slice(DOUBLES_GROUP_DARTS, 2 * DOUBLES_GROUP_DARTS),
-  );
-  return { latest, previous, verdict: verdictOf(latest, previous) };
+): SkillComparison<DoublesWindow> {
+  return compareGroups(rows, doublesWindow);
 }
 
 function sumDarts(rows: readonly DoubleCountRow[]): number {

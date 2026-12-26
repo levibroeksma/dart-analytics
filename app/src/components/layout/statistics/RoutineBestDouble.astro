@@ -5,10 +5,9 @@
  * folds out every double, sorted by rate or by hits. Reads `open` of
  * `routineDoublesSection()`.
  */
-import Button from "@components/forms/Button.astro";
-import ChevronDownIcon from "@icons/chevron-down.svg";
 import RoutineBestFigures from "./RoutineBestFigures.astro";
 import RoutineDoublesList from "./RoutineDoublesList.astro";
+import RoutineFoldButton from "./RoutineFoldButton.astro";
 
 // Styles
 const eyebrow =
@@ -21,21 +20,7 @@ const eyebrow =
       <h3 class="font-display text-base tracking-wide">Best double</h3>
       <span class={eyebrow}>All darts</span>
     </div>
-    <Button
-      variant="ghost"
-      class="inset-well size-7 cursor-pointer rounded-full p-0 text-foreground"
-      loadingExpr="false"
-      ariaLabel="All doubles"
-      :aria-expanded="open ? 'true' : 'false'"
-      :disabled="loading"
-      @click="open = !open"
-    >
-      <ChevronDownIcon
-        slot="iconBefore"
-        class="size-3.5 transition-transform duration-300"
-        :class="open && 'rotate-180'"
-      />
-    </Button>
+    <RoutineFoldButton label="All doubles" />
   </div>
   <RoutineBestFigures />
   <div

@@ -1,0 +1,30 @@
+---
+/**
+ * The sideways drift of one segment: 30 mm either side of its middle line,
+ * the segment's own width at the treble lit, and the neighbours' misses
+ * below. Reads `row.track` of `RoutineDriftRows.astro`.
+ */
+import StatText from "./StatText.astro";
+---
+
+<div class="flex flex-col gap-2.5">
+  <div
+    class="relative h-2 rounded-full bg-foreground/10"
+    :class="loading && 'animate-pulse'"
+  >
+    <template x-if="!loading">
+      <div>
+        <span class="absolute inset-y-0 inset-x-1/4 bg-accent/40"></span>
+        <span class="absolute -inset-y-1 left-1/2 w-px bg-foreground/60"></span>
+        <span
+          class="absolute top-1/2 size-3.5 -translate-1/2 rounded-full border-2 border-surface bg-accent"
+          :style="`left:${row.track.marker}%`"
+        ></span>
+      </div>
+    </template>
+  </div>
+  <div class="flex justify-between font-mono text-eyebrow text-muted-foreground">
+    <StatText text="row.track.left" />
+    <StatText text="row.track.right" />
+  </div>
+</div>

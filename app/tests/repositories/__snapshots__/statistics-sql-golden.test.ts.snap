@@ -866,6 +866,23 @@ exports[`statistics readers rendered SQL > routine doubles > findRoutineDoubleCo
 ]
 `;
 
+exports[`statistics readers rendered SQL > routine doubles > findRoutineSwitchingDarts 1`] = `
+[
+  {
+    "params": [
+      "0190a000-0000-7000-8000-000000000001",
+      "VISUAL_BOARD",
+      "COMPLETED",
+      "ABANDONED",
+      "0190a000-0000-7000-8000-000000000001",
+      "SWITCHING",
+      600,
+    ],
+    "sql": "select "v_stats_routine_step_facts"."exercise_type_key", concat_ws(':', "v_game_replay"."stage_id", "v_game_replay"."turn_sequence"), "v_game_replay"."dart_number", "v_game_replay"."intended_target_number", "v_game_replay"."intended_zone_key", "v_game_replay"."hit_target_number", "v_game_replay"."hit_zone_key", "v_game_replay"."location_x", "v_game_replay"."location_y" from "v_game_replay" inner join "v_stats_routine_step_facts" on "v_game_replay"."session_id" = "v_stats_routine_step_facts"."session_id" where ("v_stats_routine_step_facts"."player_id" = $1 and "v_stats_routine_step_facts"."input_mode_key" = $2 and "v_stats_routine_step_facts"."status_key" in ($3, $4) and "v_game_replay"."player_id" = $5 and "v_stats_routine_step_facts"."exercise_type_key" in ($6) and "v_game_replay"."intended_target_number" is not null and "v_game_replay"."dart_number" is not null) order by "v_stats_routine_step_facts"."completed_at" desc, "v_game_replay"."session_id" desc, "v_game_replay"."stage_sequence" desc, "v_game_replay"."turn_sequence" desc, "v_game_replay"."dart_number" desc limit $7",
+  },
+]
+`;
+
 exports[`statistics readers rendered SQL > routine doubles > findStepRowsOfSessions 1`] = `
 [
   {

@@ -142,6 +142,7 @@ export {
   type GameSessionListResponseData,
   type GameVariationsResponseData,
   type DoublesProgressResponseData,
+  type SwitchingProgressResponseData,
   type ReplayPageSchemaData,
   ReplaySessionIdParam,
   type TrainedRoutineListResponseData,

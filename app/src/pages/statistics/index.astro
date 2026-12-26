@@ -16,6 +16,7 @@ import TrackGamesStatsOverview from "@components/layout/games/statistics/TrackGa
 import HeatmapStatsOverview from "@components/layout/games/statistics/HeatmapStatsOverview.astro";
 import GameVariationSelect from "@components/layout/games/statistics/GameVariationSelect.astro";
 import RoutineDoubles from "@components/layout/statistics/RoutineDoubles.astro";
+import RoutineSwitching from "@components/layout/statistics/RoutineSwitching.astro";
 import {
   ACE_LAYOUTS,
   CHECKOUT_LAYOUTS,
@@ -123,7 +124,10 @@ const scope = `{ tab: $store.routineStats.initialTab, game: ${JSON.stringify(gam
         </template>
       </div>
       <template x-if="tab === 'routines'">
-        <RoutineDoubles />
+        <div class="flex flex-col gap-6">
+          <RoutineDoubles />
+          <RoutineSwitching />
+        </div>
       </template>
     </div>
   </div>

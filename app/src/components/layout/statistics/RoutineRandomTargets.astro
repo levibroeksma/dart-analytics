@@ -1,0 +1,48 @@
+---
+/**
+ * Random Targets card of the Switching section: its singles, the bull and
+ * its full visits, which fit none of the three aims; a hint before the first
+ * dart. Reads `randomTargets` of `routineSwitchingSection()`.
+ */
+import StatText from "./StatText.astro";
+---
+
+<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+  <div>
+    <h3 class="font-display text-base tracking-wide">Random Targets</h3>
+    <p class="mt-1 text-xs text-muted-foreground">
+      Singles, the bull and visits that mix targets
+    </p>
+  </div>
+  <template x-if="randomTargets.length === 0">
+    <p class="inset-well rounded-xl p-3 text-body-sm leading-normal text-muted-foreground">
+      <StatText
+        text="'Play Random Targets in a routine to see your singles, bull and full visits here.'"
+        wrap
+      />
+    </p>
+  </template>
+  <template x-if="randomTargets.length > 0">
+    <div class="grid grid-cols-3 gap-2">
+      <template
+        x-for="figure in randomTargets"
+        :key="figure.label"
+      >
+        <div class="inset-well flex min-w-0 flex-col gap-2 rounded-xl p-3">
+          <span
+            class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+            x-text="figure.label"
+          ></span>
+          <span
+            class="font-display text-base"
+            x-text="figure.rate"
+          ></span>
+          <span
+            class="text-caption text-muted-foreground"
+            x-text="figure.detail"
+          ></span>
+        </div>
+      </template>
+    </div>
+  </template>
+</div>

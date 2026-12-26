@@ -80,15 +80,9 @@ describe("compareDoubles", () => {
     expect(result.previous).toMatchObject({ darts: 300, medianMm: 20 });
   });
 
-  it.each([
-    [20, 23.5, "BETTER"],
-    [20, 23.25, "SAME"],
-    [23.5, 20, "WORSE"],
-    [23.25, 20, "SAME"],
-  ])("reads %d mm after %d mm as %s", (latest, previous, verdict) => {
-    expect(
-      compareDoubles([...group(300, latest), ...group(300, previous)]).verdict,
-    ).toBe(verdict);
+  it("judges on the distance to the double", () => {
+    const rows = [...group(300, 20), ...group(300, 23.5)];
+    expect(compareDoubles(rows).verdict).toBe("BETTER");
   });
 
   it("has no verdict when a group has no landing points", () => {

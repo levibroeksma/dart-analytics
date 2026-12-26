@@ -1,0 +1,82 @@
+---
+/**
+ * Targets with their hit rate and drift: a segment on a track between its
+ * two neighbours, with the segment's own width lit; a double, treble or the
+ * bull as a point beside its centre, in millimetres.
+ * @param {string} rows Alpine expression for the `SwitchingDriftRow[]`
+ */
+import RoutineDriftTrack from "./RoutineDriftTrack.astro";
+import StatText from "./StatText.astro";
+
+interface Props {
+  rows: string;
+}
+
+// Props
+const { rows }: Props = Astro.props;
+---
+
+<div class="flex flex-col gap-3">
+  <template
+    x-for={`row in ${rows}`}
+    :key="row.name"
+  >
+    <div class="inset-well flex items-center gap-3 rounded-xl p-3">
+      <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+        <div class="flex items-baseline gap-2">
+          <span class="font-display text-lg">
+            <StatText text="row.name" />
+          </span>
+          <span class="text-body-sm font-semibold">
+            <StatText text="row.rate" />
+          </span>
+          <span
+            class="text-caption text-muted-foreground"
+            x-show="row.track === null"
+            x-cloak
+            x-text="row.detail"
+          ></span>
+          <template x-if="row.track">
+            <span class="ml-auto text-body-sm text-muted-foreground">
+              <StatText text="row.text" />
+            </span>
+          </template>
+        </div>
+        <template x-if="row.track">
+          <RoutineDriftTrack />
+        </template>
+        <template x-if="!row.track">
+          <span
+            class="text-body-sm text-muted-foreground"
+            x-text="row.text"
+          ></span>
+        </template>
+      </div>
+      <svg
+        viewBox="-16 -16 32 32"
+        class="size-12 shrink-0"
+        x-show="row.point"
+        x-cloak
+        aria-hidden="true"
+      >
+        <circle
+          r="15.5"
+          fill="var(--inset-bg)"
+          stroke="var(--border-strong)"
+          stroke-width=".5"
+        ></circle>
+        <path
+          d="M-15.5 0H15.5M0-15.5V15.5"
+          stroke="var(--border-strong)"
+          stroke-width=".5"
+        ></path>
+        <circle
+          :cx="row.point?.x ?? 0"
+          :cy="row.point?.y ?? 0"
+          r="2.4"
+          fill="var(--accent)"
+        ></circle>
+      </svg>
+    </div>
+  </template>
+</div>

@@ -39,6 +39,7 @@ vi.mock("@repositories/statistics.repository", () => ({
   findStepFoldRows: vi.fn(),
   findStepScopeDartCount: vi.fn(),
   findRoutineDoubleCounts: vi.fn(),
+  findRoutineSwitchingDarts: vi.fn(),
   findLatestRoutineDoubleDarts: vi.fn(),
   findRoutineCheckoutSessionIds: vi.fn(),
   findX01RowsOfSessions: vi.fn(),
@@ -48,6 +49,7 @@ vi.mock("@repositories/statistics.repository", () => ({
 import * as repo from "@repositories/statistics.repository";
 import {
   getDoublesProgress,
+  getSwitchingProgress,
   getStatisticsOverview,
   getHomeStats,
   listGameSessions,
@@ -4152,5 +4154,33 @@ describe("getDoublesProgress", () => {
       "s2",
     ]);
     expect(repo.findSetSequences).toHaveBeenCalledWith(db, playerId);
+  });
+});
+
+describe("getSwitchingProgress", () => {
+  it("folds the player's latest darts of the switching exercises", async () => {
+    vi.mocked(repo.findRoutineSwitchingDarts).mockResolvedValue([
+      {
+        exerciseTypeKey: "SWITCHING",
+        visitKey: "v1",
+        dartNumber: 1,
+        intendedTargetNumber: 20,
+        intendedZoneKey: "TREBLE",
+        hitTargetNumber: 20,
+        hitZoneKey: "OUTER_SINGLE",
+        locationX: 0,
+        locationY: -130,
+      },
+    ]);
+    await expect(getSwitchingProgress(playerId)).resolves.toMatchObject({
+      ok: true,
+      data: { segment: { darts: 1, latest: { hits: 1 } } },
+    });
+    expect(repo.findRoutineSwitchingDarts).toHaveBeenCalledWith(
+      expect.anything(),
+      playerId,
+      expect.arrayContaining(["SWITCHING", "RANDOM_TARGETS"]),
+      50_000,
+    );
   });
 });

@@ -1,10 +1,12 @@
 ---
 /**
- * Hero of the Doubles section: the hit rate of the latest darts and a pill
+ * Hero of a skill section: the hit rate of the latest darts and a pill
  * with the verdict, over the distance scale it is judged on, or over the
- * count of darts still needed. Reads `hero` of `routineDoublesSection()`.
+ * count of darts still needed. Reads `hero` of the
+ * section's scope. The `rule` slot sits under the rate, the `detail` slot
+ * between the comparison and its scale.
  */
-import RoutineDoublesComparison from "./RoutineDoublesComparison.astro";
+import RoutineSkillComparison from "./RoutineSkillComparison.astro";
 import ShareBar from "./ShareBar.astro";
 import StatText from "./StatText.astro";
 
@@ -32,6 +34,7 @@ const pillClass =
       x-text="hero.verdict"
     ></span>
   </div>
+  <slot name="rule" />
   <template x-if="hero.untilComparison">
     <div class="inset-well flex flex-col gap-2.5 rounded-xl p-3">
       <div class={`flex justify-between ${eyebrow}`}>
@@ -49,6 +52,11 @@ const pillClass =
     </div>
   </template>
   <template x-if="hero.comparison">
-    <RoutineDoublesComparison />
+    <RoutineSkillComparison>
+      <slot
+        name="detail"
+        slot="detail"
+      />
+    </RoutineSkillComparison>
   </template>
 </div>

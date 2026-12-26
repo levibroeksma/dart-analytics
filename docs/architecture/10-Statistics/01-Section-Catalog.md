@@ -2,12 +2,12 @@
 status: canonical
 scope: architecture/statistics/sections
 read-when: adding, changing, or choosing insight sections for a statistics game page
-updated: 2026-12-25
+updated: 2026-12-26
 -->
 
 # Statistics — Section Catalog
 
-> **Version:** 1.23.0 (2026-12-25, §4 skill sections: doubles D0668; prior 1.22.0 2026-12-24, `marks` counts every run of a timed session, D0664; prior 1.21.0 2026-12-24, `training-result` reads the best run of `SINGLES_V5`, D0654; prior 1.20.0 2026-12-24, `training-result` groups `SINGLES_V4` by `target_set`, D0651; prior 1.19.0 2026-12-24, D0648: 501 standard-rules filter; prior 1.18.0 2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
+> **Version:** 1.24.0 (2026-12-26, §4.2 switching [pending:switching-split-by-aim]; prior 1.23.0 2026-12-25, §4 skill sections: doubles D0668; prior 1.22.0 2026-12-24, `marks` counts every run of a timed session, D0664; prior 1.21.0 2026-12-24, `training-result` reads the best run of `SINGLES_V5`, D0654; prior 1.20.0 2026-12-24, `training-result` groups `SINGLES_V4` by `target_set`, D0651; prior 1.19.0 2026-12-24, D0648: 501 standard-rules filter; prior 1.18.0 2026-11-26, D0572: Baseball on the Track games page; prior 1.17.0 2026-11-26, D0571: Fives page; prior 1.16.0 2026-11-25, D0569: Elimination page; prior 1.15.0 2026-11-20, D0566: Marks page; prior 1.14.0 2026-11-19, D0565: Checkout page; prior 1.13.0 2026-11-17, D563: Ace page; prior 1.12.0 D562: Track games page; prior 1.11.0 D561: Doubles Training page; prior 1.10.0 D560: near-miss distance rule; prior 1.9.0 2026-11-15, D558: 501 page layout; prior 1.8.0 2026-11-13, D556; prior 1.7.0 2026-11-12, D555; prior 1.6.12 2026-10-05, D414; prior 1.6.11 2026-10-04, D413; prior 1.6.10 2026-10-04, D412; prior 1.6.9 2026-10-04, D411; prior 1.6.8 2026-10-04, D410; prior 1.6.7 2026-10-04, D408; prior 1.6.6 2026-10-04, D407; prior 1.6.5 2026-10-04, D406; prior 1.6.4 2026-10-03, D402; prior 1.6.3 2026-10-03, D401; prior 1.6.2 2026-10-03, D399; prior 1.6.1 2026-10-03, D397; prior 1.6.0 2026-10-03, D396)
 >
 > The shared insight-section library and the section list of each game page.
 > Registry fields, tags, compute sites and the query contract are defined once in
@@ -468,7 +468,8 @@ key — `exerciseKind` only selects `step-result`'s chunk merger, so
 The Routines tab shows what is trained, not which routine was played: one
 section per skill, over every routine at once (D0668, 2026-12-25). A skill
 section has its own route under `GET skills/`, takes no period and is not a
-registry entry. Doubles is the first and so far the only one.
+registry entry. Built so far: Doubles and Switching. The comparison and the
+verdict of §4.1 are shared by every skill (`compareGroups()`).
 
 ## 4.1 Doubles
 
@@ -479,10 +480,10 @@ registry entry. Doubles is the first and so far the only one.
   `intended_target_number`. Halve-It stores its any-double darts without a
   number, so they are left out.
 - **Comparison:** the latest 300 darts against the 300 before
-  (`DOUBLES_GROUP_DARTS`), by completion time, not by date. Below 600 darts
+  (`SKILL_GROUP_DARTS`), by completion time, not by date. Below 600 darts
   every dart is one group and there is no verdict.
 - **Verdict:** the median distance in millimetres from the centre of the
-  intended double. `BETTER` from 3.5 mm closer (`DOUBLES_VERDICT_MM`),
+  intended double. `BETTER` from 3.5 mm closer (`SKILL_VERDICT_MM`),
   `WORSE` from 3.5 mm further, else `SAME`. The hit rate is the headline
   number, not the judge.
 - **Drift:** the median horizontal and vertical offset of the latest group.
@@ -497,14 +498,49 @@ registry entry. Doubles is the first and so far the only one.
   double is left out. The fold reads the latest sessions that together stay
   within `MAX_FOLD_DARTS`.
 
+## 4.2 Switching
+
+`getSwitchingProgress()` over one read of `v_game_replay` joined to
+`v_stats_routine_step_facts`: the latest `MAX_LANDING_DARTS` darts of the
+exercises that change target ([pending:switching-split-by-aim], 2026-12-26).
+
+- **Three aims, never mixed.** The exercise decides what counts as a hit,
+  because the segment exercises store `TREBLE` (Switching, SwitchBlade) or no
+  zone (Cricket Numbers) while any ring counts:
+
+  | Aim | A hit is | Exercises |
+  | --- | -------- | --------- |
+  | Segment | the right number, any ring | Switching, SwitchBlade, Cricket Numbers |
+  | Double | the exact double | Double Pattern, Random Targets |
+  | Treble | the exact treble | Random Targets |
+
+- **Double Pattern** counts here and in §4.1.
+- **Verdict:** as §4.1. A segment is judged on the sideways distance to the
+  middle line of the segment, because every height counts; a double or treble
+  on the distance to its centre. A dart at the bull has no middle line and
+  stays out of the distance.
+- **Of which trebles:** the segment hits of the latest group that landed in
+  the treble.
+- **Dart in the visit:** the hit rate per dart number. The note naming the
+  targets shows when each dart number had one target in at least 90% of its
+  darts and the three differ, since the rates then compare targets as well.
+- **Drift per number:** the median offset per target, over all darts read. A
+  segment has sideways drift only, with the darts that landed on each
+  neighbouring number; left and right are as the thrower sees them.
+- **Full visits:** visits of exactly three recorded darts by number of hits.
+  A Random Targets visit mixes aims, so it is left out here.
+- **Random Targets** has its own card: singles (either ring), both bulls, and
+  its visits with three hits.
+- **Later:** switch darts against repeat darts; the hit rate after a miss.
+
 ---
 
 # 5. Deferred
 
-- **Career-wide doubles:** §4.1 covers routines only; standalone Doubles
+- **Career-wide doubles:** §4 covers routines only; standalone Doubles
   Training, Bob's 27 and X01 checkout darts could join it later.
 - **Recreational-mode sections** (`QUICK_SCORE`, `DETAILED_DARTS`).
 - **Dart-level sections for one non-game step** (heat map, per-target
-  accuracy): additive later (D372 decision 13); §4.1 reads such darts across
+  accuracy): additive later (D372 decision 13); §4 reads such darts across
   routines through `v_game_replay`. Comparisons across routines and adaptive-training
   statistics are deferred too.

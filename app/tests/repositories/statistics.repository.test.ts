@@ -28,6 +28,7 @@ import {
   findRoutineHeader,
   findRoutineRunBuckets,
   findRoutineStepDescriptors,
+  findRoutineSwitchingDarts,
   findScopeDartCount,
   findSetSequences,
   findStepBuckets,
@@ -4270,5 +4271,41 @@ describe("routine doubles reads", () => {
         expect.arrayContaining([PLAYER, "s1"]),
       );
     }
+  });
+});
+
+describe("findRoutineSwitchingDarts", () => {
+  const PLAYER = "0190a000-0000-7000-8000-000000000001";
+
+  it("reads the player's own board darts of the named exercises, newest first and capped", async () => {
+    const { db, statements } = renderingDb([]);
+    await findRoutineSwitchingDarts(db, PLAYER, ["SWITCHING"], 600);
+    const { params } = statements[0]!;
+    expect(params.filter((param) => param === PLAYER)).toHaveLength(2);
+    for (const param of ["VISUAL_BOARD", "COMPLETED", "SWITCHING", 600])
+      expect(params).toContain(param);
+    const [, order] = onlyStatement(statements).split(" order by ");
+    expect(order!.match(/ desc/g)).toHaveLength(5);
+  });
+
+  it("maps a row, with numeric landing points", async () => {
+    const { db } = renderingDb([
+      ["SWITCHING", "st:4", 2, 19, null, 3, "TREBLE", "10.50", null],
+    ]);
+    await expect(
+      findRoutineSwitchingDarts(db, PLAYER, ["SWITCHING"], 600),
+    ).resolves.toEqual([
+      {
+        exerciseTypeKey: "SWITCHING",
+        visitKey: "st:4",
+        dartNumber: 2,
+        intendedTargetNumber: 19,
+        intendedZoneKey: null,
+        hitTargetNumber: 3,
+        hitZoneKey: "TREBLE",
+        locationX: 10.5,
+        locationY: null,
+      },
+    ]);
   });
 });
