@@ -1,0 +1,24 @@
+---
+/**
+ * Mono eyebrow label of an inset field; turns sky while its `group` has focus.
+ * @param {string} for Id of the input
+ * @param {string} text
+ * @param {string} [hint] Short rule on the right side
+ */
+interface Props {
+  for: string;
+  text: string;
+  hint?: string;
+}
+
+// Props
+const { for: inputId, text, hint }: Props = Astro.props;
+---
+
+<label
+  for={inputId}
+  class="flex items-center justify-between px-0.5 font-mono text-eyebrow font-semibold uppercase text-muted-foreground transition-colors duration-150 group-has-focus:text-accent-bright"
+>
+  {text}
+  <span class="font-medium normal-case tracking-normal text-muted">{hint}</span>
+</label>

@@ -168,7 +168,7 @@ Same-origin transport for Neon Auth (Better Auth) traffic — forwards verbatim 
 - `authUserId` is derived from JWT `sub` and mapped to `players.auth_user_id`.
 - Handlers never parse JWT directly.
 - Token issuance/refresh is external to this API (Neon Auth).
-- Neon Auth traffic itself (login, session check, sign-out) is proxied same-origin through `/api/auth/*` so the underlying Better Auth session cookie is first-party, not cross-site (D172, see Auth Proxy above) — this is what feeds `getJWTToken()`, not a change to the Bearer-JWT contract above.
+- Neon Auth traffic itself (login, session check, sign-out, password change and reset) is proxied same-origin through `/api/auth/*` so the underlying Better Auth session cookie is first-party, not cross-site (D172, see Auth Proxy above) — this is what feeds `getJWTToken()`, not a change to the Bearer-JWT contract above.
 
 ---
 
