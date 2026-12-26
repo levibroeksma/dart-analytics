@@ -226,7 +226,7 @@ Registered in the Neon console under the project's Auth section — there is no 
 
 ### Password change and reset
 
-The login page resets a forgotten password with a mailed 6-digit code, and Profile changes a known one [pending:password-reset-by-emailed-code]. Both call Neon Auth through the proxy; the app stores nothing. Settings live per branch in the Neon console (Settings → Better Auth), with no committed file: <!-- 2026-12-26 -->
+The login page resets a forgotten password with a mailed 6-digit code, and Profile changes a known one D0676. Both call Neon Auth through the proxy; the app stores nothing. Settings live per branch in the Neon console (Settings → Better Auth), with no committed file: <!-- 2026-12-26 -->
 
 | Setting | `main` | Why |
 | ------- | ------ | --- |
