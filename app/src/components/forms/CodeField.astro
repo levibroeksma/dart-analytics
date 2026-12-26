@@ -1,0 +1,59 @@
+---
+/**
+ * Six-digit code entry: a box per digit, drawn over one real input, so typing,
+ * deleting, pasting and iOS code autofill work as in a single field. The caret
+ * stays at the end. `model` and `errorExpr` are Alpine expressions.
+ */
+interface Props {
+  id: string;
+  label: string;
+  model: string;
+  errorExpr: string;
+}
+
+// Props
+const { id, label, model, errorExpr }: Props = Astro.props;
+
+// Components
+import FieldLabel from "@components/forms/FieldLabel.astro";
+---
+
+<div
+  class="group flex w-full flex-col gap-2"
+  x-data="{ focused: false }"
+>
+  <FieldLabel
+    for={id}
+    text={label}
+  />
+  <div class="relative">
+    <div
+      class="grid grid-cols-6 gap-2"
+      aria-hidden="true"
+    >
+      {[0, 1, 2, 3, 4, 5].map((box) => (
+        <span
+          class="field-inset flex h-13 items-center justify-center rounded-xl font-mono text-xl font-medium transition duration-150"
+          x-text={`${model}[${box}] ?? ''`}
+          {...{
+            ":class": `{ 'field-inset-error': ${errorExpr}, 'field-inset-focus': focused && Math.min(${model}.length, 5) === ${box} }`,
+          }}
+        />
+      ))}
+    </div>
+    <input
+      id={id}
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      required
+      class="absolute inset-0 size-full cursor-text text-base opacity-0"
+      :value={model}
+      :aria-invalid={errorExpr}
+      @input={`${model} = $el.value.replace(/\\D/g, "").slice(0, 6); $el.value = ${model}`}
+      @focus="focused = true; $el.setSelectionRange(6, 6)"
+      @blur="focused = false"
+      @click="$el.setSelectionRange(6, 6)"
+      @keyup="$el.setSelectionRange(6, 6)"
+    />
+  </div>
+</div>

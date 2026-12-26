@@ -5,22 +5,35 @@ export const prerender = true;
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Input from "@components/forms/Input.astro";
 import Button from "@components/forms/Button.astro";
+import PasswordField from "@components/forms/PasswordField.astro";
+import CodeField from "@components/forms/CodeField.astro";
 import LogoLockup from "../../assets/logo-lockup.svg";
 import { cn } from "@client/cn";
 
 // Styles
+const formClass = "flex flex-col gap-2";
 const eyebrowClass = cn(
   "px-0.5 font-mono text-eyebrow font-semibold uppercase text-muted-foreground transition-colors duration-150 group-has-focus:text-accent-bright",
 );
 const fieldClass = cn(
   "field-inset h-13 rounded-xl border-0 px-4 text-control font-medium",
 );
+const headingClass = "flex flex-col items-center gap-1.5 pt-1 pb-2 text-center";
+const titleClass = "font-display text-xl text-foreground";
+const introClass = "text-balance text-sm text-muted-foreground";
+const messageClass = "px-0.5 text-body-sm font-medium italic select-text";
+const submitClass = "mt-2 w-full rounded-xl";
+const pairClass = "h-11 px-1 text-body-sm text-soft-foreground";
+const quietClass = "h-11 self-center px-3 text-body-sm text-soft-foreground";
 ---
 
 <BaseLayout>
   <div class="mx-auto flex h-full max-w-lg flex-col">
-    <main class="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto overscroll-y-contain px-4 py-6">
-      <div class="glass shadow-card flex flex-col gap-2 rounded-board px-5 pt-7 pb-5">
+    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-4 py-6">
+      <div
+        class="glass shadow-card my-auto flex flex-col gap-2 rounded-board px-5 pt-7 pb-5"
+        x-data="loginForm()"
+      >
         <div class="flex justify-center">
           <LogoLockup
             role="img"
@@ -30,9 +43,9 @@ const fieldClass = cn(
         </div>
 
         <form
-          x-data="loginForm()"
+          class={formClass}
+          :class="step !== 'login' && 'hidden'"
           @submit.prevent="submit"
-          class="flex flex-col gap-2"
         >
           <label
             for="login-email"
@@ -52,40 +65,162 @@ const fieldClass = cn(
             />
           </label>
 
-          <label
-            for="login-password"
-            class="group flex flex-col gap-2"
-          >
-            <span class={eyebrowClass}>Password</span>
-            <Input
-              id="login-password"
-              type="password"
-              name="password"
-              autocomplete="current-password"
-              placeholder="••••••••"
-              x-model="password"
-              required
-              class={fieldClass}
-              :class="error && 'field-inset-error'"
-            />
-          </label>
+          <PasswordField
+            id="login-password"
+            name="password"
+            label="Password"
+            model="password"
+            autocomplete="current-password"
+            errorExpr="error"
+          />
 
           <p
             x-show="error"
             x-cloak
             x-text="error"
             role="alert"
-            class="-mt-2 px-0.5 text-body-sm font-medium italic text-error select-text"
+            class={cn(messageClass, "text-error")}
           ></p>
 
           <Button
             type="submit"
             variant="sheet-raised"
-            class="mt-2 w-full rounded-xl"
+            class={submitClass}
             :disabled="loading"
             title="Sign in"
           />
+          <Button
+            variant="ghost"
+            title="Forgot password?"
+            loadingExpr="false"
+            class={quietClass}
+            :disabled="loading"
+            @click="go('email')"
+          />
         </form>
+
+        <template x-if="step === 'email'">
+          <form
+            class={formClass}
+            @submit.prevent="sendCode()"
+          >
+            <div class={headingClass}>
+              <h1 class={titleClass}>Reset password</h1>
+              <p class={introClass}>
+                Enter your email and we will send you a 6-digit code.
+              </p>
+            </div>
+            <label
+              for="reset-email"
+              class="group flex flex-col gap-2"
+            >
+              <span class={eyebrowClass}>Email</span>
+              <Input
+                id="reset-email"
+                type="email"
+                autocomplete="email"
+                placeholder="example@email.com"
+                x-model="email"
+                required
+                class={fieldClass}
+              />
+            </label>
+            <p
+              x-show="error"
+              x-cloak
+              x-text="error"
+              role="alert"
+              class={cn(messageClass, "text-error")}
+            ></p>
+            <Button
+              type="submit"
+              variant="sheet-raised"
+              class={submitClass}
+              :disabled="loading"
+              title="Send code"
+            />
+            <Button
+              variant="ghost"
+              title="Back to sign in"
+              loadingExpr="false"
+              class={quietClass}
+              :disabled="loading"
+              @click="go('login')"
+            />
+          </form>
+        </template>
+
+        <template x-if="step === 'code'">
+          <form
+            class={formClass}
+            @submit.prevent="reset()"
+          >
+            <div class={headingClass}>
+              <h1 class={titleClass}>Check your email</h1>
+              <p class={introClass}>
+                If{" "}
+                <span
+                  class="font-semibold wrap-anywhere text-strong-foreground"
+                  x-text="email"
+                ></span>{" "}
+                has an account, a code is on its way.
+              </p>
+            </div>
+            <CodeField
+              id="reset-code"
+              label="Code"
+              model="code"
+              errorExpr="errorField === 'code'"
+            />
+            <PasswordField
+              id="reset-password"
+              label="New password"
+              hint="at least 8 characters"
+              model="newPassword"
+              autocomplete="new-password"
+              errorExpr="errorField === 'new'"
+            />
+            <p
+              x-show="error"
+              x-cloak
+              x-text="error"
+              role="alert"
+              class={cn(messageClass, "text-error")}
+            ></p>
+            <p
+              x-show="notice"
+              x-cloak
+              x-text="notice"
+              role="status"
+              class={cn(messageClass, "text-muted-foreground")}
+            ></p>
+            <Button
+              type="submit"
+              variant="sheet-raised"
+              class={submitClass}
+              :disabled="!canReset"
+              title="Save and sign in"
+            />
+            <div class="flex justify-between">
+              <Button
+                variant="ghost"
+                title="Back to sign in"
+                loadingExpr="false"
+                class={pairClass}
+                :disabled="loading"
+                @click="go('login')"
+              />
+              <Button
+                variant="ghost"
+                title="Send a new code"
+                loadingExpr="false"
+                class={pairClass}
+                :disabled="loading"
+                @click="sendCode()"
+              />
+            </div>
+          </form>
+        </template>
       </div>
     </main>
   </div>

@@ -76,6 +76,9 @@ evaluated in the page's own Alpine scope.
 | `SlideToStart.astro` | Fixed slide-to-submit above `BottomNav`: release past 85% or Enter/Space submits the enclosing form; a tap does nothing (D430, 2026-10-08) | `disabledExpr`, `failedExpr`, `label`, `inline` (in flow inside a card, not fixed; the routine ready gate, 2026-10-13 — only the positioning classes differ, the focus ring is shared) |
 | `SettingRow.astro` | Mono eyebrow label over a `field-inset` field: view mode is a `Button` with value + pencil, edit mode an inset input with accent focus ring; `maxlength` caps the input and shows an `n / max` hint while editing (restyled 2026-10-07); value weight 500; mono 11px hint shown whenever editing (design sync 2026-11-05) | `id`, `label`, `valueExpr`, `modelExpr`, `saveExpr`, `emptyText`, `numeric`, `inputmode`, `required`, `maxlength`, `disabledExpr` |
 | `TextArea.astro` | Multi-line inset field with the accent focus ring; does not resize (2026-12-25) | `id`, `placeholder`, `rows` (5), `maxlength`, `class`; `x-model` and other attributes pass through |
+| `FieldLabel.astro` | Mono eyebrow label for an inset field, sky while its `group` has focus, with an optional rule on the right (2026-12-26) | `for`, `text`, `hint` |
+| `PasswordField.astro` | Labelled `field-inset` password input with a Show/Hide toggle and an optional rule beside the label (2026-12-26) | `id`, `label`, `model`, `autocomplete`, `hint`, `errorExpr`; other attributes reach the input |
+| `CodeField.astro` | Six-digit code entry: one `field-inset` box per digit over one transparent real input, so typing, deleting, pasting and iOS code autofill work as in a single field (2026-12-26) | `id`, `label`, `model`, `errorExpr` |
 
 ## `components/layout/`
 
@@ -96,6 +99,13 @@ All three render only while `bugReportsEnabled` (`PUBLIC_BUG_REPORTS=on` at buil
 | `BugReportSheet.astro` | The report sheet (`bugReport()`): where, what went wrong, one optional screenshot, the details the app adds, then "Report sent". One per page; a `bug-report-open` window event opens it (2026-12-25) | none |
 | `BugReportButton.astro` | Round 44px bug button at the right end of `GameLayout`'s header; opens the sheet (2026-12-25) | none |
 | `BugReportCard.astro` | Profile's "Found a bug?" card; opens the sheet (2026-12-25) | none |
+
+## `components/layout/profile/`
+
+| Component | Purpose | Key props |
+| --------- | ------- | --------- |
+| `PasswordCard.astro` | Profile's password card; opens the sheet (2026-12-26) | none |
+| `PasswordSheet.astro` | The change-password sheet (`passwordChange()`): current and new password, then "Password changed". A `password-change-open` window event opens it (2026-12-26) | none |
 
 ## `components/layout/games/` (shared across rulesets)
 

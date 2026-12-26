@@ -104,7 +104,7 @@ Full rationale: `DECISIONS.md` D97.
 
 | Path | Notes |
 | ---- | ----- |
-| `/login` | Only public HTML route in v1 |
+| `/login` | Only public HTML route in v1; the forgotten-password steps are states of the same card, not routes <!-- 2026-12-26 --> |
 
 The public list is **extensible** (marketing pages later). When adding a public route, register it here and ensure middleware allows unauthenticated access.
 

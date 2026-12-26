@@ -294,7 +294,8 @@
     0 0 0 0.1875rem oklch(68.5% 0.169 237.323 / 0.25);
   --field-error-ring:
     inset 0 0.0625rem 0.125rem oklch(0% 0 0 / 0.4),
-    inset 0 0 0 0.0625rem oklch(68% 0.15 30);
+    inset 0 0 0 0.0625rem oklch(68% 0.15 30),
+    0 0 0 0.1875rem oklch(68% 0.15 30 / 0.25);
   --vignette: radial-gradient(
     ellipse 100% 80% at 50% 100%,
     transparent 30%,
@@ -1591,6 +1592,10 @@
 
   .field-inset-error {
     box-shadow: var(--field-error-ring);
+  }
+
+  .field-inset-focus {
+    box-shadow: var(--field-focus-ring);
   }
 
   .control {
