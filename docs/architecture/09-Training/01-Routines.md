@@ -1264,6 +1264,8 @@ A new game's GAME templates are described in that game's own rules file (`docs/g
 
 **Implemented (seed `20261224194728_alex_roy_finishing_routine`; 2026-12-24):** one GAME template pins `DOUBLES_TRAINING_V3` — Doubles Round: Hard, low → high, ending on the bull, 10 minutes by default. A run finished within the step starts again at the first target. The summary shows completed runs, the best run in darts, the target reached, darts and hit rate. The same seed adds the system routine "Alex Roy's Finishing Routine" (55 minutes), whose other steps are Catch 40 from 80 to 100 and Frustration on D1 to D20, both without a bull finish.
 
+**Implemented (seed `20261226125941_preset_practice_routines.sql`; 2026-12-26):** nine system routines by focus, built from existing templates only: Scoring Basics (30 minutes), Heavy Scoring (50), Doubles Basics (30), Doubles Under Pressure (40), Checkout Basics (35), Checkout Climb (60), One of Each (40), Match Practice (50) and Full Session (60). Each opens with a 10-minute `WARM_UP` step, which records no darts [pending:preset-routines-open-with-warm-up]. Their steps are in `docs/game-rules/training/routines/`, one file per routine.
+
 ---
 
 # 18. Configuration Lifecycle
