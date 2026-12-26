@@ -1,0 +1,62 @@
+---
+/**
+ * Full visits card of the Switching section: how often all three darts of a
+ * visit hit, and the visits by number of hits. Reads `fullVisits` of
+ * `routineSwitchingSection()`.
+ */
+import StatText from "./StatText.astro";
+
+// Styles
+const shareClass =
+  "['bg-accent', 'bg-accent/60', 'bg-accent/30', 'bg-foreground/30'][index]";
+---
+
+<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+  <div class="flex items-baseline justify-between">
+    <h3 class="font-display text-base tracking-wide">Full visits</h3>
+    <span class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase">
+      All darts
+    </span>
+  </div>
+  <div class="flex items-baseline gap-2.5">
+    <span class="font-display text-value">
+      <StatText text="fullVisits.rate" />
+    </span>
+    <span class="text-body-sm text-muted-foreground">
+      <StatText text="fullVisits.detail" />
+    </span>
+  </div>
+  <div
+    class="flex h-2 gap-0.5 overflow-hidden rounded-full"
+    :class="loading && 'animate-pulse bg-skeleton'"
+  >
+    <template
+      x-for="(row, index) in loading ? [] : fullVisits.rows"
+      :key="row.name"
+    >
+      <span
+        :class={shareClass}
+        :style="`width:${row.width}%`"
+      ></span>
+    </template>
+  </div>
+  <div class="grid grid-cols-4 gap-2">
+    <template
+      x-for="(row, index) in fullVisits.rows"
+      :key="row.name"
+    >
+      <div class="flex flex-col gap-1">
+        <span class="flex items-center gap-1.5 font-mono text-eyebrow text-muted-foreground uppercase">
+          <span
+            class="size-1.5 rounded-xs"
+            :class={shareClass}
+          ></span>
+          <span x-text="row.name"></span>
+        </span>
+        <span class="font-display text-base">
+          <StatText text="row.visits" />
+        </span>
+      </div>
+    </template>
+  </div>
+</div>

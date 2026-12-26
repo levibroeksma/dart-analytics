@@ -1062,10 +1062,25 @@ const DartsAndHits = {
   hits: z.number().int().nonnegative(),
 };
 
-/** Mirrors `DoublesWindow` (`@modules/types`). */
-const DoublesWindowSchema = z.object({
+/** Mirrors `SkillWindow` (`@modules/types`). */
+const SkillWindowSchema = z.object({
   ...DartsAndHits,
   medianMm: z.number().nullable(),
+});
+
+/** The fields of `SkillComparison` (`@modules/types`) over one window shape. */
+function skillComparison<Window extends z.ZodType>(window: Window) {
+  return {
+    latest: window,
+    previous: window.nullable(),
+    verdict: z.enum(["BETTER", "SAME", "WORSE"]).nullable(),
+  };
+}
+
+const DartNumber = z.number().int().min(1).max(3);
+
+/** Mirrors `DoublesWindow` (`@modules/types`). */
+const DoublesWindowSchema = SkillWindowSchema.extend({
   driftX: z.number().nullable(),
   driftY: z.number().nullable(),
 });
@@ -1073,9 +1088,7 @@ const DoublesWindowSchema = z.object({
 /** Contract: docs/architecture/06-API/04-Endpoint-Contracts.md §Statistics Skills, `GET .../skills/doubles`; mirrors `DoublesProgress` (`@modules/types`). */
 export const DoublesProgressResponse = z.object({
   darts: z.number().int().nonnegative(),
-  latest: DoublesWindowSchema,
-  previous: DoublesWindowSchema.nullable(),
-  verdict: z.enum(["BETTER", "SAME", "WORSE"]).nullable(),
+  ...skillComparison(DoublesWindowSchema),
   doubles: z.array(
     z.object({ number: z.number().int().min(1).max(20), ...DartsAndHits }),
   ),
@@ -1084,9 +1097,7 @@ export const DoublesProgressResponse = z.object({
     outside: z.number().int().nonnegative(),
     other: z.number().int().nonnegative(),
   }),
-  byDart: z.array(
-    z.object({ dartNumber: z.number().int().min(1).max(3), ...DartsAndHits }),
-  ),
+  byDart: z.array(z.object({ dartNumber: DartNumber, ...DartsAndHits })),
   preferred: z.object({
     attempts: z.number().int().nonnegative(),
     doubles: z.array(
@@ -1099,4 +1110,54 @@ export const DoublesProgressResponse = z.object({
 });
 export type DoublesProgressResponseData = z.infer<
   typeof DoublesProgressResponse
+>;
+
+/** A number on the board; 25 is the bull. */
+const BoardNumber = z.number().int().min(1).max(25);
+
+const SwitchingSideSchema = z.object({
+  number: BoardNumber,
+  misses: z.number().int().nonnegative(),
+});
+
+/** Mirrors `SwitchingAimProgress` (`@modules/types`). */
+const SwitchingAimSchema = z.object({
+  darts: z.number().int().nonnegative(),
+  ...skillComparison(
+    SkillWindowSchema.extend({ trebles: z.number().int().nonnegative() }),
+  ),
+  byDart: z.array(
+    z.object({
+      dartNumber: DartNumber,
+      ...DartsAndHits,
+      target: BoardNumber.nullable(),
+    }),
+  ),
+  beds: z.array(
+    z.object({
+      number: BoardNumber,
+      ...DartsAndHits,
+      drift: z.object({ x: z.number(), y: z.number() }).nullable(),
+      sides: z
+        .object({ left: SwitchingSideSchema, right: SwitchingSideSchema })
+        .nullable(),
+    }),
+  ),
+  visits: z.array(z.number().int().nonnegative()).length(4).nullable(),
+});
+
+/** Contract: docs/architecture/06-API/04-Endpoint-Contracts.md §Statistics Skills, `GET .../skills/switching`; mirrors `SwitchingProgress` (`@modules/types`). */
+export const SwitchingProgressResponse = z.object({
+  segment: SwitchingAimSchema,
+  double: SwitchingAimSchema,
+  treble: SwitchingAimSchema,
+  randomTargets: z.object({
+    single: z.object(DartsAndHits),
+    bull: z.object(DartsAndHits),
+    visits: z.number().int().nonnegative(),
+    fullVisits: z.number().int().nonnegative(),
+  }),
+});
+export type SwitchingProgressResponseData = z.infer<
+  typeof SwitchingProgressResponse
 >;

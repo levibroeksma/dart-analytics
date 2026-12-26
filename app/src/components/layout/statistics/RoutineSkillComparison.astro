@@ -1,21 +1,22 @@
 ---
 /**
- * The comparison half of the Doubles hero: the median distance beside the
- * group before, over the verdict scale. Reads `hero.comparison` of `routineDoublesSection()`.
+ * The comparison half of a skill section's hero: the median distance beside the
+ * group before, over the verdict scale. Reads `hero.comparison` of
+ * the section's scope; the `detail` slot sits above the scale.
  */
-import { DOUBLES_GROUP_DARTS } from "@lib/stats/constants";
-import RoutineDoublesScale from "./RoutineDoublesScale.astro";
+import { SKILL_GROUP_DARTS } from "@lib/stats/constants";
+import RoutineSkillScale from "./RoutineSkillScale.astro";
 import StatText from "./StatText.astro";
 
 // Data
 const tiles = [
   {
-    label: "Distance",
+    label: "hero.comparison.distanceLabel",
     value: "hero.comparison.distance",
     note: "hero.comparison.change",
   },
   {
-    label: `${DOUBLES_GROUP_DARTS} before`,
+    label: `'${SKILL_GROUP_DARTS} before'`,
     value: "hero.comparison.previousRate",
     note: "hero.comparison.previousDistance",
   },
@@ -30,7 +31,10 @@ const eyebrow =
   <div class="grid grid-cols-2 gap-2">
     {tiles.map(({ label, value, note }) => (
       <div class="inset-well flex min-w-0 flex-col gap-2 rounded-xl p-3">
-        <span class={eyebrow}>{label}</span>
+        <span
+          class={eyebrow}
+          x-text={label}
+        ></span>
         <span class="font-display text-lg leading-7">
           <StatText text={value} />
         </span>
@@ -40,5 +44,6 @@ const eyebrow =
       </div>
     ))}
   </div>
-  <RoutineDoublesScale />
+  <slot name="detail" />
+  <RoutineSkillScale />
 </div>

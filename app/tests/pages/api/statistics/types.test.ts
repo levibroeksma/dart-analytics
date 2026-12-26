@@ -1,6 +1,7 @@
 import { emptyFivesMetrics } from "@modules/stats/sections/fives.module";
 import { emptyEliminationMetrics } from "@modules/stats/sections/elimination.module";
 import { describe, it, expect } from "vitest";
+import { SWITCHING } from "../../../lib/stats/skills/switching-fixture";
 import {
   StatisticsOverviewResponse,
   StatisticsHomeQuery,
@@ -8,6 +9,7 @@ import {
   StatisticsRangeQuery,
   SessionListQuery,
   DoublesProgressResponse,
+  SwitchingProgressResponse,
   GameVariationsResponse,
   MAX_BUCKETS,
   GameSessionListResponse,
@@ -2096,5 +2098,18 @@ describe("DoublesProgressResponse", () => {
       expect(
         DoublesProgressResponse.safeParse({ ...progress, ...change }).success,
       ).toBe(false);
+  });
+});
+
+describe("SwitchingProgressResponse", () => {
+  it("accepts a full payload and an aim without darts", () => {
+    expect(SwitchingProgressResponse.parse(SWITCHING)).toEqual(SWITCHING);
+  });
+
+  it("rejects a visits row that is not one count per number of hits", () => {
+    const segment = { ...SWITCHING.segment, visits: [1, 2, 3] };
+    expect(
+      SwitchingProgressResponse.safeParse({ ...SWITCHING, segment }).success,
+    ).toBe(false);
   });
 });

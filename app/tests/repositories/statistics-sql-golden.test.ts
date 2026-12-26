@@ -15,6 +15,7 @@ import {
   findLatestRoutineDoubleDarts,
   findRoutineCheckoutSessionIds,
   findRoutineDoubleCounts,
+  findRoutineSwitchingDarts,
   findRoutineRunBuckets,
   findStepBuckets,
   findStepFoldRows,
@@ -248,6 +249,13 @@ describe("statistics readers rendered SQL", () => {
     it("findLatestRoutineDoubleDarts", async () => {
       expect(
         await render((db) => findLatestRoutineDoubleDarts(db, PLAYER, 600)),
+      ).toMatchSnapshot();
+    });
+    it("findRoutineSwitchingDarts", async () => {
+      expect(
+        await render((db) =>
+          findRoutineSwitchingDarts(db, PLAYER, ["SWITCHING"], 600),
+        ),
       ).toMatchSnapshot();
     });
     it("findRoutineCheckoutSessionIds", async () => {

@@ -114,6 +114,7 @@ import { gameSessionList } from "@lib/stats/sections/game-session-list.data";
 import { gameVariations } from "@lib/stats/sections/game-variations.data";
 import { doublesCardSection } from "@lib/stats/sections/doubles-card.data";
 import { routineDoublesSection } from "@lib/stats/sections/routine-doubles.data";
+import { routineSwitchingSection } from "@lib/stats/sections/routine-switching.data";
 import { doublesTrainingCardSection } from "@lib/stats/sections/doubles-training-card.data";
 import { trackGamesCardSection } from "@lib/stats/sections/track-games-card.data";
 import { aceComparisonSection } from "@lib/stats/sections/ace-comparison.data";
@@ -149,6 +150,7 @@ function registerStatisticsData(Alpine: Alpine) {
   Alpine.data("doublesCardSection", doublesCardSection);
   Alpine.data("doublesTrainingCardSection", doublesTrainingCardSection);
   Alpine.data("routineDoublesSection", routineDoublesSection);
+  Alpine.data("routineSwitchingSection", routineSwitchingSection);
   Alpine.data("trackGamesCardSection", trackGamesCardSection);
   Alpine.data("aceComparisonSection", aceComparisonSection);
   Alpine.data("checkoutComparisonSection", checkoutComparisonSection);

@@ -1,0 +1,78 @@
+---
+/**
+ * The Switching section of the Statistics page's Routines tab: every dart of
+ * the exercises that change target, split by what is aimed at. The toggle
+ * picks a segment, a double or a treble for the whole section, so their hit
+ * rates never mix. The cards read the `routineSwitchingSection()` scope.
+ */
+import Toggle from "@components/layout/games/setup/Toggle.astro";
+import RoutineDartInVisit from "./RoutineDartInVisit.astro";
+import RoutineFullVisits from "./RoutineFullVisits.astro";
+import RoutineRandomTargets from "./RoutineRandomTargets.astro";
+import RoutineSkillHero from "./RoutineSkillHero.astro";
+import RoutineSkillSection from "./RoutineSkillSection.astro";
+import RoutineSwitchingDrift from "./RoutineSwitchingDrift.astro";
+import StatText from "./StatText.astro";
+
+// Data
+const aims = [
+  { value: "segment", label: "Segment" },
+  { value: "double", label: "Double" },
+  { value: "treble", label: "Treble" },
+];
+---
+
+<RoutineSkillSection
+  title="Switching"
+  data="routineSwitchingSection()"
+>
+  <Toggle
+    orientation="horizontal"
+    options={aims}
+    x-model="aim"
+    class="w-full"
+  />
+  <RoutineSkillHero>
+    <p
+      slot="rule"
+      class="text-xs text-foreground/90"
+      x-text="rule"
+    ></p>
+    <template
+      slot="detail"
+      x-if="trebles"
+    >
+      <div class="inset-well flex items-baseline gap-2 rounded-xl px-3 py-2.5">
+        <span class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase">
+          Of which trebles
+        </span>
+        <span class="ml-auto font-display text-base">
+          <StatText text="trebles.count" />
+        </span>
+        <StatText
+          text="trebles.detail"
+          class="text-caption text-foreground/80"
+        />
+      </div>
+    </template>
+  </RoutineSkillHero>
+  <template x-if="hasDarts">
+    <div class="flex flex-col gap-2">
+      <RoutineDartInVisit>
+        <template x-if="visitNote">
+          <p class="text-caption leading-normal text-muted-foreground">
+            <StatText
+              text="visitNote"
+              wrap
+            />
+          </p>
+        </template>
+      </RoutineDartInVisit>
+      <RoutineSwitchingDrift />
+    </div>
+  </template>
+  <template x-if="fullVisits">
+    <RoutineFullVisits />
+  </template>
+  <RoutineRandomTargets />
+</RoutineSkillSection>

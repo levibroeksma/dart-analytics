@@ -207,6 +207,27 @@ function perRange(
   }));
 }
 
+/** The reads that span every game or routine of one player. */
+function careerCalls(player: string): Call[] {
+  return [
+    {
+      label: `overview ${player}`,
+      player,
+      run: () => stats.getStatisticsOverview(player),
+    },
+    {
+      label: `doubles ${player}`,
+      player,
+      run: () => stats.getDoublesProgress(player),
+    },
+    {
+      label: `switching ${player}`,
+      player,
+      run: () => stats.getSwitchingProgress(player),
+    },
+  ];
+}
+
 function gameCalls(player: string, game: GameTypeKey): Call[] {
   const sessions: Call = {
     label: `sessions ${game} ${player}`,
@@ -346,16 +367,7 @@ describe("statistics SQL executes against Postgres", () => {
       }
 
       const calls: Call[] = PLAYERS.flatMap((player) => [
-        {
-          label: `overview ${player}`,
-          player,
-          run: () => stats.getStatisticsOverview(player),
-        },
-        {
-          label: `doubles ${player}`,
-          player,
-          run: () => stats.getDoublesProgress(player),
-        },
+        ...careerCalls(player),
         ...GAMES.flatMap((game) => gameCalls(player, game)),
       ]);
       const result = await sweep(db, calls);

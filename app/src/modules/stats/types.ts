@@ -1304,17 +1304,28 @@ export type DoubleCountRow = {
   darts: number;
 };
 
-/** A group of darts at doubles. Median millimetres from the centre of the double; drift is positive to the right and downwards. */
-export type DoublesWindow = {
+/** A group of darts at one skill; `medianMm` is the median distance the skill is judged on, `null` without a landing point. */
+export type SkillWindow = {
   darts: number;
   hits: number;
   medianMm: number | null;
+};
+
+/** Whether the latest group lands closer to its targets than the group before it. */
+export type SkillVerdict = "BETTER" | "SAME" | "WORSE";
+
+/** A skill's latest group against the group before it; `previous` is `null` until two full groups exist. */
+export type SkillComparison<Window extends SkillWindow = SkillWindow> = {
+  latest: Window;
+  previous: Window | null;
+  verdict: SkillVerdict | null;
+};
+
+/** A group of darts at doubles. Median millimetres from the centre of the double; drift is positive to the right and downwards. */
+export type DoublesWindow = SkillWindow & {
   driftX: number | null;
   driftY: number | null;
 };
-
-/** Whether the latest group lands closer to the double than the group before it. */
-export type DoublesVerdict = "BETTER" | "SAME" | "WORSE";
 
 /** One attempt at a checkout, visit by visit, each from the score it opened on. */
 export type CheckoutAttempt = {
@@ -1332,11 +1343,8 @@ export type PreferredDoubles = {
 };
 
 /** Everything the Doubles section of the Routines tab shows. */
-export type DoublesProgress = {
+export type DoublesProgress = SkillComparison<DoublesWindow> & {
   darts: number;
-  latest: DoublesWindow;
-  previous: DoublesWindow | null;
-  verdict: DoublesVerdict | null;
   doubles: { number: number; darts: number; hits: number }[];
   misses: { inside: number; outside: number; other: number };
   byDart: { dartNumber: number; darts: number; hits: number }[];
@@ -1345,3 +1353,72 @@ export type DoublesProgress = {
 
 /** The routine sessions whose checkouts feed the preferred double, split by how they replay. */
 export type RoutineCheckoutSessions = { x01: string[]; exercise: string[] };
+
+/** One dart of an exercise that trains switching; `visitKey` is shared by the darts of one visit. */
+export type SwitchingDartRow = {
+  exerciseTypeKey: SwitchingExerciseKey;
+  visitKey: string;
+  dartNumber: number;
+  intendedTargetNumber: number;
+  intendedZoneKey: DartZoneKey | null;
+  hitTargetNumber: number | null;
+  hitZoneKey: DartZoneKey;
+  locationX: number | null;
+  locationY: number | null;
+};
+
+/** The exercises whose darts count as switching. */
+export type SwitchingExerciseKey =
+  | "SWITCHING"
+  | "SWITCHBLADE"
+  | "CRICKET_NUMBERS"
+  | "DOUBLE_PATTERN"
+  | "RANDOM_TARGETS";
+
+/** What a switching dart is thrown at: a whole segment, or one exact double or treble. */
+export type SwitchingAim = "segment" | "double" | "treble";
+
+/**
+ * One number, double or treble thrown at. `sides` is set for a segment 1 to
+ * 20: `drift.x` is then the median millimetres off its middle line, positive
+ * towards `right`, and `drift.y` is 0. Without `sides` the drift is measured
+ * from the centre of the bed, positive to the right and downwards. A side's
+ * `misses` are the darts that landed on that neighbouring number instead.
+ */
+export type SwitchingBed = {
+  number: number;
+  darts: number;
+  hits: number;
+  drift: { x: number; y: number } | null;
+  sides: Record<"left" | "right", { number: number; misses: number }> | null;
+};
+
+/** The hits of one dart in the visit; `target` is the number nearly all of them were aimed at, else `null`. */
+export type SwitchingDartInVisit = {
+  dartNumber: number;
+  darts: number;
+  hits: number;
+  target: number | null;
+};
+
+/** A group of switching darts; `trebles` counts the hits that landed in a treble. */
+export type SwitchingWindow = SkillWindow & { trebles: number };
+
+/** One aim's part of the Switching section; `visits` counts three-dart visits by hits, `[none, one, two, three]`, and is `null` without one. */
+export type SwitchingAimProgress = SkillComparison<SwitchingWindow> & {
+  darts: number;
+  byDart: SwitchingDartInVisit[];
+  beds: SwitchingBed[];
+  visits: number[] | null;
+};
+
+/** Random Targets on its own: the aims without a tab, and its visits, which mix aims. */
+export type RandomTargetsProgress = Record<
+  "single" | "bull",
+  { darts: number; hits: number }
+> & { visits: number; fullVisits: number };
+
+/** Everything the Switching section of the Routines tab shows. */
+export type SwitchingProgress = Record<SwitchingAim, SwitchingAimProgress> & {
+  randomTargets: RandomTargetsProgress;
+};

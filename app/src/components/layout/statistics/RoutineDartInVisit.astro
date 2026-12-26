@@ -1,8 +1,9 @@
 ---
 /**
- * Dart in the visit card of the Doubles section: the hit rate of the first,
+ * Dart in the visit card of a skill section: the hit rate of the first,
  * second and third dart, the best one in full accent. Reads `visit` of
- * `routineDoublesSection()`.
+ * the section's scope; the slot
+ * holds a note below the tiles.
  */
 import ShareBar from "./ShareBar.astro";
 import StatText from "./StatText.astro";
@@ -37,4 +38,5 @@ const eyebrow =
       </div>
     </template>
   </div>
+  <slot />
 </div>

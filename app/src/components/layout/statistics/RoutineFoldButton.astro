@@ -1,0 +1,32 @@
+---
+/**
+ * The round arrow in a card's header that folds the rest of its list out.
+ * Flips the scope's `open`; disabled while `loading`.
+ * @param {string} label Accessible name of the list it opens
+ */
+import Button from "@components/forms/Button.astro";
+import ChevronDownIcon from "@icons/chevron-down.svg";
+
+interface Props {
+  label: string;
+}
+
+// Props
+const { label }: Props = Astro.props;
+---
+
+<Button
+  variant="ghost"
+  class="inset-well size-7 cursor-pointer rounded-full p-0 text-foreground"
+  loadingExpr="false"
+  ariaLabel={label}
+  :aria-expanded="open ? 'true' : 'false'"
+  :disabled="loading"
+  @click="open = !open"
+>
+  <ChevronDownIcon
+    slot="iconBefore"
+    class="size-3.5 transition-transform duration-300"
+    :class="open && 'rotate-180'"
+  />
+</Button>

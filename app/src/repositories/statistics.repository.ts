@@ -45,6 +45,8 @@ import type {
   DoubleCountRow,
   DoubleDartRow,
   DoubleOutcome,
+  SwitchingDartRow,
+  SwitchingExerciseKey,
   HeatmapCellRow,
   HomeScope,
   HitNumberCellRow,
@@ -2773,6 +2775,15 @@ export async function findRoutineDoubleCounts(
   }));
 }
 
+/** Routine darts from the last one thrown to the first. */
+const NEWEST_ROUTINE_DARTS = [
+  desc(vStatsRoutineStepFacts.completedAt),
+  desc(vGameReplay.sessionId),
+  desc(vGameReplay.stageSequence),
+  desc(vGameReplay.turnSequence),
+  desc(vGameReplay.dartNumber),
+];
+
 /** The player's latest `limit` routine darts at doubles, newest first. */
 export async function findLatestRoutineDoubleDarts(
   db: Db,
@@ -2792,13 +2803,7 @@ export async function findLatestRoutineDoubleDarts(
       eq(vGameReplay.sessionId, vStatsRoutineStepFacts.sessionId),
     )
     .where(routineDoubleWhere(playerId))
-    .orderBy(
-      desc(vStatsRoutineStepFacts.completedAt),
-      desc(vGameReplay.sessionId),
-      desc(vGameReplay.stageSequence),
-      desc(vGameReplay.turnSequence),
-      desc(vGameReplay.dartNumber),
-    )
+    .orderBy(...NEWEST_ROUTINE_DARTS)
     .limit(limit);
   return rows.map((row) => ({
     intendedTargetNumber: nonNull(
@@ -2806,6 +2811,57 @@ export async function findLatestRoutineDoubleDarts(
       "intended_target_number",
     ),
     hit: row.hit,
+    locationX: landingOf(row.locationX),
+    locationY: landingOf(row.locationY),
+  }));
+}
+
+/** The player's latest `limit` darts in routine steps of the `exercises`, newest first; a dart without an aimed number is left out. */
+export async function findRoutineSwitchingDarts(
+  db: Db,
+  playerId: string,
+  exercises: readonly SwitchingExerciseKey[],
+  limit: number,
+): Promise<SwitchingDartRow[]> {
+  const rows = await db
+    .select({
+      exerciseTypeKey: vStatsRoutineStepFacts.exerciseTypeKey,
+      visitKey: sql<string>`concat_ws(':', ${vGameReplay.stageId}, ${vGameReplay.turnSequence})`,
+      dartNumber: vGameReplay.dartNumber,
+      intendedTargetNumber: vGameReplay.intendedTargetNumber,
+      intendedZoneKey: vGameReplay.intendedZoneKey,
+      hitTargetNumber: vGameReplay.hitTargetNumber,
+      hitZoneKey: vGameReplay.hitZoneKey,
+      locationX: vGameReplay.locationX,
+      locationY: vGameReplay.locationY,
+    })
+    .from(vGameReplay)
+    .innerJoin(
+      vStatsRoutineStepFacts,
+      eq(vGameReplay.sessionId, vStatsRoutineStepFacts.sessionId),
+    )
+    .where(
+      and(
+        ...routineBoardStepConditions(playerId),
+        eq(vGameReplay.playerId, playerId),
+        inArray(vStatsRoutineStepFacts.exerciseTypeKey, [...exercises]),
+        isNotNull(vGameReplay.intendedTargetNumber),
+        isNotNull(vGameReplay.dartNumber),
+      ),
+    )
+    .orderBy(...NEWEST_ROUTINE_DARTS)
+    .limit(limit);
+  return rows.map((row) => ({
+    exerciseTypeKey: row.exerciseTypeKey as SwitchingExerciseKey,
+    visitKey: row.visitKey,
+    dartNumber: nonNull(row.dartNumber, "dart_number"),
+    intendedTargetNumber: nonNull(
+      row.intendedTargetNumber,
+      "intended_target_number",
+    ),
+    intendedZoneKey: row.intendedZoneKey as DartZoneKey | null,
+    hitTargetNumber: row.hitTargetNumber,
+    hitZoneKey: nonNull(row.hitZoneKey, "hit_zone_key") as DartZoneKey,
     locationX: landingOf(row.locationX),
     locationY: landingOf(row.locationY),
   }));

@@ -1,0 +1,60 @@
+---
+/**
+ * One skill's section on the Statistics page's Routines tab: mounts the
+ * skill's scope (`skillSection()` and a `hero`), the heading with the darts
+ * counted, and the cards in the slot; a failed read replaces the cards with
+ * the error and a retry.
+ * @param {string} title Heading, and the section's accessible name
+ * @param {string} data Alpine expression that creates the scope
+ */
+import Button from "@components/forms/Button.astro";
+import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import StatText from "./StatText.astro";
+
+interface Props {
+  title: string;
+  data: string;
+}
+
+// Props
+const { title, data }: Props = Astro.props;
+
+// Data
+const titleId = `routine-${title.toLowerCase()}-title`;
+---
+
+<section
+  class="flex flex-col gap-2"
+  x-data={data}
+  aria-labelledby={titleId}
+  :aria-busy="loading"
+>
+  <div class="flex items-baseline justify-between px-1 pb-1">
+    <h2
+      id={titleId}
+      class="font-display text-lg tracking-wide"
+    >
+      {title}
+    </h2>
+    <span
+      class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
+      x-show="error === null"
+      x-cloak
+    >
+      <StatText text="hero.total" />
+    </span>
+  </div>
+  <ErrorAlert showExpr="error !== null" />
+  <Button
+    variant="ghost"
+    title="Try again"
+    x-show="error !== null"
+    x-cloak
+    @click="load()"
+  />
+  <template x-if="error === null">
+    <div class="flex flex-col gap-2">
+      <slot />
+    </div>
+  </template>
+</section>

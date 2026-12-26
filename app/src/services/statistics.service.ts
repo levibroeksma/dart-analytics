@@ -6,7 +6,7 @@ import {
 } from "@modules/stats/home-stats.module";
 import { getDb } from "@db/client";
 import { bucketFloor } from "@lib/stats/bucket-floor";
-import { DOUBLES_GROUP_DARTS, MAX_LANDING_DARTS } from "@lib/stats/constants";
+import { SKILL_GROUP_DARTS, MAX_LANDING_DARTS } from "@lib/stats/constants";
 import {
   dartExerciseKindOf,
   MAX_FOLD_DARTS,
@@ -33,6 +33,10 @@ import {
   compareDoubles,
   doublesCounts,
 } from "@modules/stats/doubles-progress.module";
+import {
+  SWITCHING_EXERCISES,
+  switchingProgress,
+} from "@modules/stats/switching-progress.module";
 import { preferredDoubles } from "@modules/stats/preferred-double.module";
 import { BOARD_RADII_MM } from "@lib/game/board/board-geometry.module";
 import {
@@ -177,6 +181,7 @@ import {
   findSetSequences,
   findX01FoldRows,
   findLatestRoutineDoubleDarts,
+  findRoutineSwitchingDarts,
   findRoutineCheckoutSessionIds,
   findRoutineDoubleCounts,
   findStepRowsOfSessions,
@@ -206,6 +211,7 @@ import type {
   BucketedSession,
   CheckoutAttempt,
   DoublesProgress,
+  SwitchingProgress,
   InferredSession,
   DartScope,
   GameVariation,
@@ -1932,7 +1938,7 @@ export async function getDoublesProgress(
       inner: BOARD_RADII_MM.doubleInner,
       outer: BOARD_RADII_MM.doubleOuter,
     }),
-    findLatestRoutineDoubleDarts(db, playerId, 2 * DOUBLES_GROUP_DARTS),
+    findLatestRoutineDoubleDarts(db, playerId, 2 * SKILL_GROUP_DARTS),
     routineCheckoutAttempts(db, playerId),
   ]);
   return {
@@ -1943,4 +1949,17 @@ export async function getDoublesProgress(
       preferred: preferredDoubles(attempts),
     },
   };
+}
+
+/** The owner's switching across every routine: the latest `MAX_LANDING_DARTS` darts of the exercises that train it. */
+export async function getSwitchingProgress(
+  playerId: string,
+): Promise<ServiceResult<SwitchingProgress>> {
+  const rows = await findRoutineSwitchingDarts(
+    getDb(),
+    playerId,
+    SWITCHING_EXERCISES,
+    MAX_LANDING_DARTS,
+  );
+  return { ok: true, data: switchingProgress(rows) };
 }

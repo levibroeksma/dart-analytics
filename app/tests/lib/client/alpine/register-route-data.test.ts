@@ -14,6 +14,7 @@ import { gameSessionList } from "@lib/stats/sections/game-session-list.data";
 import { gameVariations } from "@lib/stats/sections/game-variations.data";
 import { doublesCardSection } from "@lib/stats/sections/doubles-card.data";
 import { routineDoublesSection } from "@lib/stats/sections/routine-doubles.data";
+import { routineSwitchingSection } from "@lib/stats/sections/routine-switching.data";
 import { doublesTrainingCardSection } from "@lib/stats/sections/doubles-training-card.data";
 import { trackGamesCardSection } from "@lib/stats/sections/track-games-card.data";
 import { aceComparisonSection } from "@lib/stats/sections/ace-comparison.data";
@@ -259,6 +260,7 @@ describe("registerRouteData", () => {
     ["doublesCardSection", doublesCardSection],
     ["doublesTrainingCardSection", doublesTrainingCardSection],
     ["routineDoublesSection", routineDoublesSection],
+    ["routineSwitchingSection", routineSwitchingSection],
     ["trackGamesCardSection", trackGamesCardSection],
     ["aceComparisonSection", aceComparisonSection],
     ["checkoutComparisonSection", checkoutComparisonSection],
@@ -292,6 +294,7 @@ describe("registerRouteData", () => {
       "doublesCardSection",
       "doublesTrainingCardSection",
       "routineDoublesSection",
+      "routineSwitchingSection",
       "trackGamesCardSection",
       "aceComparisonSection",
       "checkoutComparisonSection",

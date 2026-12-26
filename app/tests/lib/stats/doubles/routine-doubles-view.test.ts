@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   bestDoubles,
-  dartsInVisit,
   doubleList,
   doublesDrift,
   doublesHero,
@@ -285,22 +284,5 @@ describe("missShares", () => {
       share: "–",
       width: 0,
     });
-  });
-});
-
-describe("dartsInVisit", () => {
-  it("marks the dart with the highest rate", () => {
-    const darts = dartsInVisit(ROUTINE_DOUBLES);
-    expect(darts.map(({ name, rate, best }) => [name, rate, best])).toEqual([
-      ["1st", "8.0%", false],
-      ["2nd", "14.5%", true],
-      ["3rd", "8.5%", false],
-    ]);
-    expect(darts[1]!.width).toBe(100);
-  });
-
-  it("marks none before the first hit", () => {
-    for (const dart of dartsInVisit(NO_ROUTINE_DOUBLES))
-      expect(dart).toMatchObject({ rate: "–", width: 0, best: false });
   });
 });

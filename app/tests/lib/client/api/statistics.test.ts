@@ -9,6 +9,7 @@ import {
   fetchGameSessions,
   fetchGameSection,
   fetchDoublesProgress,
+  fetchSwitchingProgress,
   fetchGameVariations,
   fetchSessionReplay,
   fetchTrainedRoutines,
@@ -734,17 +735,20 @@ describe("fetchGameVariations", () => {
   });
 });
 
-describe("fetchDoublesProgress", () => {
-  it("reads /api/statistics/skills/doubles", async () => {
+describe.each([
+  ["doubles", fetchDoublesProgress],
+  ["switching", fetchSwitchingProgress],
+])("the %s skill read", (skill, read) => {
+  it("reads its own route", async () => {
     const data = { darts: 0 };
     vi.mocked(apiRequest).mockResolvedValue({
       ok: true,
       requestId: "r1",
       data,
     });
-    await expect(fetchDoublesProgress()).resolves.toEqual(data);
+    await expect(read()).resolves.toEqual(data);
     expect(vi.mocked(apiRequest).mock.lastCall![0]).toBe(
-      "/api/statistics/skills/doubles",
+      `/api/statistics/skills/${skill}`,
     );
   });
 });

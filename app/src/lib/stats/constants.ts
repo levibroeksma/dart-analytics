@@ -7,11 +7,11 @@ export const MIN_ROW_SAMPLE = 10;
 /** The distance in millimetres from the aimed bed within which a missed dart is a near miss; exactly this far still counts. */
 export const NEAR_MISS_MM = 20;
 
-/** How many darts at doubles one group of the doubles comparison holds; a comparison needs two groups. */
-export const DOUBLES_GROUP_DARTS = 300;
+/** How many darts one group of a skill comparison holds; a comparison needs two groups. */
+export const SKILL_GROUP_DARTS = 300;
 
-/** How many millimetres the median distance must move before doubles read as better or worse. */
-export const DOUBLES_VERDICT_MM = 3.5;
+/** How many millimetres the median distance must move before a skill reads as better or worse. */
+export const SKILL_VERDICT_MM = 3.5;
 
 /** The most darts a per-dart landing read serves before the request is refused as too wide. */
 export const MAX_LANDING_DARTS = 50_000;

@@ -4,6 +4,7 @@ import type {
   GameSectionResponseData,
   GameSessionListResponseData,
   DoublesProgressResponseData,
+  SwitchingProgressResponseData,
   GameVariationsResponseData,
   GameStatsRangeParams,
   ReplayPageSchemaData,
@@ -113,6 +114,14 @@ export async function fetchGameVariations(
 export async function fetchDoublesProgress(): Promise<DoublesProgressResponseData> {
   const result = await apiRequest<DoublesProgressResponseData>(
     "/api/statistics/skills/doubles",
+  );
+  return unwrapStatistics(result);
+}
+
+/** The owner's switching across every routine. */
+export async function fetchSwitchingProgress(): Promise<SwitchingProgressResponseData> {
+  const result = await apiRequest<SwitchingProgressResponseData>(
+    "/api/statistics/skills/switching",
   );
   return unwrapStatistics(result);
 }

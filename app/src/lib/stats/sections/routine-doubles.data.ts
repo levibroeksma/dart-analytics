@@ -1,14 +1,24 @@
 import { fetchDoublesProgress } from "@client/api/statistics";
 import {
   bestDoubles,
-  dartsInVisit,
   doubleList,
   doublesDrift,
   doublesHero,
   missShares,
   preferredView,
 } from "@lib/stats/doubles/routine-doubles-view";
-import type { DoublesSort } from "@lib/types";
+import { dartsInVisit } from "@lib/stats/skills/skill-view";
+import { skillSection } from "./skill-section.data";
+import type {
+  BestDoubles,
+  DartInVisit,
+  DoubleListRow,
+  DoublesDriftView,
+  DoublesSort,
+  PreferredDoublesView,
+  SkillHero,
+  SkillShare,
+} from "@lib/types";
 import type { DoublesProgress } from "@modules/types";
 
 /** Figures of the loaded size; the cards show them as skeletons until the read lands. */
@@ -33,58 +43,40 @@ const PLACEHOLDER: DoublesProgress = {
 /** Alpine scope of the Routines tab's Doubles section: one read of the owner's doubles across every routine, and each card's text. */
 export function routineDoublesSection() {
   return {
-    loading: true,
-    error: null as string | null,
-    progress: PLACEHOLDER,
+    ...skillSection<DoublesProgress>(fetchDoublesProgress, PLACEHOLDER),
     open: false,
     sort: "rate" as DoublesSort,
 
-    init() {
-      void this.load();
-    },
-
-    async load() {
-      this.loading = true;
-      this.error = null;
-      try {
-        this.progress = await fetchDoublesProgress();
-      } catch (cause) {
-        this.error = cause instanceof Error ? cause.message : "load failed";
-      } finally {
-        this.loading = false;
-      }
-    },
-
-    get hasDarts() {
+    get hasDarts(): boolean {
       return this.progress.darts > 0;
     },
 
-    get hero() {
+    get hero(): SkillHero {
       return doublesHero(this.progress);
     },
 
-    get best() {
+    get best(): BestDoubles {
       return bestDoubles(this.progress);
     },
 
-    get list() {
+    get list(): DoubleListRow[] {
       return doubleList(this.progress, this.sort);
     },
 
-    get preferred() {
+    get preferred(): PreferredDoublesView {
       return preferredView(this.progress);
     },
 
-    get drift() {
+    get drift(): DoublesDriftView {
       return doublesDrift(this.progress);
     },
 
-    get misses() {
+    get misses(): SkillShare[] {
       return missShares(this.progress);
     },
 
-    get visit() {
-      return dartsInVisit(this.progress);
+    get visit(): DartInVisit[] {
+      return dartsInVisit(this.progress.byDart);
     },
   };
 }
