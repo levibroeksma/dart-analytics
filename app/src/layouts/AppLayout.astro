@@ -4,14 +4,19 @@ import BottomNav from "@components/layout/BottomNav.astro";
 
 interface Props {
   title?: string;
+  /** The page has a tablet layout: turns on the `tablet:` classes. */
+  tablet?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, tablet = false } = Astro.props;
 ---
 
-<BaseLayout title={title}>
-  <div class="mx-auto flex h-full max-w-lg flex-col">
-    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain pb-nav">
+<BaseLayout
+  title={title}
+  tablet={tablet}
+>
+  <div class="mx-auto flex h-full max-w-lg flex-col tablet:max-w-none">
+    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain pb-nav tablet:pt-tablet tablet-wide:pb-tablet">
       <slot />
     </main>
     <BottomNav />

@@ -3,31 +3,45 @@
  * Homepage row of three career tiles inside the `homeSnapshot()` scope:
  * mono key, display value, muted hint per tile. While `loading`, the value
  * and hint pulse at their loaded size.
+ * @param {string} [class] extra classes, such as its cell in the tablet grid
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
 
 // Styles
+const className = cn(
+  "grid grid-cols-3 gap-2 tablet:grid-cols-1 tablet:gap-3",
+  classNameProp,
+);
 const skeleton =
   "loading && 'inline-block animate-pulse rounded-md bg-skeleton align-top text-transparent'";
 ---
 
-<div class="grid grid-cols-3 gap-2">
+<div class={className}>
   <template
     x-for="tile in careerTiles"
     :key="tile.key"
   >
-    <div class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5">
+    <div class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5 tablet:justify-between tablet:px-5 tablet:py-4.5">
       <span
-        class="truncate font-mono text-eyebrow font-semibold text-muted-foreground"
+        class="truncate font-mono text-eyebrow font-semibold text-muted-foreground tablet:text-eyebrow-lg"
         x-text="tile.key"
       ></span>
-      <span class="font-display text-lg">
+      <span class="font-display text-lg tablet:text-value tablet-wide:text-title">
         <span
           class="w-14"
           :class={skeleton}
           x-text="loading ? '00.0' : tile.value"
         ></span>
       </span>
-      <span class="text-caption text-muted">
+      <span class="text-caption text-muted tablet:text-body-sm">
         <span
           class="w-16"
           :class={skeleton}

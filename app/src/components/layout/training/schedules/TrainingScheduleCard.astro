@@ -4,28 +4,46 @@
  * `/training`: the week's done/missed/to-go line (or the intro copy without a
  * schedule), the status strip, and the page's own round action button in the
  * `action` slot.
+ * @param {string} [class] extra classes, such as its cell in the tablet grid
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
 
 // Components
 import ScheduleStrip from "@components/layout/training/schedules/ScheduleStrip.astro";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const className = cn(
+  "glass flex flex-col gap-2 rounded-2xl p-4 shadow-none tablet:justify-between tablet:gap-4 tablet:p-5",
+  classNameProp,
+);
 ---
 
 <section
-  class="glass flex flex-col gap-2 rounded-2xl p-4 shadow-none"
+  class={className}
   x-data="trainingWeek()"
   @schedule-saved.window="applySaved($event.detail)"
 >
   <div class="flex items-center justify-between gap-3">
     <div class="flex flex-col gap-2">
-      <h2 class="font-display text-card-title">My schedule</h2>
+      <h2 class="font-display text-card-title tablet:text-card-title-lg">
+        My schedule
+      </h2>
       <div
-        class="h-4.5 w-40 animate-pulse rounded-md bg-white/12"
+        class="h-4.5 w-40 tablet:h-5.25 animate-pulse rounded-md bg-white/12"
         x-show="loading"
         x-cloak
         aria-hidden="true"
       ></div>
       <p
-        class="text-xs/normal text-pretty text-muted"
+        class="text-xs/normal text-pretty text-muted tablet:text-sm/normal"
         x-show="!loading && hasSchedule()"
         x-cloak
       >
@@ -37,7 +55,7 @@ import ScheduleStrip from "@components/layout/training/schedules/ScheduleStrip.a
         <span x-text="` · ${counts().toGo} to go`"></span>
       </p>
       <p
-        class="text-xs/normal text-pretty text-muted"
+        class="text-xs/normal text-pretty text-muted tablet:text-sm/normal"
         x-show="!loading && !hasSchedule()"
         x-cloak
       >

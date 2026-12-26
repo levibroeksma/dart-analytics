@@ -15,6 +15,27 @@
   }
 }
 
+/*
+ * Tablet layout, for pages whose AppLayout sets `tablet`. The height bound
+ * keeps a phone on its side on the phone layout.
+ */
+@custom-variant tablet {
+  @media (min-width: 44rem) and (min-height: 37.5rem) {
+    &:where([data-tablet], [data-tablet] *) {
+      @slot;
+    }
+  }
+}
+
+/* The tablet layout in landscape: the menu sits on the left edge. */
+@custom-variant tablet-wide {
+  @media (min-width: 60rem) and (min-height: 37.5rem) and (orientation: landscape) {
+    &:where([data-tablet], [data-tablet] *) {
+      @slot;
+    }
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────
    ACCENT — Tailwind sky (Raycast red → sky)
    sky-400 #38bdf8 · sky-500 #0ea5e9 · sky-600 #0284c7
@@ -34,6 +55,8 @@
   --deck-tint-layer: oklch(24% 0.06 241);
   --nav-bottom: max(0.5rem, calc(env(safe-area-inset-bottom) - 0.5rem));
   --nav-clearance: 5.5rem;
+  --tablet-top: max(1.5rem, calc(env(safe-area-inset-top) + 0.5rem));
+  --tablet-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.5rem));
   --deck-top-from: oklch(52% 0.14 237);
   --deck-top-to: oklch(16% 0.05 245);
   --gradient-blue-glass: linear-gradient(
@@ -366,6 +389,12 @@
   --text-hero: 4.5rem;
   --text-hero--line-height: 1;
   --text-hero--letter-spacing: -0.02em;
+  --text-hero-md: 4.75rem;
+  --text-hero-md--line-height: 1;
+  --text-hero-md--letter-spacing: -0.02em;
+  --text-hero-lg: 5.25rem;
+  --text-hero-lg--line-height: 1;
+  --text-hero-lg--letter-spacing: -0.02em;
   --text-title: 1.625rem;
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: 0.02em;
@@ -387,6 +416,9 @@
   --text-card-title: 0.8125rem;
   --text-card-title--line-height: 1.3;
   --text-card-title--letter-spacing: 0.06em;
+  --text-card-title-lg: 1.0625rem;
+  --text-card-title-lg--line-height: 1.3;
+  --text-card-title-lg--letter-spacing: 0.06em;
   --text-control: 0.9375rem;
   --text-control--line-height: 1.3;
   --text-control--letter-spacing: 0;
@@ -1160,6 +1192,41 @@
 
 @utility pb-nav {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--nav-clearance));
+}
+
+@utility pt-tablet {
+  padding-top: var(--tablet-top);
+}
+
+@utility pb-tablet {
+  padding-bottom: var(--tablet-bottom);
+}
+
+/*
+ * The tablet home page: 24 columns, so its rows split 10:14, 16:8 and 13:11.
+ * The second row fits the tallest open-game card, so nothing moves for it.
+ */
+@utility grid-home {
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  grid-template-rows: auto 14.25rem minmax(20rem, 1fr) 14.5rem;
+}
+
+/* The tablet home page in landscape: the board's column in the middle. */
+@utility grid-home-wide {
+  grid-template-columns: minmax(16.5rem, 1fr) minmax(0, 1.35fr) minmax(
+      16.5rem,
+      1fr
+    );
+  grid-template-rows: auto minmax(10.75rem, auto) minmax(16rem, 1fr) auto;
+}
+
+/* A box whose child `w-square-fit` is the largest square that fits it. */
+@utility square-frame {
+  container-type: size;
+}
+
+@utility w-square-fit {
+  width: min(100cqw, 100cqh);
 }
 
 /* Room below an open menu for the fixed navigation bar and the start bar above it. */

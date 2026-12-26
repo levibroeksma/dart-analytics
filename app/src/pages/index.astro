@@ -13,24 +13,27 @@ import PlayIcon from "@icons/play-rounded.svg";
 import LogoLockup from "../assets/logo-lockup.svg";
 ---
 
-<AppLayout title="Home">
-  <div class="flex flex-col gap-2 px-4 pt-2">
-    <ScreenHeader>
+<AppLayout
+  title="Home"
+  tablet
+>
+  <div class="flex flex-col gap-2 px-4 pt-2 tablet:grid tablet:shrink-0 tablet:grow tablet:grid-home tablet:gap-3 tablet:px-6 tablet:pt-0 tablet-wide:grid-home-wide tablet-wide:pl-30">
+    <ScreenHeader class="tablet:col-span-full tablet:pt-3 tablet:pb-0 tablet-wide:col-span-1">
       <LogoLockup
         slot="lead"
         aria-label="Darts Analytics"
-        class="h-9.5 w-27.5"
+        class="h-9.5 w-27.5 tablet:h-12.25 tablet:w-35"
       />
     </ScreenHeader>
     <div
-      class="flex flex-col gap-2"
+      class="flex flex-col gap-2 tablet:contents"
       x-data="homeSnapshot()"
     >
-      <HomeHero />
-      <ResumeSessionDeck />
-      <CareerTiles />
-      <DailyAverageCard />
-      <TrainingScheduleCard>
+      <HomeHero class="tablet:col-start-1 tablet:col-end-11 tablet:row-start-2 tablet-wide:col-start-1 tablet-wide:col-end-2 tablet-wide:row-start-2 tablet-wide:row-end-3" />
+      <ResumeSessionDeck class="tablet:col-start-11 tablet:col-end-25 tablet:row-start-2 tablet-wide:col-start-3 tablet-wide:col-end-4 tablet-wide:row-start-1 tablet-wide:row-end-3" />
+      <CareerTiles class="tablet:col-start-17 tablet:col-end-25 tablet:row-start-3 tablet-wide:col-start-1 tablet-wide:col-end-2 tablet-wide:row-start-3 tablet-wide:row-end-5" />
+      <DailyAverageCard class="tablet:col-start-1 tablet:col-end-14 tablet:row-start-4 tablet-wide:col-start-3 tablet-wide:col-end-4 tablet-wide:row-start-3 tablet-wide:row-end-5" />
+      <TrainingScheduleCard class="tablet:col-start-14 tablet:col-end-25 tablet:row-start-4 tablet-wide:col-start-2 tablet-wide:col-end-3 tablet-wide:row-start-4 tablet-wide:row-end-5">
         <Button
           slot="action"
           variant="secondary"
@@ -49,7 +52,7 @@ import LogoLockup from "../assets/logo-lockup.svg";
           />
         </Button>
       </TrainingScheduleCard>
-      <LandingHeatmapCard />
+      <LandingHeatmapCard class="tablet:col-start-1 tablet:col-end-17 tablet:row-start-3 tablet-wide:col-start-2 tablet-wide:col-end-3 tablet-wide:row-start-1 tablet-wide:row-end-4" />
     </div>
   </div>
 </AppLayout>

@@ -4,23 +4,42 @@
  * seven days as a compact bar chart (`dailyChart`), each bar carrying its own
  * average, with the week average as a dashed line. The header names the
  * average, keyed by the line's dash, and the peak. While `loading` both
- * numbers and the chart box pulse; hidden once loaded without data.
+ * numbers and the chart box pulse; hidden on
+ * a phone once loaded without data, while a tablet keeps the empty card.
+ * @param {string} [class] extra classes, such as its cell in the tablet grid
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
+
+// Components
 import Chart from "@components/ui/Chart.astro";
 
+// Lib
+import { cn } from "@client/cn";
+
 // Styles
+const className = cn(
+  "glass flex flex-col gap-2 rounded-2xl p-4 tablet:gap-4 tablet:p-5 tablet-wide:px-4",
+  classNameProp,
+);
 const valueClass =
   "loading && 'animate-pulse rounded-md bg-skeleton text-transparent'";
 ---
 
 <section
-  class="glass flex flex-col gap-2 rounded-2xl p-4"
-  x-show="loading || dailyChart"
+  class={className}
+  :class="!loading && !dailyChart && 'hidden tablet:flex'"
   x-cloak
 >
-  <div class="flex items-center justify-between gap-2">
-    <h2 class="font-display text-card-title">Daily average</h2>
-    <div class="flex items-center gap-3 font-mono text-caption font-medium text-muted-foreground">
+  <div class="flex items-center justify-between gap-2 tablet:flex-wrap">
+    <h2 class="font-display text-card-title tablet:text-card-title-lg">
+      Daily average
+    </h2>
+    <div class="flex items-center gap-3 font-mono text-caption font-medium text-muted-foreground tablet:text-body-sm">
       <span
         class="flex items-center gap-1.5"
         :class={valueClass}
@@ -40,11 +59,12 @@ const valueClass =
     </div>
   </div>
   <div
-    class="h-32 animate-pulse rounded bg-skeleton"
+    class="h-32 animate-pulse rounded bg-skeleton tablet:h-auto tablet:min-h-24 tablet:flex-1"
     x-show="loading"
     x-cloak
   ></div>
   <div
+    class="tablet:relative tablet:min-h-24 tablet:flex-1"
     x-show="!loading"
     x-cloak
   >
@@ -53,8 +73,8 @@ const valueClass =
       table={false}
       specExpr="dailyChart"
       formatter="one-decimal"
-      heightClass="h-32"
-      class="space-y-0"
+      heightClass="h-32 tablet:h-full"
+      class="space-y-0 tablet:absolute tablet:inset-0"
     />
   </div>
 </section>

@@ -58,6 +58,14 @@ describe("cn", () => {
     expect(cn("fixed", "bottom-above-nav")).toBe("fixed bottom-above-nav");
   });
 
+  it("keeps the tablet sizes, padding and square beside the phone ones", () => {
+    const classes =
+      "pb-nav w-full text-hero tablet:pt-tablet tablet:w-square-fit tablet:text-hero-lg tablet:text-foreground";
+    expect(cn(classes)).toBe(classes);
+    expect(cn("w-full", "w-square-fit")).toBe("w-square-fit");
+    expect(cn("pb-nav", "pb-tablet")).toBe("pb-tablet");
+  });
+
   it("lets a later deck depth or motion state replace an earlier one", () => {
     expect(
       cn("deck-card deck-depth-0 deck-rest", "deck-depth-2 deck-parked"),
