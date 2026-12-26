@@ -70,6 +70,7 @@ export const MERGE_TOKENS = {
   "grid-template-columns": [
     "mirror",
     "scoreboard",
+    "scoreboard-marks",
     "scoreboard-rows",
     "scoreboard-wide",
   ],

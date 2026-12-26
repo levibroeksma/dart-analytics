@@ -478,6 +478,7 @@
   --grid-template-columns-scoreboard: 1.3fr 1fr;
   --grid-template-columns-scoreboard-wide: 1.12fr 1fr;
   --grid-template-columns-scoreboard-rows: 0.7fr 1fr;
+  --grid-template-columns-scoreboard-marks: 1fr 2fr;
 
   --animate-sheet-in: sheet-in 300ms var(--ease-out);
   --animate-skpulse: skpulse 1.4s ease-in-out infinite;

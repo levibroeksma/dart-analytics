@@ -44,7 +44,7 @@ describe("phone-wide play layout (static source)", () => {
     },
   );
 
-  it("splits a card with mark rows in half, and fills it with the rows", () => {
+  it("gives mark rows columns of their own, and fills the card with them", () => {
     expect(game("MarksPlayScreen")).toMatch(/^ {2}marks$/m);
     expect(game("SeatedPlayScreen")).toContain(
       'marks ? "marks" : hasRows ? "table" : "tiles"',
