@@ -20,6 +20,7 @@
  *   when unset
  * @param {2|4} [seatCount=2] Seat cards rendered; 4 adds seats 3 and 4 while
  *   the session has them, with compact waiting bars
+ * @param {boolean} [marks=false] The `rows` slot holds mark rows, not a table
  * @slot rows Replaces the stat tiles in the solo display and each active seat
  *   card; its content reads `rowsRef`, the seat's participant ref
  * @slot between Between the solo and two-seat layouts
@@ -42,6 +43,7 @@ interface Props {
   soloCaptionExpr?: string;
   boardShowExpr?: string;
   seatCount?: 2 | 4;
+  marks?: boolean;
   [key: string]: unknown;
 }
 
@@ -57,6 +59,7 @@ const {
   soloCaptionExpr,
   boardShowExpr,
   seatCount = 2,
+  marks = false,
   ...props
 }: Props = Astro.props;
 
@@ -77,6 +80,7 @@ import { seatCall, seatRef, soloCall } from "@lib/game/play-screen-expr";
 
 // Data
 const hasRows = Boolean((await Astro.slots.render("rows"))?.trim());
+const content = marks ? "marks" : hasRows ? "table" : "tiles";
 const hasBoardActions = Astro.slots.has("boardActions");
 const rowsRefOf = (index: number) =>
   `{ get rowsRef() { return ${seatRef(index)} } }`;
@@ -107,7 +111,7 @@ const sideClass =
   <div class={sideClass}>
     <template x-if="(state()?.seats.length ?? 1) < 2">
       <SinglePlayerDisplay
-        rows={hasRows}
+        content={content}
         class="phone-wide:order-1"
         isTarget={big.isTarget}
         target={bigSolo}
@@ -155,7 +159,7 @@ const sideClass =
               idleStatLabel={idle.label}
               legsToWinExpr={legs?.toWin}
               compact={seatCount > 2}
-              rows={hasRows}
+              content={content}
             >
               <div
                 class="contents"
