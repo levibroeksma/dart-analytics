@@ -2,7 +2,7 @@
 status: canonical
 scope: database/platform
 read-when: Neon environment and tooling work
-updated: 2026-12-24
+updated: 2026-12-26
 -->
 
 # Neon Integration Guide
@@ -223,6 +223,15 @@ Browser auth traffic is proxied same-origin through `/api/auth/*` (D172), so eve
 | `main` | The deployed Worker URL (`https://<worker-name>.<subdomain>.workers.dev`, or the custom domain once configured) |
 
 Registered in the Neon console under the project's Auth section — there is no committed file for this list.
+
+### Password change and reset
+
+The login page resets a forgotten password with a mailed 6-digit code, and Profile changes a known one [pending:password-reset-by-emailed-code]. Both call Neon Auth through the proxy; the app stores nothing. Settings live per branch in the Neon console (Settings → Better Auth), with no committed file: <!-- 2026-12-26 -->
+
+| Setting | `main` | Why |
+| ------- | ------ | --- |
+| Revoke sessions on password reset | On since 2026-12-26 | A reset signs every device out |
+| Email provider | Shared (`auth@mail.myneon.app`) | Rate-limited and meant for development; a custom SMTP provider sends from an own address without an app change |
 
 ### Dev auth user (out of band)
 

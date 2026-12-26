@@ -540,8 +540,12 @@ describe("login surfaces", () => {
     expect(css).toMatch(
       /\.field-inset-error \{\s*box-shadow: var\(--field-error-ring\);\s*\}/,
     );
-    expect(decl("field-error-ring")).toMatch(
-      /inset 0 0 0 0\.0625rem oklch\(68% 0\.15 30\)$/,
+    const line = (ring: string) => ring.replace(/oklch\([\d.% ]+/g, "oklch(");
+    expect(decl("field-error-ring")).toContain(
+      "inset 0 0 0 0.0625rem oklch(68% 0.15 30)",
+    );
+    expect(line(decl("field-error-ring")!)).toBe(
+      line(decl("field-focus-ring")!),
     );
   });
 
@@ -561,6 +565,7 @@ describe("component classes read the tokens (#1644)", () => {
     [".home-day-today", ["today-bg", "today-shadow"]],
     [".field-inset:focus", ["inset-bg", "field-focus-ring"]],
     [".field-inset-error", ["field-error-ring"]],
+    [".field-inset-focus", ["field-focus-ring"]],
     [".catalog-card", ["hairline", "glass-bg"]],
     [".catalog-well", ["inset-bg", "inset-shadow"]],
   ])("%s reads its design tokens", (selector, tokens) => {
