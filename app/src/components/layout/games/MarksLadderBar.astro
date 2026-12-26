@@ -37,7 +37,7 @@ const cellState =
   <ol class={cn("grid gap-1", GRID_COLUMNS[columns])}>
     <template x-for={`(cell, index) in ${cellsExpr}`}>
       <li
-        class="flex h-10 flex-col items-center justify-center gap-1 rounded-row font-mono text-xs tabular-nums transition-opacity"
+        class="flex h-10 flex-col items-center justify-center gap-1 phone-wide:h-8 phone-wide:gap-0.5 rounded-row font-mono text-xs tabular-nums transition-opacity"
         :class={cellState}
       >
         <span x-text="cell.label || '00'"></span>

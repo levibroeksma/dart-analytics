@@ -19,7 +19,7 @@ import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
 import VisitPreview from "@components/layout/games/VisitPreview.astro";
 import InputButton from "@components/layout/games/InputButton.astro";
 import FollowTheLeaderRecreationalInput from "@components/layout/games/FollowTheLeaderRecreationalInput.astro";
-import Badge from "@components/ui/Badge.astro";
+import FollowTheLeaderTarget from "@components/layout/games/FollowTheLeaderTarget.astro";
 import StopKey from "@components/layout/games/StopKey.astro";
 
 // Icons
@@ -41,41 +41,23 @@ import UndoIcon from "@icons/undo.svg";
     <StopKey />
   </div>
 
+  {/* The target card while the board shows, beside it on a phone on its side */}
+  <div
+    slot="panel"
+    class="glass hidden shrink-0 flex-col gap-1 rounded-key px-2 py-2 phone-wide:flex"
+    x-show="showBoard()"
+    x-cloak
+  >
+    <FollowTheLeaderTarget />
+  </div>
+
   <VisitPreview />
 
   <div
-    class="glass flex min-h-0 flex-col gap-2 rounded-board p-2.5"
-    :class="showBoard() ? 'shrink-0' : 'flex-1'"
+    class="glass flex min-h-0 flex-col gap-2 rounded-board p-2.5 phone-wide:gap-1.5 phone-wide:p-1.5"
+    :class="showBoard() ? 'shrink-0 phone-wide:hidden' : 'flex-1'"
   >
-    <div class="flex items-baseline justify-between gap-3">
-      <div class="flex flex-col">
-        <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
-          Target
-        </span>
-        <span
-          class="font-display text-xl text-foreground"
-          x-text="targetLabel() || '—'"
-        ></span>
-      </div>
-      <Badge
-        class="font-mono text-eyebrow uppercase"
-        x-show="leaderName() !== ''"
-        x-cloak
-        x-text="'Leader · ' + leaderName()"
-      />
-    </div>
-    <p
-      class="text-sm text-muted-foreground"
-      x-show="openingNotice() !== ''"
-      x-cloak
-      x-text="openingNotice()"
-    ></p>
-    <p
-      class="text-sm text-muted-foreground"
-      x-show="settingNotice() !== ''"
-      x-cloak
-      x-text="settingNotice()"
-    ></p>
+    <FollowTheLeaderTarget />
     <div
       class="flex min-h-0 flex-1 flex-col gap-3"
       aria-live="polite"

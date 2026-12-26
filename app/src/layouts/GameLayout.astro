@@ -12,6 +12,7 @@
  * @param {string} [gameTitleExpr] Alpine `x-text` title; wins over `gameTitle`
  * @param {string} [gameSubtitleExpr] Alpine `x-text` mono line under the title
  * @param {string} [exitDescription] Overrides ExitModal's default "recorded as abandoned" copy
+ * @param {boolean} [phoneWide=true] The page has the layout for a phone on its side: scores left, input right
  * @slot header-end Right of the title (the countdown pill); the 44px box keeps the title centred when empty
  */
 interface Props {
@@ -20,6 +21,7 @@ interface Props {
   gameTitleExpr?: string;
   gameSubtitleExpr?: string;
   exitDescription?: string;
+  phoneWide?: boolean;
   [key: string]: unknown;
 }
 
@@ -30,6 +32,7 @@ const {
   gameTitleExpr,
   gameSubtitleExpr,
   exitDescription,
+  phoneWide = true,
   ...props
 }: Props = Astro.props;
 
@@ -60,24 +63,27 @@ const titleClass =
   "max-w-full truncate font-display text-sm leading-tight tracking-wider text-foreground";
 ---
 
-<BaseLayout title={title}>
+<BaseLayout
+  title={title}
+  play={phoneWide}
+>
   <div
-    class="mx-auto flex h-full max-w-lg flex-col"
+    class="mx-auto flex h-full max-w-lg flex-col phone-wide:max-w-none"
     x-data="gameLayout()"
   >
     <div
       class="flex min-h-0 flex-1 flex-col"
       {...props}
     >
-      <div class="shrink-0 px-4 pt-2">
-        <header class="group/header glass flex h-14 items-center gap-2 rounded-full p-1.5">
+      <div class="shrink-0 px-4 pt-2 phone-wide:px-safe phone-wide:pt-0">
+        <header class="group/header glass flex h-14 items-center gap-2 rounded-full p-1.5 phone-wide:h-10 phone-wide:p-0.5">
           <Button
             type="button"
             variant="sheet-muted"
             icon
             ariaLabel="Exit game"
             loadingExpr="false"
-            class="size-11 shrink-0 rounded-full p-0"
+            class="size-11 shrink-0 rounded-full p-0 phone-wide:size-9"
             @click="showExitModal = true"
           >
             <ExitIcon
@@ -107,7 +113,7 @@ const titleClass =
           </div>
         </header>
       </div>
-      <main class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-4 pt-1.5 pb-7.5">
+      <main class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-4 pt-1.5 pb-7.5 phone-wide:px-safe phone-wide:pb-home-bar">
         <slot />
       </main>
     </div>

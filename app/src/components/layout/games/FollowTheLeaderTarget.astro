@@ -1,0 +1,38 @@
+---
+/**
+ * Follow the Leader's target, its leader and the opening or setting notice.
+ */
+
+// Components
+import Badge from "@components/ui/Badge.astro";
+---
+
+<div class="flex items-baseline justify-between gap-3 phone-wide:px-2">
+  <div class="flex flex-col phone-wide:flex-row phone-wide:items-baseline phone-wide:gap-3">
+    <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
+      Target
+    </span>
+    <span
+      class="font-display text-xl text-foreground phone-wide:text-base phone-wide:whitespace-nowrap"
+      x-text="targetLabel() || '—'"
+    ></span>
+  </div>
+  <Badge
+    class="font-mono text-eyebrow uppercase phone-wide:whitespace-nowrap phone-wide:tracking-normal"
+    x-show="leaderName() !== ''"
+    x-cloak
+    x-text="'Leader · ' + leaderName()"
+  />
+</div>
+<p
+  class="text-sm text-muted-foreground"
+  x-show="openingNotice() !== ''"
+  x-cloak
+  x-text="openingNotice()"
+></p>
+<p
+  class="text-sm text-muted-foreground"
+  x-show="settingNotice() !== ''"
+  x-cloak
+  x-text="settingNotice()"
+></p>

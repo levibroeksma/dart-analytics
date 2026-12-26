@@ -1,0 +1,25 @@
+---
+/**
+ * The match score of a 1v1 results sheet: both names, legs won and one bar
+ * segment per leg needed to win. Reads `winner` (0, 1 or -1) from the
+ * enclosing scope. Values pulse until results are saved.
+ */
+
+// Components
+import LegsScoreSide from "@components/layout/games/LegsScoreSide.astro";
+import ResultValue from "@components/layout/games/ResultValue.astro";
+
+// Data
+const legsWon = (seat: 0 | 1) =>
+  `(resultsSnapshot?.seats?.[${seat}]?.legsWon ?? 0)`;
+---
+
+<div class="grid grid-cols-mirror items-center gap-2">
+  <LegsScoreSide index={0} />
+  <ResultValue
+    class="min-w-26 text-center font-display text-summary tabular-nums text-foreground"
+    valueExpr={`${legsWon(0)} + ' – ' + ${legsWon(1)}`}
+    skeletonWidth="w-26"
+  />
+  <LegsScoreSide index={1} />
+</div>

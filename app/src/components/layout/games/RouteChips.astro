@@ -23,13 +23,13 @@ const partAttrs = currentIndexExpr
     }
   : {};
 const partClass = cn(
-  "font-mono text-body-sm",
+  "font-mono text-body-sm phone-wide:text-xs",
   !currentIndexExpr && "text-soft-foreground",
 );
 ---
 
 <div
-  class="inset-well flex h-7 items-center gap-2 rounded-full px-3"
+  class="inset-well flex h-7 items-center gap-2 rounded-full px-3 phone-wide:gap-1.25 phone-wide:px-2.25"
   x-show={routeExpr}
   x-cloak
 >
@@ -37,7 +37,7 @@ const partClass = cn(
     x-for={`(part, index) in (${routeExpr}).split(' ').filter(Boolean)`}
     :key="index"
   >
-    <span class="flex items-center gap-2">
+    <span class="flex items-center gap-2 phone-wide:gap-1.25">
       <span
         class="size-0.75 rounded-full bg-faint-foreground"
         aria-hidden="true"

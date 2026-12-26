@@ -16,7 +16,7 @@ import BotVisitStrip from "@components/layout/games/BotVisitStrip.astro";
 <div
   x-show="$data.botFlight && $store.game.inputModeKey !== 'VISUAL_BOARD'"
   x-cloak
-  class="input-well relative isolate flex min-h-0 flex-1 flex-col items-center gap-2 rounded-board p-2.5"
+  class="input-well relative isolate flex min-h-0 flex-1 flex-col items-center gap-2 rounded-board p-2.5 phone-wide:gap-1.5 phone-wide:p-1.5"
 >
   <BotVisitStrip />
   <div class="flex min-h-0 w-full flex-1 items-center justify-center">

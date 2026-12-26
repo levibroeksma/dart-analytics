@@ -1,12 +1,14 @@
 ---
 import ResultValue from "@components/layout/games/ResultValue.astro";
+import LegsScore from "@components/layout/games/LegsScore.astro";
 import StatRowComparison from "@components/layout/games/StatRowComparison.astro";
 
 /**
  * 1v1 results ledger. `winnerExpr` is an Alpine expression evaluating to the
  * winning seat's index (0 or 1), or -1 for none; it tints the winner's column
  * and, with `legsBars`, the score row's bars. `legsBars` shows the legs score
- * and one bar segment per leg needed to win the match. Names, score and
+ * and one bar segment per leg needed to win the match; on a phone on its side
+ * the sheet shows that score itself (`ResultsModalShell`'s `score` slot). Names, score and
  * values pulse in place until results are saved.
  */
 interface Props {
@@ -31,74 +33,18 @@ function seatValueExpr(
     ? `${base} ?? ${row.fallback}`
     : base;
 }
-
-const legsWon = (seatIndex: 0 | 1) =>
-  `(resultsSnapshot?.seats?.[${seatIndex}]?.legsWon ?? 0)`;
-const barTrackAttrs = {
-  ":style":
-    "`grid-template-columns: repeat(${resultsSnapshot?.legBarCount ?? $store.game.configSnapshot?.legsToWin ?? 0}, minmax(0, 1fr))`",
-};
-const legsExpr =
-  "resultsSnapshot?.legBarCount ?? $store.game.configSnapshot?.legsToWin ?? 0";
-const seatSides = ([0, 1] as const).map((index) => {
-  const winnerClass = `winner === ${index}`;
-  return {
-    index,
-    wrapClass:
-      index === 0
-        ? "flex flex-col gap-1.75"
-        : "flex flex-col items-end gap-1.75",
-    nameAttrs: {
-      ":class": `${winnerClass} ? 'text-accent-bright' : 'text-muted-foreground'`,
-    },
-    nameExpr: `$store.game.seats[${index}]?.displayName`,
-    legAttrs: {
-      ":class": `leg <= ${legsWon(index)} ? (${winnerClass} ? 'bg-accent' : 'bg-muted-foreground') : 'bg-white/15'`,
-    },
-  };
-});
 ---
 
 {/* 1v1: comparison ledger — stat label centered, values on either side */}
 <div
-  class="flex w-full flex-col gap-4"
+  class="flex w-full flex-col gap-4 phone-wide:gap-2"
   x-data={`{ get winner() { return ${winnerExpr}; } }`}
   x-show="$store.game.seats.length === 2"
   x-cloak
 >
   {legsBars ? (
-    <div class="grid grid-cols-mirror items-center gap-2">
-      {seatSides.map((side) => (
-        <>
-          <div class={side.wrapClass}>
-            <span {...side.nameAttrs}>
-              <ResultValue
-                class="text-sm font-semibold"
-                valueExpr={side.nameExpr}
-                skeletonWidth="w-12"
-              />
-            </span>
-            <div
-              class="grid w-16 gap-0.75"
-              {...barTrackAttrs}
-            >
-              <template x-for={`leg in ${legsExpr}`}>
-                <span
-                  class="h-1 rounded-full"
-                  {...side.legAttrs}
-                />
-              </template>
-            </div>
-          </div>
-          {side.index === 0 && (
-            <ResultValue
-              class="min-w-26 text-center font-display text-summary tabular-nums text-foreground"
-              valueExpr={`${legsWon(0)} + ' – ' + ${legsWon(1)}`}
-              skeletonWidth="w-26"
-            />
-          )}
-        </>
-      ))}
+    <div class="phone-wide:hidden">
+      <LegsScore />
     </div>
   ) : (
     <div class="grid grid-cols-mirror items-center gap-2">
