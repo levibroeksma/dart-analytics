@@ -1,0 +1,20 @@
+---
+/**
+ * The exercise screen with placeholder values, shown between two routine
+ * steps while the next one starts. The page covers it with `play-loading`,
+ * so no value here is ever readable.
+ */
+
+// Components
+import ExercisePanelShell from "./ExercisePanelShell.astro";
+---
+
+<ExercisePanelShell
+  score="'00'"
+  caption="POINTS"
+  chip={{ routeExpr: "'00 00 00'" }}
+  tiles={[
+    { label: "Target", value: "'00'" },
+    { label: "Darts", value: "'0'" },
+  ]}
+/>

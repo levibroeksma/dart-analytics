@@ -6,6 +6,7 @@ import {
   threeDartAverageDisplay,
   accuracyDisplay,
   checkoutPercentageDisplay,
+  wholePercentageDisplay,
   dartsPerSuccessDisplay,
   marksPerVisitDisplay,
   firstNineAverageDisplay,
@@ -473,5 +474,13 @@ describe("marksPerVisitDisplay", () => {
     expect(marksPerVisitDisplay(6, 5)).toBe("3.6");
     expect(marksPerVisitDisplay(0, 3)).toBe("0.0");
     expect(marksPerVisitDisplay(0, 0)).toBe("—");
+  });
+});
+
+describe("wholePercentageDisplay", () => {
+  it("rounds to whole percentages, and shows a dash over no attempts", () => {
+    expect(wholePercentageDisplay(2, 3)).toBe("67%");
+    expect(wholePercentageDisplay(0, 4)).toBe("0%");
+    expect(wholePercentageDisplay(0, 0)).toBe("—");
   });
 });

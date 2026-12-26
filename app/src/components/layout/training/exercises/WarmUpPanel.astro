@@ -4,24 +4,59 @@
  * play column inside an `input-well`, dimmed outside the running section
  * and outlined around it, with a `SectionRing` filling over the run. No
  * dart input. Elapsed time is the header clock pill; the ready gate is
- * the routine's (`RoutineReadyGate`).
+ * the routine's (`RoutineReadyGate`). On a phone on its side the board
+ * takes the right half; a card with the running section, its targets, the
+ * next section and the time left takes the left.
  */
 
 // Components
+import SinglePlayerDisplay from "@components/layout/games/SinglePlayerDisplay.astro";
+import PlayStatTileList from "@components/layout/games/PlayStatTileList.astro";
+import RouteChips from "@components/layout/games/RouteChips.astro";
 import DartBoard from "@components/ui/DartBoard.astro";
 import SectionRing from "@components/ui/SectionRing.astro";
+
+// Lib
+import { soloCall } from "@lib/game/play-screen-expr";
+import type { Tile } from "@lib/interfaces";
+
+// Data
+const tiles: Tile[] = [
+  { label: "Next", value: () => "warmUpSection().next" },
+  { label: "Section", value: () => "warmUpSection().remaining" },
+];
 ---
 
-<div class="input-well flex flex-col items-center">
-  <div class="flex min-h-0 w-full flex-1 items-center justify-center">
-    <SectionRing
-      trackExpr="warmUpRingTrack()"
-      fillExpr="warmUpRingFill()"
-    >
-      <DartBoard
-        dimPathExpr="warmUpDimPath()"
-        highlightPathExpr="warmUpHighlightPath()"
-      />
-    </SectionRing>
+<div class="flex min-h-0 flex-1 flex-col phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1 phone-wide:gap-x-3">
+  <SinglePlayerDisplay
+    class="hidden phone-wide:grid"
+    isTarget={false}
+    score="warmUpSection().name"
+    caption="SECTION"
+    captionExpr="warmUpSection().position"
+  >
+    <RouteChips
+      slot="route"
+      routeExpr="warmUpSection().targets"
+    />
+    <PlayStatTileList
+      tiles={tiles}
+      call={soloCall()}
+      fit
+      highlightFirst
+    />
+  </SinglePlayerDisplay>
+  <div class="input-well flex flex-col items-center">
+    <div class="flex min-h-0 w-full flex-1 items-center justify-center">
+      <SectionRing
+        trackExpr="warmUpRingTrack()"
+        fillExpr="warmUpRingFill()"
+      >
+        <DartBoard
+          dimPathExpr="warmUpDimPath()"
+          highlightPathExpr="warmUpHighlightPath()"
+        />
+      </SectionRing>
+    </div>
   </div>
 </div>

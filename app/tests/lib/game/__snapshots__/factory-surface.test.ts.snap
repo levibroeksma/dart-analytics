@@ -4178,6 +4178,8 @@ exports[`factory surface > routinePlay 1`] = `
   "startWarmUpTimer:function",
   "stepConfiguration:object",
   "stepContextRow:function",
+  "stepDetail:string",
+  "stepLoading:function",
   "stepRemainingSeconds:number",
   "stepSummaries:object",
   "stepTimer:object",
@@ -4227,6 +4229,7 @@ exports[`factory surface > routinePlay 1`] = `
   "warmUpRing:function",
   "warmUpRingFill:function",
   "warmUpRingTrack:function",
+  "warmUpSection:function",
   "warmUpTimer:object",
 ]
 `;

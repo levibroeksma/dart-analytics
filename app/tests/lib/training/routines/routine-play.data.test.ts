@@ -383,6 +383,59 @@ describe("routinePlay", () => {
     });
   });
 
+  it("the ready gate and the header stand in with five steps while the routine loads", async () => {
+    const store = makeStore();
+    store.loading = true;
+    expect(store.readyGateView().rows).toHaveLength(5);
+    expect(store.headerTitle()).toBe("Routine");
+    vi.mocked(trainingApi.startTraining).mockResolvedValue(twoStepRoutine());
+    await store.init();
+    expect(store.readyGateView().rows).toHaveLength(2);
+    expect(store.headerTitle()).toBe("Balanced Training");
+  });
+
+  it("stepLoading() is true only between two steps, and ends when the next one opens", async () => {
+    const store = makeStore();
+    vi.mocked(trainingApi.startTraining).mockResolvedValue(twoStepRoutine());
+    vi.mocked(trainingApi.startTrainingStep).mockResolvedValue(
+      warmUpStepResponse(),
+    );
+    await store.init();
+    expect(store.stepLoading()).toBe(false);
+    await store.confirmRoutineReady();
+    expect(store.stepLoading()).toBe(false);
+
+    let openNext: (
+      value: ReturnType<typeof warmUpStepResponse>,
+    ) => void = () => {};
+    vi.mocked(trainingApi.startTrainingStep).mockReturnValue(
+      new Promise((resolve) => {
+        openNext = resolve;
+      }),
+    );
+    store.stepDetail = "LEG 1";
+    const advancing = store.completeCurrentStep();
+    await vi.waitFor(() => expect(store.stepLoading()).toBe(true));
+    expect(store.stepDetail).toBe("");
+    openNext(warmUpStepResponse());
+    await advancing;
+    expect(store.stepLoading()).toBe(false);
+  });
+
+  it("stepLoading() gives way to an error, a blocking game and the results", () => {
+    const store = makeStore();
+    store.routineReady = true;
+    expect(store.stepLoading()).toBe(true);
+    store.error = "offline";
+    expect(store.stepLoading()).toBe(false);
+    store.error = "";
+    store.blockingSession = { sessionId: "s", startedAt: null };
+    expect(store.stepLoading()).toBe(false);
+    store.blockingSession = null;
+    store.routineFinished = true;
+    expect(store.stepLoading()).toBe(false);
+  });
+
   it("the header clock is empty before the gate and shows Warm-Up elapsed time after it", async () => {
     const store = makeStore();
     vi.mocked(trainingApi.startTraining).mockResolvedValue(twoStepRoutine());
@@ -479,6 +532,41 @@ describe("routinePlay", () => {
     expect(store.warmUpDimPath()).toContain(store.warmUpHighlightPath());
     expect(store.warmUpRingTrack()).not.toBe("");
     expect(store.warmUpRingFill()).not.toBe("");
+  });
+
+  it("warmUpSection() reads the running section, what comes after it and the time it has left", async () => {
+    const configuration = {
+      stepDurationSeconds: 300,
+      phases: [
+        { name: "Upper", targets: [5, 20, 1], weight: 1 },
+        { name: "Bull", targets: [25], weight: 2 },
+      ],
+    };
+    const store = makeStore();
+    expect(store.warmUpSection()).toEqual({
+      name: "",
+      position: "",
+      targets: "",
+      next: "",
+      remaining: "",
+    });
+    warmUpAdapter.open(store, { configuration } as never, 0);
+    vi.advanceTimersByTime(35_000);
+    expect(store.warmUpSection()).toEqual({
+      name: "Upper",
+      position: "SECTION 1 OF 2",
+      targets: "5 20 1",
+      next: "Bull",
+      remaining: "1:05",
+    });
+    vi.advanceTimersByTime(65_000);
+    expect(store.warmUpSection()).toEqual({
+      name: "Bull",
+      position: "SECTION 2 OF 2",
+      targets: "BULL",
+      next: "Done",
+      remaining: "3:20",
+    });
   });
 
   it("warmUpHighlightPath() reflects the current phase's targets and is empty once there is no engine", () => {
@@ -2120,17 +2208,17 @@ describe("routinePlay — Bull Up Practice", () => {
     expect(store.bullUpBullseyes()).toBe(1);
     expect(store.bullUpBulls()).toBe(1);
     expect(store.bullUpLastResult()).toBe("Bullseye");
-    expect(store.bullUpBullseyeRate()).toBe("100.00%");
+    expect(store.bullUpBullseyeRate()).toBe("100%");
 
     store.recordBullUpDart(OUTER);
     expect(store.bullUpBulls()).toBe(2);
     expect(store.bullUpLastResult()).toBe("Outer bull");
-    expect(store.bullUpBullRate()).toBe("100.00%");
+    expect(store.bullUpBullRate()).toBe("100%");
 
     store.recordBullUpDart(S20);
     expect(store.bullUpLastResult()).toBe("Miss");
     expect(store.bullUpThrows()).toBe(3);
-    expect(store.bullUpBullseyeRate()).toBe("33.33%");
+    expect(store.bullUpBullseyeRate()).toBe("33%");
     expect(store.dartsThrown()).toBe(3);
   });
 

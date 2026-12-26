@@ -2,7 +2,9 @@
 /**
  * Presentational — one routine game step on the play page: the step's
  * `x-data="game"` scope, its subtitle line, the game's own screen and confirm
- * gates (the slot), and the completion states every game step ends with.
+ * gates (the slot), and the completion states every game step ends with. On
+ * a phone on its side the page header shows the subtitle instead, read from
+ * `stepDetail`.
  * @param {string} [description] Finish-confirm text; omit when the game has no
  *   `showFinishConfirm` gate
  * @param {string} savingText Saving-block copy
@@ -27,7 +29,10 @@ import RoutineCompletionStates from "./RoutineCompletionStates.astro";
   class="flex min-h-0 flex-1 flex-col"
 >
   {showSubtitle && (
-    <div class="flex items-center justify-between gap-2">
+    <div
+      class="flex items-center justify-between gap-2 phone-wide:hidden"
+      x-effect="stepDetail = subtitle()"
+    >
       <p
         class="min-w-0 truncate font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
         x-text="subtitle()"
