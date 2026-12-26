@@ -16,9 +16,10 @@ import LogoLockup from "../assets/logo-lockup.svg";
 <AppLayout
   title="Home"
   tablet
+  phoneWide
 >
-  <div class="flex flex-col gap-2 px-4 pt-2 tablet:grid tablet:shrink-0 tablet:grow tablet:grid-home tablet:gap-3 tablet:px-6 tablet:pt-0 tablet-wide:grid-home-wide tablet-wide:pl-30">
-    <ScreenHeader class="tablet:col-span-full tablet:pt-3 tablet:pb-0 tablet-wide:col-span-1">
+  <div class="flex flex-col gap-2 px-4 pt-2 tablet:grid tablet:shrink-0 tablet:grow tablet:grid-home tablet:gap-3 tablet:px-6 tablet:pt-0 tablet-wide:grid-home-wide tablet-wide:pl-30 phone-wide:grid phone-wide:grid-home-phone phone-wide:gap-3 phone-wide:px-beside-menu phone-wide:pt-0">
+    <ScreenHeader class="tablet:col-span-full tablet:pt-3 tablet:pb-0 tablet-wide:col-span-1 phone-wide:-mb-3">
       <LogoLockup
         slot="lead"
         aria-label="Darts Analytics"
@@ -26,14 +27,14 @@ import LogoLockup from "../assets/logo-lockup.svg";
       />
     </ScreenHeader>
     <div
-      class="flex flex-col gap-2 tablet:contents"
+      class="flex flex-col gap-2 tablet:contents phone-wide:contents"
       x-data="homeSnapshot()"
     >
-      <HomeHero class="tablet:col-start-1 tablet:col-end-11 tablet:row-start-2 tablet-wide:col-start-1 tablet-wide:col-end-2 tablet-wide:row-start-2 tablet-wide:row-end-3" />
-      <ResumeSessionDeck class="tablet:col-start-11 tablet:col-end-25 tablet:row-start-2 tablet-wide:col-start-3 tablet-wide:col-end-4 tablet-wide:row-start-1 tablet-wide:row-end-3" />
-      <CareerTiles class="tablet:col-start-17 tablet:col-end-25 tablet:row-start-3 tablet-wide:col-start-1 tablet-wide:col-end-2 tablet-wide:row-start-3 tablet-wide:row-end-5" />
-      <DailyAverageCard class="tablet:col-start-1 tablet:col-end-14 tablet:row-start-4 tablet-wide:col-start-3 tablet-wide:col-end-4 tablet-wide:row-start-3 tablet-wide:row-end-5" />
-      <TrainingScheduleCard class="tablet:col-start-14 tablet:col-end-25 tablet:row-start-4 tablet-wide:col-start-2 tablet-wide:col-end-3 tablet-wide:row-start-4 tablet-wide:row-end-5">
+      <HomeHero class="phone-wide:col-start-1 phone-wide:row-start-2 tablet:col-start-1 tablet:col-end-11 tablet:row-start-2 tablet-wide:col-start-1 tablet-wide:col-end-2 tablet-wide:row-start-2 tablet-wide:row-end-3" />
+      <ResumeSessionDeck class="phone-wide:col-start-1 phone-wide:row-start-3 tablet:col-start-11 tablet:col-end-25 tablet:row-start-2 tablet-wide:col-start-3 tablet-wide:col-end-4 tablet-wide:row-start-1 tablet-wide:row-end-3" />
+      <CareerTiles class="phone-wide:col-start-2 phone-wide:row-start-3 tablet:col-start-17 tablet:col-end-25 tablet:row-start-3 tablet-wide:col-start-1 tablet-wide:col-end-2 tablet-wide:row-start-3 tablet-wide:row-end-5" />
+      <DailyAverageCard class="phone-wide:col-start-1 phone-wide:row-start-4 tablet:col-start-1 tablet:col-end-14 tablet:row-start-4 tablet-wide:col-start-3 tablet-wide:col-end-4 tablet-wide:row-start-3 tablet-wide:row-end-5" />
+      <TrainingScheduleCard class="phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:row-end-3 phone-wide:mt-2 tablet:col-start-14 tablet:col-end-25 tablet:row-start-4 tablet-wide:col-start-2 tablet-wide:col-end-3 tablet-wide:row-start-4 tablet-wide:row-end-5">
         <Button
           slot="action"
           variant="secondary"
@@ -52,7 +53,7 @@ import LogoLockup from "../assets/logo-lockup.svg";
           />
         </Button>
       </TrainingScheduleCard>
-      <LandingHeatmapCard class="tablet:col-start-1 tablet:col-end-17 tablet:row-start-3 tablet-wide:col-start-2 tablet-wide:col-end-3 tablet-wide:row-start-1 tablet-wide:row-end-4" />
+      <LandingHeatmapCard class="phone-wide:col-start-2 phone-wide:row-start-4 tablet:col-start-1 tablet:col-end-17 tablet:row-start-3 tablet-wide:col-start-2 tablet-wide:col-end-3 tablet-wide:row-start-1 tablet-wide:row-end-4" />
     </div>
   </div>
 </AppLayout>

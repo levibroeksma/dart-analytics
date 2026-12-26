@@ -53,7 +53,7 @@ const titleId = `routine-${title.toLowerCase()}-title`;
     @click="load()"
   />
   <template x-if="error === null">
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-3">
       <slot />
     </div>
   </template>

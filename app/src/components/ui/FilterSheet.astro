@@ -36,17 +36,21 @@ import FilterSheetActions from "@components/ui/FilterSheetActions.astro";
   <Modal
     titleId={titleId}
     onDismiss="closeSheet()"
+    split
   >
     <FilterSheetHeader
       slot="header"
       titleId={titleId}
       noun={noun}
     />
-    {groups.map((group) => (
-      <FilterOptionGroup group={group} />
-    ))}
+    <div class="contents phone-wide:sheet-split-body phone-wide:flex phone-wide:min-h-0 phone-wide:flex-col phone-wide:gap-2 phone-wide:overflow-y-auto">
+      {groups.map((group) => (
+        <FilterOptionGroup group={group} />
+      ))}
+    </div>
     <FilterSheetActions
       slot="footer"
+      class="phone-wide:col-start-1 phone-wide:row-start-3"
       noun={noun}
       pendingExpr={pendingExpr}
     />

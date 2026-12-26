@@ -7,7 +7,8 @@
  * hint under the input, prefixed with an `n / max` count when `maxlength`
  * is set. While `skeletonExpr` is
  * true the value renders as a pulsing bar of `skeletonWidth`, inside the
- * same field, so the row keeps its size when data arrives.
+ * same field, so the row keeps its size when data arrives. On a phone on its
+ * side the label sits left of the field.
  * @param {string} id
  * @param {string} label
  * @param {string} valueExpr Alpine expression for the displayed value
@@ -74,9 +75,13 @@ import { cn } from "@client/cn";
 import PencilIcon from "@icons/pencil.svg";
 
 // Styles
-const className = cn("flex flex-col gap-2", classNameProp);
+const className = cn(
+  "flex flex-col gap-2 phone-wide:grid phone-wide:grid-cols-setting phone-wide:items-center",
+  classNameProp,
+);
 const labelClass = "px-0.5 font-mono text-eyebrow font-semibold uppercase";
-const fieldClass = "field-inset h-13 w-full rounded-xl border-0 px-4";
+const fieldClass =
+  "field-inset h-13 w-full rounded-xl border-0 px-4 phone-wide:h-11 phone-wide:px-3.5";
 const skeletonClass = cn(
   "inline-block h-lh animate-pulse rounded-md bg-foreground/12 align-top",
   skeletonWidth,
@@ -130,7 +135,7 @@ const openExpr = `if (${skeletonExpr}) return; editing = true; openValue = ${mod
   >
     {label}
   </label>
-  <div class="grid min-h-13">
+  <div class="grid min-h-13 phone-wide:min-h-11 phone-wide:grid-cols-1 phone-wide:min-w-0">
     <Button
       variant="ghost"
       loadingExpr="false"
@@ -145,7 +150,7 @@ const openExpr = `if (${skeletonExpr}) return; editing = true; openValue = ${mod
     >
       <span
         slot="iconBefore"
-        class="min-w-0 truncate text-control font-medium"
+        class="min-w-0 truncate text-control font-medium phone-wide:text-body-sm"
       >
         <span
           x-show={`!(${skeletonExpr})`}
@@ -184,7 +189,7 @@ const openExpr = `if (${skeletonExpr}) return; editing = true; openValue = ${mod
     />
   </div>
   <span
-    class="px-0.5 font-mono text-caption font-medium text-muted"
+    class="px-0.5 font-mono text-caption font-medium text-muted phone-wide:col-start-2"
     x-show="editing"
     x-cloak
     x-text={hintExpr}

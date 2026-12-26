@@ -6,17 +6,19 @@
  * @param {string} label
  * @param {boolean} [disabled] Dimmed, unclickable, `aria-disabled`
  * @param {boolean} [tall] Taller row for the vertical orientation
+ * @param {boolean} [dense] Small label on a phone on its side
  */
 interface Props {
   value: string;
   label: string;
   disabled?: boolean;
   tall?: boolean;
+  dense?: boolean;
   [key: string]: unknown;
 }
 
 // Props
-const { value, label, disabled, tall, ...props }: Props = Astro.props;
+const { value, label, disabled, tall, dense, ...props }: Props = Astro.props;
 
 // Lib
 import { cn } from "@client/cn";
@@ -33,7 +35,10 @@ import { cn } from "@client/cn";
 >
   <button
     type="button"
-    class="w-full h-full px-2 text-body-sm font-semibold text-center whitespace-nowrap cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+    class={cn(
+      "w-full h-full px-2 text-body-sm font-semibold text-center whitespace-nowrap cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
+      dense && "phone-wide:px-0 phone-wide:text-caption",
+    )}
     disabled={disabled}
     aria-disabled={disabled ? "true" : undefined}
     @click={`select('${value}')`}

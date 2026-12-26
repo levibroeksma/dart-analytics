@@ -6,12 +6,9 @@
  * session list.
  */
 import DoublesTrainingCard from "./DoublesTrainingCard.astro";
-import GameHeatmapSection from "./GameHeatmapSection.astro";
-import GameSessionList from "./GameSessionList.astro";
+import StatsColumns from "./StatsColumns.astro";
 ---
 
-<div class="flex flex-col gap-2">
+<StatsColumns>
   <DoublesTrainingCard />
-  <GameHeatmapSection />
-  <GameSessionList />
-</div>
+</StatsColumns>

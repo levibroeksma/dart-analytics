@@ -19,9 +19,12 @@ import {
 import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
 ---
 
-<AppLayout title="Games">
+<AppLayout
+  title="Games"
+  phoneWide
+>
   <div
-    class="flex flex-col gap-2 px-4 pt-2"
+    class="flex flex-col gap-2 px-4 pt-2 phone-wide:px-beside-menu phone-wide:pt-0"
     x-data="gamesIndex()"
   >
     <ScreenHeader title="Games">
@@ -78,7 +81,7 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
           x-show={`sectionVisible('${section.key}')`}
           x-cloak
         >
-          <div class="flex flex-col gap-0.5 px-1 pt-3.5">
+          <div class="flex flex-col gap-0.5 px-1 pt-3.5 phone-wide:flex-row phone-wide:items-baseline phone-wide:gap-3 phone-wide:pt-3">
             <h2 class="flex items-center gap-2 font-display text-lg">
               {section.key === "GROUP" ? (
                 <PeopleIcon

@@ -4,14 +4,16 @@
  * `/training`: the week's done/missed/to-go line (or the intro copy without a
  * schedule), the status strip, and the page's own round action button in the
  * `action` slot.
+ * @param {boolean} [bar] On a phone on its side: one full-width row, action last
  * @param {string} [class] extra classes, such as its cell in the tablet grid
  */
 interface Props {
+  bar?: boolean;
   class?: string;
 }
 
 // Props
-const { class: classNameProp }: Props = Astro.props;
+const { bar = false, class: classNameProp }: Props = Astro.props;
 
 // Components
 import ScheduleStrip from "@components/layout/training/schedules/ScheduleStrip.astro";
@@ -22,8 +24,22 @@ import { cn } from "@client/cn";
 // Styles
 const className = cn(
   "glass flex flex-col gap-2 rounded-2xl p-4 shadow-none tablet:justify-between tablet:gap-4 tablet:p-5",
+  bar
+    ? "phone-wide:flex-row phone-wide:items-center phone-wide:gap-5 phone-wide:py-3"
+    : "phone-wide:justify-between",
   classNameProp,
 );
+const headClass = cn(
+  "flex items-center justify-between gap-3",
+  bar && "phone-wide:contents",
+);
+const textClass = cn(
+  "flex flex-col gap-2",
+  bar && "phone-wide:min-w-0 phone-wide:flex-1 phone-wide:gap-1",
+);
+const stripClass = bar
+  ? "phone-wide:order-1 phone-wide:w-80 phone-wide:gap-1.5 phone-wide-narrow:w-64 phone-wide-narrow:gap-0"
+  : undefined;
 ---
 
 <section
@@ -31,8 +47,8 @@ const className = cn(
   x-data="trainingWeek()"
   @schedule-saved.window="applySaved($event.detail)"
 >
-  <div class="flex items-center justify-between gap-3">
-    <div class="flex flex-col gap-2">
+  <div class={headClass}>
+    <div class={textClass}>
       <h2 class="font-display text-card-title tablet:text-card-title-lg">
         My schedule
       </h2>
@@ -65,5 +81,5 @@ const className = cn(
     </div>
     <slot name="action" />
   </div>
-  <ScheduleStrip />
+  <ScheduleStrip class={stripClass} />
 </section>

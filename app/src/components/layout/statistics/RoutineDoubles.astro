@@ -17,13 +17,13 @@ import RoutineSkillSection from "./RoutineSkillSection.astro";
   title="Doubles"
   data="routineDoublesSection()"
 >
-  <RoutineSkillHero />
+  <RoutineSkillHero :class="open && 'phone-wide:self-start'" />
   <template x-if="hasDarts">
     <RoutineBestDouble />
   </template>
   <RoutinePreferredDouble />
   <template x-if="hasDarts">
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 phone-wide:contents">
       <RoutineDrift />
       <RoutineMisses />
       <RoutineDartInVisit />

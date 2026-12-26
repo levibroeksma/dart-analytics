@@ -5,59 +5,71 @@
  * `gameHeatmapSection()`. The glass surface is a sibling layer, not an
  * ancestor, for the same reason as `ScoreTrendSection.astro`. While loading,
  * the heatmap shows its own pulsing board at the same size, and on 501 the
- * aim picker is a pulsing bar of its height until its options arrive.
+ * aim picker is a pulsing bar of its height until its options arrive. On a
+ * phone on its side the card stays in view while its grid row scrolls.
+ * @param {string} [class] Extra classes for the section
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
+
+// Components
 import Select from "@components/forms/Select.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
 ---
 
 <section
-  class="relative"
+  class={classNameProp}
   x-data="gameHeatmapSection()"
 >
-  <div
-    class="glass absolute inset-0 rounded-2xl"
-    aria-hidden="true"
-  ></div>
-  <div class="relative space-y-3 p-4">
-    <h2 class="font-display text-card-title">Heatmap</h2>
+  <div class="relative phone-wide:sticky phone-wide:top-2">
     <div
-      class="h-12 animate-pulse rounded-full bg-skeleton"
-      x-show="optionsLoading"
-      x-cloak
+      class="glass absolute inset-0 rounded-2xl"
       aria-hidden="true"
     ></div>
-    <div
-      x-show="!optionsLoading && targetOptions.length"
-      x-cloak
-    >
-      <Select
-        optionsExpr="targetOptions"
-        model="target"
-        ariaLabel="Heatmap aim or target"
+    <div class="relative space-y-3 p-4">
+      <h2 class="font-display text-card-title">Heatmap</h2>
+      <div
+        class="h-12 animate-pulse rounded-full bg-skeleton"
+        x-show="optionsLoading"
+        x-cloak
+        aria-hidden="true"
+      ></div>
+      <div
+        x-show="!optionsLoading && targetOptions.length"
+        x-cloak
+      >
+        <Select
+          optionsExpr="targetOptions"
+          model="target"
+          ariaLabel="Heatmap aim or target"
+        />
+      </div>
+      <ErrorAlert
+        showExpr="error"
+        textExpr="error"
       />
-    </div>
-    <ErrorAlert
-      showExpr="error"
-      textExpr="error"
-    />
-    <p
-      class="text-sm text-muted-foreground"
-      x-show="!loading && !error && isEmpty"
-      x-cloak
-    >
-      No darts in range.
-    </p>
-    <div
-      x-show="loading || (!error && !isEmpty)"
-      x-cloak
-    >
-      <StatsDensityHeatmap
-        stampsExpr="stamps"
-        loadingExpr="loading"
-        class="mx-auto max-w-64"
-      />
+      <p
+        class="text-sm text-muted-foreground"
+        x-show="!loading && !error && isEmpty"
+        x-cloak
+      >
+        No darts in range.
+      </p>
+      <div
+        x-show="loading || (!error && !isEmpty)"
+        x-cloak
+      >
+        <StatsDensityHeatmap
+          stampsExpr="stamps"
+          loadingExpr="loading"
+          class="mx-auto max-w-64 phone-wide:max-w-60"
+        />
+      </div>
     </div>
   </div>
 </section>

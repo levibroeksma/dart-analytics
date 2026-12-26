@@ -8,11 +8,11 @@ import RoutineDriftRows from "./RoutineDriftRows.astro";
 import RoutineFoldButton from "./RoutineFoldButton.astro";
 ---
 
-<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+<div class="glass flex flex-col gap-3 rounded-2xl p-4 phone-wide:col-span-full">
   <div class="flex min-h-7 items-center justify-between">
     <div class="flex items-baseline gap-2.5">
       <h3
-        class="font-display text-base tracking-wide"
+        class="font-display text-base tracking-wide phone-wide:text-sm"
         x-text="driftTitle"
       ></h3>
       <span class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase">

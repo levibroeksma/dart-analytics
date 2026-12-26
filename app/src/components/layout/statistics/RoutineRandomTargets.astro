@@ -7,9 +7,11 @@
 import StatText from "./StatText.astro";
 ---
 
-<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+<div class="glass flex flex-col gap-3 rounded-2xl p-4 phone-wide:col-span-full">
   <div>
-    <h3 class="font-display text-base tracking-wide">Random Targets</h3>
+    <h3 class="font-display text-base tracking-wide phone-wide:text-sm">
+      Random Targets
+    </h3>
     <p class="mt-1 text-xs text-muted-foreground">
       Singles, the bull and visits that mix targets
     </p>
@@ -28,13 +30,13 @@ import StatText from "./StatText.astro";
         x-for="figure in randomTargets"
         :key="figure.label"
       >
-        <div class="inset-well flex min-w-0 flex-col gap-2 rounded-xl p-3">
+        <div class="inset-well flex min-w-0 flex-col gap-2 rounded-xl p-3 phone-wide-narrow:px-2">
           <span
             class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
             x-text="figure.label"
           ></span>
           <span
-            class="font-display text-base"
+            class="font-display text-base phone-wide:text-sm/6 phone-wide-narrow:text-xs/6"
             x-text="figure.rate"
           ></span>
           <span

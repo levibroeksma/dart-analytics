@@ -6,17 +6,20 @@ interface Props {
   title?: string;
   /** The page has a tablet layout: turns on the `tablet:` classes. */
   tablet?: boolean;
+  /** The page has a layout for a phone on its side, menu left: turns on the `phone-wide:` classes. */
+  phoneWide?: boolean;
 }
 
-const { title, tablet = false } = Astro.props;
+const { title, tablet = false, phoneWide = false } = Astro.props;
 ---
 
 <BaseLayout
   title={title}
   tablet={tablet}
+  phoneWide={phoneWide}
 >
-  <div class="mx-auto flex h-full max-w-lg flex-col tablet:max-w-none">
-    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain pb-nav tablet:pt-tablet tablet-wide:pb-tablet">
+  <div class="mx-auto flex h-full max-w-lg flex-col tablet:max-w-none phone-wide:max-w-none">
+    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain pb-nav tablet:pt-tablet tablet-wide:pb-tablet phone-wide:pb-home-bar">
       <slot />
     </main>
     <BottomNav />

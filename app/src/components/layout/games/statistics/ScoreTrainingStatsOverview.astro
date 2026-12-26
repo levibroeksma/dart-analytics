@@ -6,19 +6,13 @@
  * has a skeleton of its loaded size.
  */
 import ComparisonHeroCard from "./ComparisonHeroCard.astro";
-import GameHeatmapSection from "./GameHeatmapSection.astro";
-import GameSessionList from "./GameSessionList.astro";
+import StatsColumns from "./StatsColumns.astro";
 import ScoreTrendSection from "./ScoreTrendSection.astro";
 ---
 
-<div
-  class="flex flex-col gap-2"
-  x-data="scoreTrendSection()"
->
+<StatsColumns x-data="scoreTrendSection()">
   <div x-data="{ get tiles() { return heroTiles } }">
     <ComparisonHeroCard />
   </div>
   <ScoreTrendSection />
-  <GameHeatmapSection />
-  <GameSessionList />
-</div>
+</StatsColumns>

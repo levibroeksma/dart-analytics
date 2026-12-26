@@ -11,6 +11,7 @@
  * @param {string} [toggleLabelClosed="Open"] Accessible name while collapsed
  * @param {string} [toggleLabelOpen="Close"] Accessible name while open
  * @param {boolean} [detached=false] Hide the corner toggle; the caller opens the sheet from its own control
+ * @param {boolean} [split=false] On a phone on its side the slotted content places itself in the two-column sheet (`sheet-split`)
  * @param {string} [class] Extra sheet classes
  */
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
   toggleLabelClosed?: string;
   toggleLabelOpen?: string;
   detached?: boolean;
+  split?: boolean;
   class?: string;
 }
 
@@ -37,6 +39,7 @@ const {
   toggleLabelClosed = "Open",
   toggleLabelOpen = "Close",
   detached = false,
+  split = false,
   class: classNameProp,
 }: Props = Astro.props;
 
@@ -46,6 +49,12 @@ import Modal from "@components/ui/Modal.astro";
 
 // Icons
 import PlusIcon from "@icons/plus.svg";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const bodyClass = cn("w-full space-y-4", split && "phone-wide:contents");
 
 // Data
 const bodyId = `${titleId}-body`;
@@ -87,6 +96,7 @@ const iconAttrs = { ":class": `${openExpr} ? 'rotate-45' : ''` };
     titleId={titleId}
     onDismiss={onClose}
     overline={overline}
+    split={split}
     class={classNameProp}
   >
     <h2
@@ -98,7 +108,7 @@ const iconAttrs = { ":class": `${openExpr} ? 'rotate-45' : ''` };
     </h2>
     <div
       id={bodyId}
-      class="w-full space-y-4"
+      class={bodyClass}
     >
       <slot />
     </div>

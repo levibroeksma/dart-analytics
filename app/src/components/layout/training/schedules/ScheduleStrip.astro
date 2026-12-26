@@ -5,20 +5,30 @@
  * fill, check), missed (dashed ring, cross), today (accent glow ring),
  * scheduled (bright border) or rest (faint border); all seven pulse alike
  * while the week loads.
+ * @param {string} [class] Extra classes
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
 
 // Icons
 import CheckIcon from "@icons/check-bold.svg";
 import CrossIcon from "@icons/cross-bold.svg";
 ---
 
-<div class="flex h-11 items-center justify-between">
+<div class={cn("flex h-11 items-center justify-between", classNameProp)}>
   <template
     x-for="index in [0, 1, 2, 3, 4, 5, 6]"
     :key="index"
   >
     <span
-      class="flex items-center justify-center rounded-full text-body-sm"
+      class="flex items-center justify-center rounded-full text-body-sm phone-wide-narrow:scale-86"
       :class="dayClass(index)"
       :aria-label="dayLabel(index)"
     >

@@ -14,10 +14,12 @@ const eyebrow =
   "font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
 ---
 
-<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+<div class="glass flex flex-col gap-3 rounded-2xl p-4 phone-wide:justify-between">
   <div class="flex items-center justify-between">
     <div class="flex items-baseline gap-2.5">
-      <h3 class="font-display text-base tracking-wide">Best double</h3>
+      <h3 class="font-display text-base tracking-wide phone-wide:text-sm">
+        Best double
+      </h3>
       <span class={eyebrow}>All darts</span>
     </div>
     <RoutineFoldButton label="All doubles" />

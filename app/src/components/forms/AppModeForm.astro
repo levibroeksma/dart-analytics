@@ -35,9 +35,10 @@ const className = cn(
 );
 const eyebrowClass =
   "px-0.5 font-mono text-eyebrow font-semibold text-muted-foreground";
-const trackClass = "field-inset grid grid-cols-2 gap-1 rounded-full p-1";
+const trackClass =
+  "field-inset grid grid-cols-2 gap-1 rounded-full p-1 phone-wide:grid-cols-1 phone-wide:gap-2 phone-wide:rounded-2xl";
 const optionClass =
-  "flex h-10 items-center justify-center rounded-full text-body-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40";
+  "flex h-10 items-center justify-center rounded-full text-body-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 phone-wide:h-10.5 phone-wide:rounded-xl";
 ---
 
 <section
@@ -58,7 +59,7 @@ const optionClass =
     </p>
   </div>
 
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-2 phone-wide:mt-auto">
     <span class={eyebrowClass}>MODE</span>
     <div
       class={trackClass}

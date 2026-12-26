@@ -4,12 +4,22 @@
 @custom-variant short (@media (max-height: 52rem));
 
 /*
- * A phone on its side, on a play page (`GameLayout`). The width bound keeps a
- * portrait screen shortened by an open keyboard on the portrait layout.
+ * A phone on its side, on a page that has the layout for it (`phoneWide` on
+ * `GameLayout` or `AppLayout`). The width bound keeps a portrait screen
+ * shortened by an open keyboard on the portrait layout.
  */
 @custom-variant phone-wide {
   @media (orientation: landscape) and (min-width: 35rem) and (height < 37.5rem) {
-    &:where([data-play], [data-play] *) {
+    &:where([data-phone-wide], [data-phone-wide] *) {
+      @slot;
+    }
+  }
+}
+
+/* `phone-wide` on a small phone, such as an iPhone SE: smaller figures. */
+@custom-variant phone-wide-narrow {
+  @media (orientation: landscape) and (35rem <= width < 43.75rem) and (height < 37.5rem) {
+    &:where([data-phone-wide], [data-phone-wide] *) {
       @slot;
     }
   }
@@ -55,6 +65,8 @@
   --deck-tint-layer: oklch(24% 0.06 241);
   --nav-bottom: max(0.5rem, calc(env(safe-area-inset-bottom) - 0.5rem));
   --nav-clearance: 5.5rem;
+  --phone-rail: 3.75rem;
+  --phone-side: max(0.75rem, env(safe-area-inset-left));
   --tablet-top: max(1.5rem, calc(env(safe-area-inset-top) + 0.5rem));
   --tablet-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.5rem));
   --deck-top-from: oklch(52% 0.14 237);
@@ -475,6 +487,8 @@
   --text-numeral-6--letter-spacing: -0.02em;
 
   --grid-template-columns-mirror: minmax(0, 1fr) auto minmax(0, 1fr);
+  --grid-template-columns-setting: 4rem minmax(0, 1fr);
+  --grid-template-columns-tile: minmax(0, 1fr) auto;
   --grid-template-columns-scoreboard: 1.3fr 1fr;
   --grid-template-columns-scoreboard-wide: 1.12fr 1fr;
   --grid-template-columns-scoreboard-rows: 0.7fr 1fr;
@@ -1183,6 +1197,34 @@
 @utility px-safe {
   padding-left: max(1rem, env(safe-area-inset-left));
   padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* A tab page beside the menu on the left edge (`phone-wide:` only). */
+@utility px-beside-menu {
+  padding-left: calc(var(--phone-side) + var(--phone-rail) + 0.75rem);
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@utility left-safe {
+  left: var(--phone-side);
+}
+
+@utility w-phone-rail {
+  width: var(--phone-rail);
+}
+
+/*
+ * The home page on a phone on its side: average, open game, chart left;
+ * schedule, career, board right. Fixed rows, so nothing moves without a game.
+ */
+@utility grid-home-phone {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto minmax(6.75rem, auto) 11rem 17rem;
+}
+
+/* The line above a row, drawn outside it: in a clipped grid the first row has none. */
+@utility row-rule {
+  box-shadow: 0 -0.0625rem 0 var(--border);
 }
 
 @utility pb-home-bar {
@@ -1902,10 +1944,17 @@
 
   .catalog-rows {
     @apply glass flex flex-col rounded-2xl px-4;
+    @apply phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-8 phone-wide:overflow-clip;
+    --row-line: var(--hairline);
+
+    @variant phone-wide {
+      --row-line: 0;
+    }
   }
 
   .catalog-row {
     @apply flex items-center gap-2 py-3.5 text-foreground;
+    @apply phone-wide:row-rule;
   }
 
   .catalog-row:focus-visible {
@@ -1914,11 +1963,11 @@
   }
 
   .catalog-rows > .catalog-row:not([style*="display: none"]) ~ .catalog-row {
-    border-top: var(--hairline);
+    border-top: var(--row-line);
   }
 
   .catalog-rows.catalog-rows-sorted > .catalog-row {
-    border-top: var(--hairline);
+    border-top: var(--row-line);
   }
 
   .catalog-rows.catalog-rows-sorted > .catalog-row.catalog-row-lead {

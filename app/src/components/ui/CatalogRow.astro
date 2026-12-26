@@ -33,7 +33,7 @@ const activate = `activate($event, ${JSON.stringify(href)})`;
   {...{ "@click": activate }}
   {...props}
 >
-  <div class="flex min-w-0 flex-1 flex-col gap-1">
+  <div class="flex min-w-0 flex-1 flex-col gap-1 phone-wide:self-start">
     <div class="flex items-center gap-2">
       <span class="font-display text-sm tracking-wide">
         <slot name="title" />

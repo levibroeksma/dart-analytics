@@ -11,9 +11,11 @@ const shareClass =
   "{ Outside: 'bg-accent', Inside: 'bg-accent/40', Other: 'bg-foreground/30' }[miss.name]";
 ---
 
-<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+<div class="glass flex flex-col gap-3 rounded-2xl p-4 phone-wide:justify-between">
   <div class="flex items-baseline justify-between">
-    <h3 class="font-display text-base tracking-wide">Misses</h3>
+    <h3 class="font-display text-base tracking-wide phone-wide:text-sm">
+      Misses
+    </h3>
     <span class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase">
       All darts
     </span>
@@ -45,7 +47,7 @@ const shareClass =
           ></span>
           <span x-text="miss.name"></span>
         </span>
-        <span class="font-display text-base">
+        <span class="font-display text-base phone-wide:text-sm/6 phone-wide-narrow:text-xs/6">
           <StatText text="miss.share" />
         </span>
       </div>

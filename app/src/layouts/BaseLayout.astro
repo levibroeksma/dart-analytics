@@ -4,17 +4,17 @@
  */
 interface Props {
   title?: string;
-  /** A play page: turns on the `phone-wide:` classes. */
-  play?: boolean;
+  /** The page has a layout for a phone on its side: turns on the `phone-wide:` classes. */
+  phoneWide?: boolean;
   tablet?: boolean;
 }
 
 import "@styles/global.css";
 import DartboardBg from "../assets/bg-dartboard.svg";
 
-const { play = false, tablet = false } = Astro.props;
+const { phoneWide = false, tablet = false } = Astro.props;
 
-const playMark = play || undefined;
+const phoneWideMark = phoneWide || undefined;
 
 const tabletMark = tablet || undefined;
 
@@ -83,7 +83,7 @@ const title =
   </head>
   <body
     x-data
-    data-play={playMark}
+    data-phone-wide={phoneWideMark}
     data-tablet={tabletMark}
     class="tablet:pt-0"
   >

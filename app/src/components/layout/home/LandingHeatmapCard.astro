@@ -3,7 +3,7 @@
  * Homepage "Where you land" card inside the `homeSnapshot()` scope: the
  * density heatmap board fed `landing.stamps`, with the window label; a
  * pulsing disc while `loading`, hidden on a phone once loaded without data, while
- * a tablet keeps the empty board. On a tablet the board fills the card.
+ * a tablet and a phone on its side keep the empty board, which fills the card there.
  * @param {string} [class] extra classes, such as its cell in the tablet grid
  */
 interface Props {
@@ -21,14 +21,14 @@ import { cn } from "@client/cn";
 
 // Styles
 const className = cn(
-  "glass flex flex-col gap-2 rounded-2xl px-3.5 pt-3.5 pb-1.5 tablet:gap-4 tablet:p-5",
+  "glass flex flex-col gap-2 rounded-2xl px-3.5 pt-3.5 pb-1.5 tablet:gap-4 tablet:p-5 phone-wide:pb-3.5",
   classNameProp,
 );
 ---
 
 <section
   class={className}
-  :class="!loading && landing.stamps.length === 0 && 'hidden tablet:flex'"
+  :class="!loading && landing.stamps.length === 0 && 'hidden tablet:flex phone-wide:flex'"
   x-cloak
 >
   <div class="flex items-baseline justify-between">
@@ -40,11 +40,11 @@ const className = cn(
       x-text="landing.window"
     ></span>
   </div>
-  <div class="tablet:flex tablet:min-h-0 tablet:flex-1 tablet:items-center tablet:square-frame">
+  <div class="tablet:flex tablet:min-h-0 tablet:flex-1 tablet:items-center tablet:square-frame phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:items-center phone-wide:square-frame">
     <StatsDensityHeatmap
       stampsExpr="landing.stamps"
       loadingExpr="loading"
-      class="mx-auto aspect-square w-full max-w-72 tablet:w-square-fit tablet:max-w-none"
+      class="mx-auto aspect-square w-full max-w-72 tablet:w-square-fit tablet:max-w-none phone-wide:w-square-fit phone-wide:max-w-none"
     />
   </div>
 </section>

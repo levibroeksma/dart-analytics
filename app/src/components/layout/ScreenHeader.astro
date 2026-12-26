@@ -20,7 +20,10 @@ const { title, class: classNameProp }: Props = Astro.props;
 import { cn } from "@client/cn";
 
 // Styles
-const className = cn("px-1 pt-5 pb-3", classNameProp);
+const className = cn(
+  "px-1 pt-5 pb-3 phone-wide:pt-1.5 phone-wide:pb-0.5",
+  classNameProp,
+);
 ---
 
 <header class={className}>

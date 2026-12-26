@@ -5,6 +5,7 @@
  * the profile's first load settles, the avatar, name and stats line render
  * as same-size pulsing placeholders so nothing shifts when data arrives;
  * each text line reserves `1lh` so the row holds its height pre-hydration.
+ * On a phone on its side it sits in the header row, left of the log-out button.
  */
 
 // Lib
@@ -12,7 +13,7 @@ import { cn } from "@client/cn";
 
 // Styles
 const avatarClass =
-  "flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lg/tight";
+  "flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lg/tight phone-wide:size-9 phone-wide:text-sm";
 /** Joined by hand: `cn()` (tailwind-merge) drops `accent-orb` beside `accent-orb-halo`. */
 const orbClass = `${avatarClass} accent-orb accent-orb-halo`;
 const skeletonBarClass =
@@ -22,7 +23,7 @@ const statsSkeletonClass = cn(skeletonBarClass, "w-52");
 ---
 
 <div
-  class="flex items-center gap-2 px-1 pt-1 pb-2"
+  class="flex items-center gap-2 px-1 pt-1 pb-2 phone-wide:pointer-events-none phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:pt-1.5 phone-wide:pr-14 phone-wide:pb-0 phone-wide-narrow:gap-1.5 phone-wide-narrow:pr-12"
   x-data="profileSnapshot()"
 >
   <div
@@ -41,8 +42,8 @@ const statsSkeletonClass = cn(skeletonBarClass, "w-52");
     x-cloak
     aria-hidden="true"
   ></div>
-  <div class="flex min-w-0 flex-col gap-1">
-    <span class="min-h-lh truncate font-display text-lg/snug">
+  <div class="flex min-w-0 flex-col gap-1 phone-wide:gap-0">
+    <span class="min-h-lh truncate font-display text-lg/snug phone-wide:text-sm">
       <span
         x-show="$store.profile.loaded"
         x-cloak
@@ -55,7 +56,7 @@ const statsSkeletonClass = cn(skeletonBarClass, "w-52");
         aria-hidden="true"
       ></span>
     </span>
-    <span class="min-h-lh text-body-sm text-strong-foreground">
+    <span class="min-h-lh text-body-sm text-strong-foreground phone-wide:text-xs phone-wide:whitespace-nowrap phone-wide-narrow:text-caption phone-wide-narrow:tracking-tight">
       <span
         x-show="$store.profile.loaded"
         x-cloak
