@@ -44,8 +44,9 @@ describe("main pages on a phone on its side (static source)", () => {
     const nav = layout("BottomNav");
     expect(nav).toMatch(/phone-wide:inset-y-4/);
     expect(nav).toMatch(/phone-wide:items-stretch/);
-    expect(nav).toMatch(/phone-wide:justify-between/);
-    expect(layout("NavBtn")).toMatch(/phone-wide:flex-initial/);
+    const tab = layout("NavBtn");
+    expect(tab).toMatch(/"flex min-w-0 flex-1 /);
+    expect(tab).not.toMatch(/phone-wide:(h-|flex-)/);
   });
 
   it("gives every home card a fixed cell, so none moves without an open game", () => {

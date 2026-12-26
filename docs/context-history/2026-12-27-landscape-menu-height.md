@@ -1,1 +1,1 @@
-- 2026-12-27: landscape menu height. `07-Style-Guide.md`: on a phone on its side the left menu is as high as the screen less 1rem above and below, with its tabs spread evenly (`BottomNav`, `NavBtn`).
+- 2026-12-27: landscape menu height. `07-Style-Guide.md`: on a phone on its side the left menu is as high as the screen less 1rem above and below, its tabs sharing that height without a fixed size (`BottomNav`, `NavBtn`).
