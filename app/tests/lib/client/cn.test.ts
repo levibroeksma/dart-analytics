@@ -55,6 +55,7 @@ describe("cn", () => {
       "px-safe pb-home-bar",
     );
     expect(cn("pb-2", "pb-above-bars")).toBe("pb-above-bars");
+    expect(cn("flex flex-1", "play-loading")).toBe("flex flex-1 play-loading");
     expect(cn("fixed", "bottom-above-nav")).toBe("fixed bottom-above-nav");
   });
 

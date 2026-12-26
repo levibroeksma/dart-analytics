@@ -1,10 +1,15 @@
 ---
+/**
+ * What a play page shows when it has no game to draw: "Loading..." until the
+ * open session is known, unless the game's own screen already stands there
+ * with its values covered, and a retry when the check failed.
+ */
 import Button from "@components/forms/Button.astro";
 ---
 
 <div
   class="text-center py-8"
-  x-show="loadingReconciliation || reconciliationFailed"
+  x-show="(loadingReconciliation && !hasActiveSession) || reconciliationFailed"
   x-cloak
 >
   <p

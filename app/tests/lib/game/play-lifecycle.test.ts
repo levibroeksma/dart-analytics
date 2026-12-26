@@ -234,6 +234,7 @@ function makeContext(overrides: Partial<Ctx> = {}): Ctx {
     $store: {
       game: {
         ...singleSlotRecords(),
+        gameTypeKey: GAME_TYPE_KEY,
         rulesetVersionKey: RULESET_VERSION_KEY,
         sessionId: "s1",
         templateRef: "tpl-1",
@@ -362,6 +363,56 @@ describe("playInit", () => {
     expect(context.reconciliationFailed).toBe(false);
     expect(context.hasActiveSession).toBe(false);
     expect(context.engine).toBeNull();
+  });
+
+  it("shows this device's own game while the server is still asked", async () => {
+    let answer!: (sessions: (typeof ACTIVE_SESSION)[]) => void;
+    vi.mocked(fetchActiveSessions).mockReturnValue(
+      new Promise((resolve) => (answer = resolve)) as never,
+    );
+    const context = makeContext();
+    const done = playInit(context, GAME_TYPE_KEY, resumeEngine);
+    expect(context.loadingReconciliation).toBe(true);
+    expect(context.hasActiveSession).toBe(true);
+    expect(context.engine).not.toBeNull();
+    expect(context.$store.game.recordFacts).not.toHaveBeenCalled();
+
+    answer([]);
+    await done;
+    expect(context.loadingReconciliation).toBe(false);
+    expect(context.hasActiveSession).toBe(false);
+    expect(context.engine).toBeNull();
+  });
+
+  it("previews nothing for a game that is already complete", async () => {
+    vi.mocked(fetchActiveSessions).mockReturnValue(new Promise(() => {}));
+    const context = makeContext();
+    void playInit(context, GAME_TYPE_KEY, (game) => {
+      const engine = resumeEngine(game as never)!;
+      vi.spyOn(engine, "isComplete").mockReturnValue(true);
+      return engine;
+    });
+    expect(context.hasActiveSession).toBe(false);
+    expect(context.engine).toBeNull();
+  });
+
+  it("takes the preview away when the server cannot be asked", async () => {
+    vi.mocked(fetchActiveSessions).mockRejectedValue(new Error("offline"));
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, resumeEngine);
+    expect(context.reconciliationFailed).toBe(true);
+    expect(context.hasActiveSession).toBe(false);
+    expect(context.engine).toBeNull();
+  });
+
+  it("asks the server even when the stored record cannot be read", async () => {
+    vi.mocked(fetchActiveSessions).mockResolvedValue([]);
+    const context = makeContext();
+    await playInit(context, GAME_TYPE_KEY, () => {
+      throw new Error("corrupt");
+    });
+    expect(context.reconciliationFailed).toBe(false);
+    expect(context.hasActiveSession).toBe(false);
   });
 
   it("uploads immediately when the resumed engine is already complete", async () => {
