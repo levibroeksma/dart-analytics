@@ -24,10 +24,10 @@ const pages = NAV_TABS.map((tab) => ({ ...tab, icon: icons[tab.href] }));
 ---
 
 <nav
-  class="pointer-events-none fixed inset-x-0 bottom-nav z-40 px-4 tablet-wide:inset-y-0 tablet-wide:right-auto tablet-wide:left-5 tablet-wide:flex tablet-wide:items-center tablet-wide:px-0 phone-wide:inset-y-0 phone-wide:right-auto phone-wide:left-safe phone-wide:flex phone-wide:items-center phone-wide:px-0"
+  class="pointer-events-none fixed inset-x-0 bottom-nav z-40 px-4 tablet-wide:inset-y-0 tablet-wide:right-auto tablet-wide:left-5 tablet-wide:flex tablet-wide:items-center tablet-wide:px-0 phone-wide:inset-y-4 phone-wide:right-auto phone-wide:left-safe phone-wide:flex phone-wide:items-stretch phone-wide:px-0"
   aria-label="Main navigation"
 >
-  <div class="glass-raised pointer-events-auto mx-auto flex max-w-lg justify-around gap-1 rounded-full p-1.5 tablet-wide:w-19 tablet-wide:flex-col tablet-wide:gap-2 phone-wide:w-phone-rail phone-wide:flex-col phone-wide:gap-0.5 phone-wide:p-1">
+  <div class="glass-raised pointer-events-auto mx-auto flex max-w-lg justify-around gap-1 rounded-full p-1.5 tablet-wide:w-19 tablet-wide:flex-col tablet-wide:gap-2 phone-wide:w-phone-rail phone-wide:flex-col phone-wide:justify-between phone-wide:gap-0.5 phone-wide:p-1">
     {pages.map((page) => (
       <NavBtn
         href={page.href}

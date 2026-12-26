@@ -40,6 +40,14 @@ describe("main pages on a phone on its side (static source)", () => {
     expect(nav).toMatch(/phone-wide:flex-col/);
   });
 
+  it("fills the screen height with the menu, less the page padding", () => {
+    const nav = layout("BottomNav");
+    expect(nav).toMatch(/phone-wide:inset-y-4/);
+    expect(nav).toMatch(/phone-wide:items-stretch/);
+    expect(nav).toMatch(/phone-wide:justify-between/);
+    expect(layout("NavBtn")).toMatch(/phone-wide:flex-initial/);
+  });
+
   it("gives every home card a fixed cell, so none moves without an open game", () => {
     const home = read("src/pages/index.astro");
     expect(home).toMatch(/phone-wide:grid-home-phone/);
