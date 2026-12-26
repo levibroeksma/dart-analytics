@@ -9,9 +9,11 @@ import ShareBar from "./ShareBar.astro";
 import StatText from "./StatText.astro";
 ---
 
-<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+<div class="glass flex flex-col gap-3 rounded-2xl p-4 phone-wide:justify-between">
   <div>
-    <h3 class="font-display text-base tracking-wide">Preferred double</h3>
+    <h3 class="font-display text-base tracking-wide phone-wide:text-sm">
+      Preferred double
+    </h3>
     <p class="mt-1 text-xs text-muted-foreground">
       The first double you leave yourself
     </p>

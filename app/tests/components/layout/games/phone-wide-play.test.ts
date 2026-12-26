@@ -16,18 +16,18 @@ const game = (name: string) =>
  * so the source is pinned.
  */
 describe("phone-wide play layout (static source)", () => {
-  it("applies to a short landscape screen, and only on a play page", () => {
+  it("applies to a short landscape screen, and only on an opted-in page", () => {
     expect(read("src/styles/global.css")).toMatch(
-      /@custom-variant phone-wide \{\s*@media \(orientation: landscape\) and \(min-width: 35rem\) and \(height < 37\.5rem\) \{\s*&:where\(\[data-play\], \[data-play\] \*\) \{\s*@slot;/,
+      /@custom-variant phone-wide \{\s*@media \(orientation: landscape\) and \(min-width: 35rem\) and \(height < 37\.5rem\) \{\s*&:where\(\[data-phone-wide\], \[data-phone-wide\] \*\) \{\s*@slot;/,
     );
   });
 
   it("is on for every play page through GameLayout", () => {
     const layout = read("src/layouts/GameLayout.astro");
     expect(layout).toMatch(/phoneWide = true/);
-    expect(layout).toMatch(/<BaseLayout\s[^>]*play=\{phoneWide\}/);
+    expect(layout).toMatch(/<BaseLayout\s[^>]*phoneWide=\{phoneWide\}/);
     expect(read("src/layouts/BaseLayout.astro")).toMatch(
-      /playMark = play \|\| undefined;[\s\S]*<body\s[^>]*data-play=\{playMark\}/,
+      /phoneWideMark = phoneWide \|\| undefined;[\s\S]*<body\s[^>]*data-phone-wide=\{phoneWideMark\}/,
     );
     for (const slug of readdirSync(join(appRoot, "src/pages/games"))) {
       if (slug.endsWith(".astro") || slug.startsWith("[")) continue;

@@ -30,9 +30,9 @@ const aims = [
     orientation="horizontal"
     options={aims}
     x-model="aim"
-    class="w-full"
+    class="w-full phone-wide:col-span-full"
   />
-  <RoutineSkillHero>
+  <RoutineSkillHero :class="hasDarts && fullVisits && 'phone-wide:row-span-2'">
     <p
       slot="rule"
       class="text-xs text-foreground/90"
@@ -57,7 +57,7 @@ const aims = [
     </template>
   </RoutineSkillHero>
   <template x-if="hasDarts">
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 phone-wide:contents">
       <RoutineDartInVisit>
         <template x-if="visitNote">
           <p class="text-caption leading-normal text-muted-foreground">

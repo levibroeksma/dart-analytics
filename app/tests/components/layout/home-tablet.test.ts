@@ -61,7 +61,7 @@ describe("tablet layout (static source)", () => {
     ])
       expect(home).toMatch(
         new RegExp(
-          `<${name}\\s+class="tablet:col-start-\\d+ tablet:col-end-\\d+ tablet:row-start-\\d tablet-wide:col-start-\\d tablet-wide:col-end-\\d tablet-wide:row-start-\\d tablet-wide:row-end-\\d"`,
+          `<${name}\\s+class="(?:phone-wide:\\S+ )*tablet:col-start-\\d+ tablet:col-end-\\d+ tablet:row-start-\\d tablet-wide:col-start-\\d tablet-wide:col-end-\\d tablet-wide:row-start-\\d tablet-wide:row-end-\\d"`,
         ),
       );
   });
@@ -70,7 +70,7 @@ describe("tablet layout (static source)", () => {
     "%s keeps its cell on a tablet without data, and hides on a phone",
     (name) => {
       expect(read(`src/components/layout/home/${name}.astro`)).toMatch(
-        /:class="!loading && [^"]+ && 'hidden tablet:flex'"/,
+        /:class="!loading && [^"]+ && 'hidden tablet:flex phone-wide:flex'"/,
       );
     },
   );

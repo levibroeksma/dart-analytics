@@ -8,8 +8,9 @@ type GrowingCardContext = {
 
 const EXPANDED_BOX: BoxStyle = {
   top: "calc(env(safe-area-inset-top) + 1rem)",
-  left: "1rem",
-  width: "calc(100vw - 2rem)",
+  left: "max(1rem, env(safe-area-inset-left))",
+  width:
+    "calc(100vw - max(1rem, env(safe-area-inset-left)) - max(1rem, env(safe-area-inset-right)))",
   height: "calc(100dvh - env(safe-area-inset-top) - 2rem)",
 };
 
@@ -29,7 +30,7 @@ function pin(card: HTMLElement, box: BoxStyle) {
 
 /**
  * Alpine factory for GrowingCard: the card grows from its in-flow box to
- * cover the viewport inset by 1rem, and shrinks back. The slot keeps the
+ * cover the viewport inset by 1rem or the safe area at the sides, and shrinks back. The slot keeps the
  * card's height while it is pinned, so the page beneath does not shift;
  * inline styles are cleared once the closing `height` transition ends.
  * Expanding dispatches `expand`, so the caller can load what the open card

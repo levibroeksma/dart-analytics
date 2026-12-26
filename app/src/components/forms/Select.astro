@@ -79,7 +79,7 @@ const wrapperClass = cn("relative h-12", classNameProp);
   @keydown.escape.window="open = false"
 >
   <div
-    class="group pointer-events-none absolute inset-x-0 top-0 z-40 transition-[z-index] delay-250 duration-0 data-open:z-50 data-open:pb-above-bars data-open:delay-0"
+    class="group pointer-events-none absolute inset-x-0 top-0 z-40 transition-[z-index] delay-250 duration-0 data-open:z-50 data-open:pb-above-bars phone-wide:data-open:pb-home-bar data-open:delay-0"
     :data-open="open"
     x-ref="menu"
   >

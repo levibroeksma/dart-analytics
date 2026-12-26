@@ -8,12 +8,11 @@
 import CheckoutCards from "./CheckoutCards.astro";
 import ComparisonHeroCard from "./ComparisonHeroCard.astro";
 import ComparisonTileGrid from "./ComparisonTileGrid.astro";
-import GameHeatmapSection from "./GameHeatmapSection.astro";
-import GameSessionList from "./GameSessionList.astro";
+import StatsColumns from "./StatsColumns.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 ---
 
-<div class="flex flex-col gap-2">
+<StatsColumns>
   <div
     class="flex flex-col gap-2"
     x-data="checkoutComparisonSection()"
@@ -26,6 +25,4 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
     <ComparisonTileGrid tilesExpr="tiles.slice(3)" />
   </div>
   <CheckoutCards />
-  <GameHeatmapSection />
-  <GameSessionList />
-</div>
+</StatsColumns>

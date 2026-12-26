@@ -43,11 +43,12 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
     toggleLabelOpen="Close"
     overline="Training"
     detached
+    split
   >
-    <div class="shrink-0 space-y-6">
-      <ErrorAlert />
+    <div class="shrink-0 space-y-6 phone-wide:contents phone-wide:space-y-0">
+      <ErrorAlert class="phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-center" />
       <div
-        class="inset-well grid grid-cols-7 gap-1.5 rounded-full p-1.5"
+        class="inset-well grid grid-cols-7 gap-1.5 rounded-full p-1.5 phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:gap-0.5 phone-wide:self-start phone-wide:p-1"
         role="group"
         aria-label="Day to edit"
       >
@@ -72,7 +73,7 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
         </template>
       </div>
 
-      <section class="flex flex-col gap-2.5">
+      <section class="flex flex-col gap-2.5 phone-wide:sheet-split-body phone-wide:min-h-0 phone-wide:overflow-y-auto">
         <div class="flex items-center justify-between px-1">
           <h2
             class="font-display text-control text-foreground"
@@ -91,7 +92,7 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
             <li>
               <button
                 type="button"
-                class="flex h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 text-left"
+                class="flex h-16 w-full phone-wide:h-13 cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 text-left"
                 :class="isRoutineSelected(routine) ? 'bg-linear-to-b from-accent/18 to-accent/4 ring-1 ring-inset ring-accent/45' : 'inset-well'"
                 :aria-pressed="isRoutineSelected(routine)"
                 @click="toggleRoutine(routine)"
@@ -126,7 +127,7 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
       </section>
 
       <ul
-        class="text-xs text-error"
+        class="text-xs text-error phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end"
         x-show="serverIssues.length > 0"
         x-cloak
       >
@@ -139,14 +140,14 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
       </ul>
 
       <p
-        class="text-xs text-muted-foreground"
+        class="text-xs text-muted-foreground phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end"
         x-show="!loading && !canSave() && !saving"
         x-cloak
       >
         Assign a routine to at least one day to save.
       </p>
 
-      <SheetActions>
+      <SheetActions class="phone-wide:col-start-1 phone-wide:row-start-3">
         <Button
           title="Cancel"
           variant="sheet-muted"

@@ -13,9 +13,15 @@ import BugReportSheet from "@components/layout/bug-report/BugReportSheet.astro";
 import { bugReportsEnabled } from "@lib/bug-report/enabled";
 ---
 
-<AppLayout title="Profile">
-  <div class="flex flex-col gap-2 px-4 pt-2">
-    <ScreenHeader title="Profile">
+<AppLayout
+  title="Profile"
+  phoneWide
+>
+  <div class="flex flex-col gap-2 px-4 pt-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-3 phone-wide:px-beside-menu phone-wide:pt-0">
+    <ScreenHeader
+      title="Profile"
+      class="phone-wide:col-span-full phone-wide:row-start-1 phone-wide:-mb-2.5"
+    >
       <LogoutButton />
     </ScreenHeader>
     <ProfileIdentity />

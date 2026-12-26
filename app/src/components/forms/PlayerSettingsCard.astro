@@ -34,7 +34,7 @@ const handedLabelClass =
   class={className}
   {...props}
 >
-  <h2 class="font-display text-card-title">Player settings</h2>
+  <h2 class="font-display text-card-title phone-wide:mb-1">Player settings</h2>
   <SettingRow
     id="displayName"
     label="Display name"
@@ -74,7 +74,7 @@ const handedLabelClass =
     disabledExpr="$store.profile.loaded && $store.profile.loading"
     skeletonExpr="!$store.profile.loaded"
   />
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-2 phone-wide:grid phone-wide:grid-cols-setting phone-wide:items-center">
     <span
       id="handedness-label"
       class={handedLabelClass}

@@ -16,9 +16,9 @@ const eyebrow =
   "font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
 ---
 
-<div class="grid grid-cols-2 gap-2">
+<div class="grid grid-cols-2 gap-2 phone-wide:flex-1">
   {tiles.map(({ label, figure }) => (
-    <div class="inset-well flex flex-col gap-2 rounded-xl p-3">
+    <div class="inset-well flex flex-col gap-2 rounded-xl p-3 phone-wide:justify-center phone-wide-narrow:px-2">
       <span class={eyebrow}>{label}</span>
       <span class="font-display text-value">
         <StatText text={`${figure}.name`} />
@@ -35,7 +35,7 @@ const eyebrow =
 </div>
 <div class="inset-well flex items-baseline gap-2 rounded-xl px-3 py-2.5">
   <span class={eyebrow}>Lowest %</span>
-  <span class="ml-auto font-display text-base">
+  <span class="ml-auto font-display text-base phone-wide:text-sm/6 phone-wide-narrow:text-xs/6">
     <StatText text="best.lowest.name" />
   </span>
   <span class="text-body-sm font-semibold">

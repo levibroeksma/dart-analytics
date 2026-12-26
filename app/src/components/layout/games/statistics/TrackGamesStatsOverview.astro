@@ -7,23 +7,15 @@
  */
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import ComparisonHeroCard from "./ComparisonHeroCard.astro";
-import GameHeatmapSection from "./GameHeatmapSection.astro";
-import GameSessionList from "./GameSessionList.astro";
+import StatsColumns from "./StatsColumns.astro";
 import TrackTargetsCard from "./TrackTargetsCard.astro";
 ---
 
-<div class="flex flex-col gap-2">
-  <div
-    class="flex flex-col gap-2"
-    x-data="trackGamesCardSection()"
-  >
-    <ErrorAlert
-      showExpr="error !== null"
-      textExpr="error"
-    />
-    <ComparisonHeroCard compare={false} />
-    <TrackTargetsCard />
-  </div>
-  <GameHeatmapSection />
-  <GameSessionList />
-</div>
+<StatsColumns x-data="trackGamesCardSection()">
+  <ErrorAlert
+    showExpr="error !== null"
+    textExpr="error"
+  />
+  <ComparisonHeroCard compare={false} />
+  <TrackTargetsCard slot="wide" />
+</StatsColumns>

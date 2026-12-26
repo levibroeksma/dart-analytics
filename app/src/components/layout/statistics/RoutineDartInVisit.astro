@@ -8,14 +8,19 @@
 import ShareBar from "./ShareBar.astro";
 import StatText from "./StatText.astro";
 
+// Lib
+import { cn } from "@client/cn";
+
 // Styles
 const eyebrow =
   "font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
 ---
 
-<div class="glass flex flex-col gap-3 rounded-2xl p-4">
+<div class="glass flex flex-col gap-3 rounded-2xl p-4 phone-wide:justify-between">
   <div class="flex items-baseline justify-between">
-    <h3 class="font-display text-base tracking-wide">Dart in the visit</h3>
+    <h3 class="font-display text-base tracking-wide phone-wide:text-sm">
+      Dart in the visit
+    </h3>
     <span class={eyebrow}>All darts</span>
   </div>
   <div class="grid grid-cols-3 gap-2">
@@ -23,12 +28,15 @@ const eyebrow =
       x-for="dart in visit"
       :key="dart.name"
     >
-      <div class="inset-well flex flex-col gap-2 rounded-xl p-3">
+      <div class="inset-well flex flex-col gap-2 rounded-xl p-3 phone-wide:px-2.5 phone-wide-narrow:px-2">
         <span
-          class={eyebrow}
+          class={cn(
+            eyebrow,
+            "phone-wide-narrow:text-eyebrow-sm phone-wide-narrow:tracking-normal phone-wide-narrow:whitespace-nowrap",
+          )}
           x-text="`${dart.name} dart`"
         ></span>
-        <span class="font-display text-base">
+        <span class="font-display text-base phone-wide:text-sm/6 phone-wide-narrow:text-xs/6">
           <StatText text="dart.rate" />
         </span>
         <ShareBar

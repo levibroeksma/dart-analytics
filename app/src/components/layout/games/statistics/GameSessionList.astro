@@ -9,8 +9,18 @@
  * `ReplayCard.astro`'s closed card stand in, as many as the page last showed
  * (a full page of five on first load), and the pager stays put; on first
  * load a pulsing bar of the pager's height holds its place. A page turn,
- * range change or first load does not resize the section.
+ * range change or first load does not resize the section. On a phone on its
+ * side the cards sit in two columns.
+ * @param {string} [class] Extra classes for the section
  */
+interface Props {
+  class?: string;
+}
+
+// Props
+const { class: classNameProp }: Props = Astro.props;
+
+// Components
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import Pagination from "@components/ui/Pagination.astro";
 import ReplayCard from "@components/layout/statistics/ReplayCard.astro";
@@ -22,6 +32,7 @@ import PlayIcon from "@icons/play-rounded.svg";
 import { cn } from "@client/cn";
 
 // Styles
+const listClass = "flex flex-col gap-2 phone-wide:grid phone-wide:grid-cols-2";
 const skeletonClass =
   "inline-block h-lh animate-pulse rounded-md bg-skeleton align-top";
 const titleSkeletonClass = cn(skeletonClass, "w-30");
@@ -32,7 +43,7 @@ const eyebrowClass =
 ---
 
 <section
-  class="relative"
+  class={cn("relative", classNameProp)}
   x-data="gameSessionList()"
 >
   <div
@@ -62,7 +73,7 @@ const eyebrowClass =
       textExpr="error"
     />
     <div
-      class="flex flex-col gap-2"
+      class={listClass}
       x-show="loading"
       x-cloak
     >
@@ -86,12 +97,12 @@ const eyebrowClass =
       </template>
     </div>
     <div
-      class="flex flex-col gap-2"
+      class={listClass}
       x-show="!loading"
       x-cloak
     >
       <p
-        class="text-sm text-muted-foreground"
+        class="text-sm text-muted-foreground phone-wide:col-span-full"
         x-show="isEmpty && !error"
         x-cloak
       >

@@ -12,21 +12,40 @@ import DartIcon from "@icons/dart.svg";
 import PencilIcon from "@icons/pencil.svg";
 import PlayIcon from "@icons/play-rounded.svg";
 import PlusIcon from "@icons/plus.svg";
+import { cn } from "@client/cn";
+
+const listClass =
+  "glass flex flex-col rounded-2xl px-4 shadow-none phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-8 phone-wide:overflow-clip";
+const placeholderClass =
+  "flex items-center gap-3 py-3.5 phone-wide:h-17 phone-wide:row-rule phone-wide:py-0";
+/** A fourth row fills the second column on a phone on its side. */
+const placeholderClasses = [
+  placeholderClass,
+  placeholderClass,
+  placeholderClass,
+  cn(placeholderClass, "hidden phone-wide:flex"),
+];
 ---
 
-<AppLayout title="Training">
+<AppLayout
+  title="Training"
+  phoneWide
+>
   <div
-    class="flex flex-col gap-3 px-4 pt-2"
+    class="flex flex-col gap-3 px-4 pt-2 phone-wide:px-beside-menu phone-wide:pt-0"
     x-data="trainingIndex()"
   >
-    <ScreenHeader title="Training" />
+    <ScreenHeader
+      title="Training"
+      class="phone-wide:-mb-1.5"
+    />
     <ErrorAlert />
 
-    <TrainingScheduleCard>
+    <TrainingScheduleCard bar>
       <button
         slot="action"
         type="button"
-        class="glass-button flex size-11 shrink-0 items-center justify-center rounded-full text-foreground"
+        class="glass-button flex size-11 shrink-0 items-center justify-center rounded-full text-foreground phone-wide:order-2"
         aria-label="Edit plan"
         @click="showScheduleModal = true"
       >
@@ -37,8 +56,10 @@ import PlusIcon from "@icons/plus.svg";
       </button>
     </TrainingScheduleCard>
 
-    <span class="section-eyebrow pt-2.5">ROUTINES</span>
-    <div class="glass flex flex-col rounded-2xl px-4 shadow-none">
+    <span class="section-eyebrow pt-2.5 phone-wide:-mb-1 phone-wide:pt-1">
+      ROUTINES
+    </span>
+    <div class={listClass}>
       <template
         x-for="(routine, index) in systemRoutines()"
         :key="routine.routineId"
@@ -46,13 +67,13 @@ import PlusIcon from "@icons/plus.svg";
         <RoutineRow />
       </template>
       <div
-        class="flex flex-col divide-y divide-border"
+        class="flex flex-col divide-y divide-border phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-8 phone-wide:divide-y-0"
         x-show="loading"
         x-cloak
         aria-hidden="true"
       >
-        {[0, 1, 2].map(() => (
-          <div class="flex items-center gap-3 py-3.5">
+        {placeholderClasses.map((className) => (
+          <div class={className}>
             <div class="flex flex-1 flex-col gap-1.5">
               <div class="h-4.5 w-35 animate-pulse rounded bg-white/12" />
               <div class="flex gap-1.5">
@@ -68,8 +89,10 @@ import PlusIcon from "@icons/plus.svg";
       </div>
     </div>
 
-    <span class="section-eyebrow pt-2.5">PERSONAL ROUTINES</span>
-    <div class="glass flex flex-col rounded-2xl px-4 shadow-none">
+    <span class="section-eyebrow pt-2.5 phone-wide:-mb-1 phone-wide:pt-1">
+      PERSONAL ROUTINES
+    </span>
+    <div class={listClass}>
       <template
         x-for="(routine, index) in personalRoutines()"
         :key="routine.routineId"
@@ -77,8 +100,8 @@ import PlusIcon from "@icons/plus.svg";
         <RoutineRow />
       </template>
       <div
-        class="flex items-center justify-between gap-3 py-4"
-        :class="personalRoutines().length ? 'border-t border-border' : ''"
+        class="flex items-center justify-between gap-3 py-4 phone-wide:row-rule phone-wide:border-t-0 phone-wide:py-3"
+        :class="personalRoutines().length ? 'border-t border-border' : 'phone-wide:col-span-full'"
       >
         <div
           class="h-9 flex-1 animate-pulse rounded-lg bg-white/12"
@@ -106,7 +129,9 @@ import PlusIcon from "@icons/plus.svg";
       </div>
     </div>
 
-    <span class="section-eyebrow pt-2.5">TRIVIA</span>
+    <span class="section-eyebrow pt-2.5 phone-wide:-mb-1 phone-wide:pt-1">
+      TRIVIA
+    </span>
     <a
       href="/training/quick-subtract"
       class="glass flex items-center gap-3 rounded-2xl p-4 text-foreground shadow-none"

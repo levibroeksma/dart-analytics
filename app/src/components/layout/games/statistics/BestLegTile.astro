@@ -11,7 +11,7 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
 
 <template x-if="bestLegSessionId !== null">
   <GrowingCard
-    class="gap-1.5 rounded-xl px-3 py-3.5"
+    class="gap-1.5 rounded-xl px-3 py-3.5 phone-wide-narrow:px-2.5"
     @expand="$store.replay.open(bestLegSessionId)"
   >
     <div
@@ -23,7 +23,7 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
         BEST LEG
       </span>
       <span
-        class="font-display text-lg"
+        class="font-display text-lg phone-wide:text-sm/6 phone-wide-narrow:text-body-sm/6"
         x-text="bestLegValue"
       ></span>
       <span class="text-caption text-muted">Tap to replay</span>
@@ -34,11 +34,11 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
   </GrowingCard>
 </template>
 <template x-if="bestLegSessionId === null">
-  <div class="glass flex flex-col gap-1.5 rounded-xl px-3 py-3.5">
+  <div class="glass flex flex-col gap-1.5 rounded-xl px-3 py-3.5 phone-wide-narrow:px-2.5">
     <span class="truncate font-mono text-eyebrow font-semibold text-muted-foreground">
       BEST LEG
     </span>
-    <span class="font-display text-lg">
+    <span class="font-display text-lg phone-wide:text-sm/6 phone-wide-narrow:text-body-sm/6">
       <span
         class="inline-block h-lh w-12 animate-pulse rounded-md bg-skeleton align-top"
         x-show="bestLegLoading"

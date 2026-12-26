@@ -30,9 +30,12 @@ import { cn } from "@client/cn";
   {...props}
 >
   <template x-if="visible()">
-    <div class="deck-top-card flex items-center gap-2 rounded-2xl py-3.5 pr-3.5 pl-4">
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="font-mono text-eyebrow font-semibold"> IN PROGRESS </span>
+    <div class="deck-top-card flex items-center gap-2 rounded-2xl py-3.5 pr-3.5 pl-4 phone-wide:py-2.5">
+      <div class="flex min-w-0 flex-1 flex-col gap-1 phone-wide:flex-row phone-wide:flex-wrap phone-wide:items-baseline phone-wide:gap-x-3">
+        <span class="font-mono text-eyebrow font-semibold phone-wide:basis-full">
+          {" "}
+          IN PROGRESS{" "}
+        </span>
         <span
           class="font-display text-base"
           x-text="top().title"

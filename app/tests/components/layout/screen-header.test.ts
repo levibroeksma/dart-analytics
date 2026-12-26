@@ -23,7 +23,7 @@ describe("ScreenHeader (static source)", () => {
 
   it.each(TAB_PAGES)("%s opens with it, at the same top offset", (path) => {
     expect(read(path)).toMatch(
-      /<AppLayout[^>]*>\s*<div\s[^>]*?class="flex flex-col gap-\d px-4 pt-2(?: tablet[^"]*)?"[^>]*>\s*<ScreenHeader\b/,
+      /<AppLayout[^>]*>\s*<div\s[^>]*?class="flex flex-col gap-\d px-4 pt-2(?: (?:tablet|phone-wide)[^"]*)?"[^>]*>\s*<ScreenHeader\b/,
     );
   });
 });

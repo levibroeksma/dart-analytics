@@ -49,7 +49,7 @@ const captionClass =
       <GrowingCardClose ariaLabel="Close doubles" />
     </div>
     <div class="flex flex-col gap-1">
-      <span class="self-start font-display text-5xl leading-none">
+      <span class="self-start font-display text-5xl leading-none phone-wide:text-summary phone-wide-narrow:text-value">
         <span
           :class={skeleton}
           x-text={`loading ? '00.0%' : ${value}`}

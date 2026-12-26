@@ -17,7 +17,7 @@ import { cn } from "@client/cn";
 
 // Styles
 const className = cn(
-  "grid grid-cols-3 gap-2 tablet:grid-cols-1 tablet:gap-3",
+  "grid grid-cols-3 gap-2 tablet:grid-cols-1 tablet:gap-3 phone-wide:grid-cols-1",
   classNameProp,
 );
 const skeleton =
@@ -29,19 +29,19 @@ const skeleton =
     x-for="tile in careerTiles"
     :key="tile.key"
   >
-    <div class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5 tablet:justify-between tablet:px-5 tablet:py-4.5">
+    <div class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5 tablet:justify-between tablet:px-5 tablet:py-4.5 phone-wide:grid phone-wide:grid-cols-tile phone-wide:content-center phone-wide:items-center phone-wide:gap-x-3 phone-wide:gap-y-0.5 phone-wide:px-4 phone-wide:py-1">
       <span
         class="truncate font-mono text-eyebrow font-semibold text-muted-foreground tablet:text-eyebrow-lg"
         x-text="tile.key"
       ></span>
-      <span class="font-display text-lg tablet:text-value tablet-wide:text-title">
+      <span class="font-display text-lg tablet:text-value tablet-wide:text-title phone-wide:col-start-2 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:text-tile">
         <span
           class="w-14"
           :class={skeleton}
           x-text="loading ? '00.0' : tile.value"
         ></span>
       </span>
-      <span class="text-caption text-muted tablet:text-body-sm">
+      <span class="text-caption text-muted tablet:text-body-sm phone-wide:row-start-2">
         <span
           class="w-16"
           :class={skeleton}

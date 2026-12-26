@@ -54,6 +54,13 @@ describe("cn", () => {
     expect(cn("px-4", "px-safe", "pb-safe", "pb-home-bar")).toBe(
       "px-safe pb-home-bar",
     );
+    expect(
+      cn("px-4 left-0 w-full", "px-beside-menu left-safe w-phone-rail"),
+    ).toBe("px-beside-menu left-safe w-phone-rail");
+    expect(cn("grid-cols-2", "grid-cols-setting", "grid-cols-tile")).toBe(
+      "grid-cols-tile",
+    );
+    expect(cn("shadow-none", "row-rule")).toBe("row-rule");
     expect(cn("pb-2", "pb-above-bars")).toBe("pb-above-bars");
     expect(cn("text-sm size-2", "marks-fit-label")).toBe(
       "size-2 marks-fit-label",

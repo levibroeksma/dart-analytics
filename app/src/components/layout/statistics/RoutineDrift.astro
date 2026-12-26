@@ -9,12 +9,14 @@ import StatText from "./StatText.astro";
 
 <div class="glass flex items-center gap-4 rounded-2xl p-4">
   <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-    <h3 class="font-display text-base tracking-wide">Drift</h3>
+    <h3 class="font-display text-base tracking-wide phone-wide:text-sm">
+      Drift
+    </h3>
     <span
       class="font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
       x-text="drift.scope"
     ></span>
-    <span class="pt-1 font-display text-lg">
+    <span class="pt-1 font-display text-lg phone-wide-narrow:text-control">
       <StatText text="drift.text" />
     </span>
     <span class="text-xs leading-normal text-muted-foreground">
@@ -26,7 +28,7 @@ import StatText from "./StatText.astro";
   </div>
   <svg
     viewBox="-40 -40 80 80"
-    class="size-36 shrink-0"
+    class="size-36 shrink-0 phone-wide-narrow:size-32"
     :class="loading && 'animate-pulse'"
     aria-hidden="true"
   >

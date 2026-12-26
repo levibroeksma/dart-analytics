@@ -10,11 +10,10 @@ import ComparisonHeroCard from "./ComparisonHeroCard.astro";
 import X01TilesRow from "./X01TilesRow.astro";
 import AimAnalysisCard from "./AimAnalysisCard.astro";
 import X01DataQualityLine from "./X01DataQualityLine.astro";
-import GameHeatmapSection from "./GameHeatmapSection.astro";
-import GameSessionList from "./GameSessionList.astro";
+import StatsColumns from "./StatsColumns.astro";
 ---
 
-<div class="flex flex-col gap-2">
+<StatsColumns>
   <div
     class="flex flex-col gap-2"
     x-data="x01Overview()"
@@ -30,6 +29,4 @@ import GameSessionList from "./GameSessionList.astro";
   </div>
   <X01DataQualityLine />
   <AimAnalysisCard />
-  <GameHeatmapSection />
-  <GameSessionList />
-</div>
+</StatsColumns>

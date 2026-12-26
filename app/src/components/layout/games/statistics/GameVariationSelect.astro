@@ -8,11 +8,11 @@
 import Select from "@components/forms/Select.astro";
 
 const labelClass =
-  "px-0.5 font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
+  "px-0.5 font-mono text-eyebrow font-semibold text-muted-foreground uppercase phone-wide:sr-only";
 ---
 
 <div
-  class="space-y-2"
+  class="space-y-2 phone-wide:space-y-0"
   x-data="gameVariations()"
 >
   <span

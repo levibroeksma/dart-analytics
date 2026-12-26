@@ -4,8 +4,16 @@
  * with the verdict, over the distance scale it is judged on, or over the
  * count of darts still needed. Reads `hero` of the
  * section's scope. The `rule` slot sits under the rate, the `detail` slot
- * between the comparison and its scale.
+ * between the comparison and its scale. Leftover attributes go on the card.
  */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const props = Astro.props;
+
+// Components
 import RoutineSkillComparison from "./RoutineSkillComparison.astro";
 import ShareBar from "./ShareBar.astro";
 import StatText from "./StatText.astro";
@@ -16,7 +24,10 @@ const pillClass =
   "loading ? 'animate-pulse bg-skeleton text-transparent' : { good: 'bg-success/20 text-success', bad: 'bg-error/20 text-error', neutral: 'bg-foreground/10' }[hero.tone]";
 ---
 
-<div class="glass-blue flex flex-col gap-3 rounded-2xl p-4">
+<div
+  class="glass-blue flex flex-col gap-3 rounded-2xl p-4 phone-wide:justify-between"
+  {...props}
+>
   <div class={`flex items-center justify-between gap-2 ${eyebrow}`}>
     <h3 class={eyebrow}>Hit rate</h3>
     <span
@@ -25,7 +36,7 @@ const pillClass =
     ></span>
   </div>
   <div class="flex items-end justify-between gap-2">
-    <span class="font-display text-5xl leading-none">
+    <span class="font-display text-5xl leading-none phone-wide:text-summary phone-wide-narrow:text-value">
       <StatText text="hero.rate" />
     </span>
     <span

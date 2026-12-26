@@ -7,6 +7,7 @@
  * @param {"horizontal"|"vertical"} orientation
  * @param {string} [initial] Only when there is no parent `x-model`
  * @param {string} [hint] Italic caption rendered under the control
+ * @param {boolean} [dense] Small labels on a phone on its side, for many options in half its width
  * @param {string} [class] Extra classes
  */
 interface ToggleOption {
@@ -20,6 +21,7 @@ interface Props {
   orientation: "horizontal" | "vertical";
   initial?: string;
   hint?: string;
+  dense?: boolean;
   class?: string;
   [key: string]: unknown;
 }
@@ -30,6 +32,7 @@ const {
   orientation,
   initial,
   hint,
+  dense = false,
   class: classNameProp,
   ...props
 }: Props = Astro.props;
@@ -85,6 +88,7 @@ const listStyle =
           label={opt.label}
           disabled={opt.disabled}
           tall={orientation === "vertical"}
+          dense={dense}
         />
       ))}
     </ul>

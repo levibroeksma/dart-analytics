@@ -1,0 +1,39 @@
+---
+/**
+ * Frame of a game's statistics: its figures, then the heatmap and the session
+ * list. On a phone on its side the figures sit left of the heatmap, and the
+ * session list spans both columns. Leftover attributes (the scope the
+ * figures share) go on the frame.
+ * @slot default The figures
+ * @slot wide Figures that need both columns, under the other ones
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const props = Astro.props;
+
+// Components
+import GameHeatmapSection from "./GameHeatmapSection.astro";
+import GameSessionList from "./GameSessionList.astro";
+
+// Slots
+const hasWide = Astro.slots.has("wide");
+---
+
+<div
+  class="flex flex-col gap-2 phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3"
+  {...props}
+>
+  <div class="flex min-w-0 flex-col gap-2 phone-wide:self-start">
+    <slot />
+  </div>
+  {hasWide && (
+    <div class="phone-wide:col-span-full phone-wide:row-start-2">
+      <slot name="wide" />
+    </div>
+  )}
+  <GameHeatmapSection class="phone-wide:col-start-2 phone-wide:row-start-1" />
+  <GameSessionList class="phone-wide:col-span-full" />
+</div>

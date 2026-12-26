@@ -81,8 +81,10 @@ describe("growingCard", () => {
     expect(card.style.position).toBe("fixed");
     expect(card.style.zIndex).toBe("50");
     expect(card.style.top).toBe("calc(env(safe-area-inset-top) + 1rem)");
-    expect(card.style.left).toBe("1rem");
-    expect(card.style.width).toBe("calc(-2rem + 100vw)");
+    expect(card.style.left).toBe("max(1rem, env(safe-area-inset-left))");
+    expect(card.style.width).toBe(
+      "calc(100vw - max(1rem, env(safe-area-inset-left)) - max(1rem, env(safe-area-inset-right)))",
+    );
     expect(card.style.height).toBe(
       "calc(100dvh - env(safe-area-inset-top) - 2rem)",
     );
