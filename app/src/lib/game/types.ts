@@ -3557,12 +3557,14 @@ export type AroundTheClockPlayContext = PlayLifecycleContext<
   showsReached(this: AroundTheClockPlayContext): boolean;
   isTimed(this: AroundTheClockPlayContext): boolean;
   laps(this: AroundTheClockPlayContext): number;
+  livesLeftFor(this: AroundTheClockPlayContext, seatRef: string): string;
   livesLeft(this: AroundTheClockPlayContext): string;
   remainingLabel(this: AroundTheClockPlayContext): string;
   title(this: AroundTheClockPlayContext): string;
   subtitle(this: AroundTheClockPlayContext): string;
   hitsToGoFor(this: AroundTheClockPlayContext, seatRef: string): string;
   hitsToGo(this: AroundTheClockPlayContext): string;
+  hitsToClearFor(this: AroundTheClockPlayContext, seatRef: string): string;
   hitsToClear(this: AroundTheClockPlayContext): string;
   finishIfExpired(this: AroundTheClockPlayContext): Promise<void>;
   togglePause(this: AroundTheClockPlayContext): void;
