@@ -5,7 +5,8 @@
  * value, its caption, an optional `RouteChips` chip and a
  * `PlayStatTileList` (first tile lit, `fit`), then the labelled
  * `VisitPreview` and the shared `BoardInputPanel`. Reads the routine play
- * page scope.
+ * page scope. On a phone on its side the card takes the left half, the strip
+ * and the board the right.
  * @param {string} score Alpine expression for the big value
  * @param {string} caption Mono caption under the big value
  * @param {object} [chip] `{ routeExpr, currentIndexExpr? }` for `RouteChips`
@@ -58,7 +59,7 @@ const soloTiles: Tile[] = tiles.map(({ label, value, showWhen }) => ({
 }));
 ---
 
-<div class="flex min-h-0 flex-1 flex-col gap-2">
+<div class="flex min-h-0 flex-1 flex-col gap-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1 phone-wide:gap-x-3">
   <SinglePlayerDisplay
     isTarget={false}
     score={score}
@@ -79,10 +80,12 @@ const soloTiles: Tile[] = tiles.map(({ label, value, showWhen }) => ({
     />
   </SinglePlayerDisplay>
 
-  <VisitPreview labelled />
+  <div class="contents phone-wide:flex phone-wide:min-h-0 phone-wide:min-w-0 phone-wide:flex-col phone-wide:gap-1.5">
+    <VisitPreview labelled />
 
-  <BoardInputPanel
-    showExpr="true"
-    undoDisabledExpr="!activeDartEngine()?.facts().turns.length"
-  />
+    <BoardInputPanel
+      showExpr="true"
+      undoDisabledExpr="!activeDartEngine()?.facts().turns.length"
+    />
+  </div>
 </div>

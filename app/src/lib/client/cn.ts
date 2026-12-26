@@ -20,6 +20,7 @@ const twMerge = extendTailwindMerge({
     },
     classGroups: {
       ...utilityGroups,
+      "grid-rows": [{ "grid-rows": [...MERGE_TOKENS["grid-template-rows"]] }],
       "grid-cols": [
         { "grid-cols": [...MERGE_TOKENS["grid-template-columns"]] },
       ],

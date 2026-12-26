@@ -64,6 +64,7 @@ describe("cn", () => {
     expect(cn("h-6", "marks-fit-row")).toBe("marks-fit-row");
     expect(cn("size-2", "marks-fit-pip")).toBe("marks-fit-pip");
     expect(cn("flex flex-1", "play-loading")).toBe("flex flex-1 play-loading");
+    expect(cn("flex", "loading-block")).toBe("flex loading-block");
     expect(cn("fixed", "bottom-above-nav")).toBe("fixed bottom-above-nav");
   });
 
@@ -228,6 +229,7 @@ describe("cn token registry stays in lockstep with global.css", () => {
       "background-image",
       "grid-template-columns",
       "grid-template-rows",
+      "grid-template-rows",
     ].sort((a, b) => b.length - a.length);
     const unregistered = [...theme.matchAll(/^\s*--([a-z0-9-]+):/gm)]
       .map((m) => m[1])
@@ -278,6 +280,7 @@ describe("cn token registry stays in lockstep with global.css", () => {
     animate: { prefix: "animate", stock: "animate-spin" },
     container: { prefix: "max-w", stock: "max-w-lg" },
     "grid-template-columns": { prefix: "grid-cols", stock: "grid-cols-2" },
+    "grid-template-rows": { prefix: "grid-rows", stock: "grid-rows-2" },
     "background-image": {
       prefix: "bg",
       stock: "bg-linear-to-b",

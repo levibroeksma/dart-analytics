@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const appRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(appRoot, path), "utf8");
+const training = (name: string) =>
+  read(`src/components/layout/training/${name}.astro`);
 const game = (name: string) =>
   read(`src/components/layout/games/${name}.astro`);
 
@@ -36,10 +38,10 @@ describe("phone-wide play layout (static source)", () => {
   });
 
   it.each(["routines/play", "quick-subtract"])(
-    "training/%s keeps the portrait layout until it has a design",
+    "is on for training/%s",
     (path) => {
-      expect(read(`src/pages/training/${path}/index.astro`)).toMatch(
-        /<GameLayout\s[^>]*phoneWide=\{false\}/,
+      expect(read(`src/pages/training/${path}/index.astro`)).not.toMatch(
+        /phoneWide/,
       );
     },
   );
@@ -96,5 +98,78 @@ describe("phone-wide play layout (static source)", () => {
     expect(starter).toMatch(
       /aspect-square[^"]*phone-wide:sheet-split-body[^"]*phone-wide:h-full/,
     );
+  });
+});
+
+/** Landscape Training.html in the same artifact. */
+describe("phone-wide training layout (static source)", () => {
+  const halves =
+    /phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1/;
+
+  it("puts an exercise's card left, the dart strip and the board right", () => {
+    const shell = training("exercises/ExercisePanelShell");
+    expect(halves.test(shell)).toBe(true);
+    const [card, input] = shell.split('<div class="contents phone-wide:flex');
+    expect(card.includes("<SinglePlayerDisplay")).toBe(true);
+    expect(/<VisitPreview[\s\S]*<BoardInputPanel/.test(input)).toBe(true);
+  });
+
+  it("gives Warm-Up a section card only on a phone on its side", () => {
+    const panel = training("exercises/WarmUpPanel");
+    expect(halves.test(panel)).toBe(true);
+    expect(
+      /<SinglePlayerDisplay\s+class="hidden phone-wide:grid"/.test(panel),
+    ).toBe(true);
+    expect(panel.match(/warmUpSection\(\)\.\w+/g)?.sort()).toEqual([
+      "warmUpSection().name",
+      "warmUpSection().next",
+      "warmUpSection().position",
+      "warmUpSection().remaining",
+      "warmUpSection().targets",
+    ]);
+  });
+
+  it("moves a game step's subtitle into the header", () => {
+    expect(
+      /phone-wide:hidden"\s+x-effect="stepDetail = subtitle\(\)"/.test(
+        training("routines/GameStepPanel"),
+      ),
+    ).toBe(true);
+    expect(
+      /gameDetailExpr="stepDetail"/.test(
+        read("src/pages/training/routines/play/index.astro"),
+      ),
+    ).toBe(true);
+    expect(
+      /class="hidden uppercase phone-wide:inline"\s+x-text=\{`\$\{gameDetailExpr\}/.test(
+        read("src/layouts/GameLayout.astro"),
+      ),
+    ).toBe(true);
+  });
+
+  it("puts the ready screen's steps beside its title and slide", () => {
+    const gate = training("routines/RoutineReadyGate");
+    expect(/phone-wide:grid-cols-2 phone-wide:grid-rows-fill/.test(gate)).toBe(
+      true,
+    );
+    expect(/phone-wide:col-start-2 phone-wide:row-span-2/.test(gate)).toBe(
+      true,
+    );
+    expect(
+      /class="phone-wide:col-start-1 phone-wide:row-start-2"/.test(gate),
+    ).toBe(true);
+  });
+
+  it.each(["routines/RoutineSummaryModal", "trivia/QuickSubtract"])(
+    "shows the results of %s beside their title and buttons",
+    (name) => {
+      const source = training(name);
+      expect(/<Modal\s[^>]*\bsplit\b/.test(source)).toBe(true);
+      expect(source.includes("phone-wide:sheet-split-body")).toBe(true);
+    },
+  );
+
+  it("puts Quick Subtract's sum beside its keypad", () => {
+    expect(halves.test(training("trivia/QuickSubtract"))).toBe(true);
   });
 });

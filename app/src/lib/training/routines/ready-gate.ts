@@ -1,9 +1,16 @@
 import type { ReadyGateView } from "./types";
 
-function clock(totalSeconds: number): string {
+/** Whole seconds as `m:ss`. */
+export function clock(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   return `${minutes}:${String(totalSeconds % 60).padStart(2, "0")}`;
 }
+
+/** Stand-in steps for the gate while the routine's own are on their way. */
+export const LOADING_STEPS = Array.from({ length: 5 }, () => ({
+  title: "Loading",
+  durationSeconds: 600,
+}));
 
 /**
  * The routine ready gate's copy: `n STEPS · m MIN` (minutes rounded up)

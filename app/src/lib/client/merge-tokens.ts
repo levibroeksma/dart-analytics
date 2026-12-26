@@ -67,6 +67,7 @@ export const MERGE_TOKENS = {
     "dart-ripple",
   ],
   container: ["sheet"],
+  "grid-template-rows": ["fill"],
   "grid-template-columns": [
     "mirror",
     "scoreboard",
@@ -175,6 +176,7 @@ export const UTILITY_GROUPS: Readonly<Record<string, string | null>> = {
   "marks-fit-label": "font-size",
   "marks-fit-pip": "size",
   "play-loading": null,
+  "loading-block": null,
   "pip-on": null,
   "board-dim": null,
   "highlight-glow": null,
