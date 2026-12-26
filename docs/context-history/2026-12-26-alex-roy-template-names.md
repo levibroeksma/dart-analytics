@@ -1,0 +1,1 @@
+The docs name the Alex Roy routine's system templates as the seed `20261224194728_alex_roy_finishing_routine.sql` does: "Doubles Training — Hard", "Catch 40: 80–100" and "Frustration: D1–D20" (issue #1662). Docs updated: `00-File-Inventory.md`, `09-Training/01-Routines.md`.
