@@ -17,9 +17,11 @@
  * @param {string} [legsToWinExpr] Alpine expr for the leg target; omit to hide `LegBars`
  * @param {string} [checkoutExpr] Alpine expr for the route ("T20 9 D16"); omit to hide the chips
  * @param {boolean} [compact=false] A 48px waiting bar (three or four seats)
- * @param {boolean} [rows=false] The slot holds a table: it gets the wider column on a phone on its side
+ * @param {ScoreboardContent} [content="tiles"] What the slot holds; sets the columns on a phone on its side
  * @slot default The active card's compact `PlayStatTile` rows
  */
+import type { ScoreboardContent } from "@lib/types";
+
 interface Props {
   nameExpr: string;
   activeExpr: string;
@@ -30,7 +32,7 @@ interface Props {
   legsToWinExpr?: string;
   checkoutExpr?: string;
   compact?: boolean;
-  rows?: boolean;
+  content?: ScoreboardContent;
 }
 
 // Props
@@ -44,20 +46,19 @@ const {
   legsToWinExpr,
   checkoutExpr,
   compact = false,
-  rows = false,
+  content = "tiles",
 }: Props = Astro.props;
 
 // Lib
 import { cn } from "@client/cn";
+import { scoreboardColumns } from "@lib/ui/scoreboard-columns";
 
 // Styles
 const barHeight = compact ? "h-12 phone-wide:h-9" : "h-16 phone-wide:h-12";
 const idleTileHeight = compact ? "h-9 phone-wide:h-7" : "h-11 phone-wide:h-9";
 const panelClass = cn(
   "seat-panel relative grid min-h-0 grid-cols-scoreboard grid-rows-1 px-4.5 py-4 phone-wide:px-3.5 phone-wide:py-2.5",
-  rows
-    ? "phone-wide:grid-cols-scoreboard-rows"
-    : "phone-wide:grid-cols-scoreboard-wide",
+  scoreboardColumns(content),
 );
 
 // Components

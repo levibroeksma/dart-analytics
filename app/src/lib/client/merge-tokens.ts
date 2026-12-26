@@ -71,6 +71,7 @@ export const MERGE_TOKENS = {
   "grid-template-columns": [
     "mirror",
     "scoreboard",
+    "scoreboard-marks",
     "scoreboard-rows",
     "scoreboard-wide",
   ],
@@ -170,6 +171,10 @@ export const UTILITY_GROUPS: Readonly<Record<string, string | null>> = {
   "target-key-ring": null,
   "tip-slide-out": null,
   "tip-slide-in": null,
+  "marks-fit": null,
+  "marks-fit-row": "h",
+  "marks-fit-label": "font-size",
+  "marks-fit-pip": "size",
   "play-loading": null,
   "loading-block": null,
   "pip-on": null,
