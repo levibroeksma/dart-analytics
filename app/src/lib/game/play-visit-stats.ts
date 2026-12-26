@@ -112,6 +112,12 @@ export function checkoutPercentageDisplay(
   return accuracyDisplay(hits, attempts);
 }
 
+/** `checkoutPercentageDisplay` without decimals, for a row with two rates. */
+export function wholePercentageDisplay(hits: number, attempts: number): string {
+  if (attempts === 0) return "—";
+  return `${((hits / attempts) * 100).toFixed(0)}%`;
+}
+
 /**
  * Average of the first 3 completed visits' totals, one-decimal display
  * string — the classic "first 9" darts stat. Fewer than 3 completed visits

@@ -15,9 +15,7 @@ describe("play page loading blocks (static source)", () => {
   const layout = read("src/layouts/GameLayout.astro");
 
   it("covers the values only while the stored game stands in", () => {
-    expect(layout).toContain(
-      'coveredExpr = "$data.loadingReconciliation && $data.hasActiveSession"',
-    );
+    expect(layout).toMatch(/coveredExpr = waitingForSessionExpr/);
     expect(layout).toContain(":class={`(${coveredExpr}) && 'play-loading'`}");
     expect(layout).toMatch(/:aria-busy=\{coveredExpr\}/);
   });
@@ -27,9 +25,29 @@ describe("play page loading blocks (static source)", () => {
     expect(layout.match(/:inert=/g)).toHaveLength(1);
   });
 
+  it("never passes Alpine an undefined inert, which it would switch on", () => {
+    expect(layout.match(/waitingForSessionExpr =\s+"([^"]+)"/)?.[1]).toBe(
+      "Boolean($data.loadingReconciliation && $data.hasActiveSession)",
+    );
+  });
+
+  it("covers the routine page between two steps, and its ready screen while it loads", () => {
+    const page = read("src/pages/training/routines/play/index.astro");
+    expect(page.match(/ coveredExpr="([^"]+)"/)?.[1]).toBe("stepLoading()");
+    expect(page.match(/titleCoveredExpr="([^"]+)"/)?.[1]).toBe(
+      "loading || stepLoading()",
+    );
+    expect(page.includes("<StepLoadingPanel />")).toBe(true);
+    const gate = read(
+      "src/components/layout/training/routines/RoutineReadyGate.astro",
+    );
+    expect(gate.match(/\{\.\.\.covered\}/g)).toHaveLength(4);
+    expect(gate.includes(':inert="loading"')).toBe(true);
+  });
+
   it("keeps the blocks still for people who turned motion off", () => {
     expect(read("src/styles/global.css")).toMatch(
-      /@utility play-loading \{[\s\S]*?@media \(prefers-reduced-motion: no-preference\) \{\s*animation: play-loading/,
+      /@utility loading-block \{[^}]*?@media \(prefers-reduced-motion: no-preference\) \{\s*animation: play-loading/,
     );
   });
 

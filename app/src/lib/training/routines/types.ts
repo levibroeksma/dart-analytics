@@ -309,6 +309,8 @@ export type RoutinePlayContext = ExerciseReadouts & {
   warmUpElapsedSeconds: number;
   warmUpConfiguration: Record<string, unknown> | null;
   stepConfiguration: Record<string, unknown> | null;
+  /** The open game step's subtitle, for the header of a phone on its side. */
+  stepDetail: string;
   adapter: StepAdapter | null;
   game: ReturnType<typeof gameStep> | null;
   sessionClock: SessionClock | null;
@@ -375,11 +377,13 @@ export type RoutinePlayContext = ExerciseReadouts & {
   stopSessionClock(this: RoutinePlayContext): void;
   confirmRoutineReady(this: RoutinePlayContext): Promise<void>;
   readyGateView(this: RoutinePlayContext): ReadyGateView;
+  stepLoading(this: RoutinePlayContext): boolean;
   startWarmUpTimer(
     this: RoutinePlayContext,
     configuration: Record<string, unknown>,
   ): void;
   formattedWarmUpElapsed(this: RoutinePlayContext): string;
+  warmUpSection(this: RoutinePlayContext): WarmUpSectionView;
   warmUpHighlightPath(this: RoutinePlayContext): string;
   warmUpDimPath(this: RoutinePlayContext): string;
   warmUpRing(this: RoutinePlayContext): SectionRingPaths;
@@ -457,6 +461,15 @@ export type RoutineHeaderInput = {
 export type ReadyGateRow = { number: string; title: string; duration: string };
 
 export type ReadyGateView = { eyebrow: string; rows: ReadyGateRow[] };
+
+/** The running Warm-Up section, as its card shows it; blank before it opens. */
+export type WarmUpSectionView = {
+  name: string;
+  position: string;
+  targets: string;
+  next: string;
+  remaining: string;
+};
 
 export type RoutineHeader = {
   title: string;
