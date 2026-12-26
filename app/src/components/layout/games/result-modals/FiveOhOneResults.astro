@@ -1,6 +1,7 @@
 ---
 import ResultsModalShell from "@components/layout/games/ResultsModalShell.astro";
 import FiveOhOneSoloSummary from "@components/layout/games/result-modals/FiveOhOneSoloSummary.astro";
+import LegsScore from "@components/layout/games/LegsScore.astro";
 import ComparisonSummary from "@components/layout/games/ComparisonSummary.astro";
 
 const COMPARISON_STAT_ROWS = [
@@ -36,4 +37,13 @@ const WINNER_EXPR =
     winnerExpr={WINNER_EXPR}
     legsBars
   />
+  <div
+    slot="score"
+    class="hidden phone-wide:block"
+    x-data={`{ get winner() { return ${WINNER_EXPR}; } }`}
+    x-show="$store.game.seats.length === 2"
+    x-cloak
+  >
+    <LegsScore />
+  </div>
 </ResultsModalShell>

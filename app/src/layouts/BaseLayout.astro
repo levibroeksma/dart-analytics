@@ -4,13 +4,17 @@
  */
 interface Props {
   title?: string;
+  /** A play page: turns on the `phone-wide:` classes. */
+  play?: boolean;
   tablet?: boolean;
 }
 
 import "@styles/global.css";
 import DartboardBg from "../assets/bg-dartboard.svg";
 
-const { tablet = false } = Astro.props;
+const { play = false, tablet = false } = Astro.props;
+
+const playMark = play || undefined;
 
 const tabletMark = tablet || undefined;
 
@@ -79,12 +83,13 @@ const title =
   </head>
   <body
     x-data
+    data-play={playMark}
     data-tablet={tabletMark}
     class="tablet:pt-0"
   >
     <div class="relative h-full max-h-full overflow-hidden">
       <div
-        class="pointer-events-none absolute inset-0 z-0 mx-auto max-w-lg tablet:max-w-none"
+        class="pointer-events-none absolute inset-0 z-0 mx-auto max-w-lg tablet:max-w-none phone-wide:max-w-none"
         aria-hidden="true"
       >
         <div class="absolute -top-22.5 -right-75 size-155 opacity-95 tablet:-top-84 tablet:-right-48 tablet:size-168">

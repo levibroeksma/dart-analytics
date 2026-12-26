@@ -17,7 +17,8 @@
  * dart rows the server refuses for the entire batch at completion.
  *
  * During a Dartbot visit `BotVisitStrip` tops the panel and `BotDartFlight`
- * draws the dart in flight over the board (`botFlight`).
+ * draws the dart in flight over the board (`botFlight`). On a phone on its
+ * side the keys, which do nothing then, give their row to the strip.
  *
  * Markers show the most recent visit's darts — see `markersForTurns` for why
  * that is the last turn rather than only an open one. They are rendered into
@@ -70,7 +71,7 @@ const {
 <div
   x-show={showExpr}
   x-cloak
-  class="relative isolate flex min-h-0 flex-1 flex-col items-center gap-2 rounded-board p-2.5"
+  class="relative isolate flex min-h-0 flex-1 flex-col items-center gap-2 rounded-board p-2.5 phone-wide:gap-1.5 phone-wide:p-1.5"
 >
   <div
     class="glass pointer-events-none absolute inset-0 -z-10 rounded-board"
@@ -87,7 +88,7 @@ const {
     >
       <DartBoard
         boardRef="board"
-        class="transition duration-150 ease-out"
+        class="transition duration-150 ease-out phone-wide:scale-107"
         :class="board.active && 'board-dim'"
       >
         <div
@@ -117,7 +118,10 @@ const {
     </div>
   </div>
 
-  <div class="grid h-14 w-full shrink-0 auto-cols-fr grid-flow-col gap-2">
+  <div
+    class="grid h-14 w-full shrink-0 auto-cols-fr grid-flow-col gap-2 phone-wide:h-10"
+    :class="$data.botFlight && 'phone-wide:hidden'"
+  >
     <InputButton
       variant="muted"
       aria-label="Undo dart"

@@ -1,0 +1,89 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const appRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+const read = (path: string) => readFileSync(join(appRoot, path), "utf8");
+const game = (name: string) =>
+  read(`src/components/layout/games/${name}.astro`);
+
+/**
+ * Play pages on a phone on its side (Landscape Games.html, layout A, in the
+ * Darts Analytics Screens artifact). `.astro` carries no render test (D101),
+ * so the source is pinned.
+ */
+describe("phone-wide play layout (static source)", () => {
+  it("applies to a short landscape screen, and only on a play page", () => {
+    expect(read("src/styles/global.css")).toMatch(
+      /@custom-variant phone-wide \{\s*@media \(orientation: landscape\) and \(min-width: 35rem\) and \(height < 37\.5rem\) \{\s*&:where\(\[data-play\], \[data-play\] \*\) \{\s*@slot;/,
+    );
+  });
+
+  it("is on for every play page through GameLayout", () => {
+    const layout = read("src/layouts/GameLayout.astro");
+    expect(layout).toMatch(/phoneWide = true/);
+    expect(layout).toMatch(/<BaseLayout\s[^>]*play=\{phoneWide\}/);
+    expect(read("src/layouts/BaseLayout.astro")).toMatch(
+      /playMark = play \|\| undefined;[\s\S]*<body\s[^>]*data-play=\{playMark\}/,
+    );
+    for (const slug of readdirSync(join(appRoot, "src/pages/games"))) {
+      if (slug.endsWith(".astro") || slug.startsWith("[")) continue;
+      expect(read(`src/pages/games/${slug}/play/index.astro`)).not.toMatch(
+        /phoneWide/,
+      );
+    }
+  });
+
+  it.each(["routines/play", "quick-subtract"])(
+    "training/%s keeps the portrait layout until it has a design",
+    (path) => {
+      expect(read(`src/pages/training/${path}/index.astro`)).toMatch(
+        /<GameLayout\s[^>]*phoneWide=\{false\}/,
+      );
+    },
+  );
+
+  it("runs the header over the full width", () => {
+    const layout = read("src/layouts/GameLayout.astro");
+    expect(layout).toMatch(/max-w-lg flex-col phone-wide:max-w-none/);
+    expect(layout).toMatch(/phone-wide:px-safe/);
+  });
+
+  it("splits the screen in two equal halves: scores, then dart strip and input", () => {
+    const screen = game("SeatedPlayScreen");
+    expect(screen).toMatch(/phone-wide:grid phone-wide:grid-cols-2/);
+    const [, scores, input] = screen.split("<div class={sideClass}>");
+    expect(scores).toMatch(/<SplitScoreboard/);
+    expect(scores).toMatch(/<slot name="panel" \/>/);
+    expect(input).toMatch(
+      /<slot \/>[\s\S]*<BotBoardPanel[\s\S]*<BoardInputPanel/,
+    );
+  });
+
+  it("keeps the board keys in one row under the board", () => {
+    const board = game("BoardInputPanel");
+    const row = board.indexOf("grid-flow-col");
+    expect(row).toBeGreaterThan(board.indexOf("<DartBoard"));
+    expect(board.slice(row)).toMatch(/^grid-flow-col gap-2 phone-wide:h-10/);
+    expect(board).not.toMatch(/phone-wide:grid-flow-row/);
+  });
+
+  it("shows result stats beside the title, score and actions", () => {
+    const shell = game("ResultsModalShell");
+    expect(shell).toMatch(/<Modal\s[^>]*\bsplit\b/);
+    expect(shell).toMatch(/phone-wide:sheet-split-body[\s\S]*<slot \/>/);
+    expect(game("result-modals/FiveOhOneResults")).toMatch(/slot="score"/);
+    expect(game("ComparisonSummary")).toMatch(
+      /phone-wide:hidden[\s\S]*<LegsScore/,
+    );
+  });
+
+  it("shows the whole bull-off board beside its controls", () => {
+    const starter = game("StarterStep");
+    expect(starter).toMatch(/<Modal\s[^>]*\bsplit\b/);
+    expect(starter).toMatch(
+      /aspect-square[^"]*phone-wide:sheet-split-body[^"]*phone-wide:h-full/,
+    );
+  });
+});

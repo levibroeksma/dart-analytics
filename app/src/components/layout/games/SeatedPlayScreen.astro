@@ -5,7 +5,8 @@
  * `SinglePlayerDisplay` and each `SplitScoreboard` seat. It owns the
  * wrapper, both `x-if` layouts, `ErrorAlert`, `BoardInputPanel` and the
  * optional `CountdownResumePrompt`, plus `BotBoardPanel`, which stands in
- * for the input stack while Dartbot throws off the visual board.
+ * for the input stack while Dartbot throws off the visual board. On a phone
+ * on its side the scores take the left half and the input the right.
  * @param {object} big `{ isTarget, value }` — the big value (solo
  *   `target`/`score`, seat `scoreExpr`)
  * @param {Tile[]} tiles Stat tiles, solo and compact per seat (non-empty)
@@ -22,6 +23,8 @@
  * @slot rows Replaces the stat tiles in the solo display and each active seat
  *   card; its content reads `rowsRef`, the seat's participant ref
  * @slot between Between the solo and two-seat layouts
+ * @slot panel A game's own card between the scores and the input; above the
+ *   scores on a phone on its side
  * @slot boardActions Extra keys for `BoardInputPanel`'s bottom row
  * @slot default The game's input stack (keypad or recreational input)
  */
@@ -90,98 +93,115 @@ const seatDisplay = (index: number, c: Call) => ({
 const seatDisplays = Array.from({ length: seatCount }, (_, index) =>
   seatDisplay(index, seatCall(index)),
 );
+
+// Styles
+/** The scores and the input: one column in portrait, two halves on a phone on its side. */
+const sideClass =
+  "contents phone-wide:flex phone-wide:min-h-0 phone-wide:min-w-0 phone-wide:flex-col phone-wide:gap-1.5";
 ---
 
 <div
-  class="flex flex-col flex-1 min-h-0 gap-2"
+  class="flex flex-col flex-1 min-h-0 gap-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1 phone-wide:gap-x-3"
   {...props}
 >
-  <template x-if="(state()?.seats.length ?? 1) < 2">
-    <SinglePlayerDisplay
-      isTarget={big.isTarget}
-      target={bigSolo}
-      score={bigSolo}
-      caption={soloCaption}
-      captionExpr={soloCaptionExpr}
-    >
-      {route && (
-        <RouteChips
-          slot="route"
-          routeExpr={route(solo)}
-        />
-      )}
-      {hasRows ? (
-        <div
-          class="contents"
-          x-data={rowsRefOf(0)}
-        >
-          <slot name="rows" />
-        </div>
-      ) : (
-        <PlayStatTileList
-          tiles={tiles}
-          call={solo}
-        />
-      )}
-    </SinglePlayerDisplay>
-  </template>
-
-  <slot name="between" />
-
-  <template x-if="(state()?.seats.length ?? 1) >= 2">
-    <SplitScoreboard activeExprs={seatDisplays.map((seat) => seat.activeExpr)}>
-      {seatDisplays.map((seat, index) => (
-        <SeatSlot
-          when={
-            index < 2 ? undefined : `(state()?.seats.length ?? 0) > ${index}`
-          }
-        >
-          <SplitScoreboardHalf
-            {...seat}
-            idleStatLabel={idle.label}
-            legsToWinExpr={legs?.toWin}
-            compact={seatCount > 2}
+  <div class={sideClass}>
+    <template x-if="(state()?.seats.length ?? 1) < 2">
+      <SinglePlayerDisplay
+        rows={hasRows}
+        class="phone-wide:order-1"
+        isTarget={big.isTarget}
+        target={bigSolo}
+        score={bigSolo}
+        caption={soloCaption}
+        captionExpr={soloCaptionExpr}
+      >
+        {route && (
+          <RouteChips
+            slot="route"
+            routeExpr={route(solo)}
+          />
+        )}
+        {hasRows ? (
+          <div
+            class="contents"
+            x-data={rowsRefOf(0)}
           >
-            <div
-              class="contents"
-              x-data={hasRows ? rowsRefOf(index) : undefined}
+            <slot name="rows" />
+          </div>
+        ) : (
+          <PlayStatTileList
+            tiles={tiles}
+            call={solo}
+          />
+        )}
+      </SinglePlayerDisplay>
+    </template>
+
+    <slot name="between" />
+
+    <template x-if="(state()?.seats.length ?? 1) >= 2">
+      <SplitScoreboard
+        class="phone-wide:order-1"
+        activeExprs={seatDisplays.map((seat) => seat.activeExpr)}
+      >
+        {seatDisplays.map((seat, index) => (
+          <SeatSlot
+            when={
+              index < 2 ? undefined : `(state()?.seats.length ?? 0) > ${index}`
+            }
+          >
+            <SplitScoreboardHalf
+              {...seat}
+              idleStatLabel={idle.label}
+              legsToWinExpr={legs?.toWin}
+              compact={seatCount > 2}
+              rows={hasRows}
             >
-              {hasRows ? (
-                <slot name="rows" />
-              ) : (
-                <PlayStatTileList
-                  tiles={tiles}
-                  call={seatCall(index)}
-                  compact
-                />
-              )}
-            </div>
-          </SplitScoreboardHalf>
-        </SeatSlot>
-      ))}
-    </SplitScoreboard>
-  </template>
+              <div
+                class="contents"
+                x-data={hasRows ? rowsRefOf(index) : undefined}
+              >
+                {hasRows ? (
+                  <slot name="rows" />
+                ) : (
+                  <PlayStatTileList
+                    tiles={tiles}
+                    call={seatCall(index)}
+                    compact
+                  />
+                )}
+              </div>
+            </SplitScoreboardHalf>
+          </SeatSlot>
+        ))}
+      </SplitScoreboard>
+    </template>
 
-  <ErrorAlert class="mx-3 mt-2 text-xs" />
+    <ErrorAlert class="mx-3 mt-2 text-xs" />
 
-  <div
-    class="contents"
-    x-show="!($data.botFlight && $store.game.inputModeKey !== 'VISUAL_BOARD')"
-    x-cloak
-  >
-    <slot />
+    <slot name="panel" />
   </div>
-  <BotBoardPanel />
-  {/* Visual board — shown instead of the input above for an
+
+  <div class={sideClass}>
+    <div
+      class="contents"
+      x-show="!($data.botFlight && $store.game.inputModeKey !== 'VISUAL_BOARD')"
+      x-cloak
+    >
+      <slot />
+    </div>
+    <BotBoardPanel />
+    {/* Visual board — shown instead of the input above for an
     ANALYTICS + VISUAL_BOARD session, which enters every dart by pointer. */}
-  <BoardInputPanel showExpr={boardShowExpr}>
-    {hasBoardActions && (
-      <slot
-        name="boardActions"
-        slot="actions"
-      />
-    )}
-  </BoardInputPanel>
+    <BoardInputPanel showExpr={boardShowExpr}>
+      {hasBoardActions && (
+        <slot
+          name="boardActions"
+          slot="actions"
+        />
+      )}
+    </BoardInputPanel>
+  </div>
   {countdownDisabled && (
     <CountdownResumePrompt disabledExpr={countdownDisabled} />
   )}

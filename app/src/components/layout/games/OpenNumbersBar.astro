@@ -37,7 +37,7 @@ const gridClass = cn("grid gap-1", withBull ? "grid-cols-11" : "grid-cols-10");
   <ol class={gridClass}>
     {TARGETS.map((target) => (
       <li
-        class="flex h-6 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity"
+        class="flex h-6 phone-wide:h-5 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity"
         :class={`!state() ? 'animate-pulse bg-skeleton text-transparent' : isOpen(${target}) ? 'bg-accent/20 text-foreground' : 'text-muted opacity-35 line-through'`}
       >
         {target === 25 ? "B" : target}

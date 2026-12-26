@@ -8,6 +8,7 @@
  * rings open from the bull to each dart and the closer side lights up.
  * Coin toss: side A calls, the coin rises, flips and falls onto the result.
  * The sheet fills the screen height so the tossed coin has room to rise.
+ * On a phone on its side the contest sits right of the sides and buttons.
  * The winner's button starts the match through `onResolve`; Back cancels.
  * Rendered through `Modal` (Escape/backdrop cancel); runs in its own
  * `starterStep(...)` scope inside the host page's.
@@ -36,11 +37,11 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
 
 // Styles
 const eyebrowClass =
-  "font-mono text-eyebrow-lg font-semibold text-accent-bright";
+  "font-mono text-eyebrow-lg font-semibold text-accent-bright phone-wide:text-eyebrow phone-wide:whitespace-nowrap";
 const optionClass =
   "flex h-10 items-center justify-center rounded-full text-body-sm font-semibold transition-colors duration-150";
 const sideClass =
-  "starter-win flex h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-row px-3";
+  "starter-win flex h-16 min-w-0 phone-wide:h-12 flex-col items-center justify-center gap-1 rounded-row px-3 phone-wide:px-1";
 const dotClass =
   "absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface";
 const ringClass =
@@ -53,89 +54,92 @@ const ringClass =
       titleId="starter-step-title"
       onDismiss="cancel()"
       class="max-w-sm flex-1"
+      split
     >
-      <header class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            icon
-            ariaLabel="Back"
-            class="size-9 rounded-full"
-            @click="cancel()"
-          >
-            <ChevronDownIcon class="size-5 rotate-90 text-muted-foreground" />
-          </Button>
-          <h2
-            id="starter-step-title"
-            class={eyebrowClass}
-            x-text="method === 'bull' ? 'BULL-OFF' : 'WHO THROWS FIRST'"
-          ></h2>
-        </div>
-        <span
-          class="font-mono text-eyebrow font-semibold transition-colors duration-300"
-          :class="winner() !== null ? 'text-accent-bright' : 'text-muted'"
-          x-text="status()"
-        ></span>
-      </header>
-
-      <div
-        class="field-inset grid grid-cols-2 gap-1 rounded-full p-1"
-        role="radiogroup"
-        aria-label="How to decide who throws first"
-      >
-        <button
-          type="button"
-          role="radio"
-          class={optionClass}
-          :class="method === 'bull' ? 'accent-orb text-foreground' : 'text-muted-foreground'"
-          :aria-checked="method === 'bull'"
-          :tabindex="method === 'bull' ? 0 : -1"
-          @click="setMethod('bull')"
-          @keydown.right.prevent="setMethod('coin')"
-        >
-          Bull-off
-        </button>
-        <button
-          type="button"
-          role="radio"
-          class={optionClass}
-          :class="method === 'coin' ? 'accent-orb text-foreground' : 'text-muted-foreground'"
-          :aria-checked="method === 'coin'"
-          :tabindex="method === 'coin' ? 0 : -1"
-          @click="setMethod('coin')"
-          @keydown.left.prevent="setMethod('bull')"
-        >
-          Coin toss
-        </button>
-      </div>
-
-      <div class="grid grid-cols-mirror items-center gap-2">
-        <template
-          x-for="side in [0, 1]"
-          :key="side"
-        >
-          <div
-            class={sideClass}
-            :class="[winner() === side ? 'starter-winner text-foreground' : winner() !== null ? 'inset-well text-muted' : 'inset-well text-foreground', side === 1 ? 'order-last' : '']"
-          >
-            <span
-              class="max-w-full truncate text-sm font-semibold"
-              x-text="sides()[side]"
-            ></span>
-            <span
-              class="font-mono text-eyebrow-sm font-semibold"
-              :class="winner() === side ? 'text-accent-bright' : 'text-muted'"
-              x-text="sideTag(side)"
-            ></span>
+      <div class="contents phone-wide:col-start-1 phone-wide:row-start-1 phone-wide:flex phone-wide:flex-col phone-wide:gap-2">
+        <header class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              icon
+              ariaLabel="Back"
+              class="size-9 rounded-full"
+              @click="cancel()"
+            >
+              <ChevronDownIcon class="size-5 rotate-90 text-muted-foreground" />
+            </Button>
+            <h2
+              id="starter-step-title"
+              class={eyebrowClass}
+              x-text="method === 'bull' ? 'BULL-OFF' : 'WHO THROWS FIRST'"
+            ></h2>
           </div>
-        </template>
-        <span class="order-1 font-display text-xs text-muted">VS</span>
+          <span
+            class="font-mono text-eyebrow font-semibold transition-colors duration-300 phone-wide:whitespace-nowrap phone-wide:tracking-normal"
+            :class="winner() !== null ? 'text-accent-bright' : 'text-muted'"
+            x-text="status()"
+          ></span>
+        </header>
+
+        <div
+          class="field-inset grid grid-cols-2 gap-1 rounded-full p-1"
+          role="radiogroup"
+          aria-label="How to decide who throws first"
+        >
+          <button
+            type="button"
+            role="radio"
+            class={optionClass}
+            :class="method === 'bull' ? 'accent-orb text-foreground' : 'text-muted-foreground'"
+            :aria-checked="method === 'bull'"
+            :tabindex="method === 'bull' ? 0 : -1"
+            @click="setMethod('bull')"
+            @keydown.right.prevent="setMethod('coin')"
+          >
+            Bull-off
+          </button>
+          <button
+            type="button"
+            role="radio"
+            class={optionClass}
+            :class="method === 'coin' ? 'accent-orb text-foreground' : 'text-muted-foreground'"
+            :aria-checked="method === 'coin'"
+            :tabindex="method === 'coin' ? 0 : -1"
+            @click="setMethod('coin')"
+            @keydown.left.prevent="setMethod('bull')"
+          >
+            Coin toss
+          </button>
+        </div>
+
+        <div class="grid grid-cols-mirror items-center gap-2">
+          <template
+            x-for="side in [0, 1]"
+            :key="side"
+          >
+            <div
+              class={sideClass}
+              :class="[winner() === side ? 'starter-winner text-foreground' : winner() !== null ? 'inset-well text-muted' : 'inset-well text-foreground', side === 1 ? 'order-last' : '']"
+            >
+              <span
+                class="max-w-full truncate text-sm font-semibold"
+                x-text="sides()[side]"
+              ></span>
+              <span
+                class="font-mono text-eyebrow-sm font-semibold phone-wide:whitespace-nowrap phone-wide:tracking-normal"
+                :class="winner() === side ? 'text-accent-bright' : 'text-muted'"
+                x-text="sideTag(side)"
+              ></span>
+            </div>
+          </template>
+          <span class="order-1 font-display text-xs text-muted">VS</span>
+        </div>
       </div>
 
       <template x-if="method === 'bull'">
-        <div class="flex flex-1 flex-col justify-center gap-3">
+        <div class="flex flex-1 flex-col justify-center gap-3 phone-wide:contents">
           <div
-            class="relative aspect-square w-full overflow-hidden rounded-full ring-6 ring-black/35"
+            class="relative aspect-square w-full overflow-hidden rounded-full ring-6 ring-black/35 phone-wide:sheet-split-body phone-wide:h-full phone-wide:w-auto phone-wide:max-w-full phone-wide:place-self-center"
             :class="phase === 'enter' ? 'cursor-crosshair' : ''"
             @click="tap($event)"
           >
@@ -169,27 +173,29 @@ const ringClass =
             </div>
             <BotDartFlight />
           </div>
-          <p
-            class="text-center text-sm text-pretty text-muted-foreground"
-            x-text="prompt()"
-          ></p>
-          <Button
-            variant="secondary"
-            class="glass-button h-13 w-full rounded-row text-control"
-            x-show="phase === 'enter'"
-            x-cloak
-            :disabled="!pending"
-            @click="confirm()"
-          >
-            Confirm dart
-          </Button>
+          <div class="contents phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:flex phone-wide:flex-col phone-wide:justify-end phone-wide:gap-2">
+            <p
+              class="text-center text-sm text-pretty text-muted-foreground"
+              x-text="prompt()"
+            ></p>
+            <Button
+              variant="secondary"
+              class="glass-button h-13 w-full phone-wide:h-11 rounded-row text-control"
+              x-show="phase === 'enter'"
+              x-cloak
+              :disabled="!pending"
+              @click="confirm()"
+            >
+              Confirm dart
+            </Button>
+          </div>
         </div>
       </template>
 
       <template x-if="method === 'coin'">
-        <div class="flex flex-1 flex-col gap-3">
+        <div class="flex flex-1 flex-col gap-3 phone-wide:contents">
           <div
-            class="relative min-h-80 flex-1 overflow-hidden rounded-2xl inset-well"
+            class="phone-wide:sheet-split-body relative min-h-80 phone-wide:min-h-0 flex-1 overflow-hidden rounded-2xl inset-well"
             aria-hidden="true"
           >
             <span
@@ -225,40 +231,42 @@ const ringClass =
               </div>
             </div>
           </div>
-          <p
-            class="text-center text-sm text-pretty text-muted-foreground"
-            x-text="prompt()"
-          ></p>
-          <div
-            class="grid grid-cols-2 gap-2"
-            x-show="coinPhase !== 'result'"
-            x-cloak
-          >
-            <template
-              x-for="face in ['heads', 'tails']"
-              :key="face"
+          <div class="contents phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:flex phone-wide:flex-col phone-wide:justify-end phone-wide:gap-2">
+            <p
+              class="text-center text-sm text-pretty text-muted-foreground"
+              x-text="prompt()"
+            ></p>
+            <div
+              class="grid grid-cols-2 gap-2"
+              x-show="coinPhase !== 'result'"
+              x-cloak
             >
-              <Button
-                variant="secondary"
-                class="glass-button h-13 rounded-row text-control"
-                :class="coinPhase === 'pick' || called === face ? 'opacity-100' : 'opacity-35'"
-                :disabled="coinPhase !== 'pick'"
-                @click="call(face)"
+              <template
+                x-for="face in ['heads', 'tails']"
+                :key="face"
               >
-                <span x-text="face === 'heads' ? 'Heads' : 'Tails'"></span>
-              </Button>
-            </template>
+                <Button
+                  variant="secondary"
+                  class="glass-button h-13 rounded-row text-control phone-wide:h-11"
+                  :class="coinPhase === 'pick' || called === face ? 'opacity-100' : 'opacity-35'"
+                  :disabled="coinPhase !== 'pick'"
+                  @click="call(face)"
+                >
+                  <span x-text="face === 'heads' ? 'Heads' : 'Tails'"></span>
+                </Button>
+              </template>
+            </div>
           </div>
         </div>
       </template>
 
       <div
-        class="flex flex-col gap-2"
+        class="flex flex-col gap-2 phone-wide:col-start-1 phone-wide:row-start-3"
         x-show="winner() !== null || tie()"
         x-cloak
       >
         <Button
-          class="h-13 w-full rounded-row text-control"
+          class="h-13 w-full rounded-row text-control phone-wide:h-11"
           x-show="winner() !== null"
           x-cloak
           @click="start()"

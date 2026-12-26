@@ -7,6 +7,7 @@
  * @param {boolean} [dismissible=true] Escape + backdrop click invoke `onDismiss`
  * @param {string} [onDismiss] Alpine expression; required when `dismissible`
  * @param {string} [overline] Eyebrow above the title
+ * @param {boolean} [split=false] On a phone on its side: header and footer left, body placed by its own grid classes
  * @param {string} [class] Extra panel classes
  * @slot header Title and description, centred
  * @slot default Body, full width
@@ -18,6 +19,7 @@ interface Props {
   dismissible?: boolean;
   onDismiss?: string;
   overline?: string;
+  split?: boolean;
   class?: string;
 }
 
@@ -28,6 +30,7 @@ const {
   dismissible = true,
   onDismiss,
   overline,
+  split = false,
   class: classNameProp,
 }: Props = Astro.props;
 
@@ -44,7 +47,8 @@ const hasBody = Astro.slots.has("default");
 
 // Styles
 const panelClass = cn(
-  "glass-sheet mb-3 flex max-h-[calc(100dvh-2rem)] w-full max-w-sheet flex-col gap-2 overflow-y-auto px-5 pt-3 pb-5 motion-safe:animate-sheet-in",
+  "glass-sheet mb-3 flex max-h-[calc(100dvh-2rem)] w-full max-w-sheet flex-col gap-2 overflow-y-auto px-5 pt-3 pb-5 motion-safe:animate-sheet-in phone-wide:mb-0 phone-wide:max-w-140 phone-wide:pt-4 phone-wide:pb-4",
+  split && "phone-wide:grid phone-wide:max-w-175 phone-wide:sheet-split",
   classNameProp,
 );
 
@@ -57,7 +61,7 @@ const dismissAttrs = dismissible
 ---
 
 <div
-  class="fixed inset-0 z-50 flex flex-col items-center justify-end bg-scrim px-4 pt-safe pb-safe"
+  class="fixed inset-0 z-50 flex flex-col items-center justify-end bg-scrim px-4 pt-safe pb-safe phone-wide:justify-center phone-wide:px-safe phone-wide:pt-2 phone-wide:pb-home-bar"
   role="dialog"
   aria-modal="true"
   aria-labelledby={titleId}
@@ -66,7 +70,7 @@ const dismissAttrs = dismissible
 >
   <div class={panelClass}>
     <span
-      class="h-1.25 w-10 shrink-0 self-center rounded-full bg-white/25"
+      class="h-1.25 w-10 shrink-0 self-center rounded-full bg-white/25 phone-wide:hidden"
       aria-hidden="true"
     ></span>
     {hasHeader && (

@@ -28,7 +28,7 @@ const chipClass = (index: number) =>
     {SHIPS.map(({ label, count }, index) => (
       <button
         type="button"
-        class="flex h-10 flex-col items-start justify-center gap-1 rounded-row px-2 font-mono text-micro uppercase"
+        class="flex h-10 phone-wide:h-8.5 flex-col items-start justify-center gap-1 rounded-row px-2 font-mono text-micro uppercase"
         :class={chipClass(index)}
         aria-label={`Call ${label}`}
         :aria-pressed={`!!state() && shipChips()[${index}].state !== 'open'`}

@@ -30,9 +30,10 @@ const rootAttrs = {
     "`grid-template-columns: repeat(${previewSegments().length}, minmax(0, 1fr))`",
 };
 // Labelled-only differences
-const rootClass = `glass grid shrink-0 ${labelled ? "" : "grid-cols-3 "}gap-2 rounded-key px-4.5 py-3`;
-const columnClass = "flex min-w-0 flex-col items-center gap-2";
-const barClass = "h-1.5 w-full rounded-full";
+const rootClass = `glass grid shrink-0 ${labelled ? "" : "grid-cols-3 "}gap-2 rounded-key px-4.5 py-3 phone-wide:h-7.5 phone-wide:items-center phone-wide:px-3.5 phone-wide:py-1`;
+const columnClass =
+  "flex min-w-0 flex-col items-center gap-2 phone-wide:gap-0.75";
+const barClass = "h-1.5 w-full rounded-full phone-wide:h-1.25";
 const filled = labelled
   ? "column.status === 'hit' || column.status === 'value'"
   : "column.status === 'hit'";
@@ -54,7 +55,7 @@ const emptyText = labelled
       class={columnClass}
       :class="column.status === 'empty' && !column.next && 'opacity-50'"
     >
-      <div class="flex h-4.5 items-center font-mono text-eyebrow font-semibold uppercase tracking-widest">
+      <div class="flex h-4.5 phone-wide:h-3.25 items-center font-mono text-eyebrow font-semibold uppercase tracking-widest">
         <template x-if="column.status === 'hit'">
           <span class="flex items-center gap-1.5 text-accent">
             <CheckIcon class="size-3.5" />

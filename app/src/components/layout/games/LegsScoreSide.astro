@@ -1,0 +1,42 @@
+---
+/**
+ * One side of `LegsScore`: the seat's name over one bar per leg to win.
+ * Reads `winner` from the enclosing scope.
+ * @param {0 | 1} index The seat; seat 1 aligns to the right
+ */
+interface Props {
+  index: 0 | 1;
+}
+
+const { index }: Props = Astro.props;
+
+import ResultValue from "@components/layout/games/ResultValue.astro";
+
+const LEGS =
+  "resultsSnapshot?.legBarCount ?? $store.game.configSnapshot?.legsToWin ?? 0";
+const wins = `winner === ${index}`;
+const won = `(resultsSnapshot?.seats?.[${index}]?.legsWon ?? 0)`;
+const barClass = `leg <= ${won} ? (${wins} ? 'bg-accent' : 'bg-muted-foreground') : 'bg-white/15'`;
+const align = index === 0 ? "items-start" : "items-end";
+---
+
+<div class={`flex flex-col gap-1.75 ${align}`}>
+  <span :class={`${wins} ? 'text-accent-bright' : 'text-muted-foreground'`}>
+    <ResultValue
+      class="text-sm font-semibold"
+      valueExpr={`$store.game.seats[${index}]?.displayName`}
+      skeletonWidth="w-12"
+    />
+  </span>
+  <div
+    class="grid w-16 gap-0.75"
+    :style={`\`grid-template-columns: repeat(\${${LEGS}}, minmax(0, 1fr))\``}
+  >
+    <template x-for={`leg in ${LEGS}`}>
+      <span
+        class="h-1 rounded-full"
+        :class={barClass}
+      ></span>
+    </template>
+  </div>
+</div>

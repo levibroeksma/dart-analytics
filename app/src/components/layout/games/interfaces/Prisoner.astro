@@ -28,11 +28,12 @@ import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
   {...props}
 >
   <div
-    class="glass flex shrink-0 flex-col gap-2 rounded-board p-2.5"
+    slot="panel"
+    class="glass flex shrink-0 flex-col gap-2 rounded-board p-2.5 phone-wide:gap-1 phone-wide:rounded-key phone-wide:px-3.5 phone-wide:py-2"
     aria-live="polite"
   >
     <div class="flex items-baseline justify-between gap-3">
-      <div class="flex flex-col">
+      <div class="flex flex-col phone-wide:flex-row phone-wide:items-baseline phone-wide:gap-3">
         <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
           Target
         </span>
@@ -41,7 +42,7 @@ import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
           x-text="targetLabel() || '—'"
         ></span>
       </div>
-      <div class="flex gap-4 font-mono text-eyebrow uppercase">
+      <div class="flex gap-4 phone-wide:hidden font-mono text-eyebrow uppercase">
         <span class="text-muted-foreground">
           Held{" "}
           <span

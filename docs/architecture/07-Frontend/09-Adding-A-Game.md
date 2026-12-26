@@ -136,6 +136,8 @@ page legitimately has none of.
 | `interfaces/<Game>.astro` | The play-screen interface: a `SeatedPlayScreen` call (tiles as `Expr`s; input stack in the default slot) (it has a solo layout, so solo games use it too) unless the game needs its own board, as Cricket and Tactics do for the marks board. *Engine-only skips.* |
 | `result-modals/<Game>Results.astro` | The results modal. *Engine-only skips.* |
 
+Check the play screen in portrait and at 667 by 375 px: the `phone-wide:` layout comes with `SeatedPlayScreen`, but a `rows` table or `between` bar of its own has to fit it (2026-12-26) [pending:play-pages-on-a-phone-on-its-side].
+
 Check `08-Component-Inventory.md` before hand-rolling markup — `SeatedPlayScreen`, `GameSetupPage`, `SetupShell`,
 `UserSection`, `InfoSection`, `SettingSectionShell`, `Toggle`, `DurationField` already exist.
 

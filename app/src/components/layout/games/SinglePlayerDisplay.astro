@@ -9,6 +9,7 @@
  * @param {boolean} [isTarget] Which of `target` / `score` drives the big value
  * @param {string} [caption] Mono eyebrow under the big value (e.g. "DARTS USED")
  * @param {string} [captionExpr] Alpine expression that replaces `caption` when it reads non-empty
+ * @param {boolean} [rows=false] The right column holds a table: it gets the wider column on a phone on its side
  * @param {string} [class] Extra classes
  * @slot above Over the big value
  * @slot route Under the big value — a `RouteChips`
@@ -21,6 +22,7 @@ interface Props {
   isTarget?: boolean;
   caption?: string;
   captionExpr?: string;
+  rows?: boolean;
   class?: string;
 }
 
@@ -31,6 +33,7 @@ const {
   isTarget = true,
   caption,
   captionExpr,
+  rows = false,
   class: classNameProp = "",
 }: Props = Astro.props;
 
@@ -42,7 +45,10 @@ const valueExpr = isTarget ? target : score;
 
 // Styles
 const className = cn(
-  "glass grid min-h-2/5 max-h-2/5 flex-1 grid-cols-scoreboard grid-rows-1 rounded-3xl p-5",
+  "glass grid min-h-2/5 max-h-2/5 flex-1 grid-cols-scoreboard grid-rows-1 rounded-3xl p-5 phone-wide:max-h-none phone-wide:px-4 phone-wide:py-3.5",
+  rows
+    ? "phone-wide:grid-cols-scoreboard-rows"
+    : "phone-wide:grid-cols-scoreboard-wide",
   classNameProp,
 );
 ---

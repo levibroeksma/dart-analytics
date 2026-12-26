@@ -8,6 +8,7 @@
  * fallback never flashes before the outcome is known; each game supplies its
  * own stat rows (default slot).
  * @param {string} [overline] Eyebrow above the title
+ * @slot score The match score, beside the stats on a phone on its side
  */
 interface Props {
   overline?: string;
@@ -34,6 +35,7 @@ import SheetActions from "@components/ui/SheetActions.astro";
     titleId="results-title"
     dismissible={false}
     overline={overline}
+    split
   >
     <h2
       slot="header"
@@ -46,31 +48,36 @@ import SheetActions from "@components/ui/SheetActions.astro";
       />
     </h2>
 
-    <slot />
+    <div class="contents phone-wide:sheet-split-body phone-wide:flex phone-wide:min-h-0 phone-wide:flex-col phone-wide:gap-2 phone-wide:overflow-y-auto">
+      <slot />
+    </div>
 
-    {/* Completion status */}
-    <div
-      x-show="completionStatus === 'failed'"
-      x-cloak
-    >
+    <div class="contents phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-col phone-wide:justify-center phone-wide:gap-3">
+      <slot name="score" />
+      {/* Completion status */}
+      <div
+        x-show="completionStatus === 'failed'"
+        x-cloak
+      >
+        <ErrorAlert
+          textExpr="completionError"
+          alwaysVisible
+        />
+        <Button
+          variant="sheet-raised"
+          class="mt-2 w-full"
+          @click="uploadAndCompleteSession()"
+          title="Retry"
+        />
+      </div>
+      <SaveStatus />
+
+      {/* Play-again failure: separate from completion status, buttons stay enabled */}
       <ErrorAlert
-        textExpr="completionError"
-        alwaysVisible
-      />
-      <Button
-        variant="sheet-raised"
-        class="mt-2 w-full"
-        @click="uploadAndCompleteSession()"
-        title="Retry"
+        showExpr="playAgainError"
+        textExpr="playAgainError"
       />
     </div>
-    <SaveStatus />
-
-    {/* Play-again failure: separate from completion status, buttons stay enabled */}
-    <ErrorAlert
-      showExpr="playAgainError"
-      textExpr="playAgainError"
-    />
 
     {/* Action buttons: enabled only when completionStatus === 'succeeded' */}
     <SheetActions slot="footer">

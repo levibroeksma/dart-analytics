@@ -14,7 +14,7 @@ const COURSE = [
 const FENCES = new Set([13, 17, 8, 5]);
 const cellClass = (number: number) =>
   cn(
-    "flex h-6 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity",
+    "flex h-6 phone-wide:h-5 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity",
     FENCES.has(number) && "underline decoration-2 underline-offset-2",
   );
 ---
