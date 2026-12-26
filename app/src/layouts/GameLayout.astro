@@ -55,9 +55,12 @@ import ExitIcon from "@icons/exit.svg";
 // Styles
 /**
  * True while the game's screen shows with its values covered. Read through
- * `$data`: the routine and Quick Subtract scopes have no such state.
+ * `$data`: the routine and Quick Subtract scopes have no such state. The
+ * `Boolean` matters there: Alpine binds an undefined value as an empty
+ * attribute, and an empty `inert` blocks the page.
  */
-const coveredExpr = "$data.loadingReconciliation && $data.hasActiveSession";
+const coveredExpr =
+  "Boolean($data.loadingReconciliation && $data.hasActiveSession)";
 /** With the bug button in the corner, a visible clock pill moves the title to the left. */
 const titleBoxClass = cn(
   "flex min-w-0 flex-1 flex-col items-center text-center",
@@ -78,7 +81,7 @@ const titleClass =
   >
     <div
       class="flex min-h-0 flex-1 flex-col"
-      :class={`(${coveredExpr}) && 'play-loading'`}
+      :class={`${coveredExpr} && 'play-loading'`}
       :aria-busy={coveredExpr}
       {...props}
     >

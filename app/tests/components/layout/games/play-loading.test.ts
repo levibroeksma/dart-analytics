@@ -15,16 +15,19 @@ describe("play page loading blocks (static source)", () => {
   const layout = read("src/layouts/GameLayout.astro");
 
   it("covers the values only while the stored game stands in", () => {
-    expect(layout).toContain(
-      'coveredExpr = "$data.loadingReconciliation && $data.hasActiveSession"',
-    );
-    expect(layout).toContain(":class={`(${coveredExpr}) && 'play-loading'`}");
+    expect(layout).toContain(":class={`${coveredExpr} && 'play-loading'`}");
     expect(layout).toMatch(/:aria-busy=\{coveredExpr\}/);
   });
 
   it("takes no input under the blocks, and keeps the exit button usable", () => {
     expect(layout).toMatch(/<main\s[^>]*:inert=\{coveredExpr\}/);
     expect(layout.match(/:inert=/g)).toHaveLength(1);
+  });
+
+  it("leaves a page without a loading state usable: undefined would bind an empty inert", () => {
+    expect(layout).toMatch(
+      /coveredExpr =\s*"Boolean\(\$data\.loadingReconciliation && \$data\.hasActiveSession\)"/,
+    );
   });
 
   it("keeps the blocks still for people who turned motion off", () => {
