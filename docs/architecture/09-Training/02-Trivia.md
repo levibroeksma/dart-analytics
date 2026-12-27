@@ -7,7 +7,7 @@ updated: 2026-12-27
 
 # Checkout Trivia Architecture
 
-> **Version:** 1.0.0 (2026-12-27 — built, as multiple choice instead of keypad entry; prior 0.1.0 2026-08-28, initial architecture) [pending:checkout-trivia-multiple-choice]
+> **Version:** 1.0.0 (2026-12-27 — built, as multiple choice instead of keypad entry; prior 0.1.0 2026-08-28, initial architecture) D0689
 >
 > A standalone, untimed flashcard quiz for drilling checkout routes: what it covers, what it deliberately excludes, and the one existing game module it reuses.
 >

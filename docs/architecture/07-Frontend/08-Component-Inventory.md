@@ -289,7 +289,7 @@ that split (2026-09-19, closes issue #423).
 | Component | Purpose | Key props |
 | --------- | ------- | --------- |
 | `QuickSubtract.astro` | Quick Subtract's whole play surface: idle setup (Fixed Count/Timer toggle, count/minutes input), running state (score display, correct/incorrect `PlayStatTileList` tiles, `ScoreInput` keypad), and a finished overlay with session stats and Play again/Back to Trivia. On a phone on its side the sum stands left and the keypad right (2026-12-26) D0675 | none — reads the page's `x-data` scope (`status`, `correctAnswers`, `incorrectAnswers`, `attempts`, `startCount()`/`startTimer()`/`submit()`/`exit()`/`reset()`) (2026-10-24); `StatRow.astro` row removed with its last consumer (2026-10-24) |
-| `CheckoutTrivia.astro` | Checkout Trivia's play surface: settings, the number above a 2×2 grid of `InputButton` answers, and the "Finish the set?" `ConfirmDialog`. On a phone on its side the number stands left and the answers right (2026-12-27) [pending:checkout-trivia-multiple-choice] | none (reads `checkoutTriviaPlay()`) |
+| `CheckoutTrivia.astro` | Checkout Trivia's play surface: settings, the number above a 2×2 grid of `InputButton` answers, and the "Finish the set?" `ConfirmDialog`. On a phone on its side the number stands left and the answers right (2026-12-27) D0689 | none (reads `checkoutTriviaPlay()`) |
 | `CheckoutTriviaResults.astro` | Checkout Trivia's results sheet: `StatTile` per tier and every question with its answer, the preferred route and an "If you miss" fold (2026-12-27) | none (reads `checkoutTriviaPlay()`) |
 | `TriviaCard.astro` | A trivia tool's card on the Training page: title, one line, dart icon (2026-12-27) | `href`, `title`, `description` |
 
