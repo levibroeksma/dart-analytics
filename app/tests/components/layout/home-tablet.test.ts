@@ -49,6 +49,15 @@ describe("tablet layout (static source)", () => {
     );
   });
 
+  it("makes the menu 75% of the page height, shared evenly by the tabs", () => {
+    expect(read("src/components/layout/BottomNav.astro")).toMatch(
+      /tablet-wide:h-3\/4/,
+    );
+    const tab = read("src/components/layout/NavBtn.astro");
+    expect(tab).toMatch(/\bflex-1\b/);
+    expect(tab).not.toMatch(/tablet-wide:(h-|flex-none)/);
+  });
+
   it("gives every home card a fixed cell, so none moves without an open game", () => {
     for (const name of [
       "HomeHero",
