@@ -1348,12 +1348,13 @@
 }
 
 /*
- * The home page on a phone on its side: average, open game, chart left;
- * schedule, career, board right. Fixed rows, so nothing moves without a game.
+ * The home page on a phone on its side: average left, schedule right, then the
+ * career tiles over the full width. The rows below are placed by the page order:
+ * an open game takes a row, and none is left empty without one.
  */
 @utility grid-home-phone {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto minmax(6.75rem, auto) 11rem 17rem;
+  grid-template-rows: auto minmax(6.75rem, auto);
 }
 
 /* The line above a row, drawn outside it: in a clipped grid the first row has none. */
