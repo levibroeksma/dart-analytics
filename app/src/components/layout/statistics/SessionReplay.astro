@@ -50,11 +50,11 @@ const roundButtonClass =
   "glass-button flex shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground";
 const closeButtonClass = cn(
   roundButtonClass,
-  "size-10 phone-wide:absolute phone-wide:top-3 phone-wide:right-3 phone-wide:z-10",
+  "size-10 phone-wide:absolute phone-wide:top-3 phone-wide:right-3 phone-wide:z-10 tablet:top-6 tablet:right-6",
 );
 const stepButtonClass = cn(roundButtonClass, "size-11 disabled:opacity-35");
 const scrubberClass =
-  "inset-well flex items-center gap-2 rounded-xl p-3 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:p-2 phone-wide-narrow:gap-1 phone-wide-narrow:p-1.5";
+  "inset-well flex items-center gap-2 rounded-xl p-3 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:p-2 tablet:row-start-4 tablet:h-23 tablet:p-3.5 tablet-wide:row-start-3 phone-wide-narrow:gap-1 phone-wide-narrow:p-1.5";
 const resultClass =
   "inset-well flex flex-col gap-2 rounded-xl p-3 phone-wide:hidden";
 const turnEyebrowClass = cn(
@@ -70,7 +70,7 @@ const barEffect =
 ---
 
 <div
-  class="flex flex-col gap-2 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:replay-panes"
+  class="flex flex-col gap-2 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:replay-panes tablet:replay-window-panes"
   x-data={scope}
 >
   <div class="flex items-center justify-between gap-2 phone-wide:col-start-1 phone-wide:row-start-1">
@@ -154,7 +154,7 @@ const barEffect =
         </template>
       </div>
 
-      <div class="mx-auto mt-1 w-full max-w-78 phone-wide:col-start-2 phone-wide:row-span-full phone-wide:mt-0 phone-wide:max-w-none phone-wide:self-center">
+      <div class="mx-auto mt-1 w-full max-w-78 phone-wide:col-start-2 phone-wide:row-span-full phone-wide:mt-0 phone-wide:max-w-none phone-wide:self-center tablet:col-start-1 tablet:row-span-1 tablet:row-start-3 tablet:aspect-square tablet:h-full tablet:w-auto tablet-wide:col-start-2 tablet-wide:row-span-full tablet-wide:h-auto tablet-wide:w-full">
         <div
           x-show="$store.replay.boardView === 'TURNS'"
           x-cloak
@@ -191,7 +191,7 @@ const barEffect =
         orientation="horizontal"
         options={boardViews}
         x-model="$store.replay.boardView"
-        class="w-full shrink-0 phone-wide:col-start-1 phone-wide:row-start-5 phone-wide:h-11"
+        class="w-full shrink-0 phone-wide:col-start-1 phone-wide:row-start-5 phone-wide:h-11 tablet:row-start-6 tablet:h-12 tablet-wide:row-start-5"
         role="group"
         aria-label="Board view"
       />
@@ -296,7 +296,7 @@ const barEffect =
       </div>
 
       <div
-        class="my-2 flex flex-col gap-2 phone-wide:col-start-1 phone-wide:row-start-4 phone-wide:my-0 phone-wide:min-h-0 phone-wide:gap-1"
+        class="my-2 flex flex-col gap-2 phone-wide:col-start-1 phone-wide:row-start-4 tablet:row-start-5 tablet-wide:row-start-4 phone-wide:my-0 phone-wide:min-h-0 phone-wide:gap-1"
         x-show="$store.replay.turns.length"
         x-cloak
       >

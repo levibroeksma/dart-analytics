@@ -51,14 +51,25 @@ const {
 
 // Lib
 import { cn } from "@client/cn";
-import { scoreboardColumns } from "@lib/ui/scoreboard-columns";
+import {
+  scoreboardColumns,
+  scoreboardFigures,
+} from "@lib/ui/scoreboard-columns";
 
 // Styles
-const barHeight = compact ? "h-12 phone-wide:h-9" : "h-16 phone-wide:h-12";
-const idleTileHeight = compact ? "h-9 phone-wide:h-7" : "h-11 phone-wide:h-9";
+const barHeight = compact
+  ? "h-12 tablet-wide:h-16 phone-wide:h-9"
+  : "h-16 tablet:h-20 phone-wide:h-12";
+const idleTileHeight = compact
+  ? "h-9 tablet-wide:h-12 phone-wide:h-7"
+  : "h-11 tablet:h-14 phone-wide:h-9";
 const panelClass = cn(
-  "seat-panel relative grid min-h-0 grid-cols-scoreboard grid-rows-1 px-4.5 py-4 phone-wide:px-3.5 phone-wide:py-2.5",
+  "seat-panel relative grid min-h-0 grid-cols-scoreboard grid-rows-1 px-4.5 py-4 tablet:p-6 phone-wide:px-3.5 phone-wide:py-2.5",
   scoreboardColumns(content),
+);
+const figuresClass = cn(
+  "flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-3 tablet:gap-3 phone-wide:gap-1.5 phone-wide:pl-2.5",
+  scoreboardFigures(content),
 );
 
 // Components
@@ -82,9 +93,9 @@ import RouteChips from "./RouteChips.astro";
     :data-seat-visible={`String(!!(${activeExpr}))`}
     :inert={`!(${activeExpr})`}
   >
-    <div class="@container flex min-w-0 flex-col items-center justify-center gap-2">
+    <div class="@container flex min-w-0 flex-col items-center justify-center gap-2 tablet:gap-3">
       <div
-        class="flex min-w-0 flex-col items-center gap-2"
+        class="flex min-w-0 flex-col items-center gap-2 tablet:gap-3"
         data-seat-twin="name"
       >
         <span
@@ -107,12 +118,12 @@ import RouteChips from "./RouteChips.astro";
       ></p>
       {checkoutExpr && <RouteChips routeExpr={checkoutExpr} />}
     </div>
-    <div class="flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-3 phone-wide:gap-1.5 phone-wide:pl-2.5">
+    <div class={figuresClass}>
       <slot />
     </div>
   </div>
   <div
-    class={`absolute inset-x-0 top-0 flex ${barHeight} items-center gap-3 pr-2.5 pl-4`}
+    class={`absolute inset-x-0 top-0 flex ${barHeight} items-center gap-3 pr-2.5 pl-4 tablet:gap-4 tablet:pr-4 tablet:pl-6`}
     :class={`(${activeExpr}) ? 'opacity-0 seat-layer-out' : 'opacity-100 seat-layer-in'`}
     :data-seat-visible={`String(!(${activeExpr}))`}
     :inert={`!!(${activeExpr})`}
@@ -133,13 +144,13 @@ import RouteChips from "./RouteChips.astro";
       )}
     </div>
     <span
-      class="ml-auto font-display text-2xl tabular-nums text-muted"
+      class="ml-auto font-display text-2xl tabular-nums text-muted tablet:text-4xl"
       data-seat-twin="score"
       x-data={`scoreTween(() => ${scoreExpr})`}
       x-text="display"
     ></span>
     <div
-      class={`inset-well flex ${idleTileHeight} w-20 shrink-0 flex-col items-center justify-center rounded-row phone-wide:w-auto phone-wide:min-w-16 phone-wide:px-2 phone-wide:whitespace-nowrap`}
+      class={`inset-well flex ${idleTileHeight} w-20 shrink-0 flex-col items-center justify-center rounded-row tablet:w-auto tablet:min-w-24 tablet:px-3 phone-wide:w-auto phone-wide:min-w-16 phone-wide:px-2 phone-wide:whitespace-nowrap`}
     >
       <span
         class="font-mono text-body-sm tabular-nums text-foreground"

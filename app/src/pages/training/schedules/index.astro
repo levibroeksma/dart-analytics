@@ -14,16 +14,17 @@ import ScheduleBrowser from "@components/layout/training/schedules/ScheduleBrows
 <AppLayout
   title="Schedules"
   phoneWide
+  tablet="text"
 >
   <div
-    class="p-4 space-y-4 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:gap-3 phone-wide:space-y-0 phone-wide:px-beside-menu phone-wide:pt-1.5 phone-wide:pb-1"
+    class="p-4 space-y-4 tablet:grid tablet:grid-cols-2 tablet:gap-3 tablet:space-y-0 tablet:px-6 tablet:pt-0 tablet:pb-0 tablet-wide:pl-30 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:gap-3 phone-wide:space-y-0 phone-wide:px-beside-menu phone-wide:pt-1.5 phone-wide:pb-1"
     x-data="schedulesIndex()"
   >
     <PageHeader
       backHref="/training"
       backLabel="Back to training"
       title="Schedules"
-      class="phone-wide:gap-3 phone-wide:py-0 phone-wide:*:text-left phone-wide:*:text-xl"
+      class="tablet:col-span-full phone-wide:gap-3 phone-wide:py-0 phone-wide:*:text-left phone-wide:*:text-xl"
     />
     <a
       href="/training/schedules/new"
@@ -31,13 +32,13 @@ import ScheduleBrowser from "@components/layout/training/schedules/ScheduleBrows
     >
       New schedule
     </a>
-    <ErrorAlert class="phone-wide:z-10 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:bg-surface" />
+    <ErrorAlert class="tablet:col-span-full phone-wide:z-10 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:bg-surface" />
     <ScheduleBrowser />
     <template
       x-for="schedule in schedules"
       :key="schedule.scheduleId"
     >
-      <CardWrapper class="flex-row justify-between items-center gap-4 glass phone-wide:hidden">
+      <CardWrapper class="flex-row justify-between items-center gap-4 glass tablet:min-h-22 phone-wide:hidden">
         <div class="flex flex-col gap-0.5">
           <div class="flex items-center gap-2">
             <a
@@ -78,7 +79,7 @@ import ScheduleBrowser from "@components/layout/training/schedules/ScheduleBrows
         />
       </CardWrapper>
     </template>
-    <div class="phone-wide:hidden">
+    <div class="tablet:min-h-22 tablet:*:h-full phone-wide:hidden">
       <GameCard
         href="/training/schedules/new"
         title="New schedule"

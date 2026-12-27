@@ -41,7 +41,7 @@ import { DIFFICULTY_LEVEL_NAMES } from "@lib/catalog/difficulty";
 const levelNameExpr = `entry.level ? (${JSON.stringify(DIFFICULTY_LEVEL_NAMES)})[entry.level - 1] : ''`;
 ---
 
-<section class="flex flex-col gap-2.5 phone-wide:relative phone-wide:col-start-2 phone-wide:row-span-full phone-wide:min-h-0 phone-wide:gap-2">
+<section class="flex flex-col gap-2.5 tablet:col-start-2 tablet:row-span-full tablet:h-0 tablet:min-h-full tablet:overflow-y-auto tablet:pr-1 phone-wide:relative phone-wide:col-start-2 phone-wide:row-span-full phone-wide:min-h-0 phone-wide:gap-2">
   <div class="flex items-center justify-between px-1 phone-wide:h-11 phone-wide:shrink-0">
     <h2 class="font-display text-control text-foreground phone-wide:pb-4.5">
       Add an exercise
@@ -59,7 +59,7 @@ const levelNameExpr = `entry.level ? (${JSON.stringify(DIFFICULTY_LEVEL_NAMES)})
     x-show="filterCount() === 0"
     x-cloak
   >
-    <DifficultyLegend />
+    <DifficultyLegend stacked />
   </div>
   <span class="flex h-4.5 items-center px-1 text-xs text-muted-foreground phone-wide:absolute phone-wide:top-5.5 phone-wide:left-0">
     <span

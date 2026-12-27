@@ -4,6 +4,7 @@ import DurationField from "./DurationField.astro";
 import Switch from "@components/forms/Switch.astro";
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import UserSection from "./UserSection.astro";
 import { supportsDartbot } from "@lib/game/rulesets/capabilities";
@@ -35,15 +36,19 @@ const infoSection = {
     description={infoSection.description}
   />
   <SettingSectionShell>
-    <DurationField
-      formatOptions={durationOpts}
-      rounds={rounds}
-      minutes={minutes}
-      soloHint={soloHint}
-    />
-    <Switch
-      label="Show checkout hints"
-      x-model="$store.checkoutHints.enabled"
-    />
+    <SettingColumns>
+      <DurationField
+        formatOptions={durationOpts}
+        rounds={rounds}
+        minutes={minutes}
+        soloHint={soloHint}
+      />
+      <Fragment slot="second">
+        <Switch
+          label="Show checkout hints"
+          x-model="$store.checkoutHints.enabled"
+        />
+      </Fragment>
+    </SettingColumns>
   </SettingSectionShell>
 </SetupShell>

@@ -6,11 +6,35 @@
 /*
  * A phone on its side, on a page that has the layout for it (`phoneWide` on
  * `GameLayout` or `AppLayout`). The width bound keeps a portrait screen
- * shortened by an open keyboard on the portrait layout.
+ * shortened by an open keyboard on the portrait layout. A tablet starts from
+ * the same layout on a page with `tablet="wide"`, and on a play page in
+ * landscape; `tablet:` comes later, so it adjusts it. Sheets keep the phone's,
+ * and so does a part of a play page marked `data-tablet-own`.
  */
 @custom-variant phone-wide {
   @media (orientation: landscape) and (min-width: 35rem) and (height < 37.5rem) {
     &:where([data-phone-wide], [data-phone-wide] *) {
+      @slot;
+    }
+  }
+
+  @media (min-width: 44rem) and (min-height: 37.5rem) {
+    &:where([data-tablet="wide"] main *):where(
+        :not([role="dialog"], [role="dialog"] *)
+      ) {
+      @slot;
+    }
+  }
+
+  @media (min-width: 60rem) and (min-height: 37.5rem) and (orientation: landscape) {
+    &:where([data-tablet="play"] *):where(
+        :not(
+          [role="dialog"],
+          [role="dialog"] *,
+          [data-tablet-own],
+          [data-tablet-own] *
+        )
+      ) {
       @slot;
     }
   }
@@ -414,6 +438,9 @@
   --text-title-lg: 1.75rem;
   --text-title-lg--line-height: 1.2;
   --text-title-lg--letter-spacing: 0.02em;
+  --text-page: 1.375rem;
+  --text-page--line-height: 1.3;
+  --text-page--letter-spacing: 0.02em;
   --text-value: 1.875rem;
   --text-value--line-height: 1;
   --text-value--letter-spacing: 0;
@@ -471,32 +498,39 @@
   --text-summary-lg: 3.25rem;
   --text-summary-lg--line-height: 1;
   --text-summary-lg--letter-spacing: 0;
-  --text-numeral-1: clamp(2.5rem, 45cqw, 5.25rem);
+  --text-numeral-1: var(--numeral-1, clamp(2.5rem, 45cqw, 5.25rem));
   --text-numeral-1--line-height: 1;
   --text-numeral-1--letter-spacing: -0.02em;
-  --text-numeral-2: clamp(2rem, 30cqw, 4rem);
+  --text-numeral-2: var(--numeral-2, clamp(2rem, 30cqw, 4rem));
   --text-numeral-2--line-height: 1;
   --text-numeral-2--letter-spacing: -0.02em;
-  --text-numeral-3: clamp(1.5rem, 18cqw, 2.875rem);
+  --text-numeral-3: var(--numeral-3, clamp(1.5rem, 18cqw, 2.875rem));
   --text-numeral-3--line-height: 1;
   --text-numeral-3--letter-spacing: -0.02em;
-  --text-numeral-4: clamp(1.25rem, 15cqw, 2.875rem);
+  --text-numeral-4: var(--numeral-4, clamp(1.25rem, 15cqw, 2.875rem));
   --text-numeral-4--line-height: 1;
   --text-numeral-4--letter-spacing: -0.02em;
-  --text-numeral-5: clamp(1.125rem, 11cqw, 2.875rem);
+  --text-numeral-5: var(--numeral-5, clamp(1.125rem, 11cqw, 2.875rem));
   --text-numeral-5--line-height: 1;
   --text-numeral-5--letter-spacing: -0.02em;
-  --text-numeral-6: clamp(1rem, 10cqw, 2.875rem);
+  --text-numeral-6: var(--numeral-6, clamp(1rem, 10cqw, 2.875rem));
   --text-numeral-6--line-height: 1;
   --text-numeral-6--letter-spacing: -0.02em;
 
   --grid-template-columns-mirror: minmax(0, 1fr) auto minmax(0, 1fr);
   --grid-template-columns-setting: 4rem minmax(0, 1fr);
+  --grid-template-columns-text-action: minmax(0, 1fr) 18rem;
+  --grid-template-columns-setting-wide: clamp(5.75rem, 18vw - 2.4rem, 7rem)
+    minmax(0, 1fr);
+  --grid-template-columns-setup: minmax(0, 1fr) minmax(0, 2fr);
+  --grid-template-columns-builder: minmax(0, 1fr) minmax(0, 2fr);
+  --grid-template-columns-schedule: minmax(0, 1fr) 20rem;
   --grid-template-columns-tile: minmax(0, 1fr) auto;
   --grid-template-columns-scoreboard: 1.3fr 1fr;
   --grid-template-columns-scoreboard-wide: 1.12fr 1fr;
   --grid-template-columns-scoreboard-rows: 0.7fr 1fr;
   --grid-template-columns-scoreboard-marks: 1fr 2fr;
+  --grid-template-columns-stat-tiles: repeat(auto-fit, minmax(6.5rem, 1fr));
   --grid-template-rows-fill: minmax(0, 1fr) auto;
 
   --animate-sheet-in: sheet-in 300ms var(--ease-out);
@@ -506,15 +540,6 @@
   @keyframes sheet-in {
     from {
       transform: translateY(calc(100% + 1.75rem + env(safe-area-inset-bottom)));
-    }
-  }
-
-  --animate-window-in: window-in 240ms var(--ease-out);
-
-  @keyframes window-in {
-    from {
-      opacity: 0;
-      transform: translateY(1rem);
     }
   }
 
@@ -882,7 +907,7 @@
 
 /*
  * Mark rows that share the height of their card, `--rows` of them. A row stops
- * growing at 2rem, and at the width where its longest label still fits beside
+ * growing at 2rem (`--mark-row-max`), and at the width where its longest label still fits beside
  * the dots; `--opponent-dots` is the room a second seat's dots take.
  */
 @utility marks-fit {
@@ -892,7 +917,7 @@
 
 @utility marks-fit-row {
   --mark-row: min(
-    2rem,
+    var(--mark-row-max, 2rem),
     100cqh / var(--rows, 9),
     (100cqw - 1.25rem - var(--opponent-dots, 0rem)) / 4
   );
@@ -900,7 +925,7 @@
 }
 
 @utility marks-fit-label {
-  font-size: calc(var(--mark-row) * 0.62);
+  font-size: min(var(--mark-label-max, 1.25rem), var(--mark-row) * 0.62);
   line-height: 1.2;
 }
 
@@ -1294,6 +1319,22 @@
 }
 
 /*
+ * The routine builder on a tablet: fields, steps, totals and actions left, the
+ * exercises over the full height right.
+ */
+@utility builder-tablet {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 1rem 1.5rem;
+}
+
+/* The same in a sheet: it grows with the steps up to the screen's height. */
+@utility builder-sheet {
+  min-height: 30rem;
+  max-height: min(42rem, 100dvh - 12rem);
+}
+
+/*
  * An opened replay (`phone-wide:` only): title, figures, turn, bars and the
  * view switch left, the board as large as the height allows right.
  */
@@ -1306,6 +1347,63 @@
 /* Two or more seats' figures: names, then four columns as wide as their text. */
 @utility replay-figures {
   grid-template-columns: minmax(0, 1fr) repeat(4, auto);
+}
+
+/*
+ * An opened stats card on a tablet: a window in the middle, sized by one of the
+ * `window-*` utilities. `growing-card.data.ts` reads the width and height;
+ * without a height the window is as high as its content.
+ */
+@utility card-window {
+  padding: 1.5rem;
+  border-radius: 1.75rem;
+  max-height: calc(100dvh - 3rem);
+  box-shadow: inset 0 0 0 0.0625rem oklch(100% 0 0 / 0.12);
+}
+
+@utility window-replay {
+  --window-width: 44rem;
+  --window-height: min(66rem, 100dvh - 3rem);
+
+  @media (min-width: 60rem) and (orientation: landscape) {
+    --window-width: 68rem;
+    --window-height: min(43rem, 100dvh - 3rem);
+  }
+}
+
+@utility window-aim {
+  --window-width: 60rem;
+
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: 1.25rem 1.5rem;
+  max-height: min(40rem, 100dvh - 3rem);
+
+  @media (min-width: 60rem) and (orientation: landscape) {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  }
+}
+
+@utility window-doubles {
+  --window-width: 68rem;
+
+  max-height: min(46rem, 100dvh - 3rem);
+}
+
+/*
+ * The replay in its window on a tablet: upright the figures, board, turn, bars
+ * and view switch below each other, in landscape the board right of the rest.
+ */
+@utility replay-window-panes {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    auto auto min(35rem, 100dvh - 39.6rem) auto minmax(0, 1fr)
+    auto;
+  gap: 1rem 1.5rem;
+
+  @media (min-width: 60rem) and (orientation: landscape) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
 }
 
 /* An opened analysis card (`phone-wide:` only): figure left, its rows right. */
@@ -1343,6 +1441,11 @@
   width: min(100% - 2.5rem, 100dvh - 7rem);
 }
 
+/* The same board in a sheet on a tablet: the sheet fits a landscape screen without a scroll. */
+@utility w-bull-board-tablet {
+  width: min(100%, 100dvh - 28.875rem);
+}
+
 @utility w-phone-rail {
   width: var(--phone-rail);
 }
@@ -1355,6 +1458,114 @@
 @utility grid-home-phone {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: auto minmax(6.75rem, auto);
+}
+
+/*
+ * Labels and small text one step larger on a tablet, on every page but those
+ * that size their own (`tablet="text"` and `"wide"`), and larger again on a
+ * play page, which is read from the oche.
+ */
+@utility tablet-type {
+  @media (min-width: 44rem) and (min-height: 37.5rem) {
+    &:is([data-tablet="text"], [data-tablet="wide"]) {
+      --text-xs: 0.8125rem;
+    }
+
+    & nav {
+      --text-xs: 0.75rem;
+    }
+
+    &[data-tablet="play"] {
+      --text-sm: 1rem;
+      --numeral-1: min(60cqw, 10rem);
+      --numeral-2: min(36cqw, 8rem);
+      --numeral-3: min(26cqw, 6rem);
+      --numeral-4: min(20cqw, 5rem);
+      --numeral-5: min(16cqw, 4rem);
+      --numeral-6: min(12cqw, 3.25rem);
+      --mark-row-max: 3.25rem;
+      --mark-label-max: 1.375rem;
+
+      /* A checkout route below the score needs its line on a small tablet. */
+      @media (orientation: portrait) {
+        --numeral-2: min(36cqw, 8rem, 10.5vh);
+      }
+    }
+  }
+}
+
+/*
+ * Rows of a card side by side (`tablet:` only): in pairs, with an odd last one
+ * over the full width, and three of them on one line. The first child is the
+ * `x-for` template.
+ */
+@utility row-pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  & > :last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  &:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    & > :last-child {
+      grid-column: auto;
+    }
+  }
+}
+
+/* The seat cards' share of a tablet's play column; four cards need more. */
+@utility seat-band {
+  min-height: 34%;
+  max-height: 34%;
+
+  @media (orientation: portrait) {
+    &:has(> :nth-child(4 of [data-seat-card])) {
+      min-height: 42%;
+      max-height: 42%;
+    }
+  }
+}
+
+/* A chart as high as the heatmap beside it on a tablet. */
+@utility h-trend {
+  height: clamp(12rem, 26vw, 18.5rem);
+}
+
+/*
+ * A two-column list drawn as two cards 0.75rem apart (`tablet:` only). Its
+ * rows are direct children, so a divider ends at its own card.
+ */
+@utility card-pair {
+  position: relative;
+  isolation: isolate;
+  column-gap: 2.75rem;
+  overflow: visible;
+  border-color: transparent;
+  background: none;
+  backdrop-filter: none;
+
+  &::before,
+  &::after {
+    @apply glass;
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: -0.0625rem;
+    width: calc(50% - 0.375rem);
+    border-radius: var(--radius-2xl);
+    box-shadow: none;
+  }
+
+  &::before {
+    left: 0;
+  }
+
+  &::after {
+    right: 0;
+  }
 }
 
 /* The line above a row, drawn outside it: in a clipped grid the first row has none. */

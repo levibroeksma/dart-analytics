@@ -9,6 +9,7 @@
  * @param {string} [hint] Hint under the slider
  * @param {{ value: string; label: string }[]} [options] Toggle options; `Untimed` / `Timed` by default
  * @param {string} [toggleHint] Alpine expression for the hint under the toggle
+ * @param {boolean} [wide=false] On a tablet the slider stands right of the toggle
  */
 interface Props {
   minutes: { min: number; max: number };
@@ -16,6 +17,7 @@ interface Props {
   hint?: string;
   options?: { value: string; label: string }[];
   toggleHint?: string;
+  wide?: boolean;
 }
 
 // Props
@@ -25,6 +27,7 @@ const {
   hint,
   options = TIMED_RUN_DURATIONS,
   toggleHint,
+  wide = false,
 }: Props = Astro.props;
 
 // Components
@@ -32,10 +35,18 @@ import RangeSlider from "@components/forms/RangeSlider.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
+import { cn } from "@client/cn";
 import { TIMED_RUN_DURATIONS } from "@lib/game/timed-run-duration";
+
+// Styles
+const className = cn(
+  "flex flex-col gap-4",
+  wide &&
+    "tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:*:only-of-type:col-span-full",
+);
 ---
 
-<div class="flex flex-col gap-4">
+<div class={className}>
   <ToggleSetting
     label="DURATION"
     model="durationType"

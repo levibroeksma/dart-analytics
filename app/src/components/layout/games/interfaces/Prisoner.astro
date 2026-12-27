@@ -29,7 +29,7 @@ import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
 >
   <div
     slot="panel"
-    class="glass flex shrink-0 flex-col gap-2 rounded-board p-2.5 phone-wide:gap-1 phone-wide:rounded-key phone-wide:px-3.5 phone-wide:py-2"
+    class="glass flex shrink-0 flex-col gap-2 tablet:gap-3 rounded-board p-2.5 tablet:px-5 tablet:py-3 phone-wide:gap-1 phone-wide:rounded-key phone-wide:px-3.5 phone-wide:py-2"
     aria-live="polite"
   >
     <div class="flex items-baseline justify-between gap-3">
@@ -66,7 +66,7 @@ import SeatedPlayScreen from "@components/layout/games/SeatedPlayScreen.astro";
         </span>
       </div>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 tablet:gap-3">
       <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
         Prison
       </span>

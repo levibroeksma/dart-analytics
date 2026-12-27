@@ -9,6 +9,8 @@
  * With `grid`, the other cells sit in a captioned grid under each row instead
  * of inline, and the header line is left out; on a phone on its side the rows
  * sit in two columns.
+ * On a tablet the card fills the column left of the heatmap and its rows share
+ * the height; with `wide` it runs over both columns, with the rows side by side.
  * @param {string} title Card title
  * @param {string[]} headers Column captions: the label's, then one per cell
  * @param {number} [value] Index of the cell shown on the right
@@ -16,6 +18,7 @@
  * @param {boolean} [bar] Draw the value as a bar under each row
  * @param {string} [slots] Alpine expression for the row count while loading
  * @param {boolean} [grid] Put the other cells in a captioned grid per row
+ * @param {boolean} [wide=grid] On a tablet: both columns, rows side by side
  */
 import InlayTableRow from "./InlayTableRow.astro";
 
@@ -27,6 +30,7 @@ interface Props {
   bar?: boolean;
   slots?: string;
   grid?: boolean;
+  wide?: boolean;
 }
 
 // Props
@@ -38,6 +42,7 @@ const {
   bar = false,
   slots = "3",
   grid = false,
+  wide = grid,
 }: Props = Astro.props;
 
 // Lib
@@ -49,7 +54,16 @@ const legendClass = grid
   : "flex justify-between px-1 font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
 const cardClass = cn(
   "glass flex flex-col gap-2 rounded-2xl p-4",
-  grid && "phone-wide:grid phone-wide:grid-cols-2",
+  grid && "phone-wide:grid phone-wide:grid-cols-2 tablet:gap-3",
+  wide
+    ? "tablet:order-3 tablet:col-span-full tablet:gap-3"
+    : "tablet:order-2 tablet:col-start-1",
+);
+const rowsClass = cn(
+  "contents",
+  wide
+    ? "tablet:col-span-full tablet:grid tablet:row-pairs"
+    : "tablet:flex tablet:flex-1 tablet:flex-col tablet:gap-3",
 );
 const cellHeaders = headers.slice(1);
 const valueHeader = cellHeaders[value];
@@ -67,16 +81,18 @@ const shown = `loading ? Array.from({ length: ${slots} }, (_, i) => ({ label: 'R
     <span>{headers[0]}</span>
     <span>{[...otherHeaders, valueHeader].join(" · ")}</span>
   </div>
-  <template
-    x-for={`row in ${shown}`}
-    :key="row.label"
-  >
-    <InlayTableRow
-      bar={bar}
-      value={value}
-      headers={cellHeaders}
-      grid={grid}
-    />
-  </template>
+  <div class={rowsClass}>
+    <template
+      x-for={`row in ${shown}`}
+      :key="row.label"
+    >
+      <InlayTableRow
+        bar={bar}
+        value={value}
+        headers={cellHeaders}
+        grid={grid}
+      />
+    </template>
+  </div>
   <slot name="footer" />
 </div>

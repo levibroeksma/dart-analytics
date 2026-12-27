@@ -34,10 +34,10 @@ import { cn } from "@client/cn";
 const className = cn(
   "inset-well flex min-w-0",
   compact
-    ? "h-11 shrink-0 phone-wide:min-h-6.5 phone-wide:shrink items-center justify-between gap-2 rounded-row px-3 phone-wide:gap-1 phone-wide:px-2.5"
+    ? "h-11 shrink-0 phone-wide:min-h-6.5 phone-wide:shrink items-center justify-between gap-2 rounded-row px-3 phone-wide:gap-1 phone-wide:px-2.5 tablet:gap-3 tablet-wide:h-22 tablet-wide:flex-col-reverse tablet-wide:justify-center tablet-wide:gap-1.5 tablet-wide:px-2"
     : fit
-      ? "min-h-0 max-h-19 flex-1 flex-col-reverse items-center justify-center gap-1 rounded-xl px-2"
-      : "h-19 phone-wide:min-h-0 phone-wide:shrink flex-col-reverse items-center justify-center gap-1 rounded-xl px-2",
+      ? "min-h-0 max-h-19 flex-1 flex-col-reverse items-center justify-center gap-1 rounded-xl px-2 tablet-wide:h-22 tablet-wide:max-h-none tablet-wide:flex-none tablet-wide:gap-1.5"
+      : "h-19 phone-wide:min-h-0 phone-wide:shrink flex-col-reverse items-center justify-center gap-1 rounded-xl px-2 tablet-wide:h-22 tablet-wide:gap-1.5",
 );
 const labelClass = cn(
   "font-mono text-eyebrow-sm font-semibold uppercase text-muted",
@@ -47,6 +47,7 @@ const valueClass = cn(
   "shrink-0 font-mono font-medium tabular-nums",
   highlight ? "text-accent-bright" : "text-foreground",
   compact ? "text-sm" : "text-center text-stat",
+  "tablet-wide:text-2xl",
 );
 ---
 

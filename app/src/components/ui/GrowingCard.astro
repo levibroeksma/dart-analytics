@@ -4,7 +4,8 @@
  * covering the viewport inset by 1rem, and shrinks back into its slot.
  * Click, Enter or Space opens it and dispatches `expand`; Escape, or slot
  * content calling `collapse()`, closes it. Clicks inside an open card never
- * close it. State and geometry live in the `growingCard` Alpine factory
+ * close it. On a tablet it becomes a window in the middle over a scrim that
+ * closes it; the open classes need a `window-*` utility for its size. State and geometry live in the `growingCard` Alpine factory
  * (`@lib/ui/growing-card.data`); `open` is in scope for the slot.
  * @param {string} [class] Extra card classes
  * @param {string} [surfaceClass] The card's surface, replacing the default glass card (`glass`, `rounded-2xl`, `p-4`, `gap-4`)
@@ -34,7 +35,7 @@ import { cn } from "@client/cn";
 
 // Styles
 const cardClass = cn(
-  "flex flex-col transition-[top,left,width,height] duration-300 ease-in-out",
+  "flex flex-col transition-[top,left,width,height,translate] duration-300 ease-in-out",
   surfaceClass,
   classNameProp,
 );
@@ -46,6 +47,14 @@ const stateClass = `open ? 'overflow-y-auto ${openClass}' : 'cursor-pointer over
   @keydown.escape.window="open && collapse()"
   {...props}
 >
+  <div
+    class="fixed inset-0 z-50 hidden bg-scrim tablet:block"
+    x-show="open"
+    x-transition.opacity
+    x-cloak
+    aria-hidden="true"
+    @click="collapse()"
+  ></div>
   <div x-ref="slot">
     <div
       x-ref="card"

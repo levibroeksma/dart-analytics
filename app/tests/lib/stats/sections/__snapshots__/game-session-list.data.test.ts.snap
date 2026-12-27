@@ -8,6 +8,7 @@ exports[`gameSessionList shape > keeps its keys, in order 1`] = `
   "nextCursor",
   "totalCount",
   "pageIndex",
+  "pageSize",
   "cursors",
   "period get",
   "init()",

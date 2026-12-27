@@ -18,7 +18,8 @@
  * `onCancel` defaults to the page flow's `cancel()` (navigate away); a modal
  * host passes an expression that resets the form and closes the panel.
  *
- * On a phone on its side the parts land in a two-column grid: this component's
+ * On a tablet the exercises scroll right of the steps, which end in the place
+ * where the next one lands. On a phone on its side the parts land in a two-column grid: this component's
  * own (`builder-panes`), or with `titled` the host's (`builder-panes-titled`),
  * whose first row on the left holds the title.
  * @param {string} [onCancel="cancel()"] Alpine statement run by Cancel
@@ -46,10 +47,10 @@ import { cn } from "@client/cn";
 
 // Styles
 const rootClass = cn(
-  "flex shrink-0 flex-col gap-3.5",
+  "flex shrink-0 flex-col gap-3.5 tablet:grid tablet:builder-tablet",
   titled
-    ? "phone-wide:contents"
-    : "phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:builder-panes phone-wide:pb-1",
+    ? "tablet:builder-sheet phone-wide:contents"
+    : "tablet:min-h-0 tablet:flex-1 tablet-wide:grid-cols-builder phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:builder-panes phone-wide:pb-1",
 );
 const rows = titled
   ? {
@@ -71,7 +72,7 @@ const actionClass = "phone-wide:h-11";
 // Data
 const filling = "loading && mode === 'edit'";
 const fieldAttrs = {
-  ":class": `${filling} && 'phone-wide:placeholder:text-transparent'`,
+  ":class": `${filling} && 'tablet:placeholder:text-transparent phone-wide:placeholder:text-transparent'`,
 };
 const placeholders = ["w-24", "w-32", "w-28", "w-24"];
 ---
@@ -79,13 +80,13 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
 <div class={rootClass}>
   <ErrorAlert
     class={cn(
-      "phone-wide:z-10 phone-wide:col-start-1 phone-wide:self-end phone-wide:bg-surface",
+      "tablet:z-10 tablet:col-start-1 tablet:row-start-2 tablet:self-end tablet:bg-surface phone-wide:z-10 phone-wide:col-start-1 phone-wide:self-end phone-wide:bg-surface",
       rows.steps,
     )}
   />
   <div
     class={cn(
-      "flex flex-col gap-2 phone-wide:col-start-1 phone-wide:grid phone-wide:builder-fields",
+      "flex flex-col gap-2 tablet:col-start-1 tablet:row-start-1 phone-wide:col-start-1 phone-wide:grid phone-wide:builder-fields",
       rows.fields,
     )}
   >
@@ -100,7 +101,7 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
         {...fieldAttrs}
       />
       <LoadingBar
-        class="pointer-events-none absolute inset-y-0 left-3.5 my-auto hidden h-3.5 w-32 max-w-3/5 phone-wide:block"
+        class="pointer-events-none absolute inset-y-0 left-3.5 my-auto hidden h-3.5 w-32 max-w-3/5 tablet:block phone-wide:block"
         showExpr={filling}
       />
     </div>
@@ -115,7 +116,7 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
         {...fieldAttrs}
       />
       <LoadingBar
-        class="pointer-events-none absolute inset-y-0 left-3.5 my-auto hidden h-3.5 w-24 max-w-3/5 phone-wide:block"
+        class="pointer-events-none absolute inset-y-0 left-3.5 my-auto hidden h-3.5 w-24 max-w-3/5 tablet:block phone-wide:block"
         showExpr={filling}
       />
     </div>
@@ -123,7 +124,7 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
 
   <section
     class={cn(
-      "flex flex-col gap-2.5 phone-wide:col-start-1 phone-wide:min-h-0 phone-wide:gap-1.5",
+      "flex flex-col gap-2.5 tablet:col-start-1 tablet:row-start-2 tablet:h-full tablet:min-h-0 phone-wide:col-start-1 phone-wide:min-h-0 phone-wide:gap-1.5",
       rows.steps,
     )}
   >
@@ -131,42 +132,45 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
       <h2 class="font-display text-control text-foreground">Steps</h2>
       <span
         class="font-mono text-eyebrow font-semibold uppercase text-muted"
-        :class={`${filling} && 'phone-wide:hidden'`}
+        :class={`${filling} && 'tablet:hidden phone-wide:hidden'`}
         x-text="`${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`"
       ></span>
       <LoadingBar
-        class="hidden h-3 w-12 phone-wide:block"
+        class="hidden h-3 w-12 tablet:block phone-wide:block"
         showExpr={filling}
       />
     </div>
     <p
-      class="flex h-13 items-center rounded-2xl border border-dashed border-white/15 px-4 text-sm text-muted"
-      :class={`${filling} && 'phone-wide:hidden'`}
+      class="flex h-13 items-center rounded-2xl border border-dashed border-white/15 px-4 text-sm text-muted tablet:h-auto tablet:flex-1 tablet:justify-center"
+      :class={`${filling} && 'tablet:hidden phone-wide:hidden'`}
       x-show="steps.length === 0"
       x-cloak
     >
-      <span class="phone-wide:hidden">
+      <span class="tablet:hidden phone-wide:hidden">
         No steps yet — add an exercise below.
+      </span>
+      <span class="hidden tablet:inline phone-wide:hidden">
+        No steps yet — add an exercise beside.
       </span>
       <span class="hidden phone-wide:inline">
         No steps yet. Add an exercise.
       </span>
     </p>
     <ul
-      class="hidden min-h-0 flex-col gap-1.5 overflow-hidden phone-wide:flex"
+      class="hidden min-h-0 flex-col gap-1.5 overflow-hidden tablet:flex tablet:gap-2 phone-wide:flex"
       x-show={filling}
       x-cloak
       aria-hidden="true"
     >
       {placeholders.map((width) => (
-        <li class="glass-button flex h-11 shrink-0 items-center justify-between rounded-2xl px-4">
+        <li class="glass-button flex h-11 shrink-0 items-center justify-between rounded-2xl px-4 tablet:h-14">
           <div class={cn("h-3.5 animate-pulse rounded bg-white/12", width)} />
           <div class="h-6 w-17 animate-pulse rounded-full bg-white/12" />
         </li>
       ))}
     </ul>
     <ol
-      class="space-y-2 phone-wide:min-h-0 phone-wide:space-y-1.5 phone-wide:overflow-y-auto phone-wide:rounded-2xl"
+      class="space-y-2 tablet:min-h-0 tablet:overflow-y-auto tablet:rounded-2xl phone-wide:min-h-0 phone-wide:space-y-1.5 phone-wide:overflow-y-auto phone-wide:rounded-2xl"
       x-sort="moveStep($item, $position)"
       x-sort:config="{ animation: 150 }"
     >
@@ -178,6 +182,13 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
       </template>
     </ol>
     <p
+      class="hidden min-h-13 flex-1 items-center justify-center rounded-2xl border border-dashed border-white/15 px-4 text-sm text-muted tablet:flex phone-wide:hidden"
+      x-show="steps.length > 0"
+      x-cloak
+    >
+      Exercises you add appear here
+    </p>
+    <p
       class="sr-only"
       aria-live="polite"
       x-text="moveAnnouncement"
@@ -186,7 +197,7 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
 
   <ExercisePicker />
 
-  <div class="flex flex-col gap-2 phone-wide:contents">
+  <div class="flex flex-col gap-2 tablet:col-start-1 tablet:row-start-3 phone-wide:contents">
     <div
       class={cn(
         "inset-well flex h-13 items-center justify-between gap-3 rounded-2xl px-4 phone-wide:col-start-1 phone-wide:h-11 phone-wide:w-31 phone-wide:px-3.5",
@@ -204,11 +215,11 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
       </span>
       <span
         class="font-display text-lg leading-none tabular-nums text-foreground phone-wide:text-sm phone-wide:text-nowrap"
-        :class={`${filling} && 'phone-wide:hidden'`}
+        :class={`${filling} && 'tablet:hidden phone-wide:hidden'`}
         x-text="`${totalMinutes()} min`"
       ></span>
       <LoadingBar
-        class="hidden h-3.5 w-12 phone-wide:block"
+        class="hidden h-3.5 w-12 tablet:block phone-wide:block"
         showExpr={filling}
       />
     </div>
@@ -227,7 +238,7 @@ const placeholders = ["w-24", "w-32", "w-28", "w-24"];
   </div>
   <SheetActions
     class={cn(
-      "phone-wide:col-start-1 phone-wide:ml-33 phone-wide:w-auto",
+      "tablet:col-start-1 tablet:row-start-4 phone-wide:col-start-1 phone-wide:ml-33 phone-wide:w-auto",
       rows.totals,
     )}
   >

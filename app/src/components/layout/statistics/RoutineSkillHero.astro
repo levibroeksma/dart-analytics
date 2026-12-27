@@ -25,7 +25,7 @@ const pillClass =
 ---
 
 <div
-  class="glass-blue flex flex-col gap-3 rounded-2xl p-4 phone-wide:justify-between"
+  class="glass-blue flex flex-col gap-3 rounded-2xl p-4 phone-wide:justify-between tablet:gap-4"
   {...props}
 >
   <div class={`flex items-center justify-between gap-2 ${eyebrow}`}>
@@ -36,7 +36,7 @@ const pillClass =
     ></span>
   </div>
   <div class="flex items-end justify-between gap-2">
-    <span class="font-display text-5xl leading-none phone-wide:text-summary phone-wide-narrow:text-value">
+    <span class="font-display text-5xl leading-none phone-wide:text-summary tablet:text-5xl tablet:leading-none phone-wide-narrow:text-value">
       <StatText text="hero.rate" />
     </span>
     <span

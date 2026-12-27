@@ -10,6 +10,7 @@
  * @param {string} value The `aim` value that shows this panel
  * @param {string} title Eyebrow text
  * @param {"below" | "beside" | "hidden"} [openPicture] Where the picture sits when open
+ * @param {boolean} [panes=false] In the window on a tablet: figure left, rows right, instead of below each other
  * @param {string} footerExpr Alpine expression yielding the overlay footer text
  * @slot picture Drawing of the card's own table, read from `picture`
  */
@@ -21,6 +22,7 @@ interface Props {
   value: string;
   title: string;
   openPicture?: "below" | "beside" | "hidden";
+  panes?: boolean;
   footerExpr: string;
 }
 
@@ -30,6 +32,7 @@ const {
   value,
   title,
   openPicture = "below",
+  panes = false,
   footerExpr,
 }: Props = Astro.props;
 
@@ -39,15 +42,23 @@ const drawn = `!loading && error === null${openPicture === "hidden" ? " && !open
 const stacked = openPicture === "below";
 
 // Styles
-const headClass = `open ? '${stacked ? "flex-col items-stretch" : "items-center"} phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:flex-col phone-wide:items-start phone-wide:justify-start phone-wide:gap-3' : 'min-h-32 items-center'`;
-const pictureClass = "open ? 'phone-wide:self-center' : 'w-32'";
+const windowClass = panes
+  ? ""
+  : "tablet:col-span-full tablet:row-start-2 tablet:flex tablet:min-h-0 tablet:gap-4";
+const rowClass = panes
+  ? ""
+  : "tablet:flex-row tablet:items-center tablet:justify-between";
+const frameClass = `open ? 'phone-wide:contents ${windowClass}' : 'tablet:flex-1 tablet:justify-center'`;
+const headClass = `open ? '${stacked ? "flex-col items-stretch" : "items-center"} phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:flex-col phone-wide:items-start phone-wide:justify-start phone-wide:gap-3 ${rowClass}' : 'min-h-32 items-center'`;
+const textClass = `open && 'phone-wide:flex-none ${panes ? "" : "tablet:flex-1"}'`;
+const pictureClass = `open ? 'phone-wide:self-center ${panes ? "" : "tablet:w-44"}' : 'w-32 tablet:zoom-140'`;
 const skeleton =
   "loading ? 'animate-pulse rounded-md bg-skeleton text-transparent' : ''";
 ---
 
 <div
   class="flex flex-col gap-2"
-  :class="open && 'phone-wide:contents'"
+  :class={frameClass}
   x-data={`${factory}()`}
   x-show={shown}
   x-cloak
@@ -63,14 +74,14 @@ const skeleton =
   >
     <div
       class="flex min-w-0 flex-1 flex-col gap-1.5"
-      :class="open && 'phone-wide:flex-none'"
+      :class={textClass}
     >
       <span class="font-mono text-eyebrow font-semibold text-muted-foreground">
         {title}
       </span>
       <span
         class="font-display leading-tight"
-        :class="headline.length > 12 ? (open ? 'text-lg text-balance' : 'text-lg phone-wide:text-sm/6') : 'text-2xl'"
+        :class="headline.length > 12 ? (open ? 'text-lg text-balance tablet:text-value' : 'text-lg phone-wide:text-sm/6') : (open ? 'text-2xl tablet:text-value' : 'text-2xl')"
       >
         <span
           class="inline-block h-lh w-20 animate-pulse rounded-md bg-skeleton align-top"
@@ -98,7 +109,7 @@ const skeleton =
       <slot name="picture" />
     </div>
     <div
-      class="h-28 w-32 shrink-0 animate-pulse rounded-xl bg-skeleton"
+      class="h-28 w-32 shrink-0 tablet:zoom-140 animate-pulse rounded-xl bg-skeleton"
       x-show="loading && !open"
       x-cloak
       aria-hidden="true"

@@ -12,9 +12,12 @@ import StatsColumns from "./StatsColumns.astro";
 import TrackTargetsCard from "./TrackTargetsCard.astro";
 ---
 
-<StatsColumns x-data="trackGamesCardSection()">
+<StatsColumns
+  replayBeside="true"
+  x-data="trackGamesCardSection()"
+>
   <div
-    class="flex flex-col gap-2"
+    class="flex flex-col gap-2 tablet:contents"
     x-data="aceComparisonSection()"
   >
     <ErrorAlert
@@ -27,6 +30,9 @@ import TrackTargetsCard from "./TrackTargetsCard.astro";
     showExpr="error !== null"
     textExpr="error"
   />
-  <ComparisonTileGrid tilesExpr="tiles" />
+  <ComparisonTileGrid
+    tilesExpr="tiles"
+    class="tablet:col-span-full tablet:grid-cols-3"
+  />
   <TrackTargetsCard slot="wide" />
 </StatsColumns>

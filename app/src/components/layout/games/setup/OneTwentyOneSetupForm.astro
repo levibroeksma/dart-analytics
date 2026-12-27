@@ -2,6 +2,7 @@
 import Switch from "@components/forms/Switch.astro";
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import UserSection from "./UserSection.astro";
 import ToggleSetting from "./ToggleSetting.astro";
@@ -14,6 +15,9 @@ import {
   ONE_TWENTY_ONE_LADDER_SETTINGS,
   ONE_TWENTY_ONE_SOLO_HINT,
 } from "@lib/game/one-twenty-one-options.data";
+
+// Data
+const [dartBudget, failRule] = ONE_TWENTY_ONE_LADDER_SETTINGS;
 ---
 
 <SetupShell title="121">
@@ -26,31 +30,34 @@ import {
     description={ONE_TWENTY_ONE_INFO.description}
   />
   <SettingSectionShell>
-    <template x-if="guests.length === 0 && !bot">
-      <DurationSoloFields
-        formatOptions={ONE_TWENTY_ONE_FORMATS}
-        rounds={oneTwentyOneDurationBounds("ROUNDS")}
-        minutes={oneTwentyOneDurationBounds("MINUTES")}
-        soloHint={ONE_TWENTY_ONE_SOLO_HINT}
-      />
-    </template>
-    <template x-if="guests.length > 0 || bot">
-      <p class="px-0.5 text-xs text-muted">
-        Check out 170 to win — Rounds and Time modes are solo only.
-      </p>
-    </template>
-    {ONE_TWENTY_ONE_LADDER_SETTINGS.map((setting) => (
-      <ToggleSetting {...setting} />
-    ))}
-    <template x-if="failRule !== 'EASY'">
-      <Switch
-        label="Safehouse"
-        x-model="safehouse"
-      />
-    </template>
-    <Switch
-      label="Show checkout hints"
-      x-model="$store.checkoutHints.enabled"
-    />
+    <SettingColumns>
+      <template x-if="guests.length === 0 && !bot">
+        <DurationSoloFields
+          formatOptions={ONE_TWENTY_ONE_FORMATS}
+          rounds={oneTwentyOneDurationBounds("ROUNDS")}
+          minutes={oneTwentyOneDurationBounds("MINUTES")}
+          soloHint={ONE_TWENTY_ONE_SOLO_HINT}
+        />
+      </template>
+      <template x-if="guests.length > 0 || bot">
+        <p class="px-0.5 text-xs text-muted">
+          Check out 170 to win — Rounds and Time modes are solo only.
+        </p>
+      </template>
+      <ToggleSetting {...dartBudget} />
+      <Fragment slot="second">
+        <ToggleSetting {...failRule} />
+        <template x-if="failRule !== 'EASY'">
+          <Switch
+            label="Safehouse"
+            x-model="safehouse"
+          />
+        </template>
+        <Switch
+          label="Show checkout hints"
+          x-model="$store.checkoutHints.enabled"
+        />
+      </Fragment>
+    </SettingColumns>
   </SettingSectionShell>
 </SetupShell>
