@@ -1,6 +1,8 @@
 ---
 /**
  * Profile's "Found a bug?" card, which opens the page's `BugReportSheet`.
+ * On a phone on its side it is a full-width bar, its button in line with the
+ * app mode buttons above.
  */
 
 // Components
@@ -8,16 +10,16 @@ import Button from "@components/forms/Button.astro";
 ---
 
 <section
-  class="glass flex flex-col gap-2 rounded-2xl p-4 shadow-none"
+  class="glass flex flex-col gap-2 rounded-2xl p-4 shadow-none phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-11 phone-wide:gap-y-1"
   aria-labelledby="bug-report-card-heading"
 >
   <h2
     id="bug-report-card-heading"
-    class="font-display text-card-title"
+    class="font-display text-card-title phone-wide:self-end"
   >
     Found a bug?
   </h2>
-  <p class="text-xs/normal text-pretty text-muted">
+  <p class="text-xs/normal text-pretty text-muted phone-wide:row-start-2">
     Tell us what went wrong. Your report is sent by email, with the details
     needed to find the problem.
   </p>
@@ -25,7 +27,7 @@ import Button from "@components/forms/Button.astro";
     variant="sheet-raised"
     title="Report a bug"
     loadingExpr="false"
-    class="mt-1"
+    class="mt-1 phone-wide:col-start-2 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:mt-0 phone-wide:self-center"
     @click="$dispatch('bug-report-open')"
   />
 </section>
