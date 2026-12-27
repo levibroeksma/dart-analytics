@@ -3697,6 +3697,10 @@ export type GamesIndexContext = {
   ): boolean;
   analyticsMode(this: GamesIndexContext): boolean;
   groupVisible(this: GamesIndexContext, groupKey: GameGroupKey): boolean;
+  groupStyle(
+    this: GamesIndexContext,
+    groupKey: GameGroupKey,
+  ): Record<string, string>;
   noneVisible(this: GamesIndexContext): boolean;
   facts(this: GamesIndexContext, rulesetVersionKey: string): GameCardFacts;
   isShown(
