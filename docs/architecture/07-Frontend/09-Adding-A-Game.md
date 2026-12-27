@@ -2,7 +2,7 @@
 status: canonical
 scope: the file fan-out a new game requires, and the shapes it must reuse
 read-when: adding a game, or changing anything a game is wired into
-updated: 2026-12-24
+updated: 2026-12-27
 -->
 
 # Adding a Game
@@ -112,7 +112,7 @@ page legitimately has none of.
 | ---- | --------------- |
 | `types.ts` | **shared** — the game's Zod config schema |
 | `capabilities.ts` | **shared** — the ruleset key and its capture/input mode pairs |
-| `games-visibility.ts` | **shared** — the card: key, `href`, title, caption. *Engine-only skips:* a ruleset joins this list only once its `href` resolves. A preset card of an existing game (Nine Lives, `AROUND_THE_CLOCK_V3`) may carry a query on its `href` (`?lives=3`) that the setup `init` reads through `searchParamFromLocation` (`lib/location.ts`); its tags come from a `Card ruleset:` header in the rules file (2026-10-22). |
+| `games-visibility.ts` | **shared** — the card: key, `href`, title, caption. *Engine-only skips:* a ruleset joins this list only once its `href` resolves. A variation of an existing game gets no card of its own: it is a setting on that game's setup, as Nine Lives is on Around the Clock [pending:variation-is-a-setting-not-a] (2026-12-27). |
 
 ### `app/src/modules/game/`
 

@@ -14,6 +14,7 @@ import {
   sectionedGames,
   visibleGames,
 } from "@lib/game/rulesets/games-visibility";
+import type { GameCardDescriptor } from "@lib/types";
 
 // Every card in GAME_CARDS is a ruleset that has a real setup route, so a key
 // asserted here is a card that can actually render. Visibility is keyed on
@@ -21,6 +22,16 @@ import {
 // doc comment for why). Every carded ruleset declares an ANALYTICS pair; all
 // but `PRISONER_V1` also declare a RECREATIONAL one. Descriptions are meant to be short, so they stay
 // on a single line in the ui
+
+/** A second card of an existing game type: no real card is one, the helpers still allow it. */
+const PRESET: GameCardDescriptor = {
+  ...GAME_CARDS.find(
+    (card) => card.rulesetVersionKey === "AROUND_THE_CLOCK_V1",
+  )!,
+  rulesetVersionKey: "AROUND_THE_CLOCK_V3",
+  title: "Preset",
+};
+const WITH_PRESET = [...GAME_CARDS, PRESET];
 
 describe("visibleGames", () => {
   it("shows every carded game under recreational", () => {
@@ -40,7 +51,6 @@ describe("visibleGames", () => {
       "BOBS27_V1",
       "TUOD_V1",
       "AROUND_THE_CLOCK_V1",
-      "AROUND_THE_CLOCK_V3",
       "NEIGHBOURS_V1",
       "SHANGHAI_V1",
       "BASEBALL_V1",
@@ -90,7 +100,6 @@ describe("visibleGames", () => {
         "SHANGHAI_V1",
         "121_V1",
         "AROUND_THE_CLOCK_V1",
-        "AROUND_THE_CLOCK_V3",
         "BASEBALL_V1",
         "KILLER_V1",
         "FOLLOW_THE_LEADER_V1",
@@ -237,13 +246,7 @@ const DESIGN_ORDER = [
   ],
   [
     "CLASSICS",
-    [
-      "AROUND_THE_CLOCK_V1",
-      "AROUND_THE_CLOCK_V3",
-      "NEIGHBOURS_V1",
-      "SHANGHAI_V1",
-      "BASEBALL_V1",
-    ],
+    ["AROUND_THE_CLOCK_V1", "NEIGHBOURS_V1", "SHANGHAI_V1", "BASEBALL_V1"],
   ],
   [
     "SCORE RACES",
@@ -372,7 +375,7 @@ describe("cardForRuleset", () => {
 
   it("keeps a ruleset's own card over the primary one", () => {
     expect(
-      cardForRuleset(GAME_CARDS, "AROUND_THE_CLOCK_V3")?.rulesetVersionKey,
+      cardForRuleset(WITH_PRESET, "AROUND_THE_CLOCK_V3")?.rulesetVersionKey,
     ).toBe("AROUND_THE_CLOCK_V3");
   });
 
@@ -397,37 +400,23 @@ describe("GAME_CARDS gameTypeKey parity", () => {
   });
 });
 
-describe("the Nine Lives card", () => {
-  const card = GAME_CARDS.find(
-    (game) => game.rulesetVersionKey === "AROUND_THE_CLOCK_V3",
-  );
-
-  it("is in CLASSICS with the lives href and the V3 key", () => {
-    expect(card).toMatchObject({
-      gameTypeKey: "AROUND_THE_CLOCK",
-      group: "CLASSICS",
-      href: "/games/around-the-clock/setup?lives=3",
-      title: "Nine Lives",
-    });
-  });
-
-  it("shows under both canonical capture modes", () => {
-    for (const mode of ["RECREATIONAL", "ANALYTICS"]) {
-      expect(
-        visibleGames(mode, null).map((game) => game.rulesetVersionKey),
-      ).toContain("AROUND_THE_CLOCK_V3");
-    }
-  });
-
-  it("leaves the Around the Clock card unchanged", () => {
-    expect(
-      GAME_CARDS.find(
-        (game) => game.rulesetVersionKey === "AROUND_THE_CLOCK_V1",
-      ),
-    ).toMatchObject({
+describe("Nine Lives has no card", () => {
+  it("is played from the Around the Clock card, the only one of its game type", () => {
+    const cards = GAME_CARDS.filter(
+      (card) => card.gameTypeKey === "AROUND_THE_CLOCK",
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({
+      rulesetVersionKey: "AROUND_THE_CLOCK_V1",
       href: "/games/around-the-clock/setup",
       title: "Around the Clock",
     });
+  });
+
+  it("resumes an open AROUND_THE_CLOCK_V3 session through that card", () => {
+    expect(
+      cardForRuleset(GAME_CARDS, "AROUND_THE_CLOCK_V3")?.rulesetVersionKey,
+    ).toBe("AROUND_THE_CLOCK_V1");
   });
 });
 
@@ -449,7 +438,9 @@ describe("the Follow the Leader card", () => {
 
 describe("primaryCards", () => {
   it("keeps the first card of each game type, dropping a preset card", () => {
-    const keys = primaryCards().map((card) => card.rulesetVersionKey);
+    const keys = primaryCards(WITH_PRESET).map(
+      (card) => card.rulesetVersionKey,
+    );
     expect(keys).toContain("AROUND_THE_CLOCK_V1");
     expect(keys).not.toContain("AROUND_THE_CLOCK_V3");
   });
@@ -498,7 +489,6 @@ const PLAYERS: Record<string, [string, boolean]> = {
   BOBS27_V1: ["1–2 players", true],
   TUOD_V1: ["1–2 players", true],
   AROUND_THE_CLOCK_V1: ["1–2 players", true],
-  AROUND_THE_CLOCK_V3: ["1–2 players", false],
   SHANGHAI_V1: ["1–2 players", true],
   BASEBALL_V1: ["1–2 players", false],
   ACE_V1: ["2–4 players", false],
@@ -561,11 +551,8 @@ describe("cardPlayers", () => {
     });
   });
 
-  it("keeps a preset card to its own version (Nine Lives has no DartBot)", () => {
-    const nineLives = GAME_CARDS.find(
-      (card) => card.rulesetVersionKey === "AROUND_THE_CLOCK_V3",
-    )!;
-    expect(cardPlayers(nineLives).dartbot).toBe(false);
+  it("keeps a preset card to its own version (its game type's DartBot is not its own)", () => {
+    expect(cardPlayers(PRESET, WITH_PRESET).dartbot).toBe(false);
   });
 });
 
