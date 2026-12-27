@@ -1,0 +1,1 @@
+On a tablet in landscape the left menu is 75% of the page height and its five tabs share that height evenly, instead of fixed-height tabs in a compact pill (owner request). `BottomNav.astro` and `NavBtn.astro` changed; `07-Frontend/07-Style-Guide.md` and `07-Frontend/08-Component-Inventory.md` updated; builds on D0672.
