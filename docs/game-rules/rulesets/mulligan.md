@@ -162,7 +162,7 @@ thrown, and treble hit rate at the current target.
 ## Capture
 
 Built on this shape (2026-12-18), hand-written since V2
-([pending:mulligan-any-order]): each seat keeps marks per number, and the closing
+(D0687): each seat keeps marks per number, and the closing
 order decides which numbers a dart may mark.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
