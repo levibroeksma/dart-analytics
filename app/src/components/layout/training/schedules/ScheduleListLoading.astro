@@ -1,0 +1,24 @@
+---
+/**
+ * Three loading rows of the schedule list in `ScheduleBrowser`, until the
+ * first schedules are there.
+ */
+
+// Lib
+import { cn } from "@client/cn";
+
+// Data
+const placeholders = ["w-32", "w-28", "w-24"];
+---
+
+{placeholders.map((width) => (
+  <li
+    class="glass flex h-15 shrink-0 flex-col justify-center gap-1.5 rounded-2xl px-4"
+    x-show="loading && schedules.length === 0"
+    x-cloak
+    aria-hidden="true"
+  >
+    <div class={cn("h-3.5 animate-pulse rounded bg-white/12", width)} />
+    <div class="h-2.5 w-14 animate-pulse rounded bg-white/12" />
+  </li>
+))}

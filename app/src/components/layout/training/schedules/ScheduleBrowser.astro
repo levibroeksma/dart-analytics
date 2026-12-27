@@ -1,0 +1,54 @@
+---
+/**
+ * The schedules page on a phone on its side: the schedules left, the week of
+ * the picked one right, with Edit and the switch that puts it in use. Reads
+ * `schedulesIndex()`; both cells land in the page's `phone-panes` grid.
+ */
+import ScheduleListLoading from "./ScheduleListLoading.astro";
+import ScheduleWeekActions from "./ScheduleWeekActions.astro";
+import ScheduleWeekPreview from "./ScheduleWeekPreview.astro";
+---
+
+<ul class="hidden min-h-0 flex-col gap-2 overflow-y-auto phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-2 phone-wide:flex">
+  <template
+    x-for="schedule in schedules"
+    :key="schedule.scheduleId"
+  >
+    <li>
+      <button
+        type="button"
+        class="flex h-15 w-full cursor-pointer flex-col justify-center gap-1 rounded-2xl px-4 text-left"
+        :class="selectedId === schedule.scheduleId ? 'picked' : 'glass'"
+        :aria-pressed="selectedId === schedule.scheduleId"
+        @click="select(schedule)"
+      >
+        <span
+          class="w-full truncate text-sm font-semibold text-foreground"
+          x-text="schedule.name"
+        ></span>
+        <span
+          class="font-mono text-eyebrow font-semibold uppercase"
+          :class="schedule.isActive ? 'text-accent' : 'text-muted-foreground'"
+          x-text="schedule.isActive ? 'In use' : `${schedule.dayCount} ${schedule.dayCount === 1 ? 'day' : 'days'}`"
+        ></span>
+      </button>
+    </li>
+  </template>
+  <ScheduleListLoading />
+  <li
+    class="px-1 py-2 text-sm text-muted-foreground"
+    x-show="!loading && !error && schedules.length === 0"
+    x-cloak
+  >
+    No schedules yet.
+  </li>
+</ul>
+
+<section
+  class="glass hidden min-h-0 flex-col rounded-2xl px-4 pt-2 pb-3 phone-wide:col-start-2 phone-wide:row-span-2 phone-wide:row-start-2 phone-wide:flex"
+  x-show="loading || selected()"
+  x-cloak
+>
+  <ScheduleWeekPreview />
+  <ScheduleWeekActions />
+</section>

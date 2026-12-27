@@ -26,8 +26,11 @@ const aimOptions = [
 ---
 
 <div x-data="{ aim: 'treble' }">
-  <GrowingCard>
-    <div class="flex items-center gap-2">
+  <GrowingCard openClass="phone-wide:grid phone-wide:overflow-hidden phone-wide:glass-overlay phone-wide:analysis-panes">
+    <div
+      class="flex items-center gap-2"
+      :class="open && 'phone-wide:pointer-events-none phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-1 phone-wide:h-11'"
+    >
       <h2
         id="aim-analysis-title"
         class="font-display text-sm tracking-wide"
@@ -44,7 +47,11 @@ const aimOptions = [
       </span>
       <GrowingCardClose ariaLabel="Close aim analysis" />
     </div>
-    <div @click.stop>
+    <div
+      class="phone-wide:self-center"
+      :class="open && 'phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:mr-13'"
+      @click.stop
+    >
       <Toggle
         orientation="horizontal"
         options={aimOptions}
@@ -86,7 +93,7 @@ const aimOptions = [
       >
         <svg
           class="transition-all duration-300"
-          :class="open ? 'size-48' : 'size-28'"
+          :class="open ? 'size-48 phone-wide:size-40 phone-wide-narrow:size-32' : 'size-28'"
           viewBox="0 0 120 120"
           aria-hidden="true"
         >

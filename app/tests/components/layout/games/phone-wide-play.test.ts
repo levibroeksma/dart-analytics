@@ -96,7 +96,7 @@ describe("phone-wide play layout (static source)", () => {
     const starter = game("StarterStep");
     expect(starter).toMatch(/<Modal\s[^>]*\bsplit\b/);
     expect(starter).toMatch(
-      /aspect-square[^"]*phone-wide:sheet-split-body[^"]*phone-wide:h-full/,
+      /aspect-square[^"]*phone-wide:sheet-split-body[^"]*phone-wide:w-bull-board/,
     );
   });
 });

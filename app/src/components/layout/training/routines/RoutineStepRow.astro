@@ -30,12 +30,12 @@ import CrossIcon from "@icons/cross.svg";
 ---
 
 <li
-  class="glass-button flex h-14 items-center gap-1 rounded-2xl px-1 backdrop-blur-sm"
+  class="glass-button flex h-14 items-center gap-1 rounded-2xl px-1 backdrop-blur-sm phone-wide:h-11"
   x-sort:item="step.key"
 >
   <IconBtn
     variant="ghost"
-    class="h-11 w-8 shrink-0 cursor-grab border-0 active:cursor-grabbing"
+    class="h-11 w-8 phone-wide:h-10 shrink-0 cursor-grab border-0 active:cursor-grabbing"
     ariaLabel="Reorder step, drag or use arrow up and down"
     x-sort:handle=""
     @keydown.up.prevent="nudgeStep(step.key, -1); $nextTick(() => $el.focus())"
@@ -49,14 +49,14 @@ import CrossIcon from "@icons/cross.svg";
       x-text="step.name"
     ></span>
     <span
-      class="text-caption text-muted-foreground"
+      class="text-caption text-muted-foreground phone-wide:hidden"
       x-show="step.exerciseTypeKey === 'GAME'"
       x-cloak
     >
       3–30 min
     </span>
   </span>
-  <label class="inset-well flex h-9 w-17 shrink-0 items-center justify-between gap-1 rounded-full px-2.5 focus-within:ring-2 focus-within:ring-accent-muted">
+  <label class="inset-well flex h-9 w-17 phone-wide:h-8.5 shrink-0 items-center justify-between gap-1 rounded-full px-2.5 focus-within:ring-2 focus-within:ring-accent-muted">
     <Input
       type="number"
       class="h-auto w-5.5 rounded-none border-0 bg-transparent p-0 text-body-sm font-medium shadow-none input-number-plain focus:bg-transparent focus:shadow-none"
@@ -71,7 +71,7 @@ import CrossIcon from "@icons/cross.svg";
   </label>
   <IconBtn
     variant="ghost"
-    class="h-11 w-9 shrink-0 border-0"
+    class="h-11 w-9 phone-wide:h-10 shrink-0 border-0"
     ariaLabel="Remove step"
     @click="removeStep(index)"
   >

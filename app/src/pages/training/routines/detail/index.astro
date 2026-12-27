@@ -5,9 +5,12 @@ import AppLayout from "@layouts/AppLayout.astro";
 import RoutineDetail from "@components/layout/training/routines/RoutineDetail.astro";
 ---
 
-<AppLayout title="Routine">
+<AppLayout
+  title="Routine"
+  phoneWide
+>
   <div
-    class="p-4"
+    class="p-4 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:px-beside-menu phone-wide:py-0"
     x-data="routineDetail()"
   >
     <RoutineDetail />
