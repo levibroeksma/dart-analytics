@@ -1626,7 +1626,7 @@
   .dartboard-accent {
     --dartboard-single-dark: oklch(100% 0 0 / 0.04);
     --dartboard-single-light: color-mix(
-      in oklch,
+      in oklab,
       var(--accent) 35%,
       transparent
     );

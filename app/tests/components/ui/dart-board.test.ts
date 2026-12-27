@@ -35,3 +35,20 @@ describe("DartBoard base", () => {
     expect(surface).not.toContain("/");
   });
 });
+
+/**
+ * Some browsers give `transparent` a hue of 0 when mixing in oklch, which
+ * turned the accent blue segments purple on a tablet. Oklab has no hue.
+ */
+describe("accent board colours", () => {
+  const palette = css.match(
+    /^ {2}\.dartboard-accent \{([\s\S]*?)^ {2}\}/m,
+  )?.[1];
+
+  it("mixes the light segments with transparent in oklab", () =>
+    expect(
+      palette
+        ?.match(/--dartboard-single-light: ([^;]*);/)?.[1]
+        .replace(/\s+/g, " "),
+    ).toBe("color-mix( in oklab, var(--accent) 35%, transparent )"));
+});
