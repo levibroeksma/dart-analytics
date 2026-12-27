@@ -17,8 +17,8 @@ import ScheduleWeekList from "./ScheduleWeekList.astro";
 import PencilIcon from "@icons/pencil.svg";
 ---
 
-<div class="space-y-6 phone-wide:contents phone-wide:space-y-0">
-  <ErrorAlert class="phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface" />
+<div class="space-y-6 tablet:grid tablet:grid-cols-schedule tablet:gap-3 tablet:space-y-0 phone-wide:contents phone-wide:space-y-0">
+  <ErrorAlert class="tablet:col-span-full phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface" />
   <div class="relative phone-wide:col-start-2 phone-wide:row-start-1">
     <Input
       name="schedule-name"
@@ -43,9 +43,11 @@ import PencilIcon from "@icons/pencil.svg";
     <ScheduleDayRoutines class="glass overflow-hidden rounded-2xl px-3 pt-3" />
   </div>
 
-  <section class="space-y-2 phone-wide:hidden">
-    <h2 class="text-sm font-semibold text-foreground">Week</h2>
-    <ol class="space-y-2">
+  <section class="space-y-2 tablet:glass tablet:order-1 tablet:col-span-full tablet:space-y-4 tablet:rounded-2xl tablet:p-5 phone-wide:hidden">
+    <h2 class="text-sm font-semibold text-foreground tablet:font-display tablet:text-card-title-lg tablet:font-normal">
+      Week
+    </h2>
+    <ol class="space-y-2 tablet:grid tablet:grid-cols-2 tablet:gap-3 tablet:space-y-0">
       <template
         x-for="(row, index) in rows"
         :key="row.dayOfWeek"
@@ -56,7 +58,7 @@ import PencilIcon from "@icons/pencil.svg";
   </section>
 
   <ul
-    class="text-xs text-error phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface phone-wide:rounded-md phone-wide:p-2"
+    class="text-xs text-error tablet:order-2 tablet:col-span-full phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface phone-wide:rounded-md phone-wide:p-2"
     x-show="serverIssues.length > 0"
     x-cloak
   >
@@ -68,7 +70,7 @@ import PencilIcon from "@icons/pencil.svg";
     </template>
   </ul>
 
-  <div class="flex gap-2 phone-wide:col-start-3 phone-wide:row-start-1">
+  <div class="flex gap-2 tablet:items-center phone-wide:col-start-3 phone-wide:row-start-1">
     <Button
       title="Cancel"
       variant="secondary"

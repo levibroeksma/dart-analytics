@@ -2,6 +2,7 @@
 // Components
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import TimedRunFields from "./TimedRunFields.astro";
 import ToggleSetting from "./ToggleSetting.astro";
@@ -61,44 +62,48 @@ const boardScoringModeOpts = [
   />
   <SettingSectionShell>
     <div class="flex flex-col gap-4">
-      <ToggleSetting
-        label="TARGET ORDER"
-        model="orderMode"
-        options={orderModeOpts}
-      />
-      <template x-if="scoringMode !== 'ONE_EIGHTY'">
+      <SettingColumns>
         <ToggleSetting
-          label="TARGETS"
-          model="targetSet"
-          options={targetSetOpts}
+          label="TARGET ORDER"
+          model="orderMode"
+          options={orderModeOpts}
         />
-      </template>
-      <ToggleSetting
-        label="DIFFICULTY"
-        model="difficulty"
-        options={difficultyOpts}
-      />
-      <template x-if="$store.settings.captureModeKey === 'ANALYTICS'">
+        <template x-if="scoringMode !== 'ONE_EIGHTY'">
+          <ToggleSetting
+            label="TARGETS"
+            model="targetSet"
+            options={targetSetOpts}
+          />
+        </template>
         <ToggleSetting
-          label="SCORING"
-          model="scoringMode"
-          options={boardScoringModeOpts}
+          label="DIFFICULTY"
+          model="difficulty"
+          options={difficultyOpts}
         />
-      </template>
-      <template x-if="$store.settings.captureModeKey !== 'ANALYTICS'">
-        <ToggleSetting
-          label="SCORING"
-          model="scoringMode"
-          options={keypadScoringModeOpts}
-        />
-      </template>
-      <template x-if="guests.length === 0 && !bot">
-        <TimedRunFields
-          minutes={minutes}
-          defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
-          hint={`${minutes.min}–${minutes.max} minutes, solo only. A new run starts when one ends.`}
-        />
-      </template>
+        <Fragment slot="second">
+          <template x-if="$store.settings.captureModeKey === 'ANALYTICS'">
+            <ToggleSetting
+              label="SCORING"
+              model="scoringMode"
+              options={boardScoringModeOpts}
+            />
+          </template>
+          <template x-if="$store.settings.captureModeKey !== 'ANALYTICS'">
+            <ToggleSetting
+              label="SCORING"
+              model="scoringMode"
+              options={keypadScoringModeOpts}
+            />
+          </template>
+          <template x-if="guests.length === 0 && !bot">
+            <TimedRunFields
+              minutes={minutes}
+              defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+              hint={`${minutes.min}–${minutes.max} minutes, solo only. A new run starts when one ends.`}
+            />
+          </template>
+        </Fragment>
+      </SettingColumns>
     </div>
   </SettingSectionShell>
 </SetupShell>

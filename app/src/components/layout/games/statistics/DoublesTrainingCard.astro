@@ -21,13 +21,13 @@ const value = "(error !== null ? '—' : headline)";
 const skeleton =
   "loading && 'animate-pulse rounded-md bg-skeleton text-transparent'";
 const titleClass =
-  "open ? 'font-display text-lg tracking-wide normal-case' : 'font-mono text-eyebrow font-semibold uppercase'";
+  "open ? 'font-display text-lg tracking-wide normal-case tablet:text-xl' : 'font-mono text-eyebrow font-semibold uppercase'";
 const captionClass =
   "open ? 'order-first font-mono text-eyebrow text-muted-foreground uppercase' : 'text-sm text-foreground/90'";
 ---
 
 <div
-  class="flex flex-col gap-2"
+  class="flex flex-col gap-2 tablet:col-span-full"
   x-data="doublesTrainingCardSection()"
 >
   <ErrorAlert
@@ -37,7 +37,7 @@ const captionClass =
   <GrowingCard
     surfaceClass="gap-3 rounded-2xl p-4"
     closedClass="glass-blue"
-    openClass="glass phone-wide:grid phone-wide:overflow-hidden phone-wide:glass-overlay phone-wide:analysis-panes"
+    openClass="glass phone-wide:grid phone-wide:overflow-hidden phone-wide:glass-overlay phone-wide:analysis-panes tablet:flex tablet:gap-4 tablet:overflow-hidden tablet:card-window tablet:window-doubles"
   >
     <div
       class="flex items-start gap-2 phone-wide:items-center"
@@ -52,7 +52,7 @@ const captionClass =
       <GrowingCardClose ariaLabel="Close doubles" />
     </div>
     <div class="flex flex-col gap-1 phone-wide:col-start-1 phone-wide:row-start-2">
-      <span class="self-start font-display text-5xl leading-none phone-wide:text-summary phone-wide-narrow:text-value">
+      <span class="self-start font-display text-5xl leading-none phone-wide:text-summary tablet:text-5xl tablet:leading-none phone-wide-narrow:text-value">
         <span
           :class={skeleton}
           x-text={`loading ? '00.0%' : ${value}`}
@@ -69,7 +69,7 @@ const captionClass =
       x-show="open"
       x-cloak
     >
-      <AimOpenRows />
+      <AimOpenRows columns />
       <p
         class="text-caption text-muted"
         x-text={footer}

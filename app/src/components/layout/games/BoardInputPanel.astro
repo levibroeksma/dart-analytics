@@ -71,16 +71,16 @@ const {
 <div
   x-show={showExpr}
   x-cloak
-  class="relative isolate flex min-h-0 flex-1 flex-col items-center gap-2 rounded-board p-2.5 phone-wide:gap-1.5 phone-wide:p-1.5"
+  class="relative isolate flex min-h-0 flex-1 flex-col items-center gap-2 rounded-board tablet:gap-3 p-2.5 phone-wide:gap-1.5 phone-wide:p-1.5"
 >
   <div
     class="glass pointer-events-none absolute inset-0 -z-10 rounded-board"
     aria-hidden="true"
   ></div>
   <BotVisitStrip />
-  <div class="flex min-h-0 w-full flex-1 items-center justify-center">
+  <div class="flex min-h-0 w-full flex-1 items-center justify-center tablet:square-frame">
     <div
-      class="relative aspect-square h-full max-w-full touch-none"
+      class="relative aspect-square h-full max-w-full touch-none tablet:h-auto tablet:w-square-fit"
       data-board
       @pointerdown="onPointerDown($event)"
       @pointermove="onPointerMove($event)"
@@ -108,19 +108,19 @@ const {
         </div>
         <BotDartFlight />
       </DartBoard>
-      <span
-        class="pointer-events-none fixed z-10 size-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/12 ring-1 ring-white/25"
-        aria-hidden="true"
-        x-show="board.active"
-        x-cloak
-        :style="{ left: pointerX + 'px', top: pointerY + 'px' }"
-      ></span>
-      <BoardMagnifier />
     </div>
   </div>
+  <span
+    class="pointer-events-none fixed z-10 size-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/12 ring-1 ring-white/25"
+    aria-hidden="true"
+    x-show="board.active"
+    x-cloak
+    :style="{ left: pointerX + 'px', top: pointerY + 'px' }"
+  ></span>
+  <BoardMagnifier />
 
   <div
-    class="grid h-14 w-full shrink-0 auto-cols-fr grid-flow-col gap-2 phone-wide:h-10"
+    class="grid h-14 w-full shrink-0 auto-cols-fr grid-flow-col gap-2 tablet:h-16 tablet:gap-3 phone-wide:h-10"
     :class="$data.botFlight && 'phone-wide:hidden'"
   >
     <InputButton

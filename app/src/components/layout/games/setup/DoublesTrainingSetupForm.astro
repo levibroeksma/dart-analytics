@@ -2,6 +2,7 @@
 // Components
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import SettingLabel from "./SettingLabel.astro";
 import Toggle from "./Toggle.astro";
@@ -45,34 +46,38 @@ const orderModeOpts = Object.entries(ORDER_MODE_LABELS).map(
   />
   <SettingSectionShell>
     <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-2">
-        <SettingLabel text="MODE" />
-        <Toggle
-          orientation="horizontal"
-          options={modeOpts}
-          x-model="mode"
-          class="w-full"
-        />
-      </div>
-      <div class="flex flex-col gap-2">
-        <SettingLabel text="TARGET ORDER" />
-        <Toggle
-          orientation="horizontal"
-          options={orderModeOpts}
-          x-model="orderMode"
-          class="w-full"
-        />
-      </div>
-      <div
-        x-show="showsDuration()"
-        x-cloak
-      >
-        <TimedRunFields
-          minutes={minutes}
-          defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
-          hint={`${minutes.min}–${minutes.max} minutes. Solo, Easy and Hard only.`}
-        />
-      </div>
+      <SettingColumns>
+        <div class="flex flex-col gap-2">
+          <SettingLabel text="MODE" />
+          <Toggle
+            orientation="horizontal"
+            options={modeOpts}
+            x-model="mode"
+            class="w-full"
+          />
+        </div>
+        <Fragment slot="second">
+          <div class="flex flex-col gap-2">
+            <SettingLabel text="TARGET ORDER" />
+            <Toggle
+              orientation="horizontal"
+              options={orderModeOpts}
+              x-model="orderMode"
+              class="w-full"
+            />
+          </div>
+          <div
+            x-show="showsDuration()"
+            x-cloak
+          >
+            <TimedRunFields
+              minutes={minutes}
+              defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+              hint={`${minutes.min}–${minutes.max} minutes. Solo, Easy and Hard only.`}
+            />
+          </div>
+        </Fragment>
+      </SettingColumns>
     </div>
   </SettingSectionShell>
 </SetupShell>

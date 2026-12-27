@@ -5,6 +5,7 @@ import Toggle from "./Toggle.astro";
 import Switch from "@components/forms/Switch.astro";
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import UserSection from "./UserSection.astro";
 import SettingLabel from "./SettingLabel.astro";
@@ -66,174 +67,178 @@ const infoSection = {
     description={infoSection.description}
   />
   <SettingSectionShell>
-    <div class="flex flex-col gap-2">
-      <SettingLabel text="STARTING SCORE" />
-      <Toggle
-        orientation="horizontal"
-        options={startingScoreOpts}
-        x-model="startingScoreOption"
-        class="w-full"
-      />
-      <Input
-        id="startingScoreValue"
-        name="startingScoreValue"
-        type="text"
-        inputmode="numeric"
-        placeholder="Starting score"
-        aria-label="Custom starting score"
-        x-model.number="startingScoreValue"
-        @input="scoreClampNotice = ''"
-        x-show="startingScoreOption === 'CUSTOM'"
-        x-cloak
-        class="glass rounded-full mt-2"
-      />
-      <p
-        class="px-0.5 text-xs text-muted"
-        role="status"
-        x-show="scoreClampNotice"
-        x-text="scoreClampNotice"
-        x-cloak
-      ></p>
-    </div>
-    <div class="flex flex-col gap-2">
-      <SettingLabel text="IN" />
-      <Toggle
-        orientation="horizontal"
-        options={checkInOpts}
-        x-model="checkIn"
-        class="w-full"
-      />
-    </div>
-    <div class="flex flex-col gap-2">
-      <SettingLabel text="OUT" />
-      <Toggle
-        orientation="horizontal"
-        options={checkOutOpts}
-        x-model="checkOut"
-        class="w-full"
-      />
-    </div>
-    <div :class="speedLocked() && 'opacity-50'">
-      <Switch
-        label="Speed 501"
-        hint="Solo: most legs before the time runs out"
-        x-model="speedOn"
-        :disabled="speedLocked()"
-      />
-    </div>
-    <div
-      class="flex flex-col gap-2"
-      x-show="speedOn"
-      x-cloak
-    >
-      <SettingLabel text="MINUTES" />
-      <Stepper
-        min={SPEED_MINUTES_MIN}
-        max={SPEED_MINUTES_MAX}
-        ariaLabel="Speed 501 minutes"
-        x-model="speedMinutes"
-        class="justify-self-start"
-      />
-    </div>
-    <div
-      class="flex flex-col gap-2"
-      x-show="!speedOn"
-      x-cloak
-    >
-      <SettingLabel text="MATCH FORMAT" />
-      <div class="grid grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] items-center gap-2.5">
+    <SettingColumns>
+      <div class="flex flex-col gap-2">
+        <SettingLabel text="STARTING SCORE" />
         <Toggle
-          orientation="vertical"
-          options={matchFormatOpts}
-          x-model="matchMode"
+          orientation="horizontal"
+          options={startingScoreOpts}
+          x-model="startingScoreOption"
           class="w-full"
         />
-        <Stepper
-          min={FIVE_OH_ONE_LEGS_MIN}
-          max={FIVE_OH_ONE_LEGS_MAX}
-          ariaLabel="Legs to win"
-          x-model="legsToWin"
-          class="justify-self-center"
+        <Input
+          id="startingScoreValue"
+          name="startingScoreValue"
+          type="text"
+          inputmode="numeric"
+          placeholder="Starting score"
+          aria-label="Custom starting score"
+          x-model.number="startingScoreValue"
+          @input="scoreClampNotice = ''"
+          x-show="startingScoreOption === 'CUSTOM'"
+          x-cloak
+          class="glass rounded-full mt-2"
         />
+        <p
+          class="px-0.5 text-xs text-muted"
+          role="status"
+          x-show="scoreClampNotice"
+          x-text="scoreClampNotice"
+          x-cloak
+        ></p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <SettingLabel text="IN" />
         <Toggle
-          orientation="vertical"
-          options={matchUnitOpts}
-          x-model="matchUnit"
+          orientation="horizontal"
+          options={checkInOpts}
+          x-model="checkIn"
           class="w-full"
         />
       </div>
-      <p
-        class="px-0.5 text-xs text-muted"
-        role="status"
-        x-show="legsPlayedNotice()"
-        x-text="legsPlayedNotice()"
-        x-cloak
-      ></p>
-    </div>
-    <div
-      class="flex flex-col gap-2"
-      x-show="!speedOn && matchUnit === 'SETS'"
-      x-cloak
-    >
-      <SettingLabel text="LEGS PER SET" />
-      <div class="grid grid-cols-[minmax(0,1fr)_72px] items-center gap-2.5">
+      <div class="flex flex-col gap-2">
+        <SettingLabel text="OUT" />
         <Toggle
-          orientation="vertical"
-          options={matchFormatOpts}
-          x-model="legsPerSetMode"
+          orientation="horizontal"
+          options={checkOutOpts}
+          x-model="checkOut"
           class="w-full"
         />
-        <Stepper
-          min={FIVE_OH_ONE_LEGS_MIN}
-          max={FIVE_OH_ONE_LEGS_MAX}
-          ariaLabel="Legs per set"
-          x-model="legsPerSet"
-          class="justify-self-center"
-        />
       </div>
-      <p
-        class="px-0.5 text-xs text-muted"
-        role="status"
-        x-show="legsPerSetPlayedNotice()"
-        x-text="legsPerSetPlayedNotice()"
-        x-cloak
-      ></p>
-    </div>
-    <div
-      x-show="!speedOn"
-      x-cloak
-    >
-      <Switch
-        label="Win by 2 legs"
-        x-model="winByTwo"
-      />
-    </div>
-    <div
-      class="flex flex-col gap-2"
-      x-show="!speedOn && winByTwo"
-      x-cloak
-    >
-      <SettingLabel text="SUDDEN DEATH AT" />
-      <Stepper
-        min={FIVE_OH_ONE_LEGS_MIN}
-        max={FIVE_OH_ONE_LEGS_MAX}
-        ariaLabel="Sudden-death cap"
-        x-model="cap"
-        x-effect="syncCap(); min = capMin()"
-        class="justify-self-start"
-      />
-      <Toggle
-        orientation="horizontal"
-        options={marginScopeOpts}
-        x-model="marginScope"
-        x-show="matchUnit === 'SETS'"
-        x-cloak
-        class="w-full"
-      />
-    </div>
-    <Switch
-      label="Show checkout hints"
-      x-model="$store.checkoutHints.enabled"
-    />
+      <Fragment slot="second">
+        <div :class="speedLocked() && 'opacity-50'">
+          <Switch
+            label="Speed 501"
+            hint="Solo: most legs before the time runs out"
+            x-model="speedOn"
+            :disabled="speedLocked()"
+          />
+        </div>
+        <div
+          class="flex flex-col gap-2"
+          x-show="speedOn"
+          x-cloak
+        >
+          <SettingLabel text="MINUTES" />
+          <Stepper
+            min={SPEED_MINUTES_MIN}
+            max={SPEED_MINUTES_MAX}
+            ariaLabel="Speed 501 minutes"
+            x-model="speedMinutes"
+            class="justify-self-start"
+          />
+        </div>
+        <div
+          class="flex flex-col gap-2"
+          x-show="!speedOn"
+          x-cloak
+        >
+          <SettingLabel text="MATCH FORMAT" />
+          <div class="grid grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] items-center gap-2.5">
+            <Toggle
+              orientation="vertical"
+              options={matchFormatOpts}
+              x-model="matchMode"
+              class="w-full"
+            />
+            <Stepper
+              min={FIVE_OH_ONE_LEGS_MIN}
+              max={FIVE_OH_ONE_LEGS_MAX}
+              ariaLabel="Legs to win"
+              x-model="legsToWin"
+              class="justify-self-center"
+            />
+            <Toggle
+              orientation="vertical"
+              options={matchUnitOpts}
+              x-model="matchUnit"
+              class="w-full"
+            />
+          </div>
+          <p
+            class="px-0.5 text-xs text-muted"
+            role="status"
+            x-show="legsPlayedNotice()"
+            x-text="legsPlayedNotice()"
+            x-cloak
+          ></p>
+        </div>
+        <div
+          class="flex flex-col gap-2"
+          x-show="!speedOn && matchUnit === 'SETS'"
+          x-cloak
+        >
+          <SettingLabel text="LEGS PER SET" />
+          <div class="grid grid-cols-[minmax(0,1fr)_72px] items-center gap-2.5">
+            <Toggle
+              orientation="vertical"
+              options={matchFormatOpts}
+              x-model="legsPerSetMode"
+              class="w-full"
+            />
+            <Stepper
+              min={FIVE_OH_ONE_LEGS_MIN}
+              max={FIVE_OH_ONE_LEGS_MAX}
+              ariaLabel="Legs per set"
+              x-model="legsPerSet"
+              class="justify-self-center"
+            />
+          </div>
+          <p
+            class="px-0.5 text-xs text-muted"
+            role="status"
+            x-show="legsPerSetPlayedNotice()"
+            x-text="legsPerSetPlayedNotice()"
+            x-cloak
+          ></p>
+        </div>
+        <div
+          x-show="!speedOn"
+          x-cloak
+        >
+          <Switch
+            label="Win by 2 legs"
+            x-model="winByTwo"
+          />
+        </div>
+        <div
+          class="flex flex-col gap-2"
+          x-show="!speedOn && winByTwo"
+          x-cloak
+        >
+          <SettingLabel text="SUDDEN DEATH AT" />
+          <Stepper
+            min={FIVE_OH_ONE_LEGS_MIN}
+            max={FIVE_OH_ONE_LEGS_MAX}
+            ariaLabel="Sudden-death cap"
+            x-model="cap"
+            x-effect="syncCap(); min = capMin()"
+            class="justify-self-start"
+          />
+          <Toggle
+            orientation="horizontal"
+            options={marginScopeOpts}
+            x-model="marginScope"
+            x-show="matchUnit === 'SETS'"
+            x-cloak
+            class="w-full"
+          />
+        </div>
+        <Switch
+          label="Show checkout hints"
+          x-model="$store.checkoutHints.enabled"
+        />
+      </Fragment>
+    </SettingColumns>
   </SettingSectionShell>
 </SetupShell>

@@ -8,14 +8,16 @@
 ---
 
 <div class="flex flex-col gap-2 phone-wide:col-start-2 phone-wide:row-span-full phone-wide:min-h-0">
-  <span class="section-eyebrow pt-2.5 phone-wide:hidden">Steps</span>
-  <ol class="glass flex flex-col rounded-2xl px-4 shadow-none phone-wide:overflow-y-auto">
+  <span class="section-eyebrow pt-2.5 tablet:hidden phone-wide:hidden">
+    Steps
+  </span>
+  <ol class="glass flex flex-col rounded-2xl px-4 shadow-none tablet:grid tablet:grid-cols-2 tablet:gap-3 tablet:rounded-none tablet:border-0 tablet:bg-none tablet:px-0 tablet:backdrop-blur-none phone-wide:overflow-y-auto">
     <template
       x-for="(step, index) in routine.steps"
       :key="index"
     >
       <li
-        class="flex gap-3 py-3.5 phone-wide:py-2.5"
+        class="flex gap-3 py-3.5 tablet:glass tablet:rounded-2xl tablet:px-5 tablet:py-4 tablet:last:even:col-span-full tablet-wide:py-3 phone-wide:py-2.5"
         :class="index === 0 ? '' : 'border-t border-border'"
       >
         <span
@@ -26,7 +28,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-baseline gap-2">
             <span
-              class="font-display text-sm text-foreground"
+              class="font-display text-sm text-foreground tablet:text-base"
               x-text="step.exerciseName"
             ></span>
             <span

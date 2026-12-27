@@ -47,3 +47,13 @@ export type PageItem = number | "…";
 
 /** What a seat card holds beside its score: stat tiles, a table, or mark rows. */
 export type ScoreboardContent = "tiles" | "table" | "marks";
+
+/**
+ * How a page is laid out on a tablet, set on `AppLayout` or `BaseLayout`.
+ * Any value turns on the `tablet:` classes.
+ * - `true`: nothing more; the page sets its own type sizes
+ * - `"text"`: small text one step larger (`tablet-type`)
+ * - `"wide"`: as `"text"`, and the page starts from its `phone-wide:` layout
+ * - `"play"`: larger figures for a play page, and `phone-wide:` in landscape
+ */
+export type TabletLayout = boolean | "text" | "wide" | "play";

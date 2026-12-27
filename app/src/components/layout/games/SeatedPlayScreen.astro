@@ -101,11 +101,11 @@ const seatDisplays = Array.from({ length: seatCount }, (_, index) =>
 // Styles
 /** The scores and the input: one column in portrait, two halves on a phone on its side. */
 const sideClass =
-  "contents phone-wide:flex phone-wide:min-h-0 phone-wide:min-w-0 phone-wide:flex-col phone-wide:gap-1.5";
+  "contents phone-wide:flex phone-wide:min-h-0 phone-wide:min-w-0 phone-wide:flex-col phone-wide:gap-1.5 tablet:gap-3";
 ---
 
 <div
-  class="flex flex-col flex-1 min-h-0 gap-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1 phone-wide:gap-x-3"
+  class="flex flex-col flex-1 min-h-0 gap-2 tablet:gap-3 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1 phone-wide:gap-x-3"
   {...props}
 >
   <div class={sideClass}>

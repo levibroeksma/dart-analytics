@@ -34,7 +34,7 @@ import PencilIcon from "@icons/pencil.svg";
         <IconBtn
           variant="destructive"
           ariaLabel="Delete routine"
-          class="size-10"
+          class="size-10 tablet:size-11"
           @click="requestDelete()"
         >
           <TrashIcon class="size-5" />
@@ -42,7 +42,7 @@ import PencilIcon from "@icons/pencil.svg";
         <IconBtn
           variant="glass"
           ariaLabel="Edit routine"
-          class="size-10"
+          class="size-10 tablet:size-11"
           @click="navigate(editPath())"
         >
           <PencilIcon class="size-5" />
@@ -52,14 +52,14 @@ import PencilIcon from "@icons/pencil.svg";
   </PageHeader>
   <ErrorAlert />
   <template x-if="routine">
-    <div class="space-y-4 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:pb-1 phone-wide:space-y-0">
+    <div class="space-y-4 tablet:grid tablet:gap-3 tablet:space-y-0 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:pb-1 phone-wide:space-y-0">
       <RoutineSummaryCard />
       <RoutineStepList />
       <Button
         title="Start"
         variant="primary"
         grow
-        class="phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:h-11"
+        class="tablet:z-1 tablet:col-start-1 tablet:row-start-1 tablet:mr-5 tablet:w-66 tablet:flex-none tablet:self-center tablet:justify-self-end phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:h-11"
         @click="start()"
         loadingExpr="starting"
       />

@@ -98,7 +98,7 @@ fi
 ARB_RE='[a-z][a-z0-9-]*-\[[^] ]+\]|/\[[^] ]+\]|\[[a-z-]+:[^] ]+\]|\[&[^] ]+\]|[a-z][a-z0-9-]*-\(([a-z-]+:)?--[a-z0-9-]+\)|/\(--[a-z0-9-]+\)'
 ARBITRARY_ALLOW=(
   # layout-property animation; no stock transition group covers top/left/width/height
-  "app/src/components/ui/GrowingCard.astro|transition-[top,left,width,height]"
+  "app/src/components/ui/GrowingCard.astro|transition-[top,left,width,height,translate]"
   # CSS grid accordion; stock grid-rows-N means repeat(N, …), not a track size
   "app/src/components/forms/Select.astro|grid-rows-[0fr]"
   "app/src/components/forms/Select.astro|grid-rows-[1fr]"
@@ -175,19 +175,25 @@ fi
 # Overlay gate (D429): full-viewport overlays and dialog roles live only in
 # ui/Modal.astro — every modal renders through the sheet shell.
 # OVERLAY_PENDING is the migration ratchet; it must end empty.
-# OVERLAY_REST_SCREEN is the paused rest screen (#1210): a full-viewport
+# OVERLAY_NO_DIALOG holds the paused rest screen (#1210): a full-viewport
 # surface that is not a dialog, so it may use `fixed inset-0` but never
-# `role="dialog"`.
+# `role="dialog"`. The same goes for the scrim behind an opened GrowingCard,
+# which only shows on a tablet.
 OVERLAY_ALLOW="app/src/components/ui/Modal.astro"
-OVERLAY_REST_SCREEN="app/src/components/layout/games/CountdownResumePrompt.astro"
+OVERLAY_NO_DIALOG=(
+  "app/src/components/layout/games/CountdownResumePrompt.astro"
+  "app/src/components/ui/GrowingCard.astro"
+)
 OVERLAY_PENDING=(
 )
 OVERLAY_FILES=$(grep -rlE 'fixed inset-0|role="dialog"' "${TARGETS[@]}" --include="*.astro" | sort)
 OVERLAY_BAD=""
 for f in $OVERLAY_FILES; do
   [ "$f" = "$OVERLAY_ALLOW" ] && continue
-  [ "$f" = "$OVERLAY_REST_SCREEN" ] && ! grep -q 'role="dialog"' "$f" && continue
   skip=0
+  for p in "${OVERLAY_NO_DIALOG[@]}"; do
+    [ "$f" = "$p" ] && ! grep -q 'role="dialog"' "$f" && skip=1
+  done
   for p in "${OVERLAY_PENDING[@]+"${OVERLAY_PENDING[@]}"}"; do
     [ "$f" = "$p" ] && skip=1
   done

@@ -25,8 +25,14 @@ const aimOptions = [
 ];
 ---
 
-<div x-data="{ aim: 'treble' }">
-  <GrowingCard openClass="phone-wide:grid phone-wide:overflow-hidden phone-wide:glass-overlay phone-wide:analysis-panes">
+<div
+  class="tablet:order-2 tablet:col-start-1 tablet:*:h-full tablet:*:*:h-full"
+  x-data="{ aim: 'treble' }"
+>
+  <GrowingCard
+    class="tablet:h-full"
+    openClass="phone-wide:grid phone-wide:overflow-hidden phone-wide:glass-overlay phone-wide:analysis-panes tablet:overflow-hidden tablet:card-window tablet:window-aim"
+  >
     <div
       class="flex items-center gap-2"
       :class="open && 'phone-wide:pointer-events-none phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-1 phone-wide:h-11'"
@@ -34,6 +40,7 @@ const aimOptions = [
       <h2
         id="aim-analysis-title"
         class="font-display text-sm tracking-wide"
+        :class="open && 'tablet:text-xl'"
       >
         Aim analysis
       </h2>
@@ -49,7 +56,7 @@ const aimOptions = [
     </div>
     <div
       class="phone-wide:self-center"
-      :class="open && 'phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:mr-13'"
+      :class="open ? 'phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:mr-13' : 'tablet:self-stretch'"
       @click.stop
     >
       <Toggle
@@ -83,6 +90,7 @@ const aimOptions = [
     </AimAnalysisPanel>
     <AimAnalysisPanel
       factory="driftCardSection"
+      panes
       value="drift"
       title="AIM DRIFT"
       footerExpr="`${card.ambiguous} ambiguous darts · ${card.n} 1st-dart samples. Across: negative is left. Down: positive is low.`"
@@ -93,7 +101,7 @@ const aimOptions = [
       >
         <svg
           class="transition-all duration-300"
-          :class="open ? 'size-48 phone-wide:size-40 phone-wide-narrow:size-32' : 'size-28'"
+          :class="open ? 'size-48 phone-wide:size-40 tablet:size-52 tablet-wide:size-60 phone-wide-narrow:size-32' : 'size-28'"
           viewBox="0 0 120 120"
           aria-hidden="true"
         >

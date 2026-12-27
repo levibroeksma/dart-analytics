@@ -41,7 +41,7 @@ const guestHint = guestRequired ? `Add ${guestCount} to play ${title}.` : "";
     description={rules.description}
   />
   {lockedRows && (
-    <SettingSectionShell>
+    <SettingSectionShell bodyClass="tablet:grid tablet:grid-cols-2 tablet:gap-x-10">
       <LockedRows rows={lockedRows} />
       <slot name="notes" />
       {guestHint && (

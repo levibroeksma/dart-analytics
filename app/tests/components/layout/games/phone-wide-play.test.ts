@@ -59,7 +59,9 @@ describe("phone-wide play layout (static source)", () => {
 
   it("runs the header over the full width", () => {
     const layout = read("src/layouts/GameLayout.astro");
-    expect(layout).toMatch(/max-w-lg flex-col phone-wide:max-w-none/);
+    expect(layout).toMatch(
+      /max-w-lg flex-col tablet:max-w-none phone-wide:max-w-none/,
+    );
     expect(layout).toMatch(/phone-wide:px-safe/);
   });
 
@@ -78,7 +80,9 @@ describe("phone-wide play layout (static source)", () => {
     const board = game("BoardInputPanel");
     const row = board.indexOf("grid-flow-col");
     expect(row).toBeGreaterThan(board.indexOf("<DartBoard"));
-    expect(board.slice(row)).toMatch(/^grid-flow-col gap-2 phone-wide:h-10/);
+    expect(board.slice(row)).toMatch(
+      /^grid-flow-col gap-2 tablet:h-16 tablet:gap-3 phone-wide:h-10/,
+    );
     expect(board).not.toMatch(/phone-wide:grid-flow-row/);
   });
 

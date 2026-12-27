@@ -1,14 +1,15 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PHONE_WIDE_QUERY } from "@lib/ui/phone-wide";
+import { TABLET_QUERY } from "@lib/ui/tablet-layout";
 import { rulesCard } from "@lib/ui/rules-card.data";
 
 type Listener = (event: { matches: boolean }) => void;
 
-function stubPhone(matches: boolean) {
+function stubPhone(matches: boolean, tablet = false) {
   const listeners = new Set<Listener>();
-  const matchMedia = vi.fn(() => ({
-    matches,
+  const matchMedia = vi.fn((query: string) => ({
+    matches: query === TABLET_QUERY ? tablet : matches,
     addEventListener: (_: string, listener: Listener) =>
       listeners.add(listener),
     removeEventListener: (_: string, listener: Listener) =>
@@ -44,6 +45,14 @@ describe("rulesCard", () => {
     const card = rulesCard();
     card.toggle();
     expect(card.expanded).toBe(false);
+    card.toggle();
+    expect(card.expanded).toBe(true);
+  });
+
+  it("is open on a tablet, and stays open", () => {
+    stubPhone(false, true);
+    const card = rulesCard();
+    expect(card.expanded).toBe(true);
     card.toggle();
     expect(card.expanded).toBe(true);
   });

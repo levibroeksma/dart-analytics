@@ -54,8 +54,9 @@ const scope = `{ tab: $store.routineStats.initialTab, game: ${JSON.stringify(gam
 <AppLayout
   title="Statistics"
   phoneWide
+  tablet="wide"
 >
-  <div class="flex flex-col gap-2 px-4 pt-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3 phone-wide:px-beside-menu phone-wide:pt-0">
+  <div class="flex flex-col gap-2 px-4 pt-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3 phone-wide:px-beside-menu phone-wide:pt-0 tablet:gap-y-3 tablet:px-6 tablet-wide:pl-30">
     <ScreenHeader title="Statistics" />
 
     <div
@@ -69,12 +70,12 @@ const scope = `{ tab: $store.routineStats.initialTab, game: ${JSON.stringify(gam
         class="w-full phone-wide:mt-1.5 phone-wide:w-66 phone-wide:max-w-full phone-wide:justify-self-end"
       />
       <div
-        class="space-y-4 phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-3 phone-wide:gap-2 phone-wide:space-y-0"
+        class="space-y-4 phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-3 phone-wide:gap-2 phone-wide:space-y-0 tablet:gap-3"
         x-show="tab === 'games'"
         x-cloak
       >
         <div
-          class="grid grid-cols-2 gap-2"
+          class="grid grid-cols-2 gap-2 tablet:gap-3"
           :class={`${x01Rulesets}.includes(game) ? 'phone-wide:col-span-2' : 'phone-wide:col-span-full'`}
         >
           <Select

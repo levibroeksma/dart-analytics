@@ -6,7 +6,8 @@
  * ancestor, for the same reason as `ScoreTrendSection.astro`. While loading,
  * the heatmap shows its own pulsing board at the same size, and on 501 the
  * aim picker is a pulsing bar of its height until its options arrive. On a
- * phone on its side the card stays in view while its grid row scrolls.
+ * phone on its side the card stays in view while its grid row scrolls; on a
+ * tablet it is as high as the figures beside it.
  * @param {string} [class] Extra classes for the section
  */
 interface Props {
@@ -26,12 +27,12 @@ import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
   class={classNameProp}
   x-data="gameHeatmapSection()"
 >
-  <div class="relative phone-wide:sticky phone-wide:top-2">
+  <div class="relative phone-wide:sticky phone-wide:top-2 tablet:relative tablet:top-0 tablet:h-full">
     <div
       class="glass absolute inset-0 rounded-2xl"
       aria-hidden="true"
     ></div>
-    <div class="relative space-y-3 p-4">
+    <div class="relative space-y-3 p-4 tablet:flex tablet:h-full tablet:flex-col tablet:p-5">
       <h2 class="font-display text-card-title">Heatmap</h2>
       <div
         class="h-12 animate-pulse rounded-full bg-skeleton"
@@ -61,13 +62,14 @@ import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
         No darts in range.
       </p>
       <div
+        class="tablet:my-auto"
         x-show="loading || (!error && !isEmpty)"
         x-cloak
       >
         <StatsDensityHeatmap
           stampsExpr="stamps"
           loadingExpr="loading"
-          class="mx-auto max-w-64 phone-wide:max-w-60"
+          class="mx-auto max-w-64 phone-wide:max-w-60 tablet:max-w-100"
         />
       </div>
     </div>

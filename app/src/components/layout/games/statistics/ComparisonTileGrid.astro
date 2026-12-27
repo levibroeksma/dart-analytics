@@ -4,22 +4,31 @@
  * mono key, display value and the coloured change; an odd last tile spans
  * both columns. Reads `loading` from the enclosing scope.
  * @param {string} tilesExpr Alpine expression yielding `TonedTile[]`
+ * @param {string} [class] Extra classes for the grid
  */
 import TileChange from "./TileChange.astro";
 
 interface Props {
   tilesExpr: string;
+  class?: string;
 }
 
 // Props
-const { tilesExpr }: Props = Astro.props;
+const { tilesExpr, class: classNameProp }: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
 
 // Styles
-const spanClass = `index === ${tilesExpr}.length - 1 && ${tilesExpr}.length % 2 ? 'col-span-2' : ''`;
+const spanClass = `index === ${tilesExpr}.length - 1 && ${tilesExpr}.length % 2 ? 'col-span-2 tablet:col-span-1 tablet:only-of-type:col-span-full' : ''`;
+const gridClass = cn(
+  "grid grid-cols-2 gap-2 tablet:col-start-1 tablet:gap-3 tablet:group-data-beside/stats:col-span-full",
+  classNameProp,
+);
 ---
 
 <div
-  class="grid grid-cols-2 gap-2"
+  class={gridClass}
   x-show={`${tilesExpr}.length`}
   x-cloak
 >
@@ -35,7 +44,7 @@ const spanClass = `index === ${tilesExpr}.length - 1 && ${tilesExpr}.length % 2 
         class="truncate font-mono text-eyebrow font-semibold text-muted-foreground uppercase"
         x-text="tile.title"
       ></span>
-      <span class="font-display text-lg phone-wide:text-sm/6 phone-wide-narrow:text-body-sm/6">
+      <span class="font-display text-lg phone-wide:text-sm/6 tablet:text-base/6 tablet-wide:text-lg/7 phone-wide-narrow:text-body-sm/6">
         <span
           class="inline-block h-lh w-12 animate-pulse rounded-md bg-skeleton align-top"
           x-show="loading"

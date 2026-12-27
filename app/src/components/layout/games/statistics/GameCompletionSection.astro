@@ -11,11 +11,11 @@ import Chart from "@components/ui/Chart.astro";
 ---
 
 <section
-  class="w-full"
+  class="w-full tablet:*:h-full"
   x-data="gameCompletionSection()"
 >
   <div
-    class="glass flex aspect-square flex-col space-y-2 rounded-2xl p-4"
+    class="glass flex aspect-square flex-col space-y-2 tablet:aspect-auto tablet:h-full rounded-2xl p-4"
     x-show="loading || error"
     x-cloak
   >
@@ -42,11 +42,12 @@ import Chart from "@components/ui/Chart.astro";
       No finished games in range.
     </p>
     <div
+      class="tablet:h-full tablet:*:h-full"
       x-show="!isEmpty"
       x-cloak
     >
       <Chart
-        class="flex aspect-square flex-col"
+        class="flex aspect-square flex-col tablet:aspect-auto"
         heightClass="min-h-0 flex-1"
         table={false}
         specExpr="chart"

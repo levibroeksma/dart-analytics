@@ -2,11 +2,14 @@
 /**
  * Document shell: fonts, meta and the page backdrop behind the slot: board top-right with a left-edge shade, on every page.
  */
+import type { TabletLayout } from "@lib/types";
+
 interface Props {
   title?: string;
   /** The page has a layout for a phone on its side: turns on the `phone-wide:` classes. */
   phoneWide?: boolean;
-  tablet?: boolean;
+  /** The page's tablet layout: turns on the `tablet:` classes. */
+  tablet?: TabletLayout;
 }
 
 import "@styles/global.css";
@@ -85,7 +88,7 @@ const title =
     x-data
     data-phone-wide={phoneWideMark}
     data-tablet={tabletMark}
-    class="tablet:pt-0"
+    class="tablet-type tablet:pt-0"
   >
     <div class="relative h-full max-h-full overflow-hidden">
       <div

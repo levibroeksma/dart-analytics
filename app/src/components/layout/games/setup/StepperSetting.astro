@@ -8,6 +8,7 @@
  * @param {number} max Highest value
  * @param {string} ariaLabel The stepper's accessible name
  * @param {string} model The Alpine field the stepper binds (`rounds`)
+ * @param {string} [class] Extra classes
  */
 interface Props {
   label: string;
@@ -15,16 +16,27 @@ interface Props {
   max: number;
   ariaLabel: string;
   model: string;
+  class?: string;
 }
 
-const { label, min, max, ariaLabel, model }: Props = Astro.props;
+const {
+  label,
+  min,
+  max,
+  ariaLabel,
+  model,
+  class: classNameProp,
+}: Props = Astro.props;
 
 // Components
 import Stepper from "@components/forms/Stepper.astro";
 import SettingLabel from "./SettingLabel.astro";
+
+// Lib
+import { cn } from "@client/cn";
 ---
 
-<div class="flex flex-col gap-2">
+<div class={cn("flex flex-col gap-2", classNameProp)}>
   <SettingLabel text={label} />
   <Stepper
     min={min}

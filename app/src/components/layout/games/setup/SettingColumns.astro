@@ -1,0 +1,31 @@
+---
+/**
+ * The settings of a setup form split in two: under each other on a phone, side
+ * by side on a tablet. The split is fixed, so a setting keeps its column when
+ * another one appears or disappears. Leftover attributes go on the root.
+ * @slot default The first settings
+ * @slot second The settings of the second column
+ */
+interface Props {
+  [key: string]: unknown;
+}
+
+// Props
+const { ...props }: Props = Astro.props;
+
+// Styles
+const columnClass =
+  "contents tablet:flex tablet:min-w-0 tablet:flex-col tablet:gap-5";
+---
+
+<div
+  class="contents tablet:grid tablet:grid-cols-2 tablet:gap-x-10"
+  {...props}
+>
+  <div class={columnClass}>
+    <slot />
+  </div>
+  <div class={columnClass}>
+    <slot name="second" />
+  </div>
+</div>
