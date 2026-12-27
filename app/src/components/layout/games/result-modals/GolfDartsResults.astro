@@ -1,14 +1,25 @@
 ---
 import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
 
+const HOLES = "$store.game.configSnapshot?.holes";
 const HOLE_ROWS = Array.from({ length: 9 }, (_, index) => ({
   label: `Hole ${index + 1}`,
   key: `holeStrokes[${index}]`,
+  showExpr: `(${HOLES} ?? 9) === 9`,
 }));
+const LONG_ROUND_ROWS = ["H1–5", "H6–10", "H11–15", "H16–20"].map(
+  (label, line) => ({
+    label,
+    key: `holeLines?.[${line}]`,
+    dense: true,
+    showExpr: `(${HOLES} ?? 9) !== 9`,
+  }),
+);
 
 const STAT_ROWS = [
   { label: "Strokes", key: "strokes", hero: true, skeletonWidth: "w-8" },
   ...HOLE_ROWS,
+  ...LONG_ROUND_ROWS,
   { label: "Playoff", key: "playoff" },
 ];
 ---

@@ -1582,7 +1582,7 @@ export type BowlsDartsState = MultiSeatState<BowlsDartsSeatState> & {
   seats: BowlsDartsSeatState[];
 };
 
-/** One Lawn Darts seat: its total, whether it stands on 21, ringers thrown over the game, this round's ringers, busted rounds and darts thrown. */
+/** One Lawn Darts seat: its total, whether it stands on the winning total, ringers thrown over the game, this round's ringers, busted rounds and darts thrown. */
 export type LawnDartsSeatState = SeatState & {
   score: number;
   won: boolean;
@@ -1592,7 +1592,7 @@ export type LawnDartsSeatState = SeatState & {
   darts: number;
 };
 
-/** Lawn Darts's folded state (`lawn-darts-indoor.md` §Round): the round number, the seat throwing (seat 1 first every round), the open visit's dart count; `winningSideKey` once a seat stands on exactly 21. */
+/** Lawn Darts's folded state (`lawn-darts-indoor.md` §Round): the round number, the seat throwing (seat 1 first every round), the open visit's dart count; `winningSideKey` once a seat stands on exactly the winning total. */
 export type LawnDartsState = MultiSeatState<LawnDartsSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE";
   winningSideKey: string | null;
@@ -1617,7 +1617,7 @@ export type SnookerDartsSeatState = SeatState & {
 /** What the thrower must pot next (`snooker-darts.md` §Turn and break): any red, the colour it calls, or the fixed final colour. */
 type SnookerPhase = "RED" | "COLOUR" | "FINAL";
 
-/** Snooker Darts's folded state: the reds still on (1–15), the phase, the final colour's index (yellow 0 to black 5), the seat at the table, and `visitDarts` 1 while its break runs (a miss closes the turn); `winningSideKey` once the black is potted, null on a tie. */
+/** Snooker Darts's folded state: the reds still on (1–15, or 1–6 in a short frame), the phase, the final colour's index (yellow 0 to black 5), the seat at the table, and `visitDarts` 1 while its break runs (a miss closes the turn); `winningSideKey` once the black is potted, null on a tie. */
 export type SnookerDartsState = MultiSeatState<SnookerDartsSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE";
   winningSideKey: string | null;
@@ -1850,7 +1850,7 @@ export type FootballDartsExt = {
 /** One Football Darts seat: its goals, possession in the open visit, visits with possession won, and closed visits. */
 export type FootballDartsSeatState = SeatState & FootballDartsExt;
 
-/** Football Darts' folded state: the first seat to 10 goals wins on that dart. */
+/** Football Darts' folded state: the first seat to the goals set wins on that dart. */
 export type FootballDartsState = SeatRaceState<FootballDartsSeatState>;
 
 /** A Warfare seat's game-owned part on the Elimination kernel: its army, the soldiers (board numbers) still alive in it, enemy soldiers it took, its own lost to its darts, and darts thrown. */
@@ -1893,12 +1893,13 @@ export type GoldHuntState = MultiSeatState<GoldHuntSeatState> & {
 };
 
 /**
- * One Golf Darts seat: its nine-hole stroke total so far, strokes per closed
- * visit in order (playoff visits after the nine holes), closed visits, the
+ * One Golf Darts seat: the holes of the round, its stroke total over them so
+ * far, strokes per closed visit in order (playoff visits after the round), closed visits, the
  * open visit's darts, the hole it plays next and the strokes the open
  * visit's last dart would bank (`null` before a dart).
  */
 export type GolfDartsSeatState = SeatState & {
+  holes: number;
   strokes: number;
   holeStrokes: number[];
   visits: number;
@@ -1967,12 +1968,14 @@ export type BowlingDartsState = MultiSeatState<BowlingDartsSeatState> & {
 export type DolfDartName = "EAGLE" | "BIRDIE" | "PAR" | "BOGEY";
 
 /**
- * One DOLF seat: its total against par over closed holes, each closed
+ * One DOLF seat: the first and last hole of the round, its total against par over closed holes, each closed
  * hole's score in order, its eagle/birdie/par/bogey counts, bonus darts
  * earned, closed visits, the open visit's darts, the hole it plays next,
  * and the open hole's score so far and counted darts left.
  */
 export type DolfSeatState = SeatState & {
+  firstHole: number;
+  lastHole: number;
   total: number;
   holeScores: number[];
   names: Record<DolfDartName, number>;
@@ -1984,7 +1987,7 @@ export type DolfSeatState = SeatState & {
   dartsLeft: number;
 };
 
-/** DOLF's folded state: the lowest total after hole 20 wins; level lowest totals are a `TIE` with no winner. */
+/** DOLF's folded state: the lowest total after the last hole wins; level lowest totals are a `TIE` with no winner. */
 export type DolfState = MultiSeatState<DolfSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
@@ -2008,8 +2011,8 @@ export type EnglishCricketSeatState = SeatState & {
 
 /**
  * English Cricket's folded state: the innings in play (1 or 2), its batter,
- * and whether the last turn took the innings' tenth wicket (which closes
- * that turn); the higher run total wins, equal totals draw.
+ * and whether the last turn closed the innings (its last wicket, or a chaser
+ * ahead when the game stops there); the higher run total wins, equal totals draw.
  */
 export type EnglishCricketState = SeatRaceState<EnglishCricketSeatState> & {
   innings: 1 | 2;

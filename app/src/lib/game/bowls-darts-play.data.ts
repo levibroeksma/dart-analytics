@@ -11,6 +11,7 @@ import {
 import {
   BowlsDartsEngine,
   bowlsThrowerOf,
+  endLead,
   foldBowlsDartsState,
   scoreEnd,
   segmentOf,
@@ -89,15 +90,19 @@ const bowlsDartsPlayReadouts = {
     }));
   },
 
-  /** End panel caption: who throws the jack (`Sam to throw`), or who holds the end so far and by how many (`Holding · Sam +2`, `Level`). */
+  /** End panel caption: who throws the jack (`Sam to throw`), or who leads the end so far and by how many (`Holding · Sam +2`, `Level`). */
   endCaption(this: BowlsDartsPlayContext): string {
     const state = this.state();
-    if (!state || state.status === "COMPLETE") return "";
+    const config = this.$store.game.configSnapshot;
+    if (!state || !config || state.status === "COMPLETE") return "";
     if (!inEnd(state))
       return `${nameOf(this, state.seats[bowlsThrowerOf(state)])} to throw`;
-    const holding = scoreEnd(
-      state.jack ?? 0,
-      state.seats.map((seat) => seat.endHits),
+    const holding = endLead(
+      scoreEnd(
+        state.jack ?? 0,
+        state.seats.map((seat) => seat.endHits),
+        config,
+      ),
     );
     if (!holding) return "Level";
     return `Holding · ${nameOf(this, state.seats[holding.seat])} +${holding.points}`;
@@ -110,6 +115,7 @@ export function bowlsDartsPlay() {
     {
       gameTypeKey: "BOWLS_DARTS",
       rulesetVersionKey: "BOWLS_DARTS_V1",
+      settingsVersionKey: "BOWLS_DARTS_V2",
       isEngine: (engine): engine is BowlsDartsEngine =>
         engine instanceof BowlsDartsEngine,
       seatResult: bowlsDartsSeatResult,

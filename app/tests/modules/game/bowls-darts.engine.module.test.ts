@@ -3,10 +3,13 @@ import {
   BowlsDartsEngine,
   bowlsDartsEngineFactory,
   bowlsThrowerOf,
+  endLead,
   foldBowlsDartsState,
   scoreEnd,
   segmentOf,
 } from "@modules/game/bowls-darts.engine.module";
+import { getEngineFactory } from "@modules/game/engine.registry";
+import type { BowlsDartsEngineConfig, BowlsDartsV2Snapshot } from "@lib/types";
 import type { DartObservation, DartZoneKey } from "@modules/types";
 
 const seat = (n: number) => ({
@@ -15,7 +18,13 @@ const seat = (n: number) => ({
   sideKey: "AB"[n - 1],
   participantTypeKey: n === 1 ? ("PLAYER" as const) : ("GUEST" as const),
 });
-const config = (target = 21) => ({ target, seats: [seat(1), seat(2)] });
+const SEATS = [seat(1), seat(2)];
+const config = (target = 21) => ({ target, seats: SEATS });
+const scored = (scoring: BowlsDartsV2Snapshot["scoring"], target = 21) => ({
+  target,
+  scoring,
+  seats: SEATS,
+});
 
 const dart = (
   number: number | null,
@@ -30,8 +39,12 @@ const miss = dart(null, "MISS");
 const bull = dart(25, "OUTER_BULL");
 
 /** Plays numbers as single darts; `null` is a miss. */
-function play(numbers: (number | null)[], target = 21) {
-  const engine = new BowlsDartsEngine(config(target));
+function play(
+  numbers: (number | null)[],
+  target = 21,
+  rules: BowlsDartsEngineConfig = config(target),
+) {
+  const engine = new BowlsDartsEngine(rules);
   for (const each of numbers) engine.record(each === null ? miss : dart(each));
   return engine;
 }
@@ -50,50 +63,103 @@ describe("segmentOf", () => {
 describe("scoreEnd", () => {
   it("scores each dart closer than the other seat's best (the ruleset's worked example)", () => {
     expect(
-      scoreEnd(14, [
-        [14, 15, 18],
-        [11, 17, 20],
-      ]),
-    ).toEqual({ seat: 0, points: 2 });
+      scoreEnd(
+        14,
+        [
+          [14, 15, 18],
+          [11, 17, 20],
+        ],
+        config(),
+      ),
+    ).toEqual([2, 0]);
   });
 
   it("disregards tied closest darts in pairs (the ruleset's tie example)", () => {
     expect(
-      scoreEnd(14, [
-        [14, 12, 20],
-        [14, 16, 3],
-      ]),
-    ).toEqual({ seat: 0, points: 1 });
+      scoreEnd(
+        14,
+        [
+          [14, 12, 20],
+          [14, 16, 3],
+        ],
+        config(),
+      ),
+    ).toEqual([1, 0]);
   });
 
   it("scores every remaining live dart when the other seat has none left", () => {
     expect(
-      scoreEnd(10, [
-        [null, null, null],
-        [9, 13, null],
-      ]),
-    ).toEqual({ seat: 1, points: 2 });
+      scoreEnd(
+        10,
+        [
+          [null, null, null],
+          [9, 13, null],
+        ],
+        config(),
+      ),
+    ).toEqual([0, 2]);
     expect(
-      scoreEnd(10, [
-        [10, 12, null],
-        [10, null, null],
-      ]),
-    ).toEqual({ seat: 0, points: 1 });
+      scoreEnd(
+        10,
+        [
+          [10, 12, null],
+          [10, null, null],
+        ],
+        config(),
+      ),
+    ).toEqual([1, 0]);
   });
 
   it("is scoreless when nothing is left to separate the seats", () => {
     expect(
-      scoreEnd(10, [
-        [null, null, null],
-        [null, null, null],
-      ]),
-    ).toBeNull();
+      scoreEnd(
+        10,
+        [
+          [null, null, null],
+          [null, null, null],
+        ],
+        config(),
+      ),
+    ).toEqual([0, 0]);
     expect(
-      scoreEnd(10, [
-        [9, null, null],
-        [11, null, null],
-      ]),
-    ).toBeNull();
+      scoreEnd(
+        10,
+        [
+          [9, null, null],
+          [11, null, null],
+        ],
+        config(),
+      ),
+    ).toEqual([0, 0]);
+  });
+
+  it("scores only darts on the jack under Exact, for both seats", () => {
+    const hits = [
+      [14, 11, 14],
+      [14, null, 9],
+    ];
+    expect(scoreEnd(14, hits, scored("EXACT"))).toEqual([2, 1]);
+  });
+
+  it("scores 3 on the jack and 1 on either neighbour on the board under 3 and 1", () => {
+    const hits = [
+      [14, 11, 9],
+      [12, null, 15],
+    ];
+    expect(scoreEnd(14, hits, scored("THREE_AND_ONE"))).toEqual([5, 0]);
+    const wrapped = [
+      [5, 1, 20],
+      [null, 18, 12],
+    ];
+    expect(scoreEnd(20, wrapped, scored("THREE_AND_ONE"))).toEqual([5, 0]);
+  });
+});
+
+describe("endLead", () => {
+  it("names the seat ahead and by how much, or nobody when level", () => {
+    expect(endLead([5, 2])).toEqual({ seat: 0, points: 3 });
+    expect(endLead([1, 2])).toEqual({ seat: 1, points: 1 });
+    expect(endLead([2, 2])).toBeNull();
   });
 });
 
@@ -159,5 +225,31 @@ describe("BowlsDartsEngine", () => {
 
   it("registers its factory for BOWLS_DARTS_V1", () => {
     expect(bowlsDartsEngineFactory.rulesetVersionKey).toBe("BOWLS_DARTS_V1");
+  });
+});
+
+describe("BowlsDartsEngine under BOWLS_DARTS_V2", () => {
+  it("credits both seats in one end", () => {
+    const state = play([14, 14, 1, 2, 14, 14, 3], 21, scored("EXACT")).state();
+    expect(state.seats.map((each) => each.score)).toEqual([2, 1]);
+    expect(state.seats.map((each) => each.endsWon)).toEqual([1, 0]);
+    expect(state.scorelessEnds).toBe(0);
+  });
+
+  it("plays another end when both seats reach the target level", () => {
+    const level = [14, 14, 1, 2, 14, 1, 2];
+    const engine = play(level, 1, scored("EXACT", 1));
+    expect(engine.state()).toMatchObject({ status: "IN_PROGRESS", end: 2 });
+    for (const each of [9, 9, 1, 2, 9, 9, 1]) engine.record(dart(each));
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+  });
+
+  it("registers the settings version", () => {
+    expect(getEngineFactory("BOWLS_DARTS_V2")?.rulesetVersionKey).toBe(
+      "BOWLS_DARTS_V2",
+    );
   });
 });

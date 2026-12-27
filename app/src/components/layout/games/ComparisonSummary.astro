@@ -17,6 +17,7 @@ interface Props {
     key: string;
     fallback?: string;
     dense?: boolean;
+    showExpr?: string;
   }[];
   winnerExpr?: string;
   legsBars?: boolean;
@@ -69,6 +70,7 @@ function seatValueExpr(
         leftValue={seatValueExpr(0, row)}
         rightValue={seatValueExpr(1, row)}
         dense={row.dense}
+        showExpr={row.showExpr}
       />
     ))}
   </dl>

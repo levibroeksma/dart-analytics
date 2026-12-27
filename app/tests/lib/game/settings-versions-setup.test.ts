@@ -13,6 +13,15 @@ import { scramSetup } from "@lib/game/scram-setup.data";
 import { shootOutSetup } from "@lib/game/shoot-out-setup.data";
 import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
 import { warfareSetup } from "@lib/game/warfare-setup.data";
+import { englishCricketSetup } from "@lib/game/english-cricket-setup.data";
+import { hareAndHoundsSetup } from "@lib/game/hare-and-hounds-setup.data";
+import { golfDartsSetup } from "@lib/game/golf-darts-setup.data";
+import { dolfSetup } from "@lib/game/dolf-setup.data";
+import { footballDartsSetup } from "@lib/game/football-darts-setup.data";
+import { tennisDartsSetup } from "@lib/game/tennis-darts-setup.data";
+import { bowlsDartsSetup } from "@lib/game/bowls-darts-setup.data";
+import { lawnDartsSetup } from "@lib/game/lawn-darts-setup.data";
+import { snookerDartsSetup } from "@lib/game/snooker-darts-setup.data";
 import * as sessionsApi from "@client/api/sessions";
 import { singleSlotRecords } from "../../support/single-slot-records";
 
@@ -31,6 +40,7 @@ async function started(
   gameTypeKey: string,
   configuration: object,
   settings?: object,
+  modes = { captureModeKey: "ANALYTICS", inputModeKey: "VISUAL_BOARD" },
 ) {
   vi.mocked(sessionsApi.createSession).mockResolvedValue({
     sessionId: "sid",
@@ -59,7 +69,7 @@ async function started(
         reset: vi.fn(),
         startSession: vi.fn(),
       },
-      settings: { captureModeKey: "ANALYTICS", inputModeKey: "VISUAL_BOARD" },
+      settings: modes,
     },
   };
   if (!ctx.canStart()) ctx.guests.pop();
@@ -203,6 +213,78 @@ describe("setups under the settings versions", () => {
       { soldiers: 10, lives: "3", hits: "DOUBLE_TREBLE" },
       { soldiers: 10, lives: 3, hits: "DOUBLE_TREBLE", player_army: "TOP" },
     ],
+    [
+      "ENGLISH_CRICKET_V2",
+      englishCricketSetup as never,
+      "ENGLISH_CRICKET",
+      { wickets: 10, run_threshold: 40 },
+      { wickets: "5", runThreshold: "30", secondInnings: "STOPS_WHEN_WON" },
+      { wickets: 5, run_threshold: 30, second_innings: "STOPS_WHEN_WON" },
+    ],
+    [
+      "HARE_AND_HOUNDS_V2",
+      hareAndHoundsSetup as never,
+      "HARE_AND_HOUNDS",
+      { hare_start: 20, hound_start: 5 },
+      { hareStart: 20, houndStart: "9", moveOnWith: "DOUBLE" },
+      { hare_start: 20, hound_start: 9, move_on_with: "DOUBLE" },
+    ],
+    [
+      "GOLF_DARTS_V2",
+      golfDartsSetup as never,
+      "GOLF_DARTS",
+      { holes: 9 },
+      { holes: "18", innerSingle: "4" },
+      { holes: 18, inner_single: 4 },
+    ],
+    [
+      "DOLF_V2",
+      dolfSetup as never,
+      "DOLF",
+      { holes: 20 },
+      { holes: "BACK_NINE", bullBonus: false },
+      { holes: "BACK_NINE", bull_bonus: false },
+    ],
+    [
+      "FOOTBALL_DARTS_V2",
+      footballDartsSetup as never,
+      "FOOTBALL_DARTS",
+      { goals_to_win: 10 },
+      { goalsToWin: "3", offBoard: "LOSES_BALL" },
+      { goals_to_win: 3, off_board: "LOSES_BALL" },
+    ],
+    [
+      "TENNIS_DARTS_V2",
+      tennisDartsSetup as never,
+      "TENNIS_DARTS",
+      { sets: 1 },
+      { aces: false },
+      { aces: false, sets: 1 },
+    ],
+    [
+      "BOWLS_DARTS_V2",
+      bowlsDartsSetup as never,
+      "BOWLS_DARTS",
+      { target: 21 },
+      { target: "15", scoring: "THREE_AND_ONE" },
+      { target: 15, scoring: "THREE_AND_ONE" },
+    ],
+    [
+      "LAWN_DARTS_V2",
+      lawnDartsSetup as never,
+      "LAWN_DARTS",
+      {},
+      { playTo: "9" },
+      { play_to: 9 },
+    ],
+    [
+      "SNOOKER_DARTS_V2",
+      snookerDartsSetup as never,
+      "SNOOKER_DARTS",
+      {},
+      { reds: "6" },
+      { reds: 6 },
+    ],
   ])(
     "%s starts on its defaults and sends the chosen settings",
     async (key, setup, gameTypeKey, preset, chosen, wire) => {
@@ -214,4 +296,15 @@ describe("setups under the settings versions", () => {
       expect(call.overrides).toEqual(wire);
     },
   );
+
+  it("prices every Golf single at 3 strokes without the board", async () => {
+    const { overrides } = await started(
+      golfDartsSetup as never,
+      "GOLF_DARTS",
+      { holes: 9 },
+      { holes: "9", innerSingle: "4" },
+      { captureModeKey: "RECREATIONAL", inputModeKey: "DETAILED_DARTS" },
+    );
+    expect(overrides).toEqual({ holes: 9, inner_single: 3 });
+  });
 });

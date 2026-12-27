@@ -1,6 +1,6 @@
 # Snooker Darts
 
-Current version: V1 (shipped 2026-12-23)
+Current version: V2 (shipped 2026-12-27)
 Game type: `SNOOKER_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -27,7 +27,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note); V1 seat 1 throws first |
 | Match play (best of 3 or 5 frames) | V2+ | 1v1 | Wanted, unscheduled: needs a series above a single frame; V1 is one frame |
 | Simplified Snooker | V2+ | 1v1 | Wanted, unscheduled: no colour call, which leaves a missed colour's foul value undefined; V1 requires the call |
-| Short-Frame Snooker | V2+ | 1v1 | Wanted, unscheduled: reds are 1–6 only; a configuration V1 locks |
+| Short-Frame Snooker | V2 | 1v1 | Shipped 2026-12-27 (D0686): the reds are a setting: 6 or 15 |
 | Speed Snooker | Deferred | 1v1 | Blocked on: a per-throw timer and a foul for running it out; the app has no throw clock for a seat |
 | Doubles and Trebles Count | V2+ | 1v1 | Wanted, unscheduled: a double or treble pots two or three reds in one dart, and the colour attempts that follow are undefined in the source |
 
@@ -61,12 +61,12 @@ with fewer pots if the opponent's fouls outweigh them.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (head to head) | Shown, locked |
-| Reds | Segments 1–15, 15 reds | Shown, locked |
-| Colours | 16 = 2, 17 = 3, 18 = 4, 19 = 5, 20 = 6, bull = 7 | Shown, locked |
-| Colour call | Required | Shown, locked |
-| Frames | 1 | Shown, locked |
-| First thrower | Seat 1 | Shown, locked |
+| Players | 2 seats (head to head) | Rules card |
+| Reds | Segments 1–15, 15 reds | Editable: 6 or 15 reds (V2) |
+| Colours | 16 = 2, 17 = 3, 18 = 4, 19 = 5, 20 = 6, bull = 7 | Rules card |
+| Colour call | Required | Rules card |
+| Frames | 1 | Rules card |
+| First thrower | Seat 1 | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws first.
 
@@ -128,6 +128,12 @@ fixed; V1 reads no call as needed (see Open questions).
 - Black is the last ball: a miss on it pays 7 and passes the table, until a
   seat pots it.
 
+### Settings
+
+- **Short-Frame Snooker** ("6 reds") — only segments 1 to 6 are reds. Segments 7
+  to 15 are not in the frame: a dart there is a miss. The colours and the finish
+  do not change.
+
 ### Ends when
 
 The black is potted in the final colours. The frame ends at once.
@@ -147,8 +153,6 @@ highest break (snooker points).
 - **Simplified Snooker** — no colour call: after a red the seat aims at any
   colour. Faster, with fewer disputes. The foul for a miss would then need a
   rule, since there is no called ball.
-- **Short-Frame Snooker** — only segments 1–6 are reds (six reds); everything
-  else is unchanged.
 - **Speed Snooker** — a strict time limit per throw (e.g. 10 or 15 seconds);
   running out is a foul that pays the opponent the minimum 4 points.
 - **Doubles and Trebles Count** — a double or treble of a red pots two or
@@ -196,7 +200,7 @@ V1 ships this capture shape (`app/src/modules/game/snooker-darts.engine.module.t
 | **Final colours** | V1 | Yellow to black in order once the reds are gone; none respotted |
 | **Match play** | V2+ | A series of frames |
 | **Simplified Snooker** | V2+ | No colour call |
-| **Short-Frame Snooker** | V2+ | Six reds, segments 1–6 |
+| **Short-Frame Snooker** | V2 | Six reds, segments 1–6 |
 | **Speed Snooker** | Deferred | A timed throw; running out is a 4-point foul |
 | **Doubles and Trebles Count** | V2+ | A double or treble pots two or three reds in one dart |
 | **Tiebreak** | Deferred | Respotted black, closest to the bull wins |

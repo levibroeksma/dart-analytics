@@ -1,6 +1,6 @@
 # Golf Darts
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Game type: `GOLF_DARTS`
 Entry points: standalone
 Kernel: VISIT_POINTS
@@ -22,9 +22,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Lowest stroke total after nine holes wins | V1 | All | |
 | Tie playoff: seats level on the lowest total replay hole 1 until one posts a single lowest count | V1 | 2+ | |
 | Sequential tie playoff | V2+ | 2+ | Wanted, unscheduled: the source's second form carries on with hole 10, 11 and so on, and runs out of numbers after 20 (see Open questions); V1 uses the replay form |
-| 18-Hole Golf Darts | V2+ | All | Wanted, unscheduled: a longer round is a length V1 locks |
-| 20-Hole Golf Darts | V2+ | All | Wanted, unscheduled: a longer round is a length V1 locks |
-| Fat and Thin Singles | V2+ | All | Wanted, unscheduled: a scoring switch V1 does not need; V1 gives both single beds 3 strokes |
+| 18-Hole Golf Darts | V2 | All | Shipped 2026-12-27 (D0686): the holes are a setting: 9, 18 or 20 |
+| 20-Hole Golf Darts | V2 | All | Shipped 2026-12-27 (D0686): the holes are a setting: 9, 18 or 20 |
+| Fat and Thin Singles | V2 | All | Shipped 2026-12-27 (D0686): the inner single is a setting, with analytics on |
 | Team/Scramble | Deferred | 2+ | Blocked on: a session allows one seat per side; teams are rejected (`app/src/services/session-seats.service.ts#Only one seat per side`) |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |
@@ -61,10 +61,10 @@ or more players; a session seats at most four.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
-| Holes | 9 | Shown, locked |
-| Single beds | Both worth 3 strokes | Shown, locked |
-| Tie playoff | Replay hole 1 | Shown, locked |
+| Players | 2 seats | Rules card |
+| Holes | 9 | Editable: 9, 18 or 20 (V2) |
+| Inner single | 3 strokes, as the outer single | Editable with analytics: 3 or 4 strokes (V2) |
+| Tie playoff | Replay hole 1 | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws first
 on every hole and the order never changes. A new ruleset allows one seat until
@@ -103,6 +103,15 @@ By where the counting dart landed, against the hole's number:
 Only a dart in the hole's own number scores 1, 2 or 3; a double or treble of a
 different number is still "any other number" and scores 4.
 
+### Settings
+
+- **18-Hole** and **20-Hole Golf Darts** ("Holes") — the round runs to hole 18 or
+  20 on the same rules. Level totals still replay hole 1.
+- **Fat and Thin Singles** ("Inner single") — the thin single, between the bull
+  and the treble, is 4 strokes; the outer single stays 3. Only the board records
+  which single a dart hit, so this needs analytics: a game on the keypad always
+  plays both singles as 3, and the server refuses 4 for it.
+
 ### Ends when
 
 Every seat has taken its visit on hole 9, and, if two or more seats are level
@@ -126,14 +135,6 @@ the game. Otherwise another round follows with the same tied seats. Seats not
 level on the lowest total never play it.
 
 ## Later versions
-
-### Variants
-
-- **18-Hole Golf Darts** — holes 1 to 18, a full round. All else the same.
-- **20-Hole Golf Darts** — holes 1 to 20, every number once. All else the
-  same.
-- **Fat and Thin Singles** — the large single bed (outside the treble) is 3
-  strokes; the thin single (between treble and bull) is 4.
 
 ### Match structure
 
@@ -182,9 +183,9 @@ of one or two darts is a stopped visit.
 | **Strokes** | V1 | The 1 to 5 a counting dart is worth by ring; lower is better |
 | **Tie playoff** | V1 | Seats level on the lowest total replay hole 1 until one posts a single lowest count |
 | **Sequential tie playoff** | V2+ | The playoff carried on with hole 10, 11 and so on |
-| **18-Hole Golf Darts** | V2+ | Holes 1 to 18 |
-| **20-Hole Golf Darts** | V2+ | Holes 1 to 20 |
-| **Fat and Thin Singles** | V2+ | Large single 3 strokes, thin single 4 |
+| **18-Hole Golf Darts** | V2 | Holes 1 to 18 |
+| **20-Hole Golf Darts** | V2 | Holes 1 to 20 |
+| **Fat and Thin Singles** | V2 | Large single 3 strokes, thin single 4 |
 | **Team/Scramble** | Deferred | Teammates pool a hole; the team keeps its best result |
 
 ## Open questions

@@ -1,24 +1,49 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
 
 // Data
-const lockedRows = [
-  { label: "WICKETS", value: "10 an innings" },
-  { label: "RUNS", value: "Visit total over 40" },
-  { label: "FIRST BATTER", value: "You" },
-];
-const infoSection = {
+const thresholds = choices({ 30: "30", 40: "40" });
+const wicketsOptions = choices({ 5: "5", 10: "10" });
+const chaseEnds = choices({
+  ALL_WICKETS: "All wickets",
+  STOPS_WHEN_WON: "Stops when won",
+});
+const rules = {
   title: "English Cricket rules",
   description:
-    "Two innings: you bat first and your guest bowls, then you swap. A batting visit scores the total over 40 as runs. A bowling visit aims at the bull: an outer bull takes 1 wicket, an inner bull 2. Ten wickets end the innings at once. After both innings the higher run total wins; equal runs are a draw. 1v1 against a guest. Locked rules.",
+    "Two innings: you bat first and your guest bowls, then you swap. A batting visit scores what its total has above the threshold as runs. A bowling visit aims at the bull: an outer bull takes 1 wicket, an inner bull 2. The last wicket ends the innings at once. The second innings plays to the last wicket, or stops as soon as the chaser is ahead. The higher run total wins. 1v1 against a guest.",
+  facts: factRows({
+    Wickets: "Outer bull 1, inner bull 2",
+    "First batter": "You",
+    "Equal runs": "A draw",
+  }),
 };
 ---
 
 <LockedSetupForm
   title="English Cricket"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="RUNS COUNT ABOVE"
+    options={thresholds}
+    model="settings.runThreshold"
+  />
+  <ToggleSetting
+    label="WICKETS AN INNINGS"
+    options={wicketsOptions}
+    model="settings.wickets"
+  />
+  <ToggleSetting
+    label="SECOND INNINGS"
+    options={chaseEnds}
+    model="settings.secondInnings"
+  />
+</LockedSetupForm>

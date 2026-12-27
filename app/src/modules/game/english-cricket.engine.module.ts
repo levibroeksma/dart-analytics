@@ -1,9 +1,15 @@
-import type { EnglishCricketSnapshot, SeatFact, Seated } from "@lib/types";
+import { ENGLISH_CRICKET_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  EnglishCricketEngineConfig,
+  EnglishCricketV2Snapshot,
+  SeatFact,
+} from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import { endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   applyVisitPointsTurn,
@@ -20,21 +26,20 @@ import type {
   VisitPointsSeat,
 } from "./types";
 
-/** Wickets that end an innings. */
-const ENGLISH_CRICKET_WICKETS = 10;
-
-/** A batting visit scores the excess of its total over this. */
-const ENGLISH_CRICKET_THRESHOLD = 40;
+/** A config's rules: V1 plays the defaults. */
+const englishCricketRulesOf = (
+  config: EnglishCricketEngineConfig,
+): EnglishCricketV2Snapshot => ({ ...ENGLISH_CRICKET_DEFAULTS, ...config });
 
 const DARTS_PER_VISIT = 3;
 
 const GAME_ENDED = endedRefusal("game has ended");
 
-/** A batting visit as Visit points rules: three darts, runs = total − 40, floored at 0. */
-const BATTING_RULES: VisitPointsRules = {
+/** A batting visit as Visit points rules: three darts, runs = the total above `runThreshold`, floored at 0. */
+const battingRules = (runThreshold: number): VisitPointsRules => ({
   dartsPerVisit: DARTS_PER_VISIT,
-  points: (total) => Math.max(0, total - ENGLISH_CRICKET_THRESHOLD),
-};
+  points: (total) => Math.max(0, total - runThreshold),
+});
 
 /** Wickets one bowler's dart takes: an outer bull 1, an inner bull 2, anything else 0. */
 export function dartWickets(dart: Pick<DartObservation, "hitZoneKey">): number {
@@ -49,25 +54,24 @@ type Tally = {
   bowlingVisits: number;
 };
 
-/** One bowling turn: its wickets, capped at ten, and whether it closed (three darts, the tenth wicket, or stamped). */
-function bowl(tally: Tally, turn: TurnFact): boolean {
+/** One bowling turn: its wickets, capped at the innings' `limit`; true when it took the last one. */
+function bowl(tally: Tally, turn: TurnFact, limit: number): boolean {
   tally.wickets = turn.darts.reduce(
-    (wickets, dart) =>
-      Math.min(ENGLISH_CRICKET_WICKETS, wickets + dartWickets(dart)),
+    (wickets, dart) => Math.min(limit, wickets + dartWickets(dart)),
     tally.wickets,
   );
   const closed =
     turn.completedAt !== null ||
     turn.darts.length >= DARTS_PER_VISIT ||
-    tally.wickets >= ENGLISH_CRICKET_WICKETS;
+    tally.wickets >= limit;
   if (closed) tally.bowlingVisits += 1;
-  return tally.wickets >= ENGLISH_CRICKET_WICKETS;
+  return tally.wickets >= limit;
 }
 
 /** One batting turn through the Visit points kernel, keeping the best closed visit's runs. */
-function bat(tally: Tally, turn: TurnFact): void {
+function bat(tally: Tally, turn: TurnFact, rules: VisitPointsRules): void {
   const before = tally.batting;
-  tally.batting = applyVisitPointsTurn(before, turn, BATTING_RULES);
+  tally.batting = applyVisitPointsTurn(before, turn, rules);
   if (tally.batting.visits > before.visits)
     tally.bestVisit = Math.max(
       tally.bestVisit,
@@ -89,22 +93,38 @@ function nextThrower(
   return last.participantRef === refs[0] ? refs[1] : refs[0];
 }
 
+/** Whether the second innings' batter has won it early: ahead on runs, in a game that stops there. */
+function chaserAhead(
+  tallies: Map<string, Tally>,
+  refs: readonly [string, string],
+  rules: EnglishCricketV2Snapshot,
+): boolean {
+  const [first, chaser] = refs.map((ref) => tallies.get(ref)!.batting.points);
+  return rules.secondInnings === "STOPS_WHEN_WON" && chaser > first;
+}
+
 type Innings = { innings: 1 | 2; complete: boolean; closedLast: boolean };
 
-/** Steps every turn through its seat's role in the innings in play; the tenth wicket swaps the innings or ends the game. */
+/** Steps every turn through its seat's role in the innings in play; the last wicket, or a chaser ahead when the game stops there, swaps the innings or ends the game. */
 function playInnings(
   turns: readonly TurnFact[],
   refs: readonly [string, string],
   tallies: Map<string, Tally>,
+  rules: EnglishCricketV2Snapshot,
 ): Innings {
+  const batting = battingRules(rules.runThreshold);
   const walk: Innings = { innings: 1, complete: false, closedLast: false };
   for (const turn of turns) {
     const tally = tallies.get(turn.participantRef);
     if (!tally) continue;
     walk.closedLast = false;
     if (turn.participantRef === refs[walk.innings - 1]) {
-      bat(tally, turn);
-    } else if (bowl(tally, turn)) {
+      bat(tally, turn, batting);
+      if (walk.innings === 2 && chaserAhead(tallies, refs, rules)) {
+        walk.closedLast = true;
+        walk.complete = true;
+      }
+    } else if (bowl(tally, turn, rules.wickets)) {
       walk.closedLast = true;
       if (walk.innings === 2) walk.complete = true;
       walk.innings = 2;
@@ -141,13 +161,14 @@ function moreRuns(seats: readonly EnglishCricketSeatState[]): string | null {
 
 /**
  * Folds the fact log into English Cricket's state: seat 1 bats the first
- * innings and seat 2 bowls; the tenth wicket swaps them; the tenth wicket of
- * the second innings ends the game. Higher runs win, equal runs draw.
+ * innings and seat 2 bowls; the last wicket swaps them; the last wicket of the
+ * second innings, or a chaser ahead under `STOPS_WHEN_WON`, ends the game. Higher runs win, equal runs draw.
  */
 export function foldEnglishCricketState(
   facts: EngineFacts,
-  config: Seated<EnglishCricketSnapshot>,
+  config: EnglishCricketEngineConfig,
 ): EnglishCricketState {
+  const rules = englishCricketRulesOf(config);
   const refs = [
     config.seats[0].participantRef,
     config.seats[1].participantRef,
@@ -156,7 +177,7 @@ export function foldEnglishCricketState(
     refs.map((ref) => [
       ref,
       {
-        batting: foldVisitPoints([], BATTING_RULES),
+        batting: foldVisitPoints([], battingRules(rules.runThreshold)),
         bestVisit: 0,
         wickets: 0,
         bowlingVisits: 0,
@@ -167,6 +188,7 @@ export function foldEnglishCricketState(
     facts.turns,
     refs,
     tallies,
+    rules,
   );
   const last = facts.turns.at(-1);
   const open =
@@ -198,13 +220,14 @@ export function foldEnglishCricketState(
 /**
  * English Cricket's rules for the dart engine shell over one `SHARED` stage
  * (`english-cricket.md`): three darts a visit, closed early by an innings'
- * tenth wicket; the second innings' tenth wicket ends the game.
+ * last wicket; the second innings ends the game.
  */
 const englishCricketSpec: DartGameSpec<
-  Seated<EnglishCricketSnapshot>,
+  EnglishCricketEngineConfig,
   EnglishCricketState
 > = {
   rulesetVersionKey: "ENGLISH_CRICKET_V1",
+  rulesetVersionKeys: ["ENGLISH_CRICKET_V2"],
   stageOwnership: "SHARED",
   fold: foldEnglishCricketState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
@@ -213,14 +236,6 @@ const englishCricketSpec: DartGameSpec<
     turn.darts.length < DARTS_PER_VISIT &&
     state.status === "IN_PROGRESS" &&
     !state.inningsClosedLastTurn,
-  wouldComplete: (state, observation) => {
-    if (state.status !== "IN_PROGRESS" || state.innings !== 2) return false;
-    if (state.activeParticipantRef === state.batterRef) return false;
-    const bowler = state.seats.find(
-      (seat) => seat.participantRef === state.activeParticipantRef,
-    )!;
-    return bowler.wickets + dartWickets(observation) >= ENGLISH_CRICKET_WICKETS;
-  },
 };
 
 /** English Cricket engine (Pattern 18), built by the dart engine shell; batting runs through the Visit points kernel. */
@@ -234,3 +249,4 @@ export const englishCricketEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(englishCricketEngineFactory);
+registerLaterVersions(englishCricketSpec, EnglishCricketEngine);

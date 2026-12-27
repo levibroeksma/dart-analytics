@@ -9,7 +9,12 @@ import {
 /** Aces play page (`aces.md`): the Tennis Darts screens over the Aces engine; every scoring dart counts, so it is a hit, as is the server's one-dart Ace. */
 export function acesPlay() {
   return tennisMatchPlay(
-    { gameTypeKey: "ACES", engineClass: AcesEngine, fold: foldAcesState },
+    {
+      gameTypeKey: "ACES",
+      rulesetVersionKey: "ACES_V1",
+      engineClass: AcesEngine,
+      fold: foldAcesState,
+    },
     (dart, _half, aced) => (aced && isAcesAce(dart)) || acesValue(dart) > 0,
   );
 }

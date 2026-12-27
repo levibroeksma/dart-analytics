@@ -1,14 +1,12 @@
-import type { DolfSnapshot, Seated } from "@lib/types";
+import { DOLF_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { DolfEngineConfig, DolfV2Snapshot } from "@lib/types";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
-import {
-  activeSeatState,
-  foldEachSeat,
-  seatStateOf,
-} from "./seat-state.module";
+import { foldEachSeat, seatStateOf } from "./seat-state.module";
 import { endedRefusal } from "./turn-log.module";
 import { foldVisitPoints, roundsOutcome } from "./visit-points-kernel.module";
 import type { DartGameSpec } from "./interfaces";
@@ -21,8 +19,28 @@ import type {
   TurnFact,
 } from "./types";
 
-/** The holes a round plays: hole n is the number n (`dolf.md` §How to play). */
-export const DOLF_HOLES = 20;
+/** The first and last hole of each round; hole n is the number n (`dolf.md` §How to play). */
+const DOLF_ROUNDS: Record<
+  DolfV2Snapshot["holes"],
+  { firstHole: number; lastHole: number }
+> = {
+  FRONT_NINE: { firstHole: 1, lastHole: 9 },
+  BACK_NINE: { firstHole: 11, lastHole: 19 },
+  ALL: { firstHole: 1, lastHole: 20 },
+};
+
+/** What the hole walk reads: the round's holes and whether the bulls have their bonus. */
+type DolfRules = {
+  firstHole: number;
+  lastHole: number;
+  bullBonus: boolean;
+};
+
+/** A config's rules: V1 plays the defaults. */
+export function dolfRulesOf(config: DolfEngineConfig): DolfRules {
+  const { holes, bullBonus } = "bullBonus" in config ? config : DOLF_DEFAULTS;
+  return { ...DOLF_ROUNDS[holes], bullBonus };
+}
 
 /** Counted darts in a visit before any Bullseye Bonus. */
 const COUNTED_DARTS = 3;
@@ -57,13 +75,17 @@ const HOLE_ZONE_NAMES: Partial<Record<HoleDart["hitZoneKey"], DolfDartName>> = {
 
 /**
  * One dart on hole `hole` (`dolf.md` §Visit): a treble of the hole's number
- * is an eagle, a double a birdie, either single band a par; an inner bull
- * earns the Bullseye Bonus, an outer bull is a re-throw, and any other dart,
- * off-board included, is a bogey.
+ * is an eagle, a double a birdie, either single band a par; with `bullBonus` an
+ * inner bull earns the Bullseye Bonus and an outer bull is a re-throw; any
+ * other dart, off-board included, is a bogey.
  */
-export function dolfDartKind(dart: HoleDart, hole: number): DolfDartKind {
-  if (dart.hitZoneKey === "INNER_BULL") return "BONUS";
-  if (dart.hitZoneKey === "OUTER_BULL") return "RETHROW";
+export function dolfDartKind(
+  dart: HoleDart,
+  hole: number,
+  bullBonus: boolean,
+): DolfDartKind {
+  if (bullBonus && dart.hitZoneKey === "INNER_BULL") return "BONUS";
+  if (bullBonus && dart.hitZoneKey === "OUTER_BULL") return "RETHROW";
   if (dart.hitTargetNumber !== hole) return "BOGEY";
   return HOLE_ZONE_NAMES[dart.hitZoneKey] ?? "BOGEY";
 }
@@ -86,12 +108,13 @@ type HoleWalk = {
 
 /**
  * Walks one hole's darts (`dolf.md` §Visit, §Bullseye Bonus, §Outer bull):
- * three counted darts plus two for every inner bull, stacking; an outer bull
- * uses none. The visit is over once no counted dart is left.
+ * three counted darts plus, with the bonus, two for every inner bull,
+ * stacking, and none used by an outer bull. The visit is over once no counted dart is left.
  */
 export function walkDolfHole(
   darts: readonly HoleDart[],
   hole: number,
+  bullBonus: boolean,
 ): HoleWalk {
   const walk: HoleWalk = {
     score: 0,
@@ -101,7 +124,7 @@ export function walkDolfHole(
     done: false,
   };
   for (const dart of darts) {
-    const kind = dolfDartKind(dart, hole);
+    const kind = dolfDartKind(dart, hole, bullBonus);
     if (kind === "RETHROW") continue;
     walk.dartsLeft -= 1;
     if (kind === "BONUS") {
@@ -127,31 +150,36 @@ const addNames = (
 
 /**
  * One seat's turns through the Visit points kernel: a turn is a hole (the
- * seat's n-th visit is hole n), closed by the hole walk, and its points are
+ * seat's n-th visit is the round's n-th hole), closed by the hole walk, and its points are
  * the hole score. Names and bonus darts count the closed holes; the open
  * hole is read live.
  */
 function foldDolfSeat(
   turns: readonly TurnFact[],
+  { firstHole, lastHole, bullBonus }: DolfRules,
 ): Omit<DolfSeatState, "participantRef" | "sideKey"> {
-  const walks = turns.map((turn, index) => walkDolfHole(turn.darts, index + 1));
+  const walks = turns.map((turn, index) =>
+    walkDolfHole(turn.darts, firstHole + index, bullBonus),
+  );
   const kernel = foldVisitPoints(turns, {
     dartsPerVisit: OPEN_ENDED_VISIT,
     visitPoints: (darts, visitIndex) =>
-      walkDolfHole(darts, visitIndex + 1).score,
+      walkDolfHole(darts, firstHole + visitIndex, bullBonus).score,
   });
   const closed = walks.slice(0, kernel.visits);
   const names = emptyNames();
   closed.forEach((walk) => addNames(names, walk.names));
   const open = kernel.visits < walks.length ? walks[kernel.visits] : null;
   return {
+    firstHole,
+    lastHole,
     total: kernel.points,
     holeScores: closed.map((walk) => walk.score),
     names,
     bonusDarts: closed.reduce((sum, walk) => sum + walk.bonusDarts, 0),
     visits: kernel.visits,
     dartsInVisit: kernel.dartsInVisit,
-    hole: Math.min(kernel.visits + 1, DOLF_HOLES),
+    hole: Math.min(firstHole + kernel.visits, lastHole),
     holeSoFar: open?.score ?? 0,
     dartsLeft: open?.dartsLeft ?? COUNTED_DARTS,
   };
@@ -159,54 +187,54 @@ function foldDolfSeat(
 
 /**
  * Folds the whole fact log into DOLF's state: each seat's own holes,
- * independent of the others. The game ends when every seat has played hole
- * 20; the lowest total wins and level lowest totals are a `TIE`.
+ * independent of the others. The game ends when every seat has played the
+ * last hole; the lowest total wins and level lowest totals are a `TIE`.
  */
 export function foldDolfState(
   facts: EngineFacts,
-  config: Seated<DolfSnapshot>,
+  config: DolfEngineConfig,
 ): DolfState {
-  const seats = foldEachSeat<DolfSeatState>(facts, config.seats, foldDolfSeat);
+  const rules = dolfRulesOf(config);
+  const seats = foldEachSeat<DolfSeatState>(facts, config.seats, (turns) =>
+    foldDolfSeat(turns, rules),
+  );
   return {
     ...roundsOutcome(
       seats,
       facts,
       config.seats,
-      DOLF_HOLES,
+      rules.lastHole - rules.firstHole + 1,
       (seat) => -seat.total,
     ),
     seats,
   };
 }
 
+/** The number of the hole a seat plays at its zero-based visit `visitIndex`. */
+const dolfHoleAt = (config: DolfEngineConfig, visitIndex: number): number =>
+  dolfRulesOf(config).firstHole + visitIndex;
+
 const isLive = (state: DolfState): boolean => state.status === "IN_PROGRESS";
 
 /**
  * DOLF's rules for the dart engine shell, one `PER_SEAT` stage per seat
  * (`dolf.md`): a turn is a hole, three counted darts plus any Bullseye
- * Bonus, and the last counted dart of the last seat's hole 20 ends the game.
+ * Bonus, and the last counted dart of the last seat's last hole ends the game.
  */
-const dolfSpec: DartGameSpec<Seated<DolfSnapshot>, DolfState> = {
+const dolfSpec: DartGameSpec<DolfEngineConfig, DolfState> = {
   rulesetVersionKey: "DOLF_V1",
+  rulesetVersionKeys: ["DOLF_V2"],
   stageOwnership: "PER_SEAT",
   fold: foldDolfState,
   refusal: (state) => (isLive(state) ? null : GAME_ENDED),
-  isVisitOpen: (turn, state) =>
+  isVisitOpen: (turn, state, config) =>
     isLive(state) &&
     turn.completedAt === null &&
     !walkDolfHole(
       turn.darts,
-      seatStateOf(state, turn.participantRef).visits + 1,
+      dolfHoleAt(config, seatStateOf(state, turn.participantRef).visits),
+      dolfRulesOf(config).bullBonus,
     ).done,
-  wouldComplete: (state, input, _config, open) => {
-    if (!isLive(state)) return false;
-    const active = activeSeatState(state);
-    if (!walkDolfHole([...(open?.darts ?? []), input], active.visits + 1).done)
-      return false;
-    return state.seats.every(
-      (seat) => seat.visits >= DOLF_HOLES - (seat === active ? 1 : 0),
-    );
-  },
 };
 
 /** DOLF engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -215,3 +243,4 @@ export class DolfEngine extends dartGameEngineClass(dolfSpec) {}
 export const dolfEngineFactory = dartGameEngineFactory(dolfSpec, DolfEngine);
 
 registerEngineFactory(dolfEngineFactory);
+registerLaterVersions(dolfSpec, DolfEngine);

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   LAWN_DARTS_RINGER_POINTS,
-  LAWN_DARTS_TARGET,
   LawnDartsEngine,
   foldLawnDartsState,
   isRinger,
   lawnDartsEngineFactory,
   settleRound,
 } from "@modules/game/lawn-darts.engine.module";
+import type { LawnDartsEngineConfig } from "@lib/types";
 import type { DartObservation, DartZoneKey } from "@modules/types";
 
 const seat = (n: number) => ({
@@ -29,8 +29,11 @@ const outer = dart(25, "OUTER_BULL");
 const miss = dart(null, "MISS");
 
 /** Plays rounds given as [seat 1 ringers, seat 2 ringers], each seat two darts. */
-function play(rounds: [number, number][]) {
-  const engine = new LawnDartsEngine(CONFIG);
+function play(
+  rounds: [number, number][],
+  config: LawnDartsEngineConfig = CONFIG,
+) {
+  const engine = new LawnDartsEngine(config);
   for (const [first, second] of rounds)
     for (const count of [first, second])
       for (let index = 0; index < 2; index += 1)
@@ -49,12 +52,12 @@ describe("isRinger", () => {
 
 describe("settleRound", () => {
   it("gives the seat with more ringers the difference times 3", () => {
-    expect(settleRound([2, 1], [0, 0])).toEqual({
+    expect(settleRound([2, 1], [0, 0], 21)).toEqual({
       seat: 0,
       gain: LAWN_DARTS_RINGER_POINTS,
       bust: false,
     });
-    expect(settleRound([0, 2], [0, 0])).toEqual({
+    expect(settleRound([0, 2], [0, 0], 21)).toEqual({
       seat: 1,
       gain: 6,
       bust: false,
@@ -62,13 +65,13 @@ describe("settleRound", () => {
   });
 
   it("cancels equal ringers", () => {
-    expect(settleRound([1, 1], [0, 0])).toBeNull();
-    expect(settleRound([0, 0], [0, 0])).toBeNull();
+    expect(settleRound([1, 1], [0, 0], 21)).toBeNull();
+    expect(settleRound([0, 0], [0, 0], 21)).toBeNull();
   });
 
   it("busts a gain that passes 21, but not one that lands on it", () => {
-    expect(settleRound([2, 0], [18, 0])?.bust).toBe(true);
-    expect(settleRound([1, 0], [18, 0])?.bust).toBe(false);
+    expect(settleRound([2, 0], [18, 0], 21)?.bust).toBe(true);
+    expect(settleRound([1, 0], [18, 0], 21)?.bust).toBe(false);
   });
 });
 
@@ -123,7 +126,7 @@ describe("LawnDartsEngine", () => {
       winningSideKey: "A",
     });
     expect(engine.state().seats[0]).toMatchObject({
-      score: LAWN_DARTS_TARGET,
+      score: 21,
       won: true,
     });
   });
@@ -150,5 +153,30 @@ describe("LawnDartsEngine", () => {
 
   it("registers its factory for LAWN_DARTS_V1", () => {
     expect(lawnDartsEngineFactory.rulesetVersionKey).toBe("LAWN_DARTS_V1");
+  });
+});
+
+describe("LAWN_DARTS_V2", () => {
+  it("wins on exactly the chosen total and busts past it", () => {
+    const nine = { ...CONFIG, playTo: 9 as const };
+    const past = play(
+      [
+        [2, 0],
+        [2, 0],
+      ],
+      nine,
+    );
+    expect(past.state().seats[0]).toMatchObject({ score: 6, busts: 1 });
+    const won = play(
+      [
+        [2, 0],
+        [1, 0],
+      ],
+      nine,
+    );
+    expect(won.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
   });
 });

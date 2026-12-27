@@ -1,6 +1,6 @@
 # Hare and Hounds
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Game type: `HARE_AND_HOUNDS`
 Entry points: standalone
 Kernel: ELIMINATION
@@ -21,9 +21,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Hare wins on arriving back at 20 | V1 | 1v1 | |
 | Catch: the Hound wins on reaching the Hare's number or beyond, checked after every dart | V1 | 1v1 | |
 | Hare wins only on a further hit on 20 | Dropped | 1v1 | Decided against, user decision 2026-10-12: the source says both "returning to 20" and "then hit 20 once more to finish the circuit"; arriving back at 20, the lap's 20th advance, wins. The "one more hit on 20" reading would make the Hare's lap 21 hits and tilt an already asymmetric game |
-| Handicap Start: the Hound starts further back, on 9 or 12 | V2+ | 1v1 | Wanted, unscheduled: a balancing switch for mixed ability that V1 does not need |
+| Handicap Start: the Hound starts further back, on 9 or 12 | V2 | 1v1 | Shipped 2026-12-27 (D0686): the Hound's start is a setting: 5, 12 or 9 |
 | Head-Start Hare: the Hare throws two or three visits before the Hound | V2+ | 1v1 | Wanted, unscheduled: a second way to balance the game |
-| Doubles-Only Advancement: only a double moves a seat on | V2+ | All | Wanted, unscheduled: a stricter hit rule V1 does not need |
+| Doubles-Only Advancement: only a double moves a seat on | V2 | All | Shipped 2026-12-27 (D0686): the hits that move a seat on are a setting |
 | Multi-Player Hounds: one Hare chased by two or more Hounds | V2+ | 2+ | Wanted, unscheduled: needs rules for the Hounds' turn order and which Hound's catch ends the game, which the source does not give |
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no game are a separate capture problem (`501.md` §Multiplayer, as implemented); the source uses the throw to pick roles, which V1 sets up directly |
 
@@ -58,11 +58,12 @@ by catching the Hare first.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (1v1) | Shown, locked |
+| Players | 2 seats (1v1) | Rules card |
 | Roles | One Hare, one Hound | Editable |
-| Hare's start | 20 | Shown, locked |
-| Hound's start | 5, one step behind the Hare | Shown, locked |
-| Darts per visit | 3 | Shown, locked |
+| Hare's start | 20 | Rules card |
+| Hound's start | 5, one step behind the Hare | Editable: 5, 12 or 9 (V2) |
+| Move on with | Any ring | Editable: any ring, or a double (V2) |
+| Darts per visit | 3 | Rules card |
 
 Roles are chosen at setup: the players pick who is the Hare. In V1 this is
 the shared who-throws-first step: the seat that throws first is the Hare. The source
@@ -122,6 +123,16 @@ ring position is *h*; the Hound's is *k* − 1.
 Only the throwing seat's own steps change in a dart, and the Hare's steps
 never close the gap, so the two wins cannot happen on the same dart.
 
+### Settings
+
+- **Handicap Start** ("Hound starts on") — the Hound starts on 12, two steps
+  behind the Hare, or on 9, three steps behind. It catches the Hare as before,
+  by standing on the Hare's number or past it, so it needs that many steps more
+  than the Hare has taken. The Hare's own finish does not change.
+- **Doubles-Only Advancement** ("Move on with: Double") — only the double of the
+  seat's number moves it on. Singles and trebles of that number do nothing. The
+  rule holds for both seats.
+
 ### Ends when
 
 One seat wins: the Hare on its 20th step, or the Hound on catching it.
@@ -135,12 +146,8 @@ thrown.
 
 ### Variants
 
-- **Handicap Start** — the Hound starts further back on the ring, on 9 or 12
-  instead of 5; the greater the skill gap, the further back.
 - **Head-Start Hare** — the Hare throws two or three visits before the Hound
   begins.
-- **Doubles-Only Advancement** — a seat moves on only with a double of its
-  number; singles and trebles do nothing.
 - **Multi-Player Hounds** — one Hare chased by two or more Hounds, each
   starting on 5 or on staggered positions; the Hare must outrun all of them,
   and the Hounds take turns in rotation with the Hare. **2+:** needs more than
@@ -187,9 +194,9 @@ Hare, each seat's steps and its visit's aim live in the kernel's per-seat
 | **Advance** | V1 | One step along the ring for each hit on the number a visit started on |
 | **Hit** | V1 | A dart in the single, double or treble of the number the seat stood on at the start of its visit |
 | **Catch** | V1 | The Hound standing on the Hare's number or beyond it; ends the game |
-| **Handicap Start** | V2+ | The Hound starts on 9 or 12 instead of 5 |
+| **Handicap Start** | V2 | The Hound starts on 9 or 12 instead of 5 |
 | **Head-Start Hare** | V2+ | The Hare throws two or three visits first |
-| **Doubles-Only Advancement** | V2+ | Only a double moves a seat on |
+| **Doubles-Only Advancement** | V2 | Only a double moves a seat on |
 | **Multi-Player Hounds** | V2+ | One Hare chased by two or more Hounds |
 | **First thrower by a throw at the bull** | Deferred | Closest dart to the bull throws first |
 

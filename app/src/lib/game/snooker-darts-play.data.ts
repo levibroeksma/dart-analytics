@@ -151,6 +151,7 @@ export function snookerDartsPlay() {
     {
       gameTypeKey: "SNOOKER_DARTS",
       rulesetVersionKey: "SNOOKER_DARTS_V1",
+      settingsVersionKey: "SNOOKER_DARTS_V2",
       isEngine: (engine): engine is SnookerDartsEngine =>
         engine instanceof SnookerDartsEngine,
       seatResult: snookerDartsSeatResult,

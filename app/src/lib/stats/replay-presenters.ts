@@ -15,7 +15,6 @@ import { knockoutResultLabel } from "@lib/game/knockout-seats";
 import { highAndLowResultLabel } from "@lib/game/high-and-low-seats";
 import { indy500VisitResult } from "@modules/game/indy-500.engine.module";
 import { goldHuntVisitResult } from "@modules/game/gold-hunt.engine.module";
-import { GOLF_DARTS_HOLES } from "@modules/game/golf-darts.engine.module";
 import { BOWLING_DARTS_FRAMES } from "@modules/game/bowling-darts.engine.module";
 import {
   NEIGHBOURS_TARGETS,
@@ -701,12 +700,12 @@ const GOLD_HUNT = seatPresenter<GoldHuntSeatState>(
 
 /**
  * Golf Darts, read off the play page: the hole the visit played, the
- * strokes its last dart banked and the thrower's nine-hole total after it;
+ * strokes its last dart banked and the thrower's total over the round after it;
  * the session line is each seat's total.
  */
 const GOLF_DARTS = seatPresenter<GolfDartsSeatState>(
   (prior, seat) => [
-    ["Hole", prior.visits >= GOLF_DARTS_HOLES ? "Playoff" : prior.hole],
+    ["Hole", prior.visits >= prior.holes ? "Playoff" : prior.hole],
     ["Strokes", seat.holeStrokes.at(-1) ?? 0],
     ["Total", seat.strokes],
   ],

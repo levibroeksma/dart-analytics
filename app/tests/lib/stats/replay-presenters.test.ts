@@ -2926,6 +2926,24 @@ describe("REPLAY_PRESENTERS.GOLF_DARTS", () => {
     ).map((cell) => (cell.kind === "value" ? cell.value : ""));
     expect(cells).toEqual(["2", "1", "2"]);
   });
+
+  it("keeps naming holes past the ninth in a round of 18", () => {
+    const long = { ...config, holes: 18 as const, innerSingle: 3 as const };
+    const engine = new GolfDartsEngine(long);
+    for (let hole = 1; hole <= 9; hole += 1)
+      for (const zone of ["DOUBLE", "OUTER_SINGLE"] as const) {
+        engine.record(dart(hole, zone));
+        engine.record(STOP);
+      }
+    const before = engine.state();
+    engine.record(dart(10, "DOUBLE"));
+    engine.record(STOP);
+    const [hole] = REPLAY_PRESENTERS.GOLF_DARTS.turn(
+      { turn: engine.facts().turns.at(-1)!, before, after: engine.state() },
+      long,
+    ).map((cell) => (cell.kind === "value" ? cell.value : ""));
+    expect(hole).toBe("10");
+  });
 });
 
 describe("REPLAY_PRESENTERS.BOWLING_DARTS", () => {

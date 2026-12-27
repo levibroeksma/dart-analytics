@@ -4,11 +4,10 @@ import Select from "@components/forms/Select.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
 import SettingLabel from "./SettingLabel.astro";
 
+// Lib
+import { factRows } from "@lib/game/setup-options";
+
 // Data
-const lockedRows = [
-  { label: "FRAMES", value: "10, tie-break frames on a tie" },
-  { label: "PINS", value: "Treble 10 · Double 9 · Inner 7 · Outer 3" },
-];
 const alleyOptions = [
   { value: null, label: "Pick a number" },
   ...Array.from({ length: 20 }, (_, index) => ({
@@ -16,24 +15,24 @@ const alleyOptions = [
     label: String(index + 1),
   })),
 ];
-const infoSection = {
+const rules = {
   title: "Bowling Darts rules",
   description:
     "Ten-pin bowling in one alley number, picked before play. A treble is 10 pins, a double 9, the inner single 7, the outer single 3; anything else is a gutter. A frame is a rack of ten pins and up to two darts: a treble first dart is a strike, two darts reaching 10 a spare. The second dart knocks down only the pins still standing, and scores 0 in the same single band as the first. A strike scores 10 plus your next two darts, a spare 10 plus your next one. The tenth frame sets a fresh rack after a strike or spare, up to three darts. Highest total wins; a tie throws extra frames. 1v1 against a guest, visual board only.",
+  facts: factRows({
+    Frames: "10, extra frames on a tie",
+    Pins: "Treble 10, double 9, inner 7, outer 3",
+  }),
 };
 ---
 
 <LockedSetupForm
   title="Bowling Darts"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
 >
-  <div
-    slot="notes"
-    class="flex flex-col gap-2"
-  >
+  <div class="flex flex-col gap-2">
     <SettingLabel text="ALLEY NUMBER" />
     <Select
       options={alleyOptions}

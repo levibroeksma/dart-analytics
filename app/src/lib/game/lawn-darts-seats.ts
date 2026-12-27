@@ -2,7 +2,7 @@ import { scoredStandings } from "@lib/game/last-standing-play";
 import type { LawnDartsSeatResult, LawnDartsStanding } from "@lib/types";
 import type { LawnDartsSeatState } from "@modules/types";
 
-/** Stored result rows as standings: the higher total first (the winner stands on 21). `names` follow the stored seat order. */
+/** Stored result rows as standings: the higher total first (the winner stands on the winning total). `names` follow the stored seat order. */
 export const lawnDartsStandings = (
   rows: readonly LawnDartsSeatResult[],
   names: readonly string[],

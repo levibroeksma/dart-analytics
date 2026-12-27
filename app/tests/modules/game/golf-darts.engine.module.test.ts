@@ -9,7 +9,11 @@ import {
 } from "@modules/game/golf-darts.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import type { DartObservation, DartZoneKey } from "@modules/types";
-import type { Seated, GolfDartsSnapshot } from "@lib/types";
+import type {
+  GolfDartsSnapshot,
+  GolfDartsV2Snapshot,
+  Seated,
+} from "@lib/types";
 
 const SEATS = [
   {
@@ -57,13 +61,13 @@ function playNine(
 
 describe("golfStrokes", () => {
   it("scores the counting dart against the hole's number", () => {
-    expect(golfStrokes(d(4), 4)).toBe(1);
-    expect(golfStrokes(t(4), 4)).toBe(2);
-    expect(golfStrokes(s(4), 4)).toBe(3);
-    expect(golfStrokes(dart(4, "INNER_SINGLE"), 4)).toBe(3);
-    expect(golfStrokes(t(20), 4)).toBe(4);
-    expect(golfStrokes(dart(25, "INNER_BULL"), 4)).toBe(4);
-    expect(golfStrokes(miss, 4)).toBe(5);
+    expect(golfStrokes(d(4), 4, 3)).toBe(1);
+    expect(golfStrokes(t(4), 4, 3)).toBe(2);
+    expect(golfStrokes(s(4), 4, 3)).toBe(3);
+    expect(golfStrokes(dart(4, "INNER_SINGLE"), 4, 3)).toBe(3);
+    expect(golfStrokes(t(20), 4, 3)).toBe(4);
+    expect(golfStrokes(dart(25, "INNER_BULL"), 4, 3)).toBe(4);
+    expect(golfStrokes(miss, 4, 3)).toBe(5);
   });
 });
 
@@ -240,5 +244,35 @@ describe("GolfDartsEngine", () => {
     const again = golfDartsEngineFactory.create(CONFIG, engine.facts());
     expect(again.state()).toEqual(engine.state());
     expect(again.state().activeParticipantRef).toBe("p2");
+  });
+});
+
+describe("GOLF_DARTS_V2", () => {
+  const config = (
+    holes: GolfDartsV2Snapshot["holes"],
+    innerSingle: GolfDartsV2Snapshot["innerSingle"] = 3,
+  ): Seated<GolfDartsV2Snapshot> => ({ holes, innerSingle, seats: SEATS });
+
+  it("prices the inner single at 4 strokes when the course says so", () => {
+    const inner = dart(1, "INNER_SINGLE");
+    expect(golfStrokes(inner, 1, 4)).toBe(4);
+    expect(golfStrokes(s(1), 1, 4)).toBe(3);
+    const engine = new GolfDartsEngine(config(9, 4));
+    engine.record(inner);
+    engine.record(STOP);
+    expect(engine.state().seats[0].strokes).toBe(4);
+  });
+
+  it.each([18, 20] as const)("plays %i holes before a winner", (holes) => {
+    const engine = new GolfDartsEngine(config(holes));
+    for (let hole = 1; hole <= holes; hole += 1) {
+      expect(engine.state()).toMatchObject({ status: "IN_PROGRESS" });
+      expect(engine.state().seats[0]).toMatchObject({ hole, holes });
+      for (const each of [d(hole), STOP, s(hole), STOP]) engine.record(each);
+    }
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
   });
 });

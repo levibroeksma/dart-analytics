@@ -1,6 +1,10 @@
 ---
 import SideWinnerSummary from "@components/layout/games/SideWinnerSummary.astro";
 
+const HOLES = "$store.game.configSnapshot?.holes";
+const FRONT = `${HOLES} !== 'BACK_NINE'`;
+const BACK = `${HOLES} !== 'FRONT_NINE'`;
+
 const STAT_ROWS = [
   { label: "Total", key: "total", hero: true, skeletonWidth: "w-10" },
   { label: "Eagles", key: "eagles" },
@@ -8,10 +12,10 @@ const STAT_ROWS = [
   { label: "Pars", key: "pars" },
   { label: "Bogeys", key: "bogeys" },
   { label: "Bonus darts", key: "bonusDarts" },
-  { label: "H1–5", key: "holes?.[0]", dense: true },
-  { label: "H6–10", key: "holes?.[1]", dense: true },
-  { label: "H11–15", key: "holes?.[2]", dense: true },
-  { label: "H16–20", key: "holes?.[3]", dense: true },
+  { label: "H1–5", key: "holes?.[0]", dense: true, showExpr: FRONT },
+  { label: "H6–10", key: "holes?.[1]", dense: true, showExpr: FRONT },
+  { label: "H11–15", key: "holes?.[2]", dense: true, showExpr: BACK },
+  { label: "H16–20", key: "holes?.[3]", dense: true, showExpr: BACK },
 ];
 ---
 

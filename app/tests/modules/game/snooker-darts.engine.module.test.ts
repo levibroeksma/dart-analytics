@@ -198,3 +198,22 @@ describe("SnookerDartsEngine", () => {
     );
   });
 });
+
+describe("SNOOKER_DARTS_V2", () => {
+  it("racks 6 reds in the short frame, then goes to the colours", () => {
+    const engine = new SnookerDartsEngine({ ...CONFIG, reds: 6 });
+    expect(engine.state().redsLeft).toEqual([1, 2, 3, 4, 5, 6]);
+    for (let red = 1; red <= 6; red += 1) {
+      engine.record(dart(red));
+      engine.record(colour(25));
+    }
+    expect(engine.state().redsLeft).toEqual([]);
+    expect(engine.state().phase).toBe("FINAL");
+  });
+
+  it("misses on a number the short frame doesn't rack", () => {
+    const engine = new SnookerDartsEngine({ ...CONFIG, reds: 6 });
+    engine.record(dart(7));
+    expect(engine.state().seats[0]).toMatchObject({ score: 0, reds: 0 });
+  });
+});

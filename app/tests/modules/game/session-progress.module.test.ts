@@ -2564,6 +2564,8 @@ describe("summarizeProgress — the settings versions of the claim-the-board gam
       "On 20",
     ],
     ["BATTLESHIP_DARTS_V2", { fleet: "SMALL" }, "First to sink 6"],
+    ["GOLF_DARTS_V2", { holes: 18, innerSingle: 3 }, "Hole 1 of 18"],
+    ["DOLF_V2", { holes: "BACK_NINE", bullBonus: true }, "Hole 11 of 19"],
     [
       "SCRAM_V2",
       { targets: "HIGH", marksToClose: 3, closingOrder: "IN_ORDER" },

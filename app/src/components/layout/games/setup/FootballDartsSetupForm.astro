@@ -1,24 +1,48 @@
 ---
 // Components
+import RangeSlider from "@components/forms/RangeSlider.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+import {
+  FOOTBALL_DARTS_GOALS_MAX,
+  FOOTBALL_DARTS_GOALS_MIN,
+} from "@lib/game/rulesets/types";
 
 // Data
-const lockedRows = [
-  { label: "GOALS TO WIN", value: "10" },
-  { label: "POSSESSION", value: "Outer or inner bull" },
-  { label: "GOAL", value: "Any double with the ball" },
-];
-const infoSection = {
+const offBoardRules = choices({
+  NOTHING: "Counts for nothing",
+  LOSES_BALL: "Loses the ball",
+});
+const rules = {
   title: "Football Darts rules",
   description:
-    "Every visit starts without the ball. Win it with a bull, outer or inner; the darts left in that visit can then score, and every double is one goal. The ball is lost when the visit ends. The first seat to 10 goals wins at once. 1v1 against a guest. Locked rules.",
+    "Every visit starts without the ball. Win it with a bull, outer or inner; the darts left in that visit can then score, and every double is one goal. The ball is lost when the visit ends, and with a dart off the board when you play it that way: that also ends the visit. The first seat to the set number of goals wins at once. 1v1 against a guest.",
+  facts: factRows({
+    "Win the ball": "Outer or inner bull",
+    Goal: "Any double with the ball",
+  }),
 };
 ---
 
 <LockedSetupForm
   title="Football Darts"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <RangeSlider
+    label="GOALS TO WIN"
+    min={FOOTBALL_DARTS_GOALS_MIN}
+    max={FOOTBALL_DARTS_GOALS_MAX}
+    ariaLabel="Goals to win"
+    x-model="settings.goalsToWin"
+  />
+  <ToggleSetting
+    label="DART OFF THE BOARD"
+    options={offBoardRules}
+    model="settings.offBoard"
+  />
+</LockedSetupForm>

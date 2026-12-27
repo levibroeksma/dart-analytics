@@ -3,6 +3,8 @@ import {
   HareAndHoundsEngine,
   foldHareAndHoundsState,
   hareAndHoundsEngineFactory,
+  houndStepsBehind,
+  movesOn,
   ringNumber,
 } from "@modules/game/hare-and-hounds.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
@@ -11,7 +13,11 @@ import type {
   DartZoneKey,
   HareAndHoundsState,
 } from "@modules/types";
-import type { HareAndHoundsSnapshot, Seated } from "@lib/types";
+import type {
+  HareAndHoundsSnapshot,
+  HareAndHoundsV2Snapshot,
+  Seated,
+} from "@lib/types";
 
 const config: Seated<HareAndHoundsSnapshot> = {
   hareStart: 20,
@@ -56,11 +62,11 @@ const hound = (state: HareAndHoundsState) => state.seats[1];
 
 describe("ringNumber", () => {
   it("walks the board clockwise; the Hound starts one step behind on 5", () => {
-    expect(ringNumber("HARE", 0)).toBe(20);
-    expect(ringNumber("HARE", 3)).toBe(4);
-    expect(ringNumber("HARE", 20)).toBe(20);
-    expect(ringNumber("HOUND", 0)).toBe(5);
-    expect(ringNumber("HOUND", 1)).toBe(20);
+    expect(ringNumber("HARE", 0, 1)).toBe(20);
+    expect(ringNumber("HARE", 3, 1)).toBe(4);
+    expect(ringNumber("HARE", 20, 1)).toBe(20);
+    expect(ringNumber("HOUND", 0, 1)).toBe(5);
+    expect(ringNumber("HOUND", 1, 1)).toBe(20);
   });
 });
 
@@ -140,5 +146,47 @@ describe("hare and hounds engine", () => {
     expect(foldHareAndHoundsState(engine.facts(), config)).toEqual(
       engine.state(),
     );
+  });
+});
+
+describe("HARE_AND_HOUNDS_V2", () => {
+  const chase = (
+    houndStart: HareAndHoundsV2Snapshot["houndStart"],
+    moveOnWith: HareAndHoundsV2Snapshot["moveOnWith"] = "ANY_RING",
+  ): Seated<HareAndHoundsV2Snapshot> => ({
+    hareStart: 20,
+    houndStart,
+    moveOnWith,
+    seats: config.seats,
+  });
+
+  it.each([
+    [5, 1],
+    [12, 2],
+    [9, 3],
+  ] as const)("starts the Hound on %i, %i behind", (start, behind) => {
+    expect(houndStepsBehind(chase(start))).toBe(behind);
+    const state = new HareAndHoundsEngine(chase(start)).state();
+    expect(hound(state)).toMatchObject({ steps: 0, number: start });
+    expect(ringNumber("HOUND", behind, behind)).toBe(20);
+  });
+
+  it("catches only once the longer gap is closed", () => {
+    const engine = new HareAndHoundsEngine(chase(12));
+    for (const each of [...pass, s(12)]) engine.record(each);
+    expect(engine.state().status).toBe("IN_PROGRESS");
+    engine.record(s(12));
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+  });
+
+  it("moves only on a double when the game asks for one", () => {
+    expect(movesOn(t(20), 20, "DOUBLE")).toBe(false);
+    expect(movesOn(dart(20, "DOUBLE"), 20, "DOUBLE")).toBe(true);
+    const engine = new HareAndHoundsEngine(chase(5, "DOUBLE"));
+    for (const each of [s(20), t(20), dart(20, "DOUBLE")]) engine.record(each);
+    expect(hare(engine.state()).steps).toBe(1);
   });
 });

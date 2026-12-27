@@ -226,3 +226,21 @@ describe("TennisDartsEngine", () => {
     expect(again.state()).toEqual(engine.state());
   });
 });
+
+describe("TENNIS_DARTS_V2 without Aces", () => {
+  it("plays on after the server's first-dart double", () => {
+    const engine = new TennisDartsEngine({ ...config(), aces: false });
+    engine.record(ace);
+    expect(engine.state()).toMatchObject({ visitDarts: 1 });
+    expect(engine.state().seats[0]).toMatchObject({ points: 0, aces: 0 });
+    engine.record(miss);
+    engine.record(miss);
+    expect(engine.state().activeParticipantRef).toBe("p2");
+  });
+
+  it("still wins the point at once with Aces on", () => {
+    const engine = new TennisDartsEngine({ ...config(), aces: true });
+    engine.record(ace);
+    expect(engine.state().seats[0]).toMatchObject({ points: 1, aces: 1 });
+  });
+});
