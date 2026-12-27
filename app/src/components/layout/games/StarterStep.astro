@@ -53,7 +53,7 @@ const ringClass =
     <Modal
       titleId="starter-step-title"
       onDismiss="cancel()"
-      class="max-w-sm flex-1"
+      class="max-w-sm flex-1 phone-wide:grid-cols-2"
       split
     >
       <div class="contents phone-wide:col-start-1 phone-wide:row-start-1 phone-wide:flex phone-wide:flex-col phone-wide:gap-2">
@@ -139,7 +139,7 @@ const ringClass =
       <template x-if="method === 'bull'">
         <div class="flex flex-1 flex-col justify-center gap-3 phone-wide:contents">
           <div
-            class="relative aspect-square w-full overflow-hidden rounded-full ring-6 ring-black/35 phone-wide:sheet-split-body phone-wide:h-full phone-wide:w-auto phone-wide:max-w-full phone-wide:place-self-center"
+            class="relative aspect-square w-full overflow-hidden rounded-full ring-6 ring-black/35 phone-wide:sheet-split-body phone-wide:w-bull-board phone-wide:place-self-center"
             :class="phase === 'enter' ? 'cursor-crosshair' : ''"
             @click="tap($event)"
           >

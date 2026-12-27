@@ -1252,6 +1252,97 @@
   left: var(--phone-side);
 }
 
+/*
+ * A page in two equal panes on a phone on its side (`phone-wide:` only). The
+ * middle row takes the height that is left; a pane scrolls in its own box.
+ */
+@utility phone-panes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+}
+
+/*
+ * A top row (back or title, a field, actions) over two panes that take the
+ * height that is left (`phone-wide:` only).
+ */
+@utility phone-title-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+/*
+ * The routine builder (`phone-wide:` only): fields, steps, issues and totals
+ * left, the exercises over the full height right. In a sheet its title takes
+ * the first row on the left.
+ */
+@utility builder-panes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 0.5rem 0.75rem;
+}
+
+@utility builder-panes-titled {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: 0.5rem 0.75rem;
+}
+
+@utility builder-fields {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+/*
+ * An opened replay (`phone-wide:` only): title, figures, turn, bars and the
+ * view switch left, the board as large as the height allows right.
+ */
+@utility replay-panes {
+  grid-template-columns: minmax(0, 1fr) min(50%, 100dvh - 4rem);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+}
+
+/* Two or more seats' figures: names, then four columns as wide as their text. */
+@utility replay-figures {
+  grid-template-columns: minmax(0, 1fr) repeat(4, auto);
+}
+
+/* An opened analysis card (`phone-wide:` only): figure left, its rows right. */
+@utility analysis-panes {
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem 1.25rem;
+
+  @media (width < 43.75rem) {
+    grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+  }
+}
+
+/* The bug report (`phone-wide:` only): title, place and details left, text right. */
+@utility report-panes {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.75rem 1.25rem;
+}
+
+/* The chosen row of a list. */
+@utility picked {
+  @apply bg-linear-to-b from-accent/18 to-accent/4 ring-1 ring-accent/45 ring-inset;
+}
+
+/* Setup controls: smaller toggle labels in half the width of a small phone. */
+@utility setting-fields {
+  & [data-toggle-value] > button {
+    @apply phone-wide-narrow:px-0.5 phone-wide-narrow:text-xs;
+  }
+}
+
+/* The bull-off board on a phone on its side: even room up to the sheet's edge. */
+@utility w-bull-board {
+  width: min(100% - 2.5rem, 100dvh - 7rem);
+}
+
 @utility w-phone-rail {
   width: var(--phone-rail);
 }
@@ -1970,6 +2061,7 @@
 
   .filter-chip {
     @apply glass-button inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-150;
+    @apply phone-wide-narrow:h-8 phone-wide-narrow:px-2.5 phone-wide-narrow:text-xs;
   }
 
   .filter-track-option {

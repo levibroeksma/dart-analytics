@@ -39,19 +39,21 @@ const drawn = `!loading && error === null${openPicture === "hidden" ? " && !open
 const stacked = openPicture === "below";
 
 // Styles
-const headClass = `open ? '${stacked ? "flex-col items-stretch" : "items-center"}' : 'min-h-32 items-center'`;
-const pictureClass = "open ? '' : 'w-32'";
+const headClass = `open ? '${stacked ? "flex-col items-stretch" : "items-center"} phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:flex-col phone-wide:items-start phone-wide:justify-start phone-wide:gap-3' : 'min-h-32 items-center'`;
+const pictureClass = "open ? 'phone-wide:self-center' : 'w-32'";
 const skeleton =
   "loading ? 'animate-pulse rounded-md bg-skeleton text-transparent' : ''";
 ---
 
 <div
   class="flex flex-col gap-2"
+  :class="open && 'phone-wide:contents'"
   x-data={`${factory}()`}
   x-show={shown}
   x-cloak
 >
   <ErrorAlert
+    class="phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end"
     showExpr="error !== null"
     textExpr="error"
   />
@@ -59,13 +61,16 @@ const skeleton =
     class="flex gap-4"
     :class={headClass}
   >
-    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div
+      class="flex min-w-0 flex-1 flex-col gap-1.5"
+      :class="open && 'phone-wide:flex-none'"
+    >
       <span class="font-mono text-eyebrow font-semibold text-muted-foreground">
         {title}
       </span>
       <span
         class="font-display leading-tight"
-        :class="headline.length > 12 ? 'text-lg phone-wide:text-sm/6' : 'text-2xl'"
+        :class="headline.length > 12 ? (open ? 'text-lg text-balance' : 'text-lg phone-wide:text-sm/6') : 'text-2xl'"
       >
         <span
           class="inline-block h-lh w-20 animate-pulse rounded-md bg-skeleton align-top"
@@ -100,7 +105,7 @@ const skeleton =
     ></div>
   </div>
   <div
-    class="flex flex-col gap-2"
+    class="flex flex-col gap-2 phone-wide:col-start-2 phone-wide:row-start-2 phone-wide:min-h-0 phone-wide:overflow-y-auto phone-wide:rounded-xl"
     x-show="open"
     x-cloak
   >

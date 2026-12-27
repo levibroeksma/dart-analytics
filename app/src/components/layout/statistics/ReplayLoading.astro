@@ -1,0 +1,60 @@
+---
+/**
+ * Loading blocks of a replay on a phone on its side, each in the cell of
+ * `SessionReplay`'s grid that its loaded part takes. Board and switch are real.
+ * @param {{ value: string; label: string }[]} boardViews The view switch's options
+ */
+import DartBoard from "@components/ui/DartBoard.astro";
+import Toggle from "@components/layout/games/setup/Toggle.astro";
+
+interface Props {
+  boardViews: { value: string; label: string }[];
+}
+
+// Props
+const { boardViews }: Props = Astro.props;
+
+// Data
+const tiles = Array(4).fill(0);
+const bars = Array(10).fill(0);
+---
+
+<div
+  class="hidden phone-wide:contents"
+  aria-hidden="true"
+>
+  <div class="flex flex-col gap-1.5 phone-wide:col-start-1 phone-wide:row-start-1">
+    <div class="h-4.5 w-24 animate-pulse rounded bg-white/12"></div>
+    <div class="h-2.5 w-36 animate-pulse rounded bg-white/12"></div>
+  </div>
+  <div class="grid grid-cols-4 gap-2 phone-wide:col-start-1 phone-wide:row-start-2 phone-wide-narrow:gap-1">
+    {tiles.map(() => (
+      <div class="inset-well flex h-12.5 flex-col justify-center gap-1.5 rounded-xl px-2.5">
+        <div class="h-4 w-9 animate-pulse rounded bg-white/12" />
+        <div class="h-2 w-full animate-pulse rounded bg-white/12" />
+      </div>
+    ))}
+  </div>
+  <div class="inset-well flex h-15 flex-col items-center justify-center gap-1.5 rounded-xl phone-wide:col-start-1 phone-wide:row-start-3">
+    <div class="h-2.5 w-24 animate-pulse rounded bg-white/12"></div>
+    <div class="h-5 w-36 animate-pulse rounded bg-white/12"></div>
+  </div>
+  <div class="flex min-h-0 flex-col gap-1 phone-wide:col-start-1 phone-wide:row-start-4">
+    <div class="flex justify-between">
+      <div class="h-3 w-10 animate-pulse rounded bg-white/12"></div>
+      <div class="h-3 w-5 animate-pulse rounded bg-white/12"></div>
+    </div>
+    <div class="flex min-h-0 flex-1 items-end gap-0.5">
+      {bars.map(() => (
+        <div class="h-2/5 flex-1 animate-pulse rounded-t-xs bg-white/12" />
+      ))}
+    </div>
+  </div>
+  <DartBoard class="dartboard-accent w-full phone-wide:col-start-2 phone-wide:row-span-full phone-wide:self-center" />
+  <Toggle
+    orientation="horizontal"
+    options={boardViews}
+    x-model="$store.replay.boardView"
+    class="w-full shrink-0 phone-wide:col-start-1 phone-wide:row-start-5 phone-wide:h-11"
+  />
+</div>

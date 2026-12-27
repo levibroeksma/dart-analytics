@@ -7,15 +7,15 @@
  */
 ---
 
-<div class="flex flex-col gap-2">
-  <span class="section-eyebrow pt-2.5">Steps</span>
-  <ol class="glass flex flex-col rounded-2xl px-4 shadow-none">
+<div class="flex flex-col gap-2 phone-wide:col-start-2 phone-wide:row-span-full phone-wide:min-h-0">
+  <span class="section-eyebrow pt-2.5 phone-wide:hidden">Steps</span>
+  <ol class="glass flex flex-col rounded-2xl px-4 shadow-none phone-wide:overflow-y-auto">
     <template
       x-for="(step, index) in routine.steps"
       :key="index"
     >
       <li
-        class="flex gap-3 py-3.5"
+        class="flex gap-3 py-3.5 phone-wide:py-2.5"
         :class="index === 0 ? '' : 'border-t border-border'"
       >
         <span

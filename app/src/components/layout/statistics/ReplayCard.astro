@@ -31,7 +31,7 @@ import PlayIcon from "@icons/play-rounded.svg";
 <GrowingCard
   surfaceClass="gap-2"
   closedClass="inset-well h-16 justify-center rounded-xl pr-3 pl-4"
-  openClass="glass-overlay rounded-2xl p-4"
+  openClass="glass-overlay rounded-2xl p-4 phone-wide:overflow-hidden"
   @expand={`$store.replay.open(${sessionIdExpr})`}
 >
   <div

@@ -57,6 +57,10 @@ describe("cn", () => {
     expect(
       cn("px-4 left-0 w-full", "px-beside-menu left-safe w-phone-rail"),
     ).toBe("px-beside-menu left-safe w-phone-rail");
+    expect(cn("w-full phone-title-row", "builder-panes-titled")).toBe(
+      "w-full builder-panes-titled",
+    );
+    expect(cn("w-full", "w-bull-board")).toBe("w-bull-board");
     expect(cn("grid-cols-2", "grid-cols-setting", "grid-cols-tile")).toBe(
       "grid-cols-tile",
     );

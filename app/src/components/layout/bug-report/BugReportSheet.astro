@@ -21,6 +21,9 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
 import CrossIcon from "@icons/cross.svg";
 import PlusIcon from "@icons/plus.svg";
 
+// Lib
+import { cn } from "@client/cn";
+
 // Data
 const maxLength = 2000;
 
@@ -41,6 +44,8 @@ const introClass = "text-pretty text-sm text-muted-foreground";
     <Modal
       titleId="bug-report-title"
       onDismiss="close()"
+      headerClass="phone-wide:col-start-1 phone-wide:row-start-1 phone-wide:items-start phone-wide:gap-1 phone-wide:text-left"
+      class="phone-wide:grid phone-wide:h-full phone-wide:max-h-none phone-wide:max-w-192 phone-wide:report-panes phone-wide:overflow-hidden"
     >
       <h2
         slot="header"
@@ -57,11 +62,11 @@ const introClass = "text-pretty text-sm text-muted-foreground";
       </p>
 
       <div
-        class="flex flex-col gap-3 transition-opacity duration-150"
+        class="flex flex-col gap-3 transition-opacity duration-150 phone-wide:contents"
         :class="loading && 'opacity-40'"
         :inert="loading"
       >
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-2 phone-wide:col-start-1 phone-wide:row-start-2">
           <span class={labelClass}>Where</span>
           <Select
             optionsExpr="options"
@@ -70,7 +75,7 @@ const introClass = "text-pretty text-sm text-muted-foreground";
           />
         </div>
 
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-2 phone-wide:col-start-2 phone-wide:row-span-3 phone-wide:row-start-1 phone-wide:min-h-0">
           <label
             for="bug-report-description"
             class={labelClass}
@@ -86,13 +91,14 @@ const introClass = "text-pretty text-sm text-muted-foreground";
           <TextArea
             id="bug-report-description"
             placeholder="What did you do, what happened, and what did you expect?"
+            class="phone-wide:min-h-0 phone-wide:flex-1"
             maxlength={maxLength}
             x-model="description"
           />
         </div>
 
-        <div class="flex flex-col gap-2">
-          <span class={labelClass}>
+        <div class="flex flex-col gap-2 phone-wide:col-start-2 phone-wide:row-start-4">
+          <span class={cn(labelClass, "phone-wide:sr-only")}>
             Screenshot
             <span class={hintClass}>optional</span>
           </span>
@@ -107,7 +113,7 @@ const introClass = "text-pretty text-sm text-muted-foreground";
             variant="dashed"
             title="Add a screenshot"
             loadingExpr="false"
-            class="h-13 rounded-xl"
+            class="h-13 rounded-xl phone-wide:h-11"
             x-show="!screenshot"
             x-cloak
             @click="$refs.file.click()"
@@ -118,12 +124,12 @@ const introClass = "text-pretty text-sm text-muted-foreground";
             />
           </Button>
           <div
-            class="field-inset flex h-16 items-center gap-3 rounded-xl p-2"
+            class="field-inset flex h-16 items-center gap-3 rounded-xl p-2 phone-wide:h-11 phone-wide:px-2 phone-wide:py-1"
             x-show="screenshot"
             x-cloak
           >
             <img
-              class="h-12 w-9 shrink-0 rounded-lg object-cover"
+              class="h-12 w-9 shrink-0 rounded-lg object-cover phone-wide:h-9 phone-wide:w-7"
               alt=""
               :src="screenshot && 'data:image/jpeg;base64,' + screenshot.base64"
             />
@@ -154,7 +160,7 @@ const introClass = "text-pretty text-sm text-muted-foreground";
         </div>
       </div>
 
-      <div class="field-inset mt-1 shrink-0 rounded-xl px-4">
+      <div class="field-inset mt-1 shrink-0 rounded-xl px-4 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:mt-0 phone-wide:max-h-full phone-wide:self-start phone-wide:overflow-y-auto">
         <Button
           variant="ghost"
           loadingExpr="false"
@@ -194,20 +200,25 @@ const introClass = "text-pretty text-sm text-muted-foreground";
         </div>
       </div>
 
-      <ErrorAlert class="shrink-0" />
+      <ErrorAlert class="shrink-0 phone-wide:z-10 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:self-end phone-wide:bg-surface" />
 
-      <SheetActions slot="footer">
+      <SheetActions
+        slot="footer"
+        class="phone-wide:col-start-1 phone-wide:row-start-4"
+      >
         <Button
           variant="sheet-muted"
           title="Cancel"
           loadingExpr="false"
           grow
+          class="phone-wide:h-11"
           :disabled="loading"
           @click="close()"
         />
         <Button
           variant="sheet-raised"
           grow
+          class="phone-wide:h-11"
           :disabled="!canSend"
           @click="send()"
         >

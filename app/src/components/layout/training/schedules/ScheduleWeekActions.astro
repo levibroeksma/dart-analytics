@@ -1,0 +1,40 @@
+---
+/**
+ * The buttons under the picked schedule's week in `ScheduleBrowser`: Edit, and
+ * Use this week or, for the schedule in use, Stop using.
+ */
+import Button from "@components/forms/Button.astro";
+---
+
+<div class="flex gap-2 pt-2">
+  <Button
+    title="Edit"
+    variant="sheet-raised"
+    grow
+    class="h-10 rounded-button text-sm"
+    loadingExpr="false"
+    :disabled="!selected()"
+    @click="navigate(editHref(selected()))"
+  />
+  <Button
+    title="Use this week"
+    grow
+    class="h-10 rounded-button py-0"
+    x-show="!selected()?.isActive"
+    x-cloak
+    :disabled="!selected() || busyId !== null"
+    loadingExpr="busyId !== null"
+    @click="activate(selected())"
+  />
+  <Button
+    title="Stop using"
+    variant="secondary"
+    grow
+    class="h-10 rounded-button py-0"
+    x-show="selected()?.isActive"
+    x-cloak
+    :disabled="busyId !== null"
+    loadingExpr="busyId !== null"
+    @click="deactivate(selected())"
+  />
+</div>

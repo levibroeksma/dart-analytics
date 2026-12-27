@@ -7,8 +7,9 @@ import { listRoutines } from "@client/api/routines";
 import { SessionApiError } from "@client/api/sessions";
 import { MAX_SCHEDULE_NAME_LENGTH } from "@routes/schedules/types";
 import { scheduleIdFromLocation } from "./schedule-route";
-import { weekdayNames } from "./today";
+import { isoWeekday } from "./today";
 import { formatScheduleIssues } from "./schedule-issues";
+import { scheduleWeekMethods } from "./schedule-week";
 import type { RoutineSummaryData } from "@client/api/types";
 import type {
   ScheduleEditorContext,
@@ -17,7 +18,6 @@ import type {
 } from "./types";
 
 const DAY_COUNT = 7;
-const WEEKDAY_LABELS = weekdayNames();
 
 function restRows(): ScheduleEditorRow[] {
   return Array.from({ length: DAY_COUNT }, (_, index) => ({
@@ -28,6 +28,8 @@ function restRows(): ScheduleEditorRow[] {
 
 /** `scheduleEditor`'s methods; each reads its instance through `this`. */
 const scheduleEditorMethods = {
+  ...scheduleWeekMethods,
+
   navigate(path: string) {
     globalThis.location.href = path;
   },
@@ -79,10 +81,6 @@ const scheduleEditorMethods = {
         label: this.routineLabel(routine),
       })),
     ];
-  },
-
-  weekdayLabel(index: number): string {
-    return WEEKDAY_LABELS[index] ?? "";
   },
 
   nameValid(this: ScheduleEditorContext): boolean {
@@ -159,6 +157,7 @@ export function scheduleEditor(mode: "create" | "edit") {
     name: "",
     rows: restRows(),
     routines: [] as RoutineSummaryData[],
+    selectedIndex: isoWeekday(new Date()) - 1,
     maxNameLength: MAX_SCHEDULE_NAME_LENGTH,
     ...scheduleEditorMethods,
   };

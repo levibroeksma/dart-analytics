@@ -21,9 +21,8 @@ import ExpandingModal from "@components/ui/ExpandingModal.astro";
 import Button from "@components/forms/Button.astro";
 import SheetActions from "@components/ui/SheetActions.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
-
-// Icons
-import CheckIcon from "@icons/check.svg";
+import ScheduleDayRoutines from "./ScheduleDayRoutines.astro";
+import ScheduleWeekList from "./ScheduleWeekList.astro";
 
 // Data
 const title = "My schedule";
@@ -42,13 +41,15 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
     toggleLabelClosed={title}
     toggleLabelOpen="Close"
     overline="Training"
+    overlineClass="phone-wide:hidden"
     detached
     split
+    titleRow
   >
     <div class="shrink-0 space-y-6 phone-wide:contents phone-wide:space-y-0">
-      <ErrorAlert class="phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-center" />
+      <ErrorAlert class="phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface" />
       <div
-        class="inset-well grid grid-cols-7 gap-1.5 rounded-full p-1.5 phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:gap-0.5 phone-wide:self-start phone-wide:p-1"
+        class="inset-well grid grid-cols-7 gap-1.5 rounded-full p-1.5 phone-wide:hidden"
         role="group"
         aria-label="Day to edit"
       >
@@ -73,61 +74,13 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
         </template>
       </div>
 
-      <section class="flex flex-col gap-2.5 phone-wide:sheet-split-body phone-wide:min-h-0 phone-wide:overflow-y-auto">
-        <div class="flex items-center justify-between px-1">
-          <h2
-            class="font-display text-control text-foreground"
-            x-text="selectedDayLabel()"
-          ></h2>
-          <span
-            class="font-mono text-eyebrow font-semibold uppercase text-muted"
-            x-text="hasRoutine(selectedIndex) ? '1 routine' : 'Rest'"
-          ></span>
-        </div>
-        <ul class="flex flex-col gap-2">
-          <template
-            x-for="routine in routines"
-            :key="routine.routineId"
-          >
-            <li>
-              <button
-                type="button"
-                class="flex h-16 w-full phone-wide:h-13 cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 text-left"
-                :class="isRoutineSelected(routine) ? 'bg-linear-to-b from-accent/18 to-accent/4 ring-1 ring-inset ring-accent/45' : 'inset-well'"
-                :aria-pressed="isRoutineSelected(routine)"
-                @click="toggleRoutine(routine)"
-              >
-                <span class="flex min-w-0 flex-col gap-1">
-                  <span
-                    class="truncate font-display text-sm"
-                    :class="isRoutineSelected(routine) ? 'text-foreground' : 'text-soft-foreground'"
-                    x-text="routine.routineName"
-                  ></span>
-                  <span
-                    class="font-mono text-eyebrow font-semibold uppercase text-muted"
-                    x-text="`${routine.totalMinutes} min · ${routine.stepCount} ${routine.stepCount === 1 ? 'step' : 'steps'}`"
-                  ></span>
-                </span>
-                <span
-                  class="flex size-6 shrink-0 items-center justify-center rounded-full"
-                  :class="isRoutineSelected(routine) ? 'bg-accent text-accent-foreground' : 'border-medium border-white/20'"
-                >
-                  <span
-                    class="flex"
-                    x-show="isRoutineSelected(routine)"
-                    x-cloak
-                  >
-                    <CheckIcon class="size-3.5" />
-                  </span>
-                </span>
-              </button>
-            </li>
-          </template>
-        </ul>
-      </section>
+      <div class="phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:grid phone-wide:min-h-0 phone-wide:grid-cols-2 phone-wide:gap-3">
+        <ScheduleWeekList class="inset-well" />
+        <ScheduleDayRoutines shownExpr={openExpr} />
+      </div>
 
       <ul
-        class="text-xs text-error phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end"
+        class="text-xs text-error phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface phone-wide:rounded-md phone-wide:p-2"
         x-show="serverIssues.length > 0"
         x-cloak
       >
@@ -140,18 +93,19 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
       </ul>
 
       <p
-        class="text-xs text-muted-foreground phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end"
+        class="text-xs text-muted-foreground phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:self-center phone-wide:text-right"
         x-show="!loading && !canSave() && !saving"
         x-cloak
       >
         Assign a routine to at least one day to save.
       </p>
 
-      <SheetActions class="phone-wide:col-start-1 phone-wide:row-start-3">
+      <SheetActions class="phone-wide:col-start-3 phone-wide:row-start-1">
         <Button
           title="Cancel"
           variant="sheet-muted"
           grow
+          class="phone-wide:h-10 phone-wide:rounded-button phone-wide:text-sm"
           loadingExpr="false"
           @click={close}
         />
@@ -159,6 +113,7 @@ const saveAndClose = `(await save()) && (${openExpr} = false)`;
           title="Save"
           variant="sheet-raised"
           grow
+          class="phone-wide:h-10 phone-wide:rounded-button phone-wide:text-sm"
           :disabled="!canSave()"
           loadingExpr="saving"
           @click={saveAndClose}
