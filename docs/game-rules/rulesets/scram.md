@@ -1,6 +1,6 @@
 # Scram
 
-Current version: V1 (shipped 2026-12-18)
+Current version: V2 (shipped 2026-12-27)
 Game type: `SCRAM`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -25,9 +25,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Equal Scorer totals: reported as a tie, no winner | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
 | Scram Cricket (dolfdarts' second page for this same game) | Dropped | All | Decided against as a separate game: its Stopper/Scorer rules, 21 targets and one-hit close are identical to Scram's; only its tiebreak differs (see Tiebreak by a bull throw). Kept so it is not re-proposed as its own file |
-| Multi-Mark Scram | V2+ | All | Wanted, unscheduled: several marks to close is a rule switch V1 does not need, and the source gives "two or three" without choosing; its Scram Cricket page names the three-mark form Triple-Close Scram |
-| Cricket-Numbers Scram | V2+ | All | Wanted, unscheduled: a shorter target set is a rule switch V1 does not need |
-| Quick Scram | V2+ | All | Wanted, unscheduled: closing in ascending order is a rule switch V1 does not need |
+| Multi-Mark Scram | V2 | All | Shipped 2026-12-27 (D0686): the marks to close are a setting: 1, 2 or 3 |
+| Cricket-Numbers Scram | V2 | All | Shipped 2026-12-27 (D0686): the target set is a setting |
+| Quick Scram | V2 | All | Shipped 2026-12-27 (D0686): the closing order is a setting |
 | Three-Player Scram | V2+ | 2+ | Wanted, unscheduled: one Stopper and two Scorers needs three seats and a round-by-round winner rule the source states in one line (see Open questions) |
 | Team Scram | Deferred | 2+ | Blocked on: a session allows one seat per side; 2v2 is rejected (`app/src/services/session-seats.service.ts#Only one seat per side`) |
 | Tiebreak phase | Deferred | 1v1 | Blocked on: one extra phase yields one Scorer total, so the source leaves who wins it undefined (see Open questions) |
@@ -68,11 +68,12 @@ once; only Scorer points count.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
+| Players | 2 seats | Rules card |
 | First Stopper | Whoever throws first | Starter step |
-| Targets | 1–20 and the bull | Shown, locked |
-| Marks to close | 1 | Shown, locked |
-| Phases | 2 | Shown, locked |
+| Targets | 1–20 and the bull | Editable: all 21, or 15–20 and the bull (V2) |
+| Marks to close | 1 | Editable: 1, 2 or 3 (V2) |
+| Closing order | Any order | Editable: any order or in order (V2) |
+| Phases | 2 | Rules card |
 
 A new ruleset has no entry in `SEAT_CAPS` and defaults to one seat
 (`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`); Scram needs an entry of 2
@@ -112,6 +113,19 @@ Stopper always throws first.
 - After phase 1 the seats swap roles, the board is wiped to all open, and
   phase 2 plays the same way.
 
+### Settings
+
+- **Cricket-Numbers Scram** ("15–20 and bull") — only 15, 16, 17, 18, 19, 20 and
+  the bull are in play. A dart on any other number neither closes nor scores, and
+  the phase ends when those seven are closed.
+- **Multi-Mark Scram** — the Stopper needs two or three marks on a target. A
+  single or an outer bull is 1 mark, a double or an inner bull 2, a treble 3;
+  marks beyond the last one are lost. The Scorer scores on a target until it is
+  closed. With one mark any dart closes, as in V1.
+- **Quick Scram** ("In order") — the Stopper closes from low to high, the bull
+  last; a dart on any other target marks nothing. The Scorer still scores on
+  every open target.
+
 ### Ends when
 
 Phase 2 ends. Nothing else bounds the game; a phase has no visit limit and
@@ -132,14 +146,6 @@ tie with no winner; V1 has no tiebreak.
 - **Scram Cricket** — not a variant: the source's second page describes the
   same game. Its "Cricket" is only a name; its target set is all 21, the same
   as Scram's. Its own variation "Cricket Scram" is **Cricket-Numbers Scram**.
-- **Multi-Mark Scram** — the Stopper needs several marks to close a number
-  (a double counts two, a treble three), as Cricket does. The source says "two
-  or three" marks; the number is an open question. The source's Scram Cricket
-  page names the three-mark form **Triple-Close Scram**.
-- **Cricket-Numbers Scram** — only 15, 16, 17, 18, 19, 20 and the bull are in
-  play. The phase ends when those seven are closed.
-- **Quick Scram** — the Stopper must close in order 1, 2 … 20, then the bull;
-  a dart on any other number closes nothing.
 - **Three-Player Scram** — one Stopper, two Scorers who compete; three rounds,
   each seat Stopper once. The source's winner rule is "the Scorer with the
   highest single-round total across all rounds".
@@ -188,9 +194,9 @@ dart shell.
 | **Stopper and Scorer roles** | V1 | Stopper closes numbers; Scorer scores on open ones; each seat plays both, once |
 | **Phase ends the moment the last target closes** | V1 | One run of the board, ending at once on the closing dart |
 | **Scram Cricket** | Dropped | The source's second page for this same game; not a variant |
-| **Multi-Mark Scram** | V2+ | Several marks to close a number; doubles count two, trebles three |
-| **Cricket-Numbers Scram** | V2+ | Only 15–20 and the bull are in play |
-| **Quick Scram** | V2+ | Numbers must be closed in ascending order |
+| **Multi-Mark Scram** | V2 | Several marks to close a number; doubles count two, trebles three |
+| **Cricket-Numbers Scram** | V2 | Only 15–20 and the bull are in play |
+| **Quick Scram** | V2 | Numbers must be closed in ascending order |
 | **Three-Player Scram** | V2+ | One Stopper, two competing Scorers |
 | **Team Scram** | Deferred | Teams alternate visits |
 | **Tiebreak phase** | Deferred | One extra phase on equal totals, roles by coin flip |
@@ -209,7 +215,7 @@ dart shell.
 - ~~Does the phase end mid-visit when the Stopper's dart closes the last
   target?~~ Resolved 2026-12-18 by the owner: yes, the phase ends on the
   closing dart and the rest of that visit is not thrown.
-- Multi-Mark Scram: two marks or three? The source says "two or three".
+- ~~Multi-Mark Scram: two marks or three? The source says "two or three".~~ **Resolved** (V2): both; the marks are a setting.
 - Three-Player Scram: how is "the highest single-round total across all
   rounds" decided if two Scorers tie, and is it one total per round or per
   seat?

@@ -4,6 +4,7 @@ import {
   WarfareEngine,
   foldWarfareState,
   warfareEngineFactory,
+  warfareHit,
 } from "@modules/game/warfare.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import type {
@@ -141,5 +142,58 @@ describe("warfare engine", () => {
   it("folds the same state from its own facts", () => {
     const engine = engineAfter([s(11), s(20), bull, t(14)]);
     expect(foldWarfareState(engine.facts(), config())).toEqual(engine.state());
+  });
+});
+
+describe("Warfare V2", () => {
+  const rules = (lives: 1 | 3, hits: "ANY_RING" | "DOUBLE_TREBLE") => ({
+    soldiers: 10 as const,
+    playerArmy: "TOP" as const,
+    seats: SEATS,
+    lives,
+    hits,
+  });
+  const played = (
+    darts: DartObservation[],
+    chosen: ReturnType<typeof rules>,
+  ) => {
+    const engine = new WarfareEngine(chosen);
+    for (const each of darts) engine.record(each);
+    return engine;
+  };
+
+  it("reads a dart's worth from the lives and the counting rings", () => {
+    const worth = (lives: 1 | 3, hits: "ANY_RING" | "DOUBLE_TREBLE") =>
+      [s(11), dart(11, "DOUBLE"), t(11), bull, miss].map((each) =>
+        warfareHit(each, { lives, hits }),
+      );
+    expect(worth(1, "ANY_RING")).toEqual([1, 1, 1, 0, 0]);
+    expect(worth(3, "ANY_RING")).toEqual([1, 2, 3, 0, 0]);
+    expect(worth(1, "DOUBLE_TREBLE")).toEqual([0, 1, 1, 0, 0]);
+    expect(worth(3, "DOUBLE_TREBLE")).toEqual([0, 2, 3, 0, 0]);
+  });
+
+  it("takes a soldier once its three lives are gone", () => {
+    const engine = played(
+      [s(11), dart(11, "DOUBLE"), s(14)],
+      rules(3, "ANY_RING"),
+    );
+    expect(seatB(engine.state()).alive).not.toContain(11);
+    expect(seatB(engine.state()).lives[14]).toBe(2);
+    expect(seatA(engine.state()).taken).toBe(1);
+  });
+
+  it("counts friendly fire only when an own soldier falls", () => {
+    const engine = played([s(20), miss, miss], rules(3, "ANY_RING"));
+    expect(seatA(engine.state())).toMatchObject({ friendlyFire: 0 });
+    expect(seatA(engine.state()).lives[20]).toBe(2);
+    const fallen = played([t(20), miss, miss], rules(3, "ANY_RING"));
+    expect(seatA(fallen.state())).toMatchObject({ friendlyFire: 1 });
+    expect(seatA(fallen.state()).alive).toHaveLength(9);
+  });
+
+  it("ignores singles when only doubles and trebles count", () => {
+    const engine = played([s(11), t(14), miss], rules(1, "DOUBLE_TREBLE"));
+    expect(seatB(engine.state()).alive).toHaveLength(9);
   });
 });

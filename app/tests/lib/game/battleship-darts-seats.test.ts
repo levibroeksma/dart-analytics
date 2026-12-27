@@ -50,6 +50,14 @@ describe("Battleship Darts seats", () => {
     ]);
   });
 
+  it("ranks a small fleet's winner first on six ships", () => {
+    const [first] = battleshipDartsStandings(
+      [row("A", 5, false), row("B", 6, true)],
+      ["Ann", "Ben"],
+    );
+    expect([first.name, first.winner]).toEqual(["Ben", true]);
+  });
+
   it("reads the hit rate as a whole percentage, a dash before any dart", () => {
     expect(hitRateLabel({ hits: 12, darts: 30 })).toBe("40%");
     expect(hitRateLabel({ hits: 0, darts: 0 })).toBe("–");

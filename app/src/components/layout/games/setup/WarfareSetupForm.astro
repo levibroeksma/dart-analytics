@@ -3,34 +3,37 @@
 import Select from "@components/forms/Select.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
 import SettingLabel from "./SettingLabel.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
 
 // Data
-const lockedRows = [
-  { label: "SOLDIERS", value: "10 an army" },
-  { label: "TO WIN", value: "Take all ten enemy soldiers" },
-];
-const armyOptions = [
-  { value: "TOP", label: "Top half" },
-  { value: "BOTTOM", label: "Bottom half" },
-];
-const infoSection = {
+const armyOptions = choices({ TOP: "Top half", BOTTOM: "Bottom half" });
+const livesOptions = choices({ 1: "1", 3: "3" });
+const hitRules = choices({
+  ANY_RING: "Any ring",
+  DOUBLE_TREBLE: "Double, treble",
+});
+const rules = {
   title: "Warfare rules",
   description:
-    "The board splits into two armies of ten numbers, top and bottom. A dart in any ring of an enemy number eliminates that soldier; a dart in your own number eliminates your own (friendly fire). Bulls and eliminated numbers do nothing. The army that loses its last soldier loses at once, even to its own dart. 1v1 against a guest; your guest holds the other army. Locked rules.",
+    "The board splits into two armies of ten numbers, top and bottom. A dart in an enemy number hits that soldier; a dart in your own number hits your own. With three lives a single takes one life, a double two and a treble three. Bulls and fallen numbers do nothing. The army that loses its last soldier loses at once, even to its own dart. 1v1 against a guest; your guest holds the other army.",
+  facts: factRows({
+    Army: "Ten numbers, ten soldiers",
+    "Friendly fire": "Hits your own soldiers too",
+    "Three lives": "Single takes 1, double 2, treble 3",
+  }),
 };
 ---
 
 <LockedSetupForm
   title="Warfare"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
 >
-  <div
-    slot="notes"
-    class="flex flex-col gap-2"
-  >
+  <div class="flex flex-col gap-2">
     <SettingLabel text="YOUR ARMY" />
     <Select
       options={armyOptions}
@@ -38,4 +41,14 @@ const infoSection = {
       ariaLabel="Your army"
     />
   </div>
+  <ToggleSetting
+    label="LIVES PER SOLDIER"
+    options={livesOptions}
+    model="settings.lives"
+  />
+  <ToggleSetting
+    label="HITS THAT COUNT"
+    options={hitRules}
+    model="settings.hits"
+  />
 </LockedSetupForm>

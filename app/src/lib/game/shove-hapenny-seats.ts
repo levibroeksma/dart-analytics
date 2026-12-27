@@ -1,7 +1,6 @@
 import { scoredStandings } from "@lib/game/last-standing-play";
 import {
   MARKS_TO_CLOSE_BED,
-  SHOVE_HAPENNY_BEDS,
   closedBeds,
 } from "@modules/game/shove-hapenny.engine.module";
 import type { ShoveHapennySeatResult, ShoveHapennyStanding } from "@lib/types";
@@ -10,9 +9,6 @@ import type { ShoveHapennySeatState } from "@modules/types";
 /** Guests Shove Ha'penny seats beside the owner: exactly one (two seats, `shove-hapenny.md` §Config & presets). */
 export const SHOVE_HAPENNY_MIN_GUESTS = 1;
 export const SHOVE_HAPENNY_MAX_GUESTS = 1;
-
-/** Marks that close every bed: three on each of the nine. */
-export const SHOVE_HAPENNY_FULL_MARKS = SHOVE_HAPENNY_BEDS * MARKS_TO_CLOSE_BED;
 
 /** Marks on a seat's beds, its own and the ones gifted to it. */
 export const bedMarks = (seat: Pick<ShoveHapennySeatState, "marks">): number =>
@@ -30,12 +26,13 @@ export function shoveHapennySeatResult(
     gifted: seat.gifted,
     lost: seat.lost,
     darts: seat.darts,
+    beds: seat.marks.length,
   };
 }
 
 /**
  * Stored result rows as standings, furthest first: beds closed, then marks;
- * the seat that closed all nine wins. `names` follow the stored seat order.
+ * the seat that closed them all wins. `names` follow the stored seat order.
  */
 export function shoveHapennyStandings(
   rows: readonly ShoveHapennySeatResult[],
@@ -44,10 +41,10 @@ export function shoveHapennyStandings(
   return scoredStandings(
     rows,
     names,
-    (row) => row.closed * (SHOVE_HAPENNY_FULL_MARKS + 1) + row.marks,
+    (row) => row.closed * (row.beds * MARKS_TO_CLOSE_BED + 1) + row.marks,
   ).map((row) => ({
     ...row,
-    closedLabel: `${row.closed}/${SHOVE_HAPENNY_BEDS}`,
-    marksLabel: `${row.marks}/${SHOVE_HAPENNY_FULL_MARKS}`,
+    closedLabel: `${row.closed}/${row.beds}`,
+    marksLabel: `${row.marks}/${row.beds * MARKS_TO_CLOSE_BED}`,
   }));
 }

@@ -1,15 +1,16 @@
-import type { CastleSnapshot, Seated } from "@lib/types";
+import { CASTLE_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { CastleEngineConfig, CastleV2Snapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   ELIMINATION_VISIT_SPEC,
   countVisitOnClose,
   foldEliminationRace,
 } from "./elimination-kernel.module";
-import { activeSeatState } from "./seat-state.module";
 import type { DartGameSpec, EliminationRules } from "./interfaces";
 import type {
   CastleExt,
@@ -19,8 +20,10 @@ import type {
   EngineFacts,
 } from "./types";
 
-/** The bricks a castle holds at most; the first seat to reach them wins. */
-export const CASTLE_BRICKS = 15;
+/** A config's rules: V1 plays the defaults. */
+export const castleRulesOf = (
+  config: CastleEngineConfig,
+): CastleV2Snapshot => ({ ...CASTLE_DEFAULTS, ...config });
 
 /** Bricks a dart is worth by ring: single 1, double 2, treble 3; bulls and misses 0. */
 export function castleBricks(dart: DartObservation): number {
@@ -37,21 +40,33 @@ export function castleBricks(dart: DartObservation): number {
   }
 }
 
+const isBull = (dart: DartObservation): boolean =>
+  dart.hitZoneKey === "OUTER_BULL" || dart.hitZoneKey === "INNER_BULL";
+
 /**
- * One dart (`castle.md`): in the thrower's own number it builds, capped at 15;
- * in another seat's number it removes bricks from that castle, floored at 0;
- * anywhere else nothing changes. Lives never move: no seat is ever out.
+ * One dart (`castle.md`): in the thrower's own number it builds, capped at
+ * `full` bricks; in another seat's number it removes bricks from that castle,
+ * floored at 0; either bull with a full castle crowns it; anywhere else
+ * nothing changes. Lives never move: no seat is ever out.
  */
 function castleDart(
+  full: number,
   thrower: EliminationSeat<CastleExt>,
   seats: readonly EliminationSeat<CastleExt>[],
   dart: DartObservation,
 ) {
+  if (isBull(dart) && thrower.ext.bricks === full)
+    return [
+      {
+        participantRef: thrower.participantRef,
+        ext: { ...thrower.ext, crowned: true },
+      },
+    ];
   const worth = castleBricks(dart);
   const owner = seats.find((seat) => seat.ext.number === dart.hitTargetNumber);
   if (worth === 0 || !owner) return [];
   if (owner.participantRef === thrower.participantRef) {
-    const bricks = Math.min(CASTLE_BRICKS, owner.ext.bricks + worth);
+    const bricks = Math.min(full, owner.ext.bricks + worth);
     const built = owner.ext.built + bricks - owner.ext.bricks;
     return [
       {
@@ -71,8 +86,9 @@ function castleDart(
   ];
 }
 
-/** Castle V1 as Elimination rules: a seat's number from the snapshot, bricks in `ext`, the winner on 15. */
-function castleRules(config: CastleSnapshot): EliminationRules<CastleExt> {
+/** Castle as Elimination rules: a seat's number from the snapshot, bricks in `ext`, the winner on a full castle, or on its bull when the config finishes there. */
+function castleRules(config: CastleEngineConfig): EliminationRules<CastleExt> {
+  const { bricks, finishOnBull } = castleRulesOf(config);
   return {
     startingLives: 1,
     initExt: (_seat, index) => ({
@@ -81,18 +97,21 @@ function castleRules(config: CastleSnapshot): EliminationRules<CastleExt> {
       built: 0,
       removed: 0,
       visits: 0,
+      crowned: false,
     }),
-    onDart: castleDart,
+    onDart: (thrower, seats, dart) => castleDart(bricks, thrower, seats, dart),
     onVisitClose: countVisitOnClose(),
     decidedWinner: (seats) =>
-      seats.find((seat) => seat.ext.bricks >= CASTLE_BRICKS)?.sideKey ?? null,
+      seats.find((seat) =>
+        finishOnBull ? seat.ext.crowned : seat.ext.bricks >= bricks,
+      )?.sideKey ?? null,
   };
 }
 
 /** Folds the whole fact log into Castle's state via the Elimination kernel. */
 export function foldCastleState(
   facts: EngineFacts,
-  config: Seated<CastleSnapshot>,
+  config: CastleEngineConfig,
 ): CastleState {
   return foldEliminationRace(
     facts.turns,
@@ -103,22 +122,40 @@ export function foldCastleState(
 }
 
 /**
- * Castle's rules for the dart engine shell over one `SHARED` stage
- * (`castle.md`): up to three darts a visit, closed early by the 15th brick.
+ * Which darts of the log's last visit changed a castle: one that landed in a
+ * seat's number, or a bull that crowned a full castle. Empty with no turns.
  */
-const castleSpec: DartGameSpec<Seated<CastleSnapshot>, CastleState> = {
+export function castleVisitHits(
+  facts: EngineFacts,
+  config: CastleEngineConfig,
+): boolean[] {
+  const last = facts.turns.at(-1);
+  if (!last) return [];
+  const { bricks, finishOnBull } = castleRulesOf(config);
+  const { seats } = foldCastleState(
+    { stages: facts.stages, turns: facts.turns.slice(0, -1) },
+    config,
+  );
+  const thrower = seats.find((s) => s.participantRef === last.participantRef);
+  let built = thrower?.bricks ?? 0;
+  return last.darts.map((dart) => {
+    if (isBull(dart)) return finishOnBull && built === bricks;
+    const worth = castleBricks(dart);
+    if (dart.hitTargetNumber === thrower?.number)
+      built = Math.min(bricks, built + worth);
+    return worth > 0 && config.seatNumbers.includes(dart.hitTargetNumber ?? 0);
+  });
+}
+
+/**
+ * Castle's rules for the dart engine shell over one `SHARED` stage
+ * (`castle.md`): up to three darts a visit, closed early by the dart that wins.
+ */
+const castleSpec: DartGameSpec<CastleEngineConfig, CastleState> = {
   rulesetVersionKey: "CASTLE_V1",
+  rulesetVersionKeys: ["CASTLE_V2"],
   ...ELIMINATION_VISIT_SPEC,
   fold: foldCastleState,
-  /** Only the thrower's own number can complete its castle. */
-  wouldComplete: (state, observation) => {
-    if (state.status !== "IN_PROGRESS") return false;
-    const seat = activeSeatState(state);
-    return (
-      seat.number === observation.hitTargetNumber &&
-      seat.bricks + castleBricks(observation) >= CASTLE_BRICKS
-    );
-  },
 };
 
 /** Castle engine (Pattern 18), built by the dart engine shell on the Elimination kernel. */
@@ -130,3 +167,4 @@ export const castleEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(castleEngineFactory);
+registerLaterVersions(castleSpec, CastleEngine);

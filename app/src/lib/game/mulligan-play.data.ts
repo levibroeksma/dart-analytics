@@ -1,5 +1,6 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
+  seatJudgedPreview,
   seatRaceBoardPlay,
   storeFoldedState,
   storedStandings,
@@ -10,19 +11,15 @@ import {
   mulliganStandings,
 } from "@lib/game/mulligan-seats";
 import type { MulliganSnapshot, Seated } from "@lib/types";
+import { MULLIGAN_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { MulliganSeatState } from "@modules/types";
-import type {
-  GamePreviewSegment,
-  MulliganLadderCell,
-  MulliganPlayContext,
-} from "./types";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import type { MulliganLadderCell, MulliganPlayContext } from "./types";
 import { activeSeatState } from "@modules/game/seat-state.module";
 import {
-  MULLIGAN_MARKS_TO_CLOSE,
   MulliganEngine,
   foldMulliganState,
   markedDarts,
+  mulliganRulesOf,
 } from "@modules/game/mulligan.engine.module";
 
 const LADDER_LENGTH = 7;
@@ -32,18 +29,26 @@ function activeOf(context: MulliganPlayContext): MulliganSeatState | null {
   return state ? activeSeatState(state) : null;
 }
 
-/** The ladder cell at `index` for `seat` on `numbers`: closed, current (with its marks) or ahead. */
+/** The ladder cell at `index` for `seat` on `numbers`: closed, current (the target, or any open number in any order) with its marks, or ahead. */
 function ladderCell(
   seat: MulliganSeatState,
   numbers: readonly number[],
   index: number,
 ): MulliganLadderCell {
-  const label = index < numbers.length ? String(numbers[index]) : "B";
-  if (seat.status === "FINISHED" || index < seat.position)
-    return { label, state: "closed", marks: MULLIGAN_MARKS_TO_CLOSE };
-  return index === seat.position
-    ? { label, state: "current", marks: seat.marks }
-    : { label, state: "ahead", marks: 0 };
+  const { numberMarks, marksToClose, status, target } = seat;
+  if (index === numbers.length) {
+    const reached = target === 25 ? "current" : "ahead";
+    return {
+      label: "B",
+      state: status === "FINISHED" ? "closed" : reached,
+      marks: 0,
+    };
+  }
+  const label = String(numbers[index]);
+  const marks = numberMarks[index];
+  if (marks >= marksToClose) return { label, state: "closed", marks };
+  const current = target === null ? marks > 0 : target === numbers[index];
+  return { label, state: current ? "current" : "ahead", marks };
 }
 
 /** `mulliganPlay`'s readouts; each reads its instance through `this`. */
@@ -55,13 +60,24 @@ const mulliganPlayReadouts = {
     return this.state()?.numbers.join(" · ") ?? "";
   },
 
-  /** What marks the thrower's target: `Treble 17 marks`, or `Either bull wins`. */
+  /** The marks that close a number, for the ladder's pips. */
+  marksToClose(this: MulliganPlayContext): number {
+    return activeOf(this)?.marksToClose ?? MULLIGAN_DEFAULTS.marksToClose;
+  },
+
+  /** What marks the thrower's target: `Treble 17 marks`, `Any double or treble marks`, or `Either bull wins`. */
   targetCaption(this: MulliganPlayContext): string {
     const seat = activeOf(this);
-    if (!seat) return "";
-    return seat.target === 25
-      ? "Either bull wins"
-      : `Treble ${seat.target} marks`;
+    const config = this.$store.game.configSnapshot;
+    if (!seat || !config) return "";
+    if (seat.target === 25) return "Either bull wins";
+    const ring =
+      mulliganRulesOf(config).marksWith === "TREBLE"
+        ? "treble"
+        : "double or treble";
+    return seat.target === null
+      ? `Any ${ring} marks`
+      : `${ring[0].toUpperCase()}${ring.slice(1)} ${seat.target} marks`;
   },
 
   /** The thrower's six numbers and the bull, each closed, current or ahead; seven loading cells before the state folds. */
@@ -87,27 +103,12 @@ const mulliganPlayReadouts = {
   >({
     target: (seat) => mulliganReachedLabel(seat),
     marks: (seat) =>
-      seat.target === 25 ? "–" : `${seat.marks}/${MULLIGAN_MARKS_TO_CLOSE}`,
+      seat.target === 25 ? "–" : `${seat.marks}/${seat.marksToClose}`,
     closed: (seat) => `${seat.closed}/6`,
   }),
 
   /** The open (or last) visit's darts: a mark is a hit, judged from the thrower's state before the visit. */
-  previewSegments(this: MulliganPlayContext): GamePreviewSegment[] {
-    const { turns, stages, configSnapshot } = this.$store.game;
-    const last = turns.at(-1);
-    if (!last || !configSnapshot)
-      return playPreviewSegments(turns, this.hiddenTurnKey, () => "miss");
-    const before = foldMulliganState(
-      { stages, turns: turns.slice(0, -1) },
-      configSnapshot,
-    ).seats.find((seat) => seat.participantRef === last.participantRef);
-    const marked = before
-      ? markedDarts(before, configSnapshot.numbers, last.darts)
-      : [];
-    return playPreviewSegments(turns, this.hiddenTurnKey, (_dart, index) =>
-      marked[index] ? "hit" : "miss",
-    );
-  },
+  previewSegments: seatJudgedPreview(foldMulliganState, markedDarts),
 
   /** Final standings, furthest first; empty before results. */
   standings: storedStandings(mulliganStandings),
@@ -118,6 +119,7 @@ export function mulliganPlay() {
     {
       gameTypeKey: "MULLIGAN",
       rulesetVersionKey: "MULLIGAN_V1",
+      settingsVersionKey: "MULLIGAN_V2",
       isEngine: (engine): engine is MulliganEngine =>
         engine instanceof MulliganEngine,
       seatResult: mulliganSeatResult,

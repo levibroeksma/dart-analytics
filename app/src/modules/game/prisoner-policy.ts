@@ -1,3 +1,4 @@
+import type { PrisonerV2Snapshot } from "@lib/types";
 import type {
   ClosedVisit,
   DartObservation,
@@ -10,6 +11,8 @@ import type {
 
 type Outcome = VisitOutcome<PrisonerExt, PrisonerShared>;
 type Seat = EliminationSeat<PrisonerExt>;
+
+type AdvanceWith = PrisonerV2Snapshot["advanceWith"];
 
 type DartEffect = {
   lives: number;
@@ -52,12 +55,17 @@ function captureEffect(
   return { ...NO_EFFECT, lives: 1, captured: 1, lodge: { n, by: -1 } };
 }
 
-function outerSingleEffect(
+/** A dart in the outer single or the double of `n`: the outer single captures, and the ring that moves a seat on advances on the target. */
+function numberEffect(
   n: number,
   target: number,
   lodged: PrisonerShared["lodged"],
+  zone: AdvanceWith,
+  advanceWith: AdvanceWith,
 ): DartEffect {
-  return { ...captureEffect(n, lodged), advance: n === target ? 1 : 0 };
+  const effect = zone === "OUTER_SINGLE" ? captureEffect(n, lodged) : NO_EFFECT;
+  const advance = zone === advanceWith && n === target ? 1 : 0;
+  return { ...effect, advance };
 }
 
 function innerSingleEffect(n: number, target: number): DartEffect {
@@ -69,11 +77,15 @@ function dartEffect(
   target: number,
   lodged: PrisonerShared["lodged"],
   dart: DartObservation,
+  advanceWith: AdvanceWith,
 ): DartEffect {
   const n = dart.hitTargetNumber;
   switch (dart.hitZoneKey) {
     case "OUTER_SINGLE":
-      return n === null ? NO_EFFECT : outerSingleEffect(n, target, lodged);
+    case "DOUBLE":
+      return n === null
+        ? NO_EFFECT
+        : numberEffect(n, target, lodged, dart.hitZoneKey, advanceWith);
     case "INNER_SINGLE":
       return n === null ? NO_EFFECT : innerSingleEffect(n, target);
     case "OUTER_BULL":
@@ -108,8 +120,8 @@ function isNoEffect(effect: DartEffect): boolean {
 /**
  * What one dart does to its thrower and the lodged prisoners, judged against
  * the thrower's current target. A seat at target 21 has won: its darts change
- * nothing. A valid hit (outer single) captures when its number holds a
- * prisoner and advances when it is the target; an inner single of the target
+ * nothing. An outer single captures when its number holds a prisoner; the
+ * `advanceWith` ring of the target advances; an inner single of the target
  * and either bull imprison (a bull lodges nothing); `MISS` counts toward
  * `missed`; every other dart changes nothing.
  */
@@ -117,10 +129,16 @@ export function resolveDart(
   thrower: Seat,
   shared: PrisonerShared,
   dart: DartObservation,
+  advanceWith: AdvanceWith,
 ): Outcome {
   const unchanged = { changes: [], shared };
   if (thrower.ext.target >= WON_TARGET) return unchanged;
-  const effect = dartEffect(thrower.ext.target, shared.lodged, dart);
+  const effect = dartEffect(
+    thrower.ext.target,
+    shared.lodged,
+    dart,
+    advanceWith,
+  );
   if (isNoEffect(effect)) return unchanged;
   const ext: PrisonerExt = {
     ...thrower.ext,

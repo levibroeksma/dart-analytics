@@ -3,29 +3,25 @@
 import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+
 // Data
 // One to three guests: `HIGH_AND_LOW_MIN_GUESTS`/`HIGH_AND_LOW_MAX_GUESTS` in
 // `high-and-low-seats.ts`, which this prerendered form cannot import (its
 // client imports run at build time).
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 3;
-const livesOptions = [
-  { value: "3", label: "3" },
-  { value: "5", label: "5" },
-  { value: "7", label: "7" },
-];
-const equalScoreRules = [
-  { value: "LOSES", label: "Loses a life" },
-  { value: "BEATS", label: "Beats it" },
-];
+const livesOptions = choices({ 3: "3", 5: "5", 7: "7" });
+const equalScoreRules = choices({ LOSES: "Loses a life", BEATS: "Beats it" });
 const rules = {
   title: "High and Low rules",
   description:
     "Beat the last score or lose a life. Seat 1's opening visit sets the first target. Each later visit must score more than the target; a beat becomes the new target. An equal score loses a life or beats it, as set. After a lost life that player throws again to set a fresh target. Out at zero lives; the last player with a life wins. Two to four players, in the order seated.",
-  facts: [
-    { label: "Opening visit", value: "Seat 1 sets the first target" },
-    { label: "After a miss", value: "The same player throws a new target" },
-  ],
+  facts: factRows({
+    "Opening visit": "Seat 1 sets the first target",
+    "After a miss": "The same player throws a new target",
+  }),
 };
 ---
 

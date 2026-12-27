@@ -1,4 +1,3 @@
-import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { prisonerSetup } from "@lib/game/prisoner-setup.data";
 import { variantsPlayAgain } from "@lib/game/play-lifecycle";
@@ -92,8 +91,11 @@ describe("prisonerSetup", () => {
     await setup.start();
 
     const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
-    expect(call.rulesetVersionKey).toBe("PRISONER_V1");
-    expect(call.config.overrides).toBeUndefined();
+    expect(call.rulesetVersionKey).toBe("PRISONER_V2");
+    expect(call.config.overrides).toEqual({
+      darts: 3,
+      advance_with: "OUTER_SINGLE",
+    });
     expect(call.participants.map((p: any) => p.participantTypeKey)).toEqual([
       "PLAYER",
       "GUEST",
@@ -137,17 +139,5 @@ describe("prisonerSetup", () => {
     const out = replay({ darts: 3, seats: [] } as any) as any;
     expect(out.snapshot).toEqual({ darts: 3 });
     expect(out.wire).toEqual({ darts: 3 });
-  });
-});
-
-describe("prisonerSetup controller source", () => {
-  it("is the guest-required preset controller for PRISONER", () => {
-    const shared = createGuestRequiredSetupController({
-      gameTypeKey: "PRISONER",
-      rulesetVersionKey: "PRISONER_V1",
-      playHref: "",
-      label: "",
-    });
-    expect(Object.keys(prisonerSetup())).toEqual(Object.keys(shared));
   });
 });

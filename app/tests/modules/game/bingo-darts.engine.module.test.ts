@@ -123,7 +123,39 @@ describe("bingoMarkedDarts", () => {
     visit(engine, [treble(3), miss, miss]);
     const before = engine.state().seats[0];
     expect(
-      bingoMarkedDarts(before, [treble(3), dart(9, "DOUBLE"), treble(20)]),
+      bingoMarkedDarts(
+        before,
+        [treble(3), dart(9, "DOUBLE"), treble(20)],
+        config(),
+      ),
     ).toEqual([false, true, false]);
+  });
+});
+
+describe("Bingo Darts V2", () => {
+  const card = [12, 3, 19, 7, 20, 1];
+  const asDealt = {
+    cards: [card, card],
+    order: "AS_DEALT" as const,
+    seats: [seat(1), seat(2)],
+  };
+
+  it("plays a card of any size, the same card for every seat", () => {
+    const [first, second] = new BingoDartsEngine(asDealt).state().seats;
+    expect(first.card).toEqual(card);
+    expect(second.marks).toHaveLength(6);
+  });
+
+  it("marks only the first number still open when the card closes as dealt", () => {
+    const engine = new BingoDartsEngine(asDealt);
+    const visitDarts = [treble(3), treble(12), dart(3, "DOUBLE")];
+    const before = engine.state().seats[0];
+    expect(bingoMarkedDarts(before, visitDarts, asDealt)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+    visit(engine, visitDarts);
+    expect(engine.state().seats[0].marks).toEqual([3, 2, 0, 0, 0, 0]);
   });
 });

@@ -3,24 +3,20 @@
 import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+
 // Data
-const livesOptions = [
-  { value: "2", label: "2" },
-  { value: "3", label: "3" },
-  { value: "5", label: "5" },
-];
-const directions = [
-  { value: "OVER", label: "Over" },
-  { value: "UNDER", label: "Under" },
-];
+const livesOptions = choices({ 2: "2", 3: "3", 5: "5" });
+const directions = choices({ OVER: "Over", UNDER: "Under" });
 const rules = {
   title: "Overs rules",
   description:
     "Beat your own last visit or lose a life. Your first visit sets your target. Each later visit must total strictly more than your previous one, or strictly less when you play Under. Otherwise it costs a life, and that total becomes your new target either way. You are out without lives. The last seat with a life at the end of a round wins. If every seat left loses its last life in the same round, each gets one back. 1v1 against a guest.",
-  facts: [
-    { label: "Target", value: "Your own last visit" },
-    { label: "Equal score", value: "Costs a life" },
-  ],
+  facts: factRows({
+    Target: "Your own last visit",
+    "Equal score": "Costs a life",
+  }),
 };
 ---
 

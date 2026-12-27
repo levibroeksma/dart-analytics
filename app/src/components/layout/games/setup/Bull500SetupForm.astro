@@ -5,6 +5,7 @@ import ToggleSetting from "./ToggleSetting.astro";
 import TimedRunFields from "./TimedRunFields.astro";
 
 // Lib
+import { choices, factRows } from "@lib/game/setup-options";
 import {
   timedRunMinuteBounds,
   TIMED_RUN_DEFAULT_MINUTES,
@@ -12,11 +13,7 @@ import {
 
 // Data
 const minutes = timedRunMinuteBounds();
-const targets = [
-  { value: "300", label: "300" },
-  { value: "500", label: "500" },
-  { value: "1000", label: "1000" },
-];
+const targets = choices({ 300: "300", 500: "500", 1000: "1000" });
 const liveNumbers = [
   { value: "20", label: "20" },
   { value: "19", label: "19" },
@@ -26,10 +23,10 @@ const rules = {
   title: "Bull 500 rules",
   description:
     "Every visit starts locked. Hit the bull (outer or inner) to unlock the live number; the bull itself scores nothing. After the unlock, darts in a live number score their value. Every other dart scores 0. Always throw all three darts; the unlock does not carry to the next visit. Reach the target or more in as few visits as you can. Timed: a new run starts each time you reach the target until the time is up, and the visit you are in is played out.",
-  facts: [
-    { label: "Unlock", value: "Either bull, every visit" },
-    { label: "Scoring", value: "Single, double and treble at board value" },
-  ],
+  facts: factRows({
+    Unlock: "Either bull, every visit",
+    Scoring: "Single, double and treble at board value",
+  }),
 };
 ---
 

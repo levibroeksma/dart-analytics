@@ -20,5 +20,8 @@ import MarksLadderBar from "@components/layout/games/MarksLadderBar.astro";
   seatCount={4}
   {...props}
 >
-  <MarksLadderBar slot="between" />
+  <MarksLadderBar
+    slot="between"
+    pipsExpr="marksToClose()"
+  />
 </NumberBullMissPlayScreen>

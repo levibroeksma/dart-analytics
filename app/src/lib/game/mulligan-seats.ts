@@ -21,11 +21,12 @@ export function isMulliganNumberList(numbers: readonly number[]): boolean {
   );
 }
 
-/** A seat's current target as the play and result screens read it: `Won`, `Bull` or the board number. */
+/** A seat's current target as the play and result screens read it: `Won`, `Bull`, the board number, or `Any` when any open number counts. */
 export function mulliganReachedLabel(
   seat: Pick<MulliganSeatState, "status" | "target">,
 ): string {
   if (seat.status === "FINISHED") return "Won";
+  if (seat.target === null) return "Any";
   return seat.target === 25 ? "Bull" : String(seat.target);
 }
 
@@ -39,6 +40,7 @@ export function mulliganSeatResult(
     reached: mulliganReachedLabel(seat),
     closed: seat.closed,
     marks: seat.marks,
+    marksToClose: seat.marksToClose,
     status: seat.status,
     darts: seat.darts,
     hits: seat.hits,
@@ -67,7 +69,8 @@ export function mulliganStandings(
   ).map((row, index) => ({
     ...row,
     closedLabel: `${row.closed}/6`,
-    marksLabel: row.status === "FINISHED" ? "Bull" : `${row.marks}/3`,
+    marksLabel:
+      row.status === "FINISHED" ? "Bull" : `${row.marks}/${row.marksToClose}`,
     rate: mulliganMarkRate(row.hits, row.darts),
     winner: index === 0 && row.status === "FINISHED",
   }));

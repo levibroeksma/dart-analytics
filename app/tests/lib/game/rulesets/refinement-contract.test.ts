@@ -45,6 +45,12 @@ describe("ruleset refinement contract", () => {
     ).toContain("Bull500V2Config");
   });
 
+  it("covers the settings versions of Mulligan and Bingo Darts", () => {
+    expect(REFINEMENT_CONTRACTS.map((contract) => contract.schemaName)).toEqual(
+      expect.arrayContaining(["MulliganV2Config", "BingoDartsV2Config"]),
+    );
+  });
+
   it("covers TuodConfig's ROUNDS/MINUTES bounds", () => {
     expect(
       REFINEMENT_CONTRACTS.map((contract) => contract.schemaName),

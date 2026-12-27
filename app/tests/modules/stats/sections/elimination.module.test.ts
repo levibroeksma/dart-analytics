@@ -225,6 +225,35 @@ describe("eliminationSessionMetrics: Follow the Leader", () => {
   });
 });
 
+describe("eliminationSessionMetrics: the settings versions", () => {
+  it("matches a Follow the Leader target in any ring when the game does", () => {
+    const settings = {
+      lives: 5,
+      match: "ANY_RING",
+      offHand: "FIRST_DART",
+    } as const;
+    const seats = [RIVAL, OWNER];
+    const engine = new FollowTheLeaderEngine({ ...settings, seats });
+    for (const input of [t(20), miss, d(20), STOP]) engine.record(input);
+    const m = eliminationSessionMetrics(
+      session("FOLLOW_THE_LEADER", settings, seats, engine.facts()),
+    );
+    expect(m.followTheLeader).toMatchObject({ matchVisits: 1, matched: 1 });
+  });
+
+  it("counts a double as Prisoner's advance when the game does", () => {
+    const settings = { darts: 3, advanceWith: "DOUBLE" } as const;
+    const seats = [OWNER, RIVAL];
+    const engine = new PrisonerEngine({ ...settings, seats });
+    for (const input of [at(1, "DOUBLE"), at(2, "OUTER_SINGLE"), miss])
+      engine.record(input);
+    const m = eliminationSessionMetrics(
+      session("PRISONER", settings, seats, engine.facts()),
+    );
+    expect(m.prisoner).toMatchObject({ advance: 1, reached: 1 });
+  });
+});
+
 describe("eliminationSessionMetrics: Prisoner", () => {
   it("counts each owner dart by its result and the number reached", () => {
     const m = eliminationSessionMetrics(

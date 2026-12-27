@@ -1,6 +1,6 @@
 # Battleship Darts
 
-Current version: V1 (shipped 2026-12-23)
+Current version: V2 (shipped 2026-12-27)
 Game type: `BATTLESHIP_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -24,7 +24,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Standard dartboard scoring (assumed) | V1 | All | |
 | On-device hidden fleet | Deferred | 1v1 | Blocked on: one shared device cannot hide a fleet from the opponent, so placement and automatic hit-or-miss need hidden information V1 keeps on paper |
 | Radar | V2+ | 1v1 | Wanted, unscheduled: a once-a-game reveal triggered by the inner bull; a rule switch V1 does not need |
-| Simplified Fleet | V2+ | 1v1 | Wanted, unscheduled: a smaller fleet is a configuration V1 locks to the full fleet |
+| Simplified Fleet | V2 | 1v1 | Shipped 2026-12-27 (D0686): the fleet is a setting |
 | Reply visit | V2+ | 1v1 | Wanted, unscheduled: the source offers the trailing seat a final visit for a possible draw as an alternative ending; V1 plays the other one |
 | Best of N match | V2+ | 1v1 | Wanted, unscheduled: match structure above one game is not needed to play one (source: best of 3 or 5, first thrower alternating) |
 | More than two seats | Deferred | 2+ | Blocked on: the source states two players are required, and its listing's 2–4 has no rules for the extra seats; a session also seats one until the ruleset has an entry in `SEAT_CAPS` (`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`) |
@@ -62,10 +62,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
-| Fleet | Full fleet, eight ships | Shown, locked |
+| Players | 2 seats | Rules card |
+| Fleet | Full fleet, eight ships | Editable: full or small (V2) |
 | Radar | Off | Not shown until a later version |
-| Simplified Fleet | Off | Not shown until a later version |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. The source decides the first thrower with a closest-to-bull dart; V1
@@ -107,6 +106,12 @@ is a miss; it harms no ship and is not a second hit. A dart in a bull, or off
 the board, is a miss. A ship sinks once every one of its segments has been
 hit.
 
+### Settings
+
+- **Simplified Fleet** ("Small") — no Aircraft Carrier and one Destroyer: a
+  Frigate, a Cruiser, a Destroyer and three Submarines, six ships and 12 hits
+  to win.
+
 ### Ends when
 
 **1v1:** a seat's eighth ship is announced sunk. The seat that sank all eight
@@ -128,8 +133,6 @@ seat's hit rate (hits out of darts).
 - **Radar** — once per game, an inner bull hit makes the defender reveal one
   area of the board that still holds part of an unsunk ship. A second inner
   bull gives nothing. Some groups let the outer bull trigger it too.
-- **Simplified Fleet** — a smaller fleet, for example without the Carrier and
-  one Destroyer: five ships and 12 hits to win.
 - **Reply visit** — when the seat that threw second can still sink its last
   ship in the round the first seat finished, a final visit lets that seat
   reach a draw. The source asks the group to choose this or the V1 ending
@@ -183,7 +186,7 @@ hidden fleet removes both.
 | **Sunk** | V1 | Every segment of a ship has been hit |
 | **On-device hidden fleet** | Deferred | Fleets placed and hidden in the app, with automatic hit or miss |
 | **Radar** | V2+ | One reveal per game, earned by hitting the inner bull |
-| **Simplified Fleet** | V2+ | A smaller fleet |
+| **Simplified Fleet** | V2 | A smaller fleet |
 | **Reply visit** | V2+ | A final visit for the trailing seat, allowing a draw |
 | **Best of N match** | V2+ | A match of several games |
 

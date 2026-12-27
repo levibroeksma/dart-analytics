@@ -4,15 +4,28 @@ import { highAndLowSetup } from "@lib/game/high-and-low-setup.data";
 import { knockoutSetup } from "@lib/game/knockout-setup.data";
 import { oversSetup } from "@lib/game/overs-setup.data";
 import { steeplechaseSetup } from "@lib/game/steeplechase-setup.data";
+import { battleshipDartsSetup } from "@lib/game/battleship-darts-setup.data";
+import { castleSetup } from "@lib/game/castle-setup.data";
+import { mulliganSetup } from "@lib/game/mulligan-setup.data";
+import { noughtsAndCrossesSetup } from "@lib/game/noughts-and-crosses-setup.data";
+import { prisonerSetup } from "@lib/game/prisoner-setup.data";
+import { scramSetup } from "@lib/game/scram-setup.data";
+import { shootOutSetup } from "@lib/game/shoot-out-setup.data";
+import { shoveHapennySetup } from "@lib/game/shove-hapenny-setup.data";
+import { warfareSetup } from "@lib/game/warfare-setup.data";
 import * as sessionsApi from "@client/api/sessions";
 import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
 vi.mock("@client/api/configuration-templates");
 
-type Factory = () => { settings: object; start(): Promise<void> };
+type Factory = () => {
+  settings: object;
+  canStart(): boolean;
+  start(): Promise<void>;
+};
 
-/** Starts a setup with two guests seated and the form's `settings`; returns the create call. */
+/** Starts a setup with two guests seated, or one in a 1v1 game, and the form's `settings`; returns the create call. */
 async function started(
   setup: Factory,
   gameTypeKey: string,
@@ -49,6 +62,7 @@ async function started(
       settings: { captureModeKey: "ANALYTICS", inputModeKey: "VISUAL_BOARD" },
     },
   };
+  if (!ctx.canStart()) ctx.guests.pop();
   await ctx.start();
   const [call] = vi.mocked(sessionsApi.createSession).mock.calls[0];
   if (call.config.source !== "template") throw new Error("no preset sent");
@@ -111,6 +125,83 @@ describe("setups under the settings versions", () => {
         visits_per_number: 4,
         finish: "EITHER_BULL",
       },
+    ],
+    [
+      "BATTLESHIP_DARTS_V2",
+      battleshipDartsSetup as never,
+      "BATTLESHIP_DARTS",
+      {},
+      { fleet: "SMALL" },
+      { fleet: "SMALL" },
+    ],
+    [
+      "CASTLE_V2",
+      castleSetup as never,
+      "CASTLE",
+      { seat_numbers: [20, 19] },
+      { bricks: "20", finishOnBull: true },
+      { bricks: 20, finish_on_bull: true, seat_numbers: [20, 19] },
+    ],
+    [
+      "MULLIGAN_V2",
+      mulliganSetup as never,
+      "MULLIGAN",
+      { numbers: [20, 19, 18, 17, 16, 15] },
+      { marksWith: "DOUBLE_OR_TREBLE", marksToClose: "2", order: "ANY" },
+      {
+        marks_with: "DOUBLE_OR_TREBLE",
+        marks_to_close: 2,
+        order: "ANY",
+        numbers: [20, 19, 18, 17, 16, 15],
+      },
+    ],
+    [
+      "NOUGHTS_AND_CROSSES_V2",
+      noughtsAndCrossesSetup as never,
+      "NOUGHTS_AND_CROSSES",
+      {},
+      { grid: "DOUBLES" },
+      { grid: "DOUBLES" },
+    ],
+    [
+      "PRISONER_V2",
+      prisonerSetup as never,
+      "PRISONER",
+      { darts: 3 },
+      { darts: 3, advanceWith: "DOUBLE" },
+      { darts: 3, advance_with: "DOUBLE" },
+    ],
+    [
+      "SCRAM_V2",
+      scramSetup as never,
+      "SCRAM",
+      {},
+      { targets: "HIGH", marksToClose: "3", closingOrder: "IN_ORDER" },
+      { targets: "HIGH", marks_to_close: 3, closing_order: "IN_ORDER" },
+    ],
+    [
+      "SHOOT_OUT_V2",
+      shootOutSetup as never,
+      "SHOOT_OUT",
+      {},
+      { bull: true },
+      { bull: true },
+    ],
+    [
+      "SHOVE_HAPENNY_V2",
+      shoveHapennySetup as never,
+      "SHOVE_HAPENNY",
+      {},
+      { beds: "15", surplus: "LOST" },
+      { beds: 15, surplus: "LOST" },
+    ],
+    [
+      "WARFARE_V2",
+      warfareSetup as never,
+      "WARFARE",
+      { soldiers: 10, player_army: "TOP" },
+      { soldiers: 10, lives: "3", hits: "DOUBLE_TREBLE" },
+      { soldiers: 10, lives: 3, hits: "DOUBLE_TREBLE", player_army: "TOP" },
     ],
   ])(
     "%s starts on its defaults and sends the chosen settings",

@@ -20,5 +20,8 @@ import OpenNumbersBar from "@components/layout/games/OpenNumbersBar.astro";
   seatCount={4}
   {...props}
 >
-  <OpenNumbersBar slot="between" />
+  <OpenNumbersBar
+    slot="between"
+    bullExpr="bullInPlay()"
+  />
 </NumberBullMissPlayScreen>

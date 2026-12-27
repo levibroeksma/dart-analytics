@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  SHOOT_OUT_NUMBERS,
   ShootOutEngine,
   foldShootOutState,
   isShootOutHit,
@@ -13,7 +12,7 @@ import type {
   DartZoneKey,
   ShootOutState,
 } from "@modules/types";
-import type { Seated, ShootOutSnapshot } from "@lib/types";
+import type { Seated, ShootOutSnapshot, ShootOutV2Snapshot } from "@lib/types";
 
 function configOf(count: number): Seated<ShootOutSnapshot> {
   const sides = ["A", "B", "C", "D"];
@@ -59,13 +58,13 @@ function closingDarts(upTo: number): DartObservation[] {
 }
 
 describe("isShootOutHit", () => {
-  it("counts any ring of an open number, never the bull, a miss or a closed number", () => {
-    const closed = new Set([5]);
-    expect(isShootOutHit(t(20), closed)).toBe(true);
-    expect(isShootOutHit(s(1), closed)).toBe(true);
-    expect(isShootOutHit(s(5), closed)).toBe(false);
-    expect(isShootOutHit(bull, closed)).toBe(false);
-    expect(isShootOutHit(miss, closed)).toBe(false);
+  it("counts any ring of an open number, never a target out of play, a miss or a closed number", () => {
+    const open = new Set([1, 20]);
+    expect(isShootOutHit(t(20), open)).toBe(true);
+    expect(isShootOutHit(s(1), open)).toBe(true);
+    expect(isShootOutHit(s(5), open)).toBe(false);
+    expect(isShootOutHit(bull, open)).toBe(false);
+    expect(isShootOutHit(miss, open)).toBe(false);
   });
 });
 
@@ -128,7 +127,7 @@ describe("ShootOutEngine", () => {
     for (const hits of hitsPerVisit) {
       for (let dartIndex = 0; dartIndex < 3; dartIndex += 1) {
         darts.push(dartIndex < hits ? s(next++) : miss);
-        if (next > SHOOT_OUT_NUMBERS) break;
+        if (next > 20) break;
       }
     }
     const state = engineAfter(darts).state();
@@ -152,7 +151,40 @@ describe("ShootOutEngine", () => {
 describe("lastVisitHits", () => {
   it("marks each dart of the last turn a hit against the numbers closed before it", () => {
     const engine = engineAfter([s(20), miss, miss, s(20), s(19), s(19)]);
-    expect(lastVisitHits(engine.facts().turns)).toEqual([false, true, false]);
-    expect(lastVisitHits([])).toEqual([]);
+    expect(lastVisitHits(engine.facts().turns, duel)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(lastVisitHits([], duel)).toEqual([]);
+  });
+});
+
+describe("Shoot Out V2", () => {
+  const withBull = { ...duel, bull: true } as Seated<ShootOutV2Snapshot>;
+
+  it("plays the bull as a 21st target when it is in play", () => {
+    const engine = engineAfter([bull, s(20), miss], withBull);
+    const state = engine.state();
+    expect(seatOf(state, "p1")).toMatchObject({ total: 42, closed: [25, 20] });
+    expect(state.open).toHaveLength(19);
+    expect(lastVisitHits(engine.facts().turns, withBull)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("ends only once the bull is closed too", () => {
+    const engine = engineAfter(closingDarts(20), withBull);
+    expect(engine.state()).toMatchObject({ status: "IN_PROGRESS", open: [25] });
+    expect(engine.wouldComplete(dart(25, "OUTER_BULL"))).toBe(true);
+  });
+
+  it("plays V1's twenty numbers with the bull out", () => {
+    const out = { ...duel, bull: false } as Seated<ShootOutV2Snapshot>;
+    expect(engineAfter([bull, s(20)], out).state()).toEqual(
+      engineAfter([bull, s(20)]).state(),
+    );
   });
 });

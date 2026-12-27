@@ -4,6 +4,7 @@ import RangeSlider from "@components/forms/RangeSlider.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
 
 // Lib
+import { factRows } from "@lib/game/setup-options";
 import {
   BLACKJACK_DARTS_ROUNDS_MAX,
   BLACKJACK_DARTS_ROUNDS_MIN,
@@ -19,11 +20,11 @@ const rules = {
   title: "Blackjack Darts rules",
   description:
     "Each round every player throws one visit of up to three darts, in the order seated. Add each dart's board score and stick after any dart to keep your total. Going over 21 is a bust. 21 within the first two darts is a Blackjack and beats a three-dart 21; then the higher total wins, and a bust ranks last. Equal best hands draw the round. A different player throws first each round. Most rounds won takes the game. Two to four players.",
-  facts: [
-    { label: "Target", value: "21" },
-    { label: "Visit", value: "Up to three darts, stick after any dart" },
-    { label: "Bust", value: "Over 21 scores nothing" },
-  ],
+  facts: factRows({
+    Target: "21",
+    Visit: "Up to three darts, stick after any dart",
+    Bust: "Over 21 scores nothing",
+  }),
 };
 ---
 

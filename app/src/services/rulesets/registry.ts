@@ -20,10 +20,12 @@ import { bull500V3Validator } from "./bull-500/bull-500.validator";
 import { indy500Validator } from "./indy-500/indy-500.validator";
 import { indy500V2Validator } from "./indy-500/indy-500.validator";
 import { castleValidator } from "./castle/castle.validator";
+import { castleV2Validator } from "./castle/castle.validator";
 import { englishCricketValidator } from "./english-cricket/english-cricket.validator";
 import { hareAndHoundsValidator } from "./hare-and-hounds/hare-and-hounds.validator";
 import { footballDartsValidator } from "./football-darts/football-darts.validator";
 import { warfareValidator } from "./warfare/warfare.validator";
+import { warfareV2Validator } from "./warfare/warfare.validator";
 import { goldHuntValidator } from "./gold-hunt/gold-hunt.validator";
 import { goldHuntV2Validator } from "./gold-hunt/gold-hunt.validator";
 import { golfDartsValidator } from "./golf-darts/golf-darts.validator";
@@ -38,17 +40,24 @@ import { knockoutV2Validator } from "./knockout/knockout.validator";
 import { highAndLowValidator } from "./high-and-low/high-and-low.validator";
 import { highAndLowV2Validator } from "./high-and-low/high-and-low.validator";
 import { shootOutValidator } from "./shoot-out/shoot-out.validator";
+import { shootOutV2Validator } from "./shoot-out/shoot-out.validator";
 import { scramValidator } from "./scram/scram.validator";
+import { scramV2Validator } from "./scram/scram.validator";
 import { steeplechaseValidator } from "./steeplechase/steeplechase.validator";
 import { steeplechaseV2Validator } from "./steeplechase/steeplechase.validator";
 import { mulliganValidator } from "./mulligan/mulligan.validator";
+import { mulliganV2Validator } from "./mulligan/mulligan.validator";
 import { bingoDartsValidator } from "./bingo-darts/bingo-darts.validator";
+import { bingoDartsV2Validator } from "./bingo-darts/bingo-darts.validator";
 import { shoveHapennyValidator } from "./shove-hapenny/shove-hapenny.validator";
+import { shoveHapennyV2Validator } from "./shove-hapenny/shove-hapenny.validator";
 import { noughtsAndCrossesValidator } from "./noughts-and-crosses/noughts-and-crosses.validator";
+import { noughtsAndCrossesV2Validator } from "./noughts-and-crosses/noughts-and-crosses.validator";
 import { bowlsDartsValidator } from "./bowls-darts/bowls-darts.validator";
 import { lawnDartsValidator } from "./lawn-darts/lawn-darts.validator";
 import { snookerDartsValidator } from "./snooker-darts/snooker-darts.validator";
 import { battleshipDartsValidator } from "./battleship-darts/battleship-darts.validator";
+import { battleshipDartsV2Validator } from "./battleship-darts/battleship-darts.validator";
 import { neighboursValidator } from "./neighbours/neighbours.validator";
 import { neighboursV2Validator } from "./neighbours/neighbours.validator";
 import { tennisDartsValidator } from "./tennis-darts/tennis-darts.validator";
@@ -59,6 +68,7 @@ import { pokerDartsValidator } from "./poker-darts/poker-darts.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
 import { followTheLeaderV2Validator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
+import { prisonerV2Validator } from "./prisoner/prisoner.validator";
 import { doublesTrainingValidator } from "./doubles-training/doubles-training.validator";
 import { doublesTrainingV2Validator } from "./doubles-training/doubles-training.validator";
 import { doublesTrainingV3Validator } from "./doubles-training/doubles-training.validator";
@@ -134,10 +144,12 @@ const REGISTRY: Record<string, RulesetValidator> = {
   INDY_500_V1: indy500Validator,
   INDY_500_V2: indy500V2Validator,
   CASTLE_V1: castleValidator,
+  CASTLE_V2: castleV2Validator,
   ENGLISH_CRICKET_V1: englishCricketValidator,
   HARE_AND_HOUNDS_V1: hareAndHoundsValidator,
   FOOTBALL_DARTS_V1: footballDartsValidator,
   WARFARE_V1: warfareValidator,
+  WARFARE_V2: warfareV2Validator,
   GOLD_HUNT_V1: goldHuntValidator,
   GOLD_HUNT_V2: goldHuntV2Validator,
   GOLF_DARTS_V1: golfDartsValidator,
@@ -152,17 +164,24 @@ const REGISTRY: Record<string, RulesetValidator> = {
   HIGH_AND_LOW_V1: highAndLowValidator,
   HIGH_AND_LOW_V2: highAndLowV2Validator,
   SHOOT_OUT_V1: shootOutValidator,
+  SHOOT_OUT_V2: shootOutV2Validator,
   SCRAM_V1: scramValidator,
+  SCRAM_V2: scramV2Validator,
   STEEPLECHASE_V1: steeplechaseValidator,
   STEEPLECHASE_V2: steeplechaseV2Validator,
   MULLIGAN_V1: mulliganValidator,
+  MULLIGAN_V2: mulliganV2Validator,
   BINGO_DARTS_V1: bingoDartsValidator,
+  BINGO_DARTS_V2: bingoDartsV2Validator,
   SHOVE_HAPENNY_V1: shoveHapennyValidator,
+  SHOVE_HAPENNY_V2: shoveHapennyV2Validator,
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrossesValidator,
+  NOUGHTS_AND_CROSSES_V2: noughtsAndCrossesV2Validator,
   BOWLS_DARTS_V1: bowlsDartsValidator,
   LAWN_DARTS_V1: lawnDartsValidator,
   SNOOKER_DARTS_V1: snookerDartsValidator,
   BATTLESHIP_DARTS_V1: battleshipDartsValidator,
+  BATTLESHIP_DARTS_V2: battleshipDartsV2Validator,
   NEIGHBOURS_V1: neighboursValidator,
   NEIGHBOURS_V2: neighboursV2Validator,
   TENNIS_DARTS_V1: tennisDartsValidator,
@@ -173,6 +192,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,
   FOLLOW_THE_LEADER_V2: followTheLeaderV2Validator,
   PRISONER_V1: prisonerValidator,
+  PRISONER_V2: prisonerV2Validator,
 };
 
 export function getRulesetValidator(

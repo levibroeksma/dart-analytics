@@ -1,4 +1,14 @@
 import type {
+  ShootOutV2Snapshot,
+  BingoDartsV2Snapshot,
+  CastleV2Snapshot,
+  ScramV2Snapshot,
+  ShoveHapennyV2Snapshot,
+  NoughtsAndCrossesV2Snapshot,
+  WarfareV2Snapshot,
+  PrisonerV2Snapshot,
+  MulliganV2Snapshot,
+  BattleshipDartsV2Snapshot,
   OversV2Snapshot,
   KnockoutV2Snapshot,
   HighAndLowV2Snapshot,
@@ -83,4 +93,53 @@ export const STEEPLECHASE_DEFAULTS: SteeplechaseV2Snapshot = {
   clearWith: "INNER_SINGLE",
   visitsPerNumber: 3,
   finish: "INNER_BULL",
+};
+
+export const SHOOT_OUT_DEFAULTS: ShootOutV2Snapshot = { bull: false };
+
+export const BINGO_DARTS_DEFAULTS: Pick<BingoDartsV2Snapshot, "order"> = {
+  order: "ANY",
+};
+
+export const CASTLE_DEFAULTS: Pick<
+  CastleV2Snapshot,
+  "bricks" | "finishOnBull"
+> = { bricks: 15, finishOnBull: false };
+
+export const SCRAM_DEFAULTS: ScramV2Snapshot = {
+  targets: "ALL",
+  marksToClose: 1,
+  closingOrder: "ANY",
+};
+
+export const SHOVE_HAPENNY_DEFAULTS: ShoveHapennyV2Snapshot = {
+  beds: 9,
+  surplus: "OPPONENT",
+};
+
+export const NOUGHTS_AND_CROSSES_DEFAULTS: NoughtsAndCrossesV2Snapshot = {
+  grid: "MIXED",
+};
+
+export const WARFARE_DEFAULTS: Pick<
+  WarfareV2Snapshot,
+  "soldiers" | "lives" | "hits"
+> = {
+  soldiers: 10,
+  lives: 1,
+  hits: "ANY_RING",
+};
+
+export const PRISONER_DEFAULTS: PrisonerV2Snapshot = {
+  darts: 3,
+  advanceWith: "OUTER_SINGLE",
+};
+
+export const MULLIGAN_DEFAULTS: Pick<
+  MulliganV2Snapshot,
+  "marksWith" | "marksToClose" | "order"
+> = { marksWith: "TREBLE", marksToClose: 3, order: "LISTED" };
+
+export const BATTLESHIP_DARTS_DEFAULTS: BattleshipDartsV2Snapshot = {
+  fleet: "FULL",
 };

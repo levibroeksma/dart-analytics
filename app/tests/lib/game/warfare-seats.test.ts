@@ -9,6 +9,7 @@ describe("warfareSeatResult", () => {
         sideKey: "A",
         army: "TOP",
         alive: [20, 1, 18],
+        lives: { 20: 1, 1: 1, 18: 1 },
         taken: 10,
         friendlyFire: 7,
         darts: 30,

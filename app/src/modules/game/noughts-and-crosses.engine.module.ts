@@ -1,7 +1,12 @@
-import type { Seated, NoughtsAndCrossesSnapshot } from "@lib/types";
+import { NOUGHTS_AND_CROSSES_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  NoughtsAndCrossesEngineConfig,
+  NoughtsAndCrossesV2Snapshot,
+} from "@lib/types";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
 import { activeSeat } from "./seat-rota.module";
@@ -15,22 +20,52 @@ import type {
   NoughtsAndCrossesState,
 } from "./types";
 
+const NUMBERS = [9, 14, 2, 5, 25, 17, 6, 7, 1];
+
+/** A grid of one ring: every square that ring of its number, the centre the inner bull. */
+const ringGrid = (
+  zone: "DOUBLE" | "TREBLE",
+  letter: string,
+): NoughtsAndCrossesSquare[] =>
+  NUMBERS.map((number) =>
+    number === 25
+      ? { number, zone: "INNER_BULL", label: "Bull" }
+      : { number, zone, label: `${letter}${number}` },
+  );
+
 /**
- * The preset grid, row by row (`noughts-and-crosses.md` §Config & presets).
- * Large is the inner single (bull to treble), Small the outer single (treble
- * to double), the owner's ruling of 2026-12-19.
+ * The grids, row by row (`noughts-and-crosses.md` §Config & presets). On the
+ * mixed grid Large is the inner single (bull to treble) and Small the outer
+ * single (treble to double).
  */
-export const NOUGHTS_AND_CROSSES_GRID: readonly NoughtsAndCrossesSquare[] = [
-  { number: 9, zone: "TREBLE", label: "T9" },
-  { number: 14, zone: "OUTER_SINGLE", label: "Small 14" },
-  { number: 2, zone: "DOUBLE", label: "D2" },
-  { number: 5, zone: "TREBLE", label: "T5" },
-  { number: 25, zone: "INNER_BULL", label: "Bull" },
-  { number: 17, zone: "OUTER_SINGLE", label: "Small 17" },
-  { number: 6, zone: "INNER_SINGLE", label: "Large 6" },
-  { number: 7, zone: "TREBLE", label: "T7" },
-  { number: 1, zone: "DOUBLE", label: "D1" },
-];
+export const NOUGHTS_AND_CROSSES_GRIDS: Readonly<
+  Record<
+    NoughtsAndCrossesV2Snapshot["grid"],
+    readonly NoughtsAndCrossesSquare[]
+  >
+> = {
+  MIXED: [
+    { number: 9, zone: "TREBLE", label: "T9" },
+    { number: 14, zone: "OUTER_SINGLE", label: "Small 14" },
+    { number: 2, zone: "DOUBLE", label: "D2" },
+    { number: 5, zone: "TREBLE", label: "T5" },
+    { number: 25, zone: "INNER_BULL", label: "Bull" },
+    { number: 17, zone: "OUTER_SINGLE", label: "Small 17" },
+    { number: 6, zone: "INNER_SINGLE", label: "Large 6" },
+    { number: 7, zone: "TREBLE", label: "T7" },
+    { number: 1, zone: "DOUBLE", label: "D1" },
+  ],
+  DOUBLES: ringGrid("DOUBLE", "D"),
+  TREBLES: ringGrid("TREBLE", "T"),
+};
+
+/** The nine squares a game is played on; V1 plays the mixed grid. */
+export const noughtsGridOf = (
+  config: object,
+): readonly NoughtsAndCrossesSquare[] =>
+  NOUGHTS_AND_CROSSES_GRIDS[
+    { ...NOUGHTS_AND_CROSSES_DEFAULTS, ...config }.grid
+  ];
 
 /** The eight lines of three: rows, columns, diagonals (square indexes). */
 export const NOUGHTS_AND_CROSSES_LINES: readonly (readonly number[])[] = [
@@ -50,9 +85,12 @@ const GAME_ENDED = endedRefusal("game has ended");
 
 type Dart = Pick<DartObservation, "hitTargetNumber" | "hitZoneKey">;
 
-/** The grid square a dart's exact bed claims, or -1 when it lands in none. */
-export function squareHit(dart: Dart): number {
-  return NOUGHTS_AND_CROSSES_GRID.findIndex(
+/** The square of `grid` a dart's exact bed claims, or -1 when it lands in none. */
+export function squareHit(
+  dart: Dart,
+  grid: readonly NoughtsAndCrossesSquare[],
+): number {
+  return grid.findIndex(
     (square) =>
       square.number === dart.hitTargetNumber && square.zone === dart.hitZoneKey,
   );
@@ -71,7 +109,7 @@ function lineOf(
 }
 
 const freshSeat = (
-  seat: Seated<NoughtsAndCrossesSnapshot>["seats"][number],
+  seat: NoughtsAndCrossesEngineConfig["seats"][number],
   index: number,
 ): NoughtsAndCrossesSeatState => ({
   participantRef: seat.participantRef,
@@ -93,10 +131,11 @@ function applyDart(
   state: NoughtsAndCrossesState,
   at: number,
   dart: Dart,
+  grid: readonly NoughtsAndCrossesSquare[],
 ): void {
   const seat = state.seats[at];
   seat.darts += 1;
-  const square = squareHit(dart);
+  const square = squareHit(dart, grid);
   if (square < 0 || state.owners[square] !== null) return;
   state.owners[square] = seat.sideKey;
   seat.claimed += 1;
@@ -110,14 +149,18 @@ function applyDart(
 }
 
 /** Each visit's darts in throw order, stopping once the game is over; then the open visit's dart count. */
-function foldTurns(state: NoughtsAndCrossesState, facts: EngineFacts): void {
+function foldTurns(
+  state: NoughtsAndCrossesState,
+  facts: EngineFacts,
+  grid: readonly NoughtsAndCrossesSquare[],
+): void {
   for (const turn of facts.turns) {
     const at = state.seats.findIndex(
       (seat) => seat.participantRef === turn.participantRef,
     );
     if (at < 0) continue;
     for (const dart of turn.darts)
-      if (state.status === "IN_PROGRESS") applyDart(state, at, dart);
+      if (state.status === "IN_PROGRESS") applyDart(state, at, dart, grid);
     for (const [index, seat] of state.seats.entries())
       seat.dartsInVisit =
         index === at && turn.darts.length < DARTS_PER_VISIT
@@ -129,18 +172,19 @@ function foldTurns(state: NoughtsAndCrossesState, facts: EngineFacts): void {
 /** Folds the fact log into Noughts and Crosses's state: each square's owner, the claims per seat, and the winning line or draw. */
 export function foldNoughtsAndCrossesState(
   facts: EngineFacts,
-  config: Seated<NoughtsAndCrossesSnapshot>,
+  config: NoughtsAndCrossesEngineConfig,
 ): NoughtsAndCrossesState {
+  const grid = noughtsGridOf(config);
   const state: NoughtsAndCrossesState = {
     activeParticipantRef: activeSeat(facts, config.seats, "SHARED")
       .participantRef,
     status: "IN_PROGRESS",
     winningSideKey: null,
-    owners: NOUGHTS_AND_CROSSES_GRID.map(() => null),
+    owners: grid.map(() => null),
     winningLine: null,
     seats: config.seats.map(freshSeat),
   };
-  foldTurns(state, facts);
+  foldTurns(state, facts, grid);
   return state;
 }
 
@@ -150,10 +194,11 @@ export function foldNoughtsAndCrossesState(
  * the dart that completes a line or claims the ninth square.
  */
 const noughtsAndCrossesSpec: DartGameSpec<
-  Seated<NoughtsAndCrossesSnapshot>,
+  NoughtsAndCrossesEngineConfig,
   NoughtsAndCrossesState
 > = {
   rulesetVersionKey: "NOUGHTS_AND_CROSSES_V1",
+  rulesetVersionKeys: ["NOUGHTS_AND_CROSSES_V2"],
   stageOwnership: "SHARED",
   fold: foldNoughtsAndCrossesState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
@@ -162,15 +207,6 @@ const noughtsAndCrossesSpec: DartGameSpec<
     state.status === "IN_PROGRESS" &&
     turn.completedAt === null &&
     turn.darts.length < DARTS_PER_VISIT,
-  wouldComplete: (state, observation) => {
-    if (state.status !== "IN_PROGRESS") return false;
-    const next = structuredClone(state);
-    const at = next.seats.findIndex(
-      (seat) => seat.participantRef === next.activeParticipantRef,
-    );
-    applyDart(next, at, observation);
-    return next.status === "COMPLETE";
-  },
 };
 
 /** Noughts and Crosses engine (Pattern 18), hand-written on the dart engine shell. */
@@ -184,3 +220,4 @@ export const noughtsAndCrossesEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(noughtsAndCrossesEngineFactory);
+registerLaterVersions(noughtsAndCrossesSpec, NoughtsAndCrossesEngine);

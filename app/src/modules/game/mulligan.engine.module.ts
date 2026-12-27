@@ -1,111 +1,127 @@
-import type { MulliganSnapshot, Seated } from "@lib/types";
+import { MULLIGAN_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  MulliganEngineConfig,
+  MulliganV2Snapshot,
+  SeatFact,
+} from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
-import { endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
-import { BULL_TARGET_NUMBER, numbersPath } from "./board-progression.module";
-import { applyTrackDart, foldTrackSeats } from "./track-kernel.module";
-import {
-  anyRingEitherBull,
-  closeAfter,
-  noPoints,
-  pathTarget,
-} from "./track-policies";
+import { BULL_TARGET_NUMBER } from "./board-progression.module";
 import { activeSeat } from "./seat-rota.module";
-import { activeSeatState, perSeatRaceSpec } from "./seat-state.module";
-import type { TrackRules } from "./interfaces";
+import { foldSeatStates, perSeatRaceSpec } from "./seat-state.module";
 import type {
-  BoardTarget,
   DartObservation,
   EngineFacts,
-  JudgedDart,
   MulliganSeatState,
   MulliganState,
-  TrackSeat,
 } from "./types";
 
-/** Marks that close a number (`mulligan.md` §Progress). */
-export const MULLIGAN_MARKS_TO_CLOSE = 3;
+/** A config's rules: V1 plays the defaults. */
+export const mulliganRulesOf = (
+  config: MulliganEngineConfig,
+): MulliganV2Snapshot => ({ ...MULLIGAN_DEFAULTS, ...config });
 
 const DARTS_PER_VISIT = 3;
-const GAME_ENDED = endedRefusal("game has ended");
 
-type MulliganExt = { marks: number; darts: number; hits: number };
-
-/** Whether a dart is a mark on `target`: the treble of a number, either bull on the bull. */
+/** Whether a dart is a mark on `target`: the treble of a number, or its double too when `marksWith` counts it; either bull on the bull (25). */
 export function isMulliganMark(
-  target: BoardTarget,
-  observation: DartObservation,
+  target: number,
+  dart: DartObservation,
+  marksWith: MulliganV2Snapshot["marksWith"],
 ): boolean {
-  if (target.kind === "BULL") return anyRingEitherBull(target, observation);
+  if (target === BULL_TARGET_NUMBER)
+    return dart.hitZoneKey === "OUTER_BULL" || dart.hitZoneKey === "INNER_BULL";
+  if (dart.hitTargetNumber !== target) return false;
   return (
-    target.kind === "NUMBER" &&
-    observation.hitTargetNumber === target.number &&
-    observation.hitZoneKey === "TREBLE"
+    dart.hitZoneKey === "TREBLE" ||
+    (dart.hitZoneKey === "DOUBLE" && marksWith === "DOUBLE_OR_TREBLE")
   );
 }
 
 /**
- * Per-dart policy: count the dart; a mark on the bull finishes the seat, the
- * third mark on a number closes it and opens the next for the following dart.
+ * `seat` with its place read off `numberMarks`: the numbers closed, the target
+ * (the first open number as listed, null for any open number, 25 once all six
+ * are closed) and the marks on it, or on the furthest open number in any order.
  */
-function markDart(
-  seat: TrackSeat<MulliganExt>,
-  dart: JudgedDart,
-): TrackSeat<MulliganExt> {
-  const darts = seat.ext.darts + 1;
-  if (!dart.hit) return { ...seat, ext: { ...seat.ext, darts } };
-  const hits = seat.ext.hits + 1;
-  if (dart.target.kind === "BULL")
-    return { ...seat, status: "DONE", ext: { marks: 0, darts, hits } };
-  const marks = seat.ext.marks + 1;
-  return marks < MULLIGAN_MARKS_TO_CLOSE
-    ? { ...seat, ext: { marks, darts, hits } }
-    : {
-        ...seat,
-        targetIndex: seat.targetIndex + 1,
-        ext: { marks: 0, darts, hits },
-      };
-}
-
-/** The course: the six numbers in closing order, then the bull. */
-function courseOf(numbers: readonly number[]): number[] {
-  return [...numbers, BULL_TARGET_NUMBER];
-}
-
-/** Mulligan on the Track kernel: the configured course, no points, a visit of three darts that a finish ends. */
-function rulesFor(numbers: readonly number[]): TrackRules<MulliganExt> {
-  const darts = closeAfter<MulliganExt>(DARTS_PER_VISIT);
-  return {
-    doneMessage: GAME_ENDED,
-    target: pathTarget(numbersPath(courseOf(numbers))),
-    hit: isMulliganMark,
-    points: noPoints,
-    onDart: markDart,
-    visitOpen: (seat) => seat.status === "IN_PROGRESS" && darts(seat),
-  };
-}
-
-function toSeatState(
-  seat: TrackSeat<MulliganExt>,
-  numbers: readonly number[],
+function placed(
+  seat: MulliganSeatState,
+  { numbers, marksToClose, order }: MulliganV2Snapshot,
 ): MulliganSeatState {
-  const course = courseOf(numbers);
-  const position = Math.min(seat.targetIndex, course.length - 1);
+  const open = seat.numberMarks.filter((marks) => marks < marksToClose);
+  const closed = numbers.length - open.length;
+  const listed = order === "LISTED";
+  const next = numbers[seat.numberMarks.findIndex((m) => m < marksToClose)];
   return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    position,
-    target: course[position],
-    closed: Math.min(seat.targetIndex, numbers.length),
-    marks: seat.ext.marks,
-    darts: seat.ext.darts,
-    hits: seat.ext.hits,
-    dartsInVisit: seat.dartsThisVisit,
-    status: seat.status === "DONE" ? "FINISHED" : "IN_PROGRESS",
+    ...seat,
+    position: closed,
+    closed,
+    target: open.length === 0 ? BULL_TARGET_NUMBER : listed ? next : null,
+    marks: listed ? (open[0] ?? 0) : Math.max(0, ...open),
   };
+}
+
+const freshSeat = (
+  seat: SeatFact,
+  rules: MulliganV2Snapshot,
+): MulliganSeatState =>
+  placed(
+    {
+      participantRef: seat.participantRef,
+      sideKey: seat.sideKey,
+      position: 0,
+      target: null,
+      closed: 0,
+      marks: 0,
+      numberMarks: rules.numbers.map(() => 0),
+      marksToClose: rules.marksToClose,
+      darts: 0,
+      hits: 0,
+      dartsInVisit: 0,
+      status: "IN_PROGRESS",
+    },
+    rules,
+  );
+
+/** The number a dart marks: the seat's target, or in any order the open number it lands on; null when it marks nothing. */
+function markedNumber(
+  seat: MulliganSeatState,
+  dart: DartObservation,
+  rules: MulliganV2Snapshot,
+): number | null {
+  const at = rules.numbers.indexOf(dart.hitTargetNumber ?? 0);
+  const open = at >= 0 && seat.numberMarks[at] < rules.marksToClose;
+  const target = seat.target ?? (open ? rules.numbers[at] : null);
+  return target !== null && isMulliganMark(target, dart, rules.marksWith)
+    ? target
+    : null;
+}
+
+/**
+ * One dart: counted as thrown; a mark on the bull finishes the seat, a mark on
+ * a number counts toward closing it, and the next dart can already mark
+ * another.
+ */
+function applyMulliganDart(
+  seat: MulliganSeatState,
+  dart: DartObservation,
+  rules: MulliganV2Snapshot,
+): MulliganSeatState {
+  if (seat.status === "FINISHED") return seat;
+  const darts = seat.darts + 1;
+  const dartsInVisit = (seat.dartsInVisit + 1) % DARTS_PER_VISIT;
+  const number = markedNumber(seat, dart, rules);
+  if (number === null) return { ...seat, darts, dartsInVisit };
+  const hits = seat.hits + 1;
+  if (number === BULL_TARGET_NUMBER)
+    return { ...seat, darts, hits, dartsInVisit: 0, status: "FINISHED" };
+  const numberMarks = seat.numberMarks.map((marks, index) =>
+    rules.numbers[index] === number ? marks + 1 : marks,
+  );
+  return placed({ ...seat, darts, hits, dartsInVisit, numberMarks }, rules);
 }
 
 /**
@@ -121,20 +137,21 @@ export function rankMulliganSeats<
 }
 
 /**
- * Folds the fact log: every seat walks the same configured list on the Track
- * kernel, seat 1 first, in turn. The first seat to hit the bull with all six
+ * Folds the fact log: every seat walks the same configured list from its own
+ * darts, seat 1 first, in turn. The first seat to hit the bull with all six
  * numbers closed wins at once.
  */
 export function foldMulliganState(
   facts: EngineFacts,
-  config: Seated<MulliganSnapshot>,
+  config: MulliganEngineConfig,
 ): MulliganState {
-  const seats = foldTrackSeats(
+  const rules = mulliganRulesOf(config);
+  const seats = foldSeatStates(
     facts.turns,
     config.seats,
-    () => ({ marks: 0, darts: 0, hits: 0 }),
-    rulesFor(config.numbers),
-  ).map((seat) => toSeatState(seat, config.numbers));
+    (seat) => freshSeat(seat, rules),
+    (seat, dart) => applyMulliganDart(seat, dart, rules),
+  );
   const finisher = seats.find((seat) => seat.status === "FINISHED");
   return {
     activeParticipantRef: activeSeat(facts, config.seats, "PER_SEAT")
@@ -146,57 +163,29 @@ export function foldMulliganState(
   };
 }
 
-function toTrackSeat(seat: MulliganSeatState): TrackSeat<MulliganExt> {
-  return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    targetIndex: seat.position,
-    score: 0,
-    dartsThisVisit: seat.dartsInVisit,
-    hitsThisVisit: 0,
-    status: "IN_PROGRESS",
-    ext: { marks: seat.marks, darts: seat.darts, hits: seat.hits },
-  };
-}
-
 /** Which of `darts`, thrown in order by `seat` from its folded state, were marks (the bull finish included). */
 export function markedDarts(
   seat: MulliganSeatState,
-  numbers: readonly number[],
   darts: readonly DartObservation[],
+  config: MulliganEngineConfig,
 ): boolean[] {
-  const rules = rulesFor(numbers);
-  const marked: boolean[] = [];
-  darts.reduce((track, observation) => {
-    if (track.status !== "IN_PROGRESS") return track;
-    const next = applyTrackDart(track, observation, rules);
-    marked.push(next.ext.hits > track.ext.hits);
-    return next;
-  }, toTrackSeat(seat));
-  return marked;
-}
-
-/** Whether the dart ends the game: the active seat hits the bull with every number closed. */
-function wouldCompleteMulligan(
-  state: MulliganState,
-  observation: DartObservation,
-): boolean {
-  if (state.status !== "IN_PROGRESS") return false;
-  const seat = activeSeatState(state);
-  return (
-    applyTrackDart(toTrackSeat(seat), observation, rulesFor(state.numbers))
-      .status === "DONE"
-  );
+  const rules = mulliganRulesOf(config);
+  let current = seat;
+  return darts.map((dart) => {
+    const { hits } = current;
+    current = applyMulliganDart(current, dart, rules);
+    return current.hits > hits;
+  });
 }
 
 /** Mulligan's rules for the dart engine shell: per-seat stages, no stored intent (the target is the seat's position). */
 const mulliganSpec = perSeatRaceSpec({
   rulesetVersionKey: "MULLIGAN_V1",
+  rulesetVersionKeys: ["MULLIGAN_V2"],
   fold: foldMulliganState,
-  wouldComplete: wouldCompleteMulligan,
 });
 
-/** Mulligan (Pattern 18) on the Track kernel, built by the dart engine shell. */
+/** Mulligan (Pattern 18), built by the dart engine shell. */
 export class MulliganEngine extends dartGameEngineClass(mulliganSpec) {}
 
 export const mulliganEngineFactory = dartGameEngineFactory(
@@ -205,3 +194,4 @@ export const mulliganEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(mulliganEngineFactory);
+registerLaterVersions(mulliganSpec, MulliganEngine);

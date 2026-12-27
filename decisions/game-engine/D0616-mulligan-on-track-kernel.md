@@ -1,7 +1,7 @@
 ---
 id: D0616
-status: accepted
-date: 2026-12-18
+status: superseded
+date: 2026-12-27
 origin: contemporaneous
 original-date:
 tags: [game-engine, engine, track, play-page, setup]
@@ -10,7 +10,7 @@ decision-makers: [owner, agent]
 consulted: []
 informed: [owner]
 supersedes:
-superseded-by:
+superseded-by: D0687
 ---
 
 # Mulligan walks each seat's six numbers and the bull on the Track kernel, a close carrying the visit's next darts to the next number

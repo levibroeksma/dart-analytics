@@ -10,9 +10,9 @@ import {
   noughtsAndCrossesStandings,
 } from "@lib/game/noughts-and-crosses-seats";
 import {
-  NOUGHTS_AND_CROSSES_GRID,
   NoughtsAndCrossesEngine,
   foldNoughtsAndCrossesState,
+  noughtsGridOf,
   squareHit,
 } from "@modules/game/noughts-and-crosses.engine.module";
 import type { NoughtsAndCrossesSeatState } from "@modules/types";
@@ -41,23 +41,25 @@ const noughtsAndCrossesPlayReadouts = {
   /** The nine squares: each bed's label, its owner's mark, and whether it is open, claimed or on the winning line; skeletons before the state folds. */
   grid(this: NoughtsAndCrossesPlayContext): NoughtsGridCell[] {
     const state = this.state();
-    return NOUGHTS_AND_CROSSES_GRID.map((square, index) => {
-      const owner = state?.seats.find(
-        (seat) => seat.sideKey === state.owners[index],
-      );
-      const onLine = state?.winningLine?.includes(index) ?? false;
-      return {
-        label: square.label,
-        mark: owner ? markGlyph(owner.mark) : "",
-        state: !state
-          ? "loading"
-          : onLine
-            ? "line"
-            : owner
-              ? "claimed"
-              : "open",
-      };
-    });
+    return noughtsGridOf(this.$store.game.configSnapshot ?? {}).map(
+      (square, index) => {
+        const owner = state?.seats.find(
+          (seat) => seat.sideKey === state.owners[index],
+        );
+        const onLine = state?.winningLine?.includes(index) ?? false;
+        return {
+          label: square.label,
+          mark: owner ? markGlyph(owner.mark) : "",
+          state: !state
+            ? "loading"
+            : onLine
+              ? "line"
+              : owner
+                ? "claimed"
+                : "open",
+        };
+      },
+    );
   },
 
   /** Each seat's squares claimed, mark and darts thrown. */
@@ -81,11 +83,13 @@ export function noughtsAndCrossesPlay() {
     {
       gameTypeKey: "NOUGHTS_AND_CROSSES",
       rulesetVersionKey: "NOUGHTS_AND_CROSSES_V1",
+      settingsVersionKey: "NOUGHTS_AND_CROSSES_V2",
       isEngine: (engine): engine is NoughtsAndCrossesEngine =>
         engine instanceof NoughtsAndCrossesEngine,
       seatResult: noughtsAndCrossesSeatResult,
       noWinner: "Draw",
-      previewHit: (dart) => squareHit(dart) >= 0,
+      previewHit: (dart, config) =>
+        squareHit(dart, noughtsGridOf(config ?? {})) >= 0,
     },
     noughtsAndCrossesPlayReadouts,
   );

@@ -20,6 +20,15 @@ import { highAndLowPlay } from "@lib/game/high-and-low-play.data";
 import { knockoutPlay } from "@lib/game/knockout-play.data";
 import { oversPlay } from "@lib/game/overs-play.data";
 import { steeplechasePlay } from "@lib/game/steeplechase-play.data";
+import { battleshipDartsPlay } from "@lib/game/battleship-darts-play.data";
+import { castlePlay } from "@lib/game/castle-play.data";
+import { mulliganPlay } from "@lib/game/mulligan-play.data";
+import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
+import { prisonerPlay } from "@lib/game/prisoner-play.data";
+import { scramPlay } from "@lib/game/scram-play.data";
+import { shootOutPlay } from "@lib/game/shoot-out-play.data";
+import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
+import { warfarePlay } from "@lib/game/warfare-play.data";
 import type { TurnFact } from "@modules/types";
 
 const SEATS = ["p1", "p2"].map((participantRef, index) => ({
@@ -70,6 +79,12 @@ type StoredPage = {
   targetCaption(): string;
   courseFence(index: number): boolean;
   roundLabelFor(seatRef: string): string;
+  bullInPlay(): boolean;
+  toWinLabelFor(seatRef: string): string;
+  marksOn(target: number): number;
+  soldiersLabelFor(seatRef: string): string;
+  marksToClose(): number;
+  previewSegments(): { status: string }[];
 };
 
 /** A play page over a stored session of `rulesetVersionKey`. */
@@ -219,7 +234,132 @@ describe("play pages under the settings versions", () => {
     expect(follow.targetLabel()).toBe("Any 20");
   });
 
+  it("asks a full Castle for a bull", () => {
+    const settings = { bricks: 10, finishOnBull: true, seatNumbers: [20, 5] };
+    const wall: Shot[] = [T20, T20, T20];
+    const other: Shot[] = [MISS, MISS, MISS];
+    const castle = page(castlePlay(), "CASTLE_V2", settings, [wall, other]);
+    expect(castle.toWinLabelFor("p1")).toBe("1");
+    const full = page(castlePlay(), "CASTLE_V2", settings, [
+      wall,
+      other,
+      [T20, MISS, MISS],
+    ]);
+    expect(full.toWinLabelFor("p1")).toBe("Bull");
+  });
+
+  it("puts the bull in play in Shoot Out", () => {
+    const bull = page(shootOutPlay(), "SHOOT_OUT_V2", { bull: true });
+    expect(bull.bullInPlay()).toBe(true);
+    expect(bull.subtitle()).toBe("21 open");
+    const numbers = page(shootOutPlay(), "SHOOT_OUT_V2", { bull: false });
+    expect(numbers.bullInPlay()).toBe(false);
+  });
+
+  it("counts Scram's marks on the chosen targets", () => {
+    const settings = {
+      targets: "HIGH",
+      marksToClose: 3,
+      closingOrder: "IN_ORDER",
+    };
+    const scram = page(scramPlay(), "SCRAM_V2", settings, [
+      [[15, "DOUBLE"], [16, "TREBLE"], MISS],
+    ]);
+    expect(scram.marksOn(15)).toBe(2);
+    expect(scram.marksOn(16)).toBe(0);
+  });
+
+  it("counts lives left when a Warfare soldier has several", () => {
+    const settings = {
+      soldiers: 10,
+      lives: 3,
+      hits: "DOUBLE_TREBLE",
+      playerArmy: "TOP",
+    };
+    const war = page(warfarePlay(), "WARFARE_V2", settings, [
+      [[3, "DOUBLE"], [3, "OUTER_SINGLE"], MISS],
+    ]);
+    expect(war.subtitle()).toBe("TOP 30 lives · BOTTOM 28 lives");
+    expect(war.soldiersLabelFor("p2")).toBe("10");
+    expect(war.previewSegments().map((dart) => dart.status)).toEqual([
+      "hit",
+      "miss",
+      "miss",
+    ]);
+  });
+
+  it("asks Prisoner for the double of the number", () => {
+    const prisoner = page(prisonerPlay(), "PRISONER_V2", {
+      darts: 3,
+      advanceWith: "DOUBLE",
+    });
+    expect(prisoner.subtitle()).toBe("TARGET: Double 1");
+  });
+
+  it("closes a Mulligan number after the chosen marks", () => {
+    const mulligan = page(mulliganPlay(), "MULLIGAN_V2", {
+      numbers: [20, 19, 18, 17, 16, 15],
+      marksWith: "DOUBLE_OR_TREBLE",
+      marksToClose: 2,
+      order: "ANY",
+    });
+    expect(mulligan.marksToClose()).toBe(2);
+  });
+
   it.each([
+    [
+      "BATTLESHIP_DARTS_V2",
+      battleshipDartsPlay,
+      { fleet: "SMALL" },
+      { fleet: "SMALL" },
+    ],
+    [
+      "MULLIGAN_V2",
+      mulliganPlay,
+      {
+        numbers: [1, 2, 3, 4, 5, 6],
+        marksWith: "DOUBLE_OR_TREBLE",
+        marksToClose: 2,
+        order: "ANY",
+      },
+      {
+        numbers: [1, 2, 3, 4, 5, 6],
+        marks_with: "DOUBLE_OR_TREBLE",
+        marks_to_close: 2,
+        order: "ANY",
+      },
+    ],
+    [
+      "NOUGHTS_AND_CROSSES_V2",
+      noughtsAndCrossesPlay,
+      { grid: "TREBLES" },
+      { grid: "TREBLES" },
+    ],
+    [
+      "SCRAM_V2",
+      scramPlay,
+      { targets: "HIGH", marksToClose: 3, closingOrder: "IN_ORDER" },
+      { targets: "HIGH", marks_to_close: 3, closing_order: "IN_ORDER" },
+    ],
+    ["SHOOT_OUT_V2", shootOutPlay, { bull: true }, { bull: true }],
+    [
+      "SHOVE_HAPENNY_V2",
+      shoveHapennyPlay,
+      { beds: 15, surplus: "LOST" },
+      { beds: 15, surplus: "LOST" },
+    ],
+    [
+      "WARFARE_V2",
+      warfarePlay,
+      { soldiers: 10, lives: 3, hits: "DOUBLE_TREBLE", playerArmy: "BOTTOM" },
+      { soldiers: 10, lives: 3, hits: "DOUBLE_TREBLE", player_army: "BOTTOM" },
+    ],
+    [
+      "PRISONER_V2",
+      prisonerPlay,
+      { darts: 3, advanceWith: "DOUBLE" },
+      { darts: 3, advance_with: "DOUBLE" },
+    ],
     [
       "FOLLOW_THE_LEADER_V2",
       followTheLeaderPlay,

@@ -49,12 +49,12 @@ function play(engine: ShoveHapennyEngine, darts: DartObservation[]) {
 
 describe("bedHit", () => {
   it("marks beds 1 to 9 by ring and nothing else", () => {
-    expect(bedHit(s(1))).toEqual({ bed: 1, marks: 1 });
-    expect(bedHit(d(9))).toEqual({ bed: 9, marks: 2 });
-    expect(bedHit(t(5))).toEqual({ bed: 5, marks: 3 });
-    expect(bedHit(t(10))).toBeNull();
-    expect(bedHit(dart(25, "OUTER_BULL"))).toBeNull();
-    expect(bedHit(miss)).toBeNull();
+    expect(bedHit(s(1), 9)).toEqual({ bed: 1, marks: 1 });
+    expect(bedHit(d(9), 9)).toEqual({ bed: 9, marks: 2 });
+    expect(bedHit(t(5), 9)).toEqual({ bed: 5, marks: 3 });
+    expect(bedHit(t(10), 9)).toBeNull();
+    expect(bedHit(dart(25, "OUTER_BULL"), 9)).toBeNull();
+    expect(bedHit(miss, 9)).toBeNull();
   });
 });
 
@@ -62,7 +62,7 @@ describe("applyShoveDart", () => {
   it("fills the thrower's bed and gifts the surplus to the opponent", () => {
     const thrower = seatWith([2, ...empty().slice(1)]);
     const opponent = seatWith(empty(), "B");
-    const [after, other] = applyShoveDart(thrower, opponent, t(1));
+    const [after, other] = applyShoveDart(thrower, opponent, t(1), "OPPONENT");
     expect(after.marks[0]).toBe(3);
     expect(other.marks[0]).toBe(2);
     expect(after).toMatchObject({ gifted: 2, lost: 0, darts: 1 });
@@ -71,7 +71,7 @@ describe("applyShoveDart", () => {
   it("gifts every mark on a closed bed and loses what the opponent cannot take", () => {
     const thrower = seatWith([3, ...empty().slice(1)]);
     const opponent = seatWith([2, ...empty().slice(1)], "B");
-    const [after, other] = applyShoveDart(thrower, opponent, t(1));
+    const [after, other] = applyShoveDart(thrower, opponent, t(1), "OPPONENT");
     expect(other.marks[0]).toBe(3);
     expect(after).toMatchObject({ gifted: 1, lost: 2 });
   });
@@ -81,6 +81,7 @@ describe("applyShoveDart", () => {
       seatWith(empty()),
       seatWith(empty(), "B"),
       t(20),
+      "OPPONENT",
     );
     expect(closedBeds(after) + closedBeds(other)).toBe(0);
     expect(after.darts).toBe(1);
@@ -143,5 +144,27 @@ describe("ShoveHapennyEngine", () => {
     expect(foldShoveHapennyState(engine.facts(), config())).toEqual(
       engine.state(),
     );
+  });
+});
+
+describe("Shove Ha'penny V2", () => {
+  it("loses every surplus mark when the setting says so", () => {
+    const thrower = seatWith([2, ...empty().slice(1)]);
+    const opponent = seatWith(empty(), "B");
+    const [after, other] = applyShoveDart(thrower, opponent, t(1), "LOST");
+    expect(other.marks[0]).toBe(0);
+    expect(after).toMatchObject({ gifted: 0, lost: 2 });
+  });
+
+  it("plays fifteen beds and wins only once all are closed", () => {
+    const rules = { ...config(), beds: 15 as const, surplus: "LOST" as const };
+    const engine = new ShoveHapennyEngine(rules);
+    for (let bed = 1; bed <= 14; bed += 1) {
+      engine.record(t(bed));
+      if (bed % 3 === 0) play(engine, [miss, miss, miss]);
+    }
+    expect(closedBeds(engine.state().seats[0])).toBe(14);
+    expect(engine.wouldComplete(t(9))).toBe(false);
+    expect(engine.wouldComplete(t(15))).toBe(true);
   });
 });

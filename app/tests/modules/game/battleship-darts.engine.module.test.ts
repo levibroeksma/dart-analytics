@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  BATTLESHIP_FLEET,
-  BATTLESHIP_SHIPS,
   BattleshipDartsEngine,
   battleshipDartsEngineFactory,
+  battleshipFleetOf,
   foldBattleshipDartsState,
   onTheGrid,
   readDeclaration,
   shipsAfloat,
+  shipsIn,
 } from "@modules/game/battleship-darts.engine.module";
 import type {
   DartDeclarationKey,
@@ -22,6 +22,7 @@ const seat = (n: number) => ({
   participantTypeKey: n === 1 ? ("PLAYER" as const) : ("GUEST" as const),
 });
 const CONFIG = { seats: [seat(1), seat(2)] };
+const FULL = battleshipFleetOf(CONFIG);
 
 const dart = (
   declaredResultKey: DartDeclarationKey | null = "MISS",
@@ -43,7 +44,7 @@ function play(darts: DartObservation[]) {
 
 /** Every sink of the full fleet, in visits of three, seat 2 missing each of its visits. */
 const sinkTheFleet = (): DartObservation[] => {
-  const sinks = BATTLESHIP_FLEET.flatMap(({ ship, count }) =>
+  const sinks = FULL.flatMap(({ ship, count }) =>
     Array.from({ length: count }, () =>
       dart(`SUNK_${ship}` as DartDeclarationKey),
     ),
@@ -58,10 +59,8 @@ const sinkTheFleet = (): DartObservation[] => {
 
 describe("the fleet and its declarations", () => {
   it("counts eight ships in the full fleet, 19 segments", () => {
-    expect(BATTLESHIP_SHIPS).toBe(8);
-    expect(
-      BATTLESHIP_FLEET.reduce((sum, s) => sum + s.count * s.segments, 0),
-    ).toBe(19);
+    expect(shipsIn(FULL)).toBe(8);
+    expect(FULL.reduce((sum, s) => sum + s.count * s.segments, 0)).toBe(19);
   });
 
   it("reads a declaration apart, a miss as null", () => {
@@ -99,7 +98,7 @@ describe("BattleshipDartsEngine", () => {
   it("sinks a ship on a sunk declaration, which is also a hit", () => {
     const seat1 = play([dart("SUNK_SUBMARINE")]).state().seats[0];
     expect(seat1).toMatchObject({ hits: 1, sunk: 1 });
-    expect(shipsAfloat(seat1, "SUBMARINE")).toBe(2);
+    expect(shipsAfloat(seat1, "SUBMARINE", FULL)).toBe(2);
   });
 
   it("passes the visit after three darts", () => {
@@ -139,5 +138,31 @@ describe("BattleshipDartsEngine", () => {
     expect(battleshipDartsEngineFactory.rulesetVersionKey).toBe(
       "BATTLESHIP_DARTS_V1",
     );
+  });
+});
+
+describe("Battleship Darts V2", () => {
+  const small = { ...CONFIG, fleet: "SMALL" as const };
+  const fleet = battleshipFleetOf(small);
+
+  it("leaves the Carrier and one Destroyer out of the small fleet", () => {
+    expect(shipsIn(fleet)).toBe(6);
+    const [seat1] = new BattleshipDartsEngine(small).state().seats;
+    expect(shipsAfloat(seat1, "AIRCRAFT_CARRIER", fleet)).toBe(0);
+    expect(shipsAfloat(seat1, "DESTROYER", fleet)).toBe(1);
+  });
+
+  it("ends the game on the sixth sink", () => {
+    const engine = new BattleshipDartsEngine(small);
+    const sinks = ["FRIGATE", "CRUISER", "DESTROYER"] as const;
+    for (const ship of sinks) engine.record(dart(`SUNK_${ship}`));
+    for (let i = 0; i < 3; i += 1) engine.record(miss);
+    for (let i = 0; i < 2; i += 1) engine.record(dart("SUNK_SUBMARINE"));
+    expect(engine.state().status).toBe("IN_PROGRESS");
+    engine.record(dart("SUNK_SUBMARINE"));
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
   });
 });
