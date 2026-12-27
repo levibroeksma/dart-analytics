@@ -43,6 +43,8 @@ leftover="$(cd "$TMP" && grep -rli 'fives' app/src/lib/game/bull-500-* app/src/c
 
 grep -q 'bull500Setup' "$TMP/app/src/lib/game/bull-500-setup.data.ts" && ok || fail "setup controller not renamed to bull500Setup"
 grep -q 'BULL_500_V1' "$TMP/app/src/lib/game/bull-500-setup.data.ts" && ok || fail "ruleset key not renamed to BULL_500_V1"
+later="$(cd "$TMP" && grep -rlE 'BULL_500_V[2-9]|Bull500V[2-9]|settingsVersionKey' app/src/lib/game/bull-500-* app/src/components/layout/games | wc -l)"
+[ "$later" -eq 0 ] && ok || fail "$later scaffolded file(s) name a later version of Fives"
 
 SCAFFOLD_ROOT="$TMP" bash "$SCRIPT" Bull500 bull-500 bull-500 >/dev/null 2>&1
 [ "$?" -eq 1 ] && ok || fail "second run did not refuse to overwrite"

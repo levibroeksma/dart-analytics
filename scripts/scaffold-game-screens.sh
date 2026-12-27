@@ -4,7 +4,8 @@
 #   e.g. bash scripts/scaffold-game-screens.sh Bull500 bull-500 bull-500
 # Copies the nine Fives screen files (seats, setup and play data, input,
 # interface, results modal, setup form, two pages) to their new names with
-# Fives/fives/FIVES renamed. The copies still name Fives' engine and rules;
+# Fives/fives/FIVES renamed. A new game starts on V1, so Fives' later version
+# is left out. The copies still name Fives' engine and rules;
 # they are a starting shape to edit, not a working game. Tests are not copied:
 # write them first (app/CLAUDE.md §Test-Driven Development). Refuses to
 # overwrite. $SCAFFOLD_ROOT overrides the repo root (the fixture test).
@@ -58,6 +59,9 @@ for pair in $FILES; do
   mkdir -p "$(dirname "$ROOT/$to")"
   sed -e "s#/games/fives/#/games/$ROUTE/#g" \
       -e "s#games/fives#games/$ROUTE#g" \
+      -e "/settingsVersionKey: \"FIVES_V/d" \
+      -e "s/FIVES_V[0-9]*/FIVES_V1/g" \
+      -e "s/, FivesV[0-9]*Snapshot//g; s/ | FivesV[0-9]*Snapshot//g" \
       -e "s/FIVES/$UPPER/g" \
       -e "s/Fives/$PASCAL/g" \
       -e "s/fives-/$CODE-/g" \

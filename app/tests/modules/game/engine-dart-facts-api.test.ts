@@ -39,6 +39,7 @@ const NO_DART_ROWS: ReadonlySet<RulesetVersionKey> = new Set([
 /** Config fields beyond `seats`, for engines that require them. */
 const CONFIG_EXTRAS: Partial<Record<RulesetVersionKey, object>> = {
   ACE_V1: { rounds: 3, drawSeed: 7 },
+  ACE_V2: { rounds: 3, drawSeed: 7 },
   KILLER_V1: { lives: 3, seatNumbers: [5, 12] },
   CASTLE_V1: { bricks: 15, seatNumbers: [5, 12] },
   ENGLISH_CRICKET_V1: { wickets: 10, runThreshold: 40 },
@@ -46,6 +47,7 @@ const CONFIG_EXTRAS: Partial<Record<RulesetVersionKey, object>> = {
   FOOTBALL_DARTS_V1: { goalsToWin: 10 },
   WARFARE_V1: { soldiers: 10, playerArmy: "TOP" },
   GOLD_HUNT_V1: { rounds: 10, target: 181, goldPerHit: 3 },
+  GOLD_HUNT_V2: { rounds: 10, target: 181, goldPerHit: 3 },
   POKER_DARTS_V1: { rounds: 5 },
   GOLF_DARTS_V1: { holes: 9 },
   BOWLING_DARTS_V1: { alley_number: 20 },
