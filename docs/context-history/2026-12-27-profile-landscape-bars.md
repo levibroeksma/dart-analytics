@@ -1,0 +1,1 @@
+Profile on a phone on its side shows the password card, and the bug report card when it is built in, as full-width bars with the button on the right [pending:profile-landscape-action-bars]. Docs updated: `07-Frontend/07-Style-Guide.md`, `07-Frontend/08-Component-Inventory.md`.
