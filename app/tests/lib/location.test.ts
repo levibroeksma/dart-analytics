@@ -6,22 +6,22 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("searchParamFromLocation", () => {
   it("reads a present param", () => {
-    history.replaceState(null, "", "/games/around-the-clock/setup?lives=3");
-    expect(searchParamFromLocation("lives")).toBe("3");
+    history.replaceState(null, "", "/training/routine?id=3");
+    expect(searchParamFromLocation("id")).toBe("3");
   });
 
   it("is null when absent", () => {
-    history.replaceState(null, "", "/games/around-the-clock/setup");
-    expect(searchParamFromLocation("lives")).toBeNull();
+    history.replaceState(null, "", "/training/routine");
+    expect(searchParamFromLocation("id")).toBeNull();
   });
 
   it("is null when blank", () => {
-    history.replaceState(null, "", "/games/around-the-clock/setup?lives=%20");
-    expect(searchParamFromLocation("lives")).toBeNull();
+    history.replaceState(null, "", "/training/routine?id=%20");
+    expect(searchParamFromLocation("id")).toBeNull();
   });
 
   it("is null outside a browser", () => {
     vi.stubGlobal("window", undefined);
-    expect(searchParamFromLocation("lives")).toBeNull();
+    expect(searchParamFromLocation("id")).toBeNull();
   });
 });
