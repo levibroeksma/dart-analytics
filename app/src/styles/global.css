@@ -87,6 +87,7 @@
   --accent-deep-blue: oklch(44.3% 0.11 240.79);
   --on-accent: oklch(18% 0.06 245);
   --deck-tint-layer: oklch(24% 0.06 241);
+  --screen-height: 100dvh;
   --nav-bottom: max(0.5rem, calc(env(safe-area-inset-bottom) - 0.5rem));
   --nav-clearance: 5.5rem;
   --phone-rail: 3.75rem;
@@ -365,6 +366,16 @@
   --dur-press: 120ms;
   --dur-sheet: 200ms;
   --dur-pulse: 1.4s;
+}
+
+/*
+ * On iOS a home screen app's `dvh` stops short of the screen's bottom edge, and
+ * there is no browser bar to stay above.
+ */
+@media (display-mode: standalone) {
+  :root {
+    --screen-height: 100lvh;
+  }
 }
 
 @theme inline {
@@ -665,7 +676,9 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    @apply h-lvh max-h-lvh overflow-hidden;
+    height: var(--screen-height);
+    max-height: var(--screen-height);
+    @apply overflow-hidden;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -679,7 +692,9 @@
   }
 
   body {
-    @apply fixed inset-x-0 top-0 h-lvh max-h-lvh transform-gpu overflow-hidden bg-surface font-sans text-foreground antialiased;
+    height: var(--screen-height);
+    max-height: var(--screen-height);
+    @apply fixed inset-x-0 top-0 transform-gpu overflow-hidden bg-surface font-sans text-foreground antialiased;
     padding-top: calc(env(safe-area-inset-top) + 0.5rem);
     -webkit-user-select: none;
     user-select: none;
