@@ -362,9 +362,13 @@ const aroundTheClockPlayMethods = {
     return this.activeSeatState()?.laps ?? 0;
   },
 
-  livesLeft(this: AroundTheClockPlayContext): string {
-    const lives = this.activeSeatState()?.lives;
+  livesLeftFor(this: AroundTheClockPlayContext, seatRef: string): string {
+    const lives = seatStateFor(this.state(), seatRef)?.lives;
     return lives === undefined ? "" : String(lives);
+  },
+
+  livesLeft(this: AroundTheClockPlayContext): string {
+    return forActiveSeat(this, (ref) => this.livesLeftFor(ref), "");
   },
 
   /** Play-header title: the variant's name, Nine Lives when lives are on, else the game's own. */
@@ -404,14 +408,18 @@ const aroundTheClockPlayMethods = {
     return forActiveSeat(this, (ref) => this.hitsToGoFor(ref), "");
   },
 
-  /** Hits the active seat still needs to clear its Car Rally segment, kept between visits; blank in every other game. */
-  hitsToClear(this: AroundTheClockPlayContext): string {
+  /** Hits the seat still needs to clear its Car Rally segment, kept between visits; blank in every other game. */
+  hitsToClearFor(this: AroundTheClockPlayContext, seatRef: string): string {
     const config = this.$store.game.configSnapshot;
-    const seat = this.activeSeatState();
+    const seat = seatStateFor(this.state(), seatRef);
     if (!config || !seat) return "";
     const needed = rulesOf(config).hitsPerTarget?.[seat.targetIndex];
     if (needed === undefined) return "";
     return `${needed - (seat.hitsOnTarget ?? 0)} to hit`;
+  },
+
+  hitsToClear(this: AroundTheClockPlayContext): string {
+    return forActiveSeat(this, (ref) => this.hitsToClearFor(ref), "");
   },
 
   previewSegments(

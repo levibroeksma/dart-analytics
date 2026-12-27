@@ -1,0 +1,1 @@
+Two-seat Around the Clock reads its Lives and This segment tiles per seat: `around-the-clock-play.data.ts` gains `livesLeftFor` and `hitsToClearFor`, which the seated play screen already called (#1669).

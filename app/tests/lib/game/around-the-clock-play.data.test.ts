@@ -1550,7 +1550,9 @@ describe("around-the-clock active-seat accessors", () => {
     ["currentTargetLabel", "currentTargetLabelFor", ""],
     ["turnsSoFar", "turnsSoFarFor", "0"],
     ["accuracy", "accuracyFor", "0.00%"],
+    ["livesLeft", "livesLeftFor", ""],
     ["hitsToGo", "hitsToGoFor", ""],
+    ["hitsToClear", "hitsToClearFor", ""],
   ] as const;
 
   it.each(pairs)(
@@ -1617,7 +1619,9 @@ describe("around-the-clock resume", () => {
 describe("around-the-clock per-seat accessors for an unknown seat", () => {
   it.each([
     ["currentTargetLabelFor", ""],
+    ["livesLeftFor", ""],
     ["hitsToGoFor", ""],
+    ["hitsToClearFor", ""],
   ] as const)("%s is its blank value", async (name, blank) => {
     const play = makePlay();
     await play.init.call(play);
@@ -1766,6 +1770,32 @@ describe("V5", () => {
     expect(play.hitsToClear.call(play)).toBe("2 to hit");
     const clock = await resumed({});
     expect(clock.hitsToClear.call(clock)).toBe("");
+  });
+
+  it("counts each seat's own obstacle in a two-player Car Rally", async () => {
+    const play = await resumed(RALLY, DUEL);
+    await play.recordDart.call(play, {
+      hitTargetNumber: 7,
+      hitZoneKey: "OUTER_SINGLE",
+      locationX: null,
+      locationY: null,
+    });
+    expect(play.hitsToClearFor.call(play, "participant-1")).toBe("1 to hit");
+    expect(play.hitsToClearFor.call(play, "participant-2")).toBe("2 to hit");
+  });
+
+  it("reads each seat's own lives in a two-player Nine Lives", async () => {
+    const play = await resumed({ lives: 3 }, DUEL);
+    for (let i = 0; i < 3; i += 1) {
+      await play.recordDart.call(play, {
+        hitTargetNumber: null,
+        hitZoneKey: "MISS",
+        locationX: null,
+        locationY: null,
+      });
+    }
+    expect(play.livesLeftFor.call(play, "participant-1")).toBe("2");
+    expect(play.livesLeftFor.call(play, "participant-2")).toBe("3");
   });
 
   it("counts the darts in the bed", async () => {
