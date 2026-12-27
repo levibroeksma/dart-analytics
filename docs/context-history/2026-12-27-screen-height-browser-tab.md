@@ -1,0 +1,1 @@
+`html` and `body` take their height from `--screen-height` in `global.css`: `100dvh` in a browser tab, `100lvh` in the home screen app, so the menu no longer falls behind Safari's address bar; pinned by `screen-height.test.ts`, noted in `07-Style-Guide.md` [pending:screen-height-follows-display-mode].
