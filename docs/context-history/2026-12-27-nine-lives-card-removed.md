@@ -1,1 +1,1 @@
-The Games page no longer has a Nine Lives card: it is the Nine Lives switch on the Around the Clock setup [pending:variation-is-a-setting-not-a]. Docs updated: `07-Frontend/09-Adding-A-Game.md`, `05-Database/06-Spec/01-Reference-Layer.md`, `00-File-Inventory.md`.
+The Games page no longer has a Nine Lives card: it is the Nine Lives switch on the Around the Clock setup D0681. Docs updated: `07-Frontend/09-Adding-A-Game.md`, `05-Database/06-Spec/01-Reference-Layer.md`, `00-File-Inventory.md`.

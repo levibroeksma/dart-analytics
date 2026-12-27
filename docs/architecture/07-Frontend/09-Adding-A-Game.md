@@ -112,7 +112,7 @@ page legitimately has none of.
 | ---- | --------------- |
 | `types.ts` | **shared** — the game's Zod config schema |
 | `capabilities.ts` | **shared** — the ruleset key and its capture/input mode pairs |
-| `games-visibility.ts` | **shared** — the card: key, `href`, title, caption. *Engine-only skips:* a ruleset joins this list only once its `href` resolves. A variation of an existing game gets no card of its own: it is a setting on that game's setup, as Nine Lives is on Around the Clock [pending:variation-is-a-setting-not-a] (2026-12-27). |
+| `games-visibility.ts` | **shared** — the card: key, `href`, title, caption. *Engine-only skips:* a ruleset joins this list only once its `href` resolves. A variation of an existing game gets no card of its own: it is a setting on that game's setup, as Nine Lives is on Around the Clock D0681 (2026-12-27). |
 
 ### `app/src/modules/game/`
 
