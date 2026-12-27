@@ -15,6 +15,11 @@ import { goldHuntPlay } from "@lib/game/gold-hunt-play.data";
 import { gotchaPlay } from "@lib/game/gotcha-play.data";
 import { indy500Play } from "@lib/game/indy-500-play.data";
 import { neighboursPlay } from "@lib/game/neighbours-play.data";
+import { followTheLeaderPlay } from "@lib/game/follow-the-leader-play.data";
+import { highAndLowPlay } from "@lib/game/high-and-low-play.data";
+import { knockoutPlay } from "@lib/game/knockout-play.data";
+import { oversPlay } from "@lib/game/overs-play.data";
+import { steeplechasePlay } from "@lib/game/steeplechase-play.data";
 import type { TurnFact } from "@modules/types";
 
 const SEATS = ["p1", "p2"].map((participantRef, index) => ({
@@ -59,6 +64,11 @@ type StoredPage = {
   subtitle(): string;
   playAgain(): Promise<void>;
   pitLabelFor(seatRef: string): string;
+  livesLabelFor(seatRef: string): string;
+  strikesLabelFor(seatRef: string): string;
+  targetLabel(): string;
+  targetCaption(): string;
+  courseFence(index: number): boolean;
   roundLabelFor(seatRef: string): string;
 };
 
@@ -156,7 +166,100 @@ describe("play pages under the settings versions", () => {
     expect(gold.roundLabelFor("p1")).toBe("Extra");
   });
 
+  it("counts lives and strikes against the chosen number", () => {
+    const low: Shot[] = [MISS, MISS, MISS];
+    const high: Shot[] = [T20, MISS, MISS];
+    const overs = { lives: 5, direction: "UNDER" };
+    const under = page(oversPlay(), "OVERS_V2", overs, [high, low, low]);
+    expect(under.subtitle()).toBe("Round 2 · Under your last visit");
+    expect(under.livesLabelFor("p1")).toBe("5/5");
+    const knockout = {
+      strikes: 5,
+      equalScore: "STRIKE",
+      targetFrom: "LAST_VISIT",
+    };
+    const strict = page(knockoutPlay(), "KNOCKOUT_V2", knockout, [high, low]);
+    expect(strict.targetCaption()).toBe("Beat it");
+    expect(strict.strikesLabelFor("p2")).toBe("1/5");
+    const ties = { lives: 7, equalScore: "BEATS" };
+    const first = page(highAndLowPlay(), "HIGH_AND_LOW_V2", ties, [high]);
+    expect(first.targetCaption()).toBe("Match or beat it");
+  });
+
+  it("names what clears a Steeplechase number, and counts its visits", () => {
+    const course = {
+      fences: 7,
+      clearWith: "ANY_SINGLE",
+      visitsPerNumber: 4,
+      finish: "EITHER_BULL",
+    };
+    const chase = page(steeplechasePlay(), "STEEPLECHASE_V2", course, [
+      [MISS, MISS, MISS],
+    ]);
+    expect(chase.strikesLabelFor("p1")).toBe("1/4");
+    expect(chase.targetCaption()).toBe("Any single clears");
+    const fences = (settings: object) =>
+      Array.from({ length: 21 }, (_, index) =>
+        page(steeplechasePlay(), "STEEPLECHASE_V2", settings).courseFence(
+          index,
+        ),
+      ).filter(Boolean);
+    expect(fences(course)).toHaveLength(7);
+    expect(fences({ ...course, fences: 2 })).toHaveLength(2);
+  });
+
+  it("asks for any ring of the leader's number in Follow the Leader", () => {
+    const settings = { lives: 5, match: "ANY_RING", offHand: "EVERY_TARGET" };
+    const follow = page(
+      followTheLeaderPlay(),
+      "FOLLOW_THE_LEADER_V2",
+      settings,
+      [[T20]],
+    );
+    expect(follow.targetLabel()).toBe("Any 20");
+  });
+
   it.each([
+    [
+      "FOLLOW_THE_LEADER_V2",
+      followTheLeaderPlay,
+      { lives: 5, match: "ANY_RING", offHand: "EVERY_TARGET" },
+      { lives: 5, match: "ANY_RING", off_hand: "EVERY_TARGET" },
+    ],
+    [
+      "HIGH_AND_LOW_V2",
+      highAndLowPlay,
+      { lives: 7, equalScore: "BEATS" },
+      { lives: 7, equal_score: "BEATS" },
+    ],
+    [
+      "KNOCKOUT_V2",
+      knockoutPlay,
+      { strikes: 5, equalScore: "STRIKE", targetFrom: "LAST_VISIT" },
+      { strikes: 5, equal_score: "STRIKE", target_from: "LAST_VISIT" },
+    ],
+    [
+      "OVERS_V2",
+      oversPlay,
+      { lives: 5, direction: "UNDER" },
+      { lives: 5, direction: "UNDER" },
+    ],
+    [
+      "STEEPLECHASE_V2",
+      steeplechasePlay,
+      {
+        fences: 7,
+        clearWith: "ANY_SINGLE",
+        visitsPerNumber: 4,
+        finish: "EITHER_BULL",
+      },
+      {
+        fences: 7,
+        clear_with: "ANY_SINGLE",
+        visits_per_number: 4,
+        finish: "EITHER_BULL",
+      },
+    ],
     [
       "GOTCHA_V2",
       gotchaPlay,

@@ -1,24 +1,44 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Data
-const lockedRows = [
-  { label: "LIVES", value: "3" },
-  { label: "TARGET", value: "Your own last visit" },
-  { label: "BEAT", value: "Strictly higher" },
+const livesOptions = [
+  { value: "2", label: "2" },
+  { value: "3", label: "3" },
+  { value: "5", label: "5" },
 ];
-const infoSection = {
+const directions = [
+  { value: "OVER", label: "Over" },
+  { value: "UNDER", label: "Under" },
+];
+const rules = {
   title: "Overs rules",
   description:
-    "Beat your own last visit or lose a life. Your first visit sets your target. Each later visit must total strictly more than your previous one; equal or lower costs a life, and that total becomes your new target either way. Three lives; out at none. The last seat with a life at the end of a round wins. If every seat left loses its last life in the same round, each gets one back. 1v1 against a guest. Locked rules.",
+    "Beat your own last visit or lose a life. Your first visit sets your target. Each later visit must total strictly more than your previous one, or strictly less when you play Under. Otherwise it costs a life, and that total becomes your new target either way. You are out without lives. The last seat with a life at the end of a round wins. If every seat left loses its last life in the same round, each gets one back. 1v1 against a guest.",
+  facts: [
+    { label: "Target", value: "Your own last visit" },
+    { label: "Equal score", value: "Costs a life" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Overs"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="LIVES"
+    options={livesOptions}
+    model="settings.lives"
+  />
+  <ToggleSetting
+    label="BEAT YOUR LAST VISIT"
+    options={directions}
+    model="settings.direction"
+    caption="Under: every visit must score lower than your last."
+  />
+</LockedSetupForm>

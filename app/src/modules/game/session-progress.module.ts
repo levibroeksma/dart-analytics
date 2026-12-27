@@ -136,7 +136,7 @@ import type {
   Bobs27Snapshot,
   DoublesTrainingSnapshot,
   FiveOhOneAnySnapshot,
-  FollowTheLeaderSnapshot,
+  FollowTheLeaderEngineConfig,
   AceEngineConfig,
   FivesEngineConfig,
   Bull500EngineConfig,
@@ -150,9 +150,9 @@ import type {
   BowlingDartsSnapshot,
   DolfSnapshot,
   GotchaEngineConfig,
-  OversSnapshot,
-  KnockoutSnapshot,
-  HighAndLowSnapshot,
+  OversEngineConfig,
+  KnockoutEngineConfig,
+  HighAndLowEngineConfig,
   ShootOutSnapshot,
   ScramSnapshot,
   NoughtsAndCrossesSnapshot,
@@ -693,10 +693,7 @@ function gotcha(
   };
 }
 
-function overs(
-  config: Seated<OversSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
+function overs(config: OversEngineConfig, facts: EngineFacts): SessionProgress {
   const state = foldOversState(facts, config);
   const seat = activeOf(state);
   return {
@@ -704,6 +701,13 @@ function overs(
     big: big(seat?.target ?? undefined, "TARGET"),
   };
 }
+
+const steeplechase = seatedProgress(
+  foldSteeplechaseState,
+  (seat) => (seat?.target === 25 ? "On the bull" : `On ${seat?.target ?? 20}`),
+  (seat) => seat.cleared,
+  "CLEARED",
+);
 
 /** A last-seat-standing game's progress: the round, seats still in, and the shared target. */
 function lastStandingProgress(state: {
@@ -719,21 +723,21 @@ function lastStandingProgress(state: {
 }
 
 function knockout(
-  config: Seated<KnockoutSnapshot>,
+  config: KnockoutEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   return lastStandingProgress(foldKnockoutState(facts, config));
 }
 
 function highAndLow(
-  config: Seated<HighAndLowSnapshot>,
+  config: HighAndLowEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   return lastStandingProgress(foldHighAndLowState(facts, config));
 }
 
 function followTheLeader(
-  config: Seated<FollowTheLeaderSnapshot>,
+  config: FollowTheLeaderEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const seat = activeOf(foldFollowTheLeaderState(facts, config));
@@ -883,17 +887,15 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   GOTCHA_V1: gotcha,
   GOTCHA_V2: gotcha,
   OVERS_V1: overs,
+  OVERS_V2: overs,
   KNOCKOUT_V1: knockout,
+  KNOCKOUT_V2: knockout,
   HIGH_AND_LOW_V1: highAndLow,
+  HIGH_AND_LOW_V2: highAndLow,
   SHOOT_OUT_V1: shootOut,
   SCRAM_V1: scram,
-  STEEPLECHASE_V1: seatedProgress(
-    foldSteeplechaseState,
-    (seat) =>
-      seat?.target === 25 ? "On the bull" : `On ${seat?.target ?? 20}`,
-    (seat) => seat.cleared,
-    "CLEARED",
-  ),
+  STEEPLECHASE_V1: steeplechase,
+  STEEPLECHASE_V2: steeplechase,
   MULLIGAN_V1: seatedProgress(
     foldMulliganState,
     (seat, config) =>
@@ -946,6 +948,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   BOWLING_DARTS_V1: bowlingDarts,
   DOLF_V1: dolf,
   FOLLOW_THE_LEADER_V1: followTheLeader,
+  FOLLOW_THE_LEADER_V2: followTheLeader,
   PRISONER_V1: prisoner,
   SCORE_TRAINING_V1: scoreTraining,
   SCORE_TRAINING_V2: scoreTraining,

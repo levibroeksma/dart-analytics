@@ -1,24 +1,52 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Data
-const lockedRows = [
-  { label: "LIVES", value: "3 each" },
-  { label: "MATCH RULE", value: "Exact bed" },
-  { label: "OPENING DART", value: "Seat 1, off hand" },
+const livesOptions = [
+  { value: "3", label: "3" },
+  { value: "5", label: "5" },
 ];
-const infoSection = {
+const matchRules = [
+  { value: "EXACT_BED", label: "Exact bed" },
+  { value: "ANY_RING", label: "Any ring" },
+];
+const offHandRules = [
+  { value: "FIRST_DART", label: "First dart" },
+  { value: "EVERY_TARGET", label: "Every target" },
+];
+const rules = {
   title: "Follow the Leader rules",
   description:
-    "Seat 1 throws one dart with the off hand; where it lands is the target, an exact bed (number and ring). Each seat then throws up to three darts and must hit that exact bed or lose a life. The leader is whoever last set the target. Everyone failed: the leader keeps the target or sets a new one. Three lives each; last player standing wins. 1v1 against a guest. Locked rules.",
+    "Seat 1 throws one dart with the off hand; where it lands is the target. Each seat then throws up to three darts and must match it, in the exact bed or in any ring of its number, or lose a life. The leader is whoever last set the target. Everyone failed: the leader keeps the target or sets a new one. The last player standing wins. 1v1 against a guest.",
+  facts: [
+    { label: "Opening dart", value: "Seat 1" },
+    { label: "Visit", value: "Up to three darts to match" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Follow the Leader"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="LIVES"
+    options={livesOptions}
+    model="settings.lives"
+  />
+  <ToggleSetting
+    label="HIT TO MATCH"
+    options={matchRules}
+    model="settings.match"
+  />
+  <ToggleSetting
+    label="OFF HAND"
+    options={offHandRules}
+    model="settings.offHand"
+    caption="Which target darts are thrown with your other hand."
+  />
+</LockedSetupForm>

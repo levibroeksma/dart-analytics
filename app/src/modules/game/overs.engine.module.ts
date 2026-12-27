@@ -1,8 +1,10 @@
-import type { OversSnapshot, Seated } from "@lib/types";
+import { OVERS_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { OversEngineConfig, OversV2Snapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   foldVisitPoints,
@@ -11,7 +13,6 @@ import {
   visitTotalSeatFields,
   VISIT_TOTAL_RULES,
 } from "./visit-points-kernel.module";
-import { activeSeatState } from "./seat-state.module";
 import type {
   EngineFacts,
   OversJudgement,
@@ -20,8 +21,11 @@ import type {
   VisitPointsSeat,
 } from "./types";
 
-/** Lives every seat starts with (`overs.md` §Config & presets). */
-export const OVERS_LIVES = 3;
+/** A config's rules: V1 plays the defaults. */
+export const oversRulesOf = (config: OversEngineConfig): OversV2Snapshot => ({
+  ...OVERS_DEFAULTS,
+  ...config,
+});
 
 /** The highest total one three-dart visit can score. */
 const OVERS_MAX_VISIT = 180;
@@ -29,14 +33,17 @@ const OVERS_MAX_VISIT = 180;
 /**
  * One closed visit against the seat's own target (`overs.md` §Each later
  * visit): the first visit has none and only sets it (`OPEN`); a total
- * strictly above it is `BEAT`; equal or below, a 0 included, is `FAIL`.
+ * strictly past it in `direction` is `BEAT`; any other, an equal one
+ * included, is `FAIL`.
  */
 export function judgeOversVisit(
   target: number | null,
   total: number,
+  direction: OversV2Snapshot["direction"] = "OVER",
 ): OversJudgement {
   if (target === null) return "OPEN";
-  return total > target ? "BEAT" : "FAIL";
+  const beats = direction === "OVER" ? total > target : total < target;
+  return beats ? "BEAT" : "FAIL";
 }
 
 type OversTally = {
@@ -49,9 +56,9 @@ type OversTally = {
   outRound: number | null;
 };
 
-const freshTally = (): OversTally => ({
+const freshTally = (lives: number): OversTally => ({
   kernel: foldVisitPoints([], VISIT_TOTAL_RULES),
-  lives: OVERS_LIVES,
+  lives,
   target: null,
   highest: 0,
   last: null,
@@ -60,9 +67,12 @@ const freshTally = (): OversTally => ({
 });
 
 /** Applies one closed visit to its thrower: a fail costs a life, and the total becomes the target either way. */
-function judgeTally(tally: OversTally): void {
+function judgeTally(
+  tally: OversTally,
+  direction: OversV2Snapshot["direction"],
+): void {
   const total = tally.kernel.lastVisitTotal ?? 0;
-  tally.last = judgeOversVisit(tally.target, total);
+  tally.last = judgeOversVisit(tally.target, total, direction);
   if (tally.last === "FAIL") tally.lives -= 1;
   tally.target = total;
   tally.highest = Math.max(tally.highest, total);
@@ -103,10 +113,11 @@ function closeRound(
  */
 export function foldOversState(
   facts: EngineFacts,
-  config: Seated<OversSnapshot>,
+  config: OversEngineConfig,
 ): OversState {
+  const { lives, direction } = oversRulesOf(config);
   const tallies = new Map(
-    config.seats.map((seat) => [seat.participantRef, freshTally()]),
+    config.seats.map((seat) => [seat.participantRef, freshTally(lives)]),
   );
   let round = config.seats.map((seat) => seat.participantRef);
   let roundNumber = 1;
@@ -116,7 +127,7 @@ export function foldOversState(
     const tally = tallies.get(turn.participantRef);
     if (!tally) continue;
     if (!stepClosesVisit(tally, turn, VISIT_TOTAL_RULES)) continue;
-    judgeTally(tally);
+    judgeTally(tally, direction);
     thrown += 1;
     if (thrown < round.length) continue;
     round = closeRound(round, tallies, roundNumber, outOrder);
@@ -156,31 +167,15 @@ export function foldOversState(
 }
 
 /**
- * Whether a visit of `total` by the active seat ends the game: only the
- * round's last visit can, and only when it leaves exactly one seat in the
- * round with a life (none left is a revival, not an end).
- */
-export function oversVisitEndsGame(state: OversState, total: number): boolean {
-  if (state.status !== "IN_PROGRESS" || state.roundLeft !== 1) return false;
-  const thrower = activeSeatState(state);
-  const failed = judgeOversVisit(thrower.target, total) === "FAIL";
-  const alive = state.seats.filter(
-    (seat) =>
-      !seat.out && seat.lives - (seat === thrower && failed ? 1 : 0) > 0,
-  );
-  return alive.length === 1;
-}
-
-/**
  * Overs' rules for the dart engine shell over one `SHARED` stage
  * (`overs.md`): a visit is three board darts or one keypad total, judged
  * against the thrower's own last visit; rounds skip seats that are out.
  */
-const oversSpec = keypadVisitRaceSpec<Seated<OversSnapshot>, OversState>({
+const oversSpec = keypadVisitRaceSpec<OversEngineConfig, OversState>({
   rulesetVersionKey: "OVERS_V1",
+  rulesetVersionKeys: ["OVERS_V2"],
   fold: foldOversState,
   maxVisit: OVERS_MAX_VISIT,
-  visitEndsGame: oversVisitEndsGame,
 });
 
 /** Overs engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -189,3 +184,4 @@ export class OversEngine extends dartGameEngineClass(oversSpec) {}
 export const oversEngineFactory = dartGameEngineFactory(oversSpec, OversEngine);
 
 registerEngineFactory(oversEngineFactory);
+registerLaterVersions(oversSpec, OversEngine);

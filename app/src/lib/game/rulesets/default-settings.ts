@@ -1,4 +1,9 @@
 import type {
+  OversV2Snapshot,
+  KnockoutV2Snapshot,
+  HighAndLowV2Snapshot,
+  FollowTheLeaderV2Snapshot,
+  SteeplechaseV2Snapshot,
   AceV2Snapshot,
   BlackjackDartsV2Snapshot,
   Bull500V3Snapshot,
@@ -52,4 +57,30 @@ export const INDY_500_DEFAULTS: Indy500V2Snapshot = {
 
 export const NEIGHBOURS_DEFAULTS: NeighboursV2Snapshot = {
   bulls: "EXTRA_THROWS",
+};
+
+export const OVERS_DEFAULTS: OversV2Snapshot = { lives: 3, direction: "OVER" };
+
+export const KNOCKOUT_DEFAULTS: KnockoutV2Snapshot = {
+  strikes: 3,
+  equalScore: "SURVIVES",
+  targetFrom: "LAST_SURVIVOR",
+};
+
+export const HIGH_AND_LOW_DEFAULTS: HighAndLowV2Snapshot = {
+  lives: 3,
+  equalScore: "LOSES",
+};
+
+export const FOLLOW_THE_LEADER_DEFAULTS: FollowTheLeaderV2Snapshot = {
+  lives: 3,
+  match: "EXACT_BED",
+  offHand: "FIRST_DART",
+};
+
+export const STEEPLECHASE_DEFAULTS: SteeplechaseV2Snapshot = {
+  fences: 4,
+  clearWith: "INNER_SINGLE",
+  visitsPerNumber: 3,
+  finish: "INNER_BULL",
 };

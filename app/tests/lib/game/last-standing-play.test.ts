@@ -178,6 +178,17 @@ describe("lastStandingSeatLabels", () => {
     state: () => ({ activeParticipantRef: "p1", seats: [s] }),
   });
 
+  it("hands the tally its page, for a number the config sets", () => {
+    type Page = Ctx & { most: number };
+    const ofMost = lastStandingSeatLabels<Page, Seat, "lives">(
+      "lives",
+      (s, page) => `${s.lives}/${page.most}`,
+      (s) => s.last ?? "—",
+    );
+    const page = { ...ctx(seat({ lives: 4 })), ...ofMost, most: 5 };
+    expect(ofMost.livesLabel.call(page)).toBe("4/5");
+  });
+
   it("reads the last visit, the tally, the judgement and the open visit", () => {
     const live = ctx(
       seat({

@@ -1,6 +1,6 @@
 # High and Low
 
-Current version: V1 (shipped 2026-12-16)
+Current version: V2 (shipped 2026-12-27)
 Game type: `HIGH_AND_LOW`
 Entry points: standalone
 Kernel: VISIT_POINTS
@@ -25,8 +25,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Low phase (reversed direction; bulls negative, a miss adds 25) | Deferred | 2+ | Blocked on: the source does not say when play switches between phases — "each round (or after each elimination)" — see Open questions. Its scoring also needs a dart that hit nothing recorded as a fact, which V1 does not need |
 | Low Only | V2+ | 2+ | Wanted, unscheduled: the whole game in the Low phase, so no switch point is needed; V1 does not need it |
 | Alternating High and Low | Deferred | 2+ | Blocked on: the same unstated switch point as the Low phase |
-| Adjusted Lives | V2+ | 2+ | Wanted, unscheduled: 5 or 7 lives instead of 3 is a setting V1 locks |
-| Ties Count | V2+ | 2+ | Wanted, unscheduled: a tie beats the target; a rule switch V1 does not need |
+| Adjusted Lives | V2 | 2+ | Shipped 2026-12-27 (D0686): the lives are a setting: 3, 5 or 7 |
+| Ties Count | V2 | 2+ | Shipped 2026-12-27 (D0686): what an equal score does is a setting |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |
 
@@ -64,10 +64,10 @@ session seats at most four.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 3 seats (min 2, max 4) | Editable |
-| Lives | 3 | Shown, locked |
-| Phase format | High only | Shown, locked |
-| Tie | Fails the target | Shown, locked |
-| Opener | Seat 1, three darts | Shown, locked |
+| Lives | 3 | Editable: 3, 5 or 7 (V2) |
+| Equal score | Loses a life | Editable: loses a life or beats the target (V2) |
+| Phase format | High only | Rules card |
+| Opener | Seat 1, three darts | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 opens.
 
@@ -104,6 +104,12 @@ The seat throws three darts against the target:
   ends.
 - A seat that is out is skipped.
 
+### Settings
+
+- **Adjusted Lives** — every seat starts on 5 or 7 lives instead of 3.
+- **Ties Count** ("Beats it") — a total equal to the target beats it: no life is
+  lost, there is no re-throw, and play passes on.
+
 ### Ends when
 
 One seat is left with a life; it wins at once. Nothing else bounds the game.
@@ -130,8 +136,6 @@ each seat's lives left and visit average.
 - **Low Only** — every visit in the Low phase.
 - **Alternating High and Low** — the game switches between phases "each round
   (or after each elimination)"; the source gives both and does not choose.
-- **Adjusted Lives** — 5 or 7 lives instead of 3, agreed before play.
-- **Ties Count** — a total equal to the target beats it.
 
 ### Match structure
 
@@ -170,8 +174,8 @@ The capture shape V1 ships with.
 | **Low phase** | Deferred | Reversed direction; bulls negative, a miss adds 25 |
 | **Low Only** | V2+ | Every visit in the Low phase |
 | **Alternating High and Low** | Deferred | Phase switches by round or by elimination |
-| **Adjusted Lives** | V2+ | 5 or 7 starting lives |
-| **Ties Count** | V2+ | A tie beats the target |
+| **Adjusted Lives** | V2 | 5 or 7 starting lives |
+| **Ties Count** | V2 | A tie beats the target |
 
 ## Open questions
 

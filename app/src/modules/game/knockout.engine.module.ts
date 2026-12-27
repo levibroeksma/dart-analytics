@@ -1,8 +1,10 @@
-import type { KnockoutSnapshot, Seated } from "@lib/types";
+import { KNOCKOUT_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { KnockoutEngineConfig, KnockoutV2Snapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   foldVisitPoints,
@@ -11,7 +13,6 @@ import {
   passToNextSeatIn,
   VISIT_TOTAL_RULES,
 } from "./visit-points-kernel.module";
-import { activeSeatState } from "./seat-state.module";
 import type {
   EngineFacts,
   KnockoutJudgement,
@@ -20,8 +21,10 @@ import type {
   VisitPointsSeat,
 } from "./types";
 
-/** Strikes that put a seat out (`knockout.md` §Config & presets). */
-export const KNOCKOUT_STRIKES = 3;
+/** A config's rules: V1 plays the defaults. */
+export const knockoutRulesOf = (
+  config: KnockoutEngineConfig,
+): KnockoutV2Snapshot => ({ ...KNOCKOUT_DEFAULTS, ...config });
 
 /** The highest total one three-dart visit can score. */
 const KNOCKOUT_MAX_VISIT = 180;
@@ -29,29 +32,17 @@ const KNOCKOUT_MAX_VISIT = 180;
 /**
  * One closed visit against the shared target (`knockout.md` §Opening visit,
  * §Each later visit): with no target yet it only sets one (`OPEN`); a total
- * equal to or above it survives (`SURVIVE`); below it is a `STRIKE`.
+ * above it survives (`SURVIVE`), and an equal one unless `equalStrikes`; any
+ * other is a `STRIKE`.
  */
 export function judgeKnockoutVisit(
   target: number | null,
   total: number,
+  equalStrikes = false,
 ): KnockoutJudgement {
   if (target === null) return "OPEN";
-  return total >= target ? "SURVIVE" : "STRIKE";
-}
-
-/**
- * Whether a visit of `total` by the active seat ends the game: only a third
- * strike that leaves exactly one seat in can.
- */
-export function knockoutVisitEndsGame(
-  state: KnockoutState,
-  total: number,
-): boolean {
-  if (state.status !== "IN_PROGRESS") return false;
-  const thrower = activeSeatState(state);
-  if (judgeKnockoutVisit(state.target, total) !== "STRIKE") return false;
-  if (thrower.strikes + 1 < KNOCKOUT_STRIKES) return false;
-  return state.seats.filter((seat) => !seat.out).length === 2;
+  const survives = total > target || (!equalStrikes && total === target);
+  return survives ? "SURVIVE" : "STRIKE";
 }
 
 type KnockoutTally = {
@@ -68,32 +59,37 @@ const freshTally = (): KnockoutTally => ({
   last: null,
 });
 
-/** Judges a tally's just-closed visit against the target; returns the target after it. */
-function judgeClosedVisit(tally: KnockoutTally, target: number | null) {
+/** Judges a tally's just-closed visit against the target; returns the target after it: a strike leaves it, unless the last visit always sets it. */
+function judgeClosedVisit(
+  tally: KnockoutTally,
+  target: number | null,
+  { equalScore, targetFrom }: KnockoutV2Snapshot,
+) {
   const total = tally.kernel.lastVisitTotal ?? 0;
-  tally.last = judgeKnockoutVisit(target, total);
+  tally.last = judgeKnockoutVisit(target, total, equalScore === "STRIKE");
   tally.highest = Math.max(tally.highest, total);
   if (tally.last !== "STRIKE") return total;
   tally.strikes += 1;
-  return target;
+  return targetFrom === "LAST_VISIT" ? total : target;
 }
 
 /**
  * Folds the whole fact log into Knockout's state on one `SHARED` stage:
  * each closed visit judged against the shared target. A survivor's total
- * becomes the target; a strike leaves it; the third strike puts the seat
- * out. Play passes to the next seat still in; one seat left wins.
+ * becomes the target; a strike leaves it or sets it too; the last strike
+ * allowed puts the seat out. Play passes to the next seat still in; one seat left wins.
  */
 export function foldKnockoutState(
   facts: EngineFacts,
-  config: Seated<KnockoutSnapshot>,
+  config: KnockoutEngineConfig,
 ): KnockoutState {
+  const rules = knockoutRulesOf(config);
   return foldLastStanding(facts, config.seats, {
     freshTally,
     walk: {},
     step(walk: LastStandingWalk, ref: string, tally: KnockoutTally, order) {
-      walk.target = judgeClosedVisit(tally, walk.target);
-      if (tally.strikes >= KNOCKOUT_STRIKES) walk.outOrder.push(ref);
+      walk.target = judgeClosedVisit(tally, walk.target, rules);
+      if (tally.strikes >= rules.strikes) walk.outOrder.push(ref);
       passToNextSeatIn(walk, ref, order);
     },
     seatExtras: (tally) => ({ strikes: tally.strikes }),
@@ -107,9 +103,9 @@ export function foldKnockoutState(
  */
 const knockoutSpec = keypadVisitRaceSpec({
   rulesetVersionKey: "KNOCKOUT_V1",
+  rulesetVersionKeys: ["KNOCKOUT_V2"],
   fold: foldKnockoutState,
   maxVisit: KNOCKOUT_MAX_VISIT,
-  visitEndsGame: knockoutVisitEndsGame,
 });
 
 /** Knockout engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -121,3 +117,4 @@ export const knockoutEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(knockoutEngineFactory);
+registerLaterVersions(knockoutSpec, KnockoutEngine);

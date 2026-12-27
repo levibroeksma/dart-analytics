@@ -190,3 +190,9 @@ export function createBandedBoardValidator(
     },
   };
 }
+
+/** `threeDartVersions` for a board-only game whose single band decides a dart. */
+export const bandedBoardVersions =
+  (options: Omit<ThreeDartValidatorOptions, "configSchema">) =>
+  (configSchema: ThreeDartValidatorOptions["configSchema"]): RulesetValidator =>
+    createBandedBoardValidator({ ...options, configSchema });

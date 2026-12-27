@@ -116,8 +116,9 @@ export function seatVisitOpen(dartsPerVisit: number) {
 /**
  * The dart-shell spec of a per-seat race of three-dart visits that stores no
  * intent (Steeplechase, Mulligan, Bingo Darts): `PER_SEAT` stages, every dart
- * refused once the fold leaves `IN_PROGRESS`, `seatVisitOpen` visits, and
- * `wouldComplete` asked only while the game is in progress.
+ * refused once the fold leaves `IN_PROGRESS` and `seatVisitOpen` visits. A
+ * race's own `wouldComplete` is asked only while the game is in progress;
+ * without one the shell plays the dart on a copy.
  */
 export function perSeatRaceSpec<
   TConfig,
@@ -127,18 +128,22 @@ export function perSeatRaceSpec<
 >(race: {
   rulesetVersionKey: RulesetVersionKey;
   fold: (facts: EngineFacts, config: TConfig) => TState;
-  wouldComplete: (state: TState, observation: DartObservation) => boolean;
+  rulesetVersionKeys?: readonly RulesetVersionKey[];
+  wouldComplete?: (state: TState, observation: DartObservation) => boolean;
 }): DartGameSpec<TConfig, TState> {
   const ended = endedRefusal("game has ended");
+  const { wouldComplete } = race;
   return {
     rulesetVersionKey: race.rulesetVersionKey,
+    rulesetVersionKeys: race.rulesetVersionKeys,
     stageOwnership: "PER_SEAT",
     fold: race.fold,
     refusal: (state) => (state.status === "IN_PROGRESS" ? null : ended),
     isVisitOpen: seatVisitOpen(3),
-    wouldComplete: (state, input) =>
-      state.status === "IN_PROGRESS" &&
-      race.wouldComplete(state, input as DartObservation),
+    ...(wouldComplete && {
+      wouldComplete: (state: TState, input: DartObservation) =>
+        state.status === "IN_PROGRESS" && wouldComplete(state, input),
+    }),
   };
 }
 

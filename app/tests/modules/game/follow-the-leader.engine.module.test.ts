@@ -12,7 +12,11 @@ import type {
   FollowTheLeaderAction,
   FollowTheLeaderState,
 } from "@modules/types";
-import type { FollowTheLeaderSnapshot, Seated } from "@lib/types";
+import type {
+  FollowTheLeaderEngineConfig,
+  FollowTheLeaderSnapshot,
+  Seated,
+} from "@lib/types";
 
 const config: Seated<FollowTheLeaderSnapshot> = {
   lives: 3,
@@ -50,8 +54,11 @@ const KEEP: FollowTheLeaderAction = { kind: "KEEP" };
 
 type Input = DartObservation | FollowTheLeaderAction;
 
-function engineAfter(inputs: Input[]): FollowTheLeaderEngine {
-  const engine = new FollowTheLeaderEngine(config);
+function engineAfter(
+  inputs: Input[],
+  played: FollowTheLeaderEngineConfig = config,
+): FollowTheLeaderEngine {
+  const engine = new FollowTheLeaderEngine(played);
   for (const input of inputs) engine.record(input);
   return engine;
 }
@@ -64,6 +71,45 @@ const OPENED = [t(18)];
 
 /** B failed T18 (B at 2), A to lead with a keep allowed. */
 const B_FAILED = [...OPENED, s(18), s(18), s(18)];
+
+describe("follow the leader engine under FOLLOW_THE_LEADER_V2", () => {
+  const anyRing: FollowTheLeaderEngineConfig = {
+    ...config,
+    lives: 5,
+    match: "ANY_RING",
+    offHand: "EVERY_TARGET",
+  };
+
+  it("is built for the version", () => {
+    expect(getEngineFactory("FOLLOW_THE_LEADER_V2")?.rulesetVersionKey).toBe(
+      "FOLLOW_THE_LEADER_V2",
+    );
+  });
+
+  it("starts on the chosen lives and matches any ring of the number", () => {
+    const state = engineAfter([...OPENED, s(18)], anyRing).state();
+    expect(state.seats.map((seat) => seat.lives)).toEqual([5, 5]);
+    expect(state.canStop).toBe(true);
+    expect(engineAfter([...OPENED, s(18)]).state().canStop).toBe(false);
+  });
+
+  it("takes either bull for a bull, and still fails another number", () => {
+    expect(engineAfter([ob, ib], anyRing).state().canStop).toBe(true);
+    const failed = engineAfter([ob, t(18), s(1), miss], anyRing).state();
+    expect(seatB(failed).lives).toBe(4);
+  });
+
+  it("sees the game end on the last life under the match rule", () => {
+    const lives = { ...anyRing, lives: 3 } as const;
+    const fail = [t(1), t(1), t(1)];
+    const engine = engineAfter(
+      [...OPENED, ...fail, KEEP, ...fail, KEEP, t(1), t(1)],
+      lives,
+    );
+    expect(engine.wouldComplete(t(1))).toBe(true);
+    expect(engine.wouldComplete(s(18))).toBe(false);
+  });
+});
 
 describe("follow the leader engine", () => {
   it("registers FOLLOW_THE_LEADER_V1 as a SHARED engine", () => {

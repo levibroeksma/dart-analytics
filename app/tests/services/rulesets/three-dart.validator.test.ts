@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { z } from "zod";
 import {
+  bandedBoardVersions,
   createBandedBoardValidator,
   createThreeDartValidator,
   rejectFirstTurn,
@@ -227,6 +228,30 @@ describe("createBandedBoardValidator", () => {
         "dart 1 in turn t1 is an unbanded SINGLE — Banded needs the inner or outer single",
       ],
     });
+  });
+});
+
+describe("bandedBoardVersions", () => {
+  it("gives every version its own config over the same board-only rules", () => {
+    const versions = bandedBoardVersions({
+      label: "Banded",
+      dartlessIssue: (clientKey) => `turn ${clientKey} needs darts`,
+    });
+    const valid = (
+      version: ReturnType<typeof versions>,
+      inputModeKey: "VISUAL_BOARD" | "DETAILED_DARTS",
+    ) =>
+      version.validateConfig({
+        config: { rounds: 1 },
+        captureModeKey: "ANALYTICS",
+        inputModeKey,
+      }).valid;
+    const first = versions(TestConfig);
+    expect(valid(first, "VISUAL_BOARD")).toBe(true);
+    expect(valid(first, "DETAILED_DARTS")).toBe(false);
+    expect(
+      valid(versions(z.object({ lives: z.number() }).strict()), "VISUAL_BOARD"),
+    ).toBe(false);
   });
 });
 

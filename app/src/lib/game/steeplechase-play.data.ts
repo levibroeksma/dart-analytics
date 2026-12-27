@@ -12,20 +12,29 @@ import {
 import type { SteeplechaseSeatState } from "@modules/types";
 import type { GamePreviewSegment, SteeplechasePlayContext } from "./types";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import type { SteeplechaseV2Snapshot } from "@lib/types";
+import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
 import { activeSeatState } from "@modules/game/seat-state.module";
 import {
   STEEPLECHASE_COURSE,
-  STEEPLECHASE_STALL_LIMIT,
   SteeplechaseEngine,
-  clearingZone,
+  clearingZones,
   foldSteeplechaseState,
+  isSteeplechaseFence,
+  steeplechaseRulesOf,
 } from "@modules/game/steeplechase.engine.module";
 
-const CLEARS_WITH = {
-  INNER_BULL: "Inner bull finishes",
-  TREBLE: "Fence · treble clears",
-  INNER_SINGLE: "Inner single clears",
-} as const;
+/** What clears `target` under the config's rules, as the target card says it. */
+function clearsWith(target: number, rules: SteeplechaseV2Snapshot): string {
+  if (target === BULL_TARGET_NUMBER)
+    return rules.finish === "INNER_BULL"
+      ? "Inner bull finishes"
+      : "Either bull finishes";
+  if (isSteeplechaseFence(target, rules)) return "Fence · treble clears";
+  return rules.clearWith === "INNER_SINGLE"
+    ? "Inner single clears"
+    : "Any single clears";
+}
 
 function activeOf(
   context: SteeplechasePlayContext,
@@ -51,7 +60,10 @@ const steeplechasePlayReadouts = {
   /** What clears the thrower's segment: `Inner single clears`, `Fence · treble clears`, `Inner bull finishes`. */
   targetCaption(this: SteeplechasePlayContext): string {
     const seat = activeOf(this);
-    return seat ? CLEARS_WITH[clearingZone(seat.target)] : "";
+    const config = this.$store.game.configSnapshot;
+    return seat && config
+      ? clearsWith(seat.target, steeplechaseRulesOf(config))
+      : "";
   },
 
   /** The thrower's course cell at `index`: `cleared`, `current` or `ahead`; `loading` before the state folds. */
@@ -62,6 +74,18 @@ const steeplechasePlayReadouts = {
     return index === seat.position ? "current" : "ahead";
   },
 
+  /** Whether the course's segment at `index` is a fence under the chosen settings. */
+  courseFence(this: SteeplechasePlayContext, index: number): boolean {
+    const config = this.$store.game.configSnapshot;
+    return (
+      !!config &&
+      isSteeplechaseFence(
+        STEEPLECHASE_COURSE[index],
+        steeplechaseRulesOf(config),
+      )
+    );
+  },
+
   /** Each seat's segment, strikes on it (`1/3`, `Out` once fallen) and segments cleared of 21. */
   ...seatLabelReadouts<
     SteeplechasePlayContext,
@@ -69,22 +93,25 @@ const steeplechasePlayReadouts = {
     "target" | "strikes" | "cleared"
   >({
     target: (seat) => steeplechaseReachedLabel(seat),
-    strikes: (seat) =>
+    strikes: (seat, { $store: { game } }) =>
       seat.status === "OUT"
         ? "Out"
-        : `${seat.stalls}/${STEEPLECHASE_STALL_LIMIT}`,
+        : `${seat.stalls}/${steeplechaseRulesOf(game.configSnapshot!).visitsPerNumber}`,
     cleared: (seat) => `${seat.cleared}/${STEEPLECHASE_COURSE.length}`,
   }),
 
-  /** The open (or last) visit's darts: a closed visit's last dart in its number's clearing zone is the clear. */
+  /** The open (or last) visit's darts: a closed visit's last dart that clears its number is the clear. */
   previewSegments(this: SteeplechasePlayContext): GamePreviewSegment[] {
-    const { turns } = this.$store.game;
+    const { configSnapshot, turns } = this.$store.game;
     const last = turns.at(-1);
     return playPreviewSegments(turns, this.hiddenTurnKey, (dart, index) =>
       last?.completedAt != null &&
       index === last.darts.length - 1 &&
       dart.hitTargetNumber !== null &&
-      dart.hitZoneKey === clearingZone(dart.hitTargetNumber)
+      clearingZones(
+        dart.hitTargetNumber,
+        steeplechaseRulesOf(configSnapshot!),
+      ).includes(dart.hitZoneKey)
         ? "hit"
         : "miss",
     );
@@ -99,6 +126,7 @@ export function steeplechasePlay() {
     {
       gameTypeKey: "STEEPLECHASE",
       rulesetVersionKey: "STEEPLECHASE_V1",
+      settingsVersionKey: "STEEPLECHASE_V2",
       isEngine: (engine): engine is SteeplechaseEngine =>
         engine instanceof SteeplechaseEngine,
       seatResult: steeplechaseSeatResult,

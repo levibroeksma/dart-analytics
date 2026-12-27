@@ -1,17 +1,21 @@
-import type { FollowTheLeaderSnapshot, Seated } from "@lib/types";
+import { FOLLOW_THE_LEADER_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  FollowTheLeaderEngineConfig,
+  FollowTheLeaderV2Snapshot,
+} from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import { NO_INTENT, endedRefusal, openVisit } from "./turn-log.module";
-import { eliminationWinner } from "./match-outcome.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { foldElimination } from "./elimination-kernel.module";
 import {
   bedOf,
   keepAllowed,
   resolveVisit,
-  sameBed,
+  matchesTarget,
 } from "./follow-the-leader-policy";
 import type {
   DartGameSpec,
@@ -19,7 +23,6 @@ import type {
   EliminationRules,
 } from "./interfaces";
 import type {
-  BedFact,
   DartObservation,
   EliminationSeat,
   EngineFacts,
@@ -28,10 +31,14 @@ import type {
   FollowTheLeaderSeatState,
   FollowTheLeaderShared,
   FollowTheLeaderState,
-  TurnFact,
 } from "./types";
 
-type Config = Seated<FollowTheLeaderSnapshot>;
+/** A config's rules: V1 plays the defaults. */
+export const followTheLeaderRulesOf = (
+  config: FollowTheLeaderEngineConfig,
+): FollowTheLeaderV2Snapshot => ({ ...FOLLOW_THE_LEADER_DEFAULTS, ...config });
+
+type Config = FollowTheLeaderEngineConfig;
 type Input = DartObservation | FollowTheLeaderAction;
 
 const GAME_ENDED = endedRefusal("game has ended");
@@ -40,12 +47,16 @@ const KEEP_REFUSED = "Keep not allowed";
 const MATCH_DARTS = 3;
 const SETTING_DARTS = 1;
 
-/** Follow the Leader V1 as Elimination rules: three lives, every effect resolved when a visit closes (`resolveVisit`), and a re-throw seat held by `retryRef`. */
-function followTheLeaderRules(
-  config: FollowTheLeaderSnapshot,
-): EliminationRules<FollowTheLeaderExt, FollowTheLeaderShared> {
+/** Follow the Leader as Elimination rules: the config's lives and match rule, every effect resolved when a visit closes (`resolveVisit`), and a re-throw seat held by `retryRef`. */
+function eliminationRules({
+  lives,
+  match,
+}: FollowTheLeaderV2Snapshot): EliminationRules<
+  FollowTheLeaderExt,
+  FollowTheLeaderShared
+> {
   return {
-    startingLives: config.lives,
+    startingLives: lives,
     initExt: () => ({}),
     onDart: () => [],
     initShared: () => ({
@@ -54,7 +65,8 @@ function followTheLeaderRules(
       failed: [],
       retryRef: null,
     }),
-    onVisitClose: resolveVisit,
+    onVisitClose: (visit, seats, shared) =>
+      resolveVisit(visit, seats, shared, match),
     activeOverride: (_seats, shared) => shared.retryRef,
   };
 }
@@ -78,18 +90,6 @@ function phaseOf(
   return shared.leaderRef === activeRef ? "LEAD" : "MATCH";
 }
 
-/** Whether any of `darts` landed in `target`'s bed. */
-function hitsBed(
-  darts: readonly DartObservation[],
-  target: BedFact | null,
-): boolean {
-  if (target === null) return false;
-  return darts.some((dart) => {
-    const bed = bedOf(dart);
-    return bed !== null && sameBed(bed, target);
-  });
-}
-
 /**
  * Folds the whole fact log into Follow the Leader's state via the
  * Elimination kernel; a turn counts as closed only once `completedAt` is set.
@@ -99,15 +99,19 @@ export function foldFollowTheLeaderState(
   facts: EngineFacts,
   config: Config,
 ): FollowTheLeaderState {
+  const rules = followTheLeaderRulesOf(config);
   const match = foldElimination(
     facts.turns,
     config.seats,
-    followTheLeaderRules(config),
+    eliminationRules(rules),
   );
   const { shared, activeParticipantRef } = match;
   const open = openVisit(facts.turns);
   const phase = phaseOf(shared, activeParticipantRef);
-  const matched = open !== null && hitsBed(open.darts, shared.target);
+  const matched =
+    open?.darts.some((dart) =>
+      matchesTarget(bedOf(dart), shared.target, rules.match),
+    ) ?? false;
   const between =
     open === null && match.status === "IN_PROGRESS" && shared.retryRef === null;
   return {
@@ -133,47 +137,6 @@ function visitDarts(phase: FollowTheLeaderState["phase"]): number {
 
 function isAction(input: Input): input is FollowTheLeaderAction {
   return "kind" in input;
-}
-
-/** The darts of the matcher visit `input` would close, or null when it closes none. */
-function closingDarts(
-  state: FollowTheLeaderState,
-  input: Input,
-  open: TurnFact | null,
-): readonly DartObservation[] | null {
-  const darts = open?.darts ?? [];
-  if (isAction(input))
-    return input.kind === "STOP" && state.canStop ? darts : null;
-  const after = [...darts, input];
-  return after.length === MATCH_DARTS ? after : null;
-}
-
-/** Whether closing the active matcher's visit on `darts` leaves one side standing. */
-function closeEndsGame(
-  state: FollowTheLeaderState,
-  darts: readonly DartObservation[],
-): boolean {
-  const seats = state.seats.map((seat) => ({ ...seat, ext: {} }));
-  const outcome = resolveVisit(
-    { participantRef: state.activeParticipantRef, darts, kept: false },
-    seats,
-    {
-      target: state.target,
-      leaderRef: state.leaderRef,
-      failed: [],
-      retryRef: null,
-    },
-  );
-  const after = seats.map((seat) => {
-    const delta = outcome.changes
-      .filter((change) => change.participantRef === seat.participantRef)
-      .reduce((sum, change) => sum + (change.livesDelta ?? 0), 0);
-    return {
-      sideKey: seat.sideKey,
-      failed: seat.out || seat.lives + delta <= 0,
-    };
-  });
-  return eliminationWinner(after) !== null;
 }
 
 /** Stop closes a matcher's open visit once it has matched; Keep passes a leader's turn when every other seat failed. */
@@ -204,6 +167,7 @@ const followTheLeaderSpec: DartGameSpec<
   FollowTheLeaderAction
 > = {
   rulesetVersionKey: "FOLLOW_THE_LEADER_V1",
+  rulesetVersionKeys: ["FOLLOW_THE_LEADER_V2"],
   stageOwnership: "SHARED",
   fold: foldFollowTheLeaderState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
@@ -212,11 +176,6 @@ const followTheLeaderSpec: DartGameSpec<
     turn.completedAt === null &&
     state.status === "IN_PROGRESS" &&
     turn.darts.length < visitDarts(state.phase),
-  wouldComplete: (state, input, _config, open) => {
-    if (state.status !== "IN_PROGRESS" || state.phase !== "MATCH") return false;
-    const darts = closingDarts(state, input, open);
-    return darts !== null && closeEndsGame(state, darts);
-  },
   visitActions,
 };
 
@@ -231,3 +190,4 @@ export const followTheLeaderEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(followTheLeaderEngineFactory);
+registerLaterVersions(followTheLeaderSpec, FollowTheLeaderEngine);

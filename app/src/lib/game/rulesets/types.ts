@@ -856,11 +856,40 @@ export const GotchaV2Config = z
 /** Overs V1 locks every rule: three lives, each seat's own last visit as its target, strictly over. */
 export const OversConfig = z.object({ lives: z.literal(3) }).strict();
 
+/** Overs V2: the lives each seat starts with, and whether a visit must beat the last one or stay under it */
+export const OversV2Config = z
+  .object({ lives: z.literal([2, 3, 5]), direction: z.enum(["OVER", "UNDER"]) })
+  .strict();
+
 /** Knockout V1 locks every rule: out at three strikes, seat 1 opens with a normal throw. */
 export const KnockoutConfig = z.object({ strikes: z.literal(3) }).strict();
 
+export const KNOCKOUT_STRIKES_MIN = 1;
+export const KNOCKOUT_STRIKES_MAX = 5;
+
+/** Knockout V2: the strikes that put a seat out, what an equal score does, and whose visit sets the target */
+export const KnockoutV2Config = z
+  .object({
+    strikes: z
+      .number()
+      .int()
+      .min(KNOCKOUT_STRIKES_MIN)
+      .max(KNOCKOUT_STRIKES_MAX),
+    equal_score: z.enum(["SURVIVES", "STRIKE"]),
+    target_from: z.enum(["LAST_SURVIVOR", "LAST_VISIT"]),
+  })
+  .strict();
+
 /** High and Low V1 locks every rule: three lives, the High phase only, a tie fails. */
 export const HighAndLowConfig = z.object({ lives: z.literal(3) }).strict();
+
+/** High and Low V2: the lives each seat starts with and what an equal score does; High phase only, as V1 */
+export const HighAndLowV2Config = z
+  .object({
+    lives: z.literal([3, 5, 7]),
+    equal_score: z.enum(["LOSES", "BEATS"]),
+  })
+  .strict();
 
 /** Shoot Out V1 locks every rule (1–20 open, the bull out, N fixed per visit); the config carries nothing. */
 export const ShootOutConfig = z.object({}).strict();
@@ -870,6 +899,16 @@ export const ScramConfig = z.object({}).strict();
 
 /** Steeplechase V1 locks every rule (course, fences, inner-single clears, three visits, inner-bull finish); the config carries nothing. */
 export const SteeplechaseConfig = z.object({}).strict();
+
+/** Steeplechase V2: the fences on the course, what clears a number, the visits it allows and what finishes */
+export const SteeplechaseV2Config = z
+  .object({
+    fences: z.literal([2, 4, 7]),
+    clear_with: z.enum(["INNER_SINGLE", "ANY_SINGLE"]),
+    visits_per_number: z.literal([2, 3, 4]),
+    finish: z.enum(["INNER_BULL", "EITHER_BULL"]),
+  })
+  .strict();
 
 /** Mulligan V1: the six numbers (1–20, all different) in the order they close; marks, trebles and the bull finish are locked. */
 export const MulliganConfig = z
@@ -1276,6 +1315,15 @@ export const FollowTheLeaderConfig = z
   })
   .strict();
 
+/** Follow the Leader V2: the lives each seat starts with, what matches the target, and which setting darts the off hand throws */
+export const FollowTheLeaderV2Config = z
+  .object({
+    lives: z.literal([3, 5]),
+    match: z.enum(["EXACT_BED", "ANY_RING"]),
+    off_hand: z.enum(["FIRST_DART", "EVERY_TARGET"]),
+  })
+  .strict();
+
 /** Prisoner V1: three darts each, locked; defaults so the seeded preset parses. */
 export const PrisonerConfig = z
   .object({
@@ -1322,6 +1370,7 @@ export type RulesetVersionKey =
   | "BASEBALL_V2"
   | "KILLER_V1"
   | "FOLLOW_THE_LEADER_V1"
+  | "FOLLOW_THE_LEADER_V2"
   | "MICKEY_MOUSE_V1"
   | "PRISONER_V1"
   | "FIVES_V1"
@@ -1346,10 +1395,14 @@ export type RulesetVersionKey =
   | "BOWLING_DARTS_V1"
   | "DOLF_V1"
   | "OVERS_V1"
+  | "OVERS_V2"
   | "KNOCKOUT_V1"
+  | "KNOCKOUT_V2"
   | "HIGH_AND_LOW_V1"
+  | "HIGH_AND_LOW_V2"
   | "SHOOT_OUT_V1"
   | "STEEPLECHASE_V1"
+  | "STEEPLECHASE_V2"
   | "MULLIGAN_V1"
   | "SCRAM_V1"
   | "BINGO_DARTS_V1"
@@ -1421,6 +1474,7 @@ export const RULESET_CONFIGS: Record<
   BASEBALL_V2: BaseballV2Config,
   KILLER_V1: KillerConfig,
   FOLLOW_THE_LEADER_V1: FollowTheLeaderConfig,
+  FOLLOW_THE_LEADER_V2: FollowTheLeaderV2Config,
   MICKEY_MOUSE_V1: MickeyMouseConfig,
   PRISONER_V1: PrisonerConfig,
   FIVES_V1: FivesConfig,
@@ -1433,11 +1487,15 @@ export const RULESET_CONFIGS: Record<
   GOTCHA_V1: GotchaConfig,
   GOTCHA_V2: GotchaV2Config,
   OVERS_V1: OversConfig,
+  OVERS_V2: OversV2Config,
   KNOCKOUT_V1: KnockoutConfig,
+  KNOCKOUT_V2: KnockoutV2Config,
   HIGH_AND_LOW_V1: HighAndLowConfig,
+  HIGH_AND_LOW_V2: HighAndLowV2Config,
   SHOOT_OUT_V1: ShootOutConfig,
   SCRAM_V1: ScramConfig,
   STEEPLECHASE_V1: SteeplechaseConfig,
+  STEEPLECHASE_V2: SteeplechaseV2Config,
   MULLIGAN_V1: MulliganConfig,
   BINGO_DARTS_V1: BingoDartsConfig,
   SHOVE_HAPENNY_V1: ShoveHapennyConfig,
@@ -1858,11 +1916,33 @@ export type GotchaEngineConfig = Seated<GotchaSnapshot | GotchaV2Snapshot>;
 /** Overs V1: three lives, locked. */
 export type OversSnapshot = { lives: 3 };
 
+/** Overs V2: the lives and the direction are settings. */
+export type OversV2Snapshot = SnapshotOf<typeof OversV2Config>;
+
+/** Every config the Overs engine plays: V1 or V2. */
+export type OversEngineConfig = Seated<OversSnapshot | OversV2Snapshot>;
+
 /** Knockout V1: out at three strikes, locked. */
 export type KnockoutSnapshot = { strikes: 3 };
 
+/** Knockout V2: the strikes, the equal-score rule and the target rule are settings. */
+export type KnockoutV2Snapshot = SnapshotOf<typeof KnockoutV2Config>;
+
+/** Every config the Knockout engine plays: V1 or V2. */
+export type KnockoutEngineConfig = Seated<
+  KnockoutSnapshot | KnockoutV2Snapshot
+>;
+
 /** High and Low V1: three lives, locked. */
 export type HighAndLowSnapshot = { lives: 3 };
+
+/** High and Low V2: the lives and the equal-score rule are settings. */
+export type HighAndLowV2Snapshot = SnapshotOf<typeof HighAndLowV2Config>;
+
+/** Every config the High and Low engine plays: V1 or V2. */
+export type HighAndLowEngineConfig = Seated<
+  HighAndLowSnapshot | HighAndLowV2Snapshot
+>;
 
 /** Shoot Out V1: every rule locked; nothing to carry. */
 export type ShootOutSnapshot = Record<string, never>;
@@ -1872,6 +1952,14 @@ export type ScramSnapshot = Record<string, never>;
 
 /** Steeplechase V1: every rule locked; nothing to carry. */
 export type SteeplechaseSnapshot = Record<string, never>;
+
+/** Steeplechase V2: the fences, the clearing single, the visits per number and the finish are settings. */
+export type SteeplechaseV2Snapshot = SnapshotOf<typeof SteeplechaseV2Config>;
+
+/** Every config the Steeplechase engine plays: V1 or V2. */
+export type SteeplechaseEngineConfig = Seated<
+  SteeplechaseSnapshot | SteeplechaseV2Snapshot
+>;
 
 /** Mulligan V1: the six numbers in the order they close. */
 export type MulliganSnapshot = { numbers: number[] };
@@ -1994,6 +2082,16 @@ export type FollowTheLeaderSnapshot = {
   lives: FollowTheLeaderConfigData["lives"];
 };
 
+/** Follow the Leader V2: the lives, the match rule and the off hand are settings. */
+export type FollowTheLeaderV2Snapshot = SnapshotOf<
+  typeof FollowTheLeaderV2Config
+>;
+
+/** Every config the Follow the Leader engine plays: V1 or V2. */
+export type FollowTheLeaderEngineConfig = Seated<
+  FollowTheLeaderSnapshot | FollowTheLeaderV2Snapshot
+>;
+
 /** Prisoner V1: the darts each seat starts holding. */
 export type PrisonerSnapshot = {
   darts: PrisonerConfigData["darts"];
@@ -2037,6 +2135,7 @@ type ConfigSnapshotByRuleset = {
   TACTICS_V3: MarksTimedSnapshot;
   KILLER_V1: KillerSnapshot;
   FOLLOW_THE_LEADER_V1: FollowTheLeaderSnapshot;
+  FOLLOW_THE_LEADER_V2: FollowTheLeaderV2Snapshot;
   MICKEY_MOUSE_V1: MickeyMouseSnapshot;
   PRISONER_V1: PrisonerSnapshot;
   FIVES_V1: FivesSnapshot;
@@ -2061,10 +2160,14 @@ type ConfigSnapshotByRuleset = {
   BOWLING_DARTS_V1: BowlingDartsSnapshot;
   DOLF_V1: DolfSnapshot;
   OVERS_V1: OversSnapshot;
+  OVERS_V2: OversV2Snapshot;
   KNOCKOUT_V1: KnockoutSnapshot;
+  KNOCKOUT_V2: KnockoutV2Snapshot;
   HIGH_AND_LOW_V1: HighAndLowSnapshot;
+  HIGH_AND_LOW_V2: HighAndLowV2Snapshot;
   SHOOT_OUT_V1: ShootOutSnapshot;
   STEEPLECHASE_V1: SteeplechaseSnapshot;
+  STEEPLECHASE_V2: SteeplechaseV2Snapshot;
   MULLIGAN_V1: MulliganSnapshot;
   SCRAM_V1: ScramSnapshot;
   BINGO_DARTS_V1: BingoDartsSnapshot;

@@ -2487,3 +2487,45 @@ describe("summarizeProgress — the settings versions of the score races", () =>
     ).toContain("250");
   });
 });
+
+describe("summarizeProgress — the settings versions of the last-standing games", () => {
+  const seats = [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }];
+  const settings = {
+    OVERS_V2: { lives: 5, direction: "UNDER" },
+    KNOCKOUT_V2: {
+      strikes: 5,
+      equalScore: "STRIKE",
+      targetFrom: "LAST_VISIT",
+    },
+    HIGH_AND_LOW_V2: { lives: 7, equalScore: "BEATS" },
+    FOLLOW_THE_LEADER_V2: {
+      lives: 5,
+      match: "ANY_RING",
+      offHand: "EVERY_TARGET",
+    },
+    STEEPLECHASE_V2: {
+      fences: 7,
+      clearWith: "ANY_SINGLE",
+      visitsPerNumber: 4,
+      finish: "EITHER_BULL",
+    },
+  } as const;
+
+  it.each(Object.entries(settings))("summarises %s like V1", (key, config) => {
+    const later = summarizeProgress(key, { ...config, seats }, EMPTY_FACTS);
+    const first = summarizeProgress(
+      key.replace("_V2", "_V1"),
+      { lives: 3, strikes: 3, seats },
+      EMPTY_FACTS,
+    );
+    expect(later?.detail).toBe(first?.detail);
+  });
+
+  it("shows the chosen lives", () => {
+    const config = { ...settings.FOLLOW_THE_LEADER_V2, seats };
+    expect(
+      summarizeProgress("FOLLOW_THE_LEADER_V2", config, EMPTY_FACTS)?.big
+        ?.value,
+    ).toBe("5");
+  });
+});

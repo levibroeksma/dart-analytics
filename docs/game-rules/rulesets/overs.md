@@ -1,6 +1,6 @@
 # Overs
 
-Current version: V1 (shipped 2026-12-13)
+Current version: V2 (shipped 2026-12-27)
 Game type: `OVERS`
 Entry points: standalone
 Kernel: VISIT_POINTS
@@ -23,9 +23,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Last seat with a life wins | V1 | 2+ | |
 | Simultaneous out: every seat left loses its last life in one round, each gets one life back | V1 | 2+ | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Unders | V2+ | 2+ | Wanted, unscheduled: the same game with the direction reversed; V1 does not need it, and two of its rules are unsettled (deliberate zero visits, the simultaneous-out tiebreak — see Open questions) |
+| Unders | V2 | 2+ | Shipped 2026-12-27 (D0686): the direction is a setting |
 | Random Target | V2+ | 2+ | Wanted, unscheduled: one shared random number a round replaces every seat's own target. The number is a fact of the round that `turns` and `darts` cannot hold (`database/migrations/0006_runtime_events.sql:24-34`), so it needs a home first |
-| Adjusted Lives | V2+ | All | Wanted, unscheduled: V1 locks 3 lives; the source offers 2 or 5, and as a handicap more for a weaker player, which needs lives per seat |
+| Adjusted Lives | V2 | All | Shipped 2026-12-27 (D0686): the lives are a setting: 2, 3 or 5, the same for every seat |
 | Overs and Unders Combined | V2+ | 2+ | Wanted, unscheduled: needs Unders first |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no game are a separate capture problem (`501.md:17`) |
 | Best-of-N games | V2+ | 2+ | Wanted, unscheduled: the source leaves a series to agreement (it names it for Unders); V1 plays one game |
@@ -61,13 +61,12 @@ a session seats at most four.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
-| Lives | 3 | Shown, locked |
-| Target | The seat's own last visit | Shown, locked |
-| Direction | Over (strictly higher) | Shown, locked |
+| Players | 2 seats | Editable |
+| Lives | 3 | Editable: 2, 3 or 5 (V2) |
+| Direction | Over (strictly higher) | Editable: over or under (V2) |
+| Target | The seat's own last visit | Rules card |
 
-Seat order is fixed at setup; seat 1 throws first. Adjusted Lives and Unders
-become choices here when they ship.
+Seat order is fixed at setup; seat 1 throws first.
 
 ## How to play
 
@@ -101,6 +100,17 @@ Targets are per seat; no seat is judged against another's.
 
 A seat with no lives left is **out**. It takes no more turns.
 
+### Settings
+
+- **Adjusted Lives** — every seat starts on 2, 3 or 5 lives. More lives for one
+  weaker player, as the source also offers, stays a later version.
+- **Unders** — the same game reversed. A visit must total strictly below the
+  seat's own target; the opening visit is free and sets it. A visit equal to or
+  above the target loses a life, and the failed total becomes the target. A
+  target of 0 can never be beaten. A dart off the board scores 0; the app does
+  not judge whether a miss was deliberate. When every seat left loses its last
+  life in one round, each gets one back, as in Overs.
+
 ### Ends when
 
 At the end of a round, exactly one seat has a life left; it wins.
@@ -118,23 +128,12 @@ highest visit.
 
 ### Variants
 
-- **Unders** — the same game reversed. A visit must total strictly below the
-  seat's own target; the opening visit is free and sets it. A visit equal to or
-  above the target loses a life, and the failed total becomes the target. The
-  source calls it the harder half, since the target only shrinks. A target of 0
-  can never be beaten. Misses: a dart off the board scores 0, so three misses
-  total 0; the source says whether deliberate misses are allowed "varies by
-  house rule". If two seats lose their last life in one round, the source has
-  the seat that threw later win, which differs from Overs.
 - **Random Target** — no seat keeps a target. At the start of every round one
   random whole number from 4 to 179 is drawn, the same for all seats, and every
   seat must total strictly over it (in Unders, strictly under it) or lose a
   life. A new number is drawn each round. There is no opening visit, since the
   target exists from round 1. The source describes it for both Overs and
   Unders.
-- **Adjusted Lives** — start with another number of lives: the source gives 2
-  for a shorter game and 5 for a longer one, and as a handicap a weaker seat
-  can have more.
 - **Overs and Unders Combined** — odd rounds are played as Overs, even rounds
   as Unders. Round 1 is the free opening visit. The source calls it Overs/Unders
   or Yo-Yo.
@@ -174,9 +173,9 @@ V1 ships this capture shape (D0600). Each seat's visits run through the Visit po
 | **Beat** | V1 | A total strictly above the target; it becomes the target |
 | **Fail** | V1 | A total at or below the target; a life is lost and the failed total becomes the target |
 | **Out** | V1 | No lives left; no more turns |
-| **Unders** | V2+ | The same game reversed: each visit must total strictly below the target |
+| **Unders** | V2 | The same game reversed: each visit must total strictly below the target |
 | **Random Target** | V2+ | One shared random number from 4 to 179 each round replaces every seat's own target |
-| **Adjusted Lives** | V2+ | A starting life count other than 3 |
+| **Adjusted Lives** | V2 | A starting life count other than 3 |
 | **Overs and Unders Combined** | V2+ | Odd rounds as Overs, even rounds as Unders |
 | **Best-of-N games** | V2+ | A series of games |
 | **First thrower by a throw at the bull** | Deferred | Closest dart to the bull throws first |
@@ -190,9 +189,9 @@ V1 ships this capture shape (D0600). Each seat's visits run through the Visit po
   "on the same round", which only makes sense if the round completes. Unders'
   text agrees ("if two players lose their final life in the same round, the
   player who threw later … wins").
-- Unders: two seats losing their last life in one round — the source's Unders
+- ~~Unders: two seats losing their last life in one round — the source's Unders
   has the later thrower win, its Overs gives each seat a life back. Which holds
-  in Unders and in Overs and Unders Combined?
-- Unders: are deliberate misses allowed (a 0 total)? "Varies by house rule".
+  in Unders and in Overs and Unders Combined?~~ **Resolved** (V2): V2 gives each seat a life back in Unders too, so one end rule holds for both. Overs and Unders Combined is still open.
+- ~~Unders: are deliberate misses allowed (a 0 total)? "Varies by house rule".~~ **Resolved** (V2): the app records where darts land and does not judge intent; house rules decide.
 - Random Target: does a visit that equals the number lose? The source says
   "score over" and "score under"; the reading here is strictly.

@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  OVERS_LIVES,
   judgeOversVisit,
-  oversVisitEndsGame,
   OversEngine,
   foldOversState,
   oversEngineFactory,
@@ -10,7 +8,7 @@ import {
 import { getEngineFactory } from "@modules/game/engine.registry";
 import { located } from "./support/checkout-observations";
 import type { DartObservation, DartZoneKey, OversState } from "@modules/types";
-import type { OversSnapshot, Seated } from "@lib/types";
+import type { OversEngineConfig, OversSnapshot, Seated } from "@lib/types";
 
 function configOf(count: number): Seated<OversSnapshot> {
   const sides = ["A", "B", "C", "D"];
@@ -41,7 +39,7 @@ const miss = dart(null, "MISS");
 
 function engineAfter(
   inputs: (DartObservation | number)[],
-  config = duel,
+  config: OversEngineConfig = duel,
 ): OversEngine {
   const engine = new OversEngine(config);
   for (const input of inputs) engine.record(input);
@@ -60,11 +58,44 @@ describe("judgeOversVisit", () => {
   });
 });
 
+describe("overs engine under OVERS_V2", () => {
+  const settings = { ...duel, lives: 2, direction: "UNDER" } as const;
+
+  it("is built for the version, and plays a V1 config as three lives, over", () => {
+    expect(getEngineFactory("OVERS_V2")?.rulesetVersionKey).toBe("OVERS_V2");
+    const inputs = [85, 40, 42, 41];
+    const defaults = { ...duel, direction: "OVER" } as const;
+    expect(engineAfter(inputs, defaults).state()).toEqual(
+      engineAfter(inputs).state(),
+    );
+  });
+
+  it("asks for a lower visit when the direction is under", () => {
+    expect(judgeOversVisit(60, 59, "UNDER")).toBe("BEAT");
+    expect(judgeOversVisit(60, 60, "UNDER")).toBe("FAIL");
+    expect(judgeOversVisit(60, 61, "UNDER")).toBe("FAIL");
+    const state = engineAfter([85, 40, 42, 41], settings).state();
+    expect(seatOf(state, "p1")).toMatchObject({ lives: 2, last: "BEAT" });
+    expect(seatOf(state, "p2")).toMatchObject({ lives: 1, last: "FAIL" });
+  });
+
+  it("puts a seat out on its last chosen life", () => {
+    const engine = engineAfter([10, 100, 20, 90], settings);
+    expect(engine.wouldComplete(30)).toBe(false);
+    engine.record(30);
+    expect(engine.wouldComplete(80)).toBe(true);
+    engine.record(80);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+  });
+});
+
 describe("overs engine", () => {
   it("registers OVERS_V1 as a SHARED engine", () => {
     expect(getEngineFactory("OVERS_V1")).toBe(oversEngineFactory);
     expect(oversEngineFactory.stageOwnership).toBe("SHARED");
-    expect(OVERS_LIVES).toBe(3);
   });
 
   it("judges each seat against its own last visit; a fail sets the lower target", () => {
@@ -151,7 +182,7 @@ describe("overs engine", () => {
     expect(seatOf(state, "p1").out).toBe(true);
     expect(state).toMatchObject({ status: "IN_PROGRESS", round: 5 });
     expect(state.activeParticipantRef).toBe("p2");
-    expect(oversVisitEndsGame(state, 50)).toBe(false);
+    expect(engine.wouldComplete(50)).toBe(false);
   });
 
   it("folds the same state from its facts, rehydrates and undoes", () => {

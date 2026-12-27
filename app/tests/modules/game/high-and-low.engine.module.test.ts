@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  HIGH_AND_LOW_LIVES,
   judgeHighAndLowVisit,
-  highAndLowVisitEndsGame,
   HighAndLowEngine,
   foldHighAndLowState,
   highAndLowEngineFactory,
@@ -14,7 +12,11 @@ import type {
   DartZoneKey,
   HighAndLowState,
 } from "@modules/types";
-import type { HighAndLowSnapshot, Seated } from "@lib/types";
+import type {
+  HighAndLowEngineConfig,
+  HighAndLowSnapshot,
+  Seated,
+} from "@lib/types";
 
 function configOf(count: number): Seated<HighAndLowSnapshot> {
   const sides = ["A", "B", "C", "D"];
@@ -47,7 +49,7 @@ const miss = dart(null, "MISS");
 
 function engineAfter(
   inputs: (DartObservation | number)[],
-  config = four,
+  config: HighAndLowEngineConfig = four,
 ): HighAndLowEngine {
   const engine = new HighAndLowEngine(config);
   for (const input of inputs) engine.record(input);
@@ -67,10 +69,36 @@ describe("judgeHighAndLowVisit", () => {
   });
 });
 
+describe("HighAndLowEngine under HIGH_AND_LOW_V2", () => {
+  it("is built for the version", () => {
+    expect(getEngineFactory("HIGH_AND_LOW_V2")?.rulesetVersionKey).toBe(
+      "HIGH_AND_LOW_V2",
+    );
+  });
+
+  it("starts every seat on the chosen lives", () => {
+    const seven = { ...two, lives: 7, equalScore: "LOSES" } as const;
+    const state = engineAfter([60, 60], seven).state();
+    expect(state.seats.map((seat) => seat.lives)).toEqual([7, 6]);
+    expect(state.rethrowRef).toBe("p2");
+  });
+
+  it("lets an equal score beat the target when it may", () => {
+    expect(judgeHighAndLowVisit(60, 60, false, true)).toBe("BEAT");
+    expect(judgeHighAndLowVisit(60, 59, false, true)).toBe("MISS");
+    const ties = { ...two, lives: 3, equalScore: "BEATS" } as const;
+    const state = engineAfter([60, 60], ties).state();
+    expect(seatOf(state, "p2")).toMatchObject({ lives: 3, last: "BEAT" });
+    expect(state).toMatchObject({
+      rethrowRef: null,
+      activeParticipantRef: "p1",
+    });
+  });
+});
+
 describe("HighAndLowEngine", () => {
   it("registers HIGH_AND_LOW_V1 as a SHARED engine with three lives", () => {
     expect(getEngineFactory("HIGH_AND_LOW_V1")).toBe(highAndLowEngineFactory);
-    expect(HIGH_AND_LOW_LIVES).toBe(3);
   });
 
   it("moves the target on a beat and passes play on", () => {
@@ -181,10 +209,7 @@ describe("HighAndLowEngine", () => {
   });
 
   it("does not end the game on a re-throw or a miss with lives to spare", () => {
-    const state = engineAfter([100, 10], two).state();
-    expect(highAndLowVisitEndsGame(state, 0)).toBe(false);
-    expect(highAndLowVisitEndsGame(engineAfter([100], two).state(), 0)).toBe(
-      false,
-    );
+    expect(engineAfter([100, 10], two).wouldComplete(0)).toBe(false);
+    expect(engineAfter([100], two).wouldComplete(0)).toBe(false);
   });
 });

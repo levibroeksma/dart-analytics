@@ -161,11 +161,15 @@ import type {
   GotchaSnapshot,
   GotchaV2Snapshot,
   OversSnapshot,
+  OversV2Snapshot,
   KnockoutSnapshot,
+  KnockoutV2Snapshot,
   HighAndLowSnapshot,
+  HighAndLowV2Snapshot,
   ShootOutSnapshot,
   ScramSnapshot,
   SteeplechaseSnapshot,
+  SteeplechaseV2Snapshot,
   MulliganSnapshot,
   BingoDartsSnapshot,
   ShoveHapennySnapshot,
@@ -195,6 +199,7 @@ import type {
   AceSnapshot,
   AceV2Snapshot,
   FollowTheLeaderSnapshot,
+  FollowTheLeaderV2Snapshot,
   PrisonerSnapshot,
   SinglesSnapshot,
   SinglesV2Snapshot,
@@ -900,14 +905,14 @@ export type GotchaSetupContext = PresetSetupContext & {
   canStart(): boolean;
 };
 
-/** Overs setup: every rule locked; Start needs a guest seated. */
-export type OversSetupContext = GotchaSetupContext;
+/** Overs setup: the lives and the direction; Start needs a guest seated. */
+export type OversSetupContext = SettingsSetupContext<OversV2Snapshot>;
 
-/** Knockout setup: every rule locked; Start needs two or three guests seated (three or four seats). */
-export type KnockoutSetupContext = GotchaSetupContext;
+/** Knockout setup: the strikes, the equal-score rule and the target rule; Start needs two or three guests seated (three or four seats). */
+export type KnockoutSetupContext = SettingsSetupContext<KnockoutV2Snapshot>;
 
-/** High and Low setup: every rule locked; Start needs one to three guests seated (two to four seats). */
-export type HighAndLowSetupContext = GotchaSetupContext;
+/** High and Low setup: the lives and the equal-score rule; Start needs one to three guests seated (two to four seats). */
+export type HighAndLowSetupContext = SettingsSetupContext<HighAndLowV2Snapshot>;
 
 /** Shoot Out setup: every rule locked; Start needs one to three guests seated (two to four seats). */
 export type ShootOutSetupContext = GotchaSetupContext;
@@ -915,8 +920,9 @@ export type ShootOutSetupContext = GotchaSetupContext;
 /** Scram setup: every rule locked; Start needs a guest seated, and the seat that throws first is the first Stopper. */
 export type ScramSetupContext = GotchaSetupContext;
 
-/** Steeplechase setup: every rule locked; Start needs one to three guests seated (two to four seats). */
-export type SteeplechaseSetupContext = GotchaSetupContext;
+/** Steeplechase setup: the fences, the clearing single, the visits per number and the finish; Start needs one to three guests seated (two to four seats). */
+export type SteeplechaseSetupContext =
+  SettingsSetupContext<SteeplechaseV2Snapshot>;
 
 /** Mulligan setup: the six numbers in closing order, all different; Start needs one to three guests seated (two to four seats). */
 export type MulliganSetupContext = GotchaSetupContext & {
@@ -1649,10 +1655,9 @@ export type FivesSetupContext = SettingsSetupContext<FivesV2Snapshot>;
 /** Ace setup: the round count and the equal-totals rule; Start needs a guest seated (the setup screens seat one guest). */
 export type AceSetupContext = SettingsSetupContext<typeof ACE_DEFAULTS>;
 
-/** Follow the Leader setup: Start needs a guest seated. */
-export type FollowTheLeaderSetupContext = PresetSetupContext & {
-  canStart(): boolean;
-};
+/** Follow the Leader setup: the lives, the match rule and the off hand; Start needs a guest seated. */
+export type FollowTheLeaderSetupContext =
+  SettingsSetupContext<FollowTheLeaderV2Snapshot>;
 
 /** Prisoner setup: Start needs a guest seated. */
 export type PrisonerSetupContext = PresetSetupContext & {
@@ -2231,7 +2236,7 @@ export type FollowTheLeaderResultsSnapshot = {
 
 /** Alpine context of the Follow the Leader play page: play lifecycle plus keypad, Stop and Keep/Set state. */
 export type FollowTheLeaderPlayContext = PlayLifecycleContext<
-  FollowTheLeaderSnapshot,
+  FollowTheLeaderSnapshot | FollowTheLeaderV2Snapshot,
   FollowTheLeaderEngine,
   FollowTheLeaderResultsSnapshot
 > & {
@@ -2512,7 +2517,11 @@ export interface GotchaPlayContext
 /** Alpine context of the Overs play page: play lifecycle, keypad buffer and starter-step state. */
 export interface OversPlayContext
   extends
-    PlayLifecycleContext<OversSnapshot, OversEngine, OversResultsSnapshot>,
+    PlayLifecycleContext<
+      OversSnapshot | OversV2Snapshot,
+      OversEngine,
+      OversResultsSnapshot
+    >,
     SeatedBoardPlayMethods<OversPlayContext>,
     SeatLabelReadouts<OversPlayContext, "lives" | "target" | "last" | "visit"> {
   scoreInput: ScoreInputBuffer;
@@ -2526,7 +2535,7 @@ export interface OversPlayContext
 export interface KnockoutPlayContext
   extends
     PlayLifecycleContext<
-      KnockoutSnapshot,
+      KnockoutSnapshot | KnockoutV2Snapshot,
       KnockoutEngine,
       KnockoutResultsSnapshot
     >,
@@ -2549,7 +2558,7 @@ export interface KnockoutPlayContext
 export interface HighAndLowPlayContext
   extends
     PlayLifecycleContext<
-      HighAndLowSnapshot,
+      HighAndLowSnapshot | HighAndLowV2Snapshot,
       HighAndLowEngine,
       HighAndLowResultsSnapshot
     >,
@@ -2609,7 +2618,7 @@ export interface SteeplechasePlayContext
   extends
     NumberBullMissRaceContext<
       SteeplechasePlayContext,
-      SteeplechaseSnapshot,
+      SteeplechaseSnapshot | SteeplechaseV2Snapshot,
       SteeplechaseEngine,
       SteeplechaseResultsSnapshot,
       SteeplechaseState
@@ -2620,6 +2629,7 @@ export interface SteeplechasePlayContext
     > {
   targetCaption(this: SteeplechasePlayContext): string;
   courseCell(this: SteeplechasePlayContext, index: number): string;
+  courseFence(this: SteeplechasePlayContext, index: number): boolean;
   previewSegments(this: SteeplechasePlayContext): GamePreviewSegment[];
   standings(this: SteeplechasePlayContext): SteeplechaseStanding[];
 }

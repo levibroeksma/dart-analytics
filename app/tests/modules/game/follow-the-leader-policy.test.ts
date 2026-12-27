@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   bedOf,
   keepAllowed,
+  matchesTarget,
   resolveVisit,
   sameBed,
 } from "@modules/game/follow-the-leader-policy";
@@ -71,6 +72,24 @@ describe("bedOf", () => {
   it("is null off the board", () => {
     expect(bedOf(miss)).toBeNull();
     expect(bedOf(dart(null, "SINGLE"))).toBeNull();
+  });
+});
+
+describe("matchesTarget", () => {
+  it("asks for the exact bed, or any ring of the number", () => {
+    const single = bedOf(dart(18, "OUTER_SINGLE"));
+    expect(matchesTarget(single, bed(18, "TREBLE"), "EXACT_BED")).toBe(false);
+    expect(matchesTarget(single, bed(18, "TREBLE"), "ANY_RING")).toBe(true);
+    expect(matchesTarget(single, bed(17, "TREBLE"), "ANY_RING")).toBe(false);
+  });
+  it("takes either bull for a bull under any ring, never a number", () => {
+    const bull = bed(null, "OUTER_BULL");
+    expect(matchesTarget(bull, bed(null, "INNER_BULL"), "ANY_RING")).toBe(true);
+    expect(matchesTarget(bed(20, "SINGLE"), bull, "ANY_RING")).toBe(false);
+  });
+  it("matches nothing without a bed or a target", () => {
+    expect(matchesTarget(null, bed(18, "TREBLE"), "ANY_RING")).toBe(false);
+    expect(matchesTarget(bed(18, "TREBLE"), null, "ANY_RING")).toBe(false);
   });
 });
 

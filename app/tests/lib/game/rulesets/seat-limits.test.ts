@@ -14,7 +14,9 @@ describe("seat limits", () => {
     const versions = Object.keys(SEAT_CAPS).filter(
       (key) => SEAT_FLOORS[key] !== undefined && !key.endsWith("_V1"),
     );
-    expect(versions).toContain("GOTCHA_V2");
+    expect(versions).toEqual(
+      expect.arrayContaining(["GOTCHA_V2", "KNOCKOUT_V2", "STEEPLECHASE_V2"]),
+    );
     for (const key of versions)
       expect([key, seats(key)]).toEqual([
         key,

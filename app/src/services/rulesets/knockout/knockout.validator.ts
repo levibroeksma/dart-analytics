@@ -1,4 +1,4 @@
-import { KnockoutConfig } from "@lib/types";
+import { KnockoutConfig, KnockoutV2Config } from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import { visitTotalValidator } from "../scored-batch.validator";
 
@@ -11,5 +11,12 @@ import { visitTotalValidator } from "../scored-batch.validator";
 export const knockoutValidator: RulesetValidator = visitTotalValidator(
   KnockoutConfig,
   "Knockout V1",
+  180,
+);
+
+/** Knockout V2: V1's batch rules with the strikes, equal-score and target settings. */
+export const knockoutV2Validator: RulesetValidator = visitTotalValidator(
+  KnockoutV2Config,
+  "Knockout V2",
   180,
 );
