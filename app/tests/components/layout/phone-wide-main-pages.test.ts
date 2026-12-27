@@ -127,6 +127,19 @@ describe("main pages on a phone on its side (static source)", () => {
     );
   });
 
+  it.each(["profile/PasswordCard", "bug-report/BugReportCard"])(
+    "shows %s as a full-width bar with its button on the right",
+    (name) => {
+      const card = layout(name);
+      expect(card).toMatch(
+        /<section\s+class="[^"]*phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2/,
+      );
+      expect(card).toMatch(
+        /<Button[^>]*class="[^"]*phone-wide:col-start-2 phone-wide:row-span-2/,
+      );
+    },
+  );
+
   it("splits the filter and schedule sheets", () => {
     expect(read("src/components/ui/FilterSheet.astro")).toMatch(
       /<Modal\s[^>]*\bsplit\b/,
