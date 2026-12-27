@@ -1,7 +1,7 @@
 ---
 id: D0417
-status: accepted
-date: 2026-10-05
+status: superseded
+date: 2026-12-27
 origin: contemporaneous
 original-date:
 tags: [frontend/style, CSS]
@@ -10,7 +10,7 @@ decision-makers: [owner]
 consulted: []
 informed: []
 supersedes:
-superseded-by:
+superseded-by: D0688
 ---
 
 # `html`/`body` sized with `lvh`; `body` is the containing block for fixed descendants
