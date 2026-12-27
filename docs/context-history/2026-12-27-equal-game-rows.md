@@ -1,0 +1,1 @@
+Games in columns (tablet and phone on its side) are equally high, with the tags at the bottom, and each column's card ends at its last game D0680. `catalog-columns` gained `--row-room` and `--count`; `.tag-room` and `.tag-room-narrow` are gone. Docs updated: `07-Frontend/07-Style-Guide.md`, `07-Frontend/08-Component-Inventory.md`.

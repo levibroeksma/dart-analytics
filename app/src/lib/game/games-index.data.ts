@@ -119,6 +119,14 @@ const gamesIndexMethods = {
     );
   },
 
+  /** Binds how many of a group's games show, so `CatalogRows` ends each column at its last one. */
+  groupStyle(this: GamesIndexContext, groupKey: GameGroupKey) {
+    const shown = GAME_CARDS.filter(
+      (game) => game.group === groupKey && this.isShown(game.rulesetVersionKey),
+    );
+    return { "--count": String(shown.length) };
+  },
+
   sectionVisible(this: GamesIndexContext, sectionKey: GameSectionKey) {
     return GAME_GROUPS.some(
       (group) => group.section === sectionKey && this.groupVisible(group.key),

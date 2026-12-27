@@ -16,6 +16,7 @@ exports[`gamesIndex shape > keeps its keys, in order 1`] = `
   "isVisible()",
   "analyticsMode()",
   "groupVisible()",
+  "groupStyle()",
   "sectionVisible()",
   "facts()",
   "isShown()",

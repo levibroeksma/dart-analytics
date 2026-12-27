@@ -5,20 +5,26 @@
  * is true. Decorative, so `aria-hidden`.
  * @param {"meter"|"tags"} part Which part the placeholder stands in for
  * @param {string} showExpr Alpine expression, true while the part is loading
+ * @param {2|3} [tagCount] How many tag pills to stand in for
  */
 interface Props {
   part: "meter" | "tags";
   showExpr: string;
+  tagCount?: 2 | 3;
 }
 
 // Props
-const { part, showExpr }: Props = Astro.props;
+const { part, showExpr, tagCount = 2 }: Props = Astro.props;
 
 // Styles
 const shapes =
   part === "meter"
     ? ["h-3.5 w-5.5 rounded-sm"]
-    : ["h-5.25 w-14 rounded-full", "h-5.25 w-18 rounded-full"];
+    : [
+        "h-5.25 w-16 rounded-full",
+        "h-5.25 w-18 rounded-full",
+        "h-5.25 w-10 rounded-full",
+      ].slice(0, tagCount);
 ---
 
 {shapes.map((shape) => (

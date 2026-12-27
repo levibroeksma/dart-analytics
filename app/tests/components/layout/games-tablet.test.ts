@@ -51,10 +51,29 @@ describe("tablet Games page (static source)", () => {
     );
   });
 
-  it("reserves two lines of tags while they load", () => {
-    const row = read("src/components/layout/games/GameCatalogRow.astro");
-    expect(row).toMatch(/range\.dartbot \? "tag-room" : narrowRoom/);
-    expect(css).toMatch(/\.tag-room \{\s*@apply tablet:min-h-12/);
+  it("makes every row in columns equally high, before and after the tags load", () => {
+    expect(columns).toMatch(
+      /grid-auto-rows: minmax\(var\(--row-room\), 1fr\);/,
+    );
+    expect(columns).toMatch(/@variant tablet \{\s*--row-room: [\d.]+rem;/);
+    expect(columns).toMatch(/@variant phone-wide \{\s*--row-room: [\d.]+rem;/);
+    expect(read("src/components/layout/games/GameCatalogRow.astro")).toMatch(
+      /THREE_TAG_CARDS\.has\(game\.rulesetVersionKey\) \? 3 : 2/,
+    );
+  });
+
+  it("puts the tags at the bottom of the row", () => {
+    const row = read("src/components/ui/CatalogRow.astro");
+    expect(row).toMatch(/tablet:self-stretch phone-wide:self-stretch/);
+    expect(row).toMatch(
+      /tablet:mt-auto phone-wide:mt-auto">\s*<slot name="tags"/,
+    );
+  });
+
+  it("ends each column's card at its last game", () => {
+    expect(columns).toMatch(/grid-row: 1 \/\s*calc\(\s*\(var\(--count\)/);
+    expect(games).toMatch(/":style": `groupStyle\('\$\{group\.key\}'\)`/);
+    expect(games).toMatch(/"\{ '--count': String\(shownCount\(\)\) \}"/);
   });
 
   it("opens the filter as a window in the middle of the screen", () => {
