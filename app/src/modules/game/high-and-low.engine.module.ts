@@ -1,8 +1,10 @@
-import type { HighAndLowSnapshot, Seated } from "@lib/types";
+import { HIGH_AND_LOW_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { HighAndLowEngineConfig, HighAndLowV2Snapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   foldVisitPoints,
@@ -11,7 +13,6 @@ import {
   passToNextSeatIn,
   VISIT_TOTAL_RULES,
 } from "./visit-points-kernel.module";
-import { activeSeatState } from "./seat-state.module";
 import type {
   EngineFacts,
   HighAndLowJudgement,
@@ -20,8 +21,10 @@ import type {
   VisitPointsSeat,
 } from "./types";
 
-/** Lives each seat starts with (`high-and-low.md` §Config & presets). */
-export const HIGH_AND_LOW_LIVES = 3;
+/** A config's rules: V1 plays the defaults. */
+export const highAndLowRulesOf = (
+  config: HighAndLowEngineConfig,
+): HighAndLowV2Snapshot => ({ ...HIGH_AND_LOW_DEFAULTS, ...config });
 
 /** The highest total one three-dart visit can score. */
 const HIGH_AND_LOW_MAX_VISIT = 180;
@@ -29,37 +32,18 @@ const HIGH_AND_LOW_MAX_VISIT = 180;
 /**
  * One closed visit (`high-and-low.md` §Opening visit, §Each later visit): with
  * no target yet, or as the seat's re-throw, it only sets the target (`SET`); a
- * total strictly above the target beats it (`BEAT`); equal or below is a `MISS`.
+ * total above the target beats it (`BEAT`), and an equal one when `equalBeats`;
+ * any other is a `MISS`.
  */
 export function judgeHighAndLowVisit(
   target: number | null,
   total: number,
   rethrow: boolean,
+  equalBeats = false,
 ): HighAndLowJudgement {
   if (target === null || rethrow) return "SET";
-  return total > target ? "BEAT" : "MISS";
-}
-
-/** Whether the active seat throws a re-throw now. */
-const isRethrow = (state: HighAndLowState) =>
-  state.rethrowRef === state.activeParticipantRef;
-
-/**
- * Whether a visit of `total` by the active seat ends the game: only a miss
- * that costs a seat its last life while one other seat has lives left. That
- * seat then throws no re-throw (§Each later visit, Out).
- */
-export function highAndLowVisitEndsGame(
-  state: HighAndLowState,
-  total: number,
-): boolean {
-  if (state.status !== "IN_PROGRESS") return false;
-  if (judgeHighAndLowVisit(state.target, total, isRethrow(state)) !== "MISS") {
-    return false;
-  }
-  const thrower = activeSeatState(state);
-  if (thrower.lives > 1) return false;
-  return state.seats.filter((seat) => seat.lives > 0).length === 2;
+  const beats = total > target || (equalBeats && total === target);
+  return beats ? "BEAT" : "MISS";
 }
 
 type HighAndLowTally = {
@@ -69,9 +53,9 @@ type HighAndLowTally = {
   last: HighAndLowJudgement | null;
 };
 
-const freshTally = (): HighAndLowTally => ({
+const freshTally = (lives: number): HighAndLowTally => ({
   kernel: foldVisitPoints([], VISIT_TOTAL_RULES),
-  lives: HIGH_AND_LOW_LIVES,
+  lives,
   highest: 0,
   last: null,
 });
@@ -81,16 +65,19 @@ function judgeClosedVisit(
   tally: HighAndLowTally,
   target: number | null,
   rethrow: boolean,
+  equalBeats: boolean,
 ) {
   const total = tally.kernel.lastVisitTotal ?? 0;
-  tally.last = judgeHighAndLowVisit(target, total, rethrow);
+  tally.last = judgeHighAndLowVisit(target, total, rethrow, equalBeats);
   tally.highest = Math.max(tally.highest, total);
   if (tally.last !== "MISS") return total;
   tally.lives -= 1;
   return target;
 }
 
-type HighAndLowWalk = LastStandingWalk & { rethrowRef: string | null };
+type HighAndLowWalk = LastStandingWalk & {
+  rethrowRef: string | null;
+};
 
 /**
  * Applies one closed visit to the walk: judges it, puts the thrower out at
@@ -103,8 +90,14 @@ function stepRota(
   tally: HighAndLowTally,
   order: readonly string[],
   tallies: ReadonlyMap<string, HighAndLowTally>,
+  equalBeats: boolean,
 ) {
-  walk.target = judgeClosedVisit(tally, walk.target, walk.rethrowRef === ref);
+  walk.target = judgeClosedVisit(
+    tally,
+    walk.target,
+    walk.rethrowRef === ref,
+    equalBeats,
+  );
   walk.rethrowRef = tally.last === "MISS" ? ref : null;
   const withLives = order.filter((seat) => tallies.get(seat)!.lives > 0);
   if (
@@ -127,12 +120,15 @@ function stepRota(
  */
 export function foldHighAndLowState(
   facts: EngineFacts,
-  config: Seated<HighAndLowSnapshot>,
+  config: HighAndLowEngineConfig,
 ): HighAndLowState {
+  const { lives, equalScore } = highAndLowRulesOf(config);
+  const equalBeats = equalScore === "BEATS";
   return foldLastStanding(facts, config.seats, {
-    freshTally,
+    freshTally: () => freshTally(lives),
     walk: { rethrowRef: null },
-    step: stepRota,
+    step: (walk: HighAndLowWalk, ref, tally: HighAndLowTally, order, tallies) =>
+      stepRota(walk, ref, tally, order, tallies, equalBeats),
     seatExtras: (tally) => ({ lives: tally.lives }),
   });
 }
@@ -144,9 +140,9 @@ export function foldHighAndLowState(
  */
 const highAndLowSpec = keypadVisitRaceSpec({
   rulesetVersionKey: "HIGH_AND_LOW_V1",
+  rulesetVersionKeys: ["HIGH_AND_LOW_V2"],
   fold: foldHighAndLowState,
   maxVisit: HIGH_AND_LOW_MAX_VISIT,
-  visitEndsGame: highAndLowVisitEndsGame,
 });
 
 /** High and Low engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -158,3 +154,4 @@ export const highAndLowEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(highAndLowEngineFactory);
+registerLaterVersions(highAndLowSpec, HighAndLowEngine);

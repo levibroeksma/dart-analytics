@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { STEEPLECHASE_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import { getEngineFactory } from "@modules/game/engine.registry";
 import {
   STEEPLECHASE_COURSE,
   SteeplechaseEngine,
-  clearingZone,
+  clearingZones,
   foldSteeplechaseState,
   isSteeplechaseClear,
   rankSteeplechaseSeats,
   steeplechaseEngineFactory,
 } from "@modules/game/steeplechase.engine.module";
-import type { DartObservation, DartZoneKey } from "@modules/types";
+import type { SteeplechaseV2Snapshot } from "@lib/types";
+import type { BoardTarget, DartObservation, DartZoneKey } from "@modules/types";
 
 const seat = (n: number) => ({
   participantRef: `p${n}`,
@@ -27,52 +30,118 @@ const dart = (number: number | null, zone: DartZoneKey): DartObservation => ({
   locationY: null,
 });
 const miss = dart(null, "MISS");
-const clear = (number: number) => dart(number, clearingZone(number));
+const zonesOf = (
+  number: number,
+  settings: Partial<SteeplechaseV2Snapshot> = {},
+) => clearingZones(number, { ...STEEPLECHASE_DEFAULTS, ...settings });
+const clear = (number: number) => dart(number, zonesOf(number)[0]);
 
 /** Darts that clear the first `count` course segments, one visit each, for the active seat. */
 function clearRun(count: number): DartObservation[] {
   return STEEPLECHASE_COURSE.slice(0, count).map(clear);
 }
 
-describe("clearingZone", () => {
+describe("clearingZones", () => {
   it("is the treble on the four fences, the inner bull on the bull, else the inner single", () => {
-    expect([13, 17, 8, 5].map(clearingZone)).toEqual([
-      "TREBLE",
-      "TREBLE",
-      "TREBLE",
-      "TREBLE",
+    expect([13, 17, 8, 5].map((number) => zonesOf(number))).toEqual([
+      ["TREBLE"],
+      ["TREBLE"],
+      ["TREBLE"],
+      ["TREBLE"],
     ]);
-    expect(clearingZone(25)).toBe("INNER_BULL");
-    expect(clearingZone(20)).toBe("INNER_SINGLE");
+    expect(zonesOf(25)).toEqual(["INNER_BULL"]);
+    expect(zonesOf(20)).toEqual(["INNER_SINGLE"]);
+  });
+
+  it.each([
+    [2, [13, 5]],
+    [4, [13, 17, 8, 5]],
+    [7, [13, 6, 15, 17, 19, 8, 5]],
+  ] as const)(
+    "asks the treble on the course of %i fences",
+    (fences, numbers) => {
+      expect(
+        STEEPLECHASE_COURSE.filter(
+          (number) => zonesOf(number, { fences })[0] === "TREBLE",
+        ),
+      ).toEqual(numbers);
+    },
+  );
+
+  it("takes both singles and both bulls when the settings say so", () => {
+    expect(zonesOf(20, { clearWith: "ANY_SINGLE" })).toEqual([
+      "INNER_SINGLE",
+      "OUTER_SINGLE",
+    ]);
+    expect(zonesOf(25, { finish: "EITHER_BULL" })).toEqual([
+      "INNER_BULL",
+      "OUTER_BULL",
+    ]);
   });
 });
 
 describe("isSteeplechaseClear", () => {
+  const clears = (target: BoardTarget, observation: DartObservation) =>
+    isSteeplechaseClear(target, observation, STEEPLECHASE_DEFAULTS);
+
   it("clears a regular segment only with the inner single", () => {
     const target = { kind: "NUMBER" as const, number: 20 };
-    expect(isSteeplechaseClear(target, dart(20, "INNER_SINGLE"))).toBe(true);
-    expect(isSteeplechaseClear(target, dart(20, "OUTER_SINGLE"))).toBe(false);
-    expect(isSteeplechaseClear(target, dart(20, "TREBLE"))).toBe(false);
-    expect(isSteeplechaseClear(target, dart(20, "DOUBLE"))).toBe(false);
-    expect(isSteeplechaseClear(target, dart(1, "INNER_SINGLE"))).toBe(false);
+    expect(clears(target, dart(20, "INNER_SINGLE"))).toBe(true);
+    expect(clears(target, dart(20, "OUTER_SINGLE"))).toBe(false);
+    expect(clears(target, dart(20, "TREBLE"))).toBe(false);
+    expect(clears(target, dart(20, "DOUBLE"))).toBe(false);
+    expect(clears(target, dart(1, "INNER_SINGLE"))).toBe(false);
   });
 
   it("clears a fence only with its treble and the bull only with the inner bull", () => {
-    expect(
-      isSteeplechaseClear({ kind: "NUMBER", number: 13 }, dart(13, "TREBLE")),
-    ).toBe(true);
-    expect(
-      isSteeplechaseClear(
-        { kind: "NUMBER", number: 13 },
-        dart(13, "INNER_SINGLE"),
-      ),
-    ).toBe(false);
-    expect(isSteeplechaseClear({ kind: "BULL" }, dart(25, "INNER_BULL"))).toBe(
+    expect(clears({ kind: "NUMBER", number: 13 }, dart(13, "TREBLE"))).toBe(
       true,
     );
-    expect(isSteeplechaseClear({ kind: "BULL" }, dart(25, "OUTER_BULL"))).toBe(
-      false,
+    expect(
+      clears({ kind: "NUMBER", number: 13 }, dart(13, "INNER_SINGLE")),
+    ).toBe(false);
+    expect(clears({ kind: "BULL" }, dart(25, "INNER_BULL"))).toBe(true);
+    expect(clears({ kind: "BULL" }, dart(25, "OUTER_BULL"))).toBe(false);
+  });
+});
+
+describe("SteeplechaseEngine under STEEPLECHASE_V2", () => {
+  const settings = {
+    ...config(),
+    fences: 2,
+    clearWith: "ANY_SINGLE",
+    visitsPerNumber: 2,
+    finish: "EITHER_BULL",
+  } as const;
+
+  it("is built for the version", () => {
+    expect(getEngineFactory("STEEPLECHASE_V2")?.rulesetVersionKey).toBe(
+      "STEEPLECHASE_V2",
     );
+  });
+
+  it("clears a number with its outer single", () => {
+    const engine = new SteeplechaseEngine(settings);
+    engine.record(dart(20, "OUTER_SINGLE"));
+    expect(engine.state().seats[0]).toMatchObject({ cleared: 1, target: 1 });
+  });
+
+  it("puts a seat out after the chosen visits on one number", () => {
+    const engine = new SteeplechaseEngine(settings);
+    for (let i = 0; i < 9; i += 1) engine.record(miss);
+    expect(engine.state().seats.map((s) => s.status)).toEqual([
+      "OUT",
+      "IN_PROGRESS",
+    ]);
+  });
+
+  it("finishes on the outer bull", () => {
+    const engine = new SteeplechaseEngine({ ...settings, seats: [seat(1)] });
+    for (const number of STEEPLECHASE_COURSE.slice(0, -1))
+      engine.record(dart(number, zonesOf(number, settings)[0]));
+    expect(engine.wouldComplete(dart(25, "OUTER_BULL"))).toBe(true);
+    engine.record(dart(25, "OUTER_BULL"));
+    expect(engine.state().status).toBe("COMPLETE");
   });
 });
 

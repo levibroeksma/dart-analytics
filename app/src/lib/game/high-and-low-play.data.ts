@@ -13,6 +13,7 @@ import {
 import {
   HighAndLowEngine,
   foldHighAndLowState,
+  highAndLowRulesOf,
 } from "@modules/game/high-and-low.engine.module";
 
 /** `highAndLowPlay`'s readouts; each reads its instance through `this`. */
@@ -27,7 +28,8 @@ const highAndLowPlayReadouts = {
     if (!state) return "";
     if (state.target === null) return "Opening visit sets the target";
     if (state.rethrowRef !== null) return "Re-throw sets a new target";
-    return "Beat it";
+    const { equalScore } = highAndLowRulesOf(this.$store.game.configSnapshot!);
+    return equalScore === "LOSES" ? "Beat it" : "Match or beat it";
   },
 
   /** Each seat's last visit total, lives left, how its last visit went and the open board visit's sum. */
@@ -47,6 +49,7 @@ export function highAndLowPlay() {
     {
       gameTypeKey: "HIGH_AND_LOW",
       rulesetVersionKey: "HIGH_AND_LOW_V1",
+      settingsVersionKey: "HIGH_AND_LOW_V2",
       engineClass: HighAndLowEngine,
       seatResult: highAndLowSeatResult,
     },

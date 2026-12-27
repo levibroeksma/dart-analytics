@@ -1,33 +1,40 @@
-import type { Seated, SteeplechaseSnapshot } from "@lib/types";
+import { STEEPLECHASE_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  SteeplechaseEngineConfig,
+  SteeplechaseV2Snapshot,
+} from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import { endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { BULL_TARGET_NUMBER, numbersPath } from "./board-progression.module";
-import { applyTrackDart, foldTrackSeats } from "./track-kernel.module";
+import { foldTrackSeats } from "./track-kernel.module";
 import {
   advanceToEnd,
   closeOnHitOrAfter,
   noPoints,
   pathTarget,
 } from "./track-policies";
-import {
-  activeSeatState,
-  nextSeatIn,
-  perSeatRaceSpec,
-} from "./seat-state.module";
+import { nextSeatIn, perSeatRaceSpec } from "./seat-state.module";
 import type { TrackRules } from "./interfaces";
 import type {
   BoardTarget,
   DartObservation,
+  DartZoneKey,
   EngineFacts,
   SteeplechaseSeatState,
   SteeplechaseState,
   TrackSeat,
   TurnFact,
 } from "./types";
+
+/** A config's rules: V1 plays the defaults. */
+export const steeplechaseRulesOf = (
+  config: SteeplechaseEngineConfig,
+): SteeplechaseV2Snapshot => ({ ...STEEPLECHASE_DEFAULTS, ...config });
 
 /** The course (`steeplechase.md` §Course): the board's clockwise order from 20, then the bull. */
 export const STEEPLECHASE_COURSE: readonly number[] = [
@@ -54,11 +61,12 @@ export const STEEPLECHASE_COURSE: readonly number[] = [
   BULL_TARGET_NUMBER,
 ];
 
-/** The four fences, cleared only by their treble. */
-const STEEPLECHASE_FENCES: ReadonlySet<number> = new Set([13, 17, 8, 5]);
-
-/** Visits in a row without a clear that put a seat out. */
-export const STEEPLECHASE_STALL_LIMIT = 3;
+/** The fences on the course, cleared only by their treble, per number of them. */
+const FENCES: Record<SteeplechaseV2Snapshot["fences"], readonly number[]> = {
+  2: [13, 5],
+  4: [13, 17, 8, 5],
+  7: [13, 17, 8, 5, 6, 15, 19],
+};
 
 const DARTS_PER_VISIT = 3;
 const PATH = numbersPath(STEEPLECHASE_COURSE);
@@ -67,33 +75,48 @@ const GAME_ENDED = endedRefusal("game has ended");
 
 type SteeplechaseExt = { stalls: number; visits: number };
 
-/** The zone that clears `number`: the inner bull on the bull, the treble on a fence, else the inner single. */
-export function clearingZone(
+/** Whether `number` is a fence on the config's course. */
+export const isSteeplechaseFence = (
   number: number,
-): "INNER_BULL" | "TREBLE" | "INNER_SINGLE" {
-  if (number === BULL_TARGET_NUMBER) return "INNER_BULL";
-  return STEEPLECHASE_FENCES.has(number) ? "TREBLE" : "INNER_SINGLE";
+  { fences }: Pick<SteeplechaseV2Snapshot, "fences">,
+): boolean => FENCES[fences].includes(number);
+
+/** The zones that clear `number`: the bull or bulls that finish, the treble on a fence, else the single or singles. */
+export function clearingZones(
+  number: number,
+  rules: SteeplechaseV2Snapshot,
+): readonly DartZoneKey[] {
+  if (number === BULL_TARGET_NUMBER)
+    return rules.finish === "EITHER_BULL"
+      ? ["INNER_BULL", "OUTER_BULL"]
+      : ["INNER_BULL"];
+  if (isSteeplechaseFence(number, rules)) return ["TREBLE"];
+  return rules.clearWith === "ANY_SINGLE"
+    ? ["INNER_SINGLE", "OUTER_SINGLE"]
+    : ["INNER_SINGLE"];
 }
 
 function targetNumber(target: BoardTarget): number {
   return target.kind === "NUMBER" ? target.number : BULL_TARGET_NUMBER;
 }
 
-/** Whether a dart clears `target`: it landed in the one zone that clears it. */
+/** Whether a dart clears `target`: it landed in a zone that clears it. */
 export function isSteeplechaseClear(
   target: BoardTarget,
-  observation: DartObservation,
+  observation: Pick<DartObservation, "hitTargetNumber" | "hitZoneKey">,
+  rules: SteeplechaseV2Snapshot,
 ): boolean {
   const number = targetNumber(target);
   return (
     observation.hitTargetNumber === number &&
-    observation.hitZoneKey === clearingZone(number)
+    clearingZones(number, rules).includes(observation.hitZoneKey)
   );
 }
 
-/** A clear moves on one (finishing past the bull) and resets the stalls; a blank visit adds one, the third puts the seat out. */
+/** A clear moves on one (finishing past the bull) and resets the stalls; a blank visit adds one, and the last a number allows puts the seat out. */
 function closeVisit(
   seat: TrackSeat<SteeplechaseExt>,
+  visitsPerNumber: number,
 ): TrackSeat<SteeplechaseExt> {
   const visits = seat.ext.visits + 1;
   if (seat.hitsThisVisit > 0)
@@ -103,20 +126,20 @@ function closeVisit(
     });
   const stalls = seat.ext.stalls + 1;
   const next = { ...seat, ext: { stalls, visits } };
-  return stalls >= STEEPLECHASE_STALL_LIMIT
-    ? { ...next, status: "OUT" as const }
-    : next;
+  return stalls >= visitsPerNumber ? { ...next, status: "OUT" as const } : next;
 }
 
 /** Steeplechase on the Track kernel: one target per seat, no points, a visit closes on its clearing dart or third dart. */
-const RULES: TrackRules<SteeplechaseExt> = {
+const trackRules = (
+  rules: SteeplechaseV2Snapshot,
+): TrackRules<SteeplechaseExt> => ({
   doneMessage: GAME_ENDED,
   target: pathTarget(PATH),
-  hit: isSteeplechaseClear,
+  hit: (target, dart) => isSteeplechaseClear(target, dart, rules),
   points: noPoints,
   visitOpen: closeOnHitOrAfter(DARTS_PER_VISIT),
-  onVisitClose: closeVisit,
-};
+  onVisitClose: (seat) => closeVisit(seat, rules.visitsPerNumber),
+});
 
 const SEAT_STATUS = {
   IN_PROGRESS: "IN_PROGRESS",
@@ -202,17 +225,17 @@ function activeRef(
 /**
  * Folds the fact log: every seat runs its own copy of the course on the Track
  * kernel; play passes over seats that are out. The first seat to clear the
- * inner bull wins at once; if every seat goes out, the furthest wins.
+ * finish wins at once; if every seat goes out, the furthest wins.
  */
 export function foldSteeplechaseState(
   facts: EngineFacts,
-  config: Seated<SteeplechaseSnapshot>,
+  config: SteeplechaseEngineConfig,
 ): SteeplechaseState {
   const seats = foldTrackSeats(
     facts.turns,
     config.seats,
     () => ({ stalls: 0, visits: 0 }),
-    RULES,
+    trackRules(steeplechaseRulesOf(config)),
   ).map((seat) =>
     toSeatState(
       seat,
@@ -228,42 +251,11 @@ export function foldSteeplechaseState(
   };
 }
 
-function toTrackSeat(seat: SteeplechaseSeatState): TrackSeat<SteeplechaseExt> {
-  return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    targetIndex: seat.position,
-    score: 0,
-    dartsThisVisit: seat.dartsInVisit,
-    hitsThisVisit: 0,
-    status: "IN_PROGRESS",
-    ext: { stalls: seat.stalls, visits: seat.visits },
-  };
-}
-
-/** Whether the dart ends the game: it finishes the course, or puts out the last seat still in. */
-function wouldCompleteSteeplechase(
-  state: SteeplechaseState,
-  observation: DartObservation,
-): boolean {
-  if (state.status !== "IN_PROGRESS") return false;
-  const seat = activeSeatState(state);
-  const after = applyTrackDart(toTrackSeat(seat), observation, RULES);
-  if (after.status === "DONE") return true;
-  return (
-    after.status === "OUT" &&
-    state.seats.every(
-      (other) =>
-        other.participantRef === seat.participantRef || other.status === "OUT",
-    )
-  );
-}
-
 /** Steeplechase's rules for the dart engine shell: per-seat stages, no stored intent (the target is the seat's position). */
 const steeplechaseSpec = perSeatRaceSpec({
   rulesetVersionKey: "STEEPLECHASE_V1",
+  rulesetVersionKeys: ["STEEPLECHASE_V2"],
   fold: foldSteeplechaseState,
-  wouldComplete: wouldCompleteSteeplechase,
 });
 
 /** Steeplechase (Pattern 18) on the Track kernel, built by the dart engine shell. */
@@ -275,3 +267,4 @@ export const steeplechaseEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(steeplechaseEngineFactory);
+registerLaterVersions(steeplechaseSpec, SteeplechaseEngine);

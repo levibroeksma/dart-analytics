@@ -7,6 +7,11 @@ import { goldHuntV2Validator } from "@services/rulesets/gold-hunt/gold-hunt.vali
 import { gotchaV2Validator } from "@services/rulesets/gotcha/gotcha.validator";
 import { indy500V2Validator } from "@services/rulesets/indy-500/indy-500.validator";
 import { neighboursV2Validator } from "@services/rulesets/neighbours/neighbours.validator";
+import { followTheLeaderV2Validator } from "@services/rulesets/follow-the-leader/follow-the-leader.validator";
+import { highAndLowV2Validator } from "@services/rulesets/high-and-low/high-and-low.validator";
+import { knockoutV2Validator } from "@services/rulesets/knockout/knockout.validator";
+import { oversV2Validator } from "@services/rulesets/overs/overs.validator";
+import { steeplechaseV2Validator } from "@services/rulesets/steeplechase/steeplechase.validator";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import type { RulesetValidator } from "@services/interfaces";
 
@@ -19,9 +24,19 @@ const VALIDATORS: Record<string, RulesetValidator> = {
   GOTCHA_V2: gotchaV2Validator,
   INDY_500_V2: indy500V2Validator,
   NEIGHBOURS_V2: neighboursV2Validator,
+  FOLLOW_THE_LEADER_V2: followTheLeaderV2Validator,
+  HIGH_AND_LOW_V2: highAndLowV2Validator,
+  KNOCKOUT_V2: knockoutV2Validator,
+  OVERS_V2: oversV2Validator,
+  STEEPLECHASE_V2: steeplechaseV2Validator,
 };
 
-const visitTotals = new Set(["GOTCHA_V2"]);
+const visitTotals = new Set([
+  "GOTCHA_V2",
+  "HIGH_AND_LOW_V2",
+  "KNOCKOUT_V2",
+  "OVERS_V2",
+]);
 
 /** Whether a version's validator takes a config under every pair the version supports. */
 function accepts(key: string, config: unknown): boolean[] {
@@ -54,6 +69,20 @@ const GOLD = {
   equal_gold: "EXTRA_ROUND",
 };
 const GOTCHA = { target: 501, finish: "DOUBLE", kill: "SKIP_TURN" };
+const FOLLOW = { lives: 5, match: "ANY_RING", off_hand: "EVERY_TARGET" };
+const HIGH = { lives: 7, equal_score: "BEATS" };
+const KNOCKOUT = {
+  strikes: 5,
+  equal_score: "STRIKE",
+  target_from: "LAST_VISIT",
+};
+const OVERS = { lives: 5, direction: "UNDER" };
+const STEEPLECHASE = {
+  fences: 7,
+  clear_with: "ANY_SINGLE",
+  visits_per_number: 4,
+  finish: "EITHER_BULL",
+};
 const INDY = { target: 250, pit_interval: 50, pit_stop: 20 };
 
 describe("settings versions — registry", () => {
@@ -73,6 +102,10 @@ describe("settings versions — validateConfig", () => {
     ["INDY_500_V2", INDY],
     ["INDY_500_V2", { ...INDY, pit_stop: "BULL" }],
     ["NEIGHBOURS_V2", { bulls: "PICKS_ONLY" }],
+    ["FOLLOW_THE_LEADER_V2", FOLLOW],
+    ["HIGH_AND_LOW_V2", HIGH],
+    ["KNOCKOUT_V2", KNOCKOUT],
+    ["OVERS_V2", OVERS],
   ])("%s takes %o", (key, config) => {
     expect(accepts(key, config)).toEqual([true, true]);
   });
@@ -94,8 +127,22 @@ describe("settings versions — validateConfig", () => {
     ["INDY_500_V2", { ...INDY, pit_stop: 21 }],
     ["INDY_500_V2", { ...INDY, pit_interval: 25 }],
     ["NEIGHBOURS_V2", {}],
+    ["FOLLOW_THE_LEADER_V2", { ...FOLLOW, lives: 4 }],
+    ["FOLLOW_THE_LEADER_V2", { lives: 3 }],
+    ["HIGH_AND_LOW_V2", { ...HIGH, lives: 4 }],
+    ["HIGH_AND_LOW_V2", { lives: 3 }],
+    ["KNOCKOUT_V2", { ...KNOCKOUT, strikes: 0 }],
+    ["KNOCKOUT_V2", { ...KNOCKOUT, strikes: 6 }],
+    ["OVERS_V2", { ...OVERS, lives: 4 }],
+    ["OVERS_V2", { ...OVERS, direction: "UP" }],
+    ["STEEPLECHASE_V2", { ...STEEPLECHASE, fences: 3 }],
+    ["STEEPLECHASE_V2", { ...STEEPLECHASE, visits_per_number: 5 }],
     ["NEIGHBOURS_V2", { bulls: "PICKS_ONLY", extra: 1 }],
   ])("%s refuses %o", (key, config) => {
     expect(accepts(key, config)).toEqual([false, false]);
+  });
+
+  it("takes Steeplechase settings with a dart board only", () => {
+    expect(accepts("STEEPLECHASE_V2", STEEPLECHASE)).toEqual([false, true]);
   });
 });

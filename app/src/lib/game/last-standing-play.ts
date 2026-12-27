@@ -164,15 +164,16 @@ export function lastStandingSeatLabels<
   T extends string,
 >(
   tallyKey: T,
-  tally: (seat: S) => string,
+  tally: (seat: S, context: C) => string,
   result: (seat: S) => string,
 ): SeatLabelReadouts<C, "score" | T | "last" | "visit"> {
   const readers = {
     score: (seat: S) =>
       seat.lastVisitTotal === null ? "—" : String(seat.lastVisitTotal),
-    [tallyKey]: (seat: S) => (seat.out ? "Out" : tally(seat)),
+    [tallyKey]: (seat: S, context: C) =>
+      seat.out ? "Out" : tally(seat, context),
     last: result,
     visit: openVisitLabel,
-  } as Record<"score" | T | "last" | "visit", (seat: S) => string>;
+  } as Record<"score" | T | "last" | "visit", (seat: S, context: C) => string>;
   return seatLabelReadouts<C, S, "score" | T | "last" | "visit">(readers);
 }

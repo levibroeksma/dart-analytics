@@ -1,6 +1,6 @@
 # Follow the Leader
 
-Current version: V1 (shipped 2026-10-30)
+Current version: V2 (shipped 2026-12-27)
 Entry points: standalone
 Game type: `FOLLOW_THE_LEADER`
 Kernel: ELIMINATION
@@ -29,9 +29,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Three lives; a failed match costs one | V1 | 2+ | |
 | Out at zero lives; last seat standing wins | V1 | 2+ | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Number-Only Matching | V2+ | 2+ | Wanted, unscheduled: a second match rule — any ring of the number counts — V1 does not need to play the game |
-| Five Lives | V2+ | 2+ | Wanted, unscheduled: a life count is a setting V1 locks at three |
-| Off-Hand Target Setting Throughout | V2+ | 2+ | Wanted, unscheduled: the app records no hand (see Capture), so it can only be an on-screen instruction; V1 asks for the off hand on the opening dart only |
+| Number-Only Matching | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what matches the target is a setting |
+| Five Lives | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the lives are a setting: 3 or 5 |
+| Off-Hand Target Setting Throughout | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): a setting that changes the on-screen instruction; no hand is recorded |
 | HORSE | V2+ | 2+ | Wanted, unscheduled: five letters in place of three lives, a third-dart match that earns a fresh set of darts to set with, and six bed types that tell the inner single from the outer; telling the singles apart needs coordinate capture, because the keypad records an unbanded `SINGLE` (`app/src/modules/game/types.ts:390-394`) |
 | Loop | V2+ | 2+ | Wanted, unscheduled: targets restricted to the numbers with a looped digit, setting darts re-thrown until they qualify, a match by number, and a tie clause of its own (see Open questions); a second target set and a second match rule |
 | Big 6 | V2+ | 2+ | Wanted, unscheduled: a different hand-off — the seat that has just thrown always sets the next target with one dart, hit or miss — so there is no leader, no keep and no spare-dart set; V1 would have to carry two hand-off rules |
@@ -72,11 +72,12 @@ four (`app/src/services/session-seats.service.ts#MAX_SEATS`).
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
-| Lives per seat | 3 | Shown, locked |
-| Match rule | Exact bed | Shown, locked |
-| Opening dart | Seat 1, off hand | Shown, locked |
-| Variant | Follow the Leader; Number-Only Matching, Five Lives, Off-Hand Target Setting Throughout, HORSE, Loop, Big 6 (V2+) | Editable (V2+) |
+| Players | 2 seats | Editable |
+| Lives per seat | 3 | Editable: 3 or 5 (V2) |
+| Match rule | Exact bed | Editable: exact bed or any ring (V2) |
+| Off hand | The opening dart | Editable: the first dart or every target (V2) |
+| Opener | Seat 1 | Rules card |
+| Variant | Follow the Leader; HORSE, Loop, Big 6 (V2+) | Editable (V2+) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 opens and
 the order never changes. A new ruleset allows one seat until it gets an entry
@@ -156,6 +157,16 @@ skips it. A leader never loses a life while it is leader, because it only sets,
 so a seat going out is always a matcher. The last seat with a life left wins at
 once; no further visit is thrown.
 
+### Settings
+
+- **Number-Only Matching** ("Any ring") — a dart matches when it lands anywhere
+  in the target's number: single, double or treble. For a bull either bull
+  matches.
+- **Five Lives** — every seat starts on five lives instead of three.
+- **Off-Hand Target Setting Throughout** ("Every target") — every setting dart,
+  not only the opening one, is thrown with the off hand. The play screen asks for
+  it; the app does not see the hand.
+
 ### Ends when
 
 Exactly one seat has a life left. Nothing else bounds the game.
@@ -170,14 +181,6 @@ format, so no tie occurs.
 
 ### Variants
 
-- **Number-Only Matching** — a dart matches if it lands anywhere in the
-  target's number, single, double or treble; it is a much easier game, meant
-  for newer or younger players. Selectable on the config screen once it ships.
-- **Five Lives** — every seat starts on five lives instead of three, meant to
-  give a long game for a large group. Selectable on the config screen.
-- **Off-Hand Target Setting Throughout** — every setting dart, not only the
-  opening one, is thrown with the off hand. An on-screen instruction, as the
-  app does not see the hand.
 - **HORSE** — the same chase with the lives replaced by the five letters
   H-O-R-S-E: a fail costs the next letter, and the fifth letter is out. The
   setting rules differ: a setter may throw up to three darts (a matcher, the
@@ -259,9 +262,9 @@ This is the capture shape V1 records; setup and play shipped with it.
 | **Leader** | V1 | The seat whose dart set the current target |
 | **Keep** | V1 | The leader leaves the target unchanged without throwing, allowed only if every other seat failed |
 | **Out** | V1 | Zero lives; no more turns |
-| **Number-Only Matching** | V2+ | Any ring of the target's number matches |
-| **Five Lives** | V2+ | Five lives per seat instead of three |
-| **Off-Hand Target Setting Throughout** | V2+ | Every setting dart thrown with the off hand |
+| **Number-Only Matching** | V2 | Any ring of the target's number matches |
+| **Five Lives** | V2 | Five lives per seat instead of three |
+| **Off-Hand Target Setting Throughout** | V2 | Every setting dart thrown with the off hand |
 | **HORSE** | V2+ | Letters H-O-R-S-E instead of lives; a setter may throw up to three darts (a matcher, those it has left), last dart is the target; third-dart match earns a fresh set |
 | **Loop** | V2+ | Targets limited to numbers with a looped digit; setting darts off-handed and re-thrown until valid |
 | **Big 6** | V2+ | The seat that has just thrown always sets the next target with one dart; no leader |

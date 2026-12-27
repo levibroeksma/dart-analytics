@@ -1,4 +1,4 @@
-import { HighAndLowConfig } from "@lib/types";
+import { HighAndLowConfig, HighAndLowV2Config } from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import { visitTotalValidator } from "../scored-batch.validator";
 
@@ -11,5 +11,12 @@ import { visitTotalValidator } from "../scored-batch.validator";
 export const highAndLowValidator: RulesetValidator = visitTotalValidator(
   HighAndLowConfig,
   "High and Low V1",
+  180,
+);
+
+/** High and Low V2: V1's batch rules with the lives and equal-score settings. */
+export const highAndLowV2Validator: RulesetValidator = visitTotalValidator(
+  HighAndLowV2Config,
+  "High and Low V2",
   180,
 );

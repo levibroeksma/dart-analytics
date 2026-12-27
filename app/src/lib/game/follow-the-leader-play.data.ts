@@ -13,9 +13,9 @@ import {
   playCommitDart,
   playPreviewSegments,
   playUploadAndCompleteSession,
-  resumeGameEngine,
+  replayedVersion,
+  resumePlayVersion,
   runPlayAgain,
-  variantsPlayAgain,
 } from "@lib/game/play-lifecycle";
 import {
   boardPlayActions,
@@ -25,12 +25,16 @@ import {
   seatStateFor,
 } from "@lib/game/play-screen.data";
 import { joinSubtitle } from "@lib/game/play-subtitle";
-import { bedOf, sameBed } from "@modules/game/follow-the-leader-policy";
+import { bedOf, matchesTarget } from "@modules/game/follow-the-leader-policy";
 import {
   FollowTheLeaderEngine,
   foldFollowTheLeaderState,
+  followTheLeaderRulesOf,
 } from "@modules/game/follow-the-leader.engine.module";
-import type { RulesetVersionKey } from "@lib/types";
+import type {
+  FollowTheLeaderSnapshot,
+  FollowTheLeaderV2Snapshot,
+} from "@lib/types";
 import type {
   BedFact,
   DartObservation,
@@ -45,14 +49,29 @@ import type {
 } from "./types";
 
 const GAME_TYPE_KEY = "FOLLOW_THE_LEADER";
-const RULESET_VERSION_KEY: RulesetVersionKey = "FOLLOW_THE_LEADER_V1";
+/** The configs this page plays, one per version. */
+type FollowTheLeaderConfig =
+  FollowTheLeaderSnapshot | FollowTheLeaderV2Snapshot;
+
+const VERSIONS = {
+  rulesetVersionKey: "FOLLOW_THE_LEADER_V1",
+  settingsVersionKey: "FOLLOW_THE_LEADER_V2",
+  wire: ({ lives }: FollowTheLeaderConfig) => ({ lives }),
+} as const;
 const STOP_REFUSED = "Stop needs a match first";
 const KEEP_REFUSED = "Keep not allowed";
 const OPENING_NOTICE = "Opening dart: throw it with your off hand.";
-const SETTING_NOTICE =
-  "Your turn to set: throw one dart to set the new target.";
-const RETHROW_NOTICE =
-  "That dart missed the board. Throw again to set the target.";
+/** The leader's cues, by which setting darts the off hand throws. */
+const SETTING_NOTICES = {
+  FIRST_DART: {
+    set: "Your turn to set: throw one dart to set the new target.",
+    rethrow: "That dart missed the board. Throw again to set the target.",
+  },
+  EVERY_TARGET: {
+    set: "Your turn to set: throw one dart with your off hand.",
+    rethrow: "That dart missed the board. Throw again with your off hand.",
+  },
+};
 const EMPTY_SEGMENTS: GamePreviewSegment[] = [
   { status: "empty" },
   { status: "empty" },
@@ -61,9 +80,13 @@ const EMPTY_SEGMENTS: GamePreviewSegment[] = [
 
 const RING_WORDS = { SINGLE: "Single", DOUBLE: "Double", TREBLE: "Treble" };
 
-/** The banner text of an exact bed, e.g. `Treble 18` or `Outer bull`; blank for none. */
-function bedLabel(bed: BedFact | null): string {
+/** The banner text of the bed to match, e.g. `Treble 18` or `Outer bull`, or `Any 18` when every ring matches; blank for none. */
+function bedLabel(
+  bed: BedFact | null,
+  match: FollowTheLeaderV2Snapshot["match"],
+): string {
   if (!bed) return "";
+  if (match === "ANY_RING") return `Any ${bed.number ?? "bull"}`;
   if (bed.ring === "OUTER_BULL") return "Outer bull";
   if (bed.ring === "INNER_BULL") return "Inner bull";
   return `${RING_WORDS[bed.ring]} ${bed.number}`;
@@ -72,9 +95,9 @@ function bedLabel(bed: BedFact | null): string {
 function resumeEngine(
   game: FollowTheLeaderPlayContext["$store"]["game"],
 ): FollowTheLeaderEngine | null {
-  return resumeGameEngine(
+  return resumePlayVersion(
     game,
-    RULESET_VERSION_KEY,
+    VERSIONS,
     (engine): engine is FollowTheLeaderEngine =>
       engine instanceof FollowTheLeaderEngine,
   );
@@ -132,7 +155,12 @@ const followTheLeaderPlayMethods = {
   },
 
   targetLabel(this: FollowTheLeaderPlayContext): string {
-    return bedLabel(this.state()?.target ?? null);
+    const config = this.$store.game.configSnapshot;
+    if (!config) return "";
+    return bedLabel(
+      this.state()?.target ?? null,
+      followTheLeaderRulesOf(config).match,
+    );
   },
 
   leaderName(this: FollowTheLeaderPlayContext): string {
@@ -157,7 +185,10 @@ const followTheLeaderPlayMethods = {
       !!last &&
       last.participantRef === state?.activeParticipantRef &&
       last.darts.length === 1;
-    return rethrow ? RETHROW_NOTICE : SETTING_NOTICE;
+    const { offHand } = followTheLeaderRulesOf(
+      this.$store.game.configSnapshot!,
+    );
+    return SETTING_NOTICES[offHand][rethrow ? "rethrow" : "set"];
   },
 
   /** Play-header subtitle: `TARGET: Treble 18`; blank until a target is set. */
@@ -191,7 +222,7 @@ const followTheLeaderPlayMethods = {
     return false;
   },
 
-  /** The open (or last) visit's darts: a dart in the target bed is a hit, anything else a miss; a setting dart carries no verdict, so its slots stay empty. */
+  /** The open (or last) visit's darts: a dart that matches the target is a hit, anything else a miss; a setting dart carries no verdict, so its slots stay empty. */
   previewSegments(this: FollowTheLeaderPlayContext): GamePreviewSegment[] {
     const state = this.state();
     const target = state?.target ?? null;
@@ -204,10 +235,14 @@ const followTheLeaderPlayMethods = {
     return playPreviewSegments(
       this.$store.game.turns,
       this.hiddenTurnKey,
-      (dart: DartObservation) => {
-        const bed = bedOf(dart);
-        return bed && target && sameBed(bed, target) ? "hit" : "miss";
-      },
+      (dart: DartObservation) =>
+        matchesTarget(
+          bedOf(dart),
+          target,
+          followTheLeaderRulesOf(this.$store.game.configSnapshot!).match,
+        )
+          ? "hit"
+          : "miss",
     );
   },
 
@@ -310,14 +345,18 @@ const followTheLeaderPlayMethods = {
     return outOrderNames(snapshot.outOrder, this.$store.game.seats);
   },
 
-  /** Replays the same preset, seating the chosen starter first and resending lives. */
+  /** Replays the same version and settings, seating the chosen starter first. */
   playAgain(this: FollowTheLeaderPlayContext) {
+    const { key, buildOverrides } = replayedVersion<FollowTheLeaderConfig>(
+      this.$store.game.rulesetVersionKey,
+      VERSIONS,
+    );
     return runPlayAgain(
       this,
       GAME_TYPE_KEY,
-      RULESET_VERSION_KEY,
+      key,
       (engine) => (engine instanceof FollowTheLeaderEngine ? engine : null),
-      variantsPlayAgain(RULESET_VERSION_KEY),
+      buildOverrides,
       () => {
         this.setChosen = false;
       },
@@ -329,7 +368,10 @@ export function followTheLeaderPlay() {
   return {
     ...playScreenState<FollowTheLeaderEngine, FollowTheLeaderResultsSnapshot>(),
     ...playAgainStarterData(),
-    ...boardPlayActions({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
+    ...boardPlayActions<FollowTheLeaderConfig, FollowTheLeaderEngine>({
+      gameTypeKey: GAME_TYPE_KEY,
+      resume: resumeEngine,
+    }),
     ...playScreenActions(),
     ring: "SINGLE" as MarksRing,
     setChosen: false,

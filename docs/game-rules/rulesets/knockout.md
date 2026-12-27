@@ -1,6 +1,6 @@
 # Knockout
 
-Current version: V1 (shipped 2026-12-13)
+Current version: V2 (shipped 2026-12-27)
 Game type: `KNOCKOUT`
 Entry points: standalone
 Kernel: VISIT_POINTS
@@ -23,9 +23,12 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Last seat standing wins | V1 | All | |
 | Sudden Death Knockout | V2+ | 2+ | Wanted, unscheduled: a second elimination rule — lowest score each round is out — V1 does not need |
 | Progressive Knockout | V2+ | 2+ | Wanted, unscheduled: a target that rises a fixed step per round; its starting target is an open question |
-| Legs | V2+ | 2+ | Wanted, unscheduled: two rule switches V1 does not need — the target is the visit just before, even a failed one, and a tie costs a strike |
+| Legs | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the equal-score and next-target settings together |
 | Under the Hat (beat the target strictly; five lives; every visit sets the target) | V2+ | 2+ | Wanted, unscheduled: a second survive/target rule set — V1 plays one, and this one changes the tie, the life count and when the target moves |
 | Standard dartboard scoring (assumed) | V1 | All | |
+| Strikes to go out: 1 to 5 | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the strikes are a setting |
+| Equal score: survives or takes a strike | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): a setting; the source names it for Legs and Under the Hat |
+| Next target: from the last survivor or the last visit | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): a setting; the source names it for Legs and Under the Hat |
 
 ## Identity
 
@@ -58,8 +61,10 @@ minimum of 3 players"; a session seats at most four.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 3 seats (min 3, max 4) | Editable |
-| Strikes to go out | 3 | Shown, locked |
-| Opener | Seat 1, normal throw | Shown, locked |
+| Strikes to go out | 3 | Editable: 1 to 5 (V2) |
+| Equal score | Survives | Editable: survives or takes a strike (V2) |
+| Next target | From the last survivor | Editable: from the last survivor or the last visit (V2) |
+| Opener | Seat 1, normal throw | Rules card |
 | Rule set | Knockout; Under the Hat (V2+) | Editable (V2+) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 opens.
@@ -86,6 +91,17 @@ its No Weak-Hand Opener variant — "the first player simply throws normally".
   below the target, so going out never moves the target.
 - Play passes to the next seat still in.
 
+### Settings
+
+- **Strikes** — a seat is out at 1 to 5 strikes instead of 3.
+- **Equal score** — a total equal to the target survives, or takes a strike.
+- **Next target** — a strike leaves the target alone ("Last survivor"), or every
+  visit sets it, a strike included ("Last visit").
+
+Three strikes, an equal score that takes a strike and the target from the last
+visit together play **Legs**; there the first thrower of a round faces the
+total just before, as everyone does.
+
 ### Ends when
 
 One seat is left; it wins. Nothing else bounds the game.
@@ -105,11 +121,6 @@ Winner, the order seats went out, each seat's strikes and visit average.
 - **Progressive Knockout** — the target rises a fixed step each round ("for
   example, … 10 points per round regardless of what players actually score");
   a visit below it takes a strike.
-- **Legs** — strikes are called legs; three, and you are out. The target is
-  always the visit just before, "not the highest score of the round", and a
-  failed visit still becomes the next target. A visit must strictly beat it: a
-  tie costs a leg. Two rule switches from V1 (target source, tie rule); the
-  source's Match-or-Beat variant puts V1's tie rule back.
 - **Under the Hat** — Knockout with three changes. A visit must beat the
   target strictly: equal to it is a miss. A miss costs one of five lives
   instead of one of three strikes. And every visit, hit or miss, sets the
@@ -158,7 +169,7 @@ The capture shape V1 ships with.
 | **Weak-hand opener** | V2+ | Opening visit thrown with the non-dominant hand |
 | **Sudden Death Knockout** | V2+ | Lowest score each round is out |
 | **Progressive Knockout** | V2+ | Target rises a fixed step per round |
-| **Legs** | V2+ | Target is the visit just before, failed or not; a tie costs a leg |
+| **Legs** | V2 | Target is the visit just before, failed or not; a tie costs a leg |
 | **Under the Hat** | V2+ | Knockout where a visit must beat the target strictly, a miss costs one of five lives, and every visit sets the next target |
 
 ## Open questions
@@ -170,10 +181,10 @@ The capture shape V1 ships with.
 - ~~Two seats: the source says minimum three. Allow a 1v1 game anyway?~~
   Resolved (owner, 2026-12-13): no — V1 keeps the source's minimum of three,
   with a setup that seats up to three guests.
-- Legs: the source says the first thrower each round "has no target to beat",
+- ~~Legs: the source says the first thrower each round "has no target to beat",
   yet also that every turn is judged against "the immediately preceding
   player's" total. When a round opens, does the first thrower face the last
-  thrower of the round before, or throw free?
+  thrower of the round before, or throw free?~~ **Resolved** (V2): V2 judges every visit after the opening one, so the first thrower of a round faces the last total of the round before.
 - Under the Hat: when a seat's fifth miss puts it out, does that last visit
   set the target? The source says every visit does and lists elimination
   separately; Knockout V1 says going out never moves the target. Read here as:

@@ -32,11 +32,15 @@ import { dolfValidator } from "./dolf/dolf.validator";
 import { gotchaValidator } from "./gotcha/gotcha.validator";
 import { gotchaV2Validator } from "./gotcha/gotcha.validator";
 import { oversValidator } from "./overs/overs.validator";
+import { oversV2Validator } from "./overs/overs.validator";
 import { knockoutValidator } from "./knockout/knockout.validator";
+import { knockoutV2Validator } from "./knockout/knockout.validator";
 import { highAndLowValidator } from "./high-and-low/high-and-low.validator";
+import { highAndLowV2Validator } from "./high-and-low/high-and-low.validator";
 import { shootOutValidator } from "./shoot-out/shoot-out.validator";
 import { scramValidator } from "./scram/scram.validator";
 import { steeplechaseValidator } from "./steeplechase/steeplechase.validator";
+import { steeplechaseV2Validator } from "./steeplechase/steeplechase.validator";
 import { mulliganValidator } from "./mulligan/mulligan.validator";
 import { bingoDartsValidator } from "./bingo-darts/bingo-darts.validator";
 import { shoveHapennyValidator } from "./shove-hapenny/shove-hapenny.validator";
@@ -53,6 +57,7 @@ import { blackjackDartsValidator } from "./blackjack-darts/blackjack-darts.valid
 import { blackjackDartsV2Validator } from "./blackjack-darts/blackjack-darts.validator";
 import { pokerDartsValidator } from "./poker-darts/poker-darts.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
+import { followTheLeaderV2Validator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
 import { doublesTrainingValidator } from "./doubles-training/doubles-training.validator";
 import { doublesTrainingV2Validator } from "./doubles-training/doubles-training.validator";
@@ -141,11 +146,15 @@ const REGISTRY: Record<string, RulesetValidator> = {
   GOTCHA_V1: gotchaValidator,
   GOTCHA_V2: gotchaV2Validator,
   OVERS_V1: oversValidator,
+  OVERS_V2: oversV2Validator,
   KNOCKOUT_V1: knockoutValidator,
+  KNOCKOUT_V2: knockoutV2Validator,
   HIGH_AND_LOW_V1: highAndLowValidator,
+  HIGH_AND_LOW_V2: highAndLowV2Validator,
   SHOOT_OUT_V1: shootOutValidator,
   SCRAM_V1: scramValidator,
   STEEPLECHASE_V1: steeplechaseValidator,
+  STEEPLECHASE_V2: steeplechaseV2Validator,
   MULLIGAN_V1: mulliganValidator,
   BINGO_DARTS_V1: bingoDartsValidator,
   SHOVE_HAPENNY_V1: shoveHapennyValidator,
@@ -162,6 +171,7 @@ const REGISTRY: Record<string, RulesetValidator> = {
   BLACKJACK_DARTS_V2: blackjackDartsV2Validator,
   POKER_DARTS_V1: pokerDartsValidator,
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,
+  FOLLOW_THE_LEADER_V2: followTheLeaderV2Validator,
   PRISONER_V1: prisonerValidator,
 };
 

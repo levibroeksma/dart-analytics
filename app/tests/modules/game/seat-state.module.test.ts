@@ -497,4 +497,14 @@ describe("perSeatRaceSpec", () => {
       false,
     );
   });
+
+  it("names a race's later versions, and leaves completion to the shell when it has no rule of its own", () => {
+    const later = perSeatRaceSpec<unknown, RaceState>({
+      rulesetVersionKey: "STEEPLECHASE_V1",
+      rulesetVersionKeys: ["STEEPLECHASE_V2"],
+      fold: () => state("IN_PROGRESS"),
+    });
+    expect(later.rulesetVersionKeys).toEqual(["STEEPLECHASE_V2"]);
+    expect(later.wouldComplete).toBeUndefined();
+  });
 });

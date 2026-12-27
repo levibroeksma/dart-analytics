@@ -1,6 +1,7 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Data
 // One to three guests: `STEEPLECHASE_MIN_GUESTS`/`STEEPLECHASE_MAX_GUESTS` in
@@ -8,24 +9,63 @@ import LockedSetupForm from "./LockedSetupForm.astro";
 // client imports run at build time).
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 3;
-const lockedRows = [
-  { label: "COURSE", value: "Clockwise from 20, then bull" },
-  { label: "CLEAR", value: "Inner single; treble on 13, 17, 8, 5" },
-  { label: "OUT", value: "3 visits without a clear" },
+const fencesOptions = [
+  { value: "2", label: "2" },
+  { value: "4", label: "4" },
+  { value: "7", label: "7" },
 ];
-const infoSection = {
+const clearingRules = [
+  { value: "INNER_SINGLE", label: "Inner single" },
+  { value: "ANY_SINGLE", label: "Any single" },
+];
+const visitLimits = [
+  { value: "2", label: "2" },
+  { value: "3", label: "3" },
+  { value: "4", label: "4" },
+];
+const finishes = [
+  { value: "INNER_BULL", label: "Inner bull" },
+  { value: "EITHER_BULL", label: "Either bull" },
+];
+const rules = {
   title: "Steeplechase rules",
   description:
-    "Race round the board clockwise from 20, then the inner bull. Clear one segment per visit: the inner single on most, the treble on the fences 13, 17, 8 and 5. The clearing dart ends the visit. Three visits in a row without a clear and you are out. The first to hit the inner bull wins at once; if everyone falls, the one who got furthest wins. Two to four players, in the order seated. Plays on the visual board. Locked rules.",
+    "Race round the board clockwise from 20, then the bull. Clear one number per visit: the single on most, the treble on the fences. Two fences are 13 and 5, four add 17 and 8, seven add 6, 15 and 19. The clearing dart ends the visit. Run out of visits on a number and you are out. The first to hit the finish wins at once; if everyone falls, the one who got furthest wins. Two to four players, in the order seated. Plays on the visual board.",
+  facts: [
+    { label: "Course", value: "Clockwise from 20, then the bull" },
+    { label: "Fence", value: "Needs the treble" },
+    { label: "Out", value: "No visits left on a number" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Steeplechase"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
   minGuests={MIN_GUESTS}
   maxGuests={MAX_GUESTS}
-/>
+>
+  <ToggleSetting
+    label="FENCES"
+    options={fencesOptions}
+    model="settings.fences"
+    caption="The trebles on the course: 13, 17, 8 and 5."
+  />
+  <ToggleSetting
+    label="CLEAR A NUMBER WITH"
+    options={clearingRules}
+    model="settings.clearWith"
+  />
+  <ToggleSetting
+    label="VISITS PER NUMBER"
+    options={visitLimits}
+    model="settings.visitsPerNumber"
+  />
+  <ToggleSetting
+    label="FINISH"
+    options={finishes}
+    model="settings.finish"
+  />
+</LockedSetupForm>

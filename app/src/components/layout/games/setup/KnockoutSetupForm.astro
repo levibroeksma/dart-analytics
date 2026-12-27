@@ -1,6 +1,14 @@
 ---
 // Components
+import RangeSlider from "@components/forms/RangeSlider.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import {
+  KNOCKOUT_STRIKES_MAX,
+  KNOCKOUT_STRIKES_MIN,
+} from "@lib/game/rulesets/types";
 
 // Data
 // Two or three guests: `KNOCKOUT_MIN_GUESTS`/`KNOCKOUT_MAX_GUESTS` in
@@ -8,24 +16,49 @@ import LockedSetupForm from "./LockedSetupForm.astro";
 // client imports run at build time).
 const MIN_GUESTS = 2;
 const MAX_GUESTS = 3;
-const lockedRows = [
-  { label: "STRIKES", value: "Out at 3" },
-  { label: "TARGET", value: "Last survivor's visit" },
-  { label: "SURVIVE", value: "Equal or higher" },
+const equalScoreRules = [
+  { value: "SURVIVES", label: "Survives" },
+  { value: "STRIKE", label: "Strike" },
 ];
-const infoSection = {
+const targetRules = [
+  { value: "LAST_SURVIVOR", label: "Last survivor" },
+  { value: "LAST_VISIT", label: "Last visit" },
+];
+const rules = {
   title: "Knockout rules",
   description:
-    "Match or beat the target or take a strike. Seat 1's opening visit sets the first target. Each later visit that equals or beats the target survives and becomes the new target; a lower visit takes a strike and leaves the target where it is. Three strikes and you are out. The last seat standing wins. Three or four players, in the order seated. Locked rules.",
+    "Match or beat the target or take a strike. Seat 1's opening visit sets the first target. A visit that beats the target survives and becomes the new target; a lower visit takes a strike. An equal score survives or takes a strike, as set. The target is the last surviving visit, or simply the last visit. Reach the set number of strikes and you are out. The last seat standing wins. Three or four players, in the order seated.",
+  facts: [
+    { label: "Opening visit", value: "Seat 1 sets the first target" },
+    { label: "Win", value: "Last one standing" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Knockout"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
   minGuests={MIN_GUESTS}
   maxGuests={MAX_GUESTS}
-/>
+>
+  <RangeSlider
+    label="STRIKES"
+    min={KNOCKOUT_STRIKES_MIN}
+    max={KNOCKOUT_STRIKES_MAX}
+    ariaLabel="Strikes"
+    x-model="settings.strikes"
+  />
+  <ToggleSetting
+    label="EQUAL SCORE"
+    options={equalScoreRules}
+    model="settings.equalScore"
+  />
+  <ToggleSetting
+    label="NEXT TARGET"
+    options={targetRules}
+    model="settings.targetFrom"
+    caption="Whose score you have to match: the last visit that survived, or simply the last visit."
+  />
+</LockedSetupForm>

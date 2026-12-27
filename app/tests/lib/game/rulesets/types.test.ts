@@ -9,6 +9,11 @@ import {
   GOTCHA_DEFAULTS,
   INDY_500_DEFAULTS,
   NEIGHBOURS_DEFAULTS,
+  FOLLOW_THE_LEADER_DEFAULTS,
+  HIGH_AND_LOW_DEFAULTS,
+  KNOCKOUT_DEFAULTS,
+  OVERS_DEFAULTS,
+  STEEPLECHASE_DEFAULTS,
 } from "@lib/game/rulesets/default-settings";
 import {
   DoublesTrainingConfig,
@@ -1881,7 +1886,7 @@ describe("DoublesTrainingV3Config", () => {
   });
 });
 
-describe("the settings of the score races", () => {
+describe("the settings of the games", () => {
   it.each([
     ["ACE_V2", ACE_DEFAULTS, { drawSeed: 1 }],
     ["BLACKJACK_DARTS_V2", BLACKJACK_DARTS_DEFAULTS, {}],
@@ -1895,6 +1900,11 @@ describe("the settings of the score races", () => {
     ["GOTCHA_V2", GOTCHA_DEFAULTS, {}],
     ["INDY_500_V2", INDY_500_DEFAULTS, {}],
     ["NEIGHBOURS_V2", NEIGHBOURS_DEFAULTS, {}],
+    ["FOLLOW_THE_LEADER_V2", FOLLOW_THE_LEADER_DEFAULTS, { lives: 3 }],
+    ["HIGH_AND_LOW_V2", HIGH_AND_LOW_DEFAULTS, { lives: 3 }],
+    ["KNOCKOUT_V2", KNOCKOUT_DEFAULTS, { strikes: 3 }],
+    ["OVERS_V2", OVERS_DEFAULTS, { lives: 3 }],
+    ["STEEPLECHASE_V2", STEEPLECHASE_DEFAULTS, {}],
   ] as const)("%s takes its setup's defaults", (key, defaults, preset) => {
     const wire = toWireConfig(key, { ...preset, ...defaults } as never);
     expect(RULESET_CONFIGS[key].safeParse(wire).success).toBe(true);

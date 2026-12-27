@@ -1,6 +1,6 @@
 # Steeplechase
 
-Current version: V1 (shipped 2026-12-18)
+Current version: V2 (shipped 2026-12-27)
 Game type: `STEEPLECHASE`
 Entry points: standalone
 Kernel: TRACK
@@ -22,10 +22,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Out after three visits without clearing the current segment | V1 | All | |
 | First seat to hit the finishing bull wins, at once | V1 | All | |
 | Ranking by how far each seat got | V1 | All | |
-| Adjusted Fences | V2+ | All | Wanted, unscheduled: another fence set is a configuration V1 locks |
-| Relaxed Singles | V2+ | All | Wanted, unscheduled: a second clearing rule V1 does not need; it is also the version that keypad capture could play, since it needs no inner/outer single band |
-| Adjusted Elimination Threshold | V2+ | All | Wanted, unscheduled: another visit limit is a configuration V1 locks |
-| Outer Bull Finish | V2+ | All | Wanted, unscheduled: a second finishing rule V1 does not need |
+| Adjusted Fences | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the fences are a setting: 2, 4 or 7 |
+| Relaxed Singles | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): what clears a regular segment is a setting; capture stays the visual board |
+| Adjusted Elimination Threshold | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the visits per number are a setting: 2, 3 or 4 |
+| Outer Bull Finish | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the finish is a setting |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 
 ## Identity
@@ -62,10 +62,10 @@ first.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 2 seats (min 2, max 4) | Editable |
-| Fences | 13, 17, 8, 5 | Shown, locked |
-| Clearing a regular segment | Inner single | Shown, locked |
-| Visits allowed per segment | 3 | Shown, locked |
-| Finish | Inner bull | Shown, locked |
+| Fences | 4: 13, 17, 8, 5 | Editable: 2, 4 or 7 (V2) |
+| Clearing a regular segment | Inner single | Editable: inner single or any single (V2) |
+| Visits allowed per segment | 3 | Editable: 2, 3 or 4 (V2) |
+| Finish | Inner bull | Editable: inner bull or either bull (V2) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. A new ruleset has no entry in `SEAT_CAPS` and defaults to one seat
@@ -110,6 +110,16 @@ next segment is first attempted on the seat's next visit.
   cleared. The count restarts at zero on the next segment.
 - The same limit applies on the bull.
 
+### Settings
+
+- **Adjusted Fences** — two fences are 13 and 5; seven add 6, 15 and 19 to the
+  four above.
+- **Relaxed Singles** ("Any single") — any single, inner or outer, clears a
+  regular segment.
+- **Adjusted Elimination Threshold** — a seat is out after two, three or four
+  visits on one segment without clearing it.
+- **Outer Bull Finish** ("Either bull") — the outer bull also clears the finish.
+
 ### Ends when
 
 A seat's dart clears the finishing bull; that seat wins and the game ends at
@@ -130,15 +140,6 @@ ranking is the winner. Seats still in when the game ends at a finish rank by
 position, with equal positions tied.
 
 ## Later versions
-
-### Variants
-
-- **Adjusted Fences** — other fence segments: more (the source suggests adding
-  6, 15 and 19) or fewer (13 and 5 only). Agreed before play.
-- **Relaxed Singles** — any single, inner or outer, clears a regular segment.
-- **Adjusted Elimination Threshold** — a different number of visits before a
-  seat is out: two (stricter) or four (more lenient).
-- **Outer Bull Finish** — the outer bull also clears the finish.
 
 ### Match structure
 
@@ -164,8 +165,8 @@ V1 is built on this shape (2026-12-18).
   position depends on another seat's darts; only turn order and the race end
   couple them. This is Around the Clock's per-seat ownership
   (`app/src/modules/game/around-the-clock.engine.module.ts:322`). No stage
-  opens per segment. Fences, visit limit and finish become part of the
-  configuration snapshot once V2+ makes them adjustable; in V1 they are fixed.
+  opens per segment. Fences, clearing single, visit limit and finish are
+  part of the configuration snapshot (V2); in V1 they are fixed.
 - **Derived, never stored:** each seat's position, visits spent on the current
   segment, who is out and when, the winner and the ranking — all folded from
   the dart facts and the turn order against the fixed course.
@@ -179,10 +180,10 @@ V1 is built on this shape (2026-12-18).
 | **Fences** | V1 | The four segments 13, 17, 8, 5; each cleared by a treble |
 | **inner single** | V1 | The wide single bed between the treble ring and the bull rings |
 | **Out** | V1 | Three visits in a row without clearing; no more visits |
-| **Adjusted Fences** | V2+ | A different fence set |
-| **Relaxed Singles** | V2+ | Any single clears a regular segment |
-| **Adjusted Elimination Threshold** | V2+ | A different visit limit before a seat is out |
-| **Outer Bull Finish** | V2+ | Outer bull also clears the finish |
+| **Adjusted Fences** | V2 | A different fence set |
+| **Relaxed Singles** | V2 | Any single clears a regular segment |
+| **Adjusted Elimination Threshold** | V2 | A different visit limit before a seat is out |
+| **Outer Bull Finish** | V2 | Outer bull also clears the finish |
 
 ## Open questions
 

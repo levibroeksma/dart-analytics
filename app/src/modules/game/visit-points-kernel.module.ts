@@ -336,9 +336,7 @@ export function keypadVisitInput<
 /**
  * The whole dart-shell spec of a seated three-dart visit game judged on the
  * visit total over one `SHARED` stage (Overs, Knockout): board darts or one
- * keypad total of at most `maxVisit`, refused once the game ends, and
- * `wouldComplete` asking `visitEndsGame` about the visit's total — a keypad
- * number while no board visit is open, or the board dart that closes one.
+ * keypad total of at most `maxVisit`, refused once the game ends.
  */
 export function keypadVisitRaceSpec<
   TConfig,
@@ -347,30 +345,21 @@ export function keypadVisitRaceSpec<
   rulesetVersionKey: DartGameSpec<TConfig, TState, number>["rulesetVersionKey"];
   fold: (facts: EngineFacts, config: TConfig) => TState;
   maxVisit: number;
-  visitEndsGame: (state: TState, total: number) => boolean;
+  rulesetVersionKeys?: DartGameSpec<
+    TConfig,
+    TState,
+    number
+  >["rulesetVersionKeys"];
 }): DartGameSpec<TConfig, TState, number> {
-  const { maxVisit, visitEndsGame } = options;
   return {
     rulesetVersionKey: options.rulesetVersionKey,
+    rulesetVersionKeys: options.rulesetVersionKeys,
     stageOwnership: "SHARED",
     fold: options.fold,
     refusal: (state) =>
       state.status === "IN_PROGRESS" ? null : KEYPAD_GAME_ENDED,
     isVisitOpen: visitRaceVisitOpen(RACE_DARTS_PER_VISIT),
-    wouldComplete: (state, input, _config, open) => {
-      if (typeof input === "number") {
-        return open === null && isKeypadVisitTotal(input, maxVisit)
-          ? visitEndsGame(state, input)
-          : false;
-      }
-      const darts = closingVisitDarts(open, input, RACE_DARTS_PER_VISIT);
-      if (darts === null) return false;
-      return visitEndsGame(
-        state,
-        darts.reduce((sum, dart) => sum + dart.score, 0),
-      );
-    },
-    ...keypadVisitInput<TConfig, TState>(maxVisit),
+    ...keypadVisitInput<TConfig, TState>(options.maxVisit),
     coordinateCapture: true,
     liveTotal: true,
   };

@@ -1,4 +1,4 @@
-import { OversConfig } from "@lib/types";
+import { OversConfig, OversV2Config } from "@lib/types";
 import type { RulesetValidator } from "@services/interfaces";
 import { visitTotalValidator } from "../scored-batch.validator";
 
@@ -11,5 +11,12 @@ import { visitTotalValidator } from "../scored-batch.validator";
 export const oversValidator: RulesetValidator = visitTotalValidator(
   OversConfig,
   "Overs V1",
+  180,
+);
+
+/** Overs V2: V1's batch rules with the lives and direction settings. */
+export const oversV2Validator: RulesetValidator = visitTotalValidator(
+  OversV2Config,
+  "Overs V2",
   180,
 );

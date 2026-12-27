@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  KNOCKOUT_STRIKES,
   judgeKnockoutVisit,
-  knockoutVisitEndsGame,
   KnockoutEngine,
   foldKnockoutState,
   knockoutEngineFactory,
@@ -14,7 +12,11 @@ import type {
   DartZoneKey,
   KnockoutState,
 } from "@modules/types";
-import type { KnockoutSnapshot, Seated } from "@lib/types";
+import type {
+  KnockoutEngineConfig,
+  KnockoutSnapshot,
+  Seated,
+} from "@lib/types";
 
 function configOf(count: number): Seated<KnockoutSnapshot> {
   const sides = ["A", "B", "C", "D"];
@@ -46,7 +48,7 @@ const miss = dart(null, "MISS");
 
 function engineAfter(
   inputs: (DartObservation | number)[],
-  config = four,
+  config: KnockoutEngineConfig = four,
 ): KnockoutEngine {
   const engine = new KnockoutEngine(config);
   for (const input of inputs) engine.record(input);
@@ -65,11 +67,57 @@ describe("judgeKnockoutVisit", () => {
   });
 });
 
+describe("knockout engine under KNOCKOUT_V2", () => {
+  const settings = {
+    ...three,
+    strikes: 1,
+    equalScore: "SURVIVES",
+    targetFrom: "LAST_SURVIVOR",
+  } as const;
+
+  it("is built for the version", () => {
+    expect(getEngineFactory("KNOCKOUT_V2")?.rulesetVersionKey).toBe(
+      "KNOCKOUT_V2",
+    );
+  });
+
+  it("puts a seat out on the chosen strikes", () => {
+    const engine = engineAfter([60, 45], settings);
+    expect(seatOf(engine.state(), "p2")).toMatchObject({
+      strikes: 1,
+      out: true,
+    });
+    expect(engine.wouldComplete(59)).toBe(true);
+    expect(engine.wouldComplete(60)).toBe(false);
+  });
+
+  it("strikes an equal score when it does not survive", () => {
+    expect(judgeKnockoutVisit(60, 60, true)).toBe("STRIKE");
+    expect(judgeKnockoutVisit(60, 61, true)).toBe("SURVIVE");
+    const strict = { ...settings, strikes: 5, equalScore: "STRIKE" } as const;
+    const state = engineAfter([60, 60], strict).state();
+    expect(seatOf(state, "p2")).toMatchObject({ strikes: 1, last: "STRIKE" });
+  });
+
+  it("takes the target from every last visit, a strike included", () => {
+    const visits = [60, 45, 50];
+    const last = {
+      ...settings,
+      strikes: 5,
+      targetFrom: "LAST_VISIT",
+    } as const;
+    const state = engineAfter(visits, last).state();
+    expect(state.target).toBe(50);
+    expect(seatOf(state, "p3")).toMatchObject({ strikes: 0, last: "SURVIVE" });
+    const survivor = { ...settings, strikes: 5 } as const;
+    expect(engineAfter(visits, survivor).state().target).toBe(60);
+  });
+});
+
 describe("knockout engine", () => {
   it("registers KNOCKOUT_V1 as a SHARED engine", () => {
     expect(getEngineFactory("KNOCKOUT_V1")).toBe(knockoutEngineFactory);
     expect(knockoutEngineFactory.stageOwnership).toBe("SHARED");
-    expect(KNOCKOUT_STRIKES).toBe(3);
   });
 
   it("moves the shared target on a survive and leaves it on a strike", () => {
@@ -122,9 +170,8 @@ describe("knockout engine", () => {
   });
 
   it("puts a seat out at its third strike and skips it after", () => {
-    const state = engineAfter([
-      100, 10, 100, 100, 100, 10, 100, 100, 100, 10,
-    ]).state();
+    const engine = engineAfter([100, 10, 100, 100, 100, 10, 100, 100, 100, 10]);
+    const state = engine.state();
     expect(seatOf(state, "p2")).toMatchObject({
       strikes: 3,
       out: true,
@@ -136,7 +183,7 @@ describe("knockout engine", () => {
       activeParticipantRef: "p3",
       round: 3,
     });
-    expect(knockoutVisitEndsGame(state, 10)).toBe(false);
+    expect(engine.wouldComplete(10)).toBe(false);
   });
 
   it("ends the moment one seat is left; the winner is the last standing", () => {

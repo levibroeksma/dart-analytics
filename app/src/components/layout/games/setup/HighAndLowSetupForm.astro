@@ -1,6 +1,7 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Data
 // One to three guests: `HIGH_AND_LOW_MIN_GUESTS`/`HIGH_AND_LOW_MAX_GUESTS` in
@@ -8,24 +9,42 @@ import LockedSetupForm from "./LockedSetupForm.astro";
 // client imports run at build time).
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 3;
-const lockedRows = [
-  { label: "LIVES", value: "3" },
-  { label: "BEAT", value: "Strictly higher" },
-  { label: "MISS", value: "Lose a life, re-throw" },
+const livesOptions = [
+  { value: "3", label: "3" },
+  { value: "5", label: "5" },
+  { value: "7", label: "7" },
 ];
-const infoSection = {
+const equalScoreRules = [
+  { value: "LOSES", label: "Loses a life" },
+  { value: "BEATS", label: "Beats it" },
+];
+const rules = {
   title: "High and Low rules",
   description:
-    "Beat the last score or lose a life. Seat 1's opening visit sets the first target. Each later visit must score strictly more than the target; a beat becomes the new target. A tie or lower visit costs a life, and that player throws again to set a fresh target. Out at zero lives; the last player with a life wins. Two to four players, in the order seated. Locked rules.",
+    "Beat the last score or lose a life. Seat 1's opening visit sets the first target. Each later visit must score more than the target; a beat becomes the new target. An equal score loses a life or beats it, as set. After a lost life that player throws again to set a fresh target. Out at zero lives; the last player with a life wins. Two to four players, in the order seated.",
+  facts: [
+    { label: "Opening visit", value: "Seat 1 sets the first target" },
+    { label: "After a miss", value: "The same player throws a new target" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="High and Low"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
   minGuests={MIN_GUESTS}
   maxGuests={MAX_GUESTS}
-/>
+>
+  <ToggleSetting
+    label="LIVES"
+    options={livesOptions}
+    model="settings.lives"
+  />
+  <ToggleSetting
+    label="EQUAL SCORE"
+    options={equalScoreRules}
+    model="settings.equalScore"
+  />
+</LockedSetupForm>

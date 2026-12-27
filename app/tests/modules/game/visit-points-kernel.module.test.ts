@@ -574,13 +574,7 @@ describe("keypadVisitRaceSpec", () => {
     rulesetVersionKey: "KNOCKOUT_V1",
     fold: () => live,
     maxVisit: 180,
-    visitEndsGame: (_state: RaceState, total: number) => total === 99,
   });
-  const dart = (score: number) =>
-    ({ score, hitZoneKey: "SINGLE", hitTargetNumber: score }) as never;
-  const openTurn = (scores: number[]) =>
-    ({ darts: scores.map((score) => ({ score })), completedAt: null }) as never;
-
   it("is a SHARED keypad-or-board race over three-dart visits", () => {
     expect(spec).toMatchObject({
       stageOwnership: "SHARED",
@@ -591,22 +585,7 @@ describe("keypadVisitRaceSpec", () => {
     expect(
       spec.refusal({ ...live, status: "COMPLETE" }, null as never),
     ).toMatch(/ended/);
-  });
-
-  it("asks visitEndsGame about a keypad total only while no board visit is open", () => {
-    expect(spec.wouldComplete!(live, 99, null, null)).toBe(true);
-    expect(spec.wouldComplete!(live, 98, null, null)).toBe(false);
-    expect(spec.wouldComplete!(live, 181, null, null)).toBe(false);
-    expect(spec.wouldComplete!(live, 99, null, openTurn([33]))).toBe(false);
-  });
-
-  it("asks it about the board visit's sum only on the closing dart", () => {
-    expect(spec.wouldComplete!(live, dart(33), null, openTurn([33, 33]))).toBe(
-      true,
-    );
-    expect(spec.wouldComplete!(live, dart(33), null, openTurn([33]))).toBe(
-      false,
-    );
+    expect(spec.wouldComplete).toBeUndefined();
   });
 });
 
