@@ -24,8 +24,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Bust: a visit that would pass 500 is void, and a stop cleared in it is owed again | V1 | All | |
 | Win: first to exactly 500, at once | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Short Track | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the race is a setting |
-| Custom Pit Stops | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the pit target is a setting; the interval comes with the race |
+| Short Track | V2 | All | Shipped 2026-12-27 (D0686): the race is a setting |
+| Custom Pit Stops | V2 | All | Shipped 2026-12-27 (D0686): the pit target is a setting; the interval comes with the race |
 | Variable Pit Stops | V2+ | All | Wanted, unscheduled: thresholds drawn at random before the race need a draw the app would have to record, and V1 fixes them |
 | Best-of series | V2+ | 2+ | Wanted, unscheduled: V1 is one race; a series of races needs match structure on top |
 | Team Relay | Deferred | 2+ | Blocked on: a session allows one seat per side; teams are rejected (`app/src/services/session-seats.service.ts#Only one seat per side`) |

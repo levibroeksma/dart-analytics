@@ -22,7 +22,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Win: most gold after the last round | V1 | All | |
 | Equal top gold is a draw | V1 | 2+ | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Extra-round tiebreak | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what equal gold does is a setting |
+| Extra-round tiebreak | V2 | 2+ | Shipped 2026-12-27 (D0686): what equal gold does is a setting |
 | Gold stealing | Deferred | 2+ | Blocked on: the stealing rules are unpublished; on the source's electronic board the machine defines them |
 | Team play | Deferred | 2+ | Blocked on: a session allows one seat per side; teams are rejected (`app/src/services/session-seats.service.ts#Only one seat per side`); the source names no team format |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |

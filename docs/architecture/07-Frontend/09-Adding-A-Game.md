@@ -146,8 +146,8 @@ Setup form shape (2026-11-09):
 1. `InfoSection` always folds; it has no `open` prop, and `scripts/check-astro-conventions.sh` fails any caller that passes one (D0601).
 2. Order: `UserSection`, then the rules `InfoSection`, then `SettingSectionShell`; `scripts/check-astro-conventions.sh` fails a form whose rules card sits below its settings (#1493, 2026-12-16).
 3. A choice between named modes (Classic / Easy, Rounds / Time) is a horizontal `Toggle` under a `SettingLabel`; `Switch` is for one on/off option (checkout hints, Odds first).
-4. The settings card holds only what a player can change. A fixed value is a row of `rules.facts` in the rules card, never a read-only settings row [pending:score-race-settings].
-5. A number in a range is a `RangeSlider`, not a `Stepper` [pending:score-race-settings].
+4. The settings card holds only what a player can change. A fixed value is a row of `rules.facts` in the rules card, never a read-only settings row D0686.
+5. A number in a range is a `RangeSlider`, not a `Stepper` D0686.
 6. A guest game's form is a `LockedSetupForm` with its controls in the default slot (`ToggleSetting`, `RangeSlider`), each bound to `settings.<key>`.
 
 Settings travel as one object: the controller takes `settings`, the defaults from `lib/game/rulesets/default-settings.ts`, exposes them as `settings`, and sends every one as an override at Start. The defaults play the game's first version, so the engine lays a stored config over them to read any version. A new option on a shipped game is a new ruleset version (its live schema is `.strict()`); the play page names it as `settingsVersionKey`, which Play Again resends in full.
