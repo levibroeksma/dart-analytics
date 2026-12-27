@@ -27,7 +27,7 @@ import GuestNameModal from "./GuestNameModal.astro";
 import OpponentChooserModal from "./OpponentChooserModal.astro";
 ---
 
-<div class="glass flex flex-col gap-3.5 rounded-2xl p-4 phone-wide:col-start-1 phone-wide:row-start-1 phone-wide:gap-2 phone-wide:py-3 phone-wide-narrow:px-3.5">
+<div class="glass flex flex-col gap-3.5 rounded-2xl p-4 tablet:p-5 phone-wide:col-start-1 phone-wide:row-start-1 phone-wide:gap-2 phone-wide:py-3 phone-wide-narrow:px-3.5">
   <div class="flex items-baseline justify-between">
     <h2 class="font-display text-card-title">Players</h2>
     <span
@@ -35,7 +35,7 @@ import OpponentChooserModal from "./OpponentChooserModal.astro";
       x-text="$playerCount(1 + guests.length + (bot ? 1 : 0))"
     ></span>
   </div>
-  <div class="flex flex-row items-start gap-4.5 phone-wide-narrow:gap-3">
+  <div class="flex flex-row items-start gap-4.5 tablet:my-auto phone-wide-narrow:gap-3">
     <UserIconDisplay
       name="User"
       nameExpr="$store.profile.displayName || 'User'"

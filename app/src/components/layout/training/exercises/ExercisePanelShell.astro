@@ -59,7 +59,7 @@ const soloTiles: Tile[] = tiles.map(({ label, value, showWhen }) => ({
 }));
 ---
 
-<div class="flex min-h-0 flex-1 flex-col gap-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1 phone-wide:gap-x-3">
+<div class="flex min-h-0 flex-1 flex-col gap-2 tablet:gap-3 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1 phone-wide:gap-x-3">
   <SinglePlayerDisplay
     isTarget={false}
     score={score}
@@ -80,7 +80,7 @@ const soloTiles: Tile[] = tiles.map(({ label, value, showWhen }) => ({
     />
   </SinglePlayerDisplay>
 
-  <div class="contents phone-wide:flex phone-wide:min-h-0 phone-wide:min-w-0 phone-wide:flex-col phone-wide:gap-1.5">
+  <div class="contents phone-wide:flex phone-wide:min-h-0 phone-wide:min-w-0 phone-wide:flex-col phone-wide:gap-1.5 tablet:gap-3">
     <VisitPreview labelled />
 
     <BoardInputPanel

@@ -5,7 +5,7 @@ import PersonalBestFinishCard from "./PersonalBestFinishCard.astro";
 ---
 
 <StatsColumns>
-  <div class="grid grid-cols-2 gap-2">
+  <div class="grid grid-cols-2 gap-2 tablet:col-start-1 tablet:row-span-2 tablet:grid-cols-1">
     <GameCompletionSection />
     <template x-if="game === '121_V1'">
       <PersonalBestFinishCard />

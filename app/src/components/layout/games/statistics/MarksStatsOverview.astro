@@ -14,7 +14,7 @@ import InlayTableCard from "./InlayTableCard.astro";
 
 <StatsColumns>
   <div
-    class="flex flex-col gap-2"
+    class="flex flex-col gap-2 tablet:contents"
     x-data="marksSection()"
   >
     <ErrorAlert
@@ -28,6 +28,7 @@ import InlayTableCard from "./InlayTableCard.astro";
       headers={["Objective", "Marks"]}
       rows="card.objectives"
       slots="objectiveSlots"
+      wide
     />
     <InlayTableCard
       title="Ring mix"

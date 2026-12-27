@@ -76,12 +76,12 @@ import PencilIcon from "@icons/pencil.svg";
 
 // Styles
 const className = cn(
-  "flex flex-col gap-2 phone-wide:grid phone-wide:grid-cols-setting phone-wide:items-center",
+  "flex flex-col gap-2 phone-wide:grid phone-wide:grid-cols-setting tablet:grid-cols-setting-wide phone-wide:items-center",
   classNameProp,
 );
 const labelClass = "px-0.5 font-mono text-eyebrow font-semibold uppercase";
 const fieldClass =
-  "field-inset h-13 w-full rounded-xl border-0 px-4 phone-wide:h-11 phone-wide:px-3.5";
+  "field-inset h-13 w-full rounded-xl border-0 px-4 phone-wide:h-11 phone-wide:px-3.5 tablet:h-12";
 const skeletonClass = cn(
   "inline-block h-lh animate-pulse rounded-md bg-foreground/12 align-top",
   skeletonWidth,

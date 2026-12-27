@@ -166,12 +166,9 @@ describe("cn", () => {
     );
   });
 
-  it("lets the tablet title size and window animation replace their phone ones", () => {
+  it("lets the tablet title size replace its phone one", () => {
     expect(cn("text-title text-foreground", "text-title-lg")).toBe(
       "text-foreground text-title-lg",
-    );
-    expect(cn("animate-sheet-in", "animate-window-in")).toBe(
-      "animate-window-in",
     );
   });
 

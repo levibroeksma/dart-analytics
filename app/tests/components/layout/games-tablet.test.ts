@@ -76,9 +76,9 @@ describe("tablet Games page (static source)", () => {
     expect(games).toMatch(/"\{ '--count': String\(shownCount\(\)\) \}"/);
   });
 
-  it("opens the filter as a window in the middle of the screen", () => {
+  it("opens the filter at the bottom of the screen, like every sheet", () => {
     const modal = read("src/components/ui/Modal.astro");
-    expect(modal).toMatch(/split && "tablet:justify-center"/);
+    expect(modal).not.toMatch(/tablet:justify-center|tablet:hidden/);
     expect(modal).toMatch(/tablet:max-w-150/);
   });
 });

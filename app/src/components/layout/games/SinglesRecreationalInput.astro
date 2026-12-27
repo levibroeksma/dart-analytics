@@ -25,7 +25,7 @@ import UndoIcon from "@icons/undo.svg";
   class="input-well flex flex-col"
   {...props}
 >
-  <div class="flex min-h-0 flex-1 gap-2">
+  <div class="flex min-h-0 flex-1 gap-2 tablet:gap-3">
     <template x-if="!isBullVisit()">
       <InputButton
         :disabled="finished"
@@ -67,7 +67,7 @@ import UndoIcon from "@icons/undo.svg";
       </InputButton>
     </template>
   </div>
-  <div class="flex min-h-0 flex-1 gap-2">
+  <div class="flex min-h-0 flex-1 gap-2 tablet:gap-3">
     <InputButton
       variant="muted"
       aria-label="Undo last dart"

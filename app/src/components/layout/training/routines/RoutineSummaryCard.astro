@@ -11,7 +11,7 @@
 import Badge from "@components/ui/Badge.astro";
 ---
 
-<div class="glass flex flex-col gap-3 rounded-2xl p-4 shadow-none phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:max-h-full phone-wide:self-start phone-wide:overflow-y-auto">
+<div class="glass flex flex-col gap-3 rounded-2xl p-4 shadow-none tablet:col-start-1 tablet:row-start-1 tablet:p-5 tablet:pr-80 phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:max-h-full phone-wide:self-start phone-wide:overflow-y-auto">
   <span
     class="font-mono text-eyebrow font-semibold uppercase tracking-widest text-accent-bright"
     x-text="canEdit() ? 'Personal routine' : 'Routine'"

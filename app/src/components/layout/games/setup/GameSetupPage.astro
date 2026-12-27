@@ -25,10 +25,11 @@ import ContinueSessionModal from "@components/layout/games/ContinueSessionModal.
 <AppLayout
   title={`${title} — Setup`}
   phoneWide
+  tablet="text"
 >
   <div
     class={cn(
-      "p-4 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:px-beside-menu phone-wide:py-0",
+      "p-4 tablet:px-6 tablet:pt-0 tablet:pb-0 tablet-wide:pl-30 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:px-beside-menu phone-wide:py-0",
       classNameProp as string,
     )}
     {...props}

@@ -16,5 +16,7 @@ const source = readFileSync(
 
 describe("FollowTheLeaderRecreationalInput", () => {
   it("spaces the pad rows with the shared 8px gap", () =>
-    expect(source).toMatch(/class="flex min-h-0 flex-1 flex-col gap-2"/));
+    expect(source).toMatch(
+      /class="flex min-h-0 flex-1 flex-col gap-2 tablet:gap-3"/,
+    ));
 });

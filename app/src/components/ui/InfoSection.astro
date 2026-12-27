@@ -2,8 +2,8 @@
 /**
  * Accent rules card: closed it shows only the heading with a chevron; a tap folds
  * the explanation open (`x-collapse`) and turns the chevron. It starts closed, and
- * open on a phone on its side, where the text scrolls in the card. `title` is rendered
- * verbatim: callers own any suffix (e.g. "Scoring Training rules").
+ * open on a phone on its side, where the text scrolls in the card. On a tablet it
+ * is always open, without a chevron. `title` is rendered verbatim, suffix included.
  * @param {string} title
  * @param {string} description
  * @param {{ label: string; value: string }[]} [facts] The game's fixed values, as rows above the description
@@ -28,22 +28,22 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
 
 <div
   x-data="rulesCard()"
-  class="glass-info flex flex-col rounded-2xl px-4 py-3.5 phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-2 phone-wide:max-h-full phone-wide:self-start phone-wide:overflow-y-auto"
+  class="glass-info flex flex-col rounded-2xl px-4 py-3.5 tablet:p-5 phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-2 phone-wide:max-h-full phone-wide:self-start phone-wide:overflow-y-auto"
 >
   <button
     type="button"
     x-on:click="toggle()"
     {...{ ":aria-expanded": "expanded ? 'true' : 'false'" }}
-    class="flex w-full items-center justify-between"
+    class="flex w-full items-center justify-between tablet:pointer-events-none"
   >
     <h4
       id={id}
-      class="font-sans text-body-sm/5 font-semibold text-accent-bright"
+      class="font-sans text-body-sm/5 font-semibold text-accent-bright tablet:text-base"
     >
       {title}
     </h4>
     <ChevronDownIcon
-      class="size-4.5 text-muted-foreground transition-transform duration-300"
+      class="size-4.5 text-muted-foreground transition-transform duration-300 tablet:hidden"
       {...{ ":class": "expanded ? '' : '-rotate-90'" }}
     />
   </button>
@@ -53,7 +53,7 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
     x-cloak
   >
     {facts && <FactRows rows={facts} />}
-    <p class="pt-2 text-xs leading-relaxed text-muted text-pretty">
+    <p class="pt-2 text-xs leading-relaxed text-muted text-pretty tablet:text-sm tablet:leading-relaxed">
       {description}
     </p>
   </div>

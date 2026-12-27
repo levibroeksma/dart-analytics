@@ -22,10 +22,11 @@ const minutes = timedRunMinuteBounds();
 <div
   x-show="guests.length === 0 && !bot"
   x-cloak
-  class="phone-wide:contents"
+  class="tablet:contents phone-wide:contents"
 >
   <SettingSectionShell>
     <TimedRunFields
+      wide
       minutes={minutes}
       defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
       hint={`${minutes.min}–${minutes.max} minutes, solo only. A new run starts when you close out.`}

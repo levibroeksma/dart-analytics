@@ -26,15 +26,15 @@ import { cn } from "@client/cn";
 
 // Styles
 const listClass = cn(
-  "flex min-h-0 flex-col justify-center gap-1 phone-wide:marks-fit phone-wide:gap-0",
+  "flex min-h-0 flex-col justify-center gap-1 tablet:marks-fit tablet:gap-0 phone-wide:marks-fit phone-wide:gap-0",
   compact && "short:gap-0.5",
 );
 const labelClass = cn(
-  "min-w-0 truncate text-body-sm font-medium text-foreground phone-wide:marks-fit-label",
+  "min-w-0 truncate text-body-sm font-medium text-foreground tablet:marks-fit-label phone-wide:marks-fit-label",
   compact && "short:text-caption",
 );
 const pipClass = cn(
-  "size-2.5 rounded-full phone-wide:marks-fit-pip",
+  "size-2.5 rounded-full tablet:marks-fit-pip phone-wide:marks-fit-pip",
   compact && "short:size-2",
 );
 ---
@@ -48,7 +48,7 @@ const pipClass = cn(
     :key="row.objective"
   >
     <div
-      class="relative flex items-center justify-between gap-1 phone-wide:marks-fit-row"
+      class="relative flex items-center justify-between gap-1 tablet:marks-fit-row phone-wide:marks-fit-row"
       role="img"
       :class="row.dead ? 'opacity-60' : row.closed && !row.scoring && 'opacity-50'"
       :aria-label="`${row.label}: ${row.marks} of 3 marks` + (row.opponentMarks != null ? `, opponent ${row.opponentMarks} of 3` : '') + (row.scoring ? ', scoring' : row.dead ? ', dead' : '')"
@@ -65,13 +65,13 @@ const pipClass = cn(
             :key="pip"
           >
             <span
-              class="size-1.5 rounded-full"
+              class="size-1.5 rounded-full tablet:size-2.5"
               :class="pip <= row.opponentMarks ? 'pip-on' : 'inset-well'"
             ></span>
           </template>
         </span>
       </template>
-      <span class="ml-1 flex shrink-0 gap-1">
+      <span class="ml-1 flex shrink-0 gap-1 tablet:ml-3 tablet:gap-1.5">
         <template
           x-for="pip in [1, 2, 3]"
           :key="pip"

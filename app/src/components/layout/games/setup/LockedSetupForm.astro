@@ -32,6 +32,7 @@ import LockedRows from "./LockedRows.astro";
 import UserSection from "./UserSection.astro";
 
 const hasSettings = Astro.slots.has("default");
+const gapClass = hasSettings ? "gap-4" : "";
 ---
 
 <SetupShell
@@ -39,13 +40,11 @@ const hasSettings = Astro.slots.has("default");
   startBlockedExpr={guestRequired ? "!canStart()" : undefined}
 >
   <UserSection {...seats} />
-  <InfoSection
-    title={rules.title}
-    description={rules.description}
-    facts={rules.facts}
-  />
+  <InfoSection {...rules} />
   {(lockedRows || hasSettings) && (
-    <SettingSectionShell bodyClass={hasSettings ? "gap-4" : undefined}>
+    <SettingSectionShell
+      bodyClass={`tablet:grid tablet:grid-cols-2 tablet:items-start tablet:gap-x-10 ${gapClass}`}
+    >
       {lockedRows && <LockedRows rows={lockedRows} />}
       <slot />
       <slot name="notes" />

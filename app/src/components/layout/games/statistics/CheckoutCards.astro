@@ -12,7 +12,7 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
 ---
 
 <div
-  class="flex flex-col gap-2"
+  class="flex flex-col gap-2 tablet:contents"
   x-data="checkoutCardsSection()"
 >
   <ErrorAlert
@@ -25,6 +25,7 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
     value={1}
     rows="card.ranges"
     slots="card.ranges.length || 1"
+    wide
     bar
   />
   <InlayTableCard
@@ -32,6 +33,7 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
     headers={["Double", "Hit rate"]}
     rows="card.doubles"
     slots="card.doubles.length || 5"
+    wide
     bar
   />
   <InlayTableCard

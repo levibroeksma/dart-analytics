@@ -9,9 +9,10 @@ import ScheduleEditor from "@components/layout/training/schedules/ScheduleEditor
 <AppLayout
   title="Edit schedule"
   phoneWide
+  tablet="text"
 >
   <div
-    class="p-4 space-y-4 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-title-row phone-wide:space-y-0 phone-wide:px-beside-menu phone-wide:pt-1.5 phone-wide:pb-1"
+    class="p-4 space-y-4 tablet:px-6 tablet:pt-0 tablet:pb-0 tablet-wide:pl-30 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-title-row phone-wide:space-y-0 phone-wide:px-beside-menu phone-wide:pt-1.5 phone-wide:pb-1"
     x-data="scheduleEditor('edit')"
   >
     <PageHeader

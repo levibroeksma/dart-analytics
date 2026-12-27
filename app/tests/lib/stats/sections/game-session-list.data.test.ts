@@ -81,6 +81,17 @@ describe("gameSessionList", () => {
     expect(s.loading).toBe(false);
   });
 
+  it("reads six per page on a tablet", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const { s } = section();
+    vi.unstubAllGlobals();
+    await s.load(NOW);
+    expect(fetchGameSessions).toHaveBeenCalledWith(
+      "SCORE_TRAINING",
+      expect.objectContaining({ limit: 6 }),
+    );
+  });
+
   it("walks to the next page and back by cursor", async () => {
     fetchGameSessions.mockResolvedValueOnce(page(["a"], "c1"));
     fetchGameSessions.mockResolvedValueOnce(page(["b"], null));

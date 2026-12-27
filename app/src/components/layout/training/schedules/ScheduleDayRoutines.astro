@@ -31,7 +31,7 @@ import { cn } from "@client/cn";
 >
   <ScheduleDayHeading />
   <ul
-    class="flex flex-col gap-2 phone-wide:min-h-0 phone-wide:flex-1 phone-wide:gap-1.5 phone-wide:overflow-y-auto phone-wide:pb-3"
+    class="flex flex-col gap-2 tablet:grid tablet:grid-cols-2 tablet-wide:grid-cols-3 phone-wide:min-h-0 phone-wide:flex-1 phone-wide:gap-1.5 phone-wide:overflow-y-auto phone-wide:pb-3"
     x-ref="routineList"
     x-effect={`${shownExpr} && !loading && showPicked($refs.routineList, selectedIndex)`}
   >

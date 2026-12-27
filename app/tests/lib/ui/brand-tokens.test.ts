@@ -79,12 +79,37 @@ describe("brand type scale", () => {
     ["stat", "1.0625rem", "1", "0"],
     ["summary", "2.5rem", "1", "0"],
     ["summary-lg", "3.25rem", "1", "0"],
-    ["numeral-1", "clamp(2.5rem, 45cqw, 5.25rem)", "1", "-0.02em"],
-    ["numeral-2", "clamp(2rem, 30cqw, 4rem)", "1", "-0.02em"],
-    ["numeral-3", "clamp(1.5rem, 18cqw, 2.875rem)", "1", "-0.02em"],
-    ["numeral-4", "clamp(1.25rem, 15cqw, 2.875rem)", "1", "-0.02em"],
-    ["numeral-5", "clamp(1.125rem, 11cqw, 2.875rem)", "1", "-0.02em"],
-    ["numeral-6", "clamp(1rem, 10cqw, 2.875rem)", "1", "-0.02em"],
+    [
+      "numeral-1",
+      "var(--numeral-1, clamp(2.5rem, 45cqw, 5.25rem))",
+      "1",
+      "-0.02em",
+    ],
+    ["numeral-2", "var(--numeral-2, clamp(2rem, 30cqw, 4rem))", "1", "-0.02em"],
+    [
+      "numeral-3",
+      "var(--numeral-3, clamp(1.5rem, 18cqw, 2.875rem))",
+      "1",
+      "-0.02em",
+    ],
+    [
+      "numeral-4",
+      "var(--numeral-4, clamp(1.25rem, 15cqw, 2.875rem))",
+      "1",
+      "-0.02em",
+    ],
+    [
+      "numeral-5",
+      "var(--numeral-5, clamp(1.125rem, 11cqw, 2.875rem))",
+      "1",
+      "-0.02em",
+    ],
+    [
+      "numeral-6",
+      "var(--numeral-6, clamp(1rem, 10cqw, 2.875rem))",
+      "1",
+      "-0.02em",
+    ],
     ["eyebrow", "0.625rem", "1.2", "0.12em"],
     ["eyebrow-lg", "0.75rem", "1.2", "0.14em"],
   ])("defines text-%s", (name, size, lh, ls) => {
@@ -135,10 +160,10 @@ describe("base rules leave token bundles in charge", () => {
   it("SplitScoreboardHalf centres the active seat's name, score and route", () => {
     const half = src("components/layout/games/SplitScoreboardHalf.astro");
     expect(half).toMatch(
-      /class="@container flex min-w-0 flex-col items-center justify-center gap-2"/,
+      /class="@container flex min-w-0 flex-col items-center justify-center gap-2 tablet:gap-3"/,
     );
     expect(half).toMatch(
-      /class="flex min-w-0 flex-col items-center gap-2"\s+data-seat-twin="name"/,
+      /class="flex min-w-0 flex-col items-center gap-2 tablet:gap-3"\s+data-seat-twin="name"/,
     );
     expect(half).not.toMatch(/self-start/);
   });
