@@ -90,10 +90,11 @@ describe("tablet pages (static source)", () => {
     );
   });
 
-  it("centres the ready card and Quick Subtract's settings instead of splitting them", () => {
+  it("centres the ready card and the trivia tools' settings instead of splitting them", () => {
     for (const path of [
       "src/components/layout/training/routines/RoutineReadyGate.astro",
       "src/components/layout/training/trivia/QuickSubtract.astro",
+      "src/components/layout/training/trivia/CheckoutTrivia.astro",
     ]) {
       expect(read(path)).toMatch(/data-tablet-own/);
       expect(read(path)).toMatch(/tablet:max-w-150/);

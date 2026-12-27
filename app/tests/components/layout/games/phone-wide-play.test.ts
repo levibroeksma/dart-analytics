@@ -37,7 +37,7 @@ describe("phone-wide play layout (static source)", () => {
     }
   });
 
-  it.each(["routines/play", "quick-subtract"])(
+  it.each(["routines/play", "quick-subtract", "checkout-trivia"])(
     "is on for training/%s",
     (path) => {
       expect(read(`src/pages/training/${path}/index.astro`)).not.toMatch(
@@ -171,16 +171,20 @@ describe("phone-wide training layout (static source)", () => {
     expect(gate.includes("phone-wide:justify-center-safe")).toBe(true);
   });
 
-  it.each(["routines/RoutineSummaryModal", "trivia/QuickSubtract"])(
-    "shows the results of %s beside their title and buttons",
+  it.each([
+    "routines/RoutineSummaryModal",
+    "trivia/QuickSubtract",
+    "trivia/CheckoutTriviaResults",
+  ])("shows the results of %s beside their title and buttons", (name) => {
+    const source = training(name);
+    expect(/<Modal\s[^>]*\bsplit\b/.test(source)).toBe(true);
+    expect(source.includes("phone-wide:sheet-split-body")).toBe(true);
+  });
+
+  it.each(["QuickSubtract", "CheckoutTrivia"])(
+    "puts the question of %s beside its answer keys",
     (name) => {
-      const source = training(name);
-      expect(/<Modal\s[^>]*\bsplit\b/.test(source)).toBe(true);
-      expect(source.includes("phone-wide:sheet-split-body")).toBe(true);
+      expect(halves.test(training(`trivia/${name}`))).toBe(true);
     },
   );
-
-  it("puts Quick Subtract's sum beside its keypad", () => {
-    expect(halves.test(training("trivia/QuickSubtract"))).toBe(true);
-  });
 });

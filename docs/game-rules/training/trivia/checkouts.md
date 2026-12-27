@@ -1,6 +1,6 @@
 # Checkout trivia
 
-Current version: none (V1 in design)
+Current version: V1 (shipped 2026-12-27)
 
 ## Features
 
@@ -13,14 +13,14 @@ Version vocabulary: see `../../templates/GAME_RULESET_TEMPLATE.md`.
 | Filter by two-dart or three-dart finish | V1 | |
 | Filter by custom range (clamped to 41–170) | V1 | |
 | Question count 10 to pool size, default 25 | V1 | |
-| Keypad entry: single, double, treble, outer bull, inner bull | V1 | |
-| Not possible: declaring a Bogey target unfinishable | V1 | |
-| Back undoes one entered dart per tap | V1 | |
-| Auto-advance the moment a route validly finishes | V1 | |
+| Multiple choice: four answers in a 2×2 grid | V1 | |
+| Not possible: an answer declaring a Bogey target unfinishable, offered from 159 up | V1 | |
+| Keypad entry of a route, dart by dart | Dropped | Owner, 2026-12-27: the quiz is multiple choice |
+| Back undoes one entered dart per tap | Dropped | Belonged to keypad entry; one tap is a whole answer, and only the last one can still be changed |
 | Completion gate on the last question | V1 | |
 | Summary tiers: Preferred, Valid alternate, Incorrect, Correctly declared impossible | V1 | |
-| Preferred-route explanation behind an info button | V1 | |
-| Explanation text for every routable target | V2+ | Wanted, unscheduled: roughly 123 entries of new darts-strategy writing that exists nowhere in the repo; the mechanism ships without them and an unauthored target shows a placeholder instead of the info button |
+| If you miss: what each route leaves on a miss, behind an info button | V1 | |
+| Handwritten explanation per target | Dropped | The If you miss lines are calculated for every route, so no text per target is needed |
 | Time pressure / decision-speed training | Dropped | V1 is untimed throughout and carries no timer field anywhere; a speed layer would be a separate design on top of this one, not a retrofit |
 | Persisted attempt history | Deferred | Blocker: a trivia tool sits outside the `game_types` model entirely, so there is no schema, session or API route to persist a set against — see Persistence |
 | Integration with training routines | Deferred | Blocker: `09-Training/01-Routines.md`'s `CHECKOUT` exercise type does not exist; its exercises are duration-bound while a set's natural unit is question count, and its only non-dart-input precedent evaluates nothing |
@@ -38,9 +38,9 @@ nothing is kept between sessions.
 
 ## Objective
 
-A correct answer is a dart sequence that finishes the shown target exactly, with
-the last dart a double or the inner bull — or, on a Bogey, the declaration that
-no route exists.
+A correct answer is the offered route that finishes the shown target exactly,
+with the last dart a double or the inner bull — or, on a Bogey, the declaration
+that no route exists.
 
 The player is working on **accuracy of recall**, not speed. V1 is untimed
 throughout.
@@ -56,43 +56,31 @@ throughout.
 
 ## Answer & feedback
 
-The player answers on a keypad: pick a ring — single, double, treble, outer bull
-or inner bull — then a number, which fills one dart of the display. Outer and
-inner bull stay separate options because two targets, 125 and 135, need the
-outer bull's 25 specifically.
+The player answers by tapping one of four answers in a 2×2 grid.
 
 ```
 -- target --
 
     121
 
--- display --
+-- answers --
 
-D1 - D2 - D3
-
--- input--
-
-|   S   |  D  |  T   |
-----------------------
-| 1  | 2   | 3  | 4  |
-| 5  | 6   | 7  | 8  |
-| 9  | 10  | 11 | 12 |
-| 13 | 14  | 15 | 16 |
-| 17 | 18  | 19 | 20 |
-----------------------
-| back | bull | no CO |
+| T20 T11 D14 | T17 T20 D5  |
+| T20 T12 D14 | T17 T18 D5  |
 ```
 
-**Not possible** is a whole-answer declaration and is offered only before the
-first dart of a question is entered, never as a mid-entry escape.
+- The **Preferred** route is always one of the four, and so is one
+  **Valid alternate** with the same number of darts when the target has one.
+- The other answers are wrong routes: a right answer with one dart up to three
+  numbers off. They are taken from both right answers in turn, so the answer
+  that looks most like the others is not always the Preferred one.
+- **Not possible** is offered at every target from 159 up, so its presence does
+  not give a Bogey away. On a Bogey the other three are the routes of numbers up
+  to six away.
+- The four stand in random order.
 
-**Back** undoes one dart per tap — twice undoes two, three times undoes three —
-and only within the current question.
-
-**No feedback during the set.** A route that finishes validly ends the question
-immediately, however many darts it took; three darts without a finish ends it
-unresolved. Either way the next target appears with nothing said about the
-answer. Everything is shown at the end.
+**No feedback during the set.** One tap answers the question and the next target
+appears with nothing said about the answer. Everything is shown at the end.
 
 ## Set structure
 
@@ -118,43 +106,40 @@ that smaller size rather than blocking configuration.
 ## Ends when
 
 The last question of the set is answered. A confirmation modal stands in front
-of it, so a stray tap on the final entry cannot end the set by accident. There
-is no clock and no way to fail out early.
+of the results, where the last answer can still be changed. There is no clock
+and no way to fail out early.
 
 ## Result
 
-A summary listing every question: the target, the darts entered (or "declared
-impossible"), and its tier.
+The number of correct answers, a count per tier, and every question: the target,
+the answer given and its tier.
 
-- **Preferred** and **Correctly declared impossible** — teal, no info button.
-- **Valid alternate** — amber, with an info button explaining why the preferred
-  route is preferred.
-- **Incorrect** — red, showing the correct route, with the same info button —
-  except on a Bogey, which has no preferred-route content to show.
+- **Preferred** and **Correctly declared impossible** — teal, no info button;
+  both count under Preferred.
+- **Valid alternate** — amber, with the Preferred route under it. Counts as
+  correct.
+- **Incorrect** — red, with the Preferred route under it, or "No finish exists"
+  on a Bogey.
+
+The info button opens **If you miss**: what is left when the route's first
+treble, and then its double, lands in the single next to it. A Valid alternate
+shows these lines for both routes. A Bogey has no info button.
 
 ```
-Completed
+18 of 25 correct
 
-N correct vs N mistakes
-
+Preferred 14 · Alternate 4 · Incorrect 7
 -----------------------
-List of all answers given
-
+41    9 D16                       (teal)
 -----------------------
-# correct answer are teal (UI color)
-target: 41
-answer S9 D16
+121   T17 T20 D5                  (amber)      (i)
+      Preferred T20 T11 D14
+      If you miss
+      Preferred: Single 20 leaves 101, ...
+      Yours: Single 17 leaves 104, ...
 -----------------------
-# correct but not preferable are amber + info button
-target: 74
-answer: T60 D7
-info: prefered route is T14 D16, because on miss hitting S14 -> S20 D20
------------------------
-# incorrect answers are red + correct answer below
-target: 134
-answer: T20 T20 D8
-correct answer: T20 T16 D16
-info: prefered route is T20 T16 D16 for hitting ...
+134   T20 T15 D16                 (red)        (i)
+      Preferred T20 T14 D16
 -----------------------
 ```
 
@@ -166,11 +151,6 @@ than re-decides. The set's per-question outcomes live only in the page's own
 state while it is open.
 
 ## Later versions
-
-### Variants
-
-- **Explanation text** for every routable target, phased in behind the info
-  button the V1 mechanism already ships.
 
 ### Other
 
@@ -187,10 +167,9 @@ state while it is open.
 | **Bogey** | V1 | A target that no dart sequence can finish: 159, 162, 163, 165, 166, 168, 169. |
 | **Preferred** | V1 | The answer matches the route the checkout chart gives for that target. |
 | **Valid alternate** | V1 | The answer finishes the target exactly on a double or the inner bull, but by a different route. |
-| **Incorrect** | V1 | Three darts without a valid finish, a route that does not finish, or "not possible" on a target that has one. |
+| **Incorrect** | V1 | A route that does not finish the target, or "not possible" on a target that has a finish. |
 | **Correctly declared impossible** | V1 | "Not possible" answered on a Bogey. |
 
 ## Open questions
 
-- Which of the ~123 routable targets get their explanation written first, and by
-  what order of usefulness.
+None.
