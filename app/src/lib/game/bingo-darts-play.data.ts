@@ -11,19 +11,23 @@ import {
   bingoDartsStandings,
 } from "@lib/game/bingo-darts-seats";
 import type { BingoDartsSnapshot, Seated } from "@lib/types";
+import { BINGO_CARD_SIZE_MIN } from "@lib/game/rulesets/types";
 import type { BingoDartsSeatState } from "@modules/types";
 import type { BingoDartsPlayContext } from "./types";
-import { effectiveMarks } from "@modules/game/marks-close.module";
 import {
-  BINGO_CARD_SIZE,
+  MARKS_TO_CLOSE,
+  effectiveMarks,
+} from "@modules/game/marks-close.module";
+import {
   BingoDartsEngine,
+  bingoDartsRulesOf,
   bingoMarkedDarts,
   closedCount,
   foldBingoDartsState,
 } from "@modules/game/bingo-darts.engine.module";
 
 const cardBar = throwerMarksBar<BingoDartsSeatState>({
-  size: BINGO_CARD_SIZE,
+  loading: BINGO_CARD_SIZE_MIN,
   what: "card",
   closed: closedCount,
   cellLabel: (seat, index) => String(seat.card[index]),
@@ -35,16 +39,19 @@ const bingoDartsPlayReadouts = {
 
   /** Play-header subtitle: the card size and the closing rule. */
   subtitle(this: BingoDartsPlayContext): string {
-    return this.state() ? `${BINGO_CARD_SIZE} numbers · any order` : "";
+    const config = this.$store.game.configSnapshot;
+    if (!config) return "";
+    const any = bingoDartsRulesOf(config).order === "ANY";
+    return `${config.cards[0].length} numbers · ${any ? "any order" : "in card order"}`;
   },
 
-  /** The thrower's numbers closed of five over the card bar; blank before the state folds. */
+  /** The thrower's numbers closed over the card bar; blank before the state folds. */
   cardLabel: cardBar.targetLabel,
 
   /** Whose card the bar shows and what is left: `Sam's card · 3 to close`. */
   cardCaption: cardBar.targetCaption,
 
-  /** The thrower's five numbers, each closed, marked or untouched with its mark pips; five loading cells before the state folds. */
+  /** The thrower's numbers, each closed, marked or untouched with its mark pips; loading cells before the state folds. */
   card: cardBar.ladder,
 
   /** Each seat's numbers closed (`2/5`), marks that counted (`8/15`) and darts thrown. */
@@ -53,8 +60,9 @@ const bingoDartsPlayReadouts = {
     BingoDartsSeatState,
     "closed" | "marks" | "darts"
   >({
-    closed: (seat) => `${closedCount(seat)}/${BINGO_CARD_SIZE}`,
-    marks: (seat) => `${effectiveMarks(seat)}/${BINGO_CARD_SIZE * 3}`,
+    closed: (seat) => `${closedCount(seat)}/${seat.card.length}`,
+    marks: (seat) =>
+      `${effectiveMarks(seat)}/${seat.card.length * MARKS_TO_CLOSE}`,
     darts: (seat) => String(seat.dartsThrown),
   }),
 
@@ -69,6 +77,7 @@ const bingoDartsPlayReadouts = {
 const BINGO_DARTS_PLAY = {
   gameTypeKey: "BINGO_DARTS",
   rulesetVersionKey: "BINGO_DARTS_V1",
+  settingsVersionKey: "BINGO_DARTS_V2",
   isEngine: (engine: unknown): engine is BingoDartsEngine =>
     engine instanceof BingoDartsEngine,
   seatResult: bingoDartsSeatResult,

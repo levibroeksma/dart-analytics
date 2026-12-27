@@ -1442,6 +1442,7 @@ export type ScramState = MultiSeatState<ScramSeatState> & {
   winningSideKey: string | null;
   phase: 1 | 2;
   open: number[];
+  marks: Record<number, number>;
   visitPoints: number;
   dartsInVisit: number;
   seats: ScramSeatState[];
@@ -1473,17 +1474,21 @@ export type SteeplechaseState = MultiSeatState<SteeplechaseSeatState> & {
 };
 
 /**
- * One Mulligan seat: its course `position` (0–5 the six numbers, 6 the bull)
- * and that target's board number (`target`, 25 the bull), numbers `closed`,
- * `marks` on the current number, every dart thrown (`darts`) and the marks
- * among them (`hits`, the bull finish included), the open visit's dart count
- * and its status.
+ * One Mulligan seat on its walk through the six numbers to the bull: the
+ * numbers `closed` (also its `position` on the course), the current `target`
+ * (25 the bull, null for any open number), the `marks` on it (on the furthest
+ * open number in any order), the marks on every number in list order and how
+ * many close one, every dart thrown (`darts`) and the marks among them
+ * (`hits`, the bull finish included), the open visit's dart count and its
+ * status.
  */
 export type MulliganSeatState = SeatState & {
   position: number;
-  target: number;
+  target: number | null;
   closed: number;
   marks: number;
+  numberMarks: number[];
+  marksToClose: number;
   darts: number;
   hits: number;
   dartsInVisit: number;
@@ -1810,6 +1815,7 @@ export type CastleExt = {
   built: number;
   removed: number;
   visits: number;
+  crowned: boolean;
 };
 
 /** One Castle seat: its number, castle bricks (0–15), bricks built and removed from others, closed visits. */
@@ -1851,6 +1857,7 @@ export type FootballDartsState = SeatRaceState<FootballDartsSeatState>;
 export type WarfareExt = {
   army: "TOP" | "BOTTOM";
   alive: number[];
+  lives: Record<number, number>;
   taken: number;
   friendlyFire: number;
   darts: number;

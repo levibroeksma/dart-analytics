@@ -1,4 +1,5 @@
 import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
+import { WARFARE_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { WarfareSetupContext } from "@lib/types";
 
 /**
@@ -10,7 +11,8 @@ export function warfareSetup() {
   return {
     ...createGuestRequiredSetupController<WarfareSetupContext>({
       gameTypeKey: "WARFARE",
-      rulesetVersionKey: "WARFARE_V1",
+      rulesetVersionKey: "WARFARE_V2",
+      settings: WARFARE_DEFAULTS,
       playHref: "/games/warfare/play",
       label: "Warfare",
       configOverrides: (ctx) => ({ player_army: ctx.playerArmy }),

@@ -11,13 +11,13 @@ import {
   hitRateLabel,
 } from "@lib/game/battleship-darts-seats";
 import {
-  BATTLESHIP_FLEET,
-  BATTLESHIP_SHIPS,
   BattleshipDartsEngine,
+  battleshipFleetOf,
   foldBattleshipDartsState,
   onTheGrid,
   readDeclaration,
   shipsAfloat,
+  shipsIn,
 } from "@modules/game/battleship-darts.engine.module";
 import type {
   BattleshipDartsSeatState,
@@ -33,25 +33,36 @@ import type {
 
 type Call = BattleshipDartsPlayContext["call"];
 
-const labelOf = (ship: BattleshipShipKey) =>
-  BATTLESHIP_FLEET.find((each) => each.ship === ship)!.label;
+type Fleet = ReturnType<typeof battleshipFleetOf>;
+
+/** The fleet this game is played with. */
+const fleetOf = (context: BattleshipDartsPlayContext): Fleet =>
+  battleshipFleetOf(context.$store.game.configSnapshot ?? {});
+
+const labelOf = (fleet: Fleet, ship: BattleshipShipKey) =>
+  fleet.find((each) => each.ship === ship)!.label;
 
 /** A chip's state: the pending call lights it as hit or sunk; a type with nothing afloat is gone. */
 function chipState(
   seat: BattleshipDartsSeatState,
   ship: BattleshipShipKey,
   call: Call,
+  fleet: Fleet,
 ): BattleshipShipChip["state"] {
-  if (shipsAfloat(seat, ship) === 0) return "gone";
+  if (shipsAfloat(seat, ship, fleet) === 0) return "gone";
   if (call?.ship !== ship) return "open";
   return call.sunk ? "sunk" : "hit";
 }
 
 /** The fleet caption: what the next dart records. */
-function caption(state: BattleshipDartsState, call: Call): string {
+function caption(
+  state: BattleshipDartsState,
+  call: Call,
+  fleet: Fleet,
+): string {
   if (state.status === "COMPLETE") return "Fleet sunk";
   if (call === null) return "Miss · tap a ship for a hit";
-  return `${call.sunk ? "Hit and sunk" : "Hit"} · ${labelOf(call.ship)}`;
+  return `${call.sunk ? "Hit and sunk" : "Hit"} · ${labelOf(fleet, call.ship)}`;
 }
 
 /** `battleshipDartsPlay`'s readouts; each reads its instance through `this`. */
@@ -62,7 +73,9 @@ const battleshipDartsPlayReadouts = {
   /** Steps a ship's chip: a first tap calls a hit, a second a sink, a third clears it. */
   tapShip(this: BattleshipDartsPlayContext, ship: BattleshipShipKey): void {
     const state = this.state();
-    if (!state || shipsAfloat(state.seats[state.thrower], ship) === 0) return;
+    if (!state) return;
+    const seat = state.seats[state.thrower];
+    if (shipsAfloat(seat, ship, fleetOf(this)) === 0) return;
     if (this.call?.ship !== ship) this.call = { ship, sunk: false };
     else this.call = this.call.sunk ? null : { ship, sunk: true };
   },
@@ -97,11 +110,12 @@ const battleshipDartsPlayReadouts = {
     rate: (seat) => hitRateLabel(seat),
   }),
 
-  /** Play-header subtitle: the race to eight, or the final ships sunk; blank before the state folds. */
+  /** Play-header subtitle: the race to the whole fleet, or the final ships sunk; blank before the state folds. */
   subtitle(this: BattleshipDartsPlayContext): string {
     const state = this.state();
     if (!state) return "";
-    if (state.status !== "COMPLETE") return `First to sink ${BATTLESHIP_SHIPS}`;
+    if (state.status !== "COMPLETE")
+      return `First to sink ${shipsIn(fleetOf(this))}`;
     return `Final · ${state.seats.map((seat) => seat.sunk).join("–")}`;
   },
 
@@ -109,27 +123,29 @@ const battleshipDartsPlayReadouts = {
   fleetLabel(this: BattleshipDartsPlayContext): string {
     const state = this.state();
     if (!state) return "";
-    const afloat = BATTLESHIP_SHIPS - state.seats[state.thrower].sunk;
+    const afloat = shipsIn(fleetOf(this)) - state.seats[state.thrower].sunk;
     return afloat === 1 ? "1 ship afloat" : `${afloat} ships afloat`;
   },
 
-  /** The five ship chips, carrier to submarine. */
+  /** The five ship chips, carrier to submarine, with how many the fleet holds and how many are afloat; a type it lacks reads as gone. */
   shipChips(this: BattleshipDartsPlayContext): BattleshipShipChip[] {
     const state = this.state();
     if (!state) return [];
     const seat = state.seats[state.thrower];
-    return BATTLESHIP_FLEET.map(({ ship, label }) => ({
+    const fleet = fleetOf(this);
+    return battleshipFleetOf({}).map(({ ship, label }) => ({
       ship,
       label,
-      afloat: shipsAfloat(seat, ship),
-      state: chipState(seat, ship, this.call),
+      count: fleet.find((each) => each.ship === ship)?.count ?? 0,
+      afloat: shipsAfloat(seat, ship, fleet),
+      state: chipState(seat, ship, this.call, fleet),
     }));
   },
 
   /** The caption under the chips. */
   fleetCaption(this: BattleshipDartsPlayContext): string {
     const state = this.state();
-    return state ? caption(state, this.call) : "";
+    return state ? caption(state, this.call, fleetOf(this)) : "";
   },
 
   /** The visit's darts: a declared hit or sink shows as a hit, anything else as a miss. */
@@ -151,6 +167,7 @@ export function battleshipDartsPlay() {
     {
       gameTypeKey: "BATTLESHIP_DARTS",
       rulesetVersionKey: "BATTLESHIP_DARTS_V1",
+      settingsVersionKey: "BATTLESHIP_DARTS_V2",
       isEngine: (engine): engine is BattleshipDartsEngine =>
         engine instanceof BattleshipDartsEngine,
       seatResult: battleshipDartsSeatResult,

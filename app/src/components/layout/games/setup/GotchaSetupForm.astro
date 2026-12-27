@@ -3,28 +3,21 @@
 import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+
 // Data
-const targets = [
-  { value: "101", label: "101" },
-  { value: "301", label: "301" },
-  { value: "501", label: "501" },
-];
-const finishes = [
-  { value: "ANY", label: "Any dart" },
-  { value: "DOUBLE", label: "Double" },
-];
-const kills = [
-  { value: "RESET", label: "Back to 0" },
-  { value: "SKIP_TURN", label: "Skip a turn" },
-];
+const targets = choices({ 101: "101", 301: "301", 501: "501" });
+const finishes = choices({ ANY: "Any dart", DOUBLE: "Double" });
+const kills = choices({ RESET: "Back to 0", SKIP_TURN: "Skip a turn" });
 const rules = {
   title: "Gotcha rules",
   description:
     "Count up from 0. Each visit adds its three-dart total. A visit that would pass the target is a bust and scores nothing. End a visit on an opponent's exact total to kill them: they go back to 0, or keep their score and skip their next turn. First to land exactly on the target wins; with a double finish the last dart must be a double or the inner bull. 1v1 against a guest.",
-  facts: [
-    { label: "Win", value: "Land on the target exactly" },
-    { label: "Overshoot", value: "Bust, the visit scores nothing" },
-  ],
+  facts: factRows({
+    Win: "Land on the target exactly",
+    Overshoot: "Bust, the visit scores nothing",
+  }),
 };
 ---
 

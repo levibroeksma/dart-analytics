@@ -1548,6 +1548,26 @@ describe("REPLAY_PRESENTERS.PRISONER", () => {
     ]);
   });
 
+  it("reads a double as the advance under Prisoner V2's setting", () => {
+    const settings = { ...config, advanceWith: "DOUBLE" as const };
+    const engine = new PrisonerEngine(settings);
+    for (const input of [
+      located(1, "DOUBLE"),
+      located(2, "OUTER_SINGLE"),
+      miss,
+    ])
+      engine.record(input);
+    const { stages, turns } = engine.facts();
+    const [before, after] = [[], turns].map((played) =>
+      foldPrisonerState({ stages, turns: played }, settings),
+    );
+    const step = { turn: turns[0], before, after };
+    expect(REPLAY_PRESENTERS.PRISONER.turn(step, settings)[1]).toMatchObject({
+      label: "Result",
+      value: "Advance, Miss, Miss",
+    });
+  });
+
   it("replays a stored game to the live engine's state after every visit", () => {
     const game = playPrisoner();
     const fold = folded(game);

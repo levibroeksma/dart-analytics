@@ -4,6 +4,7 @@ import {
   ScramEngine,
   foldScramState,
   scramEngineFactory,
+  scramVisitHits,
   scramTargetOf,
 } from "@modules/game/scram.engine.module";
 import type { DartObservation, DartZoneKey } from "@modules/types";
@@ -152,5 +153,55 @@ describe("ScramEngine", () => {
     engine.record(single(1));
     engine.record(single(2));
     expect(foldScramState(engine.facts(), config)).toEqual(engine.state());
+  });
+});
+
+/** Records one visit. */
+function playVisit(engine: ScramEngine, darts: DartObservation[]) {
+  for (const each of darts) engine.record(each);
+}
+
+describe("Scram V2", () => {
+  const rules = (over: object) => ({
+    ...config,
+    targets: "ALL" as const,
+    marksToClose: 1 as const,
+    closingOrder: "ANY" as const,
+    ...over,
+  });
+
+  it("plays 15 to 20 and the bull on the short board", () => {
+    const engine = new ScramEngine(rules({ targets: "HIGH" }));
+    expect(engine.state().open).toEqual([15, 16, 17, 18, 19, 20, 25]);
+    playVisit(engine, [single(14), single(15), miss]);
+    playVisit(engine, [treble(14), treble(16), miss]);
+    expect(engine.state().open).toHaveLength(6);
+    expect(engine.state().seats[1].total).toBe(48);
+  });
+
+  it("closes a target on its marks, by ring, and keeps it scoring until then", () => {
+    const chosen = rules({ marksToClose: 3 });
+    const engine = new ScramEngine(chosen);
+    playVisit(engine, [dart(20, "DOUBLE"), treble(19), dart(25, "INNER_BULL")]);
+    expect(engine.state().open).toContain(20);
+    expect(engine.state().open).not.toContain(19);
+    expect(engine.state().marks).toMatchObject({ 20: 2, 25: 2 });
+    playVisit(engine, [single(20), miss, miss]);
+    expect(engine.state().seats[1].total).toBe(20);
+    playVisit(engine, [single(20), single(20), miss]);
+    expect(engine.state().open).not.toContain(20);
+    expect(scramVisitHits(engine.facts(), chosen)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("closes only the lowest open target in order", () => {
+    const chosen = rules({ closingOrder: "IN_ORDER" });
+    const engine = new ScramEngine(chosen);
+    playVisit(engine, [single(2), single(1), single(2)]);
+    expect(engine.state().open[0]).toBe(3);
+    expect(scramVisitHits(engine.facts(), chosen)).toEqual([false, true, true]);
   });
 });

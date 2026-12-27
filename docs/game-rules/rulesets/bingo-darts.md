@@ -1,6 +1,6 @@
 # Bingo Darts
 
-Current version: V1 (shipped 2026-12-18)
+Current version: V2 (shipped 2026-12-27)
 Game type: `BINGO_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -23,9 +23,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Darts outside your own card score nothing | V1 | All | |
 | Free-Play Bingo | V1 | All | |
 | Win: first seat to close every number on its card | V1 | All | |
-| Long-Form Bingo | V2+ | All | Wanted, unscheduled: a longer card (up to 9 numbers) is a setting V1 does not need |
-| Sequential Bingo | V2+ | All | Wanted, unscheduled: a second closing rule — card order is binding — that V1 does not need |
-| Shared-Number Bingo | V2+ | 2+ | Wanted, unscheduled: one card for every seat instead of a dealt one; V1 plays without it |
+| Long-Form Bingo | V2 | All | Shipped 2026-12-27 (D0686): the card size is a setting: 5 to 9 |
+| Sequential Bingo | V2 | All | Shipped 2026-12-27 (D0686): the closing order is a setting |
+| Shared-Number Bingo | V2 | 2+ | Shipped 2026-12-27 (D0686): the deal is a setting: different cards or one card for all |
 | Team Bingo | Deferred | 2+ | Blocked on: a session allows one seat per side; 2v2 is rejected (`app/src/services/session-seats.service.ts#Only one seat per side`) |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |
@@ -63,9 +63,9 @@ dart is the one that closes the last number.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 2 seats (min 2, max 4) | Editable |
-| Card size | 5 numbers (Short-Form Bingo) | Shown, locked |
-| Closing order | Any order (Free-Play Bingo) | Shown, locked |
-| Card deal | Random, 1–20, one card per seat | Shown, locked |
+| Card deal | Random, 1–20, one card per seat | Editable: different cards or the same card for all (V2) |
+| Card size | 5 numbers (Short-Form Bingo) | Editable: 5 to 9 (V2) |
+| Closing order | Any order (Free-Play Bingo) | Editable: any order or as dealt (V2) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. Each seat's card is dealt at random when the game is set up and does
@@ -97,6 +97,17 @@ number on the card, in any order.
 - A dart that closes the last open number ends the game at once; the
   thrower's remaining darts in that visit are not thrown.
 
+### Settings
+
+- **Long-Form Bingo** — a card holds 5 to 9 numbers. Different cards never share
+  a number, so the twenty numbers limit the size: up to 9 with two seats, 6 with
+  three and 5 with four. The setup screen refuses a larger card and says why.
+- **Shared-Number Bingo** ("Same for all") — every seat gets the same card, so
+  the luck of the deal is gone. Any size from 5 to 9 fits any number of seats.
+- **Sequential Bingo** ("As dealt") — numbers are closed in the order on the
+  card. Only darts on the current number count; closing it opens the next number
+  at once, even within the same visit. Surplus marks are still lost.
+
 ### Ends when
 
 A seat closes every number on its card. That seat wins at once. Nothing else
@@ -108,16 +119,6 @@ Winner; for each seat, numbers closed and marks on the numbers still open;
 darts thrown.
 
 ## Later versions
-
-### Variants
-
-- **Long-Form Bingo** — a 9-number card; the source allows any card from 5
-  up to 9. Same marks and win.
-- **Sequential Bingo** — numbers must be closed in the order listed on the
-  card. Only darts on the current number count; closing it opens the next
-  number at once, even within the same visit.
-- **Shared-Number Bingo** — every seat gets the same card, so luck of the
-  deal is gone and the game is a pure race of skill.
 
 ### Match structure
 
@@ -160,9 +161,9 @@ rule kernel walks.
 | **Closed** | V1 | A number with three marks |
 | **Short-Form Bingo** | V1 | A 5-number card |
 | **Free-Play Bingo** | V1 | Card numbers may be closed in any order |
-| **Long-Form Bingo** | V2+ | A longer card, up to 9 numbers |
-| **Sequential Bingo** | V2+ | Card numbers must be closed in card order |
-| **Shared-Number Bingo** | V2+ | Every seat plays the same card |
+| **Long-Form Bingo** | V2 | A longer card, up to 9 numbers |
+| **Sequential Bingo** | V2 | Card numbers must be closed in card order |
+| **Shared-Number Bingo** | V2 | Every seat plays the same card |
 | **Team Bingo** | Deferred | Teams of seats share a card race |
 
 ## Open questions

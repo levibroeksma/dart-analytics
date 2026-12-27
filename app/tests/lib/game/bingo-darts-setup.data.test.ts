@@ -72,11 +72,40 @@ describe("bingoDartsSetup", () => {
       rulesetVersionKey: string;
       config: { overrides: { cards: number[][] } };
     };
-    expect(call.rulesetVersionKey).toBe("BINGO_DARTS_V1");
+    expect(call.rulesetVersionKey).toBe("BINGO_DARTS_V2");
     const { cards } = call.config.overrides;
     expect(cards).toHaveLength(3);
     expect(cards.every((card) => card.length === 5)).toBe(true);
     expect(new Set(cards.flat()).size).toBe(15);
+  });
+
+  it("deals every seat the same card, in the order drawn, when set so", async () => {
+    vi.mocked(sessionsApi.createSession).mockResolvedValue({
+      sessionId: "sid",
+      participants: [],
+    } as never);
+    const setup = createSetup(3);
+    setup.cardDeal = "SAME";
+    setup.cardSize = 9;
+    setup.settings = { order: "AS_DEALT" };
+    await setup.start();
+    const { overrides } = vi.mocked(sessionsApi.createSession).mock.calls[0][0]
+      .config as unknown as {
+      overrides: { cards: number[][]; order: string };
+    };
+    expect(overrides.order).toBe("AS_DEALT");
+    expect(overrides.cards).toHaveLength(4);
+    expect(new Set(overrides.cards.map((card) => card.join())).size).toBe(1);
+    expect(new Set(overrides.cards[0]).size).toBe(9);
+  });
+
+  it("blocks Start while 1–20 cannot fill the cards", () => {
+    const setup = createSetup(2);
+    setup.cardSize = 7;
+    expect(setup.cardLimit()).toBe(6);
+    expect(setup.canStart()).toBe(false);
+    setup.cardDeal = "SAME";
+    expect(setup.canStart()).toBe(true);
   });
 
   it("seats up to three typed guests", () => {

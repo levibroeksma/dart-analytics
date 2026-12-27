@@ -1,9 +1,11 @@
-import type { PrisonerSnapshot, Seated } from "@lib/types";
+import { PRISONER_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { PrisonerEngineConfig, PrisonerV2Snapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
-import { endedRefusal, openVisit, resolveObservation } from "./turn-log.module";
+import { endedRefusal, openVisit } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { foldElimination } from "./elimination-kernel.module";
 import {
@@ -25,21 +27,27 @@ import type {
   TurnFact,
 } from "./types";
 
-type Config = Seated<PrisonerSnapshot>;
+/** A config's rules: V1 plays the defaults. */
+export const prisonerRulesOf = (
+  config: PrisonerEngineConfig,
+): PrisonerV2Snapshot => ({ ...PRISONER_DEFAULTS, ...config });
+
+type Config = PrisonerEngineConfig;
 type Seat = EliminationSeat<PrisonerExt>;
 
 const GAME_ENDED = endedRefusal("game has ended");
 
-/** Prisoner V1 as Elimination rules: darts held are lives, every dart resolved in order (`resolveDart`), the budget and skip walk at visit close (`resolvePrisonerVisit`). */
+/** Prisoner as Elimination rules: darts held are lives, every dart resolved in order (`resolveDart`), the budget and skip walk at visit close (`resolvePrisonerVisit`). */
 function prisonerRules(
-  config: PrisonerSnapshot,
+  config: Config,
 ): EliminationRules<PrisonerExt, PrisonerShared> {
+  const { darts, advanceWith } = prisonerRulesOf(config);
   return {
-    startingLives: config.darts,
-    initExt: () => initialPrisonerExt(config.darts),
+    startingLives: darts,
+    initExt: () => initialPrisonerExt(darts),
     onDart: () => [],
     reduceDart: (thrower, _seats, shared, dart) =>
-      resolveDart(thrower, shared, dart),
+      resolveDart(thrower, shared, dart, advanceWith),
     initShared: () => ({ lodged: {}, next: null }),
     onVisitClose: resolvePrisonerVisit,
     activeOverride: (_seats, shared) => shared.next,
@@ -134,17 +142,6 @@ export function foldPrisonerState(
   };
 }
 
-/** The board fact a coordinate-captured dart resolves to, as an observation. */
-function resolved(dart: DartObservation): DartObservation {
-  const hit = resolveObservation(dart);
-  return {
-    hitTargetNumber: hit.targetNumber,
-    hitZoneKey: hit.zoneKey,
-    locationX: dart.locationX,
-    locationY: dart.locationY,
-  };
-}
-
 /** What one dart did, from the thrower's seat before and after it. */
 function dartResult(before: Seat, after: Seat): string {
   const advanced = after.ext.target > before.ext.target;
@@ -165,11 +162,13 @@ export function prisonerDartResults(
   state: PrisonerState,
   ref: string,
   darts: readonly DartObservation[],
+  config: Config,
 ): string[] {
+  const { advanceWith } = prisonerRulesOf(config);
   let thrower = policySeat(seatIn(state, ref));
   let shared: PrisonerShared = { lodged: state.lodged, next: null };
   return darts.map((dart) => {
-    const outcome = resolveDart(thrower, shared, dart);
+    const outcome = resolveDart(thrower, shared, dart, advanceWith);
     const change = outcome.changes[0];
     const after: Seat = change
       ? {
@@ -183,24 +182,6 @@ export function prisonerDartResults(
     shared = outcome.shared;
     return result;
   });
-}
-
-/** Whether `dart`, thrown now by the active seat, completes 20 or leaves one seat in. */
-function dartEndsGame(state: PrisonerState, dart: DartObservation): boolean {
-  const thrower = policySeat(seatIn(state, state.activeParticipantRef));
-  const outcome = resolveDart(
-    thrower,
-    { lodged: state.lodged, next: null },
-    resolved(dart),
-  );
-  const change = outcome.changes[0];
-  if (!change) return false;
-  if ((change.ext?.target ?? 0) >= WON_TARGET) return true;
-  const throwerOut = thrower.lives + (change.livesDelta ?? 0) <= 0;
-  const othersIn = state.seats.filter(
-    (seat) => !seat.out && seat.participantRef !== thrower.participantRef,
-  ).length;
-  return throwerOut && othersIn === 1;
 }
 
 /** Whether `turn` still takes darts: open, the game undecided, its thrower in and under its budget. */
@@ -217,13 +198,12 @@ function visitOpen(turn: TurnFact, state: PrisonerState): boolean {
  */
 const prisonerSpec: DartGameSpec<Config, PrisonerState> = {
   rulesetVersionKey: "PRISONER_V1",
+  rulesetVersionKeys: ["PRISONER_V2"],
   stageOwnership: "SHARED",
   coordinateCapture: true,
   fold: foldPrisonerState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
   isVisitOpen: visitOpen,
-  wouldComplete: (state, input) =>
-    state.status === "IN_PROGRESS" && dartEndsGame(state, input),
 };
 
 /** Prisoner engine (Pattern 18), built by the dart engine shell on the Elimination kernel. */
@@ -235,3 +215,4 @@ export const prisonerEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(prisonerEngineFactory);
+registerLaterVersions(prisonerSpec, PrisonerEngine);

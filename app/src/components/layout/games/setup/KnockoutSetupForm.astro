@@ -5,6 +5,7 @@ import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
+import { choices, factRows } from "@lib/game/setup-options";
 import {
   KNOCKOUT_STRIKES_MAX,
   KNOCKOUT_STRIKES_MIN,
@@ -16,22 +17,19 @@ import {
 // client imports run at build time).
 const MIN_GUESTS = 2;
 const MAX_GUESTS = 3;
-const equalScoreRules = [
-  { value: "SURVIVES", label: "Survives" },
-  { value: "STRIKE", label: "Strike" },
-];
-const targetRules = [
-  { value: "LAST_SURVIVOR", label: "Last survivor" },
-  { value: "LAST_VISIT", label: "Last visit" },
-];
+const equalScoreRules = choices({ SURVIVES: "Survives", STRIKE: "Strike" });
+const targetRules = choices({
+  LAST_SURVIVOR: "Last survivor",
+  LAST_VISIT: "Last visit",
+});
 const rules = {
   title: "Knockout rules",
   description:
     "Match or beat the target or take a strike. Seat 1's opening visit sets the first target. A visit that beats the target survives and becomes the new target; a lower visit takes a strike. An equal score survives or takes a strike, as set. The target is the last surviving visit, or simply the last visit. Reach the set number of strikes and you are out. The last seat standing wins. Three or four players, in the order seated.",
-  facts: [
-    { label: "Opening visit", value: "Seat 1 sets the first target" },
-    { label: "Win", value: "Last one standing" },
-  ],
+  facts: factRows({
+    "Opening visit": "Seat 1 sets the first target",
+    Win: "Last one standing",
+  }),
 };
 ---
 

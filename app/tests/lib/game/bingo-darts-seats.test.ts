@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   BINGO_DARTS_MAX_GUESTS,
   BINGO_DARTS_MIN_GUESTS,
+  bingoCardLimit,
   bingoDartsSeatResult,
   bingoDartsStandings,
   dealBingoCards,
@@ -20,6 +21,7 @@ const row = (
   marks,
   darts: 12,
   status,
+  size: 5,
 });
 
 describe("Bingo Darts seats", () => {
@@ -27,18 +29,28 @@ describe("Bingo Darts seats", () => {
     expect([BINGO_DARTS_MIN_GUESTS, BINGO_DARTS_MAX_GUESTS]).toEqual([1, 3]);
   });
 
-  it("deals five sorted numbers a seat from 1–20, none on two cards", () => {
+  it("deals five numbers a seat from 1–20, none on two different cards", () => {
     let seed = 7;
     const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    const cards = dealBingoCards(4, random);
+    const cards = dealBingoCards(4, { size: 5, deal: "DIFFERENT" }, random);
     expect(cards).toHaveLength(4);
-    for (const card of cards) {
-      expect(card).toHaveLength(5);
-      expect([...card].sort((a, b) => a - b)).toEqual(card);
-    }
+    for (const card of cards) expect(card).toHaveLength(5);
     expect([...cards.flat()].sort((a, b) => a - b)).toEqual(
       Array.from({ length: 20 }, (_, index) => index + 1),
     );
+  });
+
+  it("deals every seat the same card of different numbers", () => {
+    const [first, second, third] = dealBingoCards(3, { size: 9, deal: "SAME" });
+    expect(new Set(first).size).toBe(9);
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
+  });
+
+  it("limits a card to what 1–20 can give every seat", () => {
+    const limits = [2, 3, 4].map((seats) => bingoCardLimit(seats, "DIFFERENT"));
+    expect(limits).toEqual([9, 6, 5]);
+    expect(bingoCardLimit(4, "SAME")).toBe(9);
   });
 
   it("stores numbers closed, marks that counted, darts and status", () => {
@@ -63,6 +75,7 @@ describe("Bingo Darts seats", () => {
       marks: 9,
       darts: 9,
       status: "IN_PROGRESS",
+      size: 5,
     });
   });
 

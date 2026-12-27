@@ -5,22 +5,23 @@ import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
+import { choices, factRows } from "@lib/game/setup-options";
 import { ACE_ROUNDS_MAX, ACE_ROUNDS_MIN } from "@lib/game/rulesets/types";
 
 // Data
-const equalTotalsRules = [
-  { value: "SHARED", label: "Shared win" },
-  { value: "EXTRA_ROUND", label: "Extra round" },
-];
+const equalTotalsRules = choices({
+  SHARED: "Shared win",
+  EXTRA_ROUND: "Extra round",
+});
 const rules = {
   title: "Ace rules",
   description:
     "Each round the app draws one target, and every player throws three darts at it. Only darts on the target score. The highest total after the last round wins. On equal totals the win is shared, or the tied players throw extra rounds on a new target until one scores higher. 1v1 against a guest.",
-  facts: [
-    { label: "Targets", value: "1–20 and the bull, drawn each round" },
-    { label: "Number", value: "Single 1, double 2, treble 3" },
-    { label: "Bull", value: "Outer 4, inner 6" },
-  ],
+  facts: factRows({
+    Targets: "1–20 and the bull, drawn each round",
+    Number: "Single 1, double 2, treble 3",
+    Bull: "Outer 4, inner 6",
+  }),
 };
 ---
 

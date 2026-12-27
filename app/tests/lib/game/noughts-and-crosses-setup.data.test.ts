@@ -54,7 +54,7 @@ describe("noughtsAndCrossesSetup", () => {
     expect(createSetup(2).canStart()).toBe(false);
   });
 
-  it("starts a Noughts and Crosses session with no config overrides", async () => {
+  it("starts a Noughts and Crosses session on the mixed grid", async () => {
     vi.mocked(sessionsApi.createSession).mockResolvedValue({
       sessionId: "sid",
       participants: [],
@@ -66,8 +66,8 @@ describe("noughtsAndCrossesSetup", () => {
       rulesetVersionKey: string;
       config: { overrides?: unknown };
     };
-    expect(call.rulesetVersionKey).toBe("NOUGHTS_AND_CROSSES_V1");
-    expect(call.config.overrides).toBeUndefined();
+    expect(call.rulesetVersionKey).toBe("NOUGHTS_AND_CROSSES_V2");
+    expect(call.config.overrides).toEqual({ grid: "MIXED" });
   });
 
   it("seats one typed guest, no more", () => {

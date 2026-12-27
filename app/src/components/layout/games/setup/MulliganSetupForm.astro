@@ -1,60 +1,49 @@
 ---
 // Components
-import Select from "@components/forms/Select.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
-import SettingLabel from "./SettingLabel.astro";
+import MulliganNumberFields from "./MulliganNumberFields.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
 
 // Data
-const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
-const lockedRows = [
-  { label: "MARK", value: "Treble of the current number" },
-  { label: "CLOSE", value: "3 marks, then the next number" },
-  { label: "FINISH", value: "Either bull, after all six" },
-];
-const numberOptions = Array.from({ length: 20 }, (_, i) => 20 - i).map(
-  (value) => ({ value, label: String(value) }),
-);
-const infoSection = {
+const markRings = choices({
+  TREBLE: "Treble",
+  DOUBLE_OR_TREBLE: "Double or treble",
+});
+const marksToCloseOptions = choices({ 2: "2", 3: "3" });
+const closingOrders = choices({ LISTED: "As listed", ANY: "Any order" });
+const rules = {
   title: "Mulligan rules",
   description:
-    "Close six numbers in the order set below, then hit the bull. Only a treble of your current number is a mark; singles, doubles and other numbers count for nothing. Three marks close a number, and your next dart is already on the next one. Marks carry between visits. Once all six are closed, either bull wins at once. Two to four players, in the order seated, each on the same list. Tap the darts or use the visual board.",
+    "Close six numbers, then hit the bull. Only a treble, or a double or treble as set, is a mark; singles and other numbers count for nothing. Close the numbers in the listed order or in any order. After a number closes, your next dart can already mark another. Marks carry between visits. Once all six are closed, either bull wins at once. Two to four players, in the order seated, each on the same list.",
+  facts: factRows({ Finish: "Either bull, after all six" }),
 };
 ---
 
 <LockedSetupForm
   title="Mulligan"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
   minGuests={1}
   maxGuests={3}
 >
-  <div
-    slot="notes"
-    class="flex flex-col gap-2"
-  >
-    <SettingLabel text="NUMBERS, IN ORDER" />
-    <ol class="grid grid-cols-3 gap-2">
-      {ORDINALS.map((ordinal, index) => (
-        <li class="flex flex-col gap-1">
-          <span class="font-mono text-eyebrow uppercase text-muted">
-            {ordinal}
-          </span>
-          <Select
-            options={numberOptions}
-            model={`numbers[${index}]`}
-            ariaLabel={`${ordinal} number`}
-          />
-        </li>
-      ))}
-    </ol>
-    <p
-      class="text-sm text-muted-foreground"
-      x-show="!numbersValid()"
-      x-cloak
-    >
-      Pick six different numbers to play Mulligan.
-    </p>
-  </div>
+  <MulliganNumberFields />
+  <ToggleSetting
+    label="COUNTS AS A MARK"
+    options={markRings}
+    model="settings.marksWith"
+  />
+  <ToggleSetting
+    label="MARKS TO CLOSE"
+    options={marksToCloseOptions}
+    model="settings.marksToClose"
+  />
+  <ToggleSetting
+    label="ORDER"
+    options={closingOrders}
+    model="settings.order"
+  />
 </LockedSetupForm>

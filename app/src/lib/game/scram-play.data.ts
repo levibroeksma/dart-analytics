@@ -29,6 +29,11 @@ const scramPlayReadouts = {
 
   ...openTargetReadouts,
 
+  /** The marks on an open target, for its pips; 0 once closed. */
+  marksOn(this: ScramPlayContext, target: number): number {
+    return this.state()?.marks[target] ?? 0;
+  },
+
   /** Who stops and who scores this phase: `Levi stops · Sam scores`. */
   rolesCaption(this: ScramPlayContext): string {
     const state = this.state();
@@ -60,7 +65,7 @@ const scramPlayReadouts = {
     },
   }),
 
-  /** The open (or last) visit's darts: a dart that closed or scored on an open target is a hit. */
+  /** The open (or last) visit's darts: a dart that marked or scored on an open target is a hit. */
   previewSegments(this: ScramPlayContext): GamePreviewSegment[] {
     const { turns, stages, configSnapshot } = this.$store.game;
     const hits = configSnapshot
@@ -80,6 +85,7 @@ export function scramPlay() {
     {
       gameTypeKey: "SCRAM",
       rulesetVersionKey: "SCRAM_V1",
+      settingsVersionKey: "SCRAM_V2",
       isEngine: (engine): engine is ScramEngine =>
         engine instanceof ScramEngine,
       seatResult: scramSeatResult,

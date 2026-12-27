@@ -12,6 +12,16 @@ import { highAndLowV2Validator } from "@services/rulesets/high-and-low/high-and-
 import { knockoutV2Validator } from "@services/rulesets/knockout/knockout.validator";
 import { oversV2Validator } from "@services/rulesets/overs/overs.validator";
 import { steeplechaseV2Validator } from "@services/rulesets/steeplechase/steeplechase.validator";
+import { battleshipDartsV2Validator } from "@services/rulesets/battleship-darts/battleship-darts.validator";
+import { bingoDartsV2Validator } from "@services/rulesets/bingo-darts/bingo-darts.validator";
+import { castleV2Validator } from "@services/rulesets/castle/castle.validator";
+import { mulliganV2Validator } from "@services/rulesets/mulligan/mulligan.validator";
+import { noughtsAndCrossesV2Validator } from "@services/rulesets/noughts-and-crosses/noughts-and-crosses.validator";
+import { prisonerV2Validator } from "@services/rulesets/prisoner/prisoner.validator";
+import { scramV2Validator } from "@services/rulesets/scram/scram.validator";
+import { shootOutV2Validator } from "@services/rulesets/shoot-out/shoot-out.validator";
+import { shoveHapennyV2Validator } from "@services/rulesets/shove-hapenny/shove-hapenny.validator";
+import { warfareV2Validator } from "@services/rulesets/warfare/warfare.validator";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import type { RulesetValidator } from "@services/interfaces";
 
@@ -29,6 +39,16 @@ const VALIDATORS: Record<string, RulesetValidator> = {
   KNOCKOUT_V2: knockoutV2Validator,
   OVERS_V2: oversV2Validator,
   STEEPLECHASE_V2: steeplechaseV2Validator,
+  BATTLESHIP_DARTS_V2: battleshipDartsV2Validator,
+  BINGO_DARTS_V2: bingoDartsV2Validator,
+  CASTLE_V2: castleV2Validator,
+  MULLIGAN_V2: mulliganV2Validator,
+  NOUGHTS_AND_CROSSES_V2: noughtsAndCrossesV2Validator,
+  PRISONER_V2: prisonerV2Validator,
+  SCRAM_V2: scramV2Validator,
+  SHOOT_OUT_V2: shootOutV2Validator,
+  SHOVE_HAPENNY_V2: shoveHapennyV2Validator,
+  WARFARE_V2: warfareV2Validator,
 };
 
 const visitTotals = new Set([
@@ -83,6 +103,29 @@ const STEEPLECHASE = {
   visits_per_number: 4,
   finish: "EITHER_BULL",
 };
+const BINGO = {
+  cards: [
+    [1, 2, 3, 4, 5, 6],
+    [1, 2, 3, 4, 5, 6],
+  ],
+  order: "AS_DEALT",
+};
+const CASTLE = { bricks: 20, finish_on_bull: true, seat_numbers: [20, 5] };
+const MULLIGAN = {
+  numbers: [1, 2, 3, 4, 5, 6],
+  marks_with: "DOUBLE_OR_TREBLE",
+  marks_to_close: 2,
+  order: "ANY",
+};
+const PRISONER = { darts: 3, advance_with: "DOUBLE" };
+const SCRAM = { targets: "HIGH", marks_to_close: 3, closing_order: "IN_ORDER" };
+const SHOVE = { beds: 15, surplus: "LOST" };
+const WARFARE = {
+  soldiers: 10,
+  lives: 3,
+  hits: "DOUBLE_TREBLE",
+  player_army: "TOP",
+};
 const INDY = { target: 250, pit_interval: 50, pit_stop: 20 };
 
 describe("settings versions — registry", () => {
@@ -106,6 +149,13 @@ describe("settings versions — validateConfig", () => {
     ["HIGH_AND_LOW_V2", HIGH],
     ["KNOCKOUT_V2", KNOCKOUT],
     ["OVERS_V2", OVERS],
+    ["BINGO_DARTS_V2", BINGO],
+    ["CASTLE_V2", CASTLE],
+    ["MULLIGAN_V2", MULLIGAN],
+    ["SCRAM_V2", SCRAM],
+    ["SHOOT_OUT_V2", { bull: true }],
+    ["SHOVE_HAPENNY_V2", SHOVE],
+    ["WARFARE_V2", WARFARE],
   ])("%s takes %o", (key, config) => {
     expect(accepts(key, config)).toEqual([true, true]);
   });
@@ -138,11 +188,47 @@ describe("settings versions — validateConfig", () => {
     ["STEEPLECHASE_V2", { ...STEEPLECHASE, fences: 3 }],
     ["STEEPLECHASE_V2", { ...STEEPLECHASE, visits_per_number: 5 }],
     ["NEIGHBOURS_V2", { bulls: "PICKS_ONLY", extra: 1 }],
+    ["BATTLESHIP_DARTS_V2", { fleet: "LARGE" }],
+    ["BINGO_DARTS_V2", { ...BINGO, order: "SORTED" }],
+    [
+      "BINGO_DARTS_V2",
+      {
+        ...BINGO,
+        cards: [
+          [1, 2, 3, 4],
+          [5, 6, 7, 8],
+        ],
+      },
+    ],
+    [
+      "BINGO_DARTS_V2",
+      {
+        ...BINGO,
+        cards: [
+          [1, 1, 2, 3, 4],
+          [5, 6, 7, 8, 9],
+        ],
+      },
+    ],
+    ["CASTLE_V2", { ...CASTLE, bricks: 12 }],
+    ["CASTLE_V2", { ...CASTLE, seat_numbers: [5, 5] }],
+    ["MULLIGAN_V2", { ...MULLIGAN, marks_to_close: 1 }],
+    ["NOUGHTS_AND_CROSSES_V2", { grid: "SINGLES" }],
+    ["PRISONER_V2", { ...PRISONER, advance_with: "TREBLE" }],
+    ["SCRAM_V2", { ...SCRAM, marks_to_close: 4 }],
+    ["SHOOT_OUT_V2", {}],
+    ["SHOVE_HAPENNY_V2", { ...SHOVE, beds: 12 }],
+    ["WARFARE_V2", { ...WARFARE, lives: 2 }],
   ])("%s refuses %o", (key, config) => {
     expect(accepts(key, config)).toEqual([false, false]);
   });
 
-  it("takes Steeplechase settings with a dart board only", () => {
-    expect(accepts("STEEPLECHASE_V2", STEEPLECHASE)).toEqual([false, true]);
+  it.each([
+    ["STEEPLECHASE_V2", STEEPLECHASE],
+    ["BATTLESHIP_DARTS_V2", { fleet: "SMALL" }],
+    ["NOUGHTS_AND_CROSSES_V2", { grid: "TREBLES" }],
+    ["PRISONER_V2", PRISONER],
+  ])("%s takes its settings with a dart board only", (key, config) => {
+    expect(accepts(key, config)).toEqual([false, true]);
   });
 });

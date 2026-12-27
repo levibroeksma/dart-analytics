@@ -9,6 +9,16 @@ import {
   GOTCHA_DEFAULTS,
   INDY_500_DEFAULTS,
   NEIGHBOURS_DEFAULTS,
+  BINGO_DARTS_DEFAULTS,
+  BATTLESHIP_DARTS_DEFAULTS,
+  CASTLE_DEFAULTS,
+  MULLIGAN_DEFAULTS,
+  NOUGHTS_AND_CROSSES_DEFAULTS,
+  PRISONER_DEFAULTS,
+  SCRAM_DEFAULTS,
+  SHOOT_OUT_DEFAULTS,
+  SHOVE_HAPENNY_DEFAULTS,
+  WARFARE_DEFAULTS,
   FOLLOW_THE_LEADER_DEFAULTS,
   HIGH_AND_LOW_DEFAULTS,
   KNOCKOUT_DEFAULTS,
@@ -1900,6 +1910,25 @@ describe("the settings of the games", () => {
     ["GOTCHA_V2", GOTCHA_DEFAULTS, {}],
     ["INDY_500_V2", INDY_500_DEFAULTS, {}],
     ["NEIGHBOURS_V2", NEIGHBOURS_DEFAULTS, {}],
+    [
+      "BINGO_DARTS_V2",
+      BINGO_DARTS_DEFAULTS,
+      {
+        cards: [
+          [12, 3, 19, 7, 20, 1],
+          [2, 4, 5, 6, 8, 9],
+        ],
+      },
+    ],
+    ["BATTLESHIP_DARTS_V2", BATTLESHIP_DARTS_DEFAULTS, {}],
+    ["CASTLE_V2", CASTLE_DEFAULTS, { seat_numbers: [20, 19] }],
+    ["MULLIGAN_V2", MULLIGAN_DEFAULTS, { numbers: [20, 19, 18, 17, 16, 15] }],
+    ["NOUGHTS_AND_CROSSES_V2", NOUGHTS_AND_CROSSES_DEFAULTS, {}],
+    ["PRISONER_V2", PRISONER_DEFAULTS, { darts: 3 }],
+    ["SCRAM_V2", SCRAM_DEFAULTS, {}],
+    ["SHOOT_OUT_V2", SHOOT_OUT_DEFAULTS, {}],
+    ["SHOVE_HAPENNY_V2", SHOVE_HAPENNY_DEFAULTS, {}],
+    ["WARFARE_V2", WARFARE_DEFAULTS, { player_army: "TOP" }],
     ["FOLLOW_THE_LEADER_V2", FOLLOW_THE_LEADER_DEFAULTS, { lives: 3 }],
     ["HIGH_AND_LOW_V2", HIGH_AND_LOW_DEFAULTS, { lives: 3 }],
     ["KNOCKOUT_V2", KNOCKOUT_DEFAULTS, { strikes: 3 }],
@@ -1909,5 +1938,37 @@ describe("the settings of the games", () => {
     const wire = toWireConfig(key, { ...preset, ...defaults } as never);
     expect(RULESET_CONFIGS[key].safeParse(wire).success).toBe(true);
     expect(RULESET_CONFIGS[key].safeParse({}).success).toBe(false);
+  });
+});
+
+describe("the cards of BINGO_DARTS_V2", () => {
+  const parse = (cards: number[][]) =>
+    RULESET_CONFIGS.BINGO_DARTS_V2.safeParse({ cards, order: "ANY" }).success;
+  const card = [1, 2, 3, 4, 5];
+
+  it("takes different cards and the same card for all", () => {
+    expect(parse([card, [6, 7, 8, 9, 10]])).toBe(true);
+    expect(parse([card, card, card])).toBe(true);
+  });
+
+  it.each([
+    [
+      "a number twice on a card",
+      [
+        [1, 1, 3, 4, 5],
+        [6, 7, 8, 9, 10],
+      ],
+    ],
+    ["cards of different sizes", [card, [6, 7, 8, 9, 10, 11]]],
+    ["cards that overlap", [card, [5, 6, 7, 8, 9]]],
+    [
+      "a card of four",
+      [
+        [1, 2, 3, 4],
+        [6, 7, 8, 9],
+      ],
+    ],
+  ])("refuses %s", (_name, cards) => {
+    expect(parse(cards)).toBe(false);
   });
 });

@@ -3,8 +3,9 @@
  * Battleship Darts' fleet panel inside the thrower's seat card (`rows` slot),
  * so the visual board keeps its full size: `fleetLabel()` as the eyebrow
  * (ships afloat in the fleet under attack), one chip per ship type from
- * `shipChips()` with one pip per ship of that type, lit while afloat (tap once for a hit, twice for a
- * sink, again to clear; a type all sunk is struck off) and the caption from
+ * `shipChips()` with one pip per ship of that type the fleet holds, lit while
+ * afloat (tap once for a hit, twice for a
+ * sink, again to clear; a type all sunk, or not in the fleet, is struck off) and the caption from
  * `fleetCaption()`; pulse skeletons until the state folds.
  */
 const SHIPS = [
@@ -35,10 +36,12 @@ const chipClass = (index: number) =>
         @click={`state() && tapShip(shipChips()[${index}].ship)`}
       >
         <span>{label}</span>
-        <span class="flex gap-1">
+        <span class="flex h-1 gap-1">
           {Array.from({ length: count }, (_, pip) => (
             <span
               class="h-1 w-3 rounded-full bg-current"
+              x-cloak
+              x-show={`!state() || shipChips()[${index}].count > ${pip}`}
               :class={`!state() || shipChips()[${index}].afloat > ${pip} ? 'opacity-80' : 'opacity-20'`}
             />
           ))}

@@ -1,13 +1,20 @@
-import type { SeatFact, Seated, WarfareSnapshot } from "@lib/types";
+import { WARFARE_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  SeatFact,
+  WarfareEngineConfig,
+  WarfareV2Snapshot,
+} from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   ELIMINATION_VISIT_SPEC,
   foldEliminationRace,
 } from "./elimination-kernel.module";
+import { NUMBER_RING_MARKS } from "./marks-close.module";
 import type { DartGameSpec, EliminationRules } from "./interfaces";
 import type {
   DartObservation,
@@ -16,6 +23,11 @@ import type {
   WarfareExt,
   WarfareState,
 } from "./types";
+
+/** A config's rules: V1 plays the defaults. */
+export const warfareRulesOf = (
+  config: WarfareEngineConfig,
+): WarfareV2Snapshot => ({ ...WARFARE_DEFAULTS, ...config });
 
 type Army = WarfareExt["army"];
 
@@ -39,59 +51,66 @@ function armyOf(
   return playerArmy === "TOP" ? "BOTTOM" : "TOP";
 }
 
-/** The seat whose live soldier `dart` hits, or null (a bull, a miss, an eliminated number). */
-function soldierHit(
-  seats: readonly EliminationSeat<WarfareExt>[],
-  dart: DartObservation,
-) {
-  const n = dart.hitTargetNumber;
-  if (dart.hitZoneKey === "MISS" || n === null) return null;
-  return seats.find((seat) => seat.ext.alive.includes(n)) ?? null;
+/** The lives a dart takes under `rules`: none off the counting rings, else one with a one-life army, or its ring's worth (single 1, double 2, treble 3). */
+export function warfareHit(
+  dart: Pick<DartObservation, "hitZoneKey">,
+  { lives, hits }: Pick<WarfareV2Snapshot, "lives" | "hits">,
+): number {
+  const worth = NUMBER_RING_MARKS[dart.hitZoneKey] ?? 0;
+  if (hits === "DOUBLE_TREBLE" && worth < 2) return 0;
+  return lives === 1 ? Math.min(1, worth) : worth;
+}
+
+/** An army after `taken` lives come off soldier `n`; at zero the soldier falls. */
+function wound(ext: WarfareExt, n: number, taken: number): WarfareExt {
+  const left = ext.lives[n] - taken;
+  return {
+    ...ext,
+    lives: { ...ext.lives, [n]: Math.max(0, left) },
+    alive: left > 0 ? ext.alive : ext.alive.filter((soldier) => soldier !== n),
+  };
 }
 
 /**
- * One dart (`warfare.md` §Eliminating soldiers): a hit on a live soldier in
- * any ring eliminates it, the enemy's as a take, the thrower's own as
- * friendly fire; every dart counts as thrown.
+ * One dart (`warfare.md` §Eliminating soldiers): a counting hit on a live
+ * soldier takes its lives; a fallen enemy is a take, a fallen soldier of the
+ * thrower's own friendly fire. Every dart counts as thrown.
  */
 function warfareDart(
+  rules: WarfareV2Snapshot,
   thrower: EliminationSeat<WarfareExt>,
   seats: readonly EliminationSeat<WarfareExt>[],
   dart: DartObservation,
 ) {
   const ext = { ...thrower.ext, darts: thrower.ext.darts + 1 };
-  const owner = soldierHit(seats, dart);
-  const n = dart.hitTargetNumber;
-  if (!owner || n === null)
+  const n = dart.hitTargetNumber ?? 0;
+  const taken = warfareHit(dart, rules);
+  const owner = seats.find((seat) => seat.ext.alive.includes(n));
+  if (!owner || taken === 0)
     return [{ participantRef: thrower.participantRef, ext }];
-  if (owner.participantRef === thrower.participantRef) {
-    const alive = ext.alive.filter((soldier) => soldier !== n);
+  const own = owner.participantRef === thrower.participantRef;
+  const army = wound(own ? ext : owner.ext, n, taken);
+  const fallen = army.alive.includes(n) ? 0 : 1;
+  if (own) {
+    const friendlyFire = ext.friendlyFire + fallen;
     return [
-      {
-        participantRef: thrower.participantRef,
-        ext: { ...ext, alive, friendlyFire: ext.friendlyFire + 1 },
-      },
+      { participantRef: owner.participantRef, ext: { ...army, friendlyFire } },
     ];
   }
   return [
-    {
-      participantRef: owner.participantRef,
-      ext: {
-        ...owner.ext,
-        alive: owner.ext.alive.filter((soldier) => soldier !== n),
-      },
-    },
+    { participantRef: owner.participantRef, ext: army },
     {
       participantRef: thrower.participantRef,
-      ext: { ...ext, taken: ext.taken + 1 },
+      ext: { ...ext, taken: ext.taken + fallen },
     },
   ];
 }
 
-/** Warfare V1 as Elimination rules: armies in `ext`; the seat whose army is emptied loses. */
+/** Warfare as Elimination rules: armies in `ext`; the seat whose army is emptied loses. */
 function warfareRules(
-  config: Seated<WarfareSnapshot>,
+  config: WarfareEngineConfig,
 ): EliminationRules<WarfareExt> {
+  const rules = warfareRulesOf(config);
   return {
     startingLives: 1,
     initExt: (_seat, index) => {
@@ -99,12 +118,15 @@ function warfareRules(
       return {
         army,
         alive: [...ARMIES[army]],
+        lives: Object.fromEntries(
+          ARMIES[army].map((soldier) => [soldier, rules.lives]),
+        ),
         taken: 0,
         friendlyFire: 0,
         darts: 0,
       };
     },
-    onDart: warfareDart,
+    onDart: (thrower, seats, dart) => warfareDart(rules, thrower, seats, dart),
     decidedWinner: (seats) => {
       const fallen = seats.find((seat) => seat.ext.alive.length === 0);
       return fallen
@@ -117,7 +139,7 @@ function warfareRules(
 /** Folds the whole fact log into Warfare's state via the Elimination kernel. */
 export function foldWarfareState(
   facts: EngineFacts,
-  config: Seated<WarfareSnapshot>,
+  config: WarfareEngineConfig,
 ): WarfareState {
   return foldEliminationRace(
     facts.turns,
@@ -131,19 +153,11 @@ export function foldWarfareState(
  * Warfare's rules for the dart engine shell over one `SHARED` stage
  * (`warfare.md`): up to three darts a visit, closed early when an army falls.
  */
-const warfareSpec: DartGameSpec<Seated<WarfareSnapshot>, WarfareState> = {
+const warfareSpec: DartGameSpec<WarfareEngineConfig, WarfareState> = {
   rulesetVersionKey: "WARFARE_V1",
+  rulesetVersionKeys: ["WARFARE_V2"],
   ...ELIMINATION_VISIT_SPEC,
   fold: foldWarfareState,
-  /** A dart ends the game when it takes an army's last soldier, enemy or own. */
-  wouldComplete: (state, observation) => {
-    if (state.status !== "IN_PROGRESS") return false;
-    const n = observation.hitTargetNumber;
-    if (observation.hitZoneKey === "MISS" || n === null) return false;
-    return state.seats.some(
-      (seat) => seat.alive.length === 1 && seat.alive[0] === n,
-    );
-  },
 };
 
 /** Warfare engine (Pattern 18), built by the dart engine shell on the Elimination kernel. */
@@ -155,3 +169,4 @@ export const warfareEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(warfareEngineFactory);
+registerLaterVersions(warfareSpec, WarfareEngine);

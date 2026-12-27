@@ -5,11 +5,11 @@ import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 import SettingLabel from "./SettingLabel.astro";
 
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+
 // Data
-const races = [
-  { value: "250", label: "Short track, 250" },
-  { value: "500", label: "Indy, 500" },
-];
+const races = choices({ 250: "Short track, 250", 500: "Indy, 500" });
 const pitStops = [
   { value: "BULL", label: "Either bull" },
   ...Array.from({ length: 20 }, (_, index) => ({
@@ -21,11 +21,11 @@ const rules = {
   title: "Indy 500 rules",
   description:
     "Count up from 0 to the finish, scoring every dart as it lands. Reach or pass a pit stop and you owe it: from your next visit only the pit stop target counts, and that hit scores nothing. A dart that would pass the finish busts the visit and undoes it, pit stop included. The dart on exactly the finish wins. 1v1 against a guest.",
-  facts: [
-    { label: "Win", value: "Land on the finish exactly" },
-    { label: "Pit stop", value: "Scores nothing" },
-    { label: "Overshoot", value: "Bust, the visit is undone" },
-  ],
+  facts: factRows({
+    Win: "Land on the finish exactly",
+    "Pit stop": "Scores nothing",
+    Overshoot: "Bust, the visit is undone",
+  }),
 };
 ---
 

@@ -167,17 +167,24 @@ import type {
   HighAndLowSnapshot,
   HighAndLowV2Snapshot,
   ShootOutSnapshot,
+  ShootOutV2Snapshot,
   ScramSnapshot,
+  ScramV2Snapshot,
   SteeplechaseSnapshot,
   SteeplechaseV2Snapshot,
   MulliganSnapshot,
+  MulliganV2Snapshot,
   BingoDartsSnapshot,
+  BingoDartsV2Snapshot,
   ShoveHapennySnapshot,
+  ShoveHapennyV2Snapshot,
   NoughtsAndCrossesSnapshot,
+  NoughtsAndCrossesV2Snapshot,
   BowlsDartsSnapshot,
   LawnDartsSnapshot,
   SnookerDartsSnapshot,
   BattleshipDartsSnapshot,
+  BattleshipDartsV2Snapshot,
   NeighboursSnapshot,
   NeighboursV2Snapshot,
   TennisDartsSnapshot,
@@ -187,10 +194,12 @@ import type {
   Indy500Snapshot,
   Indy500V2Snapshot,
   CastleSnapshot,
+  CastleV2Snapshot,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
   FootballDartsSnapshot,
   WarfareSnapshot,
+  WarfareV2Snapshot,
   GoldHuntSnapshot,
   GoldHuntV2Snapshot,
   GolfDartsSnapshot,
@@ -201,6 +210,7 @@ import type {
   FollowTheLeaderSnapshot,
   FollowTheLeaderV2Snapshot,
   PrisonerSnapshot,
+  PrisonerV2Snapshot,
   SinglesSnapshot,
   SinglesV2Snapshot,
   SinglesV3Snapshot,
@@ -222,8 +232,12 @@ import type {
 } from "./rulesets/types";
 import type {
   ACE_DEFAULTS,
+  BINGO_DARTS_DEFAULTS,
   BULL_500_DEFAULTS,
+  CASTLE_DEFAULTS,
   GOLD_HUNT_DEFAULTS,
+  MULLIGAN_DEFAULTS,
+  WARFARE_DEFAULTS,
 } from "./rulesets/default-settings";
 
 export * from "./rulesets/types";
@@ -914,30 +928,40 @@ export type KnockoutSetupContext = SettingsSetupContext<KnockoutV2Snapshot>;
 /** High and Low setup: the lives and the equal-score rule; Start needs one to three guests seated (two to four seats). */
 export type HighAndLowSetupContext = SettingsSetupContext<HighAndLowV2Snapshot>;
 
-/** Shoot Out setup: every rule locked; Start needs one to three guests seated (two to four seats). */
-export type ShootOutSetupContext = GotchaSetupContext;
+/** Shoot Out setup: whether the bull is in play; Start needs one to three guests seated (two to four seats). */
+export type ShootOutSetupContext = SettingsSetupContext<ShootOutV2Snapshot>;
 
-/** Scram setup: every rule locked; Start needs a guest seated, and the seat that throws first is the first Stopper. */
-export type ScramSetupContext = GotchaSetupContext;
+/** Scram setup: the targets, the marks to close and the closing order; Start needs a guest seated. */
+export type ScramSetupContext = SettingsSetupContext<ScramV2Snapshot>;
 
 /** Steeplechase setup: the fences, the clearing single, the visits per number and the finish; Start needs one to three guests seated (two to four seats). */
 export type SteeplechaseSetupContext =
   SettingsSetupContext<SteeplechaseV2Snapshot>;
 
 /** Mulligan setup: the six numbers in closing order, all different; Start needs one to three guests seated (two to four seats). */
-export type MulliganSetupContext = GotchaSetupContext & {
+export type MulliganSetupContext = SettingsSetupContext<
+  typeof MULLIGAN_DEFAULTS
+> & {
   numbers: number[];
   numbersValid(): boolean;
 };
 
 /** Bingo Darts setup: Start needs one to three guests seated (two to four seats); the cards are dealt at Start. */
-export type BingoDartsSetupContext = GotchaSetupContext;
+export type BingoDartsSetupContext = SettingsSetupContext<
+  typeof BINGO_DARTS_DEFAULTS
+> & {
+  cardDeal: "DIFFERENT" | "SAME";
+  cardSize: number;
+  cardLimit(): number;
+};
 
-/** Shove Ha'penny setup: Start needs exactly one guest seated (two seats), in setup order. */
-export type ShoveHapennySetupContext = GotchaSetupContext;
+/** Shove Ha'penny setup: the beds and the surplus rule; Start needs a guest seated. */
+export type ShoveHapennySetupContext =
+  SettingsSetupContext<ShoveHapennyV2Snapshot>;
 
-/** Noughts and Crosses setup: Start needs exactly one guest seated (two seats), in setup order. */
-export type NoughtsAndCrossesSetupContext = GotchaSetupContext;
+/** Noughts and Crosses setup: the grid; Start needs a guest seated. */
+export type NoughtsAndCrossesSetupContext =
+  SettingsSetupContext<NoughtsAndCrossesV2Snapshot>;
 
 /** Bowls Darts setup: Start needs exactly one guest seated (two seats), in setup order; `target` is the score to reach. */
 export type BowlsDartsSetupContext = GotchaSetupContext & {
@@ -950,8 +974,9 @@ export type LawnDartsSetupContext = GotchaSetupContext;
 /** Snooker Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
 export type SnookerDartsSetupContext = GotchaSetupContext;
 
-/** Battleship Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
-export type BattleshipDartsSetupContext = GotchaSetupContext;
+/** Battleship Darts setup: the fleet; Start needs a guest seated. */
+export type BattleshipDartsSetupContext =
+  SettingsSetupContext<BattleshipDartsV2Snapshot>;
 
 /** Neighbours setup: solo or up to three guests, in setup order, and the bulls rule. */
 export type NeighboursSetupContext = SettingsSetupContext<NeighboursV2Snapshot>;
@@ -1626,7 +1651,9 @@ export type HareAndHoundsSetupContext = GotchaSetupContext;
 export type FootballDartsSetupContext = GotchaSetupContext;
 
 /** Warfare setup: the player's army is chosen; Start needs a guest seated. */
-export type WarfareSetupContext = GotchaSetupContext & {
+export type WarfareSetupContext = SettingsSetupContext<
+  typeof WARFARE_DEFAULTS
+> & {
   playerArmy: "TOP" | "BOTTOM";
 };
 
@@ -1647,7 +1674,9 @@ export type BowlingDartsSetupContext = GotchaSetupContext & {
 export type DolfSetupContext = GotchaSetupContext;
 
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
-export type CastleSetupContext = SeatNumbersSetupContext;
+export type CastleSetupContext = SeatNumbersSetupContext & {
+  settings: typeof CASTLE_DEFAULTS;
+};
 
 /** Fives setup: Start needs a guest seated (the setup screens seat one guest). */
 export type FivesSetupContext = SettingsSetupContext<FivesV2Snapshot>;
@@ -1659,10 +1688,8 @@ export type AceSetupContext = SettingsSetupContext<typeof ACE_DEFAULTS>;
 export type FollowTheLeaderSetupContext =
   SettingsSetupContext<FollowTheLeaderV2Snapshot>;
 
-/** Prisoner setup: Start needs a guest seated. */
-export type PrisonerSetupContext = PresetSetupContext & {
-  canStart(): boolean;
-};
+/** Prisoner setup: the ring that moves a seat on; Start needs a guest seated. */
+export type PrisonerSetupContext = SettingsSetupContext<PrisonerV2Snapshot>;
 
 /** One seat's Killer result: its number, lives left and taken, darts to become killer (null if never) and whether it went out. */
 export type KillerSeatResult = {
@@ -1984,6 +2011,7 @@ export type MulliganSeatResult = {
   reached: string;
   closed: number;
   marks: number;
+  marksToClose: number;
   status: "IN_PROGRESS" | "FINISHED";
   darts: number;
   hits: number;
@@ -2017,6 +2045,7 @@ export type BingoDartsSeatResult = {
   marks: number;
   darts: number;
   status: "IN_PROGRESS" | "COMPLETE";
+  size: number;
 };
 
 /** One standings row on the Bingo Darts results sheet: furthest first, with `closedLabel` (`4/5`) and `marksLabel` (`13/15`). */
@@ -2040,6 +2069,7 @@ export type ShoveHapennySeatResult = {
   gifted: number;
   lost: number;
   darts: number;
+  beds: number;
 };
 
 /** One standings row on the Shove Ha'penny results sheet: furthest first, with `closedLabel` (`7/9`) and `marksLabel` (`24/27`). */
@@ -2332,7 +2362,7 @@ export type PrisonerLodgedEntry = { number: number; count: number };
 
 /** Alpine context of the Prisoner play page: play lifecycle plus board entry, per-seat labels and the lodged list. */
 export type PrisonerPlayContext = PlayLifecycleContext<
-  PrisonerSnapshot,
+  PrisonerSnapshot | PrisonerV2Snapshot,
   PrisonerEngine,
   PrisonerResultsSnapshot
 > & {
@@ -2582,13 +2612,14 @@ export interface ShootOutPlayContext
   extends
     NumberBullMissRaceContext<
       ShootOutPlayContext,
-      ShootOutSnapshot,
+      ShootOutSnapshot | ShootOutV2Snapshot,
       ShootOutEngine,
       ShootOutResultsSnapshot,
       ShootOutState
     >,
     SeatLabelReadouts<ShootOutPlayContext, "total" | "visit" | "closed"> {
   openCountLabel(this: ShootOutPlayContext): string;
+  bullInPlay(this: ShootOutPlayContext): boolean;
   multiplierCaption(this: ShootOutPlayContext): string;
   isOpen(this: ShootOutPlayContext, number: number): boolean;
   previewSegments(this: ShootOutPlayContext): GamePreviewSegment[];
@@ -2600,7 +2631,7 @@ export interface ScramPlayContext
   extends
     NumberBullMissRaceContext<
       ScramPlayContext,
-      ScramSnapshot,
+      ScramSnapshot | ScramV2Snapshot,
       ScramEngine,
       ScramResultsSnapshot,
       ScramState
@@ -2609,6 +2640,7 @@ export interface ScramPlayContext
   openCountLabel(this: ScramPlayContext): string;
   rolesCaption(this: ScramPlayContext): string;
   isOpen(this: ScramPlayContext, target: number): boolean;
+  marksOn(this: ScramPlayContext, target: number): number;
   previewSegments(this: ScramPlayContext): GamePreviewSegment[];
   standings(this: ScramPlayContext): ScramStanding[];
 }
@@ -2639,12 +2671,13 @@ export interface MulliganPlayContext
   extends
     NumberBullMissRaceContext<
       MulliganPlayContext,
-      MulliganSnapshot,
+      MulliganSnapshot | MulliganV2Snapshot,
       MulliganEngine,
       MulliganResultsSnapshot,
       MulliganState
     >,
     SeatLabelReadouts<MulliganPlayContext, "target" | "marks" | "closed"> {
+  marksToClose(this: MulliganPlayContext): number;
   targetCaption(this: MulliganPlayContext): string;
   ladder(this: MulliganPlayContext): MulliganLadderCell[];
   previewSegments(this: MulliganPlayContext): GamePreviewSegment[];
@@ -2656,7 +2689,7 @@ export interface BingoDartsPlayContext
   extends
     NumberBullMissRaceContext<
       BingoDartsPlayContext,
-      BingoDartsSnapshot,
+      BingoDartsSnapshot | BingoDartsV2Snapshot,
       BingoDartsEngine,
       BingoDartsResultsSnapshot,
       BingoDartsState
@@ -2674,7 +2707,7 @@ export interface ShoveHapennyPlayContext
   extends
     NumberBullMissRaceContext<
       ShoveHapennyPlayContext,
-      ShoveHapennySnapshot,
+      ShoveHapennySnapshot | ShoveHapennyV2Snapshot,
       ShoveHapennyEngine,
       ShoveHapennyResultsSnapshot,
       ShoveHapennyState
@@ -2724,7 +2757,7 @@ export interface NoughtsAndCrossesPlayContext
   extends
     NumberBullMissRaceContext<
       NoughtsAndCrossesPlayContext,
-      NoughtsAndCrossesSnapshot,
+      NoughtsAndCrossesSnapshot | NoughtsAndCrossesV2Snapshot,
       NoughtsAndCrossesEngine,
       NoughtsAndCrossesResultsSnapshot,
       NoughtsAndCrossesState
@@ -2860,6 +2893,7 @@ export interface NeighboursPlayContext
 export type BattleshipShipChip = {
   ship: BattleshipShipKey;
   label: string;
+  count: number;
   afloat: number;
   state: "hit" | "sunk" | "open" | "gone";
 };
@@ -2869,7 +2903,7 @@ export interface BattleshipDartsPlayContext
   extends
     NumberBullMissRaceContext<
       BattleshipDartsPlayContext,
-      BattleshipDartsSnapshot,
+      BattleshipDartsSnapshot | BattleshipDartsV2Snapshot,
       BattleshipDartsEngine,
       BattleshipDartsResultsSnapshot,
       BattleshipDartsState
@@ -3017,7 +3051,7 @@ export interface WarfarePlayContext
   extends
     NumberBullMissRaceContext<
       WarfarePlayContext,
-      WarfareSnapshot,
+      WarfareSnapshot | WarfareV2Snapshot,
       WarfareEngine,
       WarfareResultsSnapshot,
       WarfareState
@@ -3090,11 +3124,16 @@ export interface DolfPlayContext
 /** Alpine context of the Castle play page: play lifecycle, ring and tap handlers, starter-step state. */
 export interface CastlePlayContext
   extends
-    PlayLifecycleContext<CastleSnapshot, CastleEngine, CastleResultsSnapshot>,
+    PlayLifecycleContext<
+      CastleSnapshot | CastleV2Snapshot,
+      CastleEngine,
+      CastleResultsSnapshot
+    >,
     NumberBullMissPlayMethods<CastlePlayContext>,
     SeatLabelReadouts<CastlePlayContext, "bricks" | "number" | "toWin"> {
   playAgainStarter: 0 | 1 | null;
   state(this: CastlePlayContext): CastleState | null;
+  rules(this: CastlePlayContext): typeof CASTLE_DEFAULTS;
 }
 
 /** Alpine context of the Ace play page: play lifecycle plus starter-step state. */

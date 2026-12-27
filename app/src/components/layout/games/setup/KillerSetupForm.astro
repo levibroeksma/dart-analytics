@@ -1,10 +1,16 @@
 ---
 // Components
 import SeatNumbersSetupForm from "./SeatNumbersSetupForm.astro";
+
+// Data
+const rules = {
+  title: "Killer rules",
+  description:
+    "Each player picks a number. Hit your own double to become a Killer, then hit an opponent's double to take one of their three lives. Hit your own double again and you lose Killer status. Last player standing wins. 1v1 against a guest. Locked rules.",
+};
 ---
 
 <SeatNumbersSetupForm
   title="Killer"
-  rulesTitle="Killer rules"
-  rulesDescription="Each player picks a number. Hit your own double to become a Killer, then hit an opponent's double to take one of their three lives. Hit your own double again and you lose Killer status. Last player standing wins. 1v1 against a guest. Locked rules."
+  rules={rules}
 />

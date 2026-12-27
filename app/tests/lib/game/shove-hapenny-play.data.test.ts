@@ -131,6 +131,7 @@ describe("shoveHapennyPlay readouts", () => {
       gifted: 2,
       lost: 0,
       darts: 30,
+      beds: 9,
     });
     const ctx = contextAfter([], {
       status: "COMPLETE",

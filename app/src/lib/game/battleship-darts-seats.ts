@@ -5,7 +5,7 @@ import type {
 } from "@lib/types";
 import type { BattleshipDartsSeatState } from "@modules/types";
 
-/** Stored result rows as standings: more ships sunk first (the winner sank all eight). `names` follow the stored seat order. */
+/** Stored result rows as standings: more ships sunk first (the winner sank the whole fleet). `names` follow the stored seat order. */
 export const battleshipDartsStandings = (
   rows: readonly BattleshipDartsSeatResult[],
   names: readonly string[],

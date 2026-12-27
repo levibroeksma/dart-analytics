@@ -1,6 +1,6 @@
 # Noughts and Crosses
 
-Current version: V1 (shipped 2026-12-19)
+Current version: V2 (shipped 2026-12-27)
 Game type: `NOUGHTS_AND_CROSSES`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -24,7 +24,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Win: Three in a row — row, column or diagonal | V1 | All | |
 | Draw: all nine claimed, no line | V1 | All | |
 | Handicap Noughts and Crosses | V2+ | 1v1 | Wanted, unscheduled: each side needs its own targets, a second grid per side the config cannot express |
-| All-Doubles or All-Trebles | V2+ | All | Wanted, unscheduled: another grid, so it depends on Custom grid |
+| All-Doubles or All-Trebles | V2 | All | Shipped 2026-12-27 (D0686): the grid is a setting with three fixed layouts; it does not need Custom grid |
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |
 
@@ -59,9 +59,9 @@ claimed with no line is a draw.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats, one per side | Shown, locked |
-| Grid | Preset grid (below) | Shown, locked |
-| First thrower | Seat 1 | Shown, locked |
+| Players | 2 seats, one per side | Rules card |
+| Grid | Mixed: the preset grid (below) | Editable: mixed, doubles or trebles (V2) |
+| First thrower | Seat 1 | Rules card |
 
 Preset grid, the source's example:
 
@@ -88,6 +88,12 @@ Up to **three darts**, then play passes to the other side.
   square, or in no square's bed, does nothing.
 - One visit may claim several squares.
 
+### Settings
+
+- **All-Doubles or All-Trebles** — the same nine squares with every outer square
+  a double, or every one a treble. The numbers stay where they are in the preset
+  grid (9, 14, 2, 5, 17, 6, 7, 1) and the centre is always the inner bull.
+
 ### Ends when
 
 - A side holds **three in a row** — a row, a column or a diagonal — and wins.
@@ -104,8 +110,6 @@ Winner or draw, the final grid, and each side's darts thrown.
 - **Custom grid** — the sides agree the eight outer targets at setup.
 - **Handicap Noughts and Crosses** — easier targets for the weaker side,
   harder for the stronger.
-- **All-Doubles or All-Trebles** — every outer square a double, or every one a
-  treble.
 
 ### Match structure
 
@@ -144,7 +148,7 @@ V1 is built on this shape (2026-12-19), hand-written on the dart engine shell
 | **Draw** | V1 | All nine squares claimed, no line |
 | **Custom grid** | V2+ | Outer targets agreed at setup |
 | **Handicap Noughts and Crosses** | V2+ | Different targets per side by ability |
-| **All-Doubles or All-Trebles** | V2+ | Outer squares all doubles, or all trebles |
+| **All-Doubles or All-Trebles** | V2 | Outer squares all doubles, or all trebles |
 | **Teams** | Deferred | More than one seat per side |
 
 ## Open questions

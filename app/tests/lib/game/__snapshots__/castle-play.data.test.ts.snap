@@ -50,6 +50,7 @@ exports[`castlePlay > keeps its keys, in order, with no shared per-instance stat
   "playAgain()",
   "state()",
   "subtitle()",
+  "rules()",
   "bricksLabelFor()",
   "bricksLabel()",
   "numberLabelFor()",

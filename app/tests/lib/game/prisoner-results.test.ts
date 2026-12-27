@@ -50,12 +50,16 @@ const NAMES = [
 ];
 
 describe("prisonerTargetText", () => {
+  it("names the double when that ring moves a seat on", () => {
+    expect(prisonerTargetText(7, "DOUBLE")).toBe("Double 7");
+  });
+
   it("names the outer number", () => {
-    expect(prisonerTargetText(7)).toBe("Outer 7");
+    expect(prisonerTargetText(7, "OUTER_SINGLE")).toBe("Outer 7");
   });
 
   it("reads Done once 20 is completed", () => {
-    expect(prisonerTargetText(21)).toBe("Done");
+    expect(prisonerTargetText(21, "OUTER_SINGLE")).toBe("Done");
   });
 });
 
@@ -120,7 +124,11 @@ describe("prisonerWonByLabel", () => {
 
 describe("prisonerResultRows", () => {
   it("builds one row per seat with winner flag", () => {
-    const rows = prisonerResultRows(prisonerResultsSnapshot(state()), NAMES);
+    const rows = prisonerResultRows(
+      prisonerResultsSnapshot(state()),
+      NAMES,
+      "OUTER_SINGLE",
+    );
     expect(rows).toEqual([
       {
         name: "Ann",
@@ -147,13 +155,18 @@ describe("prisonerResultRows", () => {
     const rows = prisonerResultRows(
       prisonerResultsSnapshot(state({ winningSideKey: null, wonBy: null })),
       NAMES,
+      "OUTER_SINGLE",
     );
     expect(rows.every((row) => !row.winner)).toBe(true);
   });
 
   it("falls back to the ref and is empty without a snapshot", () => {
-    const rows = prisonerResultRows(prisonerResultsSnapshot(state()), []);
+    const rows = prisonerResultRows(
+      prisonerResultsSnapshot(state()),
+      [],
+      "OUTER_SINGLE",
+    );
     expect(rows[0].name).toBe("p1");
-    expect(prisonerResultRows(null, NAMES)).toEqual([]);
+    expect(prisonerResultRows(null, NAMES, "OUTER_SINGLE")).toEqual([]);
   });
 });

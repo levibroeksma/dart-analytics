@@ -57,6 +57,7 @@ import {
 } from "@modules/game/singles-training.engine.module";
 import type {
   AroundTheClockEngineConfig,
+  PrisonerEngineConfig,
   DoublesTrainingSnapshot,
   GameTypeKey,
 } from "@lib/types";
@@ -1163,7 +1164,7 @@ const FOLLOW_THE_LEADER: ReplayPresenter = {
  * darts held.
  */
 const PRISONER: ReplayPresenter = {
-  turn({ turn, before, after }) {
+  turn({ turn, before, after }, snapshot) {
     return [
       valueCell(
         "Darts",
@@ -1175,6 +1176,7 @@ const PRISONER: ReplayPresenter = {
           before as PrisonerState,
           turn.participantRef,
           observationsOf(turn),
+          snapshot as unknown as PrisonerEngineConfig,
         ).join(", "),
       ),
     ];

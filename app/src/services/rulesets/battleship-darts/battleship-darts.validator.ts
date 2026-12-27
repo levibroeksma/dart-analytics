@@ -1,6 +1,12 @@
-import { BattleshipDartsConfig } from "@lib/types";
-import type { RulesetValidator } from "@services/interfaces";
-import { createBandedBoardValidator } from "../three-dart.validator";
+import { BattleshipDartsConfig, BattleshipDartsV2Config } from "@lib/types";
+import { bandedBoardVersions } from "../three-dart.validator";
+
+const versionValidator = bandedBoardVersions({
+  label: "Battleship Darts",
+  dartlessIssue: (clientKey) =>
+    `turn ${clientKey} must carry dart rows — every Battleship Darts visit is 1 to 3 darts`,
+  maxDartsPerTurn: 3,
+});
 
 /**
  * Battleship Darts: board capture only, since the fleet tells the large and
@@ -8,11 +14,9 @@ import { createBandedBoardValidator } from "../three-dart.validator";
  * each carrying the defender's declared result. Hits, sinks and the winner
  * are derived on read.
  */
-export const battleshipDartsValidator: RulesetValidator =
-  createBandedBoardValidator({
-    label: "Battleship Darts",
-    configSchema: BattleshipDartsConfig,
-    dartlessIssue: (clientKey) =>
-      `turn ${clientKey} must carry dart rows — every Battleship Darts visit is 1 to 3 darts`,
-    maxDartsPerTurn: 3,
-  });
+export const battleshipDartsValidator = versionValidator(BattleshipDartsConfig);
+
+/** Battleship Darts V2: V1's batch rules with the fleet setting. */
+export const battleshipDartsV2Validator = versionValidator(
+  BattleshipDartsV2Config,
+);

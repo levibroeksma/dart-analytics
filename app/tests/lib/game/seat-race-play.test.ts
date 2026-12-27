@@ -257,10 +257,11 @@ describe("seatJudgedPreview", () => {
         },
       },
     });
-    expect(judge).toHaveBeenCalledWith({ participantRef: "p1", seen: 1 }, [
-      dart,
-      dart,
-    ]);
+    expect(judge).toHaveBeenCalledWith(
+      { participantRef: "p1", seen: 1 },
+      [dart, dart],
+      {},
+    );
     expect(segments.map((each) => each.status)).toEqual([
       "hit",
       "miss",
@@ -380,7 +381,7 @@ describe("stopKeyActions", () => {
 describe("throwerMarksBar", () => {
   const seat = { participantRef: "p2", sideKey: "B", marks: [3, 1, 0] };
   const bar = throwerMarksBar<typeof seat>({
-    size: 3,
+    loading: 3,
     what: "beds",
     closed: (each) => each.marks.filter((marks) => marks >= 3).length,
     cellLabel: (_each, index) => String(index + 1),

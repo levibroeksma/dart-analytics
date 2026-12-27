@@ -20,6 +20,7 @@ const row = (
   gifted: 1,
   lost: 0,
   darts: 12,
+  beds: 9,
 });
 
 describe("Shove Ha'penny seats", () => {
@@ -48,6 +49,7 @@ describe("Shove Ha'penny seats", () => {
       gifted: 4,
       lost: 1,
       darts: 9,
+      beds: 9,
     });
   });
 

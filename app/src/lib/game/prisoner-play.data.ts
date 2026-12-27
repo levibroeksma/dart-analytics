@@ -11,9 +11,9 @@ import {
   playUndoVisit,
   playUploadAndCompleteSession,
   playVisitMarkers,
-  resumeGameEngine,
+  replayedVersion,
+  resumePlayVersion,
   runPlayAgain,
-  variantsPlayAgain,
 } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
@@ -25,8 +25,10 @@ import {
 import {
   PrisonerEngine,
   foldPrisonerState,
+  prisonerRulesOf,
 } from "@modules/game/prisoner.engine.module";
-import type { RulesetVersionKey } from "@lib/types";
+import { PRISONER_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { PrisonerSnapshot, PrisonerV2Snapshot } from "@lib/types";
 import type {
   DartObservation,
   PrisonerSeatState,
@@ -41,7 +43,10 @@ import type {
 } from "./types";
 
 const GAME_TYPE_KEY = "PRISONER";
-const RULESET_VERSION_KEY: RulesetVersionKey = "PRISONER_V1";
+const VERSIONS = {
+  rulesetVersionKey: "PRISONER_V1",
+  settingsVersionKey: "PRISONER_V2",
+} as const;
 
 function seatOf(
   context: PrisonerPlayContext,
@@ -52,10 +57,11 @@ function seatOf(
     ?.seats.find((candidate) => candidate.participantRef === seatRef);
 }
 
-/** The banner text of a seat's target, e.g. `Outer 7`; `Done` once 20 is completed. */
-function targetText(seat: PrisonerSeatState): string {
-  return prisonerTargetText(seat.target);
-}
+/** The ring that moves a seat on in this game. */
+const advanceWithOf = (context: PrisonerPlayContext) => {
+  const config = context.$store.game.configSnapshot;
+  return (config ? prisonerRulesOf(config) : PRISONER_DEFAULTS).advanceWith;
+};
 
 /** `prisonerPlay`'s methods, group 1 of 2; each reads its instance through `this`. */
 const prisonerPlayMethods1 = {
@@ -81,7 +87,7 @@ const prisonerPlayMethods1 = {
 
   targetLabelFor(this: PrisonerPlayContext, seatRef: string): string {
     const seat = seatOf(this, seatRef);
-    return seat ? targetText(seat) : "";
+    return seat ? prisonerTargetText(seat.target, advanceWithOf(this)) : "";
   },
 
   targetLabel(this: PrisonerPlayContext): string {
@@ -89,7 +95,7 @@ const prisonerPlayMethods1 = {
     return state ? this.targetLabelFor(state.activeParticipantRef) : "";
   },
 
-  /** Play-header subtitle: `TARGET: Outer 7` for the active seat; blank before config loads. */
+  /** Play-header subtitle: `TARGET: Outer 7` or `TARGET: Double 7` for the active seat; blank before config loads. */
   subtitle(this: PrisonerPlayContext): string {
     const label = this.targetLabel();
     return joinSubtitle(label ? [`TARGET: ${label}`] : []);
@@ -199,7 +205,11 @@ const prisonerPlayMethods2 = {
   },
 
   resultRows(this: PrisonerPlayContext): PrisonerResultRow[] {
-    return prisonerResultRows(this.resultsSnapshot, this.$store.game.seats);
+    return prisonerResultRows(
+      this.resultsSnapshot,
+      this.$store.game.seats,
+      advanceWithOf(this),
+    );
   },
 
   back(this: PrisonerPlayContext) {
@@ -210,14 +220,17 @@ const prisonerPlayMethods2 = {
     return playAbandonAndExit(this);
   },
 
-  /** Replays the same preset, seating the chosen starter first. */
+  /** Replays the same version and settings, seating the chosen starter first. */
   playAgain(this: PrisonerPlayContext) {
+    const { key, buildOverrides } = replayedVersion<
+      PrisonerSnapshot | PrisonerV2Snapshot
+    >(this.$store.game.rulesetVersionKey, VERSIONS);
     return runPlayAgain(
       this,
       GAME_TYPE_KEY,
-      RULESET_VERSION_KEY,
+      key,
       (engine) => (engine instanceof PrisonerEngine ? engine : null),
-      variantsPlayAgain(RULESET_VERSION_KEY),
+      buildOverrides,
     );
   },
 };
@@ -255,9 +268,9 @@ export function prisonerPlay() {
     async init(this: PrisonerPlayContext) {
       self = this;
       await playInit(this, GAME_TYPE_KEY, (game) =>
-        resumeGameEngine(
+        resumePlayVersion(
           game,
-          RULESET_VERSION_KEY,
+          VERSIONS,
           (engine): engine is PrisonerEngine =>
             engine instanceof PrisonerEngine,
         ),

@@ -22,6 +22,7 @@ const row = (
   reached: "17",
   closed,
   marks,
+  marksToClose: 3,
   status,
   darts: 40,
   hits: 10,
@@ -41,6 +42,9 @@ describe("Mulligan seats", () => {
   });
 
   it("labels the current target", () => {
+    expect(mulliganReachedLabel({ status: "IN_PROGRESS", target: null })).toBe(
+      "Any",
+    );
     expect(mulliganReachedLabel({ status: "IN_PROGRESS", target: 9 })).toBe(
       "9",
     );
@@ -61,6 +65,8 @@ describe("Mulligan seats", () => {
         target: 9,
         closed: 3,
         marks: 2,
+        marksToClose: 3,
+        numberMarks: [3, 3, 3, 2, 0, 0],
         darts: 30,
         hits: 11,
         dartsInVisit: 0,
@@ -72,6 +78,7 @@ describe("Mulligan seats", () => {
       reached: "9",
       closed: 3,
       marks: 2,
+      marksToClose: 3,
       status: "IN_PROGRESS",
       darts: 30,
       hits: 11,

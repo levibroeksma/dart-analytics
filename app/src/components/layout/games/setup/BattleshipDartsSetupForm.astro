@@ -1,27 +1,36 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
 
 // Data
-// One guest, as `battleship-darts-seats.ts` (a prerendered form cannot import
-// that client module).
-const lockedRows = [
-  { label: "FLEET", value: "Eight ships, on paper" },
-  { label: "VISIT", value: "3 darts, then the calls" },
-  { label: "CALL", value: "Miss, hit or sunk, by ship" },
-  { label: "WIN", value: "Sink all eight first" },
-];
-const infoSection = {
+const fleets = choices({ FULL: "Full, 8 ships", SMALL: "Small, 6 ships" });
+const rules = {
   title: "Battleship Darts rules",
   description:
-    "Each player draws a fleet on paper over the board's segments (1 to 20: double, large single, treble, small single; no bulls): an Aircraft Carrier on the large singles of five neighbouring numbers, a Frigate on all four segments of one number, a Cruiser on the trebles of three neighbouring numbers, two Destroyers on the doubles of two neighbouring numbers, and three Submarines on one small single each. Take turns throwing three darts. Your opponent checks their fleet and calls each dart: miss, hit, or hit and sunk, naming the ship. Record each call by tapping the ship (once for a hit, twice for sunk) before tapping where the dart landed; no ship is a miss. A segment already hit, a bull or a dart off the board is a miss. Sink all eight ships first to win. 1v1 against a guest.",
+    "Each player draws a fleet on paper over the board's segments (1 to 20: double, large single, treble, small single; no bulls): an Aircraft Carrier on the large singles of five neighbouring numbers, a Frigate on all four segments of one number, a Cruiser on the trebles of three neighbouring numbers, two Destroyers on the doubles of two neighbouring numbers, and three Submarines on one small single each. The small fleet has no Carrier and one Destroyer. Take turns throwing three darts. Your opponent checks their fleet and calls each dart: miss, hit, or hit and sunk, naming the ship. Record each call by tapping the ship (once for a hit, twice for sunk) before tapping where the dart landed; no ship is a miss. A segment already hit, a bull or a dart off the board is a miss. Sink the whole fleet first to win. 1v1 against a guest.",
+  facts: factRows({
+    Fleet: "Drawn on paper",
+    Visit: "Three darts, then the calls",
+    Call: "Miss, hit or sunk, by ship",
+    Win: "Sink the whole fleet first",
+  }),
 };
 ---
 
 <LockedSetupForm
   title="Battleship Darts"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="FLEET"
+    options={fleets}
+    model="settings.fleet"
+    caption="The small fleet leaves out the Carrier and one Destroyer."
+  />
+</LockedSetupForm>

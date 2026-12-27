@@ -1,6 +1,6 @@
 # Shoot Out
 
-Current version: V1 (shipped 2026-12-16)
+Current version: V2 (shipped 2026-12-27)
 Game type: `SHOOT_OUT`
 Entry points: standalone
 Kernel: VISIT_POINTS
@@ -21,7 +21,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Ends when every number is closed | V1 | All | |
 | Highest total wins | V1 | All | |
 | Equal highest totals: reported as a tie, no winner | V1 | All | |
-| Bull in play | V2+ | All | Wanted, unscheduled: the source says "numbered segments" and its examples open with 20 areas, so V1 leaves the bull out; whether it counts is an open question |
+| Bull in play | V2 | All | Shipped 2026-12-27 (D0686): the bull is a setting, off by default |
 | Sudden-death tiebreak | Deferred | 2+ | Blocked on: the source leaves the tiebreak method for the players to agree before play, and its example needs a measured "closest to centre", which keypad capture cannot make |
 | Solo play | V2+ | Single | Wanted, unscheduled: the source's setup text says one to four players, its listing says two to four, so V1 plays 2–4 |
 | Doubles (teams) | Deferred | 2+ | Blocked on: a session allows one seat per side; 2v2 is rejected (`app/src/services/session-seats.service.ts#Only one seat per side`); the source allows 2–8 players in doubles |
@@ -60,8 +60,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 2 seats (min 2, max 4) | Editable |
-| Open numbers at the start | 1–20 | Shown, locked |
-| Multiplier | Open numbers at the start of the visit | Shown, locked |
+| Bull in play | Off | Editable: off or on (V2) |
+| Open numbers at the start | 1–20 | Rules card |
+| Multiplier | Open numbers at the start of the visit | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. A new ruleset has no entry in `SEAT_CAPS` and defaults to one seat
@@ -93,6 +94,11 @@ only the next seat's. A visit with no hit scores 0.
 Example: 20 numbers open, two hit: 2 × 20 = 40. Then 18 open, one hit: 18.
 Then 3 open, three hit: 9.
 
+### Settings
+
+- **Bull in play** — the bull is a 21st target. Either bull closes it, and N
+  starts at 21.
+
 ### Ends when
 
 The last open number is closed; the visit that closes it is the last visit.
@@ -110,8 +116,6 @@ with no winner; V1 has no tiebreak.
 
 ### Variants
 
-- **Bull in play** — the bull is a 21st target; N and the opening count rise
-  to 21.
 - **Sudden-death tiebreak** — the source's example: tied seats throw three
   darts at any number still open, or if none is, at the bull for the one
   closest to the centre.
@@ -148,15 +152,15 @@ The capture shape V1 ships with.
 | --- | --- | --- |
 | **Hit** | V1 | A dart in any ring of an open number; it closes the number |
 | **open count** | V1 | N: the numbers still open when a visit starts; the multiplier |
-| **Bull in play** | V2+ | The bull counts as a 21st open target |
+| **Bull in play** | V2 | The bull counts as a 21st open target |
 | **Sudden-death tiebreak** | Deferred | A further throw to break a tie |
 | **Solo play** | V2+ | One seat alone |
 | **Doubles (teams)** | Deferred | Teams of two |
 
 ## Open questions
 
-- Is the bull in play? The source says "all numbered segments" and its
-  early-game example has 20 open. V1 reads the bull as out.
+- ~~Is the bull in play? The source says "all numbered segments" and its
+  early-game example has 20 open. V1 reads the bull as out.~~ **Resolved** (V2): a setting; the preset keeps it out.
 - Is N fixed for the whole visit? The source says the multiplier is "the
   number of open areas remaining ... at the time of your throw" and that a
   seat's closures lower the count "for subsequent players". V1 fixes N at the

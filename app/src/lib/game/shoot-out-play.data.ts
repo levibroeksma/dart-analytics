@@ -21,19 +21,26 @@ import {
   ShootOutEngine,
   foldShootOutState,
   lastVisitHits,
+  shootOutRulesOf,
 } from "@modules/game/shoot-out.engine.module";
 
 /** `shootOutPlay`'s readouts; each reads its instance through `this`. */
 const shootOutPlayReadouts = {
   state: storeFoldedState(foldShootOutState),
 
-  /** Play-header subtitle: the numbers still open. */
+  /** Play-header subtitle: the targets still open. */
   subtitle(this: ShootOutPlayContext): string {
     const state = this.state();
     return state ? `${state.open.length} open` : "";
   },
 
   ...openTargetReadouts,
+
+  /** Whether the bull is one of this game's targets. */
+  bullInPlay(this: ShootOutPlayContext): boolean {
+    const { configSnapshot } = this.$store.game;
+    return configSnapshot !== null && shootOutRulesOf(configSnapshot).bull;
+  },
 
   /** What a hit is worth this visit: `Each hit ×18`. */
   multiplierCaption(this: ShootOutPlayContext): string {
@@ -52,10 +59,10 @@ const shootOutPlayReadouts = {
     closed: (seat) => String(seat.closed.length),
   }),
 
-  /** The open (or last) visit's darts: a dart that closed a number is a hit. */
+  /** The open (or last) visit's darts: a dart that closed a target is a hit. */
   previewSegments(this: ShootOutPlayContext): GamePreviewSegment[] {
-    const { turns } = this.$store.game;
-    const hits = lastVisitHits(turns);
+    const { turns, configSnapshot } = this.$store.game;
+    const hits = configSnapshot ? lastVisitHits(turns, configSnapshot) : [];
     return playPreviewSegments(turns, this.hiddenTurnKey, (_dart, index) =>
       hits[index] ? "hit" : "miss",
     );
@@ -70,6 +77,7 @@ export function shootOutPlay() {
     ...numberBullMissBoardPlay<ShootOutEngine, ShootOutResultsSnapshot>({
       gameTypeKey: "SHOOT_OUT",
       rulesetVersionKey: "SHOOT_OUT_V1",
+      settingsVersionKey: "SHOOT_OUT_V2",
       isEngine: (engine): engine is ShootOutEngine =>
         engine instanceof ShootOutEngine,
     }),

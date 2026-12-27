@@ -12,6 +12,7 @@ describe("castleSeatResult", () => {
         built: 17,
         removed: 4,
         visits: 6,
+        crowned: false,
       }),
     ).toEqual({
       participantRef: "p1",

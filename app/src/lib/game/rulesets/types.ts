@@ -894,8 +894,20 @@ export const HighAndLowV2Config = z
 /** Shoot Out V1 locks every rule (1–20 open, the bull out, N fixed per visit); the config carries nothing. */
 export const ShootOutConfig = z.object({}).strict();
 
+/** Shoot Out V2: whether the bull is a 21st open target */
+export const ShootOutV2Config = z.object({ bull: z.boolean() }).strict();
+
 /** Scram V1 locks every rule (21 targets, one dart closes, two phases); the first Stopper is the seat that throws first, so the config carries nothing. */
 export const ScramConfig = z.object({}).strict();
+
+/** Scram V2: the targets of a phase, the marks that close one and the order they close in; the first Stopper is the seat that throws first */
+export const ScramV2Config = z
+  .object({
+    targets: z.enum(["ALL", "HIGH"]),
+    marks_to_close: z.literal([1, 2, 3]),
+    closing_order: z.enum(["ANY", "IN_ORDER"]),
+  })
+  .strict();
 
 /** Steeplechase V1 locks every rule (course, fences, inner-single clears, three visits, inner-bull finish); the config carries nothing. */
 export const SteeplechaseConfig = z.object({}).strict();
@@ -910,15 +922,25 @@ export const SteeplechaseV2Config = z
   })
   .strict();
 
+/** The six numbers of a Mulligan course, 1–20; each version refuses a repeated one with `allDifferent`. */
+const MulliganNumbers = z.array(z.number().int().min(1).max(20)).length(6);
+
+const allDifferent = (numbers: readonly number[]): boolean =>
+  new Set(numbers).size === numbers.length;
+const ALL_DIFFERENT = { message: "numbers must all be different" };
+
 /** Mulligan V1: the six numbers (1–20, all different) in the order they close; marks, trebles and the bull finish are locked. */
 export const MulliganConfig = z
+  .object({ numbers: MulliganNumbers.refine(allDifferent, ALL_DIFFERENT) })
+  .strict();
+
+/** Mulligan V2: the six numbers (1–20, all different), what counts as a mark, the marks that close a number and the closing order */
+export const MulliganV2Config = z
   .object({
-    numbers: z
-      .array(z.number().int().min(1).max(20))
-      .length(6)
-      .refine((numbers) => new Set(numbers).size === numbers.length, {
-        message: "numbers must all be different",
-      }),
+    numbers: MulliganNumbers.refine(allDifferent, ALL_DIFFERENT),
+    marks_with: z.enum(["TREBLE", "DOUBLE_OR_TREBLE"]),
+    marks_to_close: z.literal([2, 3]),
+    order: z.enum(["LISTED", "ANY"]),
   })
   .strict();
 
@@ -942,6 +964,43 @@ export const BingoDartsConfig = z
   })
   .strict();
 
+/** How many numbers a Bingo Darts card holds from V2 (`bingo-darts.md` §Config & presets). */
+export const BINGO_CARD_SIZE_MIN = 5;
+export const BINGO_CARD_SIZE_MAX = 9;
+
+/** Reports a deal nobody can play: a number twice on a card, cards of different sizes, or cards that overlap without being the same card. */
+function checkBingoCards(
+  cards: readonly (readonly number[])[],
+  ctx: z.RefinementCtx,
+): void {
+  const refuse = (message: string) => ctx.addIssue({ code: "custom", message });
+  const all = cards.flat();
+  const same = cards.every((card) => card.join() === cards[0].join());
+  if (cards.some((card) => new Set(card).size !== card.length))
+    refuse("a card's numbers must all be different");
+  if (cards.some((card) => card.length !== cards[0].length))
+    refuse("every card holds the same count of numbers");
+  if (!same && new Set(all).size !== all.length)
+    refuse("no number may be on two cards unless every card is the same");
+}
+
+/** Bingo Darts V2: one dealt card per seat in seat order, five to nine numbers each, all different cards or all the same card, and the closing order */
+export const BingoDartsV2Config = z
+  .object({
+    cards: z
+      .array(
+        z
+          .array(z.number().int().min(1).max(20))
+          .min(BINGO_CARD_SIZE_MIN)
+          .max(BINGO_CARD_SIZE_MAX),
+      )
+      .min(2)
+      .max(4)
+      .superRefine(checkBingoCards),
+    order: z.enum(["ANY", "AS_DEALT"]),
+  })
+  .strict();
+
 /** A strict config carrying one whole-number setting `key` within `min`–`max` (Poker Darts' rounds, Bowls Darts' target). */
 function wholeCountConfig<K extends string>(key: K, min: number, max: number) {
   return z
@@ -955,8 +1014,18 @@ function wholeCountConfig<K extends string>(key: K, min: number, max: number) {
 /** Shove Ha'penny V1 locks every rule (beds 1–9, three marks a bed, gifting on, two seats); seat order comes from setup, so the config carries nothing. */
 export const ShoveHapennyConfig = z.object({}).strict();
 
+/** Shove Ha'penny V2: how many beds are in play and where surplus marks go */
+export const ShoveHapennyV2Config = z
+  .object({ beds: z.literal([9, 15]), surplus: z.enum(["OPPONENT", "LOST"]) })
+  .strict();
+
 /** Noughts and Crosses V1 locks every rule (the preset grid, exact-bed claims, two seats); seat order comes from setup, so the config carries nothing. */
 export const NoughtsAndCrossesConfig = z.object({}).strict();
+
+/** Noughts and Crosses V2: which beds the nine squares are; the centre is always the inner bull */
+export const NoughtsAndCrossesV2Config = z
+  .object({ grid: z.enum(["MIXED", "DOUBLES", "TREBLES"]) })
+  .strict();
 
 /** Bowls Darts's target score bounds (`bowls-darts.md` §Config & presets: at least 1; the source gives no maximum, V1 caps the stepper at 99). */
 export const BOWLS_DARTS_TARGET_MIN = 1;
@@ -977,6 +1046,11 @@ export const SnookerDartsConfig = z.object({}).strict();
 
 /** Battleship Darts V1 locks every rule (the full eight-ship fleet on paper, three darts a visit, two seats); seat order comes from setup, so the config carries nothing. */
 export const BattleshipDartsConfig = z.object({}).strict();
+
+/** Battleship Darts V2: the fleet each seat draws */
+export const BattleshipDartsV2Config = z
+  .object({ fleet: z.enum(["FULL", "SMALL"]) })
+  .strict();
 
 /** Neighbours V1 locks every rule (23 targets, strict repeats, the bull rule); seat order comes from setup, so the config carries nothing. */
 export const NeighboursConfig = z.object({}).strict();
@@ -1048,6 +1122,15 @@ export const CastleConfig = z
   .object({ bricks: z.literal(15).default(15), seat_numbers: SeatNumbers })
   .strict();
 
+/** Castle V2: the bricks of a full castle and whether a full castle still needs a bull; one distinct number per seat, chosen at setup */
+export const CastleV2Config = z
+  .object({
+    bricks: z.literal([10, 15, 20]),
+    finish_on_bull: z.boolean(),
+    seat_numbers: SeatNumbers,
+  })
+  .strict();
+
 /** English Cricket V1 locks ten wickets an innings and the 40-run threshold; the config only carries them. */
 export const EnglishCricketConfig = z
   .object({ wickets: z.literal(10), run_threshold: z.literal(40) })
@@ -1067,6 +1150,16 @@ export const FootballDartsConfig = z
 export const WarfareConfig = z
   .object({
     soldiers: z.literal(10),
+    player_army: z.enum(["TOP", "BOTTOM"]),
+  })
+  .strict();
+
+/** Warfare V2: the lives of a soldier and the hits that count; ten soldiers an army, locked; the player's army is chosen at setup */
+export const WarfareV2Config = z
+  .object({
+    soldiers: z.literal(10),
+    lives: z.literal([1, 3]),
+    hits: z.enum(["ANY_RING", "DOUBLE_TREBLE"]),
     player_army: z.enum(["TOP", "BOTTOM"]),
   })
   .strict();
@@ -1331,6 +1424,14 @@ export const PrisonerConfig = z
   })
   .strict();
 
+/** Prisoner V2: three darts each, locked, and the ring of the number that moves a seat on */
+export const PrisonerV2Config = z
+  .object({
+    darts: z.literal(3),
+    advance_with: z.enum(["OUTER_SINGLE", "DOUBLE"]),
+  })
+  .strict();
+
 export type RulesetVersionKey =
   | "SCORE_TRAINING_V1"
   | "SCORE_TRAINING_V2"
@@ -1373,6 +1474,7 @@ export type RulesetVersionKey =
   | "FOLLOW_THE_LEADER_V2"
   | "MICKEY_MOUSE_V1"
   | "PRISONER_V1"
+  | "PRISONER_V2"
   | "FIVES_V1"
   | "FIVES_V2"
   | "ACE_V1"
@@ -1385,10 +1487,12 @@ export type RulesetVersionKey =
   | "INDY_500_V1"
   | "INDY_500_V2"
   | "CASTLE_V1"
+  | "CASTLE_V2"
   | "ENGLISH_CRICKET_V1"
   | "HARE_AND_HOUNDS_V1"
   | "FOOTBALL_DARTS_V1"
   | "WARFARE_V1"
+  | "WARFARE_V2"
   | "GOLD_HUNT_V1"
   | "GOLD_HUNT_V2"
   | "GOLF_DARTS_V1"
@@ -1401,22 +1505,29 @@ export type RulesetVersionKey =
   | "HIGH_AND_LOW_V1"
   | "HIGH_AND_LOW_V2"
   | "SHOOT_OUT_V1"
+  | "SHOOT_OUT_V2"
   | "STEEPLECHASE_V1"
   | "STEEPLECHASE_V2"
   | "MULLIGAN_V1"
+  | "MULLIGAN_V2"
   | "SCRAM_V1"
+  | "SCRAM_V2"
   | "BINGO_DARTS_V1"
+  | "BINGO_DARTS_V2"
   | "BLACKJACK_DARTS_V1"
   | "BLACKJACK_DARTS_V2"
   | "SHOVE_HAPENNY_V1"
+  | "SHOVE_HAPENNY_V2"
   | "POKER_DARTS_V1"
   | "NOUGHTS_AND_CROSSES_V1"
+  | "NOUGHTS_AND_CROSSES_V2"
   | "TENNIS_DARTS_V1"
   | "ACES_V1"
   | "BOWLS_DARTS_V1"
   | "LAWN_DARTS_V1"
   | "SNOOKER_DARTS_V1"
   | "BATTLESHIP_DARTS_V1"
+  | "BATTLESHIP_DARTS_V2"
   | "NEIGHBOURS_V1"
   | "NEIGHBOURS_V2";
 
@@ -1477,6 +1588,7 @@ export const RULESET_CONFIGS: Record<
   FOLLOW_THE_LEADER_V2: FollowTheLeaderV2Config,
   MICKEY_MOUSE_V1: MickeyMouseConfig,
   PRISONER_V1: PrisonerConfig,
+  PRISONER_V2: PrisonerV2Config,
   FIVES_V1: FivesConfig,
   FIVES_V2: FivesV2Config,
   ACE_V1: AceConfig,
@@ -1493,17 +1605,24 @@ export const RULESET_CONFIGS: Record<
   HIGH_AND_LOW_V1: HighAndLowConfig,
   HIGH_AND_LOW_V2: HighAndLowV2Config,
   SHOOT_OUT_V1: ShootOutConfig,
+  SHOOT_OUT_V2: ShootOutV2Config,
   SCRAM_V1: ScramConfig,
+  SCRAM_V2: ScramV2Config,
   STEEPLECHASE_V1: SteeplechaseConfig,
   STEEPLECHASE_V2: SteeplechaseV2Config,
   MULLIGAN_V1: MulliganConfig,
+  MULLIGAN_V2: MulliganV2Config,
   BINGO_DARTS_V1: BingoDartsConfig,
+  BINGO_DARTS_V2: BingoDartsV2Config,
   SHOVE_HAPENNY_V1: ShoveHapennyConfig,
+  SHOVE_HAPENNY_V2: ShoveHapennyV2Config,
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesConfig,
+  NOUGHTS_AND_CROSSES_V2: NoughtsAndCrossesV2Config,
   BOWLS_DARTS_V1: BowlsDartsConfig,
   LAWN_DARTS_V1: LawnDartsConfig,
   SNOOKER_DARTS_V1: SnookerDartsConfig,
   BATTLESHIP_DARTS_V1: BattleshipDartsConfig,
+  BATTLESHIP_DARTS_V2: BattleshipDartsV2Config,
   NEIGHBOURS_V1: NeighboursConfig,
   NEIGHBOURS_V2: NeighboursV2Config,
   TENNIS_DARTS_V1: TennisDartsConfig,
@@ -1514,10 +1633,12 @@ export const RULESET_CONFIGS: Record<
   INDY_500_V1: Indy500Config,
   INDY_500_V2: Indy500V2Config,
   CASTLE_V1: CastleConfig,
+  CASTLE_V2: CastleV2Config,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
   HARE_AND_HOUNDS_V1: HareAndHoundsConfig,
   FOOTBALL_DARTS_V1: FootballDartsConfig,
   WARFARE_V1: WarfareConfig,
+  WARFARE_V2: WarfareV2Config,
   GOLD_HUNT_V1: GoldHuntConfig,
   GOLD_HUNT_V2: GoldHuntV2Config,
   GOLF_DARTS_V1: GolfDartsConfig,
@@ -1947,8 +2068,22 @@ export type HighAndLowEngineConfig = Seated<
 /** Shoot Out V1: every rule locked; nothing to carry. */
 export type ShootOutSnapshot = Record<string, never>;
 
+/** Shoot Out V2: whether the bull is in play is a setting. */
+export type ShootOutV2Snapshot = SnapshotOf<typeof ShootOutV2Config>;
+
+/** Every config the Shoot Out engine plays: V1 or V2. */
+export type ShootOutEngineConfig = Seated<
+  ShootOutSnapshot | ShootOutV2Snapshot
+>;
+
 /** Scram V1: every rule locked; nothing to carry. */
 export type ScramSnapshot = Record<string, never>;
+
+/** Scram V2: the targets, the marks to close and the closing order are settings. */
+export type ScramV2Snapshot = SnapshotOf<typeof ScramV2Config>;
+
+/** Every config the Scram engine plays: V1 or V2. */
+export type ScramEngineConfig = Seated<ScramSnapshot | ScramV2Snapshot>;
 
 /** Steeplechase V1: every rule locked; nothing to carry. */
 export type SteeplechaseSnapshot = Record<string, never>;
@@ -1964,14 +2099,48 @@ export type SteeplechaseEngineConfig = Seated<
 /** Mulligan V1: the six numbers in the order they close. */
 export type MulliganSnapshot = { numbers: number[] };
 
+/** Mulligan V2: the mark, the marks to close and the closing order are settings. */
+export type MulliganV2Snapshot = SnapshotOf<typeof MulliganV2Config>;
+
+/** Every config the Mulligan engine plays: V1 or V2. */
+export type MulliganEngineConfig = Seated<
+  MulliganSnapshot | MulliganV2Snapshot
+>;
+
 /** Bingo Darts V1: each seat's card, in seat order. */
 export type BingoDartsSnapshot = { cards: number[][] };
+
+/** Bingo Darts V2: the dealt cards and the closing order are settings. */
+export type BingoDartsV2Snapshot = SnapshotOf<typeof BingoDartsV2Config>;
+
+/** Every config the Bingo Darts engine plays: V1 or V2. */
+export type BingoDartsEngineConfig = Seated<
+  BingoDartsSnapshot | BingoDartsV2Snapshot
+>;
 
 /** Shove Ha'penny V1 stores no config. */
 export type ShoveHapennySnapshot = Record<string, never>;
 
+/** Shove Ha'penny V2: the beds and the surplus rule are settings. */
+export type ShoveHapennyV2Snapshot = SnapshotOf<typeof ShoveHapennyV2Config>;
+
+/** Every config the Shove Ha'penny engine plays: V1 or V2. */
+export type ShoveHapennyEngineConfig = Seated<
+  ShoveHapennySnapshot | ShoveHapennyV2Snapshot
+>;
+
 /** Noughts and Crosses V1 stores no config. */
 export type NoughtsAndCrossesSnapshot = Record<string, never>;
+
+/** Noughts and Crosses V2: the grid is a setting. */
+export type NoughtsAndCrossesV2Snapshot = SnapshotOf<
+  typeof NoughtsAndCrossesV2Config
+>;
+
+/** Every config the Noughts and Crosses engine plays: V1 or V2. */
+export type NoughtsAndCrossesEngineConfig = Seated<
+  NoughtsAndCrossesSnapshot | NoughtsAndCrossesV2Snapshot
+>;
 
 /** Bowls Darts V1: the target score (first to reach it wins). */
 export type BowlsDartsSnapshot = { target: number };
@@ -1984,6 +2153,16 @@ export type SnookerDartsSnapshot = Record<string, never>;
 
 /** Battleship Darts V1: every rule is locked; the snapshot carries nothing. */
 export type BattleshipDartsSnapshot = Record<string, never>;
+
+/** Battleship Darts V2: the fleet is a setting. */
+export type BattleshipDartsV2Snapshot = SnapshotOf<
+  typeof BattleshipDartsV2Config
+>;
+
+/** Every config the Battleship Darts engine plays: V1 or V2. */
+export type BattleshipDartsEngineConfig = Seated<
+  BattleshipDartsSnapshot | BattleshipDartsV2Snapshot
+>;
 
 /** Neighbours V1: every rule is locked; the snapshot carries nothing. */
 export type NeighboursSnapshot = Record<string, never>;
@@ -2028,6 +2207,12 @@ export type Indy500EngineConfig = Seated<Indy500Snapshot | Indy500V2Snapshot>;
 /** Castle V1: 15 bricks to win and each seat's number, in seat order. */
 export type CastleSnapshot = { bricks: 15; seatNumbers: number[] };
 
+/** Castle V2: the bricks and the bull finish are settings. */
+export type CastleV2Snapshot = SnapshotOf<typeof CastleV2Config>;
+
+/** Every config the Castle engine plays: V1 or V2. */
+export type CastleEngineConfig = Seated<CastleSnapshot | CastleV2Snapshot>;
+
 /** English Cricket V1: ten wickets an innings, runs over a 40 visit total. */
 export type EnglishCricketSnapshot = { wickets: 10; runThreshold: 40 };
 
@@ -2039,6 +2224,12 @@ export type FootballDartsSnapshot = { goalsToWin: 10 };
 
 /** Warfare V1: ten soldiers an army; the PLAYER seat's army, the other seat holding the other half. */
 export type WarfareSnapshot = { soldiers: 10; playerArmy: "TOP" | "BOTTOM" };
+
+/** Warfare V2: the lives and the hits that count are settings. */
+export type WarfareV2Snapshot = SnapshotOf<typeof WarfareV2Config>;
+
+/** Every config the Warfare engine plays: V1 or V2. */
+export type WarfareEngineConfig = Seated<WarfareSnapshot | WarfareV2Snapshot>;
 
 /** Gold Hunt V1: the round count; target and gold per hit are locked. */
 export type GoldHuntSnapshot = { rounds: number; target: 181; goldPerHit: 3 };
@@ -2097,6 +2288,14 @@ export type PrisonerSnapshot = {
   darts: PrisonerConfigData["darts"];
 };
 
+/** Prisoner V2: the ring that moves a seat on is a setting. */
+export type PrisonerV2Snapshot = SnapshotOf<typeof PrisonerV2Config>;
+
+/** Every config the Prisoner engine plays: V1 or V2. */
+export type PrisonerEngineConfig = Seated<
+  PrisonerSnapshot | PrisonerV2Snapshot
+>;
+
 /** Each ruleset version's snapshot shape, one line per version, a game's versions together. */
 type ConfigSnapshotByRuleset = {
   SCORE_TRAINING_V1: ScoreTrainingSnapshot;
@@ -2138,6 +2337,7 @@ type ConfigSnapshotByRuleset = {
   FOLLOW_THE_LEADER_V2: FollowTheLeaderV2Snapshot;
   MICKEY_MOUSE_V1: MickeyMouseSnapshot;
   PRISONER_V1: PrisonerSnapshot;
+  PRISONER_V2: PrisonerV2Snapshot;
   FIVES_V1: FivesSnapshot;
   FIVES_V2: FivesV2Snapshot;
   ACE_V1: AceSnapshot;
@@ -2150,10 +2350,12 @@ type ConfigSnapshotByRuleset = {
   INDY_500_V1: Indy500Snapshot;
   INDY_500_V2: Indy500V2Snapshot;
   CASTLE_V1: CastleSnapshot;
+  CASTLE_V2: CastleV2Snapshot;
   ENGLISH_CRICKET_V1: EnglishCricketSnapshot;
   HARE_AND_HOUNDS_V1: HareAndHoundsSnapshot;
   FOOTBALL_DARTS_V1: FootballDartsSnapshot;
   WARFARE_V1: WarfareSnapshot;
+  WARFARE_V2: WarfareV2Snapshot;
   GOLD_HUNT_V1: GoldHuntSnapshot;
   GOLD_HUNT_V2: GoldHuntV2Snapshot;
   GOLF_DARTS_V1: GolfDartsSnapshot;
@@ -2166,15 +2368,21 @@ type ConfigSnapshotByRuleset = {
   HIGH_AND_LOW_V1: HighAndLowSnapshot;
   HIGH_AND_LOW_V2: HighAndLowV2Snapshot;
   SHOOT_OUT_V1: ShootOutSnapshot;
+  SHOOT_OUT_V2: ShootOutV2Snapshot;
   STEEPLECHASE_V1: SteeplechaseSnapshot;
   STEEPLECHASE_V2: SteeplechaseV2Snapshot;
   MULLIGAN_V1: MulliganSnapshot;
+  MULLIGAN_V2: MulliganV2Snapshot;
   SCRAM_V1: ScramSnapshot;
+  SCRAM_V2: ScramV2Snapshot;
   BINGO_DARTS_V1: BingoDartsSnapshot;
+  BINGO_DARTS_V2: BingoDartsV2Snapshot;
   BLACKJACK_DARTS_V1: BlackjackDartsSnapshot;
   BLACKJACK_DARTS_V2: BlackjackDartsV2Snapshot;
   SHOVE_HAPENNY_V1: ShoveHapennySnapshot;
+  SHOVE_HAPENNY_V2: ShoveHapennyV2Snapshot;
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesSnapshot;
+  NOUGHTS_AND_CROSSES_V2: NoughtsAndCrossesV2Snapshot;
   TENNIS_DARTS_V1: TennisDartsSnapshot;
   ACES_V1: AcesSnapshot;
   BOWLS_DARTS_V1: BowlsDartsSnapshot;
@@ -2182,6 +2390,7 @@ type ConfigSnapshotByRuleset = {
   NEIGHBOURS_V1: NeighboursSnapshot;
   NEIGHBOURS_V2: NeighboursV2Snapshot;
   BATTLESHIP_DARTS_V1: BattleshipDartsSnapshot;
+  BATTLESHIP_DARTS_V2: BattleshipDartsV2Snapshot;
   SNOOKER_DARTS_V1: SnookerDartsSnapshot;
   POKER_DARTS_V1: PokerDartsSnapshot;
   BASEBALL_V1: BaseballSnapshot;
