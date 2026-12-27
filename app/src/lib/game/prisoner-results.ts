@@ -3,12 +3,17 @@ import type {
   PrisonerResultRow,
   PrisonerResultsSnapshot,
   PrisonerSeatResult,
+  PrisonerV2Snapshot,
 } from "@lib/types";
 import type { PrisonerSeatState, PrisonerState } from "@modules/types";
 
-/** The banner text of a target, e.g. `Outer 7`; `Done` once 20 is completed. */
-export function prisonerTargetText(target: number): string {
-  return target >= WON_TARGET ? "Done" : `Outer ${target}`;
+/** The banner text of a target, by the ring that moves a seat on, e.g. `Outer 7` or `Double 7`; `Done` once 20 is completed. */
+export function prisonerTargetText(
+  target: number,
+  advanceWith: PrisonerV2Snapshot["advanceWith"],
+): string {
+  if (target >= WON_TARGET) return "Done";
+  return `${advanceWith === "DOUBLE" ? "Double" : "Outer"} ${target}`;
 }
 
 /** Projects one folded seat to its stored result row. */
@@ -57,13 +62,14 @@ export function prisonerResultRows(
     sideKey: string;
     displayName: string;
   }[],
+  advanceWith: PrisonerV2Snapshot["advanceWith"],
 ): PrisonerResultRow[] {
   if (!snapshot) return [];
   return snapshot.seats.map((result) => ({
     name:
       seats.find((s) => s.participantRef === result.participantRef)
         ?.displayName ?? result.participantRef,
-    target: prisonerTargetText(result.target),
+    target: prisonerTargetText(result.target, advanceWith),
     held: result.held,
     captured: result.captured,
     imprisoned: result.imprisoned,

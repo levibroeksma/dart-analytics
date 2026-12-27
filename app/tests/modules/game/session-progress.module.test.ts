@@ -2529,3 +2529,69 @@ describe("summarizeProgress — the settings versions of the last-standing games
     ).toBe("5");
   });
 });
+
+describe("summarizeProgress — the settings versions of the claim-the-board games", () => {
+  const seats = [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }];
+  const numbers = [20, 19, 18, 17, 16, 15];
+
+  it.each([
+    ["SHOOT_OUT_V2", { bull: true }, "21 open"],
+    [
+      "CASTLE_V2",
+      { bricks: 10, finishOnBull: true, seatNumbers: [20, 5] },
+      "First to 10 bricks",
+    ],
+    [
+      "BINGO_DARTS_V2",
+      {
+        cards: [
+          [1, 2, 3, 4, 5, 6, 7],
+          [8, 9, 10, 11, 12, 13, 14],
+        ],
+        order: "ANY",
+      },
+      "7 to close",
+    ],
+    ["SHOVE_HAPENNY_V2", { beds: 15, surplus: "LOST" }, "15 beds to close"],
+    [
+      "MULLIGAN_V2",
+      { numbers, marksWith: "TREBLE", marksToClose: 3, order: "ANY" },
+      "On any open number",
+    ],
+    [
+      "MULLIGAN_V2",
+      { numbers, marksWith: "TREBLE", marksToClose: 3, order: "LISTED" },
+      "On 20",
+    ],
+    ["BATTLESHIP_DARTS_V2", { fleet: "SMALL" }, "First to sink 6"],
+    [
+      "SCRAM_V2",
+      { targets: "HIGH", marksToClose: 3, closingOrder: "IN_ORDER" },
+      "7 open",
+    ],
+  ])("%s reads its own settings: %o", (key, config, text) => {
+    expect(
+      summarizeProgress(key, { ...config, seats }, EMPTY_FACTS)?.detail,
+    ).toContain(text);
+  });
+
+  it.each([
+    ["NOUGHTS_AND_CROSSES_V2", { grid: "DOUBLES" }, {}],
+    [
+      "WARFARE_V2",
+      { lives: 3, hits: "DOUBLE_TREBLE", playerArmy: "TOP" },
+      { playerArmy: "TOP" },
+    ],
+    ["PRISONER_V2", { darts: 3, advanceWith: "DOUBLE" }, { darts: 3 }],
+  ])("%s summarises its start like V1", (key, config, first) => {
+    expect(
+      summarizeProgress(key, { ...config, seats }, EMPTY_FACTS)?.detail,
+    ).toBe(
+      summarizeProgress(
+        key.replace("_V2", "_V1"),
+        { ...first, seats },
+        EMPTY_FACTS,
+      )?.detail,
+    );
+  });
+});

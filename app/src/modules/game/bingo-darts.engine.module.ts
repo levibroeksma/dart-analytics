@@ -1,8 +1,10 @@
-import type { BingoDartsSnapshot, Seated } from "@lib/types";
+import { BINGO_DARTS_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { BingoDartsEngineConfig, BingoDartsV2Snapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   NUMBER_RING_MARKS,
@@ -12,11 +14,7 @@ import {
   MARKS_TO_CLOSE,
 } from "./marks-close.module";
 import { activeSeat } from "./seat-rota.module";
-import {
-  activeSeatState,
-  foldSeatStates,
-  perSeatRaceSpec,
-} from "./seat-state.module";
+import { foldSeatStates, perSeatRaceSpec } from "./seat-state.module";
 import type {
   BingoDartsSeatState,
   BingoDartsState,
@@ -25,8 +23,10 @@ import type {
   MarksHit,
 } from "./types";
 
-/** Numbers on one card (Short-Form Bingo, `bingo-darts.md` §Config & presets). */
-export const BINGO_CARD_SIZE = 5;
+/** A config's rules: V1 plays the defaults. */
+export const bingoDartsRulesOf = (
+  config: BingoDartsEngineConfig,
+): BingoDartsV2Snapshot => ({ ...BINGO_DARTS_DEFAULTS, ...config });
 
 /** The marks a dart puts on `card`: its ring's marks on the card's number, or nothing off the card (the bull never is on one). */
 export function bingoHit(
@@ -41,12 +41,23 @@ export function bingoHit(
   return index < 0 || !marks ? null : { objectiveIndex: index, marks };
 }
 
-/** One dart on a seat: marks capped at three a number; the dart that closes the card completes the seat. */
+type BingoOrder = BingoDartsV2Snapshot["order"];
+
+/** The first number on a seat's card that is not closed yet, by index. */
+const nextOnCard = (seat: Pick<BingoDartsSeatState, "marks">): number =>
+  seat.marks.findIndex((count) => count < MARKS_TO_CLOSE);
+
+/** One dart on a seat: marks capped at three a number; `AS_DEALT` marks only the first number still open; the dart that closes the card completes the seat. */
 function applyBingoDart(
   seat: BingoDartsSeatState,
   observation: DartObservation,
+  order: BingoOrder,
 ): BingoDartsSeatState {
-  const next = applyMarksDart(seat, bingoHit(seat.card, observation));
+  const hit = bingoHit(seat.card, observation);
+  const next = applyMarksDart(
+    seat,
+    order === "ANY" || hit?.objectiveIndex === nextOnCard(seat) ? hit : null,
+  );
   return { ...seat, ...next, dartsInVisit: next.dartsThisVisit };
 }
 
@@ -62,17 +73,17 @@ export function closedCount(seat: Pick<BingoDartsSeatState, "marks">): number {
  */
 export function foldBingoDartsState(
   facts: EngineFacts,
-  config: Seated<BingoDartsSnapshot>,
+  config: BingoDartsEngineConfig,
 ): BingoDartsState {
+  const { order } = bingoDartsRulesOf(config);
   const seats = foldSeatStates(
     facts.turns,
     config.seats,
-    (seat) => ({
-      ...initialMarksSeat(seat, BINGO_CARD_SIZE),
-      card: [...(config.cards[config.seats.indexOf(seat)] ?? [])],
-      dartsInVisit: 0,
-    }),
-    applyBingoDart,
+    (seat) => {
+      const card = [...(config.cards[config.seats.indexOf(seat)] ?? [])];
+      return { ...initialMarksSeat(seat, card.length), card, dartsInVisit: 0 };
+    },
+    (seat, dart) => applyBingoDart(seat, dart, order),
   );
   const winner = seats.find((seat) => seat.status === "COMPLETE");
   return {
@@ -89,11 +100,13 @@ export function foldBingoDartsState(
 export function bingoMarkedDarts(
   seat: BingoDartsSeatState,
   darts: readonly DartObservation[],
+  config: BingoDartsEngineConfig,
 ): boolean[] {
+  const { order } = bingoDartsRulesOf(config);
   const marked: boolean[] = [];
   darts.reduce((current, observation) => {
     if (current.status !== "IN_PROGRESS") return current;
-    const next = applyBingoDart(current, observation);
+    const next = applyBingoDart(current, observation, order);
     marked.push(effectiveMarks(next) > effectiveMarks(current));
     return next;
   }, seat);
@@ -103,10 +116,8 @@ export function bingoMarkedDarts(
 /** Bingo Darts' rules for the dart engine shell: per-seat stages, no stored intent (any card number is a fair aim). */
 const bingoDartsSpec = perSeatRaceSpec({
   rulesetVersionKey: "BINGO_DARTS_V1",
+  rulesetVersionKeys: ["BINGO_DARTS_V2"],
   fold: foldBingoDartsState,
-  /** The dart that closes the last open number on the thrower's card ends the game. */
-  wouldComplete: (state, observation) =>
-    applyBingoDart(activeSeatState(state), observation).status === "COMPLETE",
 });
 
 /** Bingo Darts (Pattern 18), hand-written on the marks bookkeeping, built by the dart engine shell. */
@@ -118,3 +129,4 @@ export const bingoDartsEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(bingoDartsEngineFactory);
+registerLaterVersions(bingoDartsSpec, BingoDartsEngine);

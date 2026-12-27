@@ -1,9 +1,9 @@
 # Mulligan
 
-Current version: V1 (shipped 2026-12-18)
+Current version: V2 (shipped 2026-12-27)
 Game type: `MULLIGAN`
 Entry points: standalone
-Kernel: TRACK
+Kernel: HAND_WRITTEN
 
 ## Features
 
@@ -29,8 +29,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Number picking: each seat picks three numbers | V2+ | 2+ | Wanted, unscheduled: V1 takes the six numbers as setup input and does not model who picked which; the split only makes sense for two seats |
 | Handicap Mulligan | V2+ | 2+ | Wanted, unscheduled: needs per-seat rules (doubles count, or two marks per number); V1 gives every seat the same rules |
 | Preset Numbers | V2+ | All | Wanted, unscheduled: a one-tap fixed set such as 15–20; V1 lets the player enter the six numbers by hand |
-| Free-Order Mulligan | V2+ | All | Wanted, unscheduled: a second progress rule — any open target in any order — V1 does not need |
+| Free-Order Mulligan | V2 | All | Shipped 2026-12-27 (D0686): the closing order is a setting |
 | Match play (best of N) | V2+ | 2+ | Wanted, unscheduled: the source lets groups play a match of games; needs a series above a single game |
+| Counts as a mark: treble, or double and treble | V2 | All | Shipped 2026-12-27 (D0686): a setting for every seat; the source names it only as a handicap |
+| Marks to close: 2 or 3 | V2 | All | Shipped 2026-12-27 (D0686): a setting for every seat; the source names it only as a handicap |
 
 ## Identity
 
@@ -65,9 +67,10 @@ four, so Mulligan has no single-player mode.
 | --- | --- | --- |
 | Players | 2 seats (min 2, max 4) | Editable |
 | Target numbers | Six different numbers from 1–20, in the order they close; prefilled 20 down to 15 | Editable |
-| Marks to close a number | 3 | Shown, locked |
-| Counts as a mark | Treble of the current target only | Shown, locked |
-| Last target | Bull (inner or outer) | Shown, locked |
+| Counts as a mark | Treble | Editable: treble, or double and treble (V2) |
+| Marks to close a number | 3 | Editable: 2 or 3 (V2) |
+| Closing order | As listed | Editable: as listed or any order (V2) |
+| Last target | Bull (inner or outer) | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws first.
 
@@ -118,6 +121,16 @@ race on identical lists.
 get no last visit. Two seats cannot finish together, because one dart ends the
 game.
 
+### Settings
+
+- **Counts as a mark** — with "Double or treble" each of them is one mark.
+- **Marks to close** — two marks close a number instead of three.
+- **Free-Order Mulligan** ("Any order") — a mark on any open number of the six
+  counts. The bull opens once all six are closed, as in V1.
+
+These settings hold for every seat. Different rules for one weaker seat stay
+**Handicap Mulligan**, a later version.
+
 ### Ends when
 
 A seat hits the bull with all six numbers closed.
@@ -135,8 +148,6 @@ thrown, and treble hit rate at the current target.
   trebles, or need only two marks per number. Needs a rule set per seat.
 - **Preset Numbers** — the six numbers are fixed in advance rather than picked,
   for example 15, 16, 17, 18, 19 and 20.
-- **Free-Order Mulligan** — no sequence: a seat may work on any of the six
-  numbers in any order.
 - **Number picking** — each seat picks three numbers; all six are agreed in a
   sequence before play. V1 takes the finished list as setup input.
 
@@ -150,9 +161,9 @@ thrown, and treble hit rate at the current target.
 
 ## Capture
 
-V1 is built on this shape (2026-12-18), on the Track kernel rather than
-Marks: each seat walks its own fixed list of targets, which is a Track path,
-and a mark only counts toward the current target.
+Built on this shape (2026-12-18), hand-written since V2
+([pending:mulligan-any-order]): each seat keeps marks per number, and the closing
+order decides which numbers a dart may mark.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or
   ANALYTICS + VISUAL_BOARD — a mark is read off the dart's number and ring, so
@@ -177,7 +188,7 @@ and a mark only counts toward the current target.
 | **Current target** | V1 | The first unclosed number in the list, or the bull when all six are closed |
 | **Handicap Mulligan** | V2+ | Doubles also count, or two marks close a number, for a weaker seat |
 | **Preset Numbers** | V2+ | The six numbers fixed in advance rather than entered |
-| **Free-Order Mulligan** | V2+ | The six numbers may be closed in any order |
+| **Free-Order Mulligan** | V2 | The six numbers may be closed in any order |
 | **Number picking** | V2+ | Each seat picks three of the six numbers |
 | **Match play** | V2+ | A series of games |
 

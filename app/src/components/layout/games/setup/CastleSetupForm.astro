@@ -1,10 +1,38 @@
 ---
 // Components
+import Switch from "@components/forms/Switch.astro";
 import SeatNumbersSetupForm from "./SeatNumbersSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+
+// Data
+const brickOptions = choices({ 10: "10", 15: "15", 20: "20" });
+const rules = {
+  title: "Castle rules",
+  description:
+    "Each player picks a number. A dart in your own number adds bricks to your castle, a dart in the other number knocks bricks off theirs. A castle never drops below 0 bricks. The first full castle wins; with a bull finish you must then hit either bull while your castle is still full. 1v1 against a guest.",
+  facts: factRows({
+    "Your number": "Adds bricks",
+    "Their number": "Knocks bricks off",
+    Bricks: "Single 1, double 2, treble 3",
+  }),
+};
 ---
 
 <SeatNumbersSetupForm
   title="Castle"
-  rulesTitle="Castle rules"
-  rulesDescription="Each player picks a number. A dart in your own number adds bricks to your castle, a dart in the other number knocks bricks off theirs: single 1, double 2, treble 3. A castle holds 0 to 15 bricks. First to 15 bricks wins. 1v1 against a guest. Locked rules."
-/>
+  rules={rules}
+>
+  <ToggleSetting
+    label="BRICKS TO WIN"
+    options={brickOptions}
+    model="settings.bricks"
+  />
+  <Switch
+    label="Finish on the bull"
+    hint="A full castle wins only after a bull."
+    x-model="settings.finishOnBull"
+  />
+</SeatNumbersSetupForm>

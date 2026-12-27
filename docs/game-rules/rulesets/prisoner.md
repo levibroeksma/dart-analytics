@@ -1,6 +1,6 @@
 # Prisoner
 
-Current version: V1 (shipped 2026-10-31)
+Current version: V2 (shipped 2026-12-27)
 Entry points: standalone
 Game type: `PRISONER`
 Kernel: ELIMINATION
@@ -28,7 +28,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Bounce-out or miss: the dart sits out the thrower's next visit | V1 | All | |
 | Out at zero darts held | V1 | All | |
 | Win: complete 20, or be the last seat holding darts | V1 | 2+ | |
-| Doubles Only | V2+ | 2+ | Wanted, unscheduled: a second rule for what advances a seat; V1 plays one. Outer singles would still capture |
+| Doubles Only | V2 | 2+ | Shipped 2026-12-27 (D0686): what advances a seat is a setting |
 | Round limit | V2+ | 2+ | Wanted, unscheduled: the source suggests a time or round cap for large groups so the game ends; V1 ends only on a win |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Clockwise board order as the target order | Dropped | 2+ | The source's objective says clockwise, its setup and examples play 1, 2, 3; the user decision of 2026-10-12 is numerical order. Clockwise order (1, 20, 5, 12 …) is not played |
@@ -71,10 +71,10 @@ prisoners as well as its opponent's.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (V1 exactly 2; 3–4 deferred) | Shown, locked |
-| Target order | 1 → 20, numerical | Shown, locked |
-| Darts each at the start | 3 | Shown, locked |
-| What advances a seat | Outer single; Doubles Only (V2+) | Editable (V2+) |
+| Players | 2 seats (V1 exactly 2; 3–4 deferred) | Rules card |
+| Target order | 1 → 20, numerical | Rules card |
+| Darts each at the start | 3 | Rules card |
+| What advances a seat | Outer single | Editable: outer single or double (V2) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. The source has players "throw one dart at the bullseye" to pick the
@@ -144,6 +144,13 @@ A seat that holds no darts is **out**: it throws no more, and play goes on
 among the seats still in. A seat can only lose darts on its own visits (by
 prison), so the game never removes two seats at once.
 
+### Settings
+
+- **Doubles Only** ("Double") — a seat advances only by the double of its target.
+  An outer single does not advance, but still captures a prisoner on its number;
+  a double advances and captures nothing. The inner single of the target
+  and either bull still imprison the dart.
+
 ### Ends when
 
 A seat completes number 20 by a valid hit on 20 when its target is 20, and
@@ -157,13 +164,6 @@ target and darts held, the order seats went out, and prisoners captured and
 imprisoned per seat.
 
 ## Later versions
-
-### Variants
-
-- **Doubles Only** — a seat advances only by hitting the double of its target.
-  Outer singles do not advance, but still capture prisoners. It slows
-  progress and imprisons more darts. Under V1 a double is a plain miss; this
-  variant would make it the one dart that advances.
 
 ### Match structure
 
@@ -202,7 +202,7 @@ Prisoner is unbuilt; this is the capture shape its V1 is designed for.
 | **Valid hit** | V1 | A dart in the outer single of a number; a double or treble is a plain miss |
 | **Darts held** | V1 | Every dart a seat owns, including any sitting out |
 | **Out** | V1 | A seat holding no darts |
-| **Doubles Only** | V2+ | Only the double of the target advances a seat |
+| **Doubles Only** | V2 | Only the double of the target advances a seat |
 
 ## Open questions
 

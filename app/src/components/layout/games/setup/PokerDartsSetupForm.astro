@@ -4,6 +4,7 @@ import RangeSlider from "@components/forms/RangeSlider.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
 
 // Lib
+import { factRows } from "@lib/game/setup-options";
 import {
   POKER_DARTS_ROUNDS_MAX,
   POKER_DARTS_ROUNDS_MIN,
@@ -16,12 +17,12 @@ const rules = {
   title: "Poker Darts rules",
   description:
     "Each round every player throws three darts, in the order seated. A dart in 1–20 gives that number once for a single, twice for a double and three times for a treble; a bull or a miss is a dead card. The cards make a poker hand: five of a kind, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card. Straights and flushes are judged on the three darts. The best hand scores a point; equal best hands draw. Most points after the last round wins; tied leaders play sudden-death rounds. Two to four players.",
-  facts: [
-    { label: "Format", value: "Stud, three darts a round" },
-    { label: "Cards", value: "Single 1, double 2, treble 3" },
-    { label: "Dead card", value: "A bull or a miss" },
-    { label: "Point", value: "Best hand of the round" },
-  ],
+  facts: factRows({
+    Format: "Stud, three darts a round",
+    Cards: "Single 1, double 2, treble 3",
+    "Dead card": "A bull or a miss",
+    Point: "Best hand of the round",
+  }),
 };
 ---
 

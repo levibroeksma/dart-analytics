@@ -1,6 +1,6 @@
 # Warfare
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Game type: `WARFARE`
 Entry points: standalone
 Kernel: ELIMINATION
@@ -23,8 +23,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Last soldier lost to friendly fire loses the game | V1 | 1v1 | |
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md:17`) |
 | Team Warfare | Deferred | 2+ | Blocked on: a session allows one seat per side; teams are rejected (`app/src/services/session-seats.service.ts#Only one seat per side`) |
-| Fortified Soldiers | V2+ | 1v1 | Wanted, unscheduled: a lives count and ring-weighted hits are a rule switch V1 does not need |
-| Officers Only | V2+ | 1v1 | Wanted, unscheduled: counting doubles and trebles only is a rule switch V1 does not need |
+| Fortified Soldiers | V2 | 1v1 | Shipped 2026-12-27 (D0686): the lives are a setting: 1 or 3 |
+| Officers Only | V2 | 1v1 | Shipped 2026-12-27 (D0686): the hits that count are a setting |
 | Standard dartboard scoring (assumed) | V1 | All | |
 
 ## Identity
@@ -56,9 +56,11 @@ wins.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (1v1) | Shown, locked |
+| Players | 2 seats (1v1) | Rules card |
 | Your army | Seat 1 picks Top or Bottom; seat 2 gets the other | Editable |
-| Soldiers per army | 10 | Shown, locked |
+| Lives per soldier | 1 | Editable: 1 or 3 (V2) |
+| Hits that count | Any ring | Editable: any ring, or double and treble (V2) |
+| Soldiers per army | 10 | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md:11`); seat 1
 throws first. The source gives the army choice to the first thrower, who wins
@@ -96,6 +98,17 @@ that dart, even with darts left in the visit. If your last soldier falls to
 your own dart you lose, and the opponent's army stands. Dart order settles
 any case where both armies are down to one soldier.
 
+### Settings
+
+- **Fortified Soldiers** — each soldier has three lives. A single removes one, a
+  double two, a treble all three; a soldier at no lives is eliminated.
+- **Officers Only** ("Double, treble") — only doubles and trebles count; singles
+  do nothing.
+
+Friendly fire follows the same settings: a dart in your own army costs your
+soldier what it would cost the enemy's, and a single that does not count does
+not hurt you either.
+
 ### Ends when
 
 One army has no soldiers left. A single game: no best-of.
@@ -106,14 +119,6 @@ Winner, soldiers left in each army, eliminations made, friendly-fire losses,
 and darts thrown.
 
 ## Later versions
-
-### Variants
-
-- **Fortified Soldiers** — each soldier has several lives, commonly 3. A
-  single removes one, a double two, a treble all three. Longer; trebles gain
-  value.
-- **Officers Only** — only doubles and trebles eliminate a soldier; singles
-  do nothing.
 
 ### Match structure
 
@@ -152,8 +157,8 @@ army is empty (D0594).
 | **Army** | V1 | The ten numbers of one half of the board; one soldier per number |
 | **Soldier** | V1 | One number of an army, alive or eliminated |
 | **Friendly fire** | V1 | A dart in your own army's number eliminates your soldier |
-| **Fortified Soldiers** | V2+ | Several lives per soldier; ring decides lives lost |
-| **Officers Only** | V2+ | Only doubles and trebles eliminate |
+| **Fortified Soldiers** | V2 | Several lives per soldier; ring decides lives lost |
+| **Officers Only** | V2 | Only doubles and trebles eliminate |
 | **Team Warfare** | Deferred | Teams alternate within a side's turn |
 
 ## Open questions
@@ -161,5 +166,5 @@ army is empty (D0594).
 - The source's Winning section names only eliminating the opponent's ten
   soldiers. V1 reads its overview, "Last army standing wins", as covering a
   seat that eliminates its own last soldier. Confirm.
-- Fortified Soldiers and Officers Only: does friendly fire follow the same
-  ring rule? The source states the variants for attacks only.
+- ~~Fortified Soldiers and Officers Only: does friendly fire follow the same
+  ring rule? The source states the variants for attacks only.~~ **Resolved** (V2): yes, one ring rule holds for both armies.

@@ -142,6 +142,7 @@ describe("bingoDartsPlay readouts", () => {
       marks,
       status,
       darts: 30,
+      size: 5,
     });
     const ctx = contextAfter([], {
       status: "COMPLETE",

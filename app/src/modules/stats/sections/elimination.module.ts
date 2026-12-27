@@ -1,6 +1,9 @@
 import { foldKillerState } from "@modules/game/killer.engine.module";
-import { foldFollowTheLeaderState } from "@modules/game/follow-the-leader.engine.module";
-import { bedOf, sameBed } from "@modules/game/follow-the-leader-policy";
+import {
+  foldFollowTheLeaderState,
+  followTheLeaderRulesOf,
+} from "@modules/game/follow-the-leader.engine.module";
+import { bedOf, matchesTarget } from "@modules/game/follow-the-leader-policy";
 import {
   foldPrisonerState,
   prisonerDartResults,
@@ -10,9 +13,9 @@ import { seatOf } from "@modules/game/seat-rota.module";
 import { foldOwnerSessions, ownerIn } from "@modules/stats/replay.module";
 import { addMetricCounts, foldedBuckets } from "./series.module";
 import type {
-  FollowTheLeaderSnapshot,
+  FollowTheLeaderEngineConfig,
   KillerSnapshot,
-  PrisonerSnapshot,
+  PrisonerEngineConfig,
   Seated,
   SeriesBucket,
 } from "@lib/types";
@@ -155,16 +158,17 @@ function killerMetrics(session: EliminationSession): EliminationMetrics {
 /**
  * Follow the Leader: an owner turn, not a keep, that starts with a standing
  * target the owner did not set is a match visit; it is matched when any dart
- * lands in the target's bed, and its darts to the match run to the first one.
+ * matches the target by the session's own rule, and its darts to the match run to the first one.
  */
 function followTheLeaderMetrics(
   session: EliminationSession,
 ): EliminationMetrics {
-  const config = session.config as unknown as Seated<FollowTheLeaderSnapshot>;
+  const config = session.config as unknown as FollowTheLeaderEngineConfig;
   const final = foldFollowTheLeaderState(session.facts, config);
   const metrics = common(session, final);
   metrics.livesLost =
     config.lives - ownerIn(final.seats, session.ownerRef).lives;
+  const { match } = followTheLeaderRulesOf(config);
   const ftl = metrics.followTheLeader;
   for (const { turn, index } of ownerTurns(session)) {
     if (turn.kept) continue;
@@ -175,10 +179,9 @@ function followTheLeaderMetrics(
     const target = state.target;
     if (target === null || state.leaderRef === session.ownerRef) continue;
     const bed = ftl.byBed[BED_OF_RING[target.ring]];
-    const matchAt = turn.darts.findIndex((dart) => {
-      const hit = bedOf(dart);
-      return hit !== null && sameBed(hit, target);
-    });
+    const matchAt = turn.darts.findIndex((dart) =>
+      matchesTarget(bedOf(dart), target, match),
+    );
     ftl.matchVisits += 1;
     bed.visits += 1;
     if (matchAt < 0) continue;
@@ -191,7 +194,7 @@ function followTheLeaderMetrics(
 
 /** Prisoner: each owner dart by `prisonerDartResults`, and the number reached. */
 function prisonerMetrics(session: EliminationSession): EliminationMetrics {
-  const config = session.config as unknown as Seated<PrisonerSnapshot>;
+  const config = session.config as unknown as PrisonerEngineConfig;
   const final = foldPrisonerState(session.facts, config);
   const metrics = common(session, final);
   for (const { turn, index } of ownerTurns(session)) {
@@ -200,6 +203,7 @@ function prisonerMetrics(session: EliminationSession): EliminationMetrics {
       state,
       session.ownerRef,
       turn.darts,
+      config,
     )) {
       metrics.prisoner[prisonerResultField(result)] += 1;
     }

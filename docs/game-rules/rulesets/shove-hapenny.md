@@ -1,6 +1,6 @@
 # Shove Ha'penny
 
-Current version: V1 (shipped 2026-12-19)
+Current version: V2 (shipped 2026-12-27)
 Game type: `SHOVE_HAPENNY`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -23,8 +23,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Win: first to close all nine beds | V1 | 1v1 | |
 | One dart that closes both seats' last bed: the thrower wins | V1 | 1v1 | |
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md:17`) |
-| Extended Board | V2+ | All | Wanted, unscheduled: a longer bed range (up to 15 or another agreed range) is a configuration V1 locks at 1 to 9 |
-| No-Gift Variant | V2+ | All | Wanted, unscheduled: dropping the gifting rule is a rule switch V1 does not need; the source calls it the beginner form |
+| Extended Board | V2 | All | Shipped 2026-12-27 (D0686): the beds are a setting: 1 to 9 or 1 to 15 |
+| No-Gift Variant | V2 | All | Shipped 2026-12-27 (D0686): where surplus marks go is a setting |
 | Team Shove Ha'penny | Deferred | 2+ | Blocked on: a session allows one seat per side; teams are rejected (`app/src/services/session-seats.service.ts#Only one seat per side`) |
 | Standard dartboard scoring (assumed) | V1 | All | |
 
@@ -58,10 +58,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (1v1) | Shown, locked |
-| Beds | 1 to 9 | Shown, locked |
-| Marks to close a bed | 3 | Shown, locked |
-| Gifting | On | Shown, locked |
+| Players | 2 seats (1v1) | Rules card |
+| Beds | 1 to 9 | Editable: 1 to 9 or 1 to 15 (V2) |
+| Surplus marks (gifting) | To the opponent | Editable: to the opponent or lost (V2) |
+| Marks to close a bed | 3 | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md:11`); seat 1
 throws first. The source decides the first thrower by a throw at the bull;
@@ -106,6 +106,13 @@ game ends with that dart, and they win unless the same dart also closed your
 own ninth bed. If one dart closes both seats' last bed, the thrower wins
 (the source: the active thrower wins, as their action ended the leg).
 
+### Settings
+
+- **Extended Board** — the beds run from 1 to 15; all fifteen must be closed.
+- **No-Gift Variant** ("Lost") — marks past what the thrower's bed needs are
+  discarded instead of credited to the opponent, so only a seat's own darts can
+  close its beds.
+
 ### Ends when
 
 One seat has closed all nine beds. A single leg: no best-of.
@@ -116,12 +123,6 @@ Winner, each seat's marks per bed, marks gifted and marks lost, and the darts
 thrown.
 
 ## Later versions
-
-### Variants
-
-- **Extended Board** — the grid runs past 9, to 15 or another agreed range.
-- **No-Gift Variant** — surplus marks are discarded instead of credited to the
-  opponent. Simpler, "often preferred when teaching beginners".
 
 ### Match structure
 
@@ -156,8 +157,8 @@ gifts its surplus on the shared stage, on the V1 readings below.
 | **Marks** | V1 | Progress against a bed: single 1, double 2, treble 3 |
 | **Closed** | V1 | A bed with three marks for that seat |
 | **Gifting** | V1 | Marks past what the thrower's bed needs go to the opponent's same bed |
-| **Extended Board** | V2+ | A bed range longer than 1 to 9 |
-| **No-Gift Variant** | V2+ | Surplus marks are discarded, not credited |
+| **Extended Board** | V2 | A bed range longer than 1 to 9 |
+| **No-Gift Variant** | V2 | Surplus marks are discarded, not credited |
 | **Team Shove Ha'penny** | Deferred | Teams share a tally column; gifting still applies |
 
 ## Open questions

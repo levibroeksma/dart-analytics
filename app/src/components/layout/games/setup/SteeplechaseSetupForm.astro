@@ -3,39 +3,34 @@
 import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+
 // Data
 // One to three guests: `STEEPLECHASE_MIN_GUESTS`/`STEEPLECHASE_MAX_GUESTS` in
 // `steeplechase-seats.ts`, which this prerendered form cannot import (its
 // client imports run at build time).
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 3;
-const fencesOptions = [
-  { value: "2", label: "2" },
-  { value: "4", label: "4" },
-  { value: "7", label: "7" },
-];
-const clearingRules = [
-  { value: "INNER_SINGLE", label: "Inner single" },
-  { value: "ANY_SINGLE", label: "Any single" },
-];
-const visitLimits = [
-  { value: "2", label: "2" },
-  { value: "3", label: "3" },
-  { value: "4", label: "4" },
-];
-const finishes = [
-  { value: "INNER_BULL", label: "Inner bull" },
-  { value: "EITHER_BULL", label: "Either bull" },
-];
+const fencesOptions = choices({ 2: "2", 4: "4", 7: "7" });
+const clearingRules = choices({
+  INNER_SINGLE: "Inner single",
+  ANY_SINGLE: "Any single",
+});
+const visitLimits = choices({ 2: "2", 3: "3", 4: "4" });
+const finishes = choices({
+  INNER_BULL: "Inner bull",
+  EITHER_BULL: "Either bull",
+});
 const rules = {
   title: "Steeplechase rules",
   description:
     "Race round the board clockwise from 20, then the bull. Clear one number per visit: the single on most, the treble on the fences. Two fences are 13 and 5, four add 17 and 8, seven add 6, 15 and 19. The clearing dart ends the visit. Run out of visits on a number and you are out. The first to hit the finish wins at once; if everyone falls, the one who got furthest wins. Two to four players, in the order seated. Plays on the visual board.",
-  facts: [
-    { label: "Course", value: "Clockwise from 20, then the bull" },
-    { label: "Fence", value: "Needs the treble" },
-    { label: "Out", value: "No visits left on a number" },
-  ],
+  facts: factRows({
+    Course: "Clockwise from 20, then the bull",
+    Fence: "Needs the treble",
+    Out: "No visits left on a number",
+  }),
 };
 ---
 

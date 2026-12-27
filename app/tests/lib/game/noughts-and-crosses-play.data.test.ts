@@ -9,7 +9,7 @@ vi.mock("@client/api/sessions", () => ({
 
 import { noughtsAndCrossesPlay } from "@lib/game/noughts-and-crosses-play.data";
 import {
-  NOUGHTS_AND_CROSSES_GRID,
+  NOUGHTS_AND_CROSSES_GRIDS,
   NoughtsAndCrossesEngine,
 } from "@modules/game/noughts-and-crosses.engine.module";
 import type {
@@ -42,7 +42,7 @@ const dart = (
 const miss = dart(null, "MISS");
 /** The dart that claims grid square `index`. */
 const sq = (index: number) => {
-  const square = NOUGHTS_AND_CROSSES_GRID[index];
+  const square = NOUGHTS_AND_CROSSES_GRIDS.MIXED[index];
   return dart(square.number, square.zone);
 };
 

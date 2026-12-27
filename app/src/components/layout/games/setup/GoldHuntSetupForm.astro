@@ -5,25 +5,23 @@ import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
+import { choices, factRows } from "@lib/game/setup-options";
 import {
   GOLD_HUNT_ROUNDS_MAX,
   GOLD_HUNT_ROUNDS_MIN,
 } from "@lib/game/rulesets/types";
 
 // Data
-const equalGoldRules = [
-  { value: "DRAW", label: "Draw" },
-  { value: "EXTRA_ROUND", label: "Extra round" },
-];
+const equalGoldRules = choices({ DRAW: "Draw", EXTRA_ROUND: "Extra round" });
 const rules = {
   title: "Gold Hunt rules",
   description:
     "Your score runs from 0 and every dart adds its board score as it lands. Land on exactly 181 for 3 gold; your score resets to 0 and the rest of the visit carries on. Go past 181 and the score becomes the total minus 181, with no gold. Most gold after the last round wins. Equal gold is a draw, or is played off in extra rounds. 1v1 against a guest.",
-  facts: [
-    { label: "Target", value: "Exactly 181" },
-    { label: "Gold", value: "3 for every hit" },
-    { label: "Overshoot", value: "Wraps round, no bust" },
-  ],
+  facts: factRows({
+    Target: "Exactly 181",
+    Gold: "3 for every hit",
+    Overshoot: "Wraps round, no bust",
+  }),
 };
 ---
 

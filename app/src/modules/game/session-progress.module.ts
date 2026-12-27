@@ -60,12 +60,10 @@ import { foldScramState } from "@modules/game/scram.engine.module";
 import { foldSteeplechaseState } from "@modules/game/steeplechase.engine.module";
 import { foldMulliganState } from "@modules/game/mulligan.engine.module";
 import {
-  BINGO_CARD_SIZE,
   closedCount,
   foldBingoDartsState,
 } from "@modules/game/bingo-darts.engine.module";
 import {
-  SHOVE_HAPENNY_BEDS,
   closedBeds,
   foldShoveHapennyState,
 } from "@modules/game/shove-hapenny.engine.module";
@@ -77,7 +75,8 @@ import {
   snookerTableLabel,
 } from "@modules/game/snooker-darts.engine.module";
 import {
-  BATTLESHIP_SHIPS,
+  battleshipFleetOf,
+  shipsIn,
   foldBattleshipDartsState,
 } from "@modules/game/battleship-darts.engine.module";
 import {
@@ -101,7 +100,7 @@ import {
 } from "@modules/game/bowling-darts.engine.module";
 import { foldDolfState } from "@modules/game/dolf.engine.module";
 import {
-  CASTLE_BRICKS,
+  castleRulesOf,
   foldCastleState,
 } from "@modules/game/castle.engine.module";
 import {
@@ -140,11 +139,11 @@ import type {
   AceEngineConfig,
   FivesEngineConfig,
   Bull500EngineConfig,
-  CastleSnapshot,
+  CastleEngineConfig,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
   FootballDartsSnapshot,
-  WarfareSnapshot,
+  WarfareEngineConfig,
   GoldHuntEngineConfig,
   GolfDartsSnapshot,
   BowlingDartsSnapshot,
@@ -153,9 +152,9 @@ import type {
   OversEngineConfig,
   KnockoutEngineConfig,
   HighAndLowEngineConfig,
-  ShootOutSnapshot,
-  ScramSnapshot,
-  NoughtsAndCrossesSnapshot,
+  ShootOutEngineConfig,
+  ScramEngineConfig,
+  NoughtsAndCrossesEngineConfig,
   BowlsDartsSnapshot,
   LawnDartsSnapshot,
   SnookerDartsSnapshot,
@@ -165,7 +164,7 @@ import type {
   PokerDartsSnapshot,
   Indy500EngineConfig,
   KillerSnapshot,
-  PrisonerSnapshot,
+  PrisonerEngineConfig,
   ScoreTrainingSnapshot,
   Seated,
   SeatFact,
@@ -363,11 +362,14 @@ function killer(
 }
 
 function castle(
-  config: Seated<CastleSnapshot>,
+  config: CastleEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   return {
-    detail: joinSubtitle(["1v1", `First to ${CASTLE_BRICKS} bricks`]),
+    detail: joinSubtitle([
+      "1v1",
+      `First to ${castleRulesOf(config).bricks} bricks`,
+    ]),
     big: big(activeOf(foldCastleState(facts, config))?.bricks, "BRICKS"),
   };
 }
@@ -415,7 +417,7 @@ function footballDarts(
 }
 
 function warfare(
-  config: Seated<WarfareSnapshot>,
+  config: WarfareEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldWarfareState(facts, config);
@@ -516,7 +518,7 @@ function ace(config: AceEngineConfig, facts: EngineFacts): SessionProgress {
 }
 
 function shootOut(
-  config: Seated<ShootOutSnapshot>,
+  config: ShootOutEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldShootOutState(facts, config);
@@ -526,10 +528,7 @@ function shootOut(
   };
 }
 
-function scram(
-  config: Seated<ScramSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
+function scram(config: ScramEngineConfig, facts: EngineFacts): SessionProgress {
   const state = foldScramState(facts, config);
   const scorer = state.seats.find((seat) => seat.role === "SCORER");
   return {
@@ -542,7 +541,7 @@ function scram(
 }
 
 function noughtsAndCrosses(
-  config: Seated<NoughtsAndCrossesSnapshot>,
+  config: NoughtsAndCrossesEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldNoughtsAndCrossesState(facts, config);
@@ -709,6 +708,40 @@ const steeplechase = seatedProgress(
   "CLEARED",
 );
 
+const bingoDarts = seatedProgress(
+  foldBingoDartsState,
+  (seat) => (seat ? `${seat.card.length - closedCount(seat)} to close` : ""),
+  closedCount,
+  "CLOSED",
+);
+
+const shoveHapenny = seatedProgress(
+  foldShoveHapennyState,
+  (seat) =>
+    seat ? `${seat.marks.length - closedBeds(seat)} beds to close` : "",
+  closedBeds,
+  "CLOSED",
+);
+
+const mulligan = seatedProgress(
+  foldMulliganState,
+  (seat, config) => {
+    if (seat?.target === 25) return "On the bull";
+    return seat?.target === null
+      ? "On any open number"
+      : `On ${seat?.target ?? config.numbers[0]}`;
+  },
+  (seat) => seat.closed,
+  "CLOSED",
+);
+
+const battleshipDarts = seatedProgress(
+  foldBattleshipDartsState,
+  (_seat, config) => `First to sink ${shipsIn(battleshipFleetOf(config))}`,
+  (seat) => seat.sunk,
+  "SUNK",
+);
+
 /** A last-seat-standing game's progress: the round, seats still in, and the shared target. */
 function lastStandingProgress(state: {
   round: number;
@@ -748,7 +781,7 @@ function followTheLeader(
 }
 
 function prisoner(
-  config: Seated<PrisonerSnapshot>,
+  config: PrisonerEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const seat = activeOf(foldPrisonerState(facts, config));
@@ -893,41 +926,24 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   HIGH_AND_LOW_V1: highAndLow,
   HIGH_AND_LOW_V2: highAndLow,
   SHOOT_OUT_V1: shootOut,
+  SHOOT_OUT_V2: shootOut,
   SCRAM_V1: scram,
+  SCRAM_V2: scram,
   STEEPLECHASE_V1: steeplechase,
   STEEPLECHASE_V2: steeplechase,
-  MULLIGAN_V1: seatedProgress(
-    foldMulliganState,
-    (seat, config) =>
-      seat?.target === 25
-        ? "On the bull"
-        : `On ${seat?.target ?? config.numbers[0]}`,
-    (seat) => seat.closed,
-    "CLOSED",
-  ),
-  BINGO_DARTS_V1: seatedProgress(
-    foldBingoDartsState,
-    (seat) => (seat ? `${BINGO_CARD_SIZE - closedCount(seat)} to close` : ""),
-    closedCount,
-    "CLOSED",
-  ),
-  SHOVE_HAPENNY_V1: seatedProgress(
-    foldShoveHapennyState,
-    (seat) =>
-      seat ? `${SHOVE_HAPENNY_BEDS - closedBeds(seat)} beds to close` : "",
-    closedBeds,
-    "CLOSED",
-  ),
+  MULLIGAN_V1: mulligan,
+  MULLIGAN_V2: mulligan,
+  BINGO_DARTS_V1: bingoDarts,
+  BINGO_DARTS_V2: bingoDarts,
+  SHOVE_HAPENNY_V1: shoveHapenny,
+  SHOVE_HAPENNY_V2: shoveHapenny,
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrosses,
+  NOUGHTS_AND_CROSSES_V2: noughtsAndCrosses,
   BOWLS_DARTS_V1: bowlsDarts,
   LAWN_DARTS_V1: lawnDarts,
   SNOOKER_DARTS_V1: snookerDarts,
-  BATTLESHIP_DARTS_V1: seatedProgress(
-    foldBattleshipDartsState,
-    () => `First to sink ${BATTLESHIP_SHIPS}`,
-    (seat) => seat.sunk,
-    "SUNK",
-  ),
+  BATTLESHIP_DARTS_V1: battleshipDarts,
+  BATTLESHIP_DARTS_V2: battleshipDarts,
   NEIGHBOURS_V1: neighbours,
   NEIGHBOURS_V2: neighbours,
   TENNIS_DARTS_V1: tennisDarts,
@@ -938,10 +954,12 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   INDY_500_V1: indy500,
   INDY_500_V2: indy500,
   CASTLE_V1: castle,
+  CASTLE_V2: castle,
   ENGLISH_CRICKET_V1: englishCricket,
   HARE_AND_HOUNDS_V1: hareAndHounds,
   FOOTBALL_DARTS_V1: footballDarts,
   WARFARE_V1: warfare,
+  WARFARE_V2: warfare,
   GOLD_HUNT_V1: goldHunt,
   GOLD_HUNT_V2: goldHunt,
   GOLF_DARTS_V1: golfDarts,
@@ -950,6 +968,7 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   FOLLOW_THE_LEADER_V1: followTheLeader,
   FOLLOW_THE_LEADER_V2: followTheLeader,
   PRISONER_V1: prisoner,
+  PRISONER_V2: prisoner,
   SCORE_TRAINING_V1: scoreTraining,
   SCORE_TRAINING_V2: scoreTraining,
   SINGLES_V1: singles,

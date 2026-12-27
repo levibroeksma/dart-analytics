@@ -14,7 +14,12 @@ import type {
   PrisonerSeatState,
   PrisonerState,
 } from "@modules/types";
-import type { PrisonerSnapshot, Seated, SeatFact } from "@lib/types";
+import type {
+  PrisonerSnapshot,
+  PrisonerV2Snapshot,
+  Seated,
+  SeatFact,
+} from "@lib/types";
 
 function seat(n: number): SeatFact {
   return {
@@ -555,11 +560,48 @@ describe("prisoner golden game", () => {
         opening,
         facts.turns[0].participantRef,
         facts.turns[0].darts,
+        config,
       ),
     ).toEqual(["Prison", "Advance and capture", "Advance"]);
     const afterA = foldPrisonerState(facts, config);
     expect(
-      prisonerDartResults(afterA, "p2", [outer(1), miss, bull(), dbl(9)]),
+      prisonerDartResults(
+        afterA,
+        "p2",
+        [outer(1), miss, bull(), dbl(9)],
+        config,
+      ),
     ).toEqual(["Advance", "Miss", "Prison", "Miss"]);
+  });
+});
+
+describe("Prisoner V2", () => {
+  const onDoubles: Seated<PrisonerV2Snapshot> = {
+    ...config,
+    darts: 3,
+    advanceWith: "DOUBLE",
+  };
+
+  it("moves a seat on with the double of its number, not the outer single", () => {
+    const engine = new PrisonerEngine(onDoubles);
+    for (const dart of [outer(1), dbl(1), trb(2)]) engine.record(dart);
+    expect(engine.state().seats[0]).toMatchObject({ target: 2, held: 3 });
+  });
+
+  it("still captures with an outer single", () => {
+    const engine = new PrisonerEngine(onDoubles);
+    for (const dart of [inner(1), dbl(1), outer(1)]) engine.record(dart);
+    expect(engine.state()).toMatchObject({ lodged: {} });
+    expect(engine.state().seats[0]).toMatchObject({ target: 2, captured: 1 });
+  });
+
+  it("wins on the double of 20", () => {
+    const engine = new PrisonerEngine(onDoubles);
+    for (let n = 1; n < 20; n += 1) {
+      engine.record(dbl(n));
+      if (n % 3 === 0) for (let i = 0; i < 3; i += 1) engine.record(trb(20));
+    }
+    expect(engine.wouldComplete(outer(20))).toBe(false);
+    expect(engine.wouldComplete(dbl(20))).toBe(true);
   });
 });

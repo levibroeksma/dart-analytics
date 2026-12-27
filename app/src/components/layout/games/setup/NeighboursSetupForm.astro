@@ -3,24 +3,27 @@
 import LockedSetupForm from "./LockedSetupForm.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
+
 // Data
 // Up to three guests: `NEIGHBOURS_MAX_GUESTS` in `neighbours-seats.ts`, which
 // this prerendered form cannot import (its client imports run at build time).
 const MAX_GUESTS = 3;
-const bullRules = [
-  { value: "EXTRA_THROWS", label: "Extra throws" },
-  { value: "PICKS_ONLY", label: "Picks only" },
-];
+const bullRules = choices({
+  EXTRA_THROWS: "Extra throws",
+  PICKS_ONLY: "Picks only",
+});
 const rules = {
   title: "Neighbours rules",
   description:
     "Mark all 23 targets on your card, in any order. A single marks its number. A double on an open number also marks one open neighbour of your choice, and a treble marks both. A hit on a marked number gives nothing. Any Triple 20 marks the Triple 20 target. The Red Bull lets you pick two open numbers, the Green Bull one; with extra throws on, they also give two throws and one throw. Play alone for the fewest darts, or with up to three guests: the first card full wins.",
-  facts: [
-    { label: "Card", value: "1–20, Red Bull, Green Bull, Triple 20" },
-    { label: "Double", value: "Also marks one open neighbour" },
-    { label: "Treble", value: "Also marks both open neighbours" },
-    { label: "Win", value: "All 23 targets first" },
-  ],
+  facts: factRows({
+    Card: "1–20, Red Bull, Green Bull, Triple 20",
+    Double: "Also marks one open neighbour",
+    Treble: "Also marks both open neighbours",
+    Win: "All 23 targets first",
+  }),
 };
 ---
 

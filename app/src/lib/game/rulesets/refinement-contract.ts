@@ -10,7 +10,9 @@ import {
   FiveOhOneV2Config,
   FiveOhOneV3Config,
   MulliganConfig,
+  MulliganV2Config,
   BingoDartsConfig,
+  BingoDartsV2Config,
   OneTwentyOneV2Config,
   OneTwentyOneV3Config,
   ScoreTrainingConfig,
@@ -1443,6 +1445,80 @@ const bingoDartsContract: SchemaRefinementContract<BingoDartsInput> = {
   ],
 };
 
+type MulliganV2Input = z.input<typeof MulliganV2Config>;
+
+const mulliganV2Base = {
+  marks_with: "TREBLE",
+  marks_to_close: 3,
+  order: "ANY",
+} as const;
+
+/** `MulliganV2Config` refuses a repeated number, as V1. */
+const mulliganV2Contract: SchemaRefinementContract<MulliganV2Input> = {
+  schemaName: "MulliganV2Config",
+  schema: MulliganV2Config,
+  fields: [
+    {
+      field: "numbers",
+      accept: [
+        {
+          label: "six different numbers",
+          config: { ...mulliganV2Base, numbers: [17, 14, 20, 9, 11, 3] },
+        },
+      ],
+      reject: [
+        {
+          label: "one number twice — load-bearing, every entry in bounds",
+          config: { ...mulliganV2Base, numbers: [17, 14, 20, 9, 11, 17] },
+        },
+      ],
+    },
+  ],
+};
+
+type BingoDartsV2Input = z.input<typeof BingoDartsV2Config>;
+
+const bingoCards = (...cards: number[][]): BingoDartsV2Input => ({
+  cards,
+  order: "ANY",
+});
+
+/** `BingoDartsV2Config` takes different cards or one card for all, every card as long as the others. */
+const bingoDartsV2Contract: SchemaRefinementContract<BingoDartsV2Input> = {
+  schemaName: "BingoDartsV2Config",
+  schema: BingoDartsV2Config,
+  fields: [
+    {
+      field: "cards",
+      accept: [
+        {
+          label: "two different cards",
+          config: bingoCards([17, 14, 20, 9, 11, 2], [3, 6, 12, 1, 19, 5]),
+        },
+        {
+          label: "the same card for every seat",
+          config: bingoCards([17, 14, 20, 9, 11], [17, 14, 20, 9, 11]),
+        },
+      ],
+      reject: [
+        {
+          label:
+            "one number twice on a card — load-bearing, every entry in bounds",
+          config: bingoCards([17, 14, 20, 9, 17], [3, 6, 12, 1, 19]),
+        },
+        {
+          label: "one number on two different cards — load-bearing",
+          config: bingoCards([17, 14, 20, 9, 11], [3, 6, 12, 1, 17]),
+        },
+        {
+          label: "cards of different lengths — load-bearing, each in bounds",
+          config: bingoCards([17, 14, 20, 9, 11, 2], [3, 6, 12, 1, 19]),
+        },
+      ],
+    },
+  ],
+};
+
 export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   scoreTrainingContract,
   scoreTrainingV2Contract,
@@ -1466,5 +1542,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   shanghaiV3Contract,
   shanghaiV4Contract,
   mulliganContract,
+  mulliganV2Contract,
   bingoDartsContract,
+  bingoDartsV2Contract,
 ];

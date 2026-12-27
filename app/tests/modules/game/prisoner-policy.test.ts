@@ -68,7 +68,9 @@ describe("resolveDart", () => {
   const A = (over: Partial<PrisonerExt> = {}) => seat("A", over);
 
   it("advances on an outer single of the target", () => {
-    expect(resolveDart(A({ target: 5 }), shared(), outer(5))).toEqual({
+    expect(
+      resolveDart(A({ target: 5 }), shared(), outer(5), "OUTER_SINGLE"),
+    ).toEqual({
       changes: [
         { participantRef: "A", livesDelta: 0, ext: ext({ target: 6 }) },
       ],
@@ -77,7 +79,9 @@ describe("resolveDart", () => {
   });
 
   it("captures on an outer single of a lodged non-target number, no advance", () => {
-    expect(resolveDart(A({ target: 5 }), shared({ 9: 2 }), outer(9))).toEqual({
+    expect(
+      resolveDart(A({ target: 5 }), shared({ 9: 2 }), outer(9), "OUTER_SINGLE"),
+    ).toEqual({
       changes: [
         {
           participantRef: "A",
@@ -91,7 +95,12 @@ describe("resolveDart", () => {
 
   it("captures and advances on one dart at the target", () => {
     expect(
-      resolveDart(A({ target: 5, captured: 2 }), shared({ 5: 2 }), outer(5)),
+      resolveDart(
+        A({ target: 5, captured: 2 }),
+        shared({ 5: 2 }),
+        outer(5),
+        "OUTER_SINGLE",
+      ),
     ).toEqual({
       changes: [
         {
@@ -105,13 +114,20 @@ describe("resolveDart", () => {
   });
 
   it("takes one prisoner per valid hit when several are lodged", () => {
-    const out = resolveDart(A({ target: 5 }), shared({ 5: 3 }), outer(5));
+    const out = resolveDart(
+      A({ target: 5 }),
+      shared({ 5: 3 }),
+      outer(5),
+      "OUTER_SINGLE",
+    );
     expect(out.shared.lodged[5]).toBe(2);
     expect(out.changes[0].livesDelta).toBe(1);
   });
 
   it("imprisons on an inner single of the target", () => {
-    expect(resolveDart(A({ target: 5 }), shared(), inner(5))).toEqual({
+    expect(
+      resolveDart(A({ target: 5 }), shared(), inner(5), "OUTER_SINGLE"),
+    ).toEqual({
       changes: [
         {
           participantRef: "A",
@@ -127,7 +143,9 @@ describe("resolveDart", () => {
     ["outer bull", outerBull],
     ["inner bull", innerBull],
   ])("imprisons on the %s and lodges nothing", (_n, d) => {
-    expect(resolveDart(A({ target: 5 }), shared({ 2: 1 }), d)).toEqual({
+    expect(
+      resolveDart(A({ target: 5 }), shared({ 2: 1 }), d, "OUTER_SINGLE"),
+    ).toEqual({
       changes: [
         {
           participantRef: "A",
@@ -140,7 +158,9 @@ describe("resolveDart", () => {
   });
 
   it("counts a MISS toward missed", () => {
-    expect(resolveDart(A({ target: 5, missed: 1 }), shared(), miss)).toEqual({
+    expect(
+      resolveDart(A({ target: 5, missed: 1 }), shared(), miss, "OUTER_SINGLE"),
+    ).toEqual({
       changes: [
         {
           participantRef: "A",
@@ -159,14 +179,16 @@ describe("resolveDart", () => {
     ["off-target inner single", inner(7)],
     ["off-target outer single, nothing lodged", outer(7)],
   ])("changes nothing on %s", (_n, d) => {
-    expect(resolveDart(A({ target: 5 }), shared(), d)).toEqual({
+    expect(resolveDart(A({ target: 5 }), shared(), d, "OUTER_SINGLE")).toEqual({
       changes: [],
       shared: shared(),
     });
   });
 
   it("changes nothing on a double of a number holding a prisoner", () => {
-    expect(resolveDart(A({ target: 5 }), shared({ 9: 1 }), dbl(9))).toEqual({
+    expect(
+      resolveDart(A({ target: 5 }), shared({ 9: 1 }), dbl(9), "OUTER_SINGLE"),
+    ).toEqual({
       changes: [],
       shared: shared({ 9: 1 }),
     });
@@ -175,7 +197,7 @@ describe("resolveDart", () => {
   it("is a no-op for a seat already at target 21", () => {
     const won = A({ target: 21 });
     for (const d of [outer(20), inner(21), outerBull, miss, outer(9)]) {
-      expect(resolveDart(won, shared({ 9: 1 }), d)).toEqual({
+      expect(resolveDart(won, shared({ 9: 1 }), d, "OUTER_SINGLE")).toEqual({
         changes: [],
         shared: shared({ 9: 1 }),
       });
@@ -183,19 +205,29 @@ describe("resolveDart", () => {
   });
 
   it("completing 20 sets the target to WON_TARGET (21)", () => {
-    const out = resolveDart(A({ target: 20 }), shared(), outer(20));
+    const out = resolveDart(
+      A({ target: 20 }),
+      shared(),
+      outer(20),
+      "OUTER_SINGLE",
+    );
     expect(WON_TARGET).toBe(21);
     expect(out.changes[0].ext?.target).toBe(WON_TARGET);
   });
 
   it("S5: inner then outer of target 5 in one visit nets held 0, target 6", () => {
-    const first = resolveDart(A({ target: 5 }), shared(), inner(5));
+    const first = resolveDart(
+      A({ target: 5 }),
+      shared(),
+      inner(5),
+      "OUTER_SINGLE",
+    );
     const after = {
       ...A({ target: 5 }),
       lives: 2,
       ext: first.changes[0].ext as PrisonerExt,
     };
-    const second = resolveDart(after, first.shared, outer(5));
+    const second = resolveDart(after, first.shared, outer(5), "OUTER_SINGLE");
     expect(second.changes[0].livesDelta).toBe(1);
     expect(second.changes[0].ext).toEqual(
       ext({ target: 6, imprisoned: 1, captured: 1 }),
@@ -268,7 +300,7 @@ describe("resolvePrisonerVisit", () => {
     let s = seat("A", { target: 4 });
     let sh = shared();
     for (let i = 0; i < 3; i++) {
-      const out = resolveDart(s, sh, inner(4));
+      const out = resolveDart(s, sh, inner(4), "OUTER_SINGLE");
       const c = out.changes[0];
       s = {
         ...s,
@@ -287,7 +319,7 @@ describe("resolvePrisonerVisit", () => {
     let sh = shared({ 9: 1 });
     const steps = [outer(9), inner(4)];
     for (const d of steps) {
-      const out = resolveDart(s, sh, d);
+      const out = resolveDart(s, sh, d, "OUTER_SINGLE");
       const c = out.changes[0];
       s = {
         ...s,

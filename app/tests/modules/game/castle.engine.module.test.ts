@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import {
-  CASTLE_BRICKS,
   CastleEngine,
   castleBricks,
   castleEngineFactory,
+  castleVisitHits,
   foldCastleState,
 } from "@modules/game/castle.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import type { CastleState, DartObservation, DartZoneKey } from "@modules/types";
-import type { CastleSnapshot, Seated } from "@lib/types";
+import type { CastleSnapshot, CastleV2Snapshot, Seated } from "@lib/types";
 
 const config: Seated<CastleSnapshot> = {
   bricks: 15,
@@ -117,7 +117,7 @@ describe("castle engine", () => {
       ...pass,
       t(20),
     ]).state();
-    expect(seatA(state)).toMatchObject({ bricks: CASTLE_BRICKS, built: 15 });
+    expect(seatA(state)).toMatchObject({ bricks: 15, built: 15 });
   });
 
   it("ends on the 15th brick, leaving the visit's last dart unthrown", () => {
@@ -157,11 +157,64 @@ describe("castle engine", () => {
     expect(Object.keys(state.seats[0]).sort()).toEqual([
       "bricks",
       "built",
+      "crowned",
       "number",
       "participantRef",
       "removed",
       "sideKey",
       "visits",
     ]);
+  });
+});
+
+describe("Castle V2", () => {
+  const rules = (over: Partial<CastleV2Snapshot>) => ({
+    ...config,
+    bricks: 10 as const,
+    finishOnBull: false,
+    ...over,
+  });
+  const after = (
+    observations: DartObservation[],
+    chosen: ReturnType<typeof rules>,
+  ) => {
+    const engine = new CastleEngine(chosen);
+    for (const observation of observations) engine.record(observation);
+    return engine;
+  };
+  const NINE = [t(20), t(20), t(20), miss, miss, miss];
+
+  it("wins on the chosen number of bricks", () => {
+    const state = after([...NINE, s(20)], rules({})).state();
+    expect(state).toMatchObject({ status: "COMPLETE", winningSideKey: "A" });
+  });
+
+  it("needs a bull with a full castle when it finishes there", () => {
+    const engine = after([...NINE, bull, s(20)], rules({ finishOnBull: true }));
+    expect(engine.state().status).toBe("IN_PROGRESS");
+    expect(engine.wouldComplete(bull)).toBe(true);
+    engine.record(dart(25, "OUTER_BULL"));
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+  });
+
+  it("drops the bull finish when the castle is no longer full", () => {
+    const full = [...NINE, s(20), miss, miss, s(20), miss, miss];
+    const engine = after(full, rules({ finishOnBull: true }));
+    expect(engine.state().seats[0].bricks).toBe(9);
+    expect(engine.wouldComplete(bull)).toBe(false);
+  });
+
+  it("marks the darts of a visit that changed a castle", () => {
+    const chosen = rules({ finishOnBull: true });
+    const engine = after([...NINE, bull, s(20), bull], chosen);
+    expect(castleVisitHits(engine.facts(), chosen)).toEqual([
+      false,
+      true,
+      true,
+    ]);
+    expect(castleVisitHits({ stages: [], turns: [] }, chosen)).toEqual([]);
   });
 });

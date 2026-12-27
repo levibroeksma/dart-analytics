@@ -248,7 +248,11 @@ export function seatJudgedPreview<
   TSeat extends { participantRef: string },
 >(
   fold: (facts: EngineFacts, config: TConfig) => { seats: readonly TSeat[] },
-  judge: (seat: TSeat, darts: readonly DartFact[]) => readonly boolean[],
+  judge: (
+    seat: TSeat,
+    darts: readonly DartFact[],
+    config: TConfig,
+  ) => readonly boolean[],
 ) {
   return function previewSegments(this: {
     hiddenTurnKey: string | null;
@@ -263,7 +267,10 @@ export function seatJudgedPreview<
             configSnapshot,
           ).seats.find((seat) => seat.participantRef === last.participantRef)
         : undefined;
-    const marked = before && last ? judge(before, last.darts) : [];
+    const marked =
+      before && last && configSnapshot
+        ? judge(before, last.darts, configSnapshot)
+        : [];
     return playPreviewSegments(turns, this.hiddenTurnKey, (_dart, index) =>
       marked[index] ? "hit" : "miss",
     );
@@ -336,17 +343,17 @@ type MarksBarContext<TSeat extends SeatState> = {
 };
 
 /**
- * `MarksLadderBar`'s readouts over the thrower's `size` slots (Bingo Darts'
+ * `MarksLadderBar`'s readouts over the thrower's slots (Bingo Darts'
  * card, Shove Ha'penny's beds), under the bar's default names: `targetLabel`
  * (`closed/size`), `targetCaption` (`<name>'s <what> · <left> to close`) and
  * `ladder`, each cell closed at three
  * marks, current once marked, else ahead; blank and loading cells before
- * the state folds.
+ * the state folds (`loading` cells).
  */
 export function throwerMarksBar<
   TSeat extends SeatState & { marks: readonly number[] },
 >(bar: {
-  size: number;
+  loading: number;
   what: string;
   closed: (seat: TSeat) => number;
   cellLabel: (seat: TSeat, index: number) => string;
@@ -358,7 +365,7 @@ export function throwerMarksBar<
   return {
     targetLabel(this: MarksBarContext<TSeat>): string {
       const seat = thrower(this);
-      return seat ? `${bar.closed(seat)}/${bar.size}` : "";
+      return seat ? `${bar.closed(seat)}/${seat.marks.length}` : "";
     },
     targetCaption(this: MarksBarContext<TSeat>): string {
       const seat = thrower(this);
@@ -367,12 +374,12 @@ export function throwerMarksBar<
         this.$store.game.seats.find(
           (each) => each.participantRef === seat.participantRef,
         )?.displayName ?? "";
-      return `${name}'s ${bar.what} · ${bar.size - bar.closed(seat)} to close`;
+      return `${name}'s ${bar.what} · ${seat.marks.length - bar.closed(seat)} to close`;
     },
     ladder(this: MarksBarContext<TSeat>): MulliganLadderCell[] {
       const seat = thrower(this);
       return Array.from(
-        { length: bar.size },
+        { length: seat?.marks.length ?? bar.loading },
         (_, index): MulliganLadderCell => {
           if (!seat) return { label: "", state: "loading", marks: 0 };
           const marks = seat.marks[index];

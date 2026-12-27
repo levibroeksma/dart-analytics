@@ -1,32 +1,26 @@
 ---
 /**
- * The shared open-targets bar: `SharedTargetBar` labelled `OPEN` with
- * `valueExpr` and `captionExpr` (Shoot Out: the open count and the visit's
- * multiplier; Scram: the open count and who stops and scores), over the
- * numbers 1–20 and, with `withBull`, the bull — each dimmed and struck once
- * `isOpen(target)` is false; the cells pulse as skeletons until the folded
- * state exists.
+ * The shared open-targets bar (Shoot Out, Scram): 1–20 and, while `bullExpr`
+ * holds, the bull, struck once `isOpen(target)` is false; `marks` adds pips.
  */
 interface Props {
   valueExpr?: string;
   captionExpr?: string;
-  withBull?: boolean;
+  bullExpr?: string;
+  marks?: boolean;
 }
 
 const {
   valueExpr = "openCountLabel()",
   captionExpr = "multiplierCaption()",
-  withBull = false,
+  bullExpr = "true",
+  marks = false,
 }: Props = Astro.props;
 
 import SharedTargetBar from "@components/layout/games/SharedTargetBar.astro";
-import { cn } from "@client/cn";
 
-const TARGETS = [
-  ...Array.from({ length: 20 }, (_, index) => index + 1),
-  ...(withBull ? [25] : []),
-];
-const gridClass = cn("grid gap-1", withBull ? "grid-cols-11" : "grid-cols-10");
+const TARGETS = [...Array.from({ length: 20 }, (_, index) => index + 1), 25];
+const PIPS = [0, 1];
 ---
 
 <SharedTargetBar
@@ -34,13 +28,32 @@ const gridClass = cn("grid gap-1", withBull ? "grid-cols-11" : "grid-cols-10");
   valueExpr={valueExpr}
   captionExpr={captionExpr}
 >
-  <ol class={gridClass}>
+  <ol
+    class="grid grid-cols-11 gap-1"
+    :class={`!(${bullExpr}) && 'grid-cols-10!'`}
+  >
     {TARGETS.map((target) => (
       <li
-        class="flex h-6 phone-wide:h-5 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity"
+        x-show={target === 25 ? bullExpr : "true"}
+        x-cloak={target === 25}
+        class="relative flex h-6 phone-wide:h-5 items-center justify-center rounded-row font-mono text-xs tabular-nums transition-opacity"
         :class={`!state() ? 'animate-pulse bg-skeleton text-transparent' : isOpen(${target}) ? 'bg-accent/20 text-foreground' : 'text-muted opacity-35 line-through'`}
       >
         {target === 25 ? "B" : target}
+        {marks && (
+          <span
+            class="absolute bottom-0.5 flex gap-0.5"
+            aria-hidden="true"
+          >
+            {PIPS.map((pip) => (
+              <span
+                class="size-1 rounded-full bg-current"
+                x-cloak
+                x-show={`marksOn(${target}) > ${pip}`}
+              />
+            ))}
+          </span>
+        )}
       </li>
     ))}
   </ol>

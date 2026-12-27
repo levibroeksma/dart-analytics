@@ -54,7 +54,7 @@ describe("shoveHapennySetup", () => {
     expect(createSetup(2).canStart()).toBe(false);
   });
 
-  it("starts a Shove Ha'penny session with no config overrides", async () => {
+  it("starts a Shove Ha'penny session on nine beds with gifting", async () => {
     vi.mocked(sessionsApi.createSession).mockResolvedValue({
       sessionId: "sid",
       participants: [],
@@ -66,8 +66,11 @@ describe("shoveHapennySetup", () => {
       rulesetVersionKey: string;
       config: { overrides?: unknown };
     };
-    expect(call.rulesetVersionKey).toBe("SHOVE_HAPENNY_V1");
-    expect(call.config.overrides).toBeUndefined();
+    expect(call.rulesetVersionKey).toBe("SHOVE_HAPENNY_V2");
+    expect(call.config.overrides).toEqual({
+      beds: 9,
+      surplus: "OPPONENT",
+    });
   });
 
   it("seats one typed guest, no more", () => {

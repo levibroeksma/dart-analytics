@@ -54,7 +54,7 @@ describe("battleshipDartsSetup", () => {
     expect(createSetup(2).canStart()).toBe(false);
   });
 
-  it("starts a Battleship Darts session with no overrides", async () => {
+  it("starts a Battleship Darts session under V2", async () => {
     vi.mocked(sessionsApi.createSession).mockResolvedValue({
       sessionId: "sid",
       participants: [],
@@ -62,7 +62,7 @@ describe("battleshipDartsSetup", () => {
     await createSetup(1).start();
     const call = vi.mocked(sessionsApi.createSession).mock
       .calls[0][0] as unknown as { rulesetVersionKey: string };
-    expect(call.rulesetVersionKey).toBe("BATTLESHIP_DARTS_V1");
+    expect(call.rulesetVersionKey).toBe("BATTLESHIP_DARTS_V2");
   });
 
   it("seats one typed guest, no more", () => {

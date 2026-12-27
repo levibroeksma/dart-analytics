@@ -5,6 +5,7 @@ import {
   MULLIGAN_MIN_GUESTS,
   isMulliganNumberList,
 } from "@lib/game/mulligan-seats";
+import { MULLIGAN_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { MulliganSetupContext } from "@lib/types";
 
 /**
@@ -16,7 +17,8 @@ export function mulliganSetup() {
   const base = createSeatOrderSetupController<MulliganSetupContext>(
     {
       gameTypeKey: "MULLIGAN",
-      rulesetVersionKey: "MULLIGAN_V1",
+      rulesetVersionKey: "MULLIGAN_V2",
+      settings: MULLIGAN_DEFAULTS,
       playHref: "/games/mulligan/play",
       label: "Mulligan",
       configOverrides: (ctx) => ({ numbers: ctx.numbers.map(Number) }),
