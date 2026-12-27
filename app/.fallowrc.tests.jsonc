@@ -1,0 +1,8 @@
+{
+  // Test bodies only: fallow lists large functions while at least 3 % of the
+  // analysed ones are large, which the whole repository no longer reaches.
+  "extends": "./.fallowrc.jsonc",
+  "health": {
+    "ignore": ["src/**", "scripts/**"],
+  },
+}

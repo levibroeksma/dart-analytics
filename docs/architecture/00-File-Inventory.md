@@ -720,6 +720,7 @@ Registered for discoverability, not as reading material — the rules live in `0
 | `scripts/test-check-quality-benchmarks.sh` | Fixture test for `check-quality-benchmarks.sh` (D549, 2026-11-10) | canonical |
 | `scripts/quality-benchmarks.json` | Committed benchmark rows (`dir`, `now`, `target`) read by `check-quality-benchmarks.sh`; `now` only moves toward `target` (D549, 2026-11-10) | canonical |
 | `app/.fallowrc.score.jsonc` | Score-only fallow config: extends `.fallowrc.jsonc`, leaves `tests/**` and `src/db/schema.ts` out of the health score (D549, 2026-11-10) | canonical |
+| `app/.fallowrc.tests.jsonc` | Tests-only fallow config: the benchmark gate counts large test bodies with it, as the whole repository is under the 3 % share at which fallow lists large functions (D549) | canonical |
 | `scripts/test-check-dupes.sh` | Fixture test for `check-dupes.sh` (D513, 2026-10-30) | canonical |
 | `scripts/check-types.sh` | Type gate wrapper: runs `npm run check` and ends with the verdict line `check: N errors, N warnings, N hints`; used by `validate:app` and CI's Type gate (#1323, 2026-11-23) | canonical |
 | `scripts/test-check-types.sh` | Fixture test for `check-types.sh` (#1323, 2026-11-23) | canonical |
