@@ -12,6 +12,7 @@ import SessionReplay from "@components/layout/statistics/SessionReplay.astro";
 <template x-if="bestLegSessionId !== null">
   <GrowingCard
     class="gap-1.5 rounded-xl px-3 py-3.5 phone-wide-narrow:px-2.5"
+    openClass="phone-wide:overflow-hidden phone-wide:glass-overlay phone-wide:rounded-2xl phone-wide:p-4"
     @expand="$store.replay.open(bestLegSessionId)"
   >
     <div

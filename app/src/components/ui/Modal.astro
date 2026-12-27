@@ -7,7 +7,10 @@
  * @param {boolean} [dismissible=true] Escape + backdrop click invoke `onDismiss`
  * @param {string} [onDismiss] Alpine expression; required when `dismissible`
  * @param {string} [overline] Eyebrow above the title
+ * @param {string} [overlineClass] Extra eyebrow classes
  * @param {boolean} [split=false] On a phone on its side: header and footer left, body placed by its own grid classes. On a tablet: a wider window in the middle of the screen
+ * @param {boolean} [titleRow=false] On a phone on its side: a window as high as the screen, the title at the start of its top row (`phone-title-row`); body and footer place themselves
+ * @param {string} [headerClass] Extra header classes
  * @param {string} [class] Extra panel classes
  * @slot header Title and description, centred
  * @slot default Body, full width
@@ -19,7 +22,10 @@ interface Props {
   dismissible?: boolean;
   onDismiss?: string;
   overline?: string;
+  overlineClass?: string;
   split?: boolean;
+  titleRow?: boolean;
+  headerClass?: string;
   class?: string;
 }
 
@@ -30,7 +36,10 @@ const {
   dismissible = true,
   onDismiss,
   overline,
+  overlineClass,
   split = false,
+  titleRow = false,
+  headerClass: headerClassProp,
   class: classNameProp,
 }: Props = Astro.props;
 
@@ -49,7 +58,12 @@ const hasBody = Astro.slots.has("default");
 const panelClass = cn(
   "glass-sheet mb-3 flex max-h-[calc(100dvh-2rem)] w-full max-w-sheet flex-col gap-2 overflow-y-auto px-5 pt-3 pb-5 motion-safe:animate-sheet-in phone-wide:mb-0 phone-wide:max-w-140 phone-wide:pt-4 phone-wide:pb-4",
   split &&
-    "tablet:mb-0 tablet:max-w-150 tablet:gap-5 tablet:p-6 tablet:motion-safe:animate-window-in phone-wide:grid phone-wide:max-w-175 phone-wide:sheet-split",
+    "tablet:mb-0 tablet:max-w-150 tablet:gap-5 tablet:p-6 tablet:motion-safe:animate-window-in",
+  split &&
+    !titleRow &&
+    "phone-wide:grid phone-wide:max-w-175 phone-wide:sheet-split",
+  titleRow &&
+    "phone-wide:grid phone-wide:h-full phone-wide:max-h-none phone-wide:overflow-hidden phone-wide:max-w-184 phone-wide:phone-title-row",
   classNameProp,
 );
 
@@ -60,6 +74,12 @@ const scrimClass = cn(
 const grabberClass = cn(
   "h-1.25 w-10 shrink-0 self-center rounded-full bg-white/25 phone-wide:hidden",
   split && "tablet:hidden",
+);
+
+const headerClass = cn(
+  "flex w-full flex-col items-center gap-2 text-center",
+  titleRow && "phone-wide:flex-row-reverse phone-wide:justify-between",
+  headerClassProp,
 );
 
 const dismissAttrs = dismissible
@@ -84,9 +104,14 @@ const dismissAttrs = dismissible
       aria-hidden="true"
     ></span>
     {hasHeader && (
-      <div class="flex w-full flex-col items-center gap-2 text-center">
+      <div class={headerClass}>
         {overline && (
-          <span class="font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright">
+          <span
+            class={cn(
+              "font-mono text-eyebrow-lg font-semibold uppercase text-accent-bright",
+              overlineClass,
+            )}
+          >
             {overline}
           </span>
         )}

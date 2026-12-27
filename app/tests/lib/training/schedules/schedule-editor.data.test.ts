@@ -87,8 +87,8 @@ describe("scheduleEditor (create)", () => {
   it("labels each row's weekday Monday..Sunday by row index", async () => {
     const e: ScheduleEditorContext = scheduleEditor("create");
     await e.init();
-    expect(e.weekdayLabel(0)).toBe("Monday");
-    expect(e.weekdayLabel(6)).toBe("Sunday");
+    expect(e.dayLabel(0)).toBe("Monday");
+    expect(e.dayLabel(6)).toBe("Sunday");
   });
 
   it("requires a name and POSTs only the mapped (non-rest) days", async () => {

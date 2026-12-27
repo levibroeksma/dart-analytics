@@ -1,0 +1,55 @@
+---
+/**
+ * One weekday of `ScheduleWeekList`: day, routine or Rest, minutes; a tap picks it.
+ * @param {number} index The weekday, 0 Monday..6 Sunday
+ * @param {string} width Width class of its loading block
+ */
+interface Props {
+  index: number;
+  width: string;
+}
+
+// Props
+const { index, width }: Props = Astro.props;
+
+// Components
+import LoadingBar from "@components/ui/LoadingBar.astro";
+
+// Lib
+import { cn } from "@client/cn";
+---
+
+<button
+  type="button"
+  class="flex min-h-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-body-sm font-semibold"
+  :class={`!loading && selectedIndex === ${index} && 'picked'`}
+  :aria-pressed={`selectedIndex === ${index}`}
+  :aria-label={`dayLabel(${index})`}
+  @click={`selectDay(${index})`}
+>
+  <span
+    class="w-9 shrink-0 text-muted-foreground"
+    x-text={`dayLabel(${index}).slice(0, 3)`}
+  ></span>
+  <span
+    class="min-w-0 flex-1 truncate"
+    :class={`hasRoutine(${index}) ? 'text-foreground' : 'font-medium text-muted'`}
+    x-show="!loading"
+    x-cloak
+    x-text={`routineOn(${index})?.routineName ?? 'Rest'`}
+  ></span>
+  <span
+    class="shrink-0 font-mono text-eyebrow font-semibold uppercase text-muted-foreground"
+    x-show="!loading"
+    x-cloak
+    x-text={`dayMinutes(${index})`}
+  ></span>
+  <LoadingBar
+    class={cn("h-3.5", width)}
+    showExpr="loading"
+  />
+  <LoadingBar
+    class="ml-auto h-2.5 w-12"
+    showExpr="loading"
+  />
+</button>

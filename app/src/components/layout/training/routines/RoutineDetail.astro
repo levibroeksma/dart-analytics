@@ -6,6 +6,7 @@
  */
 import PageHeader from "@components/layout/PageHeader.astro";
 import RoutineSummaryCard from "@components/layout/training/routines/RoutineSummaryCard.astro";
+import RoutineDetailLoading from "@components/layout/training/routines/RoutineDetailLoading.astro";
 import RoutineStepList from "@components/layout/training/routines/RoutineStepList.astro";
 import IconBtn from "@components/forms/IconBtn.astro";
 import Button from "@components/forms/Button.astro";
@@ -18,11 +19,12 @@ import TrashIcon from "@icons/trash.svg";
 import PencilIcon from "@icons/pencil.svg";
 ---
 
-<div class="space-y-4">
+<div class="space-y-4 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:space-y-0">
   <PageHeader
     backHref="/training"
     backLabel="Back to training"
     title="Routine"
+    class="phone-wide:pt-1.5"
   >
     <template
       slot="actions"
@@ -50,18 +52,20 @@ import PencilIcon from "@icons/pencil.svg";
   </PageHeader>
   <ErrorAlert />
   <template x-if="routine">
-    <div class="space-y-4">
+    <div class="space-y-4 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:pb-1 phone-wide:space-y-0">
       <RoutineSummaryCard />
       <RoutineStepList />
       <Button
         title="Start"
         variant="primary"
         grow
+        class="phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:h-11"
         @click="start()"
         loadingExpr="starting"
       />
     </div>
   </template>
+  <RoutineDetailLoading />
   <div
     x-show="deleting"
     x-cloak

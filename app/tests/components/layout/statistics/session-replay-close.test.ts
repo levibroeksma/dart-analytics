@@ -16,7 +16,7 @@ describe("replay close button", () => {
   it("is the glass button in SessionReplay", () => {
     const replay = source("statistics/SessionReplay.astro");
     expect(replay.match(/aria-label="Close replay"/g)).toHaveLength(1);
-    expect(replay).toMatch(/closeButtonClass = cn\(roundButtonClass/);
+    expect(replay).toMatch(/closeButtonClass = cn\(\s*roundButtonClass/);
     expect(replay).toMatch(/roundButtonClass =\s+"glass-button /);
   });
 

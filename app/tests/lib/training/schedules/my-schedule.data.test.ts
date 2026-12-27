@@ -86,6 +86,15 @@ describe("myScheduleForm", () => {
     expect(data.hasRoutine(0)).toBe(false);
   });
 
+  it("cannot save a week that only holds rest days again", async () => {
+    const data = await loaded(ACTIVE);
+    data.selectDay(2);
+    expect(data.dayMinutes(2)).toBe("30 min");
+    data.restDay();
+    expect(data.hasRoutine(2)).toBe(false);
+    expect(data.canSave()).toBe(false);
+  });
+
   it("can only save once at least one day has a routine", async () => {
     const data = await loaded();
     expect(data.canSave()).toBe(false);

@@ -1,0 +1,24 @@
+---
+/**
+ * One pulsing block in the place of a text or figure that is loading.
+ * @param {string} showExpr Alpine expression, true while it is loading
+ * @param {string} class Its size and place
+ */
+interface Props {
+  showExpr: string;
+  class: string;
+}
+
+// Props
+const { showExpr, class: classNameProp }: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
+---
+
+<span
+  class={cn("animate-pulse rounded bg-white/12", classNameProp)}
+  x-show={showExpr}
+  x-cloak
+  aria-hidden="true"
+></span>

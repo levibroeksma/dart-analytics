@@ -7,6 +7,8 @@
  * submit alongside `loading` (the in-flight `start()` call) so a player
  * can't start before defaults have loaded. Start is a slide gesture
  * (`SlideToStart`), disabled while `loading || loadingReconciliation`.
+ * On a phone on its side the form is two panes: players and rules left, the
+ * settings with Start under them right.
  * @param {string} title
  * @param {string} [startBlockedExpr] Alpine expression that blocks Start while true (default `false`)
  */
@@ -26,28 +28,33 @@ import StarterStep from "@components/layout/games/StarterStep.astro";
 import PageHeader from "@components/layout/PageHeader.astro";
 ---
 
-<div {...props}>
+<div
+  class="phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col"
+  {...props}
+>
   <PageHeader
     backHref="/games"
     backLabel="Back to games"
     title={title}
+    class="phone-wide:pt-1.5"
   />
 
   <form
-    class="mt-2 flex flex-col gap-2 pb-28"
+    class="mt-2 flex flex-col gap-2 pb-28 phone-wide:mt-0 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:pb-1"
     @submit.prevent={`loading || loadingReconciliation || (${startBlockedExpr}) || beginStart()`}
   >
     <slot />
 
-    <ErrorAlert class="mt-2" />
+    <ErrorAlert class="mt-2 phone-wide:z-10 phone-wide:col-start-2 phone-wide:row-start-2 phone-wide:mt-0 phone-wide:self-end phone-wide:bg-surface" />
 
     <div
       aria-hidden="true"
-      class="start-bar-fade pointer-events-none fixed inset-x-0 bottom-0 z-20 h-50"
+      class="start-bar-fade pointer-events-none fixed inset-x-0 bottom-0 z-20 h-50 phone-wide:hidden"
     ></div>
     <SlideToStart
       disabledExpr={`loading || loadingReconciliation || (${startBlockedExpr})`}
       failedExpr="error || showActiveSessionModal"
+      class="phone-wide:static phone-wide:col-start-2 phone-wide:row-start-3 phone-wide:mx-0 phone-wide:max-w-none"
     />
   </form>
 

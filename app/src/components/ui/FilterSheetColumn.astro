@@ -1,0 +1,34 @@
+---
+/**
+ * Facets that share a column of the filter sheet on a phone on its side; on
+ * any other screen they follow each other in the sheet.
+ * @param {readonly FilterSheetGroup[]} groups The facets, in order
+ * @param {string} class The column's cells
+ */
+import type { FilterSheetGroup } from "@lib/types";
+
+interface Props {
+  groups: readonly FilterSheetGroup[];
+  class: string;
+}
+
+// Props
+const { groups, class: classNameProp }: Props = Astro.props;
+
+// Components
+import FilterOptionGroup from "@components/ui/FilterOptionGroup.astro";
+
+// Lib
+import { cn } from "@client/cn";
+---
+
+<div
+  class={cn(
+    "contents phone-wide:flex phone-wide:min-h-0 phone-wide:flex-col phone-wide:gap-3 phone-wide:overflow-y-auto",
+    classNameProp,
+  )}
+>
+  {groups.map((group) => (
+    <FilterOptionGroup group={group} />
+  ))}
+</div>

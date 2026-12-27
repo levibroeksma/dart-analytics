@@ -6,7 +6,9 @@
  * loaded dart as a heatmap), the turn scrubber, a bar per turn, and each
  * seat's total, 100+ visits and best visit. Rendered inside an open
  * `ReplayCard`; the card opens the session on the store, and `collapse()`
- * comes from its `GrowingCard` scope.
+ * comes from its `GrowingCard` scope. On a phone on its side it fills the card
+ * without scrolling: the board right, all else left, the seats' figures in
+ * `ReplayFigures` and `ReplayLoading` while the first turns load.
  */
 
 // Components
@@ -14,6 +16,8 @@ import Badge from "@components/ui/Badge.astro";
 import DartBoard from "@components/ui/DartBoard.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import StatsDensityHeatmap from "@components/ui/StatsDensityHeatmap.astro";
+import ReplayFigures from "@components/layout/statistics/ReplayFigures.astro";
+import ReplayLoading from "@components/layout/statistics/ReplayLoading.astro";
 import Toggle from "@components/layout/games/setup/Toggle.astro";
 
 // Lib
@@ -44,23 +48,36 @@ const eyebrowClass =
   "font-mono text-eyebrow font-semibold uppercase text-muted-foreground";
 const roundButtonClass =
   "glass-button flex shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground";
-const closeButtonClass = cn(roundButtonClass, "size-10");
+const closeButtonClass = cn(
+  roundButtonClass,
+  "size-10 phone-wide:absolute phone-wide:top-3 phone-wide:right-3 phone-wide:z-10",
+);
 const stepButtonClass = cn(roundButtonClass, "size-11 disabled:opacity-35");
-const scrubberClass = "inset-well flex items-center gap-2 rounded-xl p-3";
-const resultClass = "inset-well flex flex-col gap-2 rounded-xl p-3";
-const turnEyebrowClass = cn(eyebrowClass, "truncate");
+const scrubberClass =
+  "inset-well flex items-center gap-2 rounded-xl p-3 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:p-2 phone-wide-narrow:gap-1 phone-wide-narrow:p-1.5";
+const resultClass =
+  "inset-well flex flex-col gap-2 rounded-xl p-3 phone-wide:hidden";
+const turnEyebrowClass = cn(
+  eyebrowClass,
+  "truncate phone-wide-narrow:tracking-normal",
+);
 const seatEyebrowClass = cn(eyebrowClass, "truncate px-1");
 const mirrorEffect = "index % 2 === 1 ? 'items-end text-right' : ''";
+const awaiting = "$store.replay.loading && !$store.replay.header";
+const awaitingClass = `${awaiting} && 'phone-wide:invisible'`;
 const barEffect =
   "{ 'bg-foreground': bar.tone === 'selected', 'bg-accent': bar.tone === 'ton', 'bg-accent/40': bar.tone === 'plain' }";
 ---
 
 <div
-  class="flex flex-col gap-2"
+  class="flex flex-col gap-2 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:replay-panes"
   x-data={scope}
 >
-  <div class="flex items-center justify-between gap-2">
-    <div class="flex min-w-0 flex-col gap-1">
+  <div class="flex items-center justify-between gap-2 phone-wide:col-start-1 phone-wide:row-start-1">
+    <div
+      class="flex min-w-0 flex-col gap-1"
+      :class={awaitingClass}
+    >
       <h2
         class="truncate font-display text-base text-foreground"
         x-text="$store.replay.header ? (titles[$store.replay.header.gameTypeKey] ?? $store.replay.header.gameTypeKey ?? $store.replay.exerciseTitle) : 'Replay'"
@@ -84,12 +101,13 @@ const barEffect =
   </div>
 
   <ErrorAlert
+    class="phone-wide:z-10 phone-wide:col-start-1 phone-wide:row-start-4 phone-wide:self-end phone-wide:bg-surface"
     showExpr="$store.replay.error"
     textExpr="$store.replay.errorMessage"
   />
   <button
     type="button"
-    class="btn btn-ghost w-full"
+    class="btn btn-ghost w-full phone-wide:col-start-1 phone-wide:row-start-5"
     x-show="$store.replay.error === 'FAILED' && !$store.replay.header"
     x-cloak
     :disabled="$store.replay.loading"
@@ -98,17 +116,21 @@ const barEffect =
     Try again
   </button>
   <p
-    class="text-sm text-muted-foreground"
-    x-show="$store.replay.loading && !$store.replay.header"
+    class="text-sm text-muted-foreground phone-wide:sr-only"
+    x-show={awaiting}
     x-cloak
   >
     Loading replay…
   </p>
+  <template x-if={awaiting}>
+    <ReplayLoading boardViews={boardViews} />
+  </template>
 
   <template x-if="$store.replay.header">
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 phone-wide:contents">
+      <ReplayFigures />
       <div
-        class="grid gap-3 px-1 pt-3 pb-1"
+        class="grid gap-3 px-1 pt-3 pb-1 phone-wide:hidden"
         :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-2' : ''"
       >
         <template
@@ -132,7 +154,7 @@ const barEffect =
         </template>
       </div>
 
-      <div class="mx-auto mt-1 w-full max-w-78">
+      <div class="mx-auto mt-1 w-full max-w-78 phone-wide:col-start-2 phone-wide:row-span-full phone-wide:mt-0 phone-wide:max-w-none phone-wide:self-center">
         <div
           x-show="$store.replay.boardView === 'TURNS'"
           x-cloak
@@ -169,7 +191,7 @@ const barEffect =
         orientation="horizontal"
         options={boardViews}
         x-model="$store.replay.boardView"
-        class="w-full shrink-0"
+        class="w-full shrink-0 phone-wide:col-start-1 phone-wide:row-start-5 phone-wide:h-11"
         role="group"
         aria-label="Board view"
       />
@@ -192,7 +214,7 @@ const barEffect =
           />
         </button>
         <div
-          class="flex min-w-0 flex-1 flex-col items-center gap-2"
+          class="flex min-w-0 flex-1 flex-col items-center gap-2 phone-wide:gap-1"
           aria-live="polite"
         >
           <span
@@ -274,18 +296,28 @@ const barEffect =
       </div>
 
       <div
-        class="my-2 flex flex-col gap-2"
+        class="my-2 flex flex-col gap-2 phone-wide:col-start-1 phone-wide:row-start-4 phone-wide:my-0 phone-wide:min-h-0 phone-wide:gap-1"
         x-show="$store.replay.turns.length"
         x-cloak
       >
         <div class="flex justify-between">
           <span class={eyebrowClass}>Turn 1</span>
+          <button
+            type="button"
+            class="hidden cursor-pointer font-mono text-eyebrow font-semibold uppercase text-accent phone-wide:block"
+            x-show="$store.replay.nextCursor"
+            x-cloak
+            :disabled="$store.replay.loading"
+            @click="$store.replay.loadNext()"
+          >
+            Load more
+          </button>
           <span
             class={eyebrowClass}
             x-text="$store.replay.turns.length"
           ></span>
         </div>
-        <div class="relative flex h-14 items-end gap-0.5">
+        <div class="relative flex h-14 items-end gap-0.5 phone-wide:h-auto phone-wide:min-h-0 phone-wide:flex-1">
           <template
             x-for="bar in $store.replay.turnBars"
             :key="bar.index"
@@ -310,7 +342,7 @@ const barEffect =
 
       <button
         type="button"
-        class="btn btn-ghost w-full"
+        class="btn btn-ghost w-full phone-wide:hidden"
         x-show="$store.replay.nextCursor"
         x-cloak
         :disabled="$store.replay.loading"
@@ -320,7 +352,7 @@ const barEffect =
       </button>
 
       <div
-        class="grid gap-3"
+        class="grid gap-3 phone-wide:hidden"
         :class="$store.replay.seatSummaries.length > 1 ? 'grid-cols-2' : ''"
       >
         <template
@@ -365,7 +397,7 @@ const barEffect =
       </div>
 
       <p
-        class="text-sm text-muted-foreground"
+        class="text-sm text-muted-foreground phone-wide:hidden"
         x-show="!$store.replay.derivedAvailable"
         x-cloak
       >
