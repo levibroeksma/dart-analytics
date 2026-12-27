@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { Alpine } from "alpinejs";
 import { registerRouteData } from "@lib/client/alpine/register-route-data";
+import { checkoutTriviaPlay } from "@lib/training/trivia/checkout-trivia-play.data";
 import { quickSubtractPlay } from "@lib/training/trivia/quick-subtract-play.data";
 import { routinePlay } from "@lib/training/routines/routine-play.data";
 import { routineDetail } from "@lib/training/routines/routine-detail.data";
@@ -211,6 +212,12 @@ describe("registerRouteData", () => {
     registerRouteData({ data } as unknown as Alpine);
     const names = data.mock.calls.map(([name]) => name as string);
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("registers checkoutTriviaPlay as an Alpine data factory", () => {
+    const data = vi.fn();
+    registerRouteData({ data } as unknown as Alpine);
+    expect(data).toHaveBeenCalledWith("checkoutTriviaPlay", checkoutTriviaPlay);
   });
 
   it("registers quickSubtractPlay as an Alpine data factory", () => {

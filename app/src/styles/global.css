@@ -421,6 +421,7 @@
   --color-error-glass-icon: var(--error-glass-icon);
   --color-error-glass-foreground: var(--error-glass-foreground);
   --color-success: var(--success);
+  --color-caution: var(--chart-amber);
   --color-saving: var(--saving);
   --color-saved: var(--saved);
   --color-dim-foreground: var(--dim-foreground);

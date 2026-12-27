@@ -8,7 +8,7 @@ import RoutineRow from "@components/layout/training/routines/RoutineRow.astro";
 import RoutineFormModal from "@components/layout/training/routines/RoutineFormModal.astro";
 import ScheduleFormModal from "@components/layout/training/schedules/ScheduleFormModal.astro";
 import TrainingScheduleCard from "@components/layout/training/schedules/TrainingScheduleCard.astro";
-import DartIcon from "@icons/dart.svg";
+import TriviaCard from "@components/layout/training/trivia/TriviaCard.astro";
 import PencilIcon from "@icons/pencil.svg";
 import PlayIcon from "@icons/play-rounded.svg";
 import PlusIcon from "@icons/plus.svg";
@@ -142,21 +142,18 @@ const placeholderClasses = [
 
     <section class={halfClass}>
       <span class={eyebrowClass}> TRIVIA </span>
-      <a
-        href="/training/quick-subtract"
-        class="glass flex items-center gap-3 rounded-2xl p-4 text-foreground shadow-none tablet:flex-1 tablet:p-5"
-      >
-        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span class="font-display text-card-title"> Quick Subtract </span>
-          <span class="text-xs/normal text-pretty text-muted">
-            Drill checkout mental math against the clock or a target count
-          </span>
-        </div>
-        <DartIcon
-          class="size-6.5 shrink-0 -rotate-45 text-accent"
-          aria-hidden="true"
+      <div class="flex flex-col gap-3 phone-wide:grid phone-wide:grid-cols-2 tablet:flex tablet:flex-1">
+        <TriviaCard
+          href="/training/checkout-trivia"
+          title="Checkout Trivia"
+          description="Name the darts that finish a number"
         />
-      </a>
+        <TriviaCard
+          href="/training/quick-subtract"
+          title="Quick Subtract"
+          description="Drill checkout mental math against the clock or a target count"
+        />
+      </div>
     </section>
 
     <RoutineFormModal
