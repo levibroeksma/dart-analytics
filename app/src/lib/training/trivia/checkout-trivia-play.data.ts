@@ -1,4 +1,5 @@
 import { CheckoutTriviaSet } from "@modules/training/trivia/checkout-trivia-set.module";
+import { buildQuestion } from "./checkout-trivia-options";
 import type { CheckoutTriviaFinish } from "@lib/types";
 import {
   buildCheckoutTriviaPool,
@@ -37,16 +38,15 @@ export function checkoutTriviaPlay() {
       const pool = buildCheckoutTriviaPool(this);
       if (!pool.length) return;
       const count = clampQuestionCount(this.questionCount, pool.length);
-      this.set = new CheckoutTriviaSet(drawQuestions(pool, count));
+      this.set = new CheckoutTriviaSet(
+        drawQuestions(pool, count).map(buildQuestion),
+      );
       this.openNote = null;
       this.phase = "play";
     },
     progressLabel(): string {
       if (this.phase !== "play") return "";
       return `Question ${this.set.results.length + 1} of ${this.set.questions.length}`;
-    },
-    previewSegments() {
-      return this.set.previewSegments();
     },
     seeResults() {
       this.set.finish();

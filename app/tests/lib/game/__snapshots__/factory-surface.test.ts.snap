@@ -1283,7 +1283,6 @@ exports[`factory surface > checkoutTriviaPlay 1`] = `
   "openNote:object",
   "phase:string",
   "poolSize:function",
-  "previewSegments:function",
   "progressLabel:function",
   "questionCount:number",
   "questionHint:function",

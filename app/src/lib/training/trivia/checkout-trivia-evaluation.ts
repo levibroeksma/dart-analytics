@@ -1,5 +1,8 @@
 import { checkoutPathFor } from "@modules/game/checkout-path.module";
-import type { CheckoutAnswerTier, CheckoutTriviaAnswer } from "./types";
+import type { CheckoutAnswerTier } from "./types";
+
+/** The answer that no route exists. */
+export const NOT_POSSIBLE = "Not possible";
 
 /** Board value of a chart label: "20", "T20", "D8", "25" or "BULL". */
 export function dartValue(label: string): number {
@@ -25,10 +28,10 @@ export function isValidFinish(
 /** Rates an answer against the checkout chart (`checkoutPathFor`), dart order included. */
 export function classifyCheckoutAnswer(
   target: number,
-  answer: CheckoutTriviaAnswer,
+  answer: string,
 ): CheckoutAnswerTier {
   const route = checkoutPathFor(target);
-  if (answer === "NOT_POSSIBLE") return route ? "INCORRECT" : "NO_FINISH";
-  if (!isValidFinish(target, answer)) return "INCORRECT";
-  return answer.join(" ") === route?.join(" ") ? "PREFERRED" : "ALTERNATE";
+  if (answer === NOT_POSSIBLE) return route ? "INCORRECT" : "NO_FINISH";
+  if (!isValidFinish(target, answer.split(" "))) return "INCORRECT";
+  return answer === route?.join(" ") ? "PREFERRED" : "ALTERNATE";
 }

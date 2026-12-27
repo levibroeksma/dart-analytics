@@ -1,102 +1,69 @@
 import { describe, expect, it } from "vitest";
 import { CheckoutTriviaSet } from "@modules/training/trivia/checkout-trivia-set.module";
 
-const answering = (...questions: number[]) => new CheckoutTriviaSet(questions);
+const SEVENTY_FOUR = {
+  target: 74,
+  options: ["T14 D16", "T20 D7", "T15 D16", "T14 D18"],
+};
+const BOGEY = {
+  target: 159,
+  options: ["T20 T20 D19", "Not possible", "T20 T20 D20", "T19 T20 D20"],
+};
 
-describe("CheckoutTriviaSet answers", () => {
-  it("moves on at a valid finish and returns the ring to singles", () => {
-    const set = answering(74, 60);
-    set.setRing("TREBLE");
-    set.enterNumber(14);
-    expect([set.ring, set.darts]).toEqual(["SINGLE", ["T14"]]);
-    expect(set.previewSegments().map(({ status }) => status)).toEqual([
-      "value",
-      "empty",
-      "empty",
-    ]);
-    set.setRing("DOUBLE");
-    set.enterNumber(16);
-    expect(set.target()).toBe(60);
-    expect(set.results[0]).toMatchObject({ tier: "PREFERRED", preferred: "" });
-  });
+const setOf = (...questions: (typeof BOGEY)[]) =>
+  new CheckoutTriviaSet(questions);
 
-  it("moves on after a third dart without a finish", () => {
-    const set = answering(134, 60);
-    for (const label of ["T20", "T20", "D8"]) set.enter(label);
+describe("CheckoutTriviaSet", () => {
+  it("rates a chosen answer and brings the next question", () => {
+    const set = setOf(SEVENTY_FOUR, BOGEY);
+    set.choose("T14 D16");
     expect(set.results[0]).toMatchObject({
-      answer: "T20 T20 D8",
-      tier: "INCORRECT",
-      preferred: "T20 T14 D16",
-    });
-    expect(set.results[0].misses.map(({ label }) => label)).toEqual([
-      "Preferred",
-    ]);
-  });
-
-  it("explains both routes of an alternate answer", () => {
-    const set = answering(74, 60);
-    for (const label of ["T20", "D7"]) set.enter(label);
-    expect(set.results[0].misses.map(({ label }) => label)).toEqual([
-      "Preferred",
-      "Yours",
-    ]);
-  });
-
-  it("takes back one dart at a time, within the question", () => {
-    const set = answering(134, 60);
-    set.enter("T20");
-    set.enter("T14");
-    set.back();
-    expect(set.darts).toEqual(["T20"]);
-    set.back();
-    set.back();
-    expect(set.darts).toEqual([]);
-  });
-
-  it("takes Not possible only before the first dart", () => {
-    const set = answering(159, 60, 61);
-    set.declareNotPossible();
-    expect(set.results[0]).toMatchObject({
-      answer: "Not possible",
-      tier: "NO_FINISH",
+      answer: "T14 D16",
+      tier: "PREFERRED",
+      preferred: "",
       misses: [],
     });
-    set.enter("20");
-    set.declareNotPossible();
-    expect(set.results).toHaveLength(1);
+    expect([set.target(), set.options()]).toEqual([159, BOGEY.options]);
   });
-});
 
-describe("CheckoutTriviaSet end", () => {
-  it("holds the last answer until the results are asked for", () => {
-    const set = answering(60);
-    set.enter("20");
-    set.enter("D20");
-    set.enter("5");
-    expect([set.confirming, set.results.length]).toEqual([true, 0]);
+  it("ignores an answer that is not on offer", () => {
+    const set = setOf(SEVENTY_FOUR, BOGEY);
+    set.choose("Not possible");
+    expect(set.results).toEqual([]);
+  });
+
+  it.each([
+    ["T20 D7", "ALTERNATE", ["Preferred", "Yours"]],
+    ["T15 D16", "INCORRECT", ["Preferred"]],
+  ])("explains %s as %s", (option, tier, labels) => {
+    const set = setOf(SEVENTY_FOUR, BOGEY);
+    set.choose(option);
+    expect(set.results[0]).toMatchObject({ tier, preferred: "T14 D16" });
+    expect(set.results[0].misses.map(({ label }) => label)).toEqual(labels);
+  });
+
+  it("holds the last answer until the set is finished", () => {
+    const set = setOf(BOGEY);
+    set.choose("T20 T20 D20");
+    set.choose("Not possible");
+    expect([set.lastAnswer, set.results]).toEqual(["T20 T20 D20", []]);
     set.changeAnswer();
-    expect([set.confirming, set.darts]).toEqual([false, ["20"]]);
-    set.enter("D20");
     set.finish();
-    expect(set.results.map(({ tier }) => tier)).toEqual(["PREFERRED"]);
-    set.enter("20");
-    expect(set.darts).toEqual([]);
-  });
-
-  it("clears a changed Not possible", () => {
-    const set = answering(60);
-    set.declareNotPossible();
-    set.changeAnswer();
-    expect([set.declared, set.darts]).toEqual([false, []]);
+    expect(set.results).toEqual([]);
+    set.choose("Not possible");
+    set.finish();
+    expect(set.results[0].tier).toBe("NO_FINISH");
+    expect([set.target(), set.options()]).toEqual([0, []]);
   });
 
   it("counts answers by tier", () => {
-    const set = answering(159, 74, 60);
-    set.declareNotPossible();
-    for (const label of ["T20", "D7"]) set.enter(label);
-    set.declareNotPossible();
+    const set = setOf(SEVENTY_FOUR, SEVENTY_FOUR, BOGEY);
+    set.choose("T20 D7");
+    set.choose("T14 D18");
+    set.choose("Not possible");
     set.finish();
     expect(set.countOf("PREFERRED", "NO_FINISH")).toBe(1);
     expect(set.countOf("INCORRECT")).toBe(1);
+    expect(set.resultTitle()).toBe("2 of 3 correct");
   });
 });

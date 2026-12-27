@@ -1,8 +1,8 @@
 ---
 /**
- * Checkout Trivia: the settings, a question with its answer keys, the check
- * before the results, and the results. On a phone on its side the question
- * stands left and the keys right.
+ * Checkout Trivia: the settings, a number with four answers in a grid, the
+ * check before the results, and the results. On a phone on its side the number
+ * stands left and the answers right.
  */
 // Components
 import Button from "@components/forms/Button.astro";
@@ -10,9 +10,8 @@ import Input from "@components/forms/Input.astro";
 import SettingLabel from "@components/layout/games/setup/SettingLabel.astro";
 import SettingSectionShell from "@components/layout/games/setup/SettingSectionShell.astro";
 import Toggle from "@components/layout/games/setup/Toggle.astro";
-import VisitPreview from "@components/layout/games/VisitPreview.astro";
+import InputButton from "@components/layout/games/InputButton.astro";
 import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
-import CheckoutTriviaKeypad from "./CheckoutTriviaKeypad.astro";
 import CheckoutTriviaResults from "./CheckoutTriviaResults.astro";
 
 // Data
@@ -100,25 +99,31 @@ const inputClass = "glass border-tab-border";
   x-show="phase === 'play'"
   x-cloak
 >
-  <div class="flex min-h-0 flex-2 flex-col gap-3">
-    <div class="glass flex min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-3xl p-5">
-      <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
-        Check out
-      </span>
-      <p
-        class="font-display leading-none tabular-nums text-foreground text-shadow-glow"
-        :class="$bigValueSize(set.target())"
-        x-text="set.target()"
-      ></p>
-    </div>
-    <VisitPreview labelled />
+  <div class="glass flex min-h-0 flex-2 flex-col items-center justify-center gap-3 rounded-3xl p-5">
+    <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
+      Check out
+    </span>
+    <p
+      class="font-display leading-none tabular-nums text-foreground text-shadow-glow"
+      :class="$bigValueSize(set.target())"
+      x-text="set.target()"
+    ></p>
   </div>
-  <div class="flex min-h-0 flex-3 flex-col">
-    <CheckoutTriviaKeypad />
+  <div class="input-well grid min-h-0 flex-3 auto-rows-fr grid-cols-2 gap-2 tablet:gap-3 phone-wide:gap-1.5">
+    <template
+      x-for="option in set.options()"
+      :key="set.target() + option"
+    >
+      <InputButton
+        class="text-xl tablet:text-3xl phone-wide:text-base"
+        @click="set.choose(option)"
+        x-text="option"
+      />
+    </template>
   </div>
 </div>
 
-<template x-if="set.confirming">
+<template x-if="set.lastAnswer">
   <ConfirmDialog
     title="Finish the set?"
     titleId="checkout-trivia-finish-title"

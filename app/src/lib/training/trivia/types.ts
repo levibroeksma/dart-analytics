@@ -6,8 +6,11 @@ export type CheckoutTriviaFilter = {
   rangeMax: number;
 };
 
-/** The darts as checkout chart labels ("T20", "16", "25", "BULL"), or the claim that no route exists. */
-export type CheckoutTriviaAnswer = readonly string[] | "NOT_POSSIBLE";
+/** A target with its four answers: checkout chart labels in throwing order ("T20 D7"), or `NOT_POSSIBLE`. */
+export type CheckoutTriviaQuestion = {
+  target: number;
+  options: readonly string[];
+};
 
 /** `NO_FINISH` is a bogey rightly called not possible. */
 export type CheckoutAnswerTier =

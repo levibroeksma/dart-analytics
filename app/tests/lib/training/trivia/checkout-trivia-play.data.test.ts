@@ -7,7 +7,9 @@ describe("checkoutTriviaPlay settings", () => {
     expect(ctx.phase).toBe("configure");
     ctx.start();
     expect(ctx.phase).toBe("play");
-    expect(new Set(ctx.set.questions).size).toBe(25);
+    expect(new Set(ctx.set.questions.map(({ target }) => target)).size).toBe(
+      25,
+    );
     expect(ctx.progressLabel()).toBe("Question 1 of 25");
   });
 
@@ -37,8 +39,8 @@ describe("checkoutTriviaPlay results", () => {
     const ctx = checkoutTriviaPlay();
     Object.assign(ctx, { rangeMin: 159, rangeMax: 159 });
     ctx.start();
-    expect(ctx.previewSegments()).toHaveLength(3);
-    ctx.set.declareNotPossible();
+    expect(ctx.set.options()).toHaveLength(4);
+    ctx.set.choose("Not possible");
     ctx.seeResults();
     expect([ctx.phase, ctx.set.resultTitle()]).toEqual([
       "results",
