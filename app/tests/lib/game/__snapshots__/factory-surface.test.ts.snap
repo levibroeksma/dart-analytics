@@ -1276,6 +1276,27 @@ exports[`factory surface > castleSetup 1`] = `
 ]
 `;
 
+exports[`factory surface > checkoutTriviaPlay 1`] = `
+[
+  "exit:function",
+  "finish:string",
+  "openNote:object",
+  "phase:string",
+  "poolSize:function",
+  "progressLabel:function",
+  "questionCount:number",
+  "questionHint:function",
+  "rangeMax:number",
+  "rangeMin:number",
+  "reset:function",
+  "seeResults:function",
+  "set:object",
+  "settle:function",
+  "start:function",
+  "toggleNote:function",
+]
+`;
+
 exports[`factory surface > cricketPlay 1`] = `
 [
   "abandonAndExit:function",

@@ -1,0 +1,134 @@
+---
+/**
+ * Checkout Trivia's results sheet: the count per tier, then every question with
+ * the answer in its tier's colour. An answer other than the chart's route shows
+ * that route under it; the info button opens what each route leaves on a miss.
+ * The list scrolls, title and buttons stay. Reads the play scope of
+ * `checkoutTriviaPlay`.
+ */
+// Components
+import Button from "@components/forms/Button.astro";
+import StatTile from "@components/layout/games/StatTile.astro";
+import Modal from "@components/ui/Modal.astro";
+import SheetActions from "@components/ui/SheetActions.astro";
+
+// Icons
+import InfoIcon from "@icons/info.svg";
+
+// Data
+const answerColour = {
+  ":class":
+    "{ INCORRECT: 'text-error', ALTERNATE: 'text-caution' }[row.tier] ?? 'text-accent'",
+};
+---
+
+<Modal
+  titleId="checkout-trivia-results-title"
+  dismissible={false}
+  split
+  overline="Checkout Trivia"
+>
+  <h2
+    slot="header"
+    id="checkout-trivia-results-title"
+    class="text-balance font-display text-xl text-foreground"
+    x-text="set.resultTitle()"
+  ></h2>
+  <div class="flex min-h-0 w-full flex-col gap-2 phone-wide:sheet-split-body">
+    <dl class="grid shrink-0 grid-cols-3 gap-2">
+      <StatTile
+        labelExpr="'Preferred'"
+        valueExpr="set.countOf('PREFERRED', 'NO_FINISH')"
+      />
+      <StatTile
+        labelExpr="'Alternate'"
+        valueExpr="set.countOf('ALTERNATE')"
+      />
+      <StatTile
+        labelExpr="'Incorrect'"
+        valueExpr="set.countOf('INCORRECT')"
+      />
+    </dl>
+    <ul class="inset-well flex min-h-0 flex-col divide-y divide-border overflow-y-auto overscroll-y-contain rounded-2xl px-4">
+      <template
+        x-for="(row, index) in set.results"
+        :key="index"
+      >
+        <li class="flex flex-col py-2.5">
+          <div class="flex min-h-9 items-center gap-3">
+            <span
+              class="w-12 shrink-0 font-display text-lg/none tabular-nums text-foreground"
+              x-text="row.target"
+            ></span>
+            <div class="flex min-w-0 flex-1 flex-col gap-1 font-mono">
+              <span
+                class="text-body-sm/tight font-medium"
+                {...answerColour}
+                x-text="row.answer"
+              ></span>
+              <span
+                class="text-xs/tight text-muted-foreground"
+                x-show="row.tier === 'INCORRECT' || row.preferred"
+                x-cloak
+                x-text="row.preferred ? 'Preferred ' + row.preferred : 'No finish exists'"
+              ></span>
+            </div>
+            <button
+              type="button"
+              class="glass-button flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground"
+              x-show="row.misses.length"
+              x-cloak
+              :aria-expanded="openNote === index ? 'true' : 'false'"
+              :aria-label="'Why ' + row.preferred"
+              @click="toggleNote(index)"
+            >
+              <InfoIcon
+                class="size-4.5"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+          <div
+            x-show="openNote === index"
+            x-collapse
+            x-cloak
+          >
+            <div class="flex flex-col gap-1.5 pt-2 pl-15 text-xs/normal text-muted-foreground">
+              <p class="font-mono text-eyebrow font-semibold uppercase text-muted">
+                If you miss
+              </p>
+              <template
+                x-for="note in row.misses"
+                :key="note.label"
+              >
+                <p>
+                  <span
+                    class="font-medium text-foreground"
+                    x-text="note.label + ':'"
+                  ></span>
+                  <span x-text="' ' + note.lines.join(' ')"></span>
+                </p>
+              </template>
+            </div>
+          </div>
+        </li>
+      </template>
+    </ul>
+  </div>
+  <SheetActions slot="footer">
+    <Button
+      type="button"
+      variant="sheet-muted"
+      title="Back to Training"
+      @click="exit()"
+      grow
+    />
+    <Button
+      type="button"
+      variant="sheet-raised"
+      title="New set"
+      @click="reset()"
+      grow
+    />
+  </SheetActions>
+</Modal>

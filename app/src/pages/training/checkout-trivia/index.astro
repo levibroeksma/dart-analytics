@@ -1,0 +1,17 @@
+---
+export const prerender = true;
+
+import GameLayout from "@layouts/GameLayout.astro";
+import CheckoutTrivia from "@components/layout/training/trivia/CheckoutTrivia.astro";
+---
+
+<GameLayout
+  title="Checkout Trivia"
+  gameTitle="Checkout Trivia"
+  gameSubtitleExpr="progressLabel()"
+  exitDescription="Your answers in this set will be lost."
+  x-data="checkoutTriviaPlay()"
+  @confirm-exit.window="exit()"
+>
+  <CheckoutTrivia />
+</GameLayout>

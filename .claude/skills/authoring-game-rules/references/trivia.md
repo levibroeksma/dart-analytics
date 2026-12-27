@@ -13,7 +13,7 @@ A standalone practice or study tool — a quiz, a drill, a flashcard set — pla
 The precedent is Quick Subtract (D261): a `modules/training/trivia/` client
 tool, class-based, outside the `GameEngine` contract, with no `game_types` row
 and no persistence. A new tool follows that precedent rather than re-deciding
-it. Checkout Trivia's architecture is written in `02-Trivia.md` but unbuilt.
+it. Checkout Trivia, the second built tool, is described in `02-Trivia.md`.
 
 ## Required headings
 

@@ -15,8 +15,9 @@
 # regressed, so a value sitting on fallow's 0.1 rounding edge cannot fail a PR
 # (mi_average: 0.2, #1327).
 #
-# fallow lists large functions only while at least 3 % of all functions are over
-# 60 lines; if the list is absent, `large_test_bodies` is reported missing.
+# fallow lists large functions only while at least 3 % of the analysed ones are
+# over 60 lines, so `large_test_bodies` is read with `-c .fallowrc.tests.jsonc`
+# (tests only, 3.8 %); if the list is absent, the row is reported missing.
 #
 # WHAT THIS CANNOT CATCH: a regression that an equal improvement elsewhere
 # offsets inside one row; a long `describe` block (tests are scored only by
@@ -35,8 +36,9 @@ if [ -n "${QUALITY_CURRENT:-}" ]; then
 else
   fallow health --score --file-scores --format json -q -c .fallowrc.score.jsonc > "$TMP/score.json"
   fallow health --score --file-scores --format json -q > "$TMP/all.json"
+  fallow health --format json -q -c .fallowrc.tests.jsonc > "$TMP/tests.json"
   for m in weak semantic; do fallow dupes --mode "$m" --format json --no-fragments -q > "$TMP/dupes-$m.json"; done
-  jq -n --slurpfile s "$TMP/score.json" --slurpfile a "$TMP/all.json" \
+  jq -n --slurpfile s "$TMP/score.json" --slurpfile a "$TMP/all.json" --slurpfile t "$TMP/tests.json" \
     --slurpfile w "$TMP/dupes-weak.json" --slurpfile m "$TMP/dupes-semantic.json" '
     def up1: (. * 10 | ceil) / 10;
     {
@@ -44,7 +46,7 @@ else
       mi_average: $s[0].vital_signs.maintainability_avg,
       mi_lowest_file: ([$s[0].file_scores[].maintainability_index] | min),
       large_functions_src: ($s[0].vital_signs.functions_over_60_loc_per_k * $s[0].summary.functions_analyzed / 1000 | round),
-      large_test_bodies: (if ($a[0] | has("large_functions")) then ([$a[0].large_functions[] | select((.path | startswith("tests/")) and (.name | test("^(it|test)[.(]")))] | length) else null end),
+      large_test_bodies: (if ($t[0] | has("large_functions")) then ([$t[0].large_functions[] | select((.path | startswith("tests/")) and (.name | test("^(it|test)[.(]")))] | length) else null end),
       max_cyclomatic: $a[0].vital_signs.cyclomatic_population.functions.max,
       dup_pct_weak: ($w[0].stats.duplication_percentage | up1),
       dup_pct_semantic: ($m[0].stats.duplication_percentage | up1)

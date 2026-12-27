@@ -1,0 +1,144 @@
+---
+/**
+ * Checkout Trivia: the settings, a number with four answers in a grid, the
+ * check before the results, and the results. On a phone on its side the number
+ * stands left and the answers right.
+ */
+// Components
+import Button from "@components/forms/Button.astro";
+import Input from "@components/forms/Input.astro";
+import SettingLabel from "@components/layout/games/setup/SettingLabel.astro";
+import SettingSectionShell from "@components/layout/games/setup/SettingSectionShell.astro";
+import Toggle from "@components/layout/games/setup/Toggle.astro";
+import InputButton from "@components/layout/games/InputButton.astro";
+import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
+import CheckoutTriviaResults from "./CheckoutTriviaResults.astro";
+
+// Data
+const finishOptions = [
+  { value: "ALL", label: "All" },
+  { value: "TWO", label: "2 darts" },
+  { value: "THREE", label: "3 darts" },
+];
+const numberInput = {
+  type: "text",
+  inputmode: "numeric",
+  autocomplete: "off",
+  "x-on:change": "settle()",
+} as const;
+
+// Styles
+const fieldClass = "flex min-w-0 flex-col gap-2";
+const inputClass = "glass border-tab-border";
+---
+
+<div
+  class="flex flex-col gap-4 tablet:m-auto tablet:w-full tablet:max-w-150 phone-wide:gap-2.5"
+  data-tablet-own
+  x-show="phase === 'configure'"
+  x-cloak
+>
+  <SettingSectionShell bodyClass="gap-4 phone-wide:grid phone-wide:grid-cols-3 phone-wide:gap-x-4">
+    <div class={fieldClass}>
+      <SettingLabel text="FINISH IN" />
+      <Toggle
+        orientation="horizontal"
+        options={finishOptions}
+        x-model="finish"
+        class="w-full"
+      />
+    </div>
+    <div class={fieldClass}>
+      <SettingLabel text="CHECKOUTS" />
+      <div class="flex items-center gap-3">
+        <Input
+          id="range-min"
+          aria-label="Lowest checkout"
+          class={inputClass}
+          x-model.number.lazy="rangeMin"
+          {...numberInput}
+        />
+        <span class="text-sm text-muted-foreground">to</span>
+        <Input
+          id="range-max"
+          aria-label="Highest checkout"
+          class={inputClass}
+          x-model.number.lazy="rangeMax"
+          {...numberInput}
+        />
+      </div>
+      <p class="px-0.5 text-xs text-muted">From 41 to 170</p>
+    </div>
+    <div class={fieldClass}>
+      <SettingLabel text="QUESTIONS" />
+      <Input
+        id="question-count"
+        aria-label="Number of questions"
+        class={inputClass}
+        x-model.number.lazy="questionCount"
+        {...numberInput}
+      />
+      <p
+        class="px-0.5 text-xs text-muted"
+        x-text="questionHint()"
+      ></p>
+    </div>
+  </SettingSectionShell>
+  <Button
+    type="button"
+    variant="primary"
+    title="Start"
+    class="w-full rounded-full"
+    :disabled="poolSize() === 0"
+    @click="start()"
+  />
+</div>
+
+<div
+  class="flex min-h-0 flex-1 flex-col gap-3 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1"
+  x-show="phase === 'play'"
+  x-cloak
+>
+  <div class="glass flex min-h-0 flex-2 flex-col items-center justify-center gap-3 rounded-3xl p-5">
+    <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
+      Check out
+    </span>
+    <p
+      class="font-display leading-none tabular-nums text-foreground text-shadow-glow"
+      :class="$bigValueSize(set.target())"
+      x-text="set.target()"
+    ></p>
+  </div>
+  <div class="input-well grid min-h-0 flex-3 auto-rows-fr grid-cols-2 gap-2 tablet:gap-3 phone-wide:gap-1.5">
+    <template
+      x-for="option in set.options()"
+      :key="set.target() + option"
+    >
+      <InputButton
+        class="text-xl tablet:text-3xl phone-wide:text-base"
+        @click="set.choose(option)"
+        x-text="option"
+      />
+    </template>
+  </div>
+</div>
+
+<template x-if="set.lastAnswer">
+  <ConfirmDialog
+    title="Finish the set?"
+    titleId="checkout-trivia-finish-title"
+    description="This was the last question. You can still change your answer."
+    cancelLabel="Change answer"
+    confirmLabel="See results"
+    dismissible={false}
+    onCancel="set.changeAnswer()"
+    onConfirm="seeResults()"
+  />
+</template>
+
+<div
+  x-show="phase === 'results'"
+  x-cloak
+>
+  <CheckoutTriviaResults />
+</div>
