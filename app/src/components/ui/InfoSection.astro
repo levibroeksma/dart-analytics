@@ -2,8 +2,8 @@
 /**
  * Accent rules card: closed it shows only the heading with a right-pointing
  * chevron; a tap folds the explanation open (`x-collapse`) and turns the
- * chevron down, a second tap folds it away. Every setup screen starts it
- * closed. `title` is rendered verbatim — callers own any suffix
+ * chevron down, a second tap folds it away. It starts
+ * closed, and open on a phone on its side, where the text scrolls in the card. `title` is rendered verbatim — callers own any suffix
  * (e.g. a setup form passes "Scoring Training rules").
  * @param {string} title
  * @param {string} description
@@ -23,12 +23,12 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
 ---
 
 <div
-  x-data="{ expanded: false }"
-  class="glass-info flex flex-col rounded-2xl px-4 py-3.5"
+  x-data="rulesCard()"
+  class="glass-info flex flex-col rounded-2xl px-4 py-3.5 phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-2 phone-wide:max-h-full phone-wide:self-start phone-wide:overflow-y-auto"
 >
   <button
     type="button"
-    x-on:click="expanded = ! expanded"
+    x-on:click="toggle()"
     {...{ ":aria-expanded": "expanded ? 'true' : 'false'" }}
     class="flex w-full items-center justify-between"
   >

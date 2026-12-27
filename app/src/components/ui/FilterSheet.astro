@@ -4,7 +4,8 @@
  * `FilterSheetActions`. Opens while the scope's `sheetOpen`; the scope also
  * provides `closeSheet()`, `applySheet()`, `resetDraft()`, `draftCount()` and
  * the draft setters the groups name. Render it outside any glass surface: a
- * backdrop filter would trap its fixed scrim.
+ * backdrop filter would trap its fixed scrim. On a phone on its side the last
+ * two facets and the actions are the right column, the others the left one.
  * @param {string} titleId Stable unique heading id
  * @param {string} noun Plural of what is filtered ("games")
  * @param {readonly FilterSheetGroup[]} groups The facets, in sheet order
@@ -24,7 +25,7 @@ const { titleId, noun, groups, pendingExpr }: Props = Astro.props;
 
 // Components
 import Modal from "@components/ui/Modal.astro";
-import FilterOptionGroup from "@components/ui/FilterOptionGroup.astro";
+import FilterSheetColumn from "@components/ui/FilterSheetColumn.astro";
 import FilterSheetHeader from "@components/ui/FilterSheetHeader.astro";
 import FilterSheetActions from "@components/ui/FilterSheetActions.astro";
 ---
@@ -37,20 +38,24 @@ import FilterSheetActions from "@components/ui/FilterSheetActions.astro";
     titleId={titleId}
     onDismiss="closeSheet()"
     split
+    class="phone-wide:max-w-184 phone-wide:grid-cols-2 phone-wide:gap-x-6"
   >
     <FilterSheetHeader
       slot="header"
       titleId={titleId}
       noun={noun}
     />
-    <div class="contents phone-wide:sheet-split-body phone-wide:flex phone-wide:min-h-0 phone-wide:flex-col phone-wide:gap-2 phone-wide:overflow-y-auto">
-      {groups.map((group) => (
-        <FilterOptionGroup group={group} />
-      ))}
-    </div>
+    <FilterSheetColumn
+      groups={groups.slice(0, -2)}
+      class="phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:row-end-4"
+    />
+    <FilterSheetColumn
+      groups={groups.slice(-2)}
+      class="phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:row-end-3"
+    />
     <FilterSheetActions
       slot="footer"
-      class="phone-wide:col-start-1 phone-wide:row-start-3"
+      class="phone-wide:col-start-2 phone-wide:row-start-3"
       noun={noun}
       pendingExpr={pendingExpr}
     />

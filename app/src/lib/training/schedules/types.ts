@@ -19,9 +19,25 @@ export type SchedulesIndexContext = {
   error: string;
   schedules: ScheduleSummaryData[];
   busyId: string | null;
+  selectedId: string | null;
+  weeks: Record<string, ScheduleData>;
   navigate(path: string): void;
   init(this: SchedulesIndexContext): Promise<void>;
   refresh(this: SchedulesIndexContext): Promise<void>;
+  destroy(): void;
+  /** Picks a schedule in the list and loads its week. */
+  select(
+    this: SchedulesIndexContext,
+    schedule: ScheduleSummaryData,
+  ): Promise<void>;
+  /** Loads the picked schedule's week once; on a phone on its side only, where it shows. */
+  loadWeek(this: SchedulesIndexContext): Promise<void>;
+  /** The schedule picked in the list, or `null` without any. */
+  selected(this: SchedulesIndexContext): ScheduleSummaryData | null;
+  /** The picked schedule's entry on a day, or `null` on a rest day or while it loads. */
+  entryOn(this: SchedulesIndexContext, index: number): ScheduleDayEntry | null;
+  weekLoaded(this: SchedulesIndexContext): boolean;
+  dayLabel(index: number): string;
   editHref(schedule: ScheduleSummaryData): string;
   activate(
     this: SchedulesIndexContext,
@@ -45,7 +61,38 @@ export type ScheduleRoutineOption = {
   label: string;
 };
 
-export type ScheduleEditorContext = {
+/** What `scheduleWeekMethods` reads and offers: the week, its picked day and the catalog. */
+export type ScheduleWeekContext = {
+  rows: ScheduleEditorRow[];
+  routines: RoutineSummaryData[];
+  selectedIndex: number;
+  dayLabel(index: number): string;
+  selectedDayLabel(this: ScheduleWeekContext): string;
+  selectDay(this: ScheduleWeekContext, index: number): void;
+  hasRoutine(this: ScheduleWeekContext, index: number): boolean;
+  /** The routine on a day, or `null` on a rest day or while the catalog loads. */
+  routineOn(
+    this: ScheduleWeekContext,
+    index: number,
+  ): RoutineSummaryData | null;
+  /** "40 min" for a day with a routine, else an empty string. */
+  dayMinutes(this: ScheduleWeekContext, index: number): string;
+  isRoutineSelected(
+    this: ScheduleWeekContext,
+    routine: RoutineSummaryData,
+  ): boolean;
+  /** Puts the routine on the picked day; the day's own routine makes it a rest day. */
+  toggleRoutine(this: ScheduleWeekContext, routine: RoutineSummaryData): void;
+  /** Makes the picked day a rest day. */
+  restDay(this: ScheduleWeekContext): void;
+  /**
+   * Scrolls the routine list so the picked day's routine is in its middle.
+   * `day` is unused; naming it in an `x-effect` runs it when the day changes.
+   */
+  showPicked(this: ScheduleWeekContext, list: HTMLElement, day: number): void;
+};
+
+export type ScheduleEditorContext = ScheduleWeekContext & {
   mode: "create" | "edit";
   scheduleId: string | null;
   loading: boolean;
@@ -53,15 +100,12 @@ export type ScheduleEditorContext = {
   error: string;
   serverIssues: string[];
   name: string;
-  rows: ScheduleEditorRow[];
-  routines: RoutineSummaryData[];
   maxNameLength: number;
   navigate(path: string): void;
   init(this: ScheduleEditorContext): Promise<void>;
   loadExisting(this: ScheduleEditorContext): Promise<void>;
   routineLabel(routine: RoutineSummaryData): string;
   routineOptions(this: ScheduleEditorContext): ScheduleRoutineOption[];
-  weekdayLabel(index: number): string;
   nameValid(this: ScheduleEditorContext): boolean;
   canSave(this: ScheduleEditorContext): boolean;
   payload(this: ScheduleEditorContext): {
@@ -72,16 +116,13 @@ export type ScheduleEditorContext = {
   cancel(this: ScheduleEditorContext): void;
 };
 
-export type MyScheduleFormContext = {
+export type MyScheduleFormContext = ScheduleWeekContext & {
   loading: boolean;
   saving: boolean;
   error: string;
   serverIssues: string[];
   scheduleId: string | null;
   name: string;
-  rows: ScheduleEditorRow[];
-  routines: RoutineSummaryData[];
-  selectedIndex: number;
   init(this: MyScheduleFormContext): Promise<void>;
   applySchedule(
     this: MyScheduleFormContext,
@@ -89,15 +130,6 @@ export type MyScheduleFormContext = {
   ): void;
   resetForm(this: MyScheduleFormContext): Promise<void>;
   dayInitial(index: number): string;
-  dayLabel(index: number): string;
-  selectedDayLabel(this: MyScheduleFormContext): string;
-  selectDay(this: MyScheduleFormContext, index: number): void;
-  hasRoutine(this: MyScheduleFormContext, index: number): boolean;
-  isRoutineSelected(
-    this: MyScheduleFormContext,
-    routine: RoutineSummaryData,
-  ): boolean;
-  toggleRoutine(this: MyScheduleFormContext, routine: RoutineSummaryData): void;
   canSave(this: MyScheduleFormContext): boolean;
   payload(this: MyScheduleFormContext): {
     name: string;

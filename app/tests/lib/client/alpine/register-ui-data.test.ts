@@ -14,6 +14,7 @@ import { rangeSliderData } from "@lib/ui/range-slider.data";
 import { slideToStartData } from "@lib/ui/slide-to-start.data";
 import { seatMorph } from "@lib/ui/seat-morph.data";
 import { scoreTween } from "@lib/ui/score-tween.data";
+import { rulesCard } from "@lib/ui/rules-card.data";
 import { cardThrow } from "@lib/ui/card-throw.data";
 import { pausedTipsData } from "@lib/ui/paused-tips.data";
 import { initialsOf, playerCountLabel } from "@lib/ui/initials";
@@ -55,6 +56,12 @@ describe("registerUiData", () => {
     const data = vi.fn();
     registerUiData({ data, magic: vi.fn() } as unknown as Alpine);
     expect(data).toHaveBeenCalledWith("gameLayout", gameLayoutData);
+  });
+
+  it("registers rulesCard as an Alpine data factory", () => {
+    const data = vi.fn();
+    registerUiData({ data, magic: vi.fn() } as unknown as Alpine);
+    expect(data).toHaveBeenCalledWith("rulesCard", rulesCard);
   });
 
   it("registers heatmapCanvas as an Alpine data factory", () => {

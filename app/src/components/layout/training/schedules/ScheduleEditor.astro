@@ -1,24 +1,49 @@
 ---
 /**
  * Editor body for create and edit. The page mounts `scheduleEditor(mode)`;
- * this renders the name input, the seven weekday rows, and Save/Cancel.
+ * this renders the name input, the seven weekday rows, and Save/Cancel. On a
+ * phone on its side the parts land in the page's `phone-title-row` grid: name
+ * and actions on top, the week and the picked day's routines under them.
  */
 import Input from "@components/forms/Input.astro";
 import Button from "@components/forms/Button.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import LoadingBar from "@components/ui/LoadingBar.astro";
+import ScheduleDayRoutines from "./ScheduleDayRoutines.astro";
 import ScheduleDayRow from "./ScheduleDayRow.astro";
+import ScheduleWeekList from "./ScheduleWeekList.astro";
+
+// Icons
+import PencilIcon from "@icons/pencil.svg";
 ---
 
-<div class="space-y-6">
-  <ErrorAlert />
-  <Input
-    name="schedule-name"
-    placeholder="Schedule name"
-    :maxlength="maxNameLength"
-    x-model="name"
-  />
+<div class="space-y-6 phone-wide:contents phone-wide:space-y-0">
+  <ErrorAlert class="phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface" />
+  <div class="relative phone-wide:col-start-2 phone-wide:row-start-1">
+    <Input
+      name="schedule-name"
+      placeholder="Schedule name"
+      class="phone-wide:h-10 phone-wide:pr-11"
+      :class="loading && mode === 'edit' && 'phone-wide:placeholder:text-transparent'"
+      :maxlength="maxNameLength"
+      x-model="name"
+    />
+    <PencilIcon
+      class="pointer-events-none absolute inset-y-0 right-4 my-auto hidden size-4 text-muted phone-wide:block"
+      aria-hidden="true"
+    />
+    <LoadingBar
+      class="pointer-events-none absolute inset-y-0 left-4.5 my-auto hidden h-3.5 w-32 phone-wide:block"
+      showExpr="loading && mode === 'edit'"
+    />
+  </div>
 
-  <section class="space-y-2">
+  <div class="hidden phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:grid phone-wide:min-h-0 phone-wide:grid-cols-2 phone-wide:gap-3">
+    <ScheduleWeekList class="glass" />
+    <ScheduleDayRoutines class="glass overflow-hidden rounded-2xl px-3 pt-3" />
+  </div>
+
+  <section class="space-y-2 phone-wide:hidden">
     <h2 class="text-sm font-semibold text-foreground">Week</h2>
     <ol class="space-y-2">
       <template
@@ -31,7 +56,7 @@ import ScheduleDayRow from "./ScheduleDayRow.astro";
   </section>
 
   <ul
-    class="text-xs text-error"
+    class="text-xs text-error phone-wide:z-10 phone-wide:col-span-full phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:self-end phone-wide:bg-surface phone-wide:rounded-md phone-wide:p-2"
     x-show="serverIssues.length > 0"
     x-cloak
   >
@@ -43,7 +68,7 @@ import ScheduleDayRow from "./ScheduleDayRow.astro";
     </template>
   </ul>
 
-  <div class="flex gap-2">
+  <div class="flex gap-2 phone-wide:col-start-3 phone-wide:row-start-1">
     <Button
       title="Cancel"
       variant="secondary"

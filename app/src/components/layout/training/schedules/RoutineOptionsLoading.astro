@@ -1,0 +1,27 @@
+---
+/**
+ * Loading rows of the routine list in `ScheduleDayRoutines`, on a phone on its
+ * side.
+ */
+
+// Lib
+import { cn } from "@client/cn";
+
+// Data
+const placeholders = ["w-32", "w-28", "w-36", "w-24", "w-32"];
+---
+
+{placeholders.map((width) => (
+  <li
+    class="inset-well hidden h-12 shrink-0 items-center justify-between rounded-2xl px-3.5 phone-wide:flex"
+    x-show="loading"
+    x-cloak
+    aria-hidden="true"
+  >
+    <div class="flex flex-col gap-1.5">
+      <div class={cn("h-3.5 animate-pulse rounded bg-white/12", width)} />
+      <div class="h-2.5 w-14 animate-pulse rounded bg-white/12" />
+    </div>
+    <div class="size-5 rounded-full border-medium border-white/20" />
+  </li>
+))}

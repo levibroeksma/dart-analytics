@@ -1,0 +1,28 @@
+---
+/**
+ * The picked weekday's name in `ScheduleDayRoutines`, with whether it has a
+ * routine; on a phone on its side with that routine's minutes instead.
+ */
+import LoadingBar from "@components/ui/LoadingBar.astro";
+---
+
+<div class="flex items-center justify-between px-1">
+  <h2
+    class="font-display text-control text-foreground"
+    x-text="selectedDayLabel()"
+  ></h2>
+  <span
+    class="font-mono text-eyebrow font-semibold uppercase text-muted phone-wide:hidden"
+    x-text="hasRoutine(selectedIndex) ? '1 routine' : 'Rest'"
+  ></span>
+  <span
+    class="hidden font-mono text-eyebrow font-semibold uppercase text-muted phone-wide:block"
+    x-show="!loading"
+    x-cloak
+    x-text="dayMinutes(selectedIndex) || 'Rest'"
+  ></span>
+  <LoadingBar
+    class="hidden h-3 w-12 phone-wide:block"
+    showExpr="loading"
+  />
+</div>

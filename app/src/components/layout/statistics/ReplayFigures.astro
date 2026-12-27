@@ -1,0 +1,55 @@
+---
+/**
+ * The seats' figures of a replay on a phone on its side, read from
+ * `$store.replay`: four tiles for one seat, a row per seat for more, then the
+ * session's result line. Portrait shows them in `SessionReplay` itself.
+ */
+
+// Components
+import ReplaySeatFigures from "./ReplaySeatFigures.astro";
+
+// Data
+const labels = ["3-dart avg", "Total", "100+", "Best turn"];
+const figures =
+  "[summary.average, summary.total.toLocaleString('en-US'), summary.tons, summary.best]";
+const result =
+  "$store.replay.derivedAvailable ? ($store.replay.sessionLine?.entries ?? []).map((entry) => `${$store.replay.participantName(entry.participantId)} ${entry.label}: ${entry.value}`).join(' · ') : 'Derived values unavailable for this session'";
+
+// Styles
+const labelClass =
+  "whitespace-nowrap font-mono text-eyebrow-sm font-semibold uppercase text-muted-foreground phone-wide-narrow:tracking-normal";
+---
+
+<div class="hidden min-w-0 flex-col gap-1 phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:flex">
+  <template x-if="$store.replay.seatSummaries.length === 1">
+    <div class="grid grid-cols-4 gap-2 phone-wide-narrow:gap-1">
+      <template
+        x-for={`(figure, index) in $store.replay.seatSummaries.flatMap((summary) => ${figures})`}
+        :key="index"
+      >
+        <div class="inset-well flex min-w-0 flex-col gap-0.5 rounded-xl px-2.5 py-1.5 phone-wide-narrow:px-1.5">
+          <span
+            class="font-display text-base/5 text-foreground phone-wide-narrow:text-sm/5"
+            x-text="figure"
+          ></span>
+          <span
+            class={labelClass}
+            x-text={`${JSON.stringify(labels)}[index]`}
+          ></span>
+        </div>
+      </template>
+    </div>
+  </template>
+  <template x-if="$store.replay.seatSummaries.length > 1">
+    <ReplaySeatFigures
+      labels={labels}
+      figuresExpr={figures}
+    />
+  </template>
+  <p
+    class="truncate px-1 text-xs text-muted-foreground"
+    x-show="!$store.replay.derivedAvailable || $store.replay.sessionLine?.entries.length"
+    x-cloak
+    x-text={result}
+  ></p>
+</div>
