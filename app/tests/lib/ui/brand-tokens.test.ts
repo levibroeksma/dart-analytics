@@ -55,7 +55,7 @@ describe("brand colour tokens", () => {
   it("vignette reads the deep-blue token", () => {
     expect(css).not.toMatch(/oklch\(44\.3% 0\.11 240\.79 \/ 0\.3\)/);
     expect(css).toMatch(
-      /color-mix\(in oklch, var\(--accent-deep-blue\) 30%, transparent\)/,
+      /color-mix\(in oklab, var\(--accent-deep-blue\) 30%, transparent\)/,
     );
   });
 });
@@ -626,9 +626,9 @@ describe("game play surfaces", () => {
   it("tints the active seat card accent 18% to 4% with a glow, on top of the card's own glass", () => {
     const b = block("@utility glass-active-seat");
     expect(b).toMatch(
-      /color-mix\(in oklch, var\(--accent\) 18%, transparent\)/,
+      /color-mix\(in oklab, var\(--accent\) 18%, transparent\)/,
     );
-    expect(b).toMatch(/color-mix\(in oklch, var\(--accent\) 4%, transparent\)/);
+    expect(b).toMatch(/color-mix\(in oklab, var\(--accent\) 4%, transparent\)/);
     // The seat card is already `glass`: the overlay adds no second wash,
     // border or nested backdrop blur (D228).
     expect(b).not.toMatch(/radial-gradient/);
@@ -663,17 +663,17 @@ describe("game play surfaces", () => {
     const b = block("@utility next-dart-ring");
     expect(b).toMatch(/background: var\(--inset-bg\);/);
     expect(b).toMatch(
-      /inset 0 0 0 0\.0625rem color-mix\(in oklch, var\(--accent\) 70%, transparent\)/,
+      /inset 0 0 0 0\.0625rem color-mix\(in oklab, var\(--accent\) 70%, transparent\)/,
     );
     expect(b).toMatch(
-      /0 0 0\.375rem color-mix\(in oklch, var\(--accent\) 30%, transparent\)/,
+      /0 0 0\.375rem color-mix\(in oklab, var\(--accent\) 30%, transparent\)/,
     );
   });
 
   it("target-key-ring keeps the accent ring but drops the glow", () => {
     const b = block("@utility target-key-ring");
     expect(b).toMatch(
-      /inset 0 0 0 0\.0625rem color-mix\(in oklch, var\(--accent\) 70%, transparent\)/,
+      /inset 0 0 0 0\.0625rem color-mix\(in oklab, var\(--accent\) 70%, transparent\)/,
     );
     expect(b).not.toMatch(/0 0 10px/);
   });
@@ -693,7 +693,7 @@ describe("game play surfaces", () => {
     const b = block("@utility pip-on");
     expect(b).toMatch(/background: var\(--accent\)/);
     expect(b).toMatch(
-      /box-shadow:\s*0 0 0\.375rem color-mix\(in oklch, var\(--accent\) 40%, transparent\)/,
+      /box-shadow:\s*0 0 0\.375rem color-mix\(in oklab, var\(--accent\) 40%, transparent\)/,
     );
   });
 
@@ -815,4 +815,17 @@ describe("statistics skeletons", () => {
       expect(source).not.toMatch(/bg-muted-foreground\/80/);
     },
   );
+});
+
+/**
+ * Some browsers give `transparent` a hue of 0 when mixing in oklch, which
+ * swings accent blue towards purple. Oklab has no hue to swing (#1690).
+ */
+describe("mixes with transparent", () => {
+  it("never mix in oklch", () =>
+    expect(
+      css.match(
+        /color-mix\(\s*in oklch,\s*var\([^)]*\)\s*\d+%,\s*transparent\s*\)/g,
+      ) ?? [],
+    ).toEqual([]));
 });
