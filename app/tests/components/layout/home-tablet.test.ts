@@ -35,14 +35,6 @@ describe("tablet layout (static source)", () => {
     );
   });
 
-  it.each([
-    "src/pages/training/index.astro",
-    "src/pages/statistics/index.astro",
-    "src/pages/profile/index.astro",
-  ])("%s keeps the phone layout until it has a tablet design", (path) => {
-    expect(read(path)).not.toMatch(/<AppLayout[^>]*\btablet\b/);
-  });
-
   it("moves the menu to the left edge in landscape", () => {
     expect(read("src/components/layout/BottomNav.astro")).toMatch(
       /tablet-wide:flex-col/,

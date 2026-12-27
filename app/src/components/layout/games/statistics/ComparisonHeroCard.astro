@@ -22,7 +22,7 @@ const { compare = true }: Props = Astro.props;
 const captionClass = compare ? "text-foreground/80" : "hidden";
 const detailClass = compare
   ? "hidden"
-  : "min-h-lh self-start text-sm text-foreground/90";
+  : "min-h-lh self-start text-sm tablet:col-start-1 text-foreground/90";
 const pillSkeleton = compare ? "loading" : "false";
 const pillClass =
   "{ good: 'bg-success/20 text-success', bad: 'bg-error/20 text-error', neutral: 'bg-foreground/10 text-foreground' }[hero.tone]";
@@ -31,17 +31,17 @@ const skeleton =
 ---
 
 <div
-  class="glass-blue flex flex-col gap-3 rounded-2xl p-4"
+  class="glass-blue flex flex-col gap-3 rounded-2xl p-4 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:items-center tablet:gap-x-6 tablet:p-5"
   x-data="{ get hero() { return tiles[0] }, get subs() { return tiles.slice(1, 3) } }"
   x-show="tiles.length"
   x-cloak
 >
-  <div class="flex items-center justify-between gap-2 font-mono text-eyebrow font-semibold uppercase">
+  <div class="flex items-center justify-between gap-2 tablet:col-start-1 font-mono text-eyebrow font-semibold uppercase">
     <span x-text="hero?.title"></span>
     <span class={captionClass}> vs previous period </span>
   </div>
-  <div class="flex items-end justify-between gap-2">
-    <span class="font-display text-5xl leading-none phone-wide:text-summary phone-wide-narrow:text-value">
+  <div class="flex items-end justify-between gap-2 tablet:col-start-1">
+    <span class="font-display text-5xl leading-none phone-wide:text-summary tablet:text-5xl tablet:leading-none phone-wide-narrow:text-value">
       <span
         class={`${skeleton} w-28`}
         x-show="loading"
@@ -74,7 +74,7 @@ const skeleton =
     :class="loading && 'animate-pulse rounded-md bg-skeleton text-transparent'"
     x-text="hero?.detail"
   ></span>
-  <div class="grid grid-cols-2 gap-2">
+  <div class="grid grid-cols-2 gap-2 tablet:col-start-2 tablet:row-span-3 tablet:row-start-1 tablet:gap-3 tablet:self-stretch">
     <template
       x-for="tile in subs"
       :key="tile.title"

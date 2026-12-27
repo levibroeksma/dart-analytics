@@ -8,6 +8,7 @@ import { variationParam } from "@lib/stats/variation";
 import { reloadOnPageFilters } from "@lib/stats/sections/period-section";
 import { sessionRow } from "@lib/stats/sections/score-summaries";
 import { pageItems } from "@lib/ui/pagination";
+import { isTablet } from "@lib/ui/tablet-layout";
 import type { GameSessionListResponseData } from "@client/api/types";
 import type { PageItem, RulesetVersionKey, TrendRangeKey } from "@lib/types";
 
@@ -24,10 +25,12 @@ type WatchesRange = {
 };
 
 const PAGE_SIZE = 5;
+/** A tablet fills its two columns. */
+const TABLET_PAGE_SIZE = 6;
 
 /**
  * The replay section of a game's `/statistics` layout: the completed sessions
- * of the page-level game and period, newest first, 5 per page through the
+ * of the page-level game and period, newest first, 5 per page (6 on a tablet) through the
  * IndexedDB cache, each a card that grows into its replay. The list endpoint leaves out
  * sessions with no darts. Pages are walked with `next()`, `previous()` and
  * `goToPage()`; a
@@ -43,6 +46,7 @@ export function gameSessionList() {
     nextCursor: null as string | null,
     totalCount: null as number | null,
     pageIndex: 0,
+    pageSize: isTablet() ? TABLET_PAGE_SIZE : PAGE_SIZE,
     cursors: [undefined] as (string | undefined)[],
 
     get period(): TrendRangeKey {
@@ -68,7 +72,7 @@ export function gameSessionList() {
       const params = {
         ...span,
         status: "completed" as const,
-        limit: PAGE_SIZE,
+        limit: this.pageSize,
         variation,
       };
       return readSessionPage<SessionListItem>(
@@ -179,7 +183,7 @@ export function gameSessionList() {
     get totalPages(): number | null {
       return this.totalCount === null
         ? null
-        : Math.max(1, Math.ceil(this.totalCount / PAGE_SIZE));
+        : Math.max(1, Math.ceil(this.totalCount / this.pageSize));
     },
 
     /** The pager's page numbers around the current page. */
@@ -190,7 +194,7 @@ export function gameSessionList() {
     /** The shown rows' place in the whole list, e.g. `1–5 of 20`; empty without a server total or rows. */
     get rangeLabel(): string {
       if (this.totalCount === null || this.items.length === 0) return "";
-      const first = this.pageIndex * PAGE_SIZE + 1;
+      const first = this.pageIndex * this.pageSize + 1;
       return `${first}–${first + this.items.length - 1} of ${this.totalCount}`;
     },
 

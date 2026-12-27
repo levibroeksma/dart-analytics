@@ -8,6 +8,7 @@
 // Components
 import Select from "@components/forms/Select.astro";
 import Switch from "@components/forms/Switch.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingLabel from "./SettingLabel.astro";
 import TimedRunFields from "./TimedRunFields.astro";
 import ToggleSetting from "./ToggleSetting.astro";
@@ -33,58 +34,62 @@ const minutes = timedRunMinuteBounds();
   x-show={CLOCK_VARIANT_EXPR}
   x-cloak
 >
-  <div class="flex flex-col gap-2">
-    <SettingLabel text="DIRECTION" />
-    <Select
-      options={CLOCK_DIRECTIONS}
-      model="pathDirection"
-      ariaLabel="Direction"
-    />
-  </div>
-  <div
-    x-show="showsOddsFirst()"
-    x-cloak
-  >
-    <Switch
-      label="Odds first"
-      hint="Play every odd number before the evens"
-      x-model="oddsFirst"
-    />
-  </div>
-  <div class="flex flex-col gap-2">
-    <SettingLabel text="SEGMENT" />
-    <Select
-      optionsExpr="segmentOptions()"
-      model="segmentRule"
-      ariaLabel="Segment"
-    />
-  </div>
-  <Switch
-    label="Nine Lives"
-    hint="Three lives. A visit with no hit costs one. First to the bull wins, or the last seat with a life."
-    x-model="lives"
-  />
-  <div
-    x-show="!lives"
-    x-cloak
-  >
-    <ToggleSetting {...CLOCK_DIFFICULTY} />
-  </div>
-  <div
-    x-show="showsOnFail()"
-    x-cloak
-  >
-    <ToggleSetting {...CLOCK_ON_FAIL} />
-  </div>
-  <div
-    class="flex flex-col gap-4"
-    x-show="!lives"
-    x-cloak
-  >
-    <TimedRunFields
-      minutes={minutes}
-      defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
-      hint={`${minutes.min}–${minutes.max} minutes. In 1v1 you share the clock.`}
-    />
-  </div>
+  <SettingColumns>
+    <div class="flex flex-col gap-2">
+      <SettingLabel text="DIRECTION" />
+      <Select
+        options={CLOCK_DIRECTIONS}
+        model="pathDirection"
+        ariaLabel="Direction"
+      />
+    </div>
+    <div
+      x-show="showsOddsFirst()"
+      x-cloak
+    >
+      <Switch
+        label="Odds first"
+        hint="Play every odd number before the evens"
+        x-model="oddsFirst"
+      />
+    </div>
+    <div class="flex flex-col gap-2">
+      <SettingLabel text="SEGMENT" />
+      <Select
+        optionsExpr="segmentOptions()"
+        model="segmentRule"
+        ariaLabel="Segment"
+      />
+    </div>
+    <Fragment slot="second">
+      <Switch
+        label="Nine Lives"
+        hint="Three lives. A visit with no hit costs one. First to the bull wins, or the last seat with a life."
+        x-model="lives"
+      />
+      <div
+        x-show="!lives"
+        x-cloak
+      >
+        <ToggleSetting {...CLOCK_DIFFICULTY} />
+      </div>
+      <div
+        x-show="showsOnFail()"
+        x-cloak
+      >
+        <ToggleSetting {...CLOCK_ON_FAIL} />
+      </div>
+      <div
+        class="flex flex-col gap-4"
+        x-show="!lives"
+        x-cloak
+      >
+        <TimedRunFields
+          minutes={minutes}
+          defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+          hint={`${minutes.min}–${minutes.max} minutes. In 1v1 you share the clock.`}
+        />
+      </div>
+    </Fragment>
+  </SettingColumns>
 </div>

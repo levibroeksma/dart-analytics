@@ -2,6 +2,7 @@
 // Components
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import ToggleSetting from "./ToggleSetting.astro";
 import UserSection from "./UserSection.astro";
@@ -81,24 +82,28 @@ const winRuleSetting = {
     description={infoSection.description}
   />
   <SettingSectionShell>
-    {settings.map((setting) => (
-      <ToggleSetting {...setting} />
-    ))}
-    <div
-      x-show="guests.length === 0 && !bot"
-      x-cloak
-    >
-      <TimedRunFields
-        minutes={timedRunMinuteBounds()}
-        defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
-        toggleHint={durationHint}
-      />
-    </div>
-    <div
-      x-show="!isTimed()"
-      x-cloak
-    >
-      <ToggleSetting {...winRuleSetting} />
-    </div>
+    <SettingColumns>
+      {settings.map((setting) => (
+        <ToggleSetting {...setting} />
+      ))}
+      <Fragment slot="second">
+        <div
+          x-show="guests.length === 0 && !bot"
+          x-cloak
+        >
+          <TimedRunFields
+            minutes={timedRunMinuteBounds()}
+            defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
+            toggleHint={durationHint}
+          />
+        </div>
+        <div
+          x-show="!isTimed()"
+          x-cloak
+        >
+          <ToggleSetting {...winRuleSetting} />
+        </div>
+      </Fragment>
+    </SettingColumns>
   </SettingSectionShell>
 </SetupShell>

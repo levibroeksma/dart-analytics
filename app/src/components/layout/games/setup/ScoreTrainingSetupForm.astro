@@ -7,6 +7,7 @@ import RangeSlider from "@components/forms/RangeSlider.astro";
 import Select from "@components/forms/Select.astro";
 import SettingLabel from "./SettingLabel.astro";
 import SetupShell from "./SetupShell.astro";
+import SettingColumns from "./SettingColumns.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import Switch from "@components/forms/Switch.astro";
 import UserSection from "./UserSection.astro";
@@ -39,68 +40,72 @@ const minutes = scoreTrainingDurationBounds("MINUTES");
     description={SCORE_TRAINING_INFO.description}
   />
   <SettingSectionShell>
-    <div class="flex flex-col gap-2">
-      <SettingLabel text="VARIANT" />
-      <Select
-        options={SCORE_TRAINING_VARIANT_OPTIONS}
-        model="variant"
-        ariaLabel="Variant"
-      />
-      <p
-        class="px-0.5 text-xs text-muted"
-        x-text={`(${JSON.stringify(SCORE_TRAINING_VARIANT_CAPTIONS)})[variant]`}
-      ></p>
-    </div>
-    <div
-      class="flex flex-col gap-2"
-      x-show="isTimed()"
-      x-cloak
-    >
-      <DurationField
-        formatOptions={SCORE_TRAINING_FORMATS}
-        rounds={rounds}
-        minutes={minutes}
-        soloHint={SCORE_TRAINING_SOLO_HINT}
-      />
-    </div>
-    <div
-      x-show="!isTimed() && variant !== 'STREAK'"
-      x-cloak
-    >
-      <RangeSlider
-        min={rounds.min}
-        max={rounds.max}
-        label="ROUNDS"
-        ariaLabel="Number of rounds"
-        x-model="durationValue"
-      />
-    </div>
-    <template x-if="canSetTarget()">
+    <SettingColumns>
       <div class="flex flex-col gap-2">
-        <Switch
-          label="Target score"
-          hint="Pass or fail: reach this total by the end."
-          x-model="targetOn"
+        <SettingLabel text="VARIANT" />
+        <Select
+          options={SCORE_TRAINING_VARIANT_OPTIONS}
+          model="variant"
+          ariaLabel="Variant"
         />
-        <Input
-          id="targetScore"
-          name="targetScore"
-          type="text"
-          inputmode="numeric"
-          placeholder={`1 to ${SCORE_TRAINING_TARGET_MAX}`}
-          aria-label="Target score"
-          x-model="targetScore"
-          x-show="targetOn"
-          x-cloak
-          class="glass rounded-full mt-2"
-        />
+        <p
+          class="px-0.5 text-xs text-muted"
+          x-text={`(${JSON.stringify(SCORE_TRAINING_VARIANT_CAPTIONS)})[variant]`}
+        ></p>
       </div>
-    </template>
-    <p
-      class="text-sm text-muted-foreground"
-      x-show="!canStart()"
-      x-cloak
-      x-text="startHint()"
-    ></p>
+      <Fragment slot="second">
+        <div
+          class="flex flex-col gap-2"
+          x-show="isTimed()"
+          x-cloak
+        >
+          <DurationField
+            formatOptions={SCORE_TRAINING_FORMATS}
+            rounds={rounds}
+            minutes={minutes}
+            soloHint={SCORE_TRAINING_SOLO_HINT}
+          />
+        </div>
+        <div
+          x-show="!isTimed() && variant !== 'STREAK'"
+          x-cloak
+        >
+          <RangeSlider
+            min={rounds.min}
+            max={rounds.max}
+            label="ROUNDS"
+            ariaLabel="Number of rounds"
+            x-model="durationValue"
+          />
+        </div>
+        <template x-if="canSetTarget()">
+          <div class="flex flex-col gap-2">
+            <Switch
+              label="Target score"
+              hint="Pass or fail: reach this total by the end."
+              x-model="targetOn"
+            />
+            <Input
+              id="targetScore"
+              name="targetScore"
+              type="text"
+              inputmode="numeric"
+              placeholder={`1 to ${SCORE_TRAINING_TARGET_MAX}`}
+              aria-label="Target score"
+              x-model="targetScore"
+              x-show="targetOn"
+              x-cloak
+              class="glass rounded-full mt-2"
+            />
+          </div>
+        </template>
+        <p
+          class="text-sm text-muted-foreground"
+          x-show="!canStart()"
+          x-cloak
+          x-text="startHint()"
+        ></p>
+      </Fragment>
+    </SettingColumns>
   </SettingSectionShell>
 </SetupShell>

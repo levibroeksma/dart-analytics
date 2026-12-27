@@ -18,7 +18,7 @@ const labelClass =
   "whitespace-nowrap font-mono text-eyebrow-sm font-semibold uppercase text-muted-foreground phone-wide-narrow:tracking-normal";
 ---
 
-<div class="grid replay-figures items-center gap-x-4 px-1 text-right phone-wide-narrow:gap-x-2.5">
+<div class="grid replay-figures items-center gap-x-4 px-1 text-right tablet:gap-x-6 phone-wide-narrow:gap-x-2.5">
   <span></span>
   {labels.map((label) => (
     <span class={labelClass}>{label}</span>
@@ -29,7 +29,7 @@ const labelClass =
   >
     <div class="contents">
       <span
-        class="truncate text-left text-body-sm/6 font-semibold text-foreground"
+        class="truncate text-left text-body-sm/6 tablet:text-base/7 font-semibold text-foreground"
         x-text="summary.seat"
       ></span>
       <template
@@ -37,7 +37,7 @@ const labelClass =
         :key="index"
       >
         <span
-          class="font-display text-control/6 text-foreground"
+          class="font-display text-control/6 text-foreground tablet:text-xl/7"
           x-text="figure"
         ></span>
       </template>

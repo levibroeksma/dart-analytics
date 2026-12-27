@@ -33,7 +33,7 @@ import { cn } from "@client/cn";
 import ChevronDownIcon from "@icons/chevron-down.svg";
 
 const className = cn(
-  "grid items-center pt-3 pb-2",
+  "grid items-center pt-3 pb-2 tablet:pt-1.5 tablet:pb-3",
   Astro.slots.has("actions") ? "grid-cols-3" : "grid-cols-[40px_1fr_40px]",
   classNameProp,
 );
@@ -46,11 +46,11 @@ const className = cn(
   <a
     href={backHref}
     aria-label={backLabel}
-    class="glass-button flex size-10 items-center justify-center rounded-full"
+    class="glass-button flex size-10 items-center justify-center rounded-full tablet:size-11"
   >
     <ChevronDownIcon class="size-5.5 rotate-90 text-muted-foreground" />
   </a>
-  <h2 class="text-center font-display text-lg tracking-wide text-foreground">
+  <h2 class="text-center font-display text-lg tracking-wide text-foreground tablet:text-page">
     {title}
   </h2>
   {Astro.slots.has("actions") ? (

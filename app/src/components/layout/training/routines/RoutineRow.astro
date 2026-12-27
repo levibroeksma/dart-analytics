@@ -5,7 +5,7 @@
  * `index` in scope and the `trainingIndex()` helpers on the parent. The name
  * links to the routine's detail, the play button to its player; a top
  * divider on every row but the first. On a phone on its side the row has a
- * fixed height and shows the steps that fit one line.
+ * fixed height and shows the steps that fit one line, on an upright tablet two.
  */
 
 // Icons
@@ -13,16 +13,16 @@ import PlayIcon from "@icons/play-rounded.svg";
 ---
 
 <div
-  class="flex items-center gap-3 py-3.5 phone-wide:h-17 phone-wide:row-rule phone-wide:border-t-0 phone-wide:py-0"
+  class="flex items-center gap-3 py-3.5 phone-wide:h-17 phone-wide:row-rule phone-wide:border-t-0 phone-wide:py-0 tablet:h-23 tablet-wide:h-15.5"
   :class="index === 0 ? '' : 'border-t border-border'"
 >
   <div class="flex min-w-0 flex-1 flex-col gap-1.5">
     <a
-      class="font-display text-sm text-foreground"
+      class="font-display text-sm text-foreground tablet:text-base"
       :href="detailHref(routine)"
       x-text="routine.routineName"
     ></a>
-    <div class="flex flex-wrap gap-1.5 phone-wide:h-5 phone-wide:overflow-hidden">
+    <div class="flex flex-wrap gap-1.5 phone-wide:h-5 phone-wide:overflow-hidden tablet:h-11.5 tablet:content-start tablet-wide:h-5.5">
       <span
         class="chip"
         x-text="durationLabel(routine).toUpperCase()"

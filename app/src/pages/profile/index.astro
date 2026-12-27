@@ -16,11 +16,12 @@ import { bugReportsEnabled } from "@lib/bug-report/enabled";
 <AppLayout
   title="Profile"
   phoneWide
+  tablet="wide"
 >
-  <div class="flex flex-col gap-2 px-4 pt-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-3 phone-wide:px-beside-menu phone-wide:pt-0">
+  <div class="flex flex-col gap-2 px-4 pt-2 phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-3 phone-wide:px-beside-menu phone-wide:pt-0 tablet:px-6 tablet-wide:pl-30">
     <ScreenHeader
       title="Profile"
-      class="phone-wide:col-span-full phone-wide:row-start-1 phone-wide:-mb-2.5"
+      class="phone-wide:col-span-full phone-wide:row-start-1 phone-wide:-mb-2.5 tablet:mb-0"
     >
       <LogoutButton />
     </ScreenHeader>

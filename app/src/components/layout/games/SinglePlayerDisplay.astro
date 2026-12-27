@@ -41,21 +41,28 @@ const {
 
 // Lib
 import { cn } from "@client/cn";
-import { scoreboardColumns } from "@lib/ui/scoreboard-columns";
+import {
+  scoreboardColumns,
+  scoreboardFigures,
+} from "@lib/ui/scoreboard-columns";
 
 // Data
 const valueExpr = isTarget ? target : score;
 
 // Styles
 const className = cn(
-  "glass grid min-h-2/5 max-h-2/5 flex-1 grid-cols-scoreboard grid-rows-1 rounded-3xl p-5 phone-wide:max-h-none phone-wide:px-4 phone-wide:py-3.5",
+  "glass grid min-h-2/5 max-h-2/5 flex-1 grid-cols-scoreboard grid-rows-1 rounded-3xl p-5 tablet:min-h-34/100 tablet:max-h-34/100 tablet:p-6 tablet-wide:max-h-none phone-wide:max-h-none phone-wide:px-4 phone-wide:py-3.5",
   scoreboardColumns(content),
   classNameProp,
+);
+const figuresClass = cn(
+  "flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-4 tablet:gap-3",
+  scoreboardFigures(content),
 );
 ---
 
 <div class={className}>
-  <div class="@container flex min-w-0 flex-col items-center justify-center gap-2">
+  <div class="@container flex min-w-0 flex-col items-center justify-center gap-2 tablet:gap-3">
     <slot name="above" />
     <p
       class="whitespace-nowrap font-display leading-none tabular-nums text-foreground text-shadow-glow"
@@ -72,7 +79,7 @@ const className = cn(
     )}
     <slot name="route" />
   </div>
-  <div class="flex min-h-0 min-w-0 flex-col justify-center gap-2 border-l border-white/8 pl-4">
+  <div class={figuresClass}>
     <slot />
     <slot name="progress" />
   </div>

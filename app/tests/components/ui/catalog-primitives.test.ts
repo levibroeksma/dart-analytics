@@ -33,9 +33,10 @@ describe("catalog primitives (static source)", () => {
     }
   });
 
-  it("DifficultyLegend is an inset well on a 2x2 grid, its title on its own line", () => {
+  it("DifficultyLegend is an inset well on a 2x2 grid, its title on its own line, and one row on a tablet unless stacked", () => {
     const src = read("src/components/ui/DifficultyLegend.astro");
-    expect(src).toMatch(/class="inset-well grid grid-cols-2\b/);
+    expect(src).toMatch(/"inset-well grid grid-cols-2\b/);
+    expect(src).toMatch(/!stacked &&\s*"tablet:flex /);
     expect(src).toMatch(/col-span-2">\s*<h4[^>]*>Legend</);
   });
 
@@ -44,7 +45,7 @@ describe("catalog primitives (static source)", () => {
       "src/pages/games/index.astro",
       "src/components/layout/training/routines/ExercisePicker.astro",
     ]) {
-      expect(read(path)).toMatch(/<DifficultyLegend \/>/);
+      expect(read(path)).toMatch(/<DifficultyLegend(?: stacked)? \/>/);
     }
   });
 

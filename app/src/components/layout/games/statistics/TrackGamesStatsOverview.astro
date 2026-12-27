@@ -11,7 +11,10 @@ import StatsColumns from "./StatsColumns.astro";
 import TrackTargetsCard from "./TrackTargetsCard.astro";
 ---
 
-<StatsColumns x-data="trackGamesCardSection()">
+<StatsColumns
+  replayBeside="true"
+  x-data="trackGamesCardSection()"
+>
   <ErrorAlert
     showExpr="error !== null"
     textExpr="error"

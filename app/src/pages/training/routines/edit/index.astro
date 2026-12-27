@@ -10,9 +10,10 @@ import RoutineBuilder from "@components/layout/training/routines/RoutineBuilder.
 <AppLayout
   title="Edit routine"
   phoneWide
+  tablet="text"
 >
   <div
-    class="p-4 space-y-4 phone-wide:space-y-0 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:px-beside-menu phone-wide:py-0"
+    class="p-4 space-y-4 tablet:flex tablet:min-h-0 tablet:flex-1 tablet:flex-col tablet:px-6 tablet:pt-0 tablet:pb-0 tablet-wide:pl-30 phone-wide:space-y-0 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:px-beside-menu phone-wide:py-0"
     x-data="routineBuilder('edit')"
   >
     <PageHeader

@@ -18,7 +18,9 @@ describe("MarkRows 1v1 row width (static source)", () => {
   it("lets the label give way instead of the marks", () => {
     expect(rows).toContain('"min-w-0 truncate text-body-sm');
     expect(rows).toMatch(/class="ml-auto flex shrink-0 gap-0\.5 opacity-40"/);
-    expect(rows).toMatch(/class="ml-1 flex shrink-0 gap-1"/);
+    expect(rows).toMatch(
+      /class="ml-1 flex shrink-0 gap-1 tablet:ml-3 tablet:gap-1\.5"/,
+    );
   });
 
   it("sets the label closer to the marks when there are two groups", () => {

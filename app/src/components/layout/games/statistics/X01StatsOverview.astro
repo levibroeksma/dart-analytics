@@ -15,14 +15,17 @@ import StatsColumns from "./StatsColumns.astro";
 
 <StatsColumns>
   <div
-    class="flex flex-col gap-2"
+    class="flex flex-col gap-2 tablet:contents"
     x-data="x01Overview()"
   >
     <ErrorAlert
       showExpr="error"
       textExpr="error"
     />
-    <div x-data="{ get tiles() { return averageTiles } }">
+    <div
+      class="tablet:col-span-full"
+      x-data="{ get tiles() { return averageTiles } }"
+    >
       <ComparisonHeroCard />
     </div>
     <X01TilesRow />

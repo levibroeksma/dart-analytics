@@ -13,12 +13,12 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
 import Chart from "@components/ui/Chart.astro";
 ---
 
-<section class="relative">
+<section class="relative tablet:col-start-1 tablet:row-span-2">
   <div
     class="glass absolute inset-0 rounded-2xl"
     aria-hidden="true"
   ></div>
-  <div class="relative space-y-3 p-4">
+  <div class="relative space-y-3 p-4 tablet:p-5">
     <div class="flex items-baseline justify-between gap-2">
       <h2 class="font-display text-sm tracking-wide">Score trend</h2>
       <span class="flex items-baseline gap-2">
@@ -41,7 +41,7 @@ import Chart from "@components/ui/Chart.astro";
         x-show="loading"
         x-cloak
       >
-        <div class="mb-2 h-48 animate-pulse rounded bg-skeleton"></div>
+        <div class="mb-2 h-48 tablet:h-trend animate-pulse rounded bg-skeleton"></div>
         <div class="mb-2 flex justify-center text-xs">
           <span class="h-lh w-48 animate-pulse rounded-md bg-skeleton"></span>
         </div>
@@ -64,6 +64,7 @@ import Chart from "@components/ui/Chart.astro";
         >
           <Chart
             flat
+            heightClass="h-48 tablet:h-trend"
             table={false}
             specExpr="chart"
             formatter="one-decimal"

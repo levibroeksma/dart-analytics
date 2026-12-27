@@ -16,32 +16,45 @@ import { cn } from "@client/cn";
 
 const listClass =
   "glass flex flex-col rounded-2xl px-4 shadow-none phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-8 phone-wide:overflow-clip";
+const eyebrowClass =
+  "section-eyebrow pt-2.5 tablet:mt-2 tablet:mb-0 tablet:pt-0 phone-wide:-mb-1 phone-wide:pt-1";
+const halfClass = "contents tablet:flex tablet:flex-col tablet:gap-2.5";
 const placeholderClass =
-  "flex items-center gap-3 py-3.5 phone-wide:h-17 phone-wide:row-rule phone-wide:py-0";
-/** A fourth row fills the second column on a phone on its side. */
+  "flex items-center gap-3 py-3.5 phone-wide:h-17 phone-wide:row-rule phone-wide:py-0 tablet:h-23 tablet-wide:h-15.5";
+/**
+ * A fourth row fills the second column on a phone on its side; a tablet holds
+ * the room of all twelve preset routines.
+ */
 const placeholderClasses = [
   placeholderClass,
   placeholderClass,
   placeholderClass,
   cn(placeholderClass, "hidden phone-wide:flex"),
+  ...Array<string>(8).fill(
+    cn(placeholderClass, "hidden phone-wide:hidden tablet:flex"),
+  ),
 ];
 ---
 
 <AppLayout
   title="Training"
   phoneWide
+  tablet="wide"
 >
   <div
-    class="flex flex-col gap-3 px-4 pt-2 phone-wide:px-beside-menu phone-wide:pt-0"
+    class="flex flex-col gap-3 px-4 pt-2 phone-wide:px-beside-menu phone-wide:pt-0 tablet:grid tablet:grid-cols-2 tablet:px-6 tablet-wide:pl-30"
     x-data="trainingIndex()"
   >
     <ScreenHeader
       title="Training"
-      class="phone-wide:-mb-1.5"
+      class="phone-wide:-mb-1.5 tablet:col-span-full tablet:mb-0"
     />
-    <ErrorAlert />
+    <ErrorAlert class="tablet:col-span-full" />
 
-    <TrainingScheduleCard bar>
+    <TrainingScheduleCard
+      bar
+      class="tablet:col-span-full"
+    >
       <button
         slot="action"
         type="button"
@@ -56,10 +69,8 @@ const placeholderClasses = [
       </button>
     </TrainingScheduleCard>
 
-    <span class="section-eyebrow pt-2.5 phone-wide:-mb-1 phone-wide:pt-1">
-      ROUTINES
-    </span>
-    <div class={listClass}>
+    <span class={cn(eyebrowClass, "tablet:col-span-full")}> ROUTINES </span>
+    <div class={cn(listClass, "tablet:card-pair tablet:col-span-full")}>
       <template
         x-for="(routine, index) in systemRoutines()"
         :key="routine.routineId"
@@ -67,7 +78,7 @@ const placeholderClasses = [
         <RoutineRow />
       </template>
       <div
-        class="flex flex-col divide-y divide-border phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-8 phone-wide:divide-y-0"
+        class="flex flex-col divide-y divide-border phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-8 phone-wide:divide-y-0 tablet:gap-x-11"
         x-show="loading"
         x-cloak
         aria-hidden="true"
@@ -89,64 +100,64 @@ const placeholderClasses = [
       </div>
     </div>
 
-    <span class="section-eyebrow pt-2.5 phone-wide:-mb-1 phone-wide:pt-1">
-      PERSONAL ROUTINES
-    </span>
-    <div class={listClass}>
-      <template
-        x-for="(routine, index) in personalRoutines()"
-        :key="routine.routineId"
-      >
-        <RoutineRow />
-      </template>
-      <div
-        class="flex items-center justify-between gap-3 py-4 phone-wide:row-rule phone-wide:border-t-0 phone-wide:py-3"
-        :class="personalRoutines().length ? 'border-t border-border' : 'phone-wide:col-span-full'"
-      >
-        <div
-          class="h-9 flex-1 animate-pulse rounded-lg bg-white/12"
-          x-show="loading"
-          x-cloak
-          aria-hidden="true"
-        ></div>
-        <p
-          class="text-xs/normal text-pretty text-muted"
-          x-show="!loading"
-          x-cloak
-          x-text="personalRoutines().length ? 'Build another from any game or drill.' : 'No custom routines yet. Build one from any game or drill.'"
-        ></p>
-        <button
-          type="button"
-          class="glass-button flex size-11 shrink-0 items-center justify-center rounded-full text-foreground"
-          aria-label="Create routine"
-          @click="showModal = true"
+    <section class={halfClass}>
+      <span class={eyebrowClass}> PERSONAL ROUTINES </span>
+      <div class={cn(listClass, "tablet:flex-1 tablet:grid-cols-1")}>
+        <template
+          x-for="(routine, index) in personalRoutines()"
+          :key="routine.routineId"
         >
-          <PlusIcon
-            class="size-4"
+          <RoutineRow />
+        </template>
+        <div
+          class="flex items-center justify-between gap-3 py-4 phone-wide:row-rule phone-wide:border-t-0 phone-wide:py-3"
+          :class="personalRoutines().length ? 'border-t border-border' : 'phone-wide:col-span-full'"
+        >
+          <div
+            class="h-9 flex-1 animate-pulse rounded-lg bg-white/12"
+            x-show="loading"
+            x-cloak
             aria-hidden="true"
-          />
-        </button>
+          ></div>
+          <p
+            class="text-xs/normal text-pretty text-muted"
+            x-show="!loading"
+            x-cloak
+            x-text="personalRoutines().length ? 'Build another from any game or drill.' : 'No custom routines yet. Build one from any game or drill.'"
+          ></p>
+          <button
+            type="button"
+            class="glass-button flex size-11 shrink-0 items-center justify-center rounded-full text-foreground"
+            aria-label="Create routine"
+            @click="showModal = true"
+          >
+            <PlusIcon
+              class="size-4"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <span class="section-eyebrow pt-2.5 phone-wide:-mb-1 phone-wide:pt-1">
-      TRIVIA
-    </span>
-    <a
-      href="/training/quick-subtract"
-      class="glass flex items-center gap-3 rounded-2xl p-4 text-foreground shadow-none"
-    >
-      <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span class="font-display text-card-title"> Quick Subtract </span>
-        <span class="text-xs/normal text-pretty text-muted">
-          Drill checkout mental math against the clock or a target count
-        </span>
-      </div>
-      <DartIcon
-        class="size-6.5 shrink-0 -rotate-45 text-accent"
-        aria-hidden="true"
-      />
-    </a>
+    <section class={halfClass}>
+      <span class={eyebrowClass}> TRIVIA </span>
+      <a
+        href="/training/quick-subtract"
+        class="glass flex items-center gap-3 rounded-2xl p-4 text-foreground shadow-none tablet:flex-1 tablet:p-5"
+      >
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span class="font-display text-card-title"> Quick Subtract </span>
+          <span class="text-xs/normal text-pretty text-muted">
+            Drill checkout mental math against the clock or a target count
+          </span>
+        </div>
+        <DartIcon
+          class="size-6.5 shrink-0 -rotate-45 text-accent"
+          aria-hidden="true"
+        />
+      </a>
+    </section>
 
     <RoutineFormModal
       mode="create"

@@ -11,7 +11,10 @@ import ScoreTrendSection from "./ScoreTrendSection.astro";
 ---
 
 <StatsColumns x-data="scoreTrendSection()">
-  <div x-data="{ get tiles() { return heroTiles } }">
+  <div
+    class="tablet:col-span-full"
+    x-data="{ get tiles() { return heroTiles } }"
+  >
     <ComparisonHeroCard />
   </div>
   <ScoreTrendSection />

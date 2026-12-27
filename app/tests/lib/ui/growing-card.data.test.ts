@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { growingCard } from "@lib/ui/growing-card.data";
 
 type Box = { top: number; left: number; width: number; height: number };
@@ -31,6 +31,7 @@ function setup() {
   const ctx = Object.assign(growingCard(), {
     $refs: { card, slot },
     $dispatch: (name: string) => void dispatched.push(name),
+    $nextTick: (callback: () => void) => callback(),
   });
   return { ctx, card, slot, dispatched };
 }
@@ -39,6 +40,13 @@ function transitionEnd(propertyName: string) {
   return { propertyName } as TransitionEvent;
 }
 
+/** `matchMedia` answers `tablet` to every query. */
+function stubTablet(tablet: boolean) {
+  vi.stubGlobal("matchMedia", () => ({ matches: tablet }));
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe("growingCard", () => {
   let card: HTMLElement;
   let slot: HTMLElement;
@@ -46,6 +54,7 @@ describe("growingCard", () => {
   let dispatched: string[];
 
   beforeEach(() => {
+    stubTablet(false);
     ({ ctx, card, slot, dispatched } = setup());
   });
 
@@ -144,5 +153,41 @@ describe("growingCard", () => {
     ctx.expand();
 
     expect(dispatched).toEqual(["expand"]);
+  });
+});
+
+describe("growingCard on a tablet", () => {
+  let card: HTMLElement;
+  let ctx: ReturnType<typeof setup>["ctx"];
+
+  beforeEach(() => {
+    stubTablet(true);
+    ({ ctx, card } = setup());
+    Object.defineProperty(card, "offsetHeight", { value: 640 });
+    ctx.expand();
+  });
+
+  it("grows to a window in the middle of the screen, as high as its content", () => {
+    expect(ctx.open).toBe(true);
+    expect(card.style.top).toBe("50dvh");
+    expect(card.style.left).toBe("50vw");
+    expect(card.style.translate).toBe("-50% -50%");
+    expect(card.style.height).toBe("640px");
+  });
+
+  it("lets the height follow the content once open", () => {
+    ctx.settle(transitionEnd("height"));
+
+    expect(card.style.height).toBe("var(--window-height, auto)");
+    expect(card.style.position).toBe("fixed");
+  });
+
+  it("shrinks back to the slot box", () => {
+    ctx.collapse();
+
+    expect(ctx.open).toBe(false);
+    expect(card.style.translate).toBe("0px");
+    expect(card.style.top).toBe("120px");
+    expect(card.style.height).toBe("80px");
   });
 });

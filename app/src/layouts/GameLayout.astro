@@ -74,10 +74,10 @@ import ExitIcon from "@icons/exit.svg";
 const titleBoxClass = cn(
   "flex min-w-0 flex-1 flex-col items-center text-center",
   bugReportsEnabled &&
-    "group-has-data-clock/header:items-start group-has-data-clock/header:text-left",
+    "group-has-data-clock/header:items-start group-has-data-clock/header:text-left tablet:group-has-data-clock/header:items-center tablet:group-has-data-clock/header:text-center",
 );
 const titleClass =
-  "max-w-full truncate font-display text-sm leading-tight tracking-wider text-foreground";
+  "max-w-full truncate font-display text-sm leading-tight tracking-wider text-foreground tablet:text-lg/tight";
 const titleCover = titleCoveredExpr
   ? { ":class": `(${titleCoveredExpr}) && 'loading-block'` }
   : {};
@@ -86,9 +86,10 @@ const titleCover = titleCoveredExpr
 <BaseLayout
   title={title}
   phoneWide={phoneWide}
+  tablet="play"
 >
   <div
-    class="mx-auto flex h-full max-w-lg flex-col phone-wide:max-w-none"
+    class="mx-auto flex h-full max-w-lg flex-col tablet:max-w-none phone-wide:max-w-none"
     x-data="gameLayout()"
   >
     <div
@@ -97,15 +98,15 @@ const titleCover = titleCoveredExpr
       :aria-busy={coveredExpr}
       {...props}
     >
-      <div class="shrink-0 px-4 pt-2 phone-wide:px-safe phone-wide:pt-0">
-        <header class="group/header glass flex h-14 items-center gap-2 rounded-full p-1.5 phone-wide:h-10 phone-wide:p-0.5">
+      <div class="shrink-0 px-4 pt-2 tablet:px-6 tablet:pt-4 phone-wide:px-safe phone-wide:pt-0">
+        <header class="group/header glass flex h-14 items-center gap-2 rounded-full p-1.5 tablet:grid tablet:h-16 tablet:grid-cols-mirror tablet:p-2 phone-wide:h-10 phone-wide:p-0.5">
           <Button
             type="button"
             variant="sheet-muted"
             icon
             ariaLabel="Exit game"
             loadingExpr="false"
-            class="size-11 shrink-0 rounded-full p-0 phone-wide:size-9"
+            class="size-11 shrink-0 rounded-full p-0 tablet:size-12 tablet:justify-self-start phone-wide:size-9"
             @click="showExitModal = true"
           >
             <ExitIcon
@@ -124,7 +125,7 @@ const titleCover = titleCoveredExpr
               <h1 class={titleClass}>{gameTitle}</h1>
             ) : null}
             {gameSubtitleExpr && (
-              <p class="max-w-full truncate font-mono text-eyebrow leading-tight text-muted-foreground">
+              <p class="max-w-full truncate font-mono text-eyebrow leading-tight text-muted-foreground tablet:text-xs/tight tablet:tracking-widest">
                 <span x-text={gameSubtitleExpr} />
                 {gameDetailExpr && (
                   <span
@@ -142,7 +143,7 @@ const titleCover = titleCoveredExpr
         </header>
       </div>
       <main
-        class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-4 pt-1.5 pb-7.5 phone-wide:px-safe phone-wide:pb-home-bar"
+        class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-4 pt-1.5 pb-7.5 tablet:gap-3 tablet:px-6 tablet:pt-3 tablet:pb-6 phone-wide:px-safe phone-wide:pb-home-bar"
         :inert={coveredExpr}
       >
         <slot />

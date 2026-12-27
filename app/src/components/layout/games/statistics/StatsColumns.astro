@@ -2,17 +2,22 @@
 /**
  * Frame of a game's statistics: its figures, then the heatmap and the session
  * list. On a phone on its side the figures sit left of the heatmap, and the
- * session list spans both columns. Leftover attributes (the scope the
+ * session list spans both columns. On a tablet the main figure runs over both
+ * columns; under it the small figures and one card stand left of the heatmap,
+ * as high as it, and wide cards and the sessions follow. Its wrappers fall
+ * away there (`tablet:contents`), so each figure places itself. Leftover attributes (the scope the
  * figures share) go on the frame.
+ * @param {string} [replayBeside="false"] Alpine expression: a tablet shows the sessions beside the heatmap, for a game without a card to put there
  * @slot default The figures
  * @slot wide Figures that need both columns, under the other ones
  */
 interface Props {
+  replayBeside?: string;
   [key: string]: unknown;
 }
 
 // Props
-const props = Astro.props;
+const { replayBeside = "false", ...props }: Props = Astro.props;
 
 // Components
 import GameHeatmapSection from "./GameHeatmapSection.astro";
@@ -23,17 +28,18 @@ const hasWide = Astro.slots.has("wide");
 ---
 
 <div
-  class="flex flex-col gap-2 phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3"
+  class="group/stats flex flex-col gap-2 phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3 tablet:grid-flow-row-dense tablet:gap-3"
+  :data-beside={replayBeside}
   {...props}
 >
-  <div class="flex min-w-0 flex-col gap-2 phone-wide:self-start">
+  <div class="flex min-w-0 flex-col gap-2 phone-wide:self-start tablet:contents">
     <slot />
   </div>
   {hasWide && (
-    <div class="phone-wide:col-span-full phone-wide:row-start-2">
+    <div class="phone-wide:col-span-full phone-wide:row-start-2 tablet:order-3 tablet:row-start-auto">
       <slot name="wide" />
     </div>
   )}
-  <GameHeatmapSection class="phone-wide:col-start-2 phone-wide:row-start-1" />
-  <GameSessionList class="phone-wide:col-span-full" />
+  <GameHeatmapSection class="phone-wide:col-start-2 phone-wide:row-start-1 tablet:order-1 tablet:row-span-2 tablet:row-start-auto tablet:group-data-beside/stats:order-2 tablet:group-data-beside/stats:row-span-1" />
+  <GameSessionList class="phone-wide:col-span-full tablet:order-4 tablet:group-data-beside/stats:order-1 tablet:group-data-beside/stats:col-span-1" />
 </div>

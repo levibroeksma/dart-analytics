@@ -1,7 +1,7 @@
 ---
 /**
- * Loading blocks of the routine page on a phone on its side: the summary card
- * with Start under it, and the step list. Reads `loading` from
+ * Loading blocks of the routine page on a phone on its side and a tablet: the
+ * summary card with Start, and the step list. Reads `loading` from
  * `routineDetail()`.
  */
 
@@ -9,16 +9,17 @@
 import { cn } from "@client/cn";
 
 // Data
-const steps = ["w-32", "w-28", "w-36", "w-28"];
+/** More than a phone's pane shows, which cuts them off; a tablet fits six. */
+const steps = ["w-32", "w-28", "w-36", "w-28", "w-32", "w-36"];
 ---
 
 <div
-  class="hidden phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:pb-1"
+  class="hidden tablet:grid tablet:gap-3 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:pb-1"
   x-show="loading"
   x-cloak
   aria-hidden="true"
 >
-  <div class="glass flex flex-col gap-3 self-start rounded-2xl p-4 phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-1">
+  <div class="glass flex flex-col gap-3 self-start rounded-2xl p-4 tablet:col-start-1 tablet:row-start-1 tablet:p-5 tablet:pr-80 tablet:pb-7.5 phone-wide:col-start-1 phone-wide:row-span-2 phone-wide:row-start-1">
     <div class="h-3 w-24 animate-pulse rounded bg-white/12" />
     <div class="flex justify-between">
       <div class="h-6 w-44 animate-pulse rounded-md bg-white/12" />
@@ -31,12 +32,12 @@ const steps = ["w-32", "w-28", "w-36", "w-28"];
       <div class="h-3 w-20 animate-pulse rounded bg-white/12" />
     </div>
   </div>
-  <div class="glass-button flex h-11 items-center justify-center rounded-md text-sm font-semibold opacity-50 phone-wide:col-start-1 phone-wide:row-start-3">
+  <div class="glass-button flex h-11 items-center justify-center rounded-md text-sm font-semibold opacity-50 tablet:z-1 tablet:col-start-1 tablet:row-start-1 tablet:mr-5 tablet:w-66 tablet:self-center tablet:justify-self-end phone-wide:col-start-1 phone-wide:row-start-3">
     Start
   </div>
-  <div class="glass flex min-h-0 flex-col divide-y divide-border overflow-hidden rounded-2xl px-4 phone-wide:col-start-2 phone-wide:row-span-full">
+  <div class="glass flex min-h-0 flex-col divide-y divide-border overflow-hidden rounded-2xl px-4 tablet:grid tablet:grid-cols-2 tablet:gap-3 tablet:divide-y-0 tablet:rounded-none tablet:border-0 tablet:bg-none tablet:px-0 tablet:backdrop-blur-none phone-wide:col-start-2 phone-wide:row-span-full">
     {steps.map((width) => (
-      <div class="flex shrink-0 gap-3 py-2.5">
+      <div class="flex shrink-0 gap-3 py-2.5 tablet:glass tablet:rounded-2xl tablet:px-5 tablet:py-4">
         <div class="size-8 shrink-0 animate-pulse rounded-full bg-white/12" />
         <div class="flex flex-1 flex-col gap-2">
           <div class="flex justify-between">

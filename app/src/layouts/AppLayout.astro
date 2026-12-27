@@ -2,10 +2,12 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import BottomNav from "@components/layout/BottomNav.astro";
 
+import type { TabletLayout } from "@lib/types";
+
 interface Props {
   title?: string;
-  /** The page has a tablet layout: turns on the `tablet:` classes. */
-  tablet?: boolean;
+  /** The page's tablet layout, see `BaseLayout`. */
+  tablet?: TabletLayout;
   /** The page has a layout for a phone on its side, menu left: turns on the `phone-wide:` classes. */
   phoneWide?: boolean;
 }
