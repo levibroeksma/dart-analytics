@@ -114,7 +114,7 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
               x-cloak
             >
               <span class="section-eyebrow">{group.title}</span>
-              <CatalogRows>
+              <CatalogRows {...{ ":style": `groupStyle('${group.key}')` }}>
                 {group.games.map((game) => (
                   <GameCatalogRow
                     game={game}
@@ -133,6 +133,7 @@ import { FILTER_SHEET_GROUPS } from "@lib/game/games-filter";
       class="catalog-rows-sorted mt-2.5"
       x-show="sorted() && shownCount() > 0"
       x-cloak
+      :style="{ '--count': String(shownCount()) }"
     >
       {GAME_CARDS.map((game) => (
         <GameCatalogRow

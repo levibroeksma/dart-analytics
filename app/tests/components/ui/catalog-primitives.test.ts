@@ -70,7 +70,7 @@ describe("catalog primitives (static source)", () => {
 
   it("games page lists each group's games as rows in a CatalogRows glass card", () => {
     const src = read("src/pages/games/index.astro");
-    expect(src).toMatch(/<CatalogRows>\s*\{group\.games\.map/);
+    expect(src).toMatch(/<CatalogRows\b[^>]*>\s*\{group\.games\.map/);
     expect(read("src/components/ui/CatalogRows.astro")).toMatch(
       /cn\("catalog-rows", classNameProp\)/,
     );

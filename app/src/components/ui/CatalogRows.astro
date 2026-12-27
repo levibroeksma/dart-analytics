@@ -3,7 +3,8 @@
  * The glass card around a list of `CatalogRow`s. On a tablet and on a phone on
  * its side it becomes one card per column, side by side: the rows run left to
  * right, then down, and a list shorter than the columns shows only the cards
- * it needs. Leftover attributes (e.g. `x-show`) go on the list.
+ * it needs. Each card ends at its last row, so the page binds the number of rows
+ * that show as `--count`. Leftover attributes (e.g. `x-show`) go on the list.
  * @param {string} [class] Extra classes for the list
  * @slot default The rows
  */

@@ -547,8 +547,7 @@ function cardRulesets(
 
 /**
  * Cards without a DartBot pill whose game shows three catalog tags. In a
- * narrow column those pills take two lines, so the row keeps that room while
- * the tags load. The test holds this against the catalog tag seed.
+ * narrow column those pills take two lines, so their placeholders do too. The test holds this against the catalog tag seed.
  */
 export const THREE_TAG_CARDS: ReadonlySet<RulesetVersionKey> =
   new Set<RulesetVersionKey>([
