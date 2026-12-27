@@ -183,6 +183,15 @@ describe("gamesIndex", () => {
     expect(page.groupVisible("SPORTS_NIGHT")).toBe(false);
   });
 
+  it("counts a group's shown games for its columns", () => {
+    const page = createPage({
+      isShown: (key: string) => key === "501_V3" || key === "KILLER_V1",
+    });
+
+    expect(page.groupStyle("MATCH")).toEqual({ "--count": "1" });
+    expect(page.groupStyle("CLASSICS")).toEqual({ "--count": "0" });
+  });
+
   it("counts shown and mode-visible cards, and reports when a filter leaves none", async () => {
     vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
     store.settings.captureModeKey = "ANALYTICS";
