@@ -7,6 +7,7 @@ import {
   blackjackTotal,
   foldBlackjackDartsState,
 } from "@modules/game/blackjack-darts.engine.module";
+import { getEngineFactory } from "@modules/game/engine.registry";
 import type { DartObservation, DartZoneKey } from "@modules/types";
 
 const seat = (n: number) => ({
@@ -174,5 +175,69 @@ describe("BlackjackDartsEngine", () => {
     expect(foldBlackjackDartsState(engine.facts(), config(3))).toEqual(
       engine.state(),
     );
+  });
+});
+
+describe("blackjack darts V2, rounds", () => {
+  const rounds = (count: number, seats = 2) => ({
+    ...config(seats),
+    rounds: count,
+  });
+
+  it("registers BLACKJACK_DARTS_V2 beside V1", () => {
+    expect(getEngineFactory("BLACKJACK_DARTS_V2")?.rulesetVersionKey).toBe(
+      "BLACKJACK_DARTS_V2",
+    );
+  });
+
+  it("opens the next round with the next seat and keeps the last hands", () => {
+    const engine = new BlackjackDartsEngine(rounds(3));
+    play(engine, [s(20), STICK, s(10), STICK]);
+    const state = engine.state();
+    expect(state).toMatchObject({
+      status: "IN_PROGRESS",
+      round: 2,
+      rounds: 3,
+      activeParticipantRef: "p2",
+    });
+    expect(state.seats[0]).toMatchObject({
+      darts: 0,
+      done: false,
+      roundsWon: 1,
+      lastHand: { total: 20, rank: "TOTAL" },
+    });
+    expect(state.seats[1].roundsWon).toBe(0);
+  });
+
+  it("gives the game to the most rounds won; a drawn round counts for nobody", () => {
+    const engine = new BlackjackDartsEngine(rounds(2));
+    play(engine, [s(20), STICK, s(10), STICK]);
+    play(engine, [s(5), STICK, s(5)]);
+    expect(engine.wouldComplete(STICK)).toBe(true);
+    expect(engine.wouldComplete(s(1))).toBe(false);
+    play(engine, [STICK]);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+  });
+
+  it("is a tie on equal rounds won", () => {
+    const engine = new BlackjackDartsEngine(rounds(2));
+    play(engine, [s(20), STICK, s(10), STICK, s(20), STICK, s(10), STICK]);
+    expect(engine.state()).toMatchObject({
+      status: "TIE",
+      winningSideKey: null,
+    });
+  });
+
+  it("undoes back into the round before", () => {
+    const engine = new BlackjackDartsEngine(rounds(2));
+    play(engine, [s(20), STICK, s(10), STICK]);
+    engine.undo();
+    expect(engine.state()).toMatchObject({
+      round: 1,
+      activeParticipantRef: "p2",
+    });
   });
 });

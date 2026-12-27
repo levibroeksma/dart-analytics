@@ -1,4 +1,3 @@
-import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { gotchaSetup } from "@lib/game/gotcha-setup.data";
 import type { GotchaSetupContext } from "@lib/types";
@@ -91,8 +90,12 @@ describe("gotchaSetup", () => {
     await setup.start();
 
     const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
-    expect(call.rulesetVersionKey).toBe("GOTCHA_V1");
-    expect(call.config.overrides).toBeUndefined();
+    expect(call.rulesetVersionKey).toBe("GOTCHA_V2");
+    expect(call.config.overrides).toEqual({
+      target: 301,
+      finish: "ANY",
+      kill: "RESET",
+    });
     expect(call.participants.map((p: any) => p.participantTypeKey)).toEqual([
       "PLAYER",
       "GUEST",
@@ -117,16 +120,25 @@ describe("gotchaSetup", () => {
     ]);
     expect(call.participants.map((p: any) => p.sideKey)).toEqual(["A", "B"]);
   });
-});
 
-describe("gotchaSetup controller source", () => {
-  it("is the guest-required preset controller for GOTCHA", () => {
-    const shared = createGuestRequiredSetupController({
-      gameTypeKey: "GOTCHA",
-      rulesetVersionKey: "GOTCHA_V1",
-      playHref: "",
-      label: "",
+  it("sends the chosen settings, read back from the form's strings", async () => {
+    mockCreated(false);
+    const setup = createSetup({
+      settings: {
+        target: "501",
+        finish: "DOUBLE",
+        kill: "SKIP_TURN",
+      } as never,
     });
-    expect(Object.keys(gotchaSetup())).toEqual(Object.keys(shared));
+    withGuest(setup);
+
+    await setup.start();
+
+    const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
+    expect(call.config.overrides).toEqual({
+      target: 501,
+      finish: "DOUBLE",
+      kill: "SKIP_TURN",
+    });
   });
 });

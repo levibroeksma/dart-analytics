@@ -1,16 +1,16 @@
 import { describe, it, expect } from "vitest";
 import {
-  GOTCHA_TARGET,
   GotchaEngine,
   foldGotchaState,
   gotchaEngineFactory,
+  gotchaRulesOf,
 } from "@modules/game/gotcha.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import { seededUniform } from "@modules/game/seeded-rng.module";
 import { randomObservation } from "./support/engine-oracle";
 import { located } from "./support/checkout-observations";
 import type { DartObservation, DartZoneKey, GotchaState } from "@modules/types";
-import type { GotchaSnapshot, Seated } from "@lib/types";
+import type { GotchaSnapshot, GotchaV2Snapshot, Seated } from "@lib/types";
 
 function configOf(count: number): Seated<GotchaSnapshot> {
   const sides = ["A", "B", "C", "D"];
@@ -42,7 +42,7 @@ const miss = dart(null, "MISS");
 
 function engineAfter(
   inputs: (DartObservation | number)[],
-  config = duel,
+  config: Seated<GotchaSnapshot | GotchaV2Snapshot> = duel,
 ): GotchaEngine {
   const engine = new GotchaEngine(config);
   for (const input of inputs) engine.record(input);
@@ -56,7 +56,7 @@ describe("gotcha engine", () => {
   it("registers GOTCHA_V1 as a SHARED engine", () => {
     expect(getEngineFactory("GOTCHA_V1")).toBe(gotchaEngineFactory);
     expect(gotchaEngineFactory.stageOwnership).toBe("SHARED");
-    expect(GOTCHA_TARGET).toBe(301);
+    expect(gotchaRulesOf(duel).target).toBe(301);
   });
 
   it("adds each visit total and alternates seats", () => {
@@ -190,4 +190,108 @@ describe("gotcha engine", () => {
       }
     },
   );
+});
+
+describe("gotcha V2, the settings", () => {
+  const configWith = (
+    settings: Partial<GotchaV2Snapshot>,
+    seats = 2,
+  ): Seated<GotchaV2Snapshot> => ({
+    ...configOf(seats),
+    target: 101,
+    finish: "ANY",
+    kill: "RESET",
+    ...settings,
+  });
+  const d = (n: number) => dart(n, "DOUBLE");
+
+  it("registers GOTCHA_V2 beside V1", () => {
+    expect(getEngineFactory("GOTCHA_V2")?.rulesetVersionKey).toBe("GOTCHA_V2");
+  });
+
+  it("wins on exactly the chosen target and busts past it", () => {
+    const config = configWith({});
+    expect(engineAfter([60, 0, 41], config).state().winningSideKey).toBe("A");
+    expect(
+      seatOf(engineAfter([60, 0, 42], config).state(), "p1"),
+    ).toMatchObject({ total: 60, busts: 1 });
+  });
+
+  describe("double finish", () => {
+    const config = configWith({ finish: "DOUBLE" });
+
+    it("wins only when the last scoring dart is a double or the inner bull", () => {
+      const after = (...visit: DartObservation[]) =>
+        engineAfter([61, 0, ...visit], config).state();
+      expect(after(s(10), s(10), d(10)).status).toBe("COMPLETE");
+      expect(after(s(20), d(10), miss).status).toBe("COMPLETE");
+      expect(after(d(10), s(10), s(10))).toMatchObject({
+        status: "IN_PROGRESS",
+      });
+      expect(seatOf(after(d(10), s(10), s(10)), "p1")).toMatchObject({
+        total: 61,
+        busts: 1,
+      });
+      const bullseye = dart(25, "INNER_BULL");
+      expect(
+        engineAfter([51, 0, miss, miss, bullseye], config).state(),
+      ).toMatchObject({ status: "COMPLETE" });
+    });
+
+    it("busts a visit that leaves 1", () => {
+      expect(
+        seatOf(engineAfter([60, 0, 40], config).state(), "p1"),
+      ).toMatchObject({ total: 60, busts: 1 });
+    });
+
+    it("takes a keypad total at its word", () => {
+      expect(engineAfter([61, 0, 40], config).state().status).toBe("COMPLETE");
+    });
+  });
+
+  describe("a kill that costs a turn", () => {
+    it("keeps the victim's score and passes their next turn over", () => {
+      const engine = engineAfter(
+        [40, 20, 0],
+        configWith({ kill: "SKIP_TURN" }),
+      );
+      engine.record(20);
+      const state = engine.state();
+      expect(seatOf(state, "p1")).toMatchObject({
+        total: 40,
+        killsSuffered: 1,
+      });
+      expect(state.activeParticipantRef).toBe("p2");
+      engine.record(5);
+      expect(engine.state().activeParticipantRef).toBe("p1");
+    });
+
+    it("kills once per arrival: a scoreless visit on the same total is no second kill", () => {
+      const engine = engineAfter(
+        [40, 40, 0],
+        configWith({ kill: "SKIP_TURN" }),
+      );
+      expect(seatOf(engine.state(), "p2").killsMade).toBe(1);
+      expect(engine.state().activeParticipantRef).toBe("p1");
+    });
+
+    it("skips every killed seat with more than two at the table", () => {
+      const engine = engineAfter(
+        [30, 20, 10, 0, 10],
+        configWith({ kill: "SKIP_TURN" }, 3),
+      );
+      expect(seatOf(engine.state(), "p1").killsSuffered).toBe(1);
+      expect(engine.state().activeParticipantRef).toBe("p3");
+      engine.record(20);
+      expect(engine.state().activeParticipantRef).toBe("p3");
+    });
+
+    it("undo gives the turn back", () => {
+      const engine = engineAfter([40, 40], configWith({ kill: "SKIP_TURN" }));
+      expect(engine.state().activeParticipantRef).toBe("p2");
+      engine.undo();
+      expect(engine.state().activeParticipantRef).toBe("p2");
+      expect(seatOf(engine.state(), "p1").killsSuffered).toBe(0);
+    });
+  });
 });

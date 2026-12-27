@@ -490,9 +490,11 @@ describe("perSeatRaceSpec", () => {
   it("refuses darts and asks no completion once the game has ended", () => {
     expect(spec.refusal(state("IN_PROGRESS"), null)).toBeNull();
     expect(spec.refusal(state("COMPLETE"), null)).toMatch(/ended/);
-    expect(spec.wouldComplete(state("IN_PROGRESS"), dart, null, null)).toBe(
+    expect(spec.wouldComplete!(state("IN_PROGRESS"), dart, null, null)).toBe(
       true,
     );
-    expect(spec.wouldComplete(state("COMPLETE"), dart, null, null)).toBe(false);
+    expect(spec.wouldComplete!(state("COMPLETE"), dart, null, null)).toBe(
+      false,
+    );
   });
 });

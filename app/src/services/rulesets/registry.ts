@@ -11,20 +11,26 @@ import { cricketValidator } from "./cricket/cricket.validator";
 import { cricketV3Validator } from "./cricket/cricket.validator";
 import { killerValidator } from "./killer/killer.validator";
 import { aceValidator } from "./ace/ace.validator";
+import { aceV2Validator } from "./ace/ace.validator";
 import { fivesValidator } from "./fives/fives.validator";
+import { fivesV2Validator } from "./fives/fives.validator";
 import { bull500Validator } from "./bull-500/bull-500.validator";
 import { bull500V2Validator } from "./bull-500/bull-500.validator";
+import { bull500V3Validator } from "./bull-500/bull-500.validator";
 import { indy500Validator } from "./indy-500/indy-500.validator";
+import { indy500V2Validator } from "./indy-500/indy-500.validator";
 import { castleValidator } from "./castle/castle.validator";
 import { englishCricketValidator } from "./english-cricket/english-cricket.validator";
 import { hareAndHoundsValidator } from "./hare-and-hounds/hare-and-hounds.validator";
 import { footballDartsValidator } from "./football-darts/football-darts.validator";
 import { warfareValidator } from "./warfare/warfare.validator";
 import { goldHuntValidator } from "./gold-hunt/gold-hunt.validator";
+import { goldHuntV2Validator } from "./gold-hunt/gold-hunt.validator";
 import { golfDartsValidator } from "./golf-darts/golf-darts.validator";
 import { bowlingDartsValidator } from "./bowling-darts/bowling-darts.validator";
 import { dolfValidator } from "./dolf/dolf.validator";
 import { gotchaValidator } from "./gotcha/gotcha.validator";
+import { gotchaV2Validator } from "./gotcha/gotcha.validator";
 import { oversValidator } from "./overs/overs.validator";
 import { knockoutValidator } from "./knockout/knockout.validator";
 import { highAndLowValidator } from "./high-and-low/high-and-low.validator";
@@ -40,9 +46,11 @@ import { lawnDartsValidator } from "./lawn-darts/lawn-darts.validator";
 import { snookerDartsValidator } from "./snooker-darts/snooker-darts.validator";
 import { battleshipDartsValidator } from "./battleship-darts/battleship-darts.validator";
 import { neighboursValidator } from "./neighbours/neighbours.validator";
+import { neighboursV2Validator } from "./neighbours/neighbours.validator";
 import { tennisDartsValidator } from "./tennis-darts/tennis-darts.validator";
 import { acesValidator } from "./aces/aces.validator";
 import { blackjackDartsValidator } from "./blackjack-darts/blackjack-darts.validator";
+import { blackjackDartsV2Validator } from "./blackjack-darts/blackjack-darts.validator";
 import { pokerDartsValidator } from "./poker-darts/poker-darts.validator";
 import { followTheLeaderValidator } from "./follow-the-leader/follow-the-leader.validator";
 import { prisonerValidator } from "./prisoner/prisoner.validator";
@@ -112,20 +120,26 @@ const REGISTRY: Record<string, RulesetValidator> = {
   BASEBALL_V2: baseballV2Validator,
   KILLER_V1: killerValidator,
   FIVES_V1: fivesValidator,
+  FIVES_V2: fivesV2Validator,
   ACE_V1: aceValidator,
+  ACE_V2: aceV2Validator,
   BULL_500_V1: bull500Validator,
   BULL_500_V2: bull500V2Validator,
+  BULL_500_V3: bull500V3Validator,
   INDY_500_V1: indy500Validator,
+  INDY_500_V2: indy500V2Validator,
   CASTLE_V1: castleValidator,
   ENGLISH_CRICKET_V1: englishCricketValidator,
   HARE_AND_HOUNDS_V1: hareAndHoundsValidator,
   FOOTBALL_DARTS_V1: footballDartsValidator,
   WARFARE_V1: warfareValidator,
   GOLD_HUNT_V1: goldHuntValidator,
+  GOLD_HUNT_V2: goldHuntV2Validator,
   GOLF_DARTS_V1: golfDartsValidator,
   BOWLING_DARTS_V1: bowlingDartsValidator,
   DOLF_V1: dolfValidator,
   GOTCHA_V1: gotchaValidator,
+  GOTCHA_V2: gotchaV2Validator,
   OVERS_V1: oversValidator,
   KNOCKOUT_V1: knockoutValidator,
   HIGH_AND_LOW_V1: highAndLowValidator,
@@ -141,9 +155,11 @@ const REGISTRY: Record<string, RulesetValidator> = {
   SNOOKER_DARTS_V1: snookerDartsValidator,
   BATTLESHIP_DARTS_V1: battleshipDartsValidator,
   NEIGHBOURS_V1: neighboursValidator,
+  NEIGHBOURS_V2: neighboursV2Validator,
   TENNIS_DARTS_V1: tennisDartsValidator,
   ACES_V1: acesValidator,
   BLACKJACK_DARTS_V1: blackjackDartsValidator,
+  BLACKJACK_DARTS_V2: blackjackDartsV2Validator,
   POKER_DARTS_V1: pokerDartsValidator,
   FOLLOW_THE_LEADER_V1: followTheLeaderValidator,
   PRISONER_V1: prisonerValidator,

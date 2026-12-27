@@ -1,6 +1,6 @@
 # Bull 500
 
-Current version: V2 (shipped 2026-12-24)
+Current version: V3 (shipped 2026-12-27)
 Entry points: standalone, routine step
 Game type: `BULL_500`
 Kernel: VISIT_POINTS
@@ -26,9 +26,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Timed result: runs completed and the Best run | V2 | Single | Shipped 2026-12-24 (D0658): a timed session has several runs, so one total cannot describe it |
 | Playable as a routine step, timed by the step's minutes | V2 | Single | Shipped 2026-12-24 (D0658): needs the V2 clock |
 | Multiplayer (2–4 seats) | V2+ | 2+ | Wanted, unscheduled: V1 is the single-player cut; a new ruleset defaults to one seat until it has an entry in `SEAT_CAPS` (`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`), and a session seats at most four (`#MAX_SEATS`) |
-| 19 Only | V2+ | All | Wanted, unscheduled: a rule switch of which segment is live; V1 locks it to 20 |
-| 19 and 20 | V2+ | All | Wanted, unscheduled: a rule switch of which segments are live; V1 locks it to 20 |
-| Adjusted target score | V2+ | All | Wanted, unscheduled: the source suggests 300 or 1000 for a shorter or longer game; V1 locks the target at 500 |
+| 19 Only | V3 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the live number is a setting |
+| 19 and 20 | V3 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the live number is a setting |
+| Adjusted target score | V3 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the target is a setting: 300, 500 or 1000 |
 | Takeover rule | V2+ | 2+ | Wanted, unscheduled: scoring rights held by one seat at a time need two or more seats |
 | League format | V2+ | 2+ | Wanted, unscheduled: play on until every seat's finishing place is known, which needs three or more seats |
 
@@ -84,14 +84,13 @@ each in as few visits as you can.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 1 seat | Shown, locked |
-| Target | 500 | Shown, locked |
-| Live segment | 20 | Shown, locked |
+| Target | 500 | Editable: 300, 500 or 1000 (V3) |
+| Live segment | 20 | Editable: 20, 19, or 19 and 20 (V3) |
 | Duration (V2) | Untimed | Untimed or Timed |
 | Minutes (V2) | 10 | Shown when Timed, 3–30 |
 
-V1 shows the first three and locks them. As a routine step the session is always
-timed, and the step's minutes are the minutes. The source lets players pick the target and
-the live segment, so a later version unlocks them (see Later versions).
+V1 and V2 fixed the target at 500 and the live segment at 20. As a routine step
+the session is always timed, and the step's minutes are the minutes.
 
 ## How to play
 
@@ -116,6 +115,16 @@ Three darts, always all three. The visit is worked dart by dart:
 ### Scoring / progress
 
 The visit's points are added to the running total. The total never goes down.
+
+### Settings
+
+- **Adjusted target score** — a run ends at 300, 500 or 1000 points. Everything
+  this file says about 500 applies to the chosen target.
+- **19 Only** — the 19 is the live segment instead of the 20: single 19 = 19,
+  double 19 = 38, treble 19 = 57.
+- **19 and 20** — both the 19 and the 20 are live after the unlock.
+
+A routine step keeps playing V2: 500 points on the 20.
 
 ### Ends when
 
@@ -147,11 +156,6 @@ total any run reached (`340 of 500`).
 
 ### Variants
 
-- **19 Only** — the 19 is the live segment instead of the 20: single 19 = 19,
-  double 19 = 38, treble 19 = 57.
-- **19 and 20** — both the 19 and the 20 are live after the unlock.
-- **Adjusted target score** — a target other than 500 (the source names 300
-  and 1000).
 - **Takeover rule** — once a seat hits the bull, only that seat may score on
   its visits until another seat hits the bull and takes over. Hitting the bull
   is then also a block on the other seats.
@@ -168,7 +172,7 @@ total any run reached (`340 of 500`).
 
 ## Capture
 
-Bull 500 V1 ships with this capture shape, and V2 keeps it unchanged.
+Bull 500 V1 ships with this capture shape, and V2 and V3 keep it unchanged.
 
 - **Capture / input mode:** RECREATIONAL + DETAILED_DARTS or ANALYTICS +
   VISUAL_BOARD. A visit total cannot say whether the bull came first, so
@@ -198,9 +202,9 @@ Bull 500 V1 ships with this capture shape, and V2 keeps it unchanged.
 | **Useful unlock rate** | V1 | Share of visits with an unlock that left a scoring dart: a bull in the first two darts |
 | **Run** | V2 | One climb from 0 to 500 inside a timed session |
 | **Best run** | V2 | The completed run with the fewest visits; without one, the highest total reached |
-| **19 Only** | V2+ | The 19 is the live segment instead of the 20 |
-| **19 and 20** | V2+ | Both the 19 and the 20 are live after the unlock |
-| **Adjusted target score** | V2+ | A target other than 500 |
+| **19 Only** | V3 | The 19 is the live segment instead of the 20 |
+| **19 and 20** | V3 | Both the 19 and the 20 are live after the unlock |
+| **Adjusted target score** | V3 | A target other than 500 |
 | **Takeover rule** | V2+ | One seat at a time holds the scoring rights; a bull hit by another seat takes them |
 | **League format** | V2+ | Play on until every seat's place is decided |
 

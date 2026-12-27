@@ -147,7 +147,6 @@ const bowlsDartsSpec = dartWalkSpec<
 >({
   rulesetVersionKey: "BOWLS_DARTS_V1",
   fold: foldBowlsDartsState,
-  applyDart,
 });
 
 /** Bowls Darts engine (Pattern 18), hand-written on the dart engine shell. */

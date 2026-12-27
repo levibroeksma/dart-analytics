@@ -1,4 +1,3 @@
-import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { indy500Setup } from "@lib/game/indy-500-setup.data";
 import type { Indy500SetupContext } from "@lib/types";
@@ -91,8 +90,12 @@ describe("indy500Setup", () => {
     await setup.start();
 
     const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
-    expect(call.rulesetVersionKey).toBe("INDY_500_V1");
-    expect(call.config.overrides).toBeUndefined();
+    expect(call.rulesetVersionKey).toBe("INDY_500_V2");
+    expect(call.config.overrides).toEqual({
+      target: 500,
+      pit_interval: 100,
+      pit_stop: "BULL",
+    });
     expect(call.participants.map((p: any) => p.participantTypeKey)).toEqual([
       "PLAYER",
       "GUEST",
@@ -117,16 +120,21 @@ describe("indy500Setup", () => {
     ]);
     expect(call.participants.map((p: any) => p.sideKey)).toEqual(["A", "B"]);
   });
-});
 
-describe("indy500Setup controller source", () => {
-  it("is the guest-required preset controller for GOTCHA", () => {
-    const shared = createGuestRequiredSetupController({
-      gameTypeKey: "INDY_500",
-      rulesetVersionKey: "INDY_500_V1",
-      playHref: "",
-      label: "",
+  it("sends the chosen settings, read back from the form's strings", async () => {
+    mockCreated(false);
+    const setup = createSetup({
+      settings: { target: "250", pitStop: "20" } as never,
     });
-    expect(Object.keys(indy500Setup())).toEqual(Object.keys(shared));
+    withGuest(setup);
+
+    await setup.start();
+
+    const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
+    expect(call.config.overrides).toEqual({
+      target: 250,
+      pit_interval: 50,
+      pit_stop: 20,
+    });
   });
 });

@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import {
-  clampGoldHuntRounds,
-  goldHuntSetup,
-} from "@lib/game/gold-hunt-setup.data";
+import { goldHuntSetup } from "@lib/game/gold-hunt-setup.data";
+import * as sessionsApi from "@client/api/sessions";
+import { singleSlotRecords } from "../../support/single-slot-records";
 import type { GoldHuntSetupContext } from "@lib/types";
 
 vi.mock("@client/api/sessions");
@@ -17,14 +16,49 @@ describe("goldHuntSetup", () => {
     expect(setup.canStart.call(ctx([{}]))).toBe(true);
   });
 
-  it("starts on ten rounds", () => {
-    expect(goldHuntSetup().rounds).toBe(10);
+  it("starts on ten rounds with equal gold a draw", () => {
+    expect(goldHuntSetup().settings).toEqual({
+      rounds: 10,
+      equalGold: "DRAW",
+    });
   });
 
-  it("clamps the round count to whole rounds within 5–20", () => {
-    expect(clampGoldHuntRounds(3)).toBe(5);
-    expect(clampGoldHuntRounds(25)).toBe(20);
-    expect(clampGoldHuntRounds(12.7)).toBe(12);
-    expect(clampGoldHuntRounds("x")).toBe(10);
+  it("starts a V2 session with the chosen rounds and equal-gold rule", async () => {
+    vi.mocked(sessionsApi.createSession).mockResolvedValue({
+      sessionId: "sid",
+      participants: [{ ref: "p1" }, { ref: "p2" }],
+    } as never);
+    vi.stubGlobal("location", { href: "" });
+    const setup = goldHuntSetup();
+    await setup.start.call({
+      ...setup,
+      guests: [{ displayName: "Friend" }],
+      presets: [
+        {
+          configurationTemplateId: "tmpl",
+          configuration: { rounds: 10, target: 181, gold_per_hit: 3 },
+        },
+      ],
+      settings: { rounds: "15", equalGold: "EXTRA_ROUND" },
+      $store: {
+        game: {
+          ...singleSlotRecords(),
+          reset: vi.fn(),
+          startSession: vi.fn(),
+        },
+        settings: {
+          captureModeKey: "RECREATIONAL",
+          inputModeKey: "DETAILED_DARTS",
+        },
+      },
+    } as unknown as GoldHuntSetupContext);
+    expect(sessionsApi.createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rulesetVersionKey: "GOLD_HUNT_V2",
+        config: expect.objectContaining({
+          overrides: { rounds: 15, equal_gold: "EXTRA_ROUND" },
+        }),
+      }),
+    );
   });
 });

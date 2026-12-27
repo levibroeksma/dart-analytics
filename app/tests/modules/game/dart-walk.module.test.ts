@@ -53,7 +53,6 @@ describe("dartWalkSpec", () => {
   const spec = dartWalkSpec<unknown, WalkState>({
     rulesetVersionKey: "BOWLS_DARTS_V1",
     fold: (log) => walkDarts(fresh(), log, applyDart, thrower),
-    applyDart,
   });
 
   it("is one SHARED stage, open while the visit holds darts", () => {
@@ -65,14 +64,7 @@ describe("dartWalkSpec", () => {
     expect(spec.isVisitOpen(turn, fresh(), undefined)).toBe(false);
   });
 
-  it("knows the completing dart and refuses darts once the game is over", () => {
-    const two = { ...fresh(), hits: 2 };
-    expect(spec.wouldComplete(two, dart(7), undefined, null as never)).toBe(
-      true,
-    );
-    expect(spec.wouldComplete(fresh(), dart(7), undefined, null as never)).toBe(
-      false,
-    );
+  it("refuses darts once the game is over", () => {
     expect(
       spec.refusal({ ...fresh(), status: "COMPLETE" }, dart(1)),
     ).not.toBeNull();
@@ -88,7 +80,6 @@ describe("dartWalkSpec", () => {
     const aimed = dartWalkSpec<unknown, WalkState>({
       rulesetVersionKey: "LAWN_DARTS_V1",
       fold: (log) => walkDarts(fresh(), log, applyDart, thrower),
-      applyDart,
       intent: bull as never,
     });
     expect(aimed.intent?.(fresh(), undefined)).toEqual(bull);
@@ -98,7 +89,6 @@ describe("dartWalkSpec", () => {
     const aimed = dartWalkSpec<unknown, WalkState>({
       rulesetVersionKey: "SNOOKER_DARTS_V1",
       fold: (log) => walkDarts(fresh(), log, applyDart, thrower),
-      applyDart,
       intent: (state) => ({
         intendedTargetNumber: state.hits + 16,
         intendedZoneKey: null,

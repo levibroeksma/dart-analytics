@@ -1,21 +1,25 @@
-import type { FivesSnapshot, Seated } from "@lib/types";
+import { FIVES_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { FivesEngineConfig, FivesV2Snapshot } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import { NO_INTENT, endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
-  exactTargetRaceOutcome,
+  targetRaceOutcome,
   foldVisitPoints,
   visitRaceVisitOpen,
-  visitRaceWouldComplete,
 } from "./visit-points-kernel.module";
 import type { DartGameSpec, VisitPointsRules } from "./interfaces";
 import type { EngineFacts, FivesSeatState, FivesState } from "./types";
 
-/** The running total a seat must reach exactly to win. */
-export const FIVES_TARGET = 51;
+/** A config's rules: V1 plays the defaults. */
+export const fivesRulesOf = (config: FivesEngineConfig): FivesV2Snapshot => ({
+  ...FIVES_DEFAULTS,
+  ...config,
+});
 
 const DARTS_PER_VISIT = 3;
 
@@ -26,27 +30,36 @@ export function fivesPoints(total: number): number {
   return total % 5 === 0 ? total / 5 : 0;
 }
 
-/** Fives V1 as Visit points rules: a dart scoring 0 is off the board and voids the visit; passing 51 busts. */
-export const FIVES_RULES: VisitPointsRules = {
-  dartsPerVisit: DARTS_PER_VISIT,
-  goal: FIVES_TARGET,
-  points: fivesPoints,
-  voids: (darts) => darts.some((dart) => dart.score === 0),
-};
+/**
+ * Fives as Visit points rules (`fives.md`): a dart scoring 0 is off the board
+ * and voids the visit unless it just counts 0; passing the target busts
+ * unless reaching it is enough.
+ */
+export function fivesVisitRules(config: FivesEngineConfig): VisitPointsRules {
+  const { target, finish, offBoard } = fivesRulesOf(config);
+  return {
+    dartsPerVisit: DARTS_PER_VISIT,
+    goal: finish === "EXACT" ? target : undefined,
+    points: fivesPoints,
+    voids: (darts) =>
+      offBoard === "VOID" && darts.some((dart) => dart.score === 0),
+  };
+}
 
 /**
  * Folds the whole fact log into Fives' state: each seat's turns through the
- * Visit points kernel. The first seat on exactly 51 wins at once, so a later
+ * Visit points kernel. The first seat on the target wins at once, so a later
  * seat never throws.
  */
 export function foldFivesState(
   facts: EngineFacts,
-  config: Seated<FivesSnapshot>,
+  config: FivesEngineConfig,
 ): FivesState {
+  const rules = fivesVisitRules(config);
   const seats: FivesSeatState[] = config.seats.map((seat) => {
     const kernel = foldVisitPoints(
       facts.turns.filter((turn) => turn.participantRef === seat.participantRef),
-      FIVES_RULES,
+      rules,
     );
     return {
       participantRef: seat.participantRef,
@@ -60,25 +73,26 @@ export function foldFivesState(
       dartsInVisit: kernel.dartsInVisit,
     };
   });
-  return exactTargetRaceOutcome(seats, FIVES_TARGET, facts, config.seats);
+  return targetRaceOutcome(
+    seats,
+    fivesRulesOf(config).target,
+    facts,
+    config.seats,
+  );
 }
 
 /**
  * Fives' rules for the dart engine shell over one `SHARED` stage
  * (`fives.md`): three darts a visit, closed early by the winning dart.
  */
-const fivesSpec: DartGameSpec<Seated<FivesSnapshot>, FivesState> = {
+const fivesSpec: DartGameSpec<FivesEngineConfig, FivesState> = {
   rulesetVersionKey: "FIVES_V1",
+  rulesetVersionKeys: ["FIVES_V2"],
   stageOwnership: "SHARED",
   fold: foldFivesState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
   intent: () => NO_INTENT,
   isVisitOpen: visitRaceVisitOpen(DARTS_PER_VISIT),
-  wouldComplete: visitRaceWouldComplete(DARTS_PER_VISIT, (total, darts) => {
-    const visitTotal = darts.reduce((sum, dart) => sum + dart.score, 0);
-    const earned = FIVES_RULES.voids!(darts) ? 0 : fivesPoints(visitTotal);
-    return total + earned === FIVES_TARGET;
-  }),
 };
 
 /** Fives engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -87,3 +101,4 @@ export class FivesEngine extends dartGameEngineClass(fivesSpec) {}
 export const fivesEngineFactory = dartGameEngineFactory(fivesSpec, FivesEngine);
 
 registerEngineFactory(fivesEngineFactory);
+registerLaterVersions(fivesSpec, FivesEngine);

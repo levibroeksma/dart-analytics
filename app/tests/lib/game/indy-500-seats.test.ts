@@ -4,7 +4,7 @@ import {
   indy500SeatResult,
 } from "@lib/game/indy-500-seats";
 import { Indy500Engine } from "@modules/game/indy-500.engine.module";
-import type { Indy500Snapshot, Seated } from "@lib/types";
+import type { Indy500EngineConfig, Indy500Snapshot, Seated } from "@lib/types";
 import type { DartObservation, DartZoneKey } from "@modules/types";
 
 const config: Seated<Indy500Snapshot> = {
@@ -29,8 +29,11 @@ const bull = dart(25, "OUTER_BULL");
 const miss = dart(null, "MISS");
 const missVisit = [miss, miss, miss];
 
-function turnsAfter(darts: DartObservation[]) {
-  const engine = new Indy500Engine(config);
+function turnsAfter(
+  darts: DartObservation[],
+  played: Indy500EngineConfig = config,
+) {
+  const engine = new Indy500Engine(played);
   for (const observation of darts) engine.record(observation);
   return { turns: engine.facts().turns, state: engine.state() };
 }
@@ -46,6 +49,20 @@ describe("indy500LastVisitLabel", () => {
     expect(indy500LastVisitLabel(first.turns, config, "p2")).toBe("0");
     const pit = turnsAfter([t20, t20, t20, ...missVisit, bull, miss, miss]);
     expect(indy500LastVisitLabel(pit.turns, config, "p1")).toBe("Pit");
+  });
+
+  it("reads a pit stop on the chosen double, and a bull that misses it", () => {
+    const race: Indy500EngineConfig = {
+      seats: config.seats,
+      target: 250,
+      pitInterval: 50,
+      pitStop: 20,
+    };
+    const owed = [t20, miss, miss, ...missVisit];
+    const pit = turnsAfter([...owed, dart(20, "DOUBLE"), miss, miss], race);
+    expect(indy500LastVisitLabel(pit.turns, race, "p1")).toBe("Pit");
+    const off = turnsAfter([...owed, bull, miss, miss], race);
+    expect(indy500LastVisitLabel(off.turns, race, "p1")).toBe("0");
   });
 
   it("skips the open visit", () => {

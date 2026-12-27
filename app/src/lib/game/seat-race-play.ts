@@ -10,7 +10,8 @@ import {
   playCommitDart,
   playPreviewSegments,
   playUploadAndCompleteSession,
-  resumeGameEngine,
+  replayedVersion,
+  resumePlayVersion,
   runPlayAgain,
 } from "@lib/game/play-lifecycle";
 import type { RulesetVersionKey, Seated } from "@lib/types";
@@ -28,6 +29,7 @@ import type {
   MarksRing,
   MulliganLadderCell,
   PlayLifecycleContext,
+  PlayStoreContext,
   SeatRaceResults,
 } from "./types";
 
@@ -70,11 +72,38 @@ type SeatRaceContext<TSeat extends SeatState, TRow> = PlayLifecycleContext<
   SeatRaceResults<TRow>
 >;
 
+/** The visit preview of a page whose darts are a hit or a miss by `previewHit`. */
+function hitPreview<
+  TConfig,
+  TEngine extends GameEngine<DartObservation, MultiSeatState>,
+  TResults,
+>(previewHit: PreviewHit<TConfig>, previewDarts?: number) {
+  return {
+    /** The open (or last) visit's darts, each a hit or a miss by `previewHit`. */
+    previewSegments(
+      this: PlayLifecycleContext<TConfig, TEngine, TResults>,
+    ): GamePreviewSegment[] {
+      const { configSnapshot, turns } = this.$store.game;
+      const thrower = turns.at(-1)?.participantRef;
+      const visitIndex =
+        turns.filter((turn) => turn.participantRef === thrower).length - 1;
+      return playPreviewSegments(
+        turns,
+        this.hiddenTurnKey,
+        (dart) =>
+          previewHit(dart, configSnapshot, visitIndex) ? "hit" : "miss",
+        previewDarts,
+      );
+    },
+  };
+}
+
 /**
  * The play-page base of a seated board game on the number/bull/miss tap
  * input (Indy 500, Castle): screen state, the starter step, board darts and
- * resume for `rulesetVersionKey`, the shared actions, the tap handlers and
- * Play Again, which resends `wire(prior config)` as overrides when given
+ * resume for `rulesetVersionKey` and `settingsVersionKey` (the version whose
+ * settings Play Again resends in full), the shared actions, the tap handlers
+ * and Play Again, which on the first version resends `wire(prior config)` as overrides when given
  * (a setup choice such as Gold Hunt's rounds) and otherwise the plain preset.
  * With `previewHit`, the visit preview marks each dart a hit or a miss by it,
  * given the thrower's visit index (Golf Darts' hole); `previewDarts` narrows
@@ -87,19 +116,20 @@ export function numberBullMissBoardPlay<
 >(spec: {
   gameTypeKey: string;
   rulesetVersionKey: RulesetVersionKey;
+  settingsVersionKey?: RulesetVersionKey;
   isEngine: (candidate: unknown) => candidate is TEngine;
   wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
   previewHit?: PreviewHit<TConfig>;
   previewDarts?: number;
 }) {
-  const { wire, previewHit, previewDarts } = spec;
+  const { previewHit, previewDarts } = spec;
   return {
     ...playScreenState<TEngine, TResults>(),
     ...playAgainStarterData(),
     ...boardPlayActions({
       gameTypeKey: spec.gameTypeKey,
-      resume: (game) =>
-        resumeGameEngine(game, spec.rulesetVersionKey, spec.isEngine),
+      resume: (game: PlayStoreContext<TConfig>["game"]) =>
+        resumePlayVersion(game, spec, spec.isEngine),
     }),
     ...playScreenActions(),
     ring: "SINGLE" as MarksRing,
@@ -107,34 +137,21 @@ export function numberBullMissBoardPlay<
 
     /** Replays the same preset with the chosen starter seated first. */
     playAgain(this: PlayLifecycleContext<TConfig, TEngine, TResults>) {
+      const { key, buildOverrides } = replayedVersion<TConfig>(
+        this.$store.game.rulesetVersionKey,
+        spec,
+      );
       return runPlayAgain(
         this,
         spec.gameTypeKey,
-        spec.rulesetVersionKey,
+        key,
         (engine) => (spec.isEngine(engine) ? engine : null),
-        wire &&
-          ((prior) => ({ snapshot: prior as TConfig, wire: wire(prior) })),
+        buildOverrides,
       );
     },
 
-    ...(previewHit && {
-      /** The open (or last) visit's darts, each a hit or a miss by `previewHit`. */
-      previewSegments(
-        this: PlayLifecycleContext<TConfig, TEngine, TResults>,
-      ): GamePreviewSegment[] {
-        const { configSnapshot, turns } = this.$store.game;
-        const thrower = turns.at(-1)?.participantRef;
-        const visitIndex =
-          turns.filter((turn) => turn.participantRef === thrower).length - 1;
-        return playPreviewSegments(
-          turns,
-          this.hiddenTurnKey,
-          (dart) =>
-            previewHit(dart, configSnapshot, visitIndex) ? "hit" : "miss",
-          previewDarts,
-        );
-      },
-    }),
+    ...(previewHit &&
+      hitPreview<TConfig, TEngine, TResults>(previewHit, previewDarts)),
   };
 }
 
@@ -268,6 +285,7 @@ export function seatRaceBoardPlay<
   spec: {
     gameTypeKey: string;
     rulesetVersionKey: RulesetVersionKey;
+    settingsVersionKey?: RulesetVersionKey;
     isEngine: (candidate: unknown) => candidate is TEngine;
     seatResult: (seat: TSeat) => TRow;
     noWinner?: string;

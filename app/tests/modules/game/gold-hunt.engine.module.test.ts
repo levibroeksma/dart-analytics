@@ -12,7 +12,7 @@ import type {
   DartZoneKey,
   GoldHuntState,
 } from "@modules/types";
-import type { Seated, GoldHuntSnapshot } from "@lib/types";
+import type { Seated, GoldHuntSnapshot, GoldHuntV2Snapshot } from "@lib/types";
 
 const SEATS = [
   {
@@ -50,7 +50,7 @@ const pass = [miss, miss, miss];
 
 function engineAfter(
   observations: DartObservation[],
-  snapshot = config(),
+  snapshot: Seated<GoldHuntSnapshot | GoldHuntV2Snapshot> = config(),
 ): GoldHuntEngine {
   const engine = new GoldHuntEngine(snapshot);
   for (const observation of observations) engine.record(observation);
@@ -171,6 +171,7 @@ describe("goldHuntVisitResult", () => {
     participantRef: "p1",
     sideKey: "A",
     gold: 0,
+    visitGold: [],
     running: 0,
     wraps: 0,
     hits: 0,
@@ -182,5 +183,40 @@ describe("goldHuntVisitResult", () => {
     expect(goldHuntVisitResult(seat, { ...seat, gold: 3 })).toBe("Gold");
     expect(goldHuntVisitResult(seat, { ...seat, wraps: 1 })).toBe("Wrap");
     expect(goldHuntVisitResult(seat, seat)).toBe("0");
+  });
+});
+
+describe("gold hunt V2, equal gold", () => {
+  const withEqualGold = (
+    equalGold: GoldHuntV2Snapshot["equalGold"],
+  ): Seated<GoldHuntV2Snapshot> => ({ ...config(5), equalGold });
+  const level = Array.from({ length: 10 }, () => pass).flat();
+  const gold = [t(20), t(20), t(20)];
+
+  it("registers GOLD_HUNT_V2 beside V1", () => {
+    expect(getEngineFactory("GOLD_HUNT_V2")?.rulesetVersionKey).toBe(
+      "GOLD_HUNT_V2",
+    );
+  });
+
+  it("draws, or plays on in extra rounds", () => {
+    expect(engineAfter(level, withEqualGold("DRAW")).state().status).toBe(
+      "TIE",
+    );
+    const engine = engineAfter(level, withEqualGold("EXTRA_ROUND"));
+    expect(engine.state()).toMatchObject({
+      status: "IN_PROGRESS",
+      activeParticipantRef: "p1",
+    });
+    for (const dart of [...gold, ...pass, s(1)]) engine.record(dart);
+    expect(seatA(engine.state())).toMatchObject({ gold: 3, running: 0 });
+    for (const dart of [miss, miss, miss, miss]) engine.record(dart);
+    expect(engine.wouldComplete(miss)).toBe(true);
+    engine.record(miss);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+    expect(seatA(engine.state()).visitGold).toEqual([0, 0, 0, 0, 0, 0, 3]);
   });
 });

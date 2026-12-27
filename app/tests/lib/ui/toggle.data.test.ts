@@ -169,6 +169,21 @@ describe("toggleData", () => {
       expect(latest().setValue).toHaveBeenCalledWith("time");
     });
 
+    it("writes a bound number back as its digits, then selects it", () => {
+      const { ctx, watchers } = harness({
+        options: [
+          { value: "301", label: "301" },
+          { value: "501", label: "501" },
+        ],
+      });
+      ctx.init();
+
+      watchers.activeTab?.(501 as never);
+
+      expect(ctx.activeTab).toBe("501");
+      expect(latest().setValue).not.toHaveBeenCalled();
+    });
+
     it("mounts the list ref and lays out on the next frame", () => {
       const list = listEl();
       const { ctx, ticks } = harness({ options }, list);

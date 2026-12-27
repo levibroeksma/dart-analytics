@@ -5,7 +5,11 @@ import {
 } from "@lib/game/play-screen.data";
 import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { seatRaceResults } from "@lib/game/seat-race-play";
-import { resumeGameEngine, runPlayAgain } from "@lib/game/play-lifecycle";
+import {
+  replayedVersion,
+  resumePlayVersion,
+  runPlayAgain,
+} from "@lib/game/play-lifecycle";
 import { ScoreInputBuffer } from "@modules/game/score-input.module";
 import type { RulesetVersionKey } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
@@ -51,7 +55,8 @@ async function keypadSubmitVisit<
  * The whole play page of a seated game played on the board or a visit-total
  * keypad (Gotcha, Overs): screen state, the starter step, board darts and
  * resume, the keypad buffer and `submitVisit`, the game's `readouts`, one
- * result row per seat by `seatResult`, and Play Again with the same preset.
+ * result row per seat by `seatResult`, and Play Again with
+ * the same version and settings.
  */
 export function keypadSeatRacePlay<
   TEngine extends GameEngine<DartObservation, MultiSeatState> & {
@@ -64,6 +69,7 @@ export function keypadSeatRacePlay<
   spec: {
     gameTypeKey: string;
     rulesetVersionKey: RulesetVersionKey;
+    settingsVersionKey?: RulesetVersionKey;
     engineClass: abstract new (...args: never[]) => TEngine;
     seatResult: (seat: TSeat) => TRow;
   },
@@ -76,8 +82,7 @@ export function keypadSeatRacePlay<
     ...playAgainStarterData(),
     ...boardPlayActions({
       gameTypeKey: spec.gameTypeKey,
-      resume: (game) =>
-        resumeGameEngine(game, spec.rulesetVersionKey, isEngine),
+      resume: (game) => resumePlayVersion(game, spec, isEngine),
     }),
     ...playScreenActions(),
 
@@ -90,12 +95,16 @@ export function keypadSeatRacePlay<
 
     /** Replays the same preset with the chosen starter seated first. */
     playAgain(this: KeypadVisitContext<TEngine, TRow>) {
+      const { key, buildOverrides } = replayedVersion(
+        this.$store.game.rulesetVersionKey,
+        spec,
+      );
       return runPlayAgain(
         this,
         spec.gameTypeKey,
-        spec.rulesetVersionKey,
+        key,
         (engine) => (isEngine(engine) ? engine : null),
-        undefined,
+        buildOverrides,
         () => this.scoreInput.clear(),
       );
     },

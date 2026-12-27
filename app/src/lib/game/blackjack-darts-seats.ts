@@ -30,22 +30,29 @@ export function blackjackDartsSeatResult(
     total: seat.total,
     darts: seat.darts,
     rank: seat.rank ?? "TOTAL",
+    roundsWon: seat.roundsWon,
   };
 }
 
 /**
- * Stored result rows as standings, best rank first, equal rank and total
- * sharing a place; the single best seat is the winner, a shared best a draw.
+ * Stored result rows as standings: most rounds won first, or the best hand
+ * (rank, then total) in a game of one round. Equal seats share a place; the
+ * single best seat is the winner, a shared best a draw.
  * `names` follow the stored seat order.
  */
 export function blackjackDartsStandings(
   rows: readonly BlackjackDartsSeatResult[],
   names: readonly string[],
 ): BlackjackDartsStanding[] {
-  return scoredStandings(rows, names, (row) =>
-    blackjackRankValue(row.rank, row.total),
+  return scoredStandings(
+    rows,
+    names,
+    (row) => row.roundsWon ?? blackjackRankValue(row.rank, row.total),
   ).map((row) => ({
     ...row,
-    rankLabel: blackjackRankLabel(row.rank, row.total),
+    rankLabel:
+      row.roundsWon === null
+        ? blackjackRankLabel(row.rank, row.total)
+        : `${row.roundsWon} won`,
   }));
 }

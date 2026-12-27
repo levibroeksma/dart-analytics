@@ -55,20 +55,21 @@ describe("blackjackDartsSetup", () => {
     expect(createSetup(4).canStart()).toBe(false);
   });
 
-  it("starts a Blackjack Darts session with no config overrides", async () => {
+  it("starts a V2 session with the chosen rounds", async () => {
     vi.mocked(sessionsApi.createSession).mockResolvedValue({
       sessionId: "sid",
       participants: [],
     } as never);
     const setup = createSetup(2);
+    setup.settings.rounds = "3" as never;
     await setup.start();
     const call = vi.mocked(sessionsApi.createSession).mock
       .calls[0][0] as unknown as {
       rulesetVersionKey: string;
       config: { overrides?: unknown };
     };
-    expect(call.rulesetVersionKey).toBe("BLACKJACK_DARTS_V1");
-    expect(call.config.overrides).toBeUndefined();
+    expect(call.rulesetVersionKey).toBe("BLACKJACK_DARTS_V2");
+    expect(call.config.overrides).toEqual({ rounds: 3 });
   });
 
   it("seats up to three typed guests", () => {

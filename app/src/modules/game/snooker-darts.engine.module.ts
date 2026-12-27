@@ -177,7 +177,6 @@ const snookerDartsSpec = dartWalkSpec<
 >({
   rulesetVersionKey: "SNOOKER_DARTS_V1",
   fold: foldSnookerDartsState,
-  applyDart,
   intent: snookerIntent,
 });
 

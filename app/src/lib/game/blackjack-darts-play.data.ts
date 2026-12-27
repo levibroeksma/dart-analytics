@@ -26,19 +26,25 @@ import type { BlackjackDartsPlayContext, GamePreviewSegment } from "./types";
 
 const STICK = { kind: "STICK" } as const;
 
-/** A seat's visit as its seat card shows it: the rank once finished, `—` before its first dart, else `Throwing`. */
+/** A seat's visit as its seat card shows it: `Throwing` once a dart is in, then the hand it made, which stays until the seat throws again; `—` before its first. */
 function handLabel(seat: BlackjackDartsSeatState): string {
-  if (seat.rank !== null) return blackjackRankLabel(seat.rank, seat.total);
-  return seat.darts > 0 ? "Throwing" : "—";
+  if (seat.darts > 0 && !seat.done) return "Throwing";
+  return seat.lastHand
+    ? blackjackRankLabel(seat.lastHand.rank, seat.lastHand.total)
+    : "—";
 }
 
 /** `blackjackDartsPlay`'s readouts; each reads its instance through `this`. */
 const blackjackDartsPlayReadouts = {
   state: storeFoldedState(foldBlackjackDartsState),
 
-  /** Play-header subtitle: the target and the one-visit round. */
+  /** Play-header subtitle: the target and the one-visit round, or the round and the rounds each seat has won. */
   subtitle(this: BlackjackDartsPlayContext): string {
-    return this.state() ? `${BLACKJACK_TARGET} · one visit each` : "";
+    const state = this.state();
+    if (!state) return "";
+    if (state.rounds === 1) return `${BLACKJACK_TARGET} · one visit each`;
+    const won = state.seats.map((seat) => seat.roundsWon).join("–");
+    return `Round ${state.round} of ${state.rounds} · ${won}`;
   },
 
   /** Each seat's visit total, darts thrown of three and its hand (`Blackjack`, `21`, `19`, `Bust`). */
@@ -80,6 +86,7 @@ export function blackjackDartsPlay() {
     {
       gameTypeKey: "BLACKJACK_DARTS",
       rulesetVersionKey: "BLACKJACK_DARTS_V1",
+      settingsVersionKey: "BLACKJACK_DARTS_V2",
       isEngine: (engine): engine is BlackjackDartsEngine =>
         engine instanceof BlackjackDartsEngine,
       seatResult: blackjackDartsSeatResult,

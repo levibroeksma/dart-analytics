@@ -360,6 +360,24 @@ describe("dartGameEngineClass — specs without the hooks", () => {
     expect(engine.undo()).toBe(false);
   });
 
+  it("answers wouldComplete by playing the dart on a copy", () => {
+    const { wouldComplete: _own, ...rest } = spec;
+    const Probed = dartGameEngineClass<{ limit: number }, Toy>({
+      ...rest,
+      fold: (facts, config, timerExpired) => {
+        const state = spec.fold(facts, config, timerExpired);
+        return timerExpired ? { ...state, status: "COMPLETE" } : state;
+      },
+    });
+    const engine = new Probed({ limit: 2 });
+    expect(engine.wouldComplete(T20)).toBe(false);
+    engine.record(T20);
+    expect(engine.wouldComplete(T20)).toBe(true);
+    expect(engine.facts().turns[0].darts).toHaveLength(1);
+    engine.expireTimer();
+    expect(engine.wouldComplete(T20)).toBe(false);
+  });
+
   it("records no intent when the spec has no intent hook", () => {
     const { intent: _intent, ...rest } = spec;
     const engine = new (dartGameEngineClass(rest))({ limit: 10 });

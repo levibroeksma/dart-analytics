@@ -2414,3 +2414,76 @@ describe("summarizeProgress — DOUBLES_TRAINING_V2", () => {
     });
   });
 });
+
+describe("summarizeProgress — the settings versions of the score races", () => {
+  const seats = [YOU, { ...YOU, participantRef: "p2", sideKey: "B" }];
+  const miss = {
+    hitTargetNumber: null,
+    hitZoneKey: "MISS" as const,
+    locationX: null,
+    locationY: null,
+  };
+
+  it("names an extra round once the regular rounds end level", () => {
+    const ace = {
+      rounds: 3,
+      drawSeed: 7,
+      equalTotals: "EXTRA_ROUND" as const,
+      seats,
+    };
+    const aceFacts = factsAfter(aceEngineFactory, ace, Array(18).fill(miss));
+    expect(summarizeProgress("ACE_V2", ace, aceFacts)?.detail).toBe(
+      "2 players · Extra round",
+    );
+    const gold = {
+      rounds: 5,
+      target: 181 as const,
+      goldPerHit: 3 as const,
+      equalGold: "EXTRA_ROUND" as const,
+      seats,
+    };
+    const goldFacts = factsAfter(
+      goldHuntEngineFactory,
+      gold,
+      Array(30).fill(miss),
+    );
+    expect(summarizeProgress("GOLD_HUNT_V2", gold, goldFacts)?.detail).toBe(
+      "1v1 · Extra round",
+    );
+  });
+
+  it("reads the chosen rounds and targets", () => {
+    expect(
+      summarizeProgress("BLACKJACK_DARTS_V2", { rounds: 3, seats }, EMPTY_FACTS)
+        ?.detail,
+    ).toContain("Round 1 of 3");
+    expect(
+      summarizeProgress(
+        "NEIGHBOURS_V2",
+        { bulls: "PICKS_ONLY", seats },
+        EMPTY_FACTS,
+      )?.detail,
+    ).toBe("2 players · 23 targets");
+    expect(
+      summarizeProgress(
+        "GOTCHA_V2",
+        { target: 501, finish: "ANY", kill: "RESET", seats },
+        EMPTY_FACTS,
+      )?.detail,
+    ).toContain("501");
+    expect(
+      summarizeProgress(
+        "FIVES_V2",
+        { target: 101, finish: "EXACT", offBoard: "VOID", seats },
+        EMPTY_FACTS,
+      )?.detail,
+    ).toContain("101");
+    expect(
+      summarizeProgress(
+        "INDY_500_V2",
+        { target: 250, pitInterval: 50, pitStop: 20, seats },
+        EMPTY_FACTS,
+      )?.detail,
+    ).toContain("250");
+  });
+});

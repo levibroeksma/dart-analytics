@@ -12,12 +12,14 @@ const row = (
   sideKey: string,
   rank: BlackjackDartsSeatResult["rank"],
   total: number,
+  roundsWon: number | null = null,
 ): BlackjackDartsSeatResult => ({
   participantRef: sideKey,
   sideKey,
   total,
   darts: 2,
   rank,
+  roundsWon,
 });
 
 describe("Blackjack Darts seats", () => {
@@ -42,6 +44,8 @@ describe("Blackjack Darts seats", () => {
       darts: 2,
       done: false,
       rank: null,
+      roundsWon: null,
+      lastHand: null,
     };
     expect(blackjackDartsSeatResult(seat)).toEqual({
       participantRef: "p1",
@@ -49,6 +53,7 @@ describe("Blackjack Darts seats", () => {
       total: 14,
       darts: 2,
       rank: "TOTAL",
+      roundsWon: null,
     });
     expect(
       blackjackDartsSeatResult({ ...seat, done: true, rank: "BUST" }).rank,
@@ -88,5 +93,18 @@ describe("Blackjack Darts seats", () => {
     );
     expect(standings.map((each) => each.place)).toEqual(["1st", "1st", "3rd"]);
     expect(standings.some((each) => each.winner)).toBe(false);
+  });
+
+  it("ranks a game of several rounds by rounds won, whatever the last hand", () => {
+    const standings = blackjackDartsStandings(
+      [row("A", "BLACKJACK", 21, 1), row("B", "BUST", 30, 3)],
+      ["Ann", "Ben"],
+    );
+    expect(
+      standings.map((each) => [each.name, each.rankLabel, each.winner]),
+    ).toEqual([
+      ["Ben", "3 won", true],
+      ["Ann", "1 won", false],
+    ]);
   });
 });

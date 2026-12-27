@@ -18,9 +18,9 @@ import type {
   Indy500ResultsSnapshot,
 } from "./types";
 import {
-  INDY_500_TARGET,
   Indy500Engine,
   foldIndy500State,
+  indy500RulesOf,
 } from "@modules/game/indy-500.engine.module";
 
 const GAME_TYPE_KEY = "INDY_500";
@@ -39,19 +39,25 @@ const indy500PlayReadouts = {
 
   /** Play-header subtitle: the exact target and the pit-stop interval. */
   subtitle(this: Indy500PlayContext): string {
-    return this.$store.game.configSnapshot
-      ? joinSubtitle([`Exactly ${INDY_500_TARGET}`, "Pit stop every 100"])
-      : "";
+    const config = this.$store.game.configSnapshot;
+    if (!config) return "";
+    const { target, pitInterval } = indy500RulesOf(config);
+    return joinSubtitle([`Exactly ${target}`, `Pit stop every ${pitInterval}`]);
   },
 
   /**
-   * Total toward 500; the open visit's game points (`—` before a dart);
-   * `Bull` while a pit stop is owed, else `Clear`; the last visit's result.
+   * Total toward the target; the open visit's game points (`—` before a dart);
+   * the pit stop target (`Bull`, `D20`) while one is owed, else `Clear`; the last visit's result.
    */
   ...seatLabelReadouts<Indy500PlayContext, Indy500SeatState, IndyLabel>({
     total: (seat) => String(seat.total),
     visit: (seat) => (seat.dartsInVisit > 0 ? String(seat.openPoints) : "—"),
-    pit: (seat) => (seat.owed ? "Bull" : "Clear"),
+    pit: (seat, context) => {
+      const config = context.$store.game.configSnapshot;
+      if (!seat.owed || !config) return "Clear";
+      const { pitStop } = indy500RulesOf(config);
+      return pitStop === "BULL" ? "Bull" : `D${pitStop}`;
+    },
     last: (seat, context) => {
       const { configSnapshot, turns } = context.$store.game;
       return configSnapshot
@@ -75,6 +81,7 @@ export function indy500Play() {
     ...numberBullMissBoardPlay<Indy500Engine, Indy500ResultsSnapshot>({
       gameTypeKey: GAME_TYPE_KEY,
       rulesetVersionKey: RULESET_VERSION_KEY,
+      settingsVersionKey: "INDY_500_V2",
       isEngine: (engine): engine is Indy500Engine =>
         engine instanceof Indy500Engine,
     }),

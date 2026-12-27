@@ -15,13 +15,11 @@ import {
   fetchActiveSessions,
 } from "@client/api/sessions";
 import {
+  getEngineFactory,
   registerEngineFactory,
   resetEngineRegistry,
 } from "@modules/game/engine.registry";
-import {
-  bull500EngineFactory,
-  bull500V2EngineFactory,
-} from "@modules/game/bull-500.engine.module";
+import { bull500EngineFactory } from "@modules/game/bull-500.engine.module";
 import { SegmentTimer } from "@modules/ui/segment-timer.module";
 import { bull500Play } from "@lib/game/bull-500-play.data";
 import type {
@@ -38,6 +36,8 @@ import type {
 } from "@modules/types";
 import { shapeOf, sharedStateKeys } from "../../support/factory-shape";
 import { singleSlotRecords } from "../../support/single-slot-records";
+
+const bull500V2EngineFactory = getEngineFactory("BULL_500_V2")!;
 
 const SEATS = [
   {

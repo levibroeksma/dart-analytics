@@ -149,6 +149,13 @@ describe("ruleset refinement contract", () => {
     ).toContain("DoublesTrainingV2Config");
   });
 
+  it("probes the clock of both timed Bull 500 versions", () => {
+    const names = REFINEMENT_CONTRACTS.map(({ schemaName }) => schemaName);
+    expect(names).toEqual(
+      expect.arrayContaining(["Bull500V2Config", "Bull500V3Config"]),
+    );
+  });
+
   for (const contract of REFINEMENT_CONTRACTS) {
     describe(contract.schemaName, () => {
       it("names a schema that types.ts actually exports under that name", () => {

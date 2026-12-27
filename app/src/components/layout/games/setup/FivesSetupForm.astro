@@ -1,24 +1,55 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Data
-const lockedRows = [
-  { label: "TARGET", value: "51" },
-  { label: "OFF-BOARD DART", value: "Voids the visit" },
-  { label: "OVERSHOOT", value: "Bust" },
+const targets = [
+  { value: "51", label: "51" },
+  { value: "61", label: "61" },
+  { value: "101", label: "101" },
 ];
-const infoSection = {
+const finishes = [
+  { value: "EXACT", label: "Exactly" },
+  { value: "REACH", label: "Reach or pass" },
+];
+const offBoardRules = [
+  { value: "VOID", label: "Voids the visit" },
+  { value: "ZERO", label: "Scores 0" },
+];
+const rules = {
   title: "Fives rules",
   description:
-    "Add up the three darts of a visit. Only a total divisible by 5 scores, and it scores the total divided by 5. First to exactly 51 points wins. A dart off the board voids the visit; a visit that would pass 51 is a bust and scores nothing. 1v1 against a guest. Locked rules.",
+    "Add up the three darts of a visit. Only a total divisible by 5 scores, and it scores the total divided by 5. The first to the target wins. With an exact finish, a visit that would pass the target is a bust and scores nothing. A dart off the board voids the whole visit, or just scores 0. 1v1 against a guest.",
+  facts: [
+    {
+      label: "Scoring",
+      value: "Only visits divisible by 5, for a fifth of the total",
+    },
+    { label: "Overshoot", value: "Bust when the finish is exact" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Fives"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="TARGET"
+    options={targets}
+    model="settings.target"
+  />
+  <ToggleSetting
+    label="FINISH"
+    options={finishes}
+    model="settings.finish"
+  />
+  <ToggleSetting
+    label="DART OFF THE BOARD"
+    options={offBoardRules}
+    model="settings.offBoard"
+  />
+</LockedSetupForm>

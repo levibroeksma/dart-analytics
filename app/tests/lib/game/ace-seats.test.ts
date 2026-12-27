@@ -53,10 +53,13 @@ describe("aceTargetLabel", () => {
 
 describe("aceSeatTarget", () => {
   it("is the seat's own next round, null after the last", () => {
-    expect(aceSeatTarget({ visits: 1 }, CONFIG)).toBe(
+    expect(aceSeatTarget({ visits: 1 }, CONFIG, false)).toBe(
       aceTargetFor(CONFIG.drawSeed, 1),
     );
-    expect(aceSeatTarget({ visits: 3 }, CONFIG)).toBeNull();
+    expect(aceSeatTarget({ visits: 3 }, CONFIG, false)).toBeNull();
+    expect(aceSeatTarget({ visits: 3 }, CONFIG, true)).toBe(
+      aceTargetFor(CONFIG.drawSeed, 3),
+    );
   });
 });
 
@@ -114,6 +117,16 @@ describe("aceRoundResults", () => {
     expect(rounds[0].target).toBe(aceTargetFor(7, 0));
     expect(rounds[0].points[1]).toBe(0);
     expect(rounds[2].points).toEqual([0, 0]);
+  });
+
+  it("lists the extra rounds thrown past the configured ones", () => {
+    const turns = Array.from({ length: 4 }, (_, index) => [
+      turn("p1", index, [off, off, off]),
+      turn("p2", index, [off, off, off]),
+    ]).flat();
+    const rounds = aceRoundResults({ stages: [], turns }, CONFIG);
+    expect(rounds.map((round) => round.round)).toEqual([1, 2, 3, 4]);
+    expect(rounds[3].target).toBe(aceTargetFor(7, 3));
   });
 
   it("projects a seat's result with its best round", () => {

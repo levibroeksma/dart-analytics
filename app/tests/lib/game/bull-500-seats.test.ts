@@ -55,24 +55,43 @@ describe("bull500UsefulUnlockRate", () => {
 
 describe("bull500LastVisitLabel", () => {
   it("labels the last closed visit", () => {
-    expect(bull500LastVisitLabel([], "p1")).toBe("—");
-    expect(bull500LastVisitLabel([visit([bull, s20, t20])], "p1")).toBe("+80");
-    expect(bull500LastVisitLabel([visit([t20, t20, bull])], "p1")).toBe("0");
-    expect(bull500LastVisitLabel([visit([t20, s5, t20])], "p1")).toBe("Locked");
+    expect(bull500LastVisitLabel([], "p1", [20])).toBe("—");
+    expect(bull500LastVisitLabel([visit([bull, s20, t20])], "p1", [20])).toBe(
+      "+80",
+    );
+    expect(bull500LastVisitLabel([visit([t20, t20, bull])], "p1", [20])).toBe(
+      "0",
+    );
+    expect(bull500LastVisitLabel([visit([t20, s5, t20])], "p1", [20])).toBe(
+      "Locked",
+    );
   });
 
   it("ignores the open visit", () => {
     const turns = [visit([bull, t20, t20]), visit([t20])];
-    expect(bull500LastVisitLabel(turns, "p1")).toBe("+120");
+    expect(bull500LastVisitLabel(turns, "p1", [20])).toBe("+120");
+  });
+});
+
+describe("bull500LastVisitLabel with other live numbers", () => {
+  it("scores the numbers it is given", () => {
+    const s19 = dart(19, "OUTER_SINGLE", 19);
+    const turns = [visit([bull, s19, s20])];
+    expect(bull500LastVisitLabel(turns, "p1", [19])).toBe("+19");
+    expect(bull500LastVisitLabel(turns, "p1", [19, 20])).toBe("+39");
   });
 });
 
 describe("bull500BestRunLabel", () => {
   it("names the fewest visits to 500, or the highest total without one", () => {
     const runs = { run: 1, completed: 0, bestVisits: null, bestTotal: 340 };
-    expect(bull500BestRunLabel(runs)).toBe("340 of 500");
-    expect(bull500BestRunLabel({ ...runs, bestVisits: 5 })).toBe("5 visits");
-    expect(bull500BestRunLabel({ ...runs, bestVisits: 1 })).toBe("1 visit");
+    expect(bull500BestRunLabel(runs, 500)).toBe("340 of 500");
+    expect(bull500BestRunLabel({ ...runs, bestVisits: 5 }, 500)).toBe(
+      "5 visits",
+    );
+    expect(bull500BestRunLabel({ ...runs, bestVisits: 1 }, 500)).toBe(
+      "1 visit",
+    );
   });
 });
 
@@ -86,7 +105,7 @@ describe("bull500SeatResult", () => {
       dartsThrown: 18,
       bestVisit: 120,
     } as Bull500SeatState;
-    expect(bull500SeatResult(seat, [visit([bull, t20, t20])])).toEqual({
+    expect(bull500SeatResult(seat, [visit([bull, t20, t20])], 500)).toEqual({
       participantRef: "p1",
       sideKey: "A",
       total: 520,
@@ -105,7 +124,7 @@ describe("bull500SeatResult", () => {
       sideKey: "A",
       timed: { run: 3, completed: 2, bestVisits: 7, bestTotal: 540 },
     } as Bull500SeatState;
-    expect(bull500SeatResult(seat, [])).toMatchObject({
+    expect(bull500SeatResult(seat, [], 500)).toMatchObject({
       runs: 2,
       bestRun: "7 visits",
     });

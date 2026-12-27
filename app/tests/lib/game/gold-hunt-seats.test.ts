@@ -8,6 +8,7 @@ describe("goldHuntSeatResult", () => {
         participantRef: "p1",
         sideKey: "A",
         gold: 6,
+        visitGold: [3, 3],
         running: 44,
         wraps: 2,
         hits: 2,

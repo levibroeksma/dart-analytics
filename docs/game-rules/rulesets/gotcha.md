@@ -1,6 +1,6 @@
 # Gotcha
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Entry points: standalone
 Game type: `GOTCHA`
 Kernel: VISIT_POINTS
@@ -22,9 +22,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | One visit can kill several opponents | V1 | All | |
 | A bust kills nobody | V1 | All | |
 | Win: first to exactly 301 | V1 | All | |
-| Adjustable Target | V2+ | All | Wanted, unscheduled: 100 or 501 is a configuration V1 locks |
-| Double-Out | V2+ | All | Wanted, unscheduled: a finishing rule switch V1 does not need |
-| Freeze | V2+ | 2+ | Wanted, unscheduled: a second kill effect — skip a turn instead of reset — V1 does not need |
+| Adjustable Target | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the target is a setting: 101, 301 or 501 |
+| Double-Out | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the finish is a setting |
+| Freeze | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what a kill costs is a setting |
 | No-Bust | V2+ | All | Wanted, unscheduled: a second overshoot rule V1 does not need |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |
@@ -56,9 +56,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2; the engine takes up to 4) | Shown, locked |
-| Target | 301 | Shown, locked |
-| Finish | Any dart | Shown, locked |
+| Players | 2 seats (min 2; the engine takes up to 4) | Editable |
+| Target | 301 | Editable: 101, 301 or 501 (V2) |
+| Finish | Any dart | Editable: any dart or a double (V2) |
+| Kill | Back to 0 | Editable: back to 0 or skip a turn (V2) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first.
@@ -89,6 +90,17 @@ what it was before the visit.
   practice, and a visit that leaves its thrower on 0 kills nobody (an
   opponent on 0 has nothing to lose).
 
+### Settings
+
+- **Adjustable Target** — 101 or 501 instead of 301; all else the same.
+- **Double-Out** — "The winning dart must land in a double segment (or the
+  inner bullseye)." Landing on the target without one is a bust, and so is
+  leaving 1, which no double takes out. A keypad visit total carries no darts,
+  so a total that lands on the target is taken as finished on a double.
+- **Freeze** ("Skip a turn") — a killed opponent keeps their total and misses
+  their next turn instead of going back to 0. The killer may then stand on the
+  same total. Two kills before the turn comes round cost two turns.
+
 ### Ends when
 
 A seat's running total is exactly 301 at the end of a visit; it wins at
@@ -103,10 +115,6 @@ Winner, each seat's final total, kills made and suffered, busts.
 
 ### Variants
 
-- **Adjustable Target** — another target, e.g. 100 or 501; all else the same.
-- **Double-Out** — "The winning dart must land in a double segment (or the
-  inner bullseye)."
-- **Freeze** — a killed opponent skips their next turn instead of resetting.
 - **No-Bust** — an overshooting visit leaves the score unchanged, with no
   other penalty.
 
@@ -138,9 +146,9 @@ Gotcha V1 ships with this capture shape.
 | --- | --- | --- |
 | **Bust** | V1 | A visit that would pass the target; void |
 | **Kill** | V1 | Ending a visit on an opponent's total, resetting them to 0 |
-| **Adjustable Target** | V2+ | A target other than 301 |
-| **Double-Out** | V2+ | Winning dart in a double or the inner bull |
-| **Freeze** | V2+ | A killed opponent skips a turn instead |
+| **Adjustable Target** | V2 | A target other than 301 |
+| **Double-Out** | V2 | Winning dart in a double or the inner bull |
+| **Freeze** | V2 | A killed opponent skips a turn instead |
 | **No-Bust** | V2+ | Overshoot leaves the score unchanged |
 
 ## Open questions

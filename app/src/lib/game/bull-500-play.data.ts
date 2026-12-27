@@ -26,7 +26,7 @@ import {
   startTimedRun,
   timedRunActions,
 } from "@lib/game/timed-run-play";
-import type { Bull500EngineConfig, RulesetVersionKey } from "@lib/types";
+import type { RulesetVersionKey } from "@lib/types";
 import type { Bull500State } from "@modules/types";
 import type {
   Bull500PlayContext,
@@ -35,21 +35,18 @@ import type {
   MarksRing,
 } from "./types";
 import {
-  BULL_500_LIVE_NUMBER,
-  BULL_500_TARGET,
   Bull500Engine,
-  bull500VisitPoints,
+  bull500RulesOf,
   foldBull500State,
 } from "@modules/game/bull-500.engine.module";
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
 
 const GAME_TYPE_KEY = "BULL_500";
-const RESUMABLE = new Set<RulesetVersionKey>(["BULL_500_V1", "BULL_500_V2"]);
-
-/** The version a snapshot's shape names: only V2 carries a duration. */
-function versionOf(config: Bull500EngineConfig): RulesetVersionKey {
-  return "durationType" in config ? "BULL_500_V2" : "BULL_500_V1";
-}
+const RESUMABLE = new Set<RulesetVersionKey>([
+  "BULL_500_V1",
+  "BULL_500_V2",
+  "BULL_500_V3",
+]);
 
 /** Rebuilds the engine for the persisted session from the store's fact log. */
 function resumeEngine(
@@ -80,23 +77,25 @@ const bull500PlayMethods = {
 
   /** Play-header subtitle: the target and the live segment; a timed session names its run and the best one so far. */
   subtitle(this: Bull500PlayContext): string {
-    if (!this.$store.game.configSnapshot) return "";
+    const config = this.$store.game.configSnapshot;
+    if (!config) return "";
+    const { target, liveNumbers } = bull500RulesOf(config);
     const timed = seatStateFor(this.state(), onlySeatRef(this) ?? "")?.timed;
     if (timed) {
       return joinSubtitle([
         `Run ${timed.run}`,
         timed.completed > 0
-          ? `Best ${bull500BestRunLabel(timed)}`
-          : `First to ${BULL_500_TARGET}`,
+          ? `Best ${bull500BestRunLabel(timed, target)}`
+          : `First to ${target}`,
       ]);
     }
     return joinSubtitle([
-      `Bull, then ${BULL_500_LIVE_NUMBER}s`,
-      `First to ${BULL_500_TARGET}`,
+      `Bull, then ${liveNumbers.length === 1 ? `${liveNumbers[0]}s` : liveNumbers.join("/")}`,
+      `First to ${target}`,
     ]);
   },
 
-  /** The running points total toward 500. */
+  /** The running points total toward the target. */
   totalLabel(this: Bull500PlayContext): string {
     const seat = seatStateFor(this.state(), onlySeatRef(this) ?? "");
     return seat ? String(seat.total) : "";
@@ -106,16 +105,16 @@ const bull500PlayMethods = {
   visitLabel(this: Bull500PlayContext): string {
     const seat = seatStateFor(this.state(), onlySeatRef(this) ?? "");
     if (!seat) return "";
-    if (seat.dartsInVisit === 0) return "—";
-    const open = this.$store.game.turns.at(-1);
-    return String(open ? bull500VisitPoints(open.darts) : 0);
+    return seat.dartsInVisit === 0 ? "—" : String(seat.latestPoints);
   },
 
   /** How the last closed visit scored: `+80`, `0` or `Locked`. */
   lastLabel(this: Bull500PlayContext): string {
     const ref = onlySeatRef(this);
-    if (!ref || !seatStateFor(this.state(), ref)) return "";
-    return bull500LastVisitLabel(this.$store.game.turns, ref);
+    const { configSnapshot, turns } = this.$store.game;
+    if (!ref || !configSnapshot || !seatStateFor(this.state(), ref)) return "";
+    const { liveNumbers } = bull500RulesOf(configSnapshot);
+    return bull500LastVisitLabel(turns, ref, liveNumbers);
   },
 
   /** Whether the open visit is unlocked: `Unlocked` after a bull, else `Locked`. */
@@ -129,14 +128,16 @@ const bull500PlayMethods = {
     return false;
   },
 
-  /** The open (or last) visit's darts: a bull or a scoring 20 is a hit. */
+  /** The open (or last) visit's darts: a bull or a live number is a hit. */
   previewSegments(this: Bull500PlayContext): GamePreviewSegment[] {
+    const config = this.$store.game.configSnapshot;
+    const live = config ? bull500RulesOf(config).liveNumbers : [];
     return playPreviewSegments(
       this.$store.game.turns,
       this.hiddenTurnKey,
       (dart) =>
         dart.hitTargetNumber === BULL_TARGET_NUMBER ||
-        dart.hitTargetNumber === BULL_500_LIVE_NUMBER
+        live.includes(dart.hitTargetNumber ?? 0)
           ? "hit"
           : "miss",
     );
@@ -147,27 +148,30 @@ const bull500PlayMethods = {
 const bull500PlayResults = {
   uploadAndCompleteSession(this: Bull500PlayContext): Promise<void> {
     const turns = [...this.$store.game.turns];
+    const { target } = bull500RulesOf(this.$store.game.configSnapshot!);
     return playUploadAndCompleteSession(this, (finalState) => ({
       status: "COMPLETE",
       winningSideKey: finalState.winningSideKey,
-      seats: finalState.seats.map((seat) => bull500SeatResult(seat, turns)),
+      seats: finalState.seats.map((seat) =>
+        bull500SeatResult(seat, turns, target),
+      ),
     }));
   },
 
   resultsTitle(this: Bull500PlayContext): string {
     const seat = this.resultsSnapshot?.seats[0];
-    if (!seat) return "Session complete";
+    const config = this.$store.game.configSnapshot;
+    if (!seat || !config) return "Session complete";
     if (seat.runs !== null) {
       return `Time: ${seat.runs} ${seat.runs === 1 ? "run" : "runs"} completed`;
     }
-    return `${BULL_500_TARGET} in ${seat.visits} visits`;
+    return `${bull500RulesOf(config).target} in ${seat.visits} visits`;
   },
 
   /** Replays under the session's own version and settings; a timed session restarts its countdown. */
   playAgain(this: Bull500PlayContext) {
-    const config = this.$store.game.configSnapshot;
-    if (!config) return Promise.resolve();
-    const key = versionOf(config);
+    const key = this.$store.game.rulesetVersionKey;
+    if (!key) return Promise.resolve();
     return runPlayAgain(
       this,
       GAME_TYPE_KEY,

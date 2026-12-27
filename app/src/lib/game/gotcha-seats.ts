@@ -1,9 +1,9 @@
 import {
-  GOTCHA_RULES,
+  GOTCHA_DARTS_PER_VISIT,
   foldGotchaState,
   gotchaVisitResult,
 } from "@modules/game/gotcha.engine.module";
-import type { GotchaSeatResult, GotchaSnapshot, Seated } from "@lib/types";
+import type { GotchaEngineConfig, GotchaSeatResult } from "@lib/types";
 import type { GotchaSeatState, TurnFact } from "@modules/types";
 
 /** Projects one folded Gotcha seat to its stored result row. */
@@ -20,9 +20,7 @@ export function gotchaSeatResult(seat: GotchaSeatState): GotchaSeatResult {
 }
 
 function isClosed(turn: TurnFact): boolean {
-  return (
-    turn.darts.length === 0 || turn.darts.length >= GOTCHA_RULES.dartsPerVisit
-  );
+  return turn.darts.length === 0 || turn.darts.length >= GOTCHA_DARTS_PER_VISIT;
 }
 
 /**
@@ -32,7 +30,7 @@ function isClosed(turn: TurnFact): boolean {
  */
 export function gotchaLastVisitLabel(
   turns: readonly TurnFact[],
-  config: Seated<GotchaSnapshot>,
+  config: GotchaEngineConfig,
   participantRef: string,
 ): string {
   const index = turns.findLastIndex(

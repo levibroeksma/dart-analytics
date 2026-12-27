@@ -1,10 +1,9 @@
 import { aceRoundScores, aceTargetFor } from "@modules/game/ace.engine.module";
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
 import type {
+  AceEngineConfig,
   AceRoundResult,
   AceSeatResult,
-  AceSnapshot,
-  Seated,
 } from "@lib/types";
 import type { AceSeatState, EngineFacts } from "@modules/types";
 
@@ -19,12 +18,13 @@ export function aceTargetLabel(target: number | null): string {
   return target === BULL_TARGET_NUMBER ? "Bull" : String(target);
 }
 
-/** The target the seat throws at next, `null` after its last round. */
+/** The target the seat throws at next: `null` after its last round, unless equal totals play extra rounds. */
 export function aceSeatTarget(
   seat: Pick<AceSeatState, "visits">,
-  config: Seated<AceSnapshot>,
+  config: AceEngineConfig,
+  isExtraRound: boolean,
 ): number | null {
-  return seat.visits >= config.rounds
+  return seat.visits >= config.rounds && !isExtraRound
     ? null
     : aceTargetFor(config.drawSeed, seat.visits);
 }
@@ -32,7 +32,7 @@ export function aceSeatTarget(
 /** A seat's last closed round as `+9` or `0`; `—` before its first. */
 export function aceLastLabel(
   facts: EngineFacts,
-  config: Seated<AceSnapshot>,
+  config: AceEngineConfig,
   participantRef: string,
 ): string {
   const last = aceRoundScores(facts, config, participantRef).at(-1);
@@ -40,15 +40,19 @@ export function aceLastLabel(
   return last.points > 0 ? `+${last.points}` : "0";
 }
 
-/** Every round of the game with each seat's points, in seat order. */
+/** Every round of the game, extra rounds included, with each seat's points, in seat order. */
 export function aceRoundResults(
   facts: EngineFacts,
-  config: Seated<AceSnapshot>,
+  config: AceEngineConfig,
 ): AceRoundResult[] {
   const perSeat = config.seats.map((seat) =>
     aceRoundScores(facts, config, seat.participantRef),
   );
-  return Array.from({ length: config.rounds }, (_, index) => ({
+  const played = Math.max(
+    config.rounds,
+    ...perSeat.map((rounds) => rounds.length),
+  );
+  return Array.from({ length: played }, (_, index) => ({
     round: index + 1,
     target: aceTargetFor(config.drawSeed, index),
     points: perSeat.map((rounds) => rounds[index]?.points ?? 0),

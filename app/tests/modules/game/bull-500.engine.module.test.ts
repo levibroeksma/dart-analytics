@@ -1,12 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
-  BULL_500_LIVE_NUMBER,
-  BULL_500_RULES,
-  BULL_500_TARGET,
+  BULL_500_DARTS_PER_VISIT,
   Bull500Engine,
   bull500EngineFactory,
+  bull500RulesOf,
   bull500Runs,
-  bull500V2EngineFactory,
   bull500Unlocked,
   bull500VisitPoints,
   foldBull500State,
@@ -26,7 +24,12 @@ import type {
   DartZoneKey,
   Bull500State,
 } from "@modules/types";
-import type { Bull500Snapshot, Bull500V2Snapshot, Seated } from "@lib/types";
+import type {
+  Bull500Snapshot,
+  Bull500V2Snapshot,
+  Bull500V3Snapshot,
+  Seated,
+} from "@lib/types";
 
 function dart(
   hitTargetNumber: number | null,
@@ -50,15 +53,6 @@ const t = (n: number) => dart(n, "TREBLE");
 const outerBull = dart(25, "OUTER_BULL");
 const innerBull = dart(25, "INNER_BULL");
 const miss = dart(null, "MISS");
-
-describe("bull 500 constants", () => {
-  it("targets 500 on the 20 with three darts a visit", () => {
-    expect(BULL_500_TARGET).toBe(500);
-    expect(BULL_500_LIVE_NUMBER).toBe(20);
-    expect(BULL_500_RULES.dartsPerVisit).toBe(3);
-    expect(BULL_500_RULES.visitPoints).toBe(bull500VisitPoints);
-  });
-});
 
 describe("bull500VisitPoints", () => {
   it.each([
@@ -85,14 +79,33 @@ describe("bull500VisitPoints", () => {
     ],
     ["bull on dart 1 then two misses", [innerBull, miss, miss], 0],
   ])("%s", (_label, darts, points) => {
-    expect(bull500VisitPoints(darts)).toBe(points);
+    expect(bull500VisitPoints(darts, [20])).toBe(points);
+  });
+});
+
+describe("bull500RulesOf", () => {
+  it("reads V1 and V2 as 500 on the 20, three darts a visit", () => {
+    expect(BULL_500_DARTS_PER_VISIT).toBe(3);
+    expect(bull500RulesOf(solo)).toEqual({ target: 500, liveNumbers: [20] });
+    expect(bull500RulesOf(timed)).toEqual({ target: 500, liveNumbers: [20] });
+  });
+
+  it("reads V3's target and live number or numbers", () => {
+    const config = { ...timed, target: 300 as const };
+    expect(bull500RulesOf({ ...config, liveNumber: "19" })).toEqual({
+      target: 300,
+      liveNumbers: [19],
+    });
+    expect(
+      bull500RulesOf({ ...config, liveNumber: "19_20" }).liveNumbers,
+    ).toEqual([19, 20]);
   });
 });
 
 describe("bull500Unlocked", () => {
   it("ignores a bull number stored with a MISS zone", () => {
     expect(bull500Unlocked([dart(25, "MISS")])).toBe(false);
-    expect(bull500VisitPoints([dart(25, "MISS"), t(20), t(20)])).toBe(0);
+    expect(bull500VisitPoints([dart(25, "MISS"), t(20), t(20)], [20])).toBe(0);
   });
 
   it("is true when an outer or inner bull is among the darts", () => {
@@ -169,6 +182,7 @@ describe("bull 500 engine", () => {
           visits: 0,
           dartsThrown: 0,
           bestVisit: 0,
+          latestPoints: 0,
           scoringVisits: 0,
           openTotal: 0,
           dartsInVisit: 0,
@@ -408,12 +422,13 @@ describe("bull500Runs", () => {
   it("opens the next run on the visit after 500", () => {
     const turnsOf = (observations: DartObservation[]) =>
       timedAfter(observations).facts().turns;
-    expect(bull500Runs([])).toEqual([[]]);
-    expect(bull500Runs(turnsOf(RUN_OF_5)).map((run) => run.length)).toEqual([
-      5,
-    ]);
+    const rules = { target: 500, liveNumbers: [20] };
+    expect(bull500Runs([], rules)).toEqual([[]]);
     expect(
-      bull500Runs(turnsOf([...RUN_OF_5, ...RUN_OF_6, oBull])).map(
+      bull500Runs(turnsOf(RUN_OF_5), rules).map((run) => run.length),
+    ).toEqual([5]);
+    expect(
+      bull500Runs(turnsOf([...RUN_OF_5, ...RUN_OF_6, oBull]), rules).map(
         (run) => run.length,
       ),
     ).toEqual([5, 6, 1]);
@@ -422,8 +437,10 @@ describe("bull500Runs", () => {
 
 describe("bull 500 V2, timed", () => {
   it("registers BULL_500_V2 beside V1", () => {
-    expect(getEngineFactory("BULL_500_V2")).toBe(bull500V2EngineFactory);
-    expect(bull500V2EngineFactory.stageOwnership).toBe("PER_SEAT");
+    expect(getEngineFactory("BULL_500_V2")?.rulesetVersionKey).toBe(
+      "BULL_500_V2",
+    );
+    expect(getEngineFactory("BULL_500_V2")?.stageOwnership).toBe("PER_SEAT");
   });
 
   it("untimed plays as V1: first to 500 wins", () => {
@@ -522,5 +539,62 @@ describe("bull 500 V2, timed", () => {
       total: 600,
       timed: { run: 1 },
     });
+  });
+});
+
+describe("bull 500 V3, the settings", () => {
+  const configOf = (
+    target: Bull500V3Snapshot["target"],
+    liveNumber: Bull500V3Snapshot["liveNumber"],
+  ): Seated<Bull500V3Snapshot> => ({
+    target,
+    liveNumber,
+    durationType: "UNTIMED",
+    durationValue: null,
+    seats: solo.seats,
+  });
+  const after = (
+    config: Seated<Bull500V3Snapshot>,
+    observations: DartObservation[],
+  ) => {
+    const engine = new Bull500Engine(config);
+    for (const observation of observations) engine.record(observation);
+    return engine;
+  };
+
+  it("registers BULL_500_V3 beside V1 and V2", () => {
+    expect(getEngineFactory("BULL_500_V3")?.rulesetVersionKey).toBe(
+      "BULL_500_V3",
+    );
+  });
+
+  it("scores only the chosen live number or numbers", () => {
+    const visit = [oBull, ot(19), ot(20)];
+    const pointsOn = (live: Bull500V3Snapshot["liveNumber"]) =>
+      seatOf(after(configOf(500, live), visit).state()).total;
+    expect([pointsOn("20"), pointsOn("19"), pointsOn("19_20")]).toEqual([
+      60, 57, 117,
+    ]);
+  });
+
+  it("ends at the close of the visit that reaches the target", () => {
+    const engine = after(configOf(300, "20"), [...WORTH_120, ...WORTH_120]);
+    for (const dart of [oBull, ot(20)]) engine.record(dart);
+    expect(engine.state()).toMatchObject({ status: "IN_PROGRESS" });
+    expect(engine.wouldComplete(os(1))).toBe(true);
+    engine.record(os(1));
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+  });
+
+  it("keeps the latest visit's points, open or closed", () => {
+    const engine = after(configOf(1000, "20"), [oBull, ot(20)]);
+    expect(seatOf(engine.state()).latestPoints).toBe(60);
+    engine.record(os(5));
+    expect(seatOf(engine.state()).latestPoints).toBe(60);
+    engine.record(os(5));
+    expect(seatOf(engine.state()).latestPoints).toBe(0);
   });
 });

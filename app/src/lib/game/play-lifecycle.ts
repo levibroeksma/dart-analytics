@@ -904,6 +904,51 @@ export function variantsPlayAgain<
   };
 }
 
+/** The ruleset versions one play page serves: the game's first and, with settings, the one that carries them. */
+type PlayVersions<TConfig> = {
+  rulesetVersionKey: RulesetVersionKey;
+  settingsVersionKey?: RulesetVersionKey;
+  /** The first version's overrides on Play Again, when its setup sent any. */
+  wire?: (prior: Seated<TConfig>) => Record<string, unknown>;
+};
+
+/** `resumeVersionedEngine` over a page's own versions. */
+export function resumePlayVersion<TConfig, TEngine>(
+  game: PlayStoreContext<TConfig>["game"],
+  { rulesetVersionKey, settingsVersionKey }: PlayVersions<TConfig>,
+  isEngine: (candidate: unknown) => candidate is TEngine,
+): TEngine | null {
+  return resumeVersionedEngine(
+    game,
+    new Set([rulesetVersionKey, settingsVersionKey ?? rulesetVersionKey]),
+    isEngine,
+  );
+}
+
+/**
+ * What Play Again starts for the session just played: its own version, with
+ * every setting resent when that is the settings version, else `wire`'s
+ * overrides or none.
+ */
+export function replayedVersion<TConfig extends object>(
+  playedKey: RulesetVersionKey | null,
+  { rulesetVersionKey, settingsVersionKey, wire }: PlayVersions<TConfig>,
+): {
+  key: RulesetVersionKey;
+  buildOverrides?: (prior: Seated<TConfig>) => PlayAgainOverrides<TConfig>;
+} {
+  if (settingsVersionKey && playedKey === settingsVersionKey)
+    return {
+      key: settingsVersionKey,
+      buildOverrides: variantsPlayAgain<TConfig>(settingsVersionKey),
+    };
+  return {
+    key: rulesetVersionKey,
+    buildOverrides:
+      wire && ((prior) => ({ snapshot: prior as TConfig, wire: wire(prior) })),
+  };
+}
+
 /** Builds the request and creates the play-again session; a failure in either writes `playAgainError` and returns null. */
 async function createPlayAgainSession(
   context: { playAgainError: string },

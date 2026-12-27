@@ -3,7 +3,7 @@ import {
   type ConfigurationPresetData,
 } from "@client/api/configuration-templates";
 import { createSession, fetchActiveSessions } from "@client/api/sessions";
-import { toSnapshot } from "@lib/game/rulesets/config-codec";
+import { toSnapshot, toWireConfig } from "@lib/game/rulesets/config-codec";
 import { addBotOpponent, addTypedGuest } from "@lib/game/guest-list";
 import { createSetupSession } from "@lib/game/setup-session";
 import {
@@ -43,10 +43,11 @@ import type {
 export function createPresetSetupController<Ctx extends PresetSetupContext>(
   options: PresetSetupControllerOptions<Ctx>,
 ) {
-  const { gameTypeKey, playHref, label, configOverrides } = options;
+  const { gameTypeKey, playHref, label, settings } = options;
 
   return {
     ...createSetupSession({ gameTypeKey, playHref }),
+    ...(settings && { settings: { ...settings } }),
     presets: [] as ConfigurationPresetData[],
     async init(this: Ctx) {
       this.loadingReconciliation = true;
@@ -90,9 +91,34 @@ export function createPresetSetupController<Ctx extends PresetSetupContext>(
         rulesetVersionKey,
         playHref,
         preset,
-        overrides: configOverrides?.(this),
+        overrides: setupOverrides(options, this, rulesetVersionKey),
       });
     },
+  };
+}
+
+/**
+ * What a setup sends over its preset: its `settings` as wire keys, then the
+ * game's own `configOverrides`; undefined when it has neither. A form control
+ * writes strings, so a setting whose default is a number is read back as one.
+ */
+function setupOverrides<Ctx extends PresetSetupContext>(
+  { settings, configOverrides }: PresetSetupControllerOptions<Ctx>,
+  ctx: Ctx,
+  rulesetVersionKey: RulesetVersionKey,
+): Record<string, unknown> | undefined {
+  const own = configOverrides?.(ctx);
+  if (!settings) return own;
+  const chosen = ctx.settings as Record<string, unknown>;
+  const typed = Object.fromEntries(
+    Object.entries(settings).map(([key, fallback]) => [
+      key,
+      typeof fallback === "number" ? Number(chosen[key]) : chosen[key],
+    ]),
+  );
+  return {
+    ...toWireConfig(rulesetVersionKey, typed as never),
+    ...own,
   };
 }
 

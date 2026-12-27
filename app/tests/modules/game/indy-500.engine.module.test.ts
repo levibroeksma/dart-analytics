@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
-  INDY_500_PIT_STOPS,
-  INDY_500_TARGET,
   Indy500Engine,
   foldIndy500State,
   indy500EngineFactory,
+  indy500RulesOf,
   indy500VisitResult,
   walkIndy500Visit,
 } from "@modules/game/indy-500.engine.module";
@@ -18,7 +17,7 @@ import type {
   Indy500SeatState,
   Indy500State,
 } from "@modules/types";
-import type { Indy500Snapshot, Seated } from "@lib/types";
+import type { Indy500Snapshot, Indy500V2Snapshot, Seated } from "@lib/types";
 
 function configOf(count: number): Seated<Indy500Snapshot> {
   const sides = ["A", "B", "C", "D"];
@@ -58,7 +57,10 @@ const fact = (o: DartObservation) => ({
   score: boardScore(o.hitTargetNumber, o.hitZoneKey),
 });
 
-function engineAfter(darts: DartObservation[], config = duel): Indy500Engine {
+function engineAfter(
+  darts: DartObservation[],
+  config: Seated<Indy500Snapshot | Indy500V2Snapshot> = duel,
+): Indy500Engine {
   const engine = new Indy500Engine(config);
   for (const observation of darts) engine.record(observation);
   return engine;
@@ -72,9 +74,13 @@ function p1Throws(...p1Visits: DartObservation[][]): DartObservation[] {
   return p1Visits.flatMap((visit) => [...visit, ...missVisit]);
 }
 
+const INDY = indy500RulesOf(duel);
+
 describe("walkIndy500Visit", () => {
   it("scores board scores and notes a crossed threshold", () => {
-    expect(walkIndy500Visit(80, false, [t(20), s(1), s(1)].map(fact))).toEqual({
+    expect(
+      walkIndy500Visit(80, false, [t(20), s(1), s(1)].map(fact), INDY),
+    ).toEqual({
       points: 62,
       owed: false,
       cleared: false,
@@ -89,23 +95,28 @@ describe("walkIndy500Visit", () => {
       120,
       true,
       [t(20), bull, bullseye].map(fact),
+      INDY,
     );
     expect(visit).toMatchObject({ points: 50, owed: false, cleared: true });
   });
 
   it("busts at the dart that passes 500 and ends the visit", () => {
-    expect(walkIndy500Visit(480, false, [t(20)].map(fact))).toMatchObject({
-      ended: true,
-      bust: true,
-    });
+    expect(walkIndy500Visit(480, false, [t(20)].map(fact), INDY)).toMatchObject(
+      {
+        ended: true,
+        bust: true,
+      },
+    );
   });
 
   it("ends the visit on exactly 500", () => {
-    expect(walkIndy500Visit(440, false, [t(20)].map(fact))).toMatchObject({
-      points: 60,
-      ended: true,
-      bust: false,
-    });
+    expect(walkIndy500Visit(440, false, [t(20)].map(fact), INDY)).toMatchObject(
+      {
+        points: 60,
+        ended: true,
+        bust: false,
+      },
+    );
   });
 });
 
@@ -113,8 +124,11 @@ describe("indy 500 engine", () => {
   it("registers INDY_500_V1 as a PER_SEAT engine", () => {
     expect(getEngineFactory("INDY_500_V1")).toBe(indy500EngineFactory);
     expect(indy500EngineFactory.stageOwnership).toBe("PER_SEAT");
-    expect(INDY_500_TARGET).toBe(500);
-    expect(INDY_500_PIT_STOPS).toEqual([100, 200, 300, 400]);
+    expect(indy500RulesOf(duel)).toMatchObject({
+      target: 500,
+      pitInterval: 100,
+      pitStop: "BULL",
+    });
   });
 
   it("alternates seats visit by visit and keeps totals apart", () => {
@@ -236,4 +250,47 @@ describe("indy 500 engine", () => {
       }
     },
   );
+});
+
+describe("indy 500 V2, the settings", () => {
+  const shortTrack: Seated<Indy500V2Snapshot> = {
+    ...duel,
+    target: 250,
+    pitInterval: 50,
+    pitStop: "BULL",
+  };
+
+  it("registers INDY_500_V2 beside V1", () => {
+    expect(getEngineFactory("INDY_500_V2")?.rulesetVersionKey).toBe(
+      "INDY_500_V2",
+    );
+  });
+
+  it("the short track owes a stop every 50 and wins on exactly 250", () => {
+    const start = p1Throws([s(20), s(20), s(10)]);
+    expect(seatOf(engineAfter(start, shortTrack).state(), "p1").owed).toBe(
+      true,
+    );
+    const visit = [t(20), t(20)].map(fact);
+    expect(walkIndy500Visit(130, false, visit, shortTrack)).toMatchObject({
+      points: 120,
+      ended: true,
+      bust: false,
+    });
+    expect(walkIndy500Visit(131, false, visit, shortTrack).bust).toBe(true);
+  });
+
+  it("a chosen double is the only dart that clears a stop", () => {
+    const d20 = { ...shortTrack, pitStop: 20 };
+    const clears = (...darts: DartObservation[]) =>
+      walkIndy500Visit(60, true, darts.map(fact), d20);
+    expect(clears(bull, bullseye, s(20))).toMatchObject({
+      cleared: false,
+      points: 0,
+    });
+    expect(clears(dart(20, "DOUBLE"), s(20))).toMatchObject({
+      cleared: true,
+      points: 20,
+    });
+  });
 });

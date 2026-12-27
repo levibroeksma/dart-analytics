@@ -1,4 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { toWireConfig } from "@lib/game/rulesets/config-codec";
+import {
+  ACE_DEFAULTS,
+  BLACKJACK_DARTS_DEFAULTS,
+  BULL_500_DEFAULTS,
+  FIVES_DEFAULTS,
+  GOLD_HUNT_DEFAULTS,
+  GOTCHA_DEFAULTS,
+  INDY_500_DEFAULTS,
+  NEIGHBOURS_DEFAULTS,
+} from "@lib/game/rulesets/default-settings";
 import {
   DoublesTrainingConfig,
   DoublesTrainingV2Config,
@@ -1867,5 +1878,26 @@ describe("DoublesTrainingV3Config", () => {
     { duration_value: null },
   ])("refuses %o", (change) => {
     expect(accepts({ ...timed, ...change })).toBe(false);
+  });
+});
+
+describe("the settings of the score races", () => {
+  it.each([
+    ["ACE_V2", ACE_DEFAULTS, { drawSeed: 1 }],
+    ["BLACKJACK_DARTS_V2", BLACKJACK_DARTS_DEFAULTS, {}],
+    [
+      "BULL_500_V3",
+      BULL_500_DEFAULTS,
+      { durationType: "UNTIMED", durationValue: null },
+    ],
+    ["FIVES_V2", FIVES_DEFAULTS, {}],
+    ["GOLD_HUNT_V2", GOLD_HUNT_DEFAULTS, { target: 181, goldPerHit: 3 }],
+    ["GOTCHA_V2", GOTCHA_DEFAULTS, {}],
+    ["INDY_500_V2", INDY_500_DEFAULTS, {}],
+    ["NEIGHBOURS_V2", NEIGHBOURS_DEFAULTS, {}],
+  ] as const)("%s takes its setup's defaults", (key, defaults, preset) => {
+    const wire = toWireConfig(key, { ...preset, ...defaults } as never);
+    expect(RULESET_CONFIGS[key].safeParse(wire).success).toBe(true);
+    expect(RULESET_CONFIGS[key].safeParse({}).success).toBe(false);
   });
 });

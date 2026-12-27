@@ -1,24 +1,52 @@
 ---
 // Components
+import Select from "@components/forms/Select.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+import SettingLabel from "./SettingLabel.astro";
 
 // Data
-const lockedRows = [
-  { label: "TARGET", value: "Exactly 500" },
-  { label: "PIT STOPS", value: "100 · 200 · 300 · 400" },
-  { label: "PIT TARGET", value: "Either bull" },
+const races = [
+  { value: "250", label: "Short track, 250" },
+  { value: "500", label: "Indy, 500" },
 ];
-const infoSection = {
+const pitStops = [
+  { value: "BULL", label: "Either bull" },
+  ...Array.from({ length: 20 }, (_, index) => ({
+    value: String(20 - index),
+    label: `Double ${20 - index}`,
+  })),
+];
+const rules = {
   title: "Indy 500 rules",
   description:
-    "Count up from 0 to exactly 500, scoring every dart as it lands. Reach or pass 100, 200, 300 or 400 and you owe a pit stop: from your next visit only a bull counts, and that bull scores nothing. A dart that would pass 500 busts the visit and undoes it, pit stop included. The dart on exactly 500 wins. 1v1 against a guest. Locked rules.",
+    "Count up from 0 to the finish, scoring every dart as it lands. Reach or pass a pit stop and you owe it: from your next visit only the pit stop target counts, and that hit scores nothing. A dart that would pass the finish busts the visit and undoes it, pit stop included. The dart on exactly the finish wins. 1v1 against a guest.",
+  facts: [
+    { label: "Win", value: "Land on the finish exactly" },
+    { label: "Pit stop", value: "Scores nothing" },
+    { label: "Overshoot", value: "Bust, the visit is undone" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Indy 500"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="RACE"
+    options={races}
+    model="settings.target"
+    caption="A pit stop every 100 points; every 50 on the short track."
+  />
+  <div class="flex flex-col gap-2">
+    <SettingLabel text="PIT STOP" />
+    <Select
+      options={pitStops}
+      model="settings.pitStop"
+      ariaLabel="Pit stop"
+    />
+  </div>
+</LockedSetupForm>

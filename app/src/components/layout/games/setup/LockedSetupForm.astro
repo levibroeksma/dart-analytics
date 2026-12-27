@@ -1,12 +1,18 @@
 ---
 /**
- * Locked-rules setup: seats (`maxGuests` guests), the folded rules card, then
- * optional `LockedRows` (slot `notes` for more Start hints). `guestRequired`
- * blocks Start on `canStart()`, hinting while fewer than `minGuests` are seated.
+ * The setup of most games: seats, the folded rules card (`rules.facts` lists
+ * its fixed values), then the Settings card with the game's controls as the
+ * default slot. `lockedRows` lists fixed values there instead, for a game not
+ * yet moved to `facts` (slot `notes` below them). `guestRequired` blocks Start
+ * on `canStart()`, hinting while fewer than `minGuests` are seated.
  */
 interface Props {
   title: string;
-  rules: { title: string; description: string };
+  rules: {
+    title: string;
+    description: string;
+    facts?: { label: string; value: string }[];
+  };
   lockedRows?: { label: string; value: string }[];
   allowGuests?: boolean;
   allowDartbot?: boolean;
@@ -21,36 +27,32 @@ const { title, rules, lockedRows, guestRequired, minGuests, ...seats }: Props =
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
+import GuestHint from "./GuestHint.astro";
 import LockedRows from "./LockedRows.astro";
 import UserSection from "./UserSection.astro";
 
-const startBlockedExpr = guestRequired ? "!canStart()" : undefined;
-const guestCount = minGuests === 2 ? "two guests" : "a guest";
-const fewGuests = `guests.length < ${minGuests ?? 1}`;
-const guestHintAttrs = { "x-show": fewGuests, "x-cloak": "" };
-const guestHint = guestRequired ? `Add ${guestCount} to play ${title}.` : "";
+const hasSettings = Astro.slots.has("default");
+const gapClass = hasSettings ? "gap-4" : "";
 ---
 
 <SetupShell
   title={title}
-  startBlockedExpr={startBlockedExpr}
+  startBlockedExpr={guestRequired ? "!canStart()" : undefined}
 >
   <UserSection {...seats} />
-  <InfoSection
-    title={rules.title}
-    description={rules.description}
-  />
-  {lockedRows && (
-    <SettingSectionShell bodyClass="tablet:grid tablet:grid-cols-2 tablet:gap-x-10">
-      <LockedRows rows={lockedRows} />
+  <InfoSection {...rules} />
+  {(lockedRows || hasSettings) && (
+    <SettingSectionShell
+      bodyClass={`tablet:grid tablet:grid-cols-2 tablet:items-start tablet:gap-x-10 ${gapClass}`}
+    >
+      {lockedRows && <LockedRows rows={lockedRows} />}
+      <slot />
       <slot name="notes" />
-      {guestHint && (
-        <p
-          class="text-sm text-muted-foreground"
-          {...guestHintAttrs}
-        >
-          {guestHint}
-        </p>
+      {guestRequired && (
+        <GuestHint
+          title={title}
+          minGuests={minGuests}
+        />
       )}
     </SettingSectionShell>
   )}

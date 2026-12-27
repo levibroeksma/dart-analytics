@@ -66,7 +66,7 @@ between seats tied on points.
 | --- | --- | --- |
 | Players | 2 seats (min 2, max 4) | Editable |
 | Rounds | 5 (min 1, max 20) | Editable |
-| Format | Stud (3 darts, no re-throw) | Shown, locked |
+| Format | Stud (3 darts, no re-throw) | Rules card |
 | Chips | Off | Shown, locked |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws

@@ -11,6 +11,8 @@ import {
   pickChoice,
   targetsMarked,
 } from "@modules/game/neighbours.engine.module";
+import type { NeighboursV2Snapshot } from "@lib/types";
+import { getEngineFactory } from "@modules/game/engine.registry";
 import type {
   DartObservation,
   DartZoneKey,
@@ -196,5 +198,32 @@ describe("NeighboursEngine", () => {
 
   it("registers its factory for NEIGHBOURS_V1", () => {
     expect(neighboursEngineFactory.rulesetVersionKey).toBe("NEIGHBOURS_V1");
+  });
+});
+
+describe("neighbours V2, the bulls", () => {
+  const throwsAfterRedBull = (bulls: NeighboursV2Snapshot["bulls"]) => {
+    const engine = new NeighboursEngine({ ...TRIO, bulls });
+    engine.record(redBull([1, 2]));
+    return engine.state();
+  };
+
+  it("registers NEIGHBOURS_V2 beside V1", () => {
+    expect(getEngineFactory("NEIGHBOURS_V2")?.rulesetVersionKey).toBe(
+      "NEIGHBOURS_V2",
+    );
+  });
+
+  it("gives extra throws with its picks, or the picks alone", () => {
+    expect(throwsAfterRedBull("EXTRA_THROWS")).toMatchObject({
+      visitThrows: 5,
+      visitDarts: 1,
+    });
+    const picksOnly = throwsAfterRedBull("PICKS_ONLY");
+    expect(picksOnly).toMatchObject({ visitThrows: 3, visitDarts: 1 });
+    expect(picksOnly.seats[0]).toMatchObject({
+      numbers: [1, 2],
+      specials: ["RED_BULL"],
+    });
   });
 });

@@ -46,7 +46,6 @@ export function foldTennisDartsState(
 const tennisDartsSpec = tennisMatchSpec({
   rulesetVersionKey: "TENNIS_DARTS_V1",
   fold: foldTennisDartsState,
-  applyDart,
 });
 
 /** Tennis Darts engine (Pattern 18), hand-written on the dart engine shell. */

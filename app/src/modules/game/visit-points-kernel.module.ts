@@ -36,6 +36,30 @@ const INITIAL_VISIT_POINTS_SEAT: VisitPointsSeat = Object.freeze({
   scoringVisits: 0,
 });
 
+/** A turn's total: its dart sum, or its stored `totalScore` when it has no darts (a keypad visit). */
+const turnTotal = (turn: TurnFact): number =>
+  turn.darts.length === 0
+    ? turn.totalScore
+    : turn.darts.reduce((sum, dart) => sum + dart.score, 0);
+
+/** What a closing visit adds to its seat, with a voided or busted one booking nothing. */
+function visitBooking(
+  seat: VisitPointsSeat,
+  turn: TurnFact,
+  rules: VisitPointsRules,
+): { booked: number; voided: boolean; busted: boolean } {
+  if (rules.voids?.(turn.darts))
+    return { booked: 0, voided: true, busted: false };
+  const earned = rules.visitPoints
+    ? rules.visitPoints(turn.darts, seat.visits)
+    : rules.points(turnTotal(turn));
+  const reached = seat.points + earned;
+  const busted =
+    reached > (rules.goal ?? Infinity) ||
+    (rules.busts?.(reached, turn.darts) ?? false);
+  return { booked: busted ? 0 : earned, voided: false, busted };
+}
+
 /**
  * The Visit points kernel's one reducer (Pattern 18 §Rule-kernel families).
  * A turn's total is its dart sum, or its stored `totalScore` when it has no
@@ -43,8 +67,8 @@ const INITIAL_VISIT_POINTS_SEAT: VisitPointsSeat = Object.freeze({
  * when dartless, and adds `rules.points(total)` — or `rules.visitPoints` of
  * its darts and the seat's zero-based visit index; a shorter turn is the open
  * visit, counted in `openTotal`/`dartsInVisit` but not yet scored. A visit
- * `rules.voids` marks books nothing; one that would pass `rules.goal` is a
- * bust and books nothing.
+ * `rules.voids` marks books nothing; one that would pass `rules.goal`, or that
+ * `rules.busts` marks, is a bust and books nothing.
  */
 export function applyVisitPointsTurn(
   seat: VisitPointsSeat,
@@ -52,22 +76,12 @@ export function applyVisitPointsTurn(
   rules: VisitPointsRules,
 ): VisitPointsSeat {
   const darts = turn.darts.length;
-  const total =
-    darts === 0
-      ? turn.totalScore
-      : turn.darts.reduce((sum, dart) => sum + dart.score, 0);
+  const total = turnTotal(turn);
   const dartsThrown = seat.dartsThrown + darts;
   if (darts > 0 && darts < rules.dartsPerVisit && turn.completedAt === null) {
     return { ...seat, openTotal: total, dartsInVisit: darts, dartsThrown };
   }
-  const voided = rules.voids?.(turn.darts) ?? false;
-  const earned = voided
-    ? 0
-    : rules.visitPoints
-      ? rules.visitPoints(turn.darts, seat.visits)
-      : rules.points(total);
-  const busted = rules.goal !== undefined && seat.points + earned > rules.goal;
-  const booked = busted ? 0 : earned;
+  const { booked, voided, busted } = visitBooking(seat, turn, rules);
   return {
     visits: seat.visits + 1,
     points: seat.points + booked,
@@ -252,35 +266,12 @@ export function visitRaceVisitOpen(
 }
 
 /**
- * `DartGameSpec.wouldComplete` for a visit-race game: only the dart that
- * closes the active seat's open visit can end it, and `finishes` judges the
- * seat's total before the visit against the visit's darts.
+ * The outcome of a race to `target`: the first seat whose total reaches it
+ * wins at once and keeps the turn; until then the rota's seat is up. A game
+ * that must land on the target exactly busts any visit past it (`goal`), so no
+ * total ever exceeds it. Fives, Gotcha and Indy 500 fold to this shape.
  */
-export function visitRaceWouldComplete(
-  dartsPerVisit: number,
-  finishes: (seatTotal: number, visitDarts: readonly DartFact[]) => boolean,
-): (
-  state: VisitRaceState,
-  observation: DartObservation,
-  config: unknown,
-  open: TurnFact | null,
-) => boolean {
-  return (state, observation, _config, open) => {
-    const darts = closingVisitDarts(open, observation, dartsPerVisit);
-    if (state.status !== "IN_PROGRESS" || darts === null) return false;
-    const seat = state.seats.find(
-      (candidate) => candidate.participantRef === state.activeParticipantRef,
-    )!;
-    return finishes(seat.total, darts);
-  };
-}
-
-/**
- * The outcome of a race to exactly `target` on one `SHARED` stage: the first
- * seat whose total equals it wins at once and keeps the turn; until then the
- * rota's seat is up. Fives and Gotcha fold to this shape.
- */
-export function exactTargetRaceOutcome<
+export function targetRaceOutcome<
   TSeat extends { participantRef: string; sideKey: string; total: number },
 >(
   seats: TSeat[],
@@ -288,7 +279,7 @@ export function exactTargetRaceOutcome<
   facts: EngineFacts,
   seatFacts: readonly SeatFact[],
 ) {
-  const winner = seats.find((seat) => seat.total === target);
+  const winner = seats.find((seat) => seat.total >= target);
   return {
     activeParticipantRef:
       winner?.participantRef ??
@@ -423,15 +414,53 @@ export function roundsOutcome<TSeat extends RoundsSeat>(
   };
 }
 
+/**
+ * `roundsOutcome` with equal best totals played off: the seats level after
+ * `rounds` visits throw one extra visit each until a single one is best.
+ * `visitPoints` lists a seat's points per closed visit, extra visits included.
+ */
+export function extraRoundsOutcome<TSeat extends RoundsSeat>(
+  seats: readonly TSeat[],
+  facts: EngineFacts,
+  seatFacts: readonly SeatFact[],
+  rounds: number,
+  visitPoints: (seat: TSeat) => readonly number[],
+) {
+  const standing = playoffStanding(
+    {
+      visits: seats.map((seat) => seat.visits),
+      totals: seats.map((seat) =>
+        visitPoints(seat)
+          .slice(0, rounds)
+          .reduce((sum, points) => sum + points, 0),
+      ),
+      playoff: (seat, round) => visitPoints(seats[seat])[rounds + round],
+    },
+    rounds,
+    "HIGHEST",
+  );
+  return playoffOutcome(seats, facts, seatFacts, standing);
+}
+
+/** Whether a rounds game is playing off equal best totals: every regular round is thrown and the game goes on. */
+export function inExtraRounds(
+  state: { status: string; seats: readonly { visits: number }[] },
+  rounds: number,
+): boolean {
+  return (
+    state.status === "IN_PROGRESS" &&
+    state.seats.every((seat) => seat.visits >= rounds)
+  );
+}
+
 const ROUNDS_GAME_ENDED = endedRefusal("game has ended");
 
 /**
  * The shell hooks of a fixed-rounds game (Ace, Gold Hunt): darts are refused
- * once it ends, a visit is always `dartsPerVisit` darts, and the last dart
- * of the last seat's final round completes it.
+ * once it ends and a visit is always `dartsPerVisit` darts.
  */
 export function roundsVisitSpec<
-  TConfig extends { rounds: number },
+  TConfig,
   TState extends {
     status: string;
     activeParticipantRef: string;
@@ -439,10 +468,7 @@ export function roundsVisitSpec<
   },
 >(
   dartsPerVisit: number,
-): Pick<
-  DartGameSpec<TConfig, TState>,
-  "refusal" | "isVisitOpen" | "wouldComplete"
-> {
+): Pick<DartGameSpec<TConfig, TState>, "refusal" | "isVisitOpen"> {
   const isLive = (state: TState) => state.status === "IN_PROGRESS";
   return {
     refusal: (state) => (isLive(state) ? null : ROUNDS_GAME_ENDED),
@@ -450,16 +476,6 @@ export function roundsVisitSpec<
       isLive(state) &&
       turn.completedAt === null &&
       turn.darts.length < dartsPerVisit,
-    wouldComplete: (state, _observation, config, open) => {
-      if (!isLive(state)) return false;
-      if ((open?.darts.length ?? 0) !== dartsPerVisit - 1) return false;
-      return state.seats.every(
-        (seat) =>
-          seat.visits >=
-          config.rounds -
-            (seat.participantRef === state.activeParticipantRef ? 1 : 0),
-      );
-    },
   };
 }
 
@@ -503,6 +519,30 @@ export function playoffStanding(
   return { status: "COMPLETE", winner: tied[0], needs };
 }
 
+/** A playoff standing as a `PER_SEAT` game's outcome: the active seat is the next one still owed a visit. */
+function playoffOutcome(
+  seats: readonly RoundsSeat[],
+  facts: EngineFacts,
+  seatFacts: readonly SeatFact[],
+  standing: PlayoffStanding,
+) {
+  const active = activeSeat(
+    facts,
+    seatFacts,
+    "PER_SEAT",
+    completedByIndex(
+      seats,
+      seats.map((seat, index) => seat.visits >= standing.needs[index]),
+    ),
+  );
+  return {
+    activeParticipantRef: active.participantRef,
+    status: standing.status,
+    winningSideKey:
+      standing.winner === null ? null : seats[standing.winner].sideKey,
+  };
+}
+
 /**
  * Folds a `PER_SEAT` fixed-visits game with a tie playoff (Golf Darts,
  * Bowling Darts): each seat's own turns through `foldSeat`, the standing
@@ -520,20 +560,8 @@ export function foldPlayoffGame<TSeat extends SeatState & { visits: number }>(
 ) {
   const seats = foldEachSeat<TSeat>(facts, seatFacts, foldSeat);
   const standing = standingOf(seats);
-  const active = activeSeat(
-    facts,
-    seatFacts,
-    "PER_SEAT",
-    completedByIndex(
-      seats,
-      seats.map((seat, index) => seat.visits >= standing.needs[index]),
-    ),
-  );
   return {
-    activeParticipantRef: active.participantRef,
-    status: standing.status,
-    winningSideKey:
-      standing.winner === null ? null : seats[standing.winner].sideKey,
+    ...playoffOutcome(seats, facts, seatFacts, standing),
     playoff:
       seats.some((seat) => seat.visits > regular) ||
       standing.needs.some((owed) => owed > regular),

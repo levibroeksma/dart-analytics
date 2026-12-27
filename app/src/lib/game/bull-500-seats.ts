@@ -1,6 +1,5 @@
 import {
-  BULL_500_RULES,
-  BULL_500_TARGET,
+  BULL_500_DARTS_PER_VISIT,
   bull500Unlocked,
   bull500VisitPoints,
 } from "@modules/game/bull-500.engine.module";
@@ -18,7 +17,7 @@ function closedVisits(
   return turns.filter(
     (turn) =>
       turn.participantRef === participantRef &&
-      turn.darts.length >= BULL_500_RULES.dartsPerVisit,
+      turn.darts.length >= BULL_500_DARTS_PER_VISIT,
   );
 }
 
@@ -38,10 +37,13 @@ export function bull500UsefulUnlockRate(
   return `${Math.round((useful / closed.length) * 100)}%`;
 }
 
-/** A timed session's best run: the fewest visits to 500, or the highest total while none got there. */
-export function bull500BestRunLabel(runs: Bull500TimedRuns): string {
+/** A timed session's best run: the fewest visits to the target, or the highest total while none got there. */
+export function bull500BestRunLabel(
+  runs: Bull500TimedRuns,
+  target: number,
+): string {
   const { bestVisits, bestTotal } = runs;
-  if (bestVisits === null) return `${bestTotal} of ${BULL_500_TARGET}`;
+  if (bestVisits === null) return `${bestTotal} of ${target}`;
   return `${bestVisits} ${bestVisits === 1 ? "visit" : "visits"}`;
 }
 
@@ -49,6 +51,7 @@ export function bull500BestRunLabel(runs: Bull500TimedRuns): string {
 export function bull500SeatResult(
   seat: Bull500SeatState,
   turns: readonly TurnFact[],
+  target: number,
 ): Bull500SeatResult {
   return {
     participantRef: seat.participantRef,
@@ -59,22 +62,23 @@ export function bull500SeatResult(
     bestVisit: seat.bestVisit,
     usefulUnlockRate: bull500UsefulUnlockRate(turns, seat.participantRef),
     runs: seat.timed?.completed ?? null,
-    bestRun: seat.timed ? bull500BestRunLabel(seat.timed) : null,
+    bestRun: seat.timed ? bull500BestRunLabel(seat.timed, target) : null,
   };
 }
 
 /**
  * The last-visit tile text for a seat's last closed visit: `+80` when it
- * scored, `0` when a bull came too late or the darts missed the 20, `Locked`
+ * scored, `0` when a bull came too late or the darts missed the live numbers, `Locked`
  * when no bull was hit; `—` before a first visit.
  */
 export function bull500LastVisitLabel(
   turns: readonly TurnFact[],
   participantRef: string,
+  liveNumbers: readonly number[],
 ): string {
   const last = closedVisits(turns, participantRef).at(-1);
   if (!last) return "—";
-  const points = bull500VisitPoints(last.darts);
+  const points = bull500VisitPoints(last.darts, liveNumbers);
   if (points > 0) return `+${points}`;
   return bull500Unlocked(last.darts) ? "0" : "Locked";
 }

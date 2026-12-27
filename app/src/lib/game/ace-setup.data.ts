@@ -1,55 +1,20 @@
-import {
-  clampRoundCount,
-  createPresetSetupController,
-} from "@lib/game/setup-controller";
+import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
 import { mintAceDrawSeed } from "@lib/game/ace-seats";
-import { ACE_ROUNDS_MAX, ACE_ROUNDS_MIN } from "@lib/game/rulesets/types";
+import { ACE_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { AceSetupContext } from "@lib/types";
 
-const DEFAULT_ROUNDS = 8;
-
-function clampRounds(value: unknown): number {
-  return clampRoundCount(value, ACE_ROUNDS_MIN, ACE_ROUNDS_MAX, DEFAULT_ROUNDS);
-}
-
 /**
- * Ace setup controller: the preset controller plus the round count. The
- * draw seed is minted at Start and sent with `rounds` as the config
- * overrides, since the preset carries no seed. Start needs a guest seated;
- * `start` is a no-op while blocked.
+ * Ace setup controller: the round count and the equal-totals rule. The draw
+ * seed is minted at Start and sent beside them, since the preset carries
+ * none. Start needs a guest seated.
  */
 export function aceSetup() {
-  const base = createPresetSetupController<AceSetupContext>({
+  return createGuestRequiredSetupController<AceSetupContext>({
     gameTypeKey: "ACE",
-    rulesetVersionKey: "ACE_V1",
+    rulesetVersionKey: "ACE_V2",
+    settings: ACE_DEFAULTS,
     playHref: "/games/ace/play",
     label: "Ace",
-    configOverrides: (ctx) => ({
-      rounds: clampRounds(ctx.rounds),
-      drawSeed: mintAceDrawSeed(),
-    }),
+    configOverrides: () => ({ draw_seed: mintAceDrawSeed() }),
   });
-
-  return {
-    ...base,
-    rounds: DEFAULT_ROUNDS,
-
-    /** Loads the presets, then takes the preset's round count as the starting value. */
-    async init(this: AceSetupContext) {
-      await base.init.call(this);
-      const configured = (
-        this.presets[0]?.configuration as { rounds?: unknown } | undefined
-      )?.rounds;
-      this.rounds = clampRounds(configured);
-    },
-
-    canStart(this: AceSetupContext) {
-      return this.guests.length > 0;
-    },
-
-    async start(this: AceSetupContext) {
-      if (!this.canStart()) return;
-      await base.start.call(this);
-    },
-  };
 }

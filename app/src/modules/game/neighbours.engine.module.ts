@@ -1,8 +1,10 @@
-import type { NeighboursSnapshot, Seated } from "@lib/types";
+import { NEIGHBOURS_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { NeighboursEngineConfig } from "@lib/types";
 import { BOARD_ORDER } from "./board-progression.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { dartWalkSpec, walkDarts } from "./dart-walk.module";
 import { registerEngineFactory } from "./engine.registry";
@@ -16,6 +18,10 @@ import type {
 
 /** Throws a visit starts with (`neighbours.md` §Visit). */
 const DARTS_PER_VISIT = 3;
+
+/** Whether a bull adds throws to its visit: V1 plays the defaults. */
+const bullsAddThrows = (config: NeighboursEngineConfig): boolean =>
+  ({ ...NEIGHBOURS_DEFAULTS, ...config }).bulls === "EXTRA_THROWS";
 
 /** Targets on a full scorecard: 1-20, Red Bull, Green Bull and Triple 20 (§Objective). */
 export const NEIGHBOURS_TARGETS = 23;
@@ -115,7 +121,7 @@ function markNumber(seat: NeighboursSeatState, dart: DartObservation): void {
     neighboursOf(number).forEach((n) => mark(seat, n));
 }
 
-/** Marks one dart's targets on a seat's card and returns the extra throws it earns (a bull's); counts the dart. */
+/** Marks one dart's targets on a seat's card and returns the extra throws a bull is worth; counts the dart. */
 function scoreDart(seat: NeighboursSeatState, dart: DartObservation): number {
   seat.darts += 1;
   const bull = BULLS[dart.hitZoneKey];
@@ -144,10 +150,15 @@ export function neighboursMarkingDarts(
   });
 }
 
-/** One dart: marks on the thrower's card; a bull adds throws to the visit; the 23rd target ends the game at once; the visit passes once its throws are used. */
-function applyDart(state: NeighboursState, dart: DartObservation): void {
+/** One dart: marks on the thrower's card; with `addThrows` a bull adds throws to the visit; the 23rd target ends the game at once; the visit passes once its throws are used. */
+function applyDart(
+  state: NeighboursState,
+  dart: DartObservation,
+  addThrows: boolean,
+): void {
   const seat = state.seats[state.thrower];
-  state.visitThrows += scoreDart(seat, dart);
+  const extra = scoreDart(seat, dart);
+  if (addThrows) state.visitThrows += extra;
   if (targetsMarked(seat) === NEIGHBOURS_TARGETS) {
     seat.won = true;
     state.status = "COMPLETE";
@@ -162,7 +173,7 @@ function applyDart(state: NeighboursState, dart: DartObservation): void {
 }
 
 const freshSeat = (
-  seat: Seated<NeighboursSnapshot>["seats"][number],
+  seat: NeighboursEngineConfig["seats"][number],
 ): NeighboursSeatState => ({
   participantRef: seat.participantRef,
   sideKey: seat.sideKey,
@@ -175,8 +186,9 @@ const freshSeat = (
 /** Folds the fact log into Neighbours's state: every dart in throw order, the seats taking visits in setup order from seat 1. */
 export function foldNeighboursState(
   facts: EngineFacts,
-  config: Seated<NeighboursSnapshot>,
+  config: NeighboursEngineConfig,
 ): NeighboursState {
+  const addThrows = bullsAddThrows(config);
   return walkDarts<NeighboursState>(
     {
       activeParticipantRef: "",
@@ -188,7 +200,7 @@ export function foldNeighboursState(
       seats: config.seats.map(freshSeat),
     },
     facts,
-    applyDart,
+    (state, dart) => applyDart(state, dart, addThrows),
     (each) => each.thrower,
   );
 }
@@ -199,13 +211,10 @@ export function foldNeighboursState(
  * three throws plus bull extras, a dart's picks ride on it, and the game ends
  * on the 23rd target.
  */
-const neighboursSpec = dartWalkSpec<
-  Seated<NeighboursSnapshot>,
-  NeighboursState
->({
+const neighboursSpec = dartWalkSpec<NeighboursEngineConfig, NeighboursState>({
   rulesetVersionKey: "NEIGHBOURS_V1",
+  rulesetVersionKeys: ["NEIGHBOURS_V2"],
   fold: foldNeighboursState,
-  applyDart,
 });
 
 /** Neighbours engine (Pattern 18), hand-written on the dart engine shell. */
@@ -217,3 +226,4 @@ export const neighboursEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(neighboursEngineFactory);
+registerLaterVersions(neighboursSpec, NeighboursEngine);
