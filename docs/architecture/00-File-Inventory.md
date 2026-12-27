@@ -1304,7 +1304,7 @@ Registered for discoverability — regenerate committed outputs via `npm run ico
 | `decisions/frontend/architecture/` | 33 records — layering, folder structure, suffix, barrel, type import, error mapping, API client, aliases | canonical | ~1.6k |
 | `decisions/frontend/astro/` | 31 records — .astro, component, prerender, routing, layout, cn(), props, frontmatter, PWA, manifest, icon, safe-area | canonical | ~1.4k |
 | `decisions/frontend/alpine/` | 49 records — Alpine, stores, state, persist, recovery, x-data, x-show, outbox | canonical | ~2.3k |
-| `decisions/frontend/style/` | 52 records — style, CSS, token, Tailwind, primitive, typography, spacing, glass, surface, dark mode, motion | canonical | ~2.3k |
+| `decisions/frontend/style/` | 52 records — style, CSS, token, Tailwind, primitive, typography, spacing, glass, surface, dark mode, motion | canonical | ~2.9k |
 | `decisions/context-system/` | 80 records — docs, context map, CLAUDE.md, skill, gate, check script, knowledge graph, CI, deploy, Prettier, husky, worktrees, decision records | canonical | ~3.7k |
 
 ---

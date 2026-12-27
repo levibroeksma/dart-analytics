@@ -30,9 +30,9 @@ import { cn } from "@client/cn";
   {...props}
 >
   <template x-if="visible()">
-    <div class="deck-top-card flex items-center gap-2 rounded-2xl py-3.5 pr-3.5 pl-4 phone-wide:py-2.5">
-      <div class="flex min-w-0 flex-1 flex-col gap-1 phone-wide:flex-row phone-wide:flex-wrap phone-wide:items-baseline phone-wide:gap-x-3">
-        <span class="font-mono text-eyebrow font-semibold phone-wide:basis-full">
+    <div class="deck-top-card flex items-center gap-2 rounded-2xl py-3.5 pr-3.5 pl-4 tablet:h-19 tablet:py-0 tablet:pr-4 tablet:pl-5 phone-wide:py-2.5">
+      <div class="flex min-w-0 flex-1 flex-col gap-1 tablet:flex-row tablet:flex-wrap tablet:items-baseline tablet:gap-x-3 phone-wide:flex-row phone-wide:flex-wrap phone-wide:items-baseline phone-wide:gap-x-3">
+        <span class="font-mono text-eyebrow font-semibold tablet:basis-full phone-wide:basis-full">
           {" "}
           IN PROGRESS{" "}
         </span>
@@ -41,7 +41,7 @@ import { cn } from "@client/cn";
           x-text="top().title"
         ></span>
         <span
-          class="text-xs font-medium text-accent-foreground-muted"
+          class="text-xs font-medium text-accent-foreground-muted tablet:text-body-sm"
           x-text="top().local ? top().detail : 'Progress is on another device'"
         ></span>
       </div>

@@ -1,0 +1,37 @@
+---
+/**
+ * The glass card around a list of `CatalogRow`s. On a tablet and on a phone on
+ * its side it becomes one card per column, side by side: the rows run left to
+ * right, then down, and a list shorter than the columns shows only the cards
+ * it needs. Leftover attributes (e.g. `x-show`) go on the list.
+ * @param {string} [class] Extra classes for the list
+ * @slot default The rows
+ */
+interface Props {
+  class?: string;
+  [key: string]: unknown;
+}
+
+// Props
+const { class: classNameProp, ...props }: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const className = cn("catalog-rows", classNameProp);
+const columns = [0, 1, 2];
+---
+
+<div
+  class={className}
+  {...props}
+>
+  {columns.map(() => (
+    <span
+      class="catalog-column"
+      aria-hidden="true"
+    />
+  ))}
+  <slot />
+</div>
