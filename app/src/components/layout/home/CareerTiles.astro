@@ -17,7 +17,7 @@ import { cn } from "@client/cn";
 
 // Styles
 const className = cn(
-  "grid grid-cols-3 gap-2 tablet:grid-cols-1 tablet:gap-3 phone-wide:grid-cols-1",
+  "grid grid-cols-3 gap-2 tablet:grid-cols-1 tablet:gap-3 phone-wide:gap-3",
   classNameProp,
 );
 const skeleton =
@@ -29,7 +29,7 @@ const skeleton =
     x-for="tile in careerTiles"
     :key="tile.key"
   >
-    <div class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5 tablet:justify-between tablet:px-5 tablet:py-4.5 phone-wide:grid phone-wide:grid-cols-tile phone-wide:content-center phone-wide:items-center phone-wide:gap-x-3 phone-wide:gap-y-0.5 phone-wide:px-4 phone-wide:py-1">
+    <div class="glass flex flex-col gap-2 rounded-xl px-3 py-3.5 tablet:justify-between tablet:px-5 tablet:py-4.5 phone-wide:grid phone-wide:grid-cols-tile phone-wide:content-center phone-wide:items-center phone-wide:gap-x-3 phone-wide:gap-y-0.5 phone-wide:px-4 phone-wide:py-3">
       <span
         class="truncate font-mono text-eyebrow font-semibold text-muted-foreground tablet:text-eyebrow-lg"
         x-text="tile.key"
