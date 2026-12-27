@@ -8,24 +8,36 @@ import Badge from "@components/ui/Badge.astro";
 import Button from "@components/forms/Button.astro";
 import GameCard from "@components/layout/games/GameCard.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import ScheduleBrowser from "@components/layout/training/schedules/ScheduleBrowser.astro";
 ---
 
-<AppLayout title="Schedules">
+<AppLayout
+  title="Schedules"
+  phoneWide
+>
   <div
-    class="p-4 space-y-4"
+    class="p-4 space-y-4 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:phone-panes phone-wide:gap-3 phone-wide:space-y-0 phone-wide:px-beside-menu phone-wide:pt-1.5 phone-wide:pb-1"
     x-data="schedulesIndex()"
   >
     <PageHeader
       backHref="/training"
       backLabel="Back to training"
       title="Schedules"
+      class="phone-wide:gap-3 phone-wide:py-0 phone-wide:*:text-left phone-wide:*:text-xl"
     />
-    <ErrorAlert />
+    <a
+      href="/training/schedules/new"
+      class="glass-button hidden h-10 items-center justify-self-end rounded-button px-4.5 text-sm font-semibold text-foreground phone-wide:flex"
+    >
+      New schedule
+    </a>
+    <ErrorAlert class="phone-wide:z-10 phone-wide:col-start-1 phone-wide:row-start-3 phone-wide:bg-surface" />
+    <ScheduleBrowser />
     <template
       x-for="schedule in schedules"
       :key="schedule.scheduleId"
     >
-      <CardWrapper class="flex-row justify-between items-center gap-4 glass">
+      <CardWrapper class="flex-row justify-between items-center gap-4 glass phone-wide:hidden">
         <div class="flex flex-col gap-0.5">
           <div class="flex items-center gap-2">
             <a
@@ -66,10 +78,12 @@ import ErrorAlert from "@components/ui/ErrorAlert.astro";
         />
       </CardWrapper>
     </template>
-    <GameCard
-      href="/training/schedules/new"
-      title="New schedule"
-      caption="Assign a routine — or rest — to each day of the week"
-    />
+    <div class="phone-wide:hidden">
+      <GameCard
+        href="/training/schedules/new"
+        title="New schedule"
+        caption="Assign a routine — or rest — to each day of the week"
+      />
+    </div>
   </div>
 </AppLayout>

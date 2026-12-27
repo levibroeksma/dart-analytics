@@ -8,6 +8,7 @@ import { listRoutines } from "@client/api/routines";
 import { SessionApiError } from "@client/api/sessions";
 import { isoWeekday, weekdayNames } from "./today";
 import { formatScheduleIssues } from "./schedule-issues";
+import { scheduleWeekMethods } from "./schedule-week";
 import type { RoutineSummaryData, ScheduleData } from "@client/api/types";
 import type { MyScheduleFormContext, ScheduleEditorRow } from "./types";
 
@@ -30,6 +31,8 @@ function rowsFor(schedule: ScheduleData | null): ScheduleEditorRow[] {
 
 /** `myScheduleForm`'s methods; each reads its instance through `this`. */
 const myScheduleFormMethods = {
+  ...scheduleWeekMethods,
+
   async init(this: MyScheduleFormContext) {
     this.loading = true;
     this.error = "";
@@ -61,39 +64,6 @@ const myScheduleFormMethods = {
 
   dayInitial(index: number): string {
     return (WEEKDAY_LABELS[index] ?? "").charAt(0).toLowerCase();
-  },
-
-  dayLabel(index: number): string {
-    return WEEKDAY_LABELS[index] ?? "";
-  },
-
-  selectedDayLabel(this: MyScheduleFormContext): string {
-    return this.dayLabel(this.selectedIndex);
-  },
-
-  selectDay(this: MyScheduleFormContext, index: number) {
-    this.selectedIndex = index;
-  },
-
-  hasRoutine(this: MyScheduleFormContext, index: number): boolean {
-    return Boolean(this.rows[index]?.routineTemplateId);
-  },
-
-  isRoutineSelected(
-    this: MyScheduleFormContext,
-    routine: RoutineSummaryData,
-  ): boolean {
-    return (
-      this.rows[this.selectedIndex]?.routineTemplateId === routine.routineId
-    );
-  },
-
-  toggleRoutine(this: MyScheduleFormContext, routine: RoutineSummaryData) {
-    const row = this.rows[this.selectedIndex];
-    if (!row) return;
-    row.routineTemplateId = this.isRoutineSelected(routine)
-      ? null
-      : routine.routineId;
   },
 
   canSave(this: MyScheduleFormContext): boolean {

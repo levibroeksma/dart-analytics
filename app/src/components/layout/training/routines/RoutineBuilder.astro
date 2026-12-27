@@ -17,61 +17,156 @@
  *
  * `onCancel` defaults to the page flow's `cancel()` (navigate away); a modal
  * host passes an expression that resets the form and closes the panel.
+ *
+ * On a phone on its side the parts land in a two-column grid: this component's
+ * own (`builder-panes`), or with `titled` the host's (`builder-panes-titled`),
+ * whose first row on the left holds the title.
+ * @param {string} [onCancel="cancel()"] Alpine statement run by Cancel
+ * @param {boolean} [titled=false] The host is the grid and has a title row
  */
 interface Props {
   onCancel?: string;
+  titled?: boolean;
 }
 
 // Props
-const { onCancel = "cancel()" }: Props = Astro.props;
+const { onCancel = "cancel()", titled = false }: Props = Astro.props;
 
 // Components
 import Input from "@components/forms/Input.astro";
 import Button from "@components/forms/Button.astro";
 import SheetActions from "@components/ui/SheetActions.astro";
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
+import LoadingBar from "@components/ui/LoadingBar.astro";
 import RoutineStepRow from "./RoutineStepRow.astro";
 import ExercisePicker from "./ExercisePicker.astro";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Styles
+const rootClass = cn(
+  "flex shrink-0 flex-col gap-3.5",
+  titled
+    ? "phone-wide:contents"
+    : "phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:builder-panes phone-wide:pb-1",
+);
+const rows = titled
+  ? {
+      fields: "phone-wide:row-start-2",
+      steps: "phone-wide:row-start-3",
+      issues: "phone-wide:row-start-4",
+      totals: "phone-wide:row-start-5",
+    }
+  : {
+      fields: "phone-wide:row-start-1",
+      steps: "phone-wide:row-start-2",
+      issues: "phone-wide:row-start-3",
+      totals: "phone-wide:row-start-4",
+    };
+const fieldClass =
+  "field-inset h-13 rounded-2xl border-0 placeholder:text-placeholder phone-wide:h-11 phone-wide:px-3.5 phone-wide:text-sm phone-wide:text-ellipsis";
+const actionClass = "phone-wide:h-11";
+
+// Data
+const filling = "loading && mode === 'edit'";
+const fieldAttrs = {
+  ":class": `${filling} && 'phone-wide:placeholder:text-transparent'`,
+};
+const placeholders = ["w-24", "w-32", "w-28", "w-24"];
 ---
 
-<div class="flex shrink-0 flex-col gap-3.5">
-  <ErrorAlert />
-  <div class="flex flex-col gap-2">
-    <Input
-      name="routine-name"
-      placeholder="Routine name"
-      :maxlength="maxNameLength"
-      x-model="name"
-      @input="clearServerIssues()"
-      class="field-inset h-13 rounded-2xl border-0 placeholder:text-placeholder"
-    />
-    <Input
-      name="routine-description"
-      placeholder="Description (optional)"
-      :maxlength="maxDescriptionLength"
-      x-model="description"
-      @input="clearServerIssues()"
-      class="field-inset h-13 rounded-2xl border-0 placeholder:text-placeholder"
-    />
+<div class={rootClass}>
+  <ErrorAlert
+    class={cn(
+      "phone-wide:z-10 phone-wide:col-start-1 phone-wide:self-end phone-wide:bg-surface",
+      rows.steps,
+    )}
+  />
+  <div
+    class={cn(
+      "flex flex-col gap-2 phone-wide:col-start-1 phone-wide:grid phone-wide:builder-fields",
+      rows.fields,
+    )}
+  >
+    <div class="relative">
+      <Input
+        name="routine-name"
+        placeholder="Routine name"
+        :maxlength="maxNameLength"
+        x-model="name"
+        @input="clearServerIssues()"
+        class={fieldClass}
+        {...fieldAttrs}
+      />
+      <LoadingBar
+        class="pointer-events-none absolute inset-y-0 left-3.5 my-auto hidden h-3.5 w-32 max-w-3/5 phone-wide:block"
+        showExpr={filling}
+      />
+    </div>
+    <div class="relative">
+      <Input
+        name="routine-description"
+        placeholder="Description (optional)"
+        :maxlength="maxDescriptionLength"
+        x-model="description"
+        @input="clearServerIssues()"
+        class={fieldClass}
+        {...fieldAttrs}
+      />
+      <LoadingBar
+        class="pointer-events-none absolute inset-y-0 left-3.5 my-auto hidden h-3.5 w-24 max-w-3/5 phone-wide:block"
+        showExpr={filling}
+      />
+    </div>
   </div>
 
-  <section class="flex flex-col gap-2.5">
+  <section
+    class={cn(
+      "flex flex-col gap-2.5 phone-wide:col-start-1 phone-wide:min-h-0 phone-wide:gap-1.5",
+      rows.steps,
+    )}
+  >
     <div class="flex items-center justify-between px-1">
       <h2 class="font-display text-control text-foreground">Steps</h2>
       <span
         class="font-mono text-eyebrow font-semibold uppercase text-muted"
+        :class={`${filling} && 'phone-wide:hidden'`}
         x-text="`${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`"
       ></span>
+      <LoadingBar
+        class="hidden h-3 w-12 phone-wide:block"
+        showExpr={filling}
+      />
     </div>
     <p
       class="flex h-13 items-center rounded-2xl border border-dashed border-white/15 px-4 text-sm text-muted"
+      :class={`${filling} && 'phone-wide:hidden'`}
       x-show="steps.length === 0"
       x-cloak
     >
-      No steps yet — add an exercise below.
+      <span class="phone-wide:hidden">
+        No steps yet — add an exercise below.
+      </span>
+      <span class="hidden phone-wide:inline">
+        No steps yet. Add an exercise.
+      </span>
     </p>
+    <ul
+      class="hidden min-h-0 flex-col gap-1.5 overflow-hidden phone-wide:flex"
+      x-show={filling}
+      x-cloak
+      aria-hidden="true"
+    >
+      {placeholders.map((width) => (
+        <li class="glass-button flex h-11 shrink-0 items-center justify-between rounded-2xl px-4">
+          <div class={cn("h-3.5 animate-pulse rounded bg-white/12", width)} />
+          <div class="h-6 w-17 animate-pulse rounded-full bg-white/12" />
+        </li>
+      ))}
+    </ul>
     <ol
-      class="space-y-2"
+      class="space-y-2 phone-wide:min-h-0 phone-wide:space-y-1.5 phone-wide:overflow-y-auto phone-wide:rounded-2xl"
       x-sort="moveStep($item, $position)"
       x-sort:config="{ animation: 150 }"
     >
@@ -91,24 +186,34 @@ import ExercisePicker from "./ExercisePicker.astro";
 
   <ExercisePicker />
 
-  <div class="flex flex-col gap-2">
-    <div class="inset-well flex h-13 items-center justify-between gap-3 rounded-2xl px-4">
+  <div class="flex flex-col gap-2 phone-wide:contents">
+    <div
+      class={cn(
+        "inset-well flex h-13 items-center justify-between gap-3 rounded-2xl px-4 phone-wide:col-start-1 phone-wide:h-11 phone-wide:w-31 phone-wide:px-3.5",
+        rows.totals,
+      )}
+    >
       <span class="flex flex-col gap-1">
         <span class="font-mono text-eyebrow font-semibold uppercase text-muted">
           Total
         </span>
         <span
-          class="text-xs text-muted"
+          class="text-xs text-muted phone-wide:hidden"
           x-text="`Runs ${minMinutes}–${maxMinutes} minutes`"
         ></span>
       </span>
       <span
-        class="font-display text-lg leading-none tabular-nums text-foreground"
+        class="font-display text-lg leading-none tabular-nums text-foreground phone-wide:text-sm phone-wide:text-nowrap"
+        :class={`${filling} && 'phone-wide:hidden'`}
         x-text="`${totalMinutes()} min`"
       ></span>
+      <LoadingBar
+        class="hidden h-3.5 w-12 phone-wide:block"
+        showExpr={filling}
+      />
     </div>
     <ul
-      class="text-xs text-error"
+      class={cn("text-xs text-error phone-wide:col-start-1", rows.issues)}
       x-show="attemptedSave && (durationIssues().length > 0 || serverIssues.length > 0)"
       x-cloak
     >
@@ -120,11 +225,17 @@ import ExercisePicker from "./ExercisePicker.astro";
       </template>
     </ul>
   </div>
-  <SheetActions>
+  <SheetActions
+    class={cn(
+      "phone-wide:col-start-1 phone-wide:ml-33 phone-wide:w-auto",
+      rows.totals,
+    )}
+  >
     <Button
       title="Cancel"
       variant="sheet-muted"
       grow
+      class={actionClass}
       loadingExpr="false"
       x-on:click={onCancel}
     />
@@ -132,6 +243,7 @@ import ExercisePicker from "./ExercisePicker.astro";
       title="Save"
       variant="sheet-raised"
       grow
+      class={actionClass}
       :disabled="saveDisabled()"
       loadingExpr="saving"
       @click="save()"

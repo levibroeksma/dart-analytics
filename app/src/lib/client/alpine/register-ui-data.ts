@@ -9,6 +9,7 @@ import { heatmapCanvas } from "@lib/ui/heatmap-canvas.data";
 import { growingCard } from "@lib/ui/growing-card.data";
 import { stepperData } from "@lib/ui/stepper.data";
 import { rangeSliderData } from "@lib/ui/range-slider.data";
+import { rulesCard } from "@lib/ui/rules-card.data";
 import { slideToStartData } from "@lib/ui/slide-to-start.data";
 import { seatMorph } from "@lib/ui/seat-morph.data";
 import { scoreTween } from "@lib/ui/score-tween.data";
@@ -35,6 +36,7 @@ export function registerUiData(Alpine: Alpine) {
   Alpine.data("growingCard", growingCard);
   Alpine.data("stepper", stepperData);
   Alpine.data("rangeSlider", rangeSliderData);
+  Alpine.data("rulesCard", rulesCard);
   Alpine.data("slideToStart", slideToStartData);
   Alpine.data("seatMorph", seatMorph);
   Alpine.data("scoreTween", scoreTween);

@@ -22,9 +22,15 @@ import AppLayout from "@layouts/AppLayout.astro";
 import ContinueSessionModal from "@components/layout/games/ContinueSessionModal.astro";
 ---
 
-<AppLayout title={`${title} — Setup`}>
+<AppLayout
+  title={`${title} — Setup`}
+  phoneWide
+>
   <div
-    class={cn("p-4", classNameProp as string)}
+    class={cn(
+      "p-4 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:px-beside-menu phone-wide:py-0",
+      classNameProp as string,
+    )}
     {...props}
   >
     <template x-if="showActiveSessionModal && activeSession">

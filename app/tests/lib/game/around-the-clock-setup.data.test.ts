@@ -673,18 +673,14 @@ describe("aroundTheClockSetup Nine Lives", () => {
     expect(setup.lives).toBe(false);
   });
 
-  it.each([
-    ["?lives=3", true],
-    ["?lives=2", false],
-    ["", false],
-  ])("init reads %s", async (query, expected) => {
-    history.replaceState(null, "", `/games/around-the-clock/setup${query}`);
+  it("starts with lives off, whatever the query says", async () => {
+    history.replaceState(null, "", "/games/around-the-clock/setup?lives=3");
     vi.mocked(presetsApi.fetchConfigurationPresets).mockResolvedValue([
       STANDARD_PRESET,
     ]);
     vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
     const setup = createSetup();
     await setup.init();
-    expect(setup.lives).toBe(expected);
+    expect(setup.lives).toBe(false);
   });
 });

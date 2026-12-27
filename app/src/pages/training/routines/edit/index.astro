@@ -7,15 +7,19 @@ import ExerciseFilterSheet from "@components/layout/training/routines/ExerciseFi
 import RoutineBuilder from "@components/layout/training/routines/RoutineBuilder.astro";
 ---
 
-<AppLayout title="Edit routine">
+<AppLayout
+  title="Edit routine"
+  phoneWide
+>
   <div
-    class="p-4 space-y-4"
+    class="p-4 space-y-4 phone-wide:space-y-0 phone-wide:flex phone-wide:min-h-0 phone-wide:flex-1 phone-wide:flex-col phone-wide:px-beside-menu phone-wide:py-0"
     x-data="routineBuilder('edit')"
   >
     <PageHeader
       backHref="/training"
       backLabel="Back to training"
       title="Edit routine"
+      class="phone-wide:pt-1.5"
     />
     <RoutineBuilder />
     <ExerciseFilterSheet />

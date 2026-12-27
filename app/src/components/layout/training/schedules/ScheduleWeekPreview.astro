@@ -1,0 +1,46 @@
+---
+/**
+ * The week of the schedule picked in `ScheduleBrowser`: seven rows with day,
+ * routine or Rest, and minutes, loading blocks until the week is there.
+ */
+import LoadingBar from "@components/ui/LoadingBar.astro";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Data
+const placeholders = ["w-32", "w-28", "w-24", "w-32", "w-28", "w-36", "w-28"];
+---
+
+<ul class="flex min-h-0 flex-1 flex-col">
+  {placeholders.map((width, index) => (
+    <li class="flex min-h-0 flex-1 items-center gap-2 border-b border-white/5 text-body-sm font-semibold">
+      <span
+        class="w-9 shrink-0"
+        :class={`entryOn(${index}) || !weekLoaded() ? 'text-foreground' : 'text-muted-foreground'`}
+        x-text={`dayLabel(${index}).slice(0, 3)`}
+      ></span>
+      <span
+        class="min-w-0 flex-1 truncate"
+        :class={`entryOn(${index}) ? 'text-foreground' : 'text-muted-foreground'`}
+        x-show="weekLoaded()"
+        x-cloak
+        x-text={`entryOn(${index})?.routineName ?? 'Rest'`}
+      ></span>
+      <span
+        class="shrink-0 font-mono text-eyebrow uppercase text-muted-foreground"
+        x-show={`entryOn(${index})`}
+        x-cloak
+        x-text={`\`\${entryOn(${index})?.routineMinutes} min\``}
+      ></span>
+      <LoadingBar
+        class={cn("h-3.5", width)}
+        showExpr="!weekLoaded()"
+      />
+      <LoadingBar
+        class="ml-auto h-2.5 w-12"
+        showExpr="!weekLoaded()"
+      />
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,68 @@
+---
+/**
+ * The picked weekday and the routine for it. Reads a scope with
+ * `scheduleWeekMethods`. On a phone on its side the list scrolls by itself,
+ * starts with Rest, opens on the day's routine and shows loading blocks.
+ * @param {string} [shownExpr] Alpine expression, true while the list is on screen (default `true`)
+ * @param {string} [class] Extra classes
+ */
+interface Props {
+  shownExpr?: string;
+  class?: string;
+}
+
+// Props
+const { shownExpr = "true", class: classNameProp }: Props = Astro.props;
+
+// Components
+import RoutineOption from "./RoutineOption.astro";
+import RoutineOptionsLoading from "./RoutineOptionsLoading.astro";
+import ScheduleDayHeading from "./ScheduleDayHeading.astro";
+
+// Lib
+import { cn } from "@client/cn";
+---
+
+<section
+  class={cn(
+    "flex flex-col gap-2.5 phone-wide:min-h-0 phone-wide:gap-2",
+    classNameProp,
+  )}
+>
+  <ScheduleDayHeading />
+  <ul
+    class="flex flex-col gap-2 phone-wide:min-h-0 phone-wide:flex-1 phone-wide:gap-1.5 phone-wide:overflow-y-auto phone-wide:pb-3"
+    x-ref="routineList"
+    x-effect={`${shownExpr} && !loading && showPicked($refs.routineList, selectedIndex)`}
+  >
+    <li
+      class="hidden phone-wide:block"
+      x-show="!loading"
+      x-cloak
+    >
+      <RoutineOption
+        selectedExpr="!hasRoutine(selectedIndex)"
+        nameExpr="'Rest'"
+        detailExpr="'No training'"
+        onSelect="restDay()"
+      />
+    </li>
+    <template
+      x-for="routine in routines"
+      :key="routine.routineId"
+    >
+      <li
+        x-show="!loading"
+        x-cloak
+      >
+        <RoutineOption
+          selectedExpr="isRoutineSelected(routine)"
+          nameExpr="routine.routineName"
+          detailExpr="`${routine.totalMinutes} min · ${routine.stepCount} ${routine.stepCount === 1 ? 'step' : 'steps'}`"
+          onSelect="toggleRoutine(routine)"
+        />
+      </li>
+    </template>
+    <RoutineOptionsLoading />
+  </ul>
+</section>

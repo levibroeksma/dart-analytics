@@ -1,0 +1,54 @@
+---
+/**
+ * One choice in a day's routine list: name, a line of details and a check
+ * circle, filled while the choice is the day's own.
+ * @param {string} selectedExpr Alpine expression, true while this is the day's choice
+ * @param {string} nameExpr Alpine expression for the name
+ * @param {string} detailExpr Alpine expression for the line under it
+ * @param {string} onSelect Alpine statement run on a tap
+ */
+interface Props {
+  selectedExpr: string;
+  nameExpr: string;
+  detailExpr: string;
+  onSelect: string;
+}
+
+// Props
+const { selectedExpr, nameExpr, detailExpr, onSelect }: Props = Astro.props;
+
+// Icons
+import CheckIcon from "@icons/check.svg";
+---
+
+<button
+  type="button"
+  class="flex h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 text-left phone-wide:h-12 phone-wide:px-3.5"
+  :class={`${selectedExpr} ? 'picked' : 'inset-well'`}
+  :aria-pressed={selectedExpr}
+  @click={onSelect}
+>
+  <span class="flex min-w-0 flex-col gap-1 phone-wide:gap-0.5">
+    <span
+      class="truncate font-display text-sm phone-wide:font-sans phone-wide:font-semibold"
+      :class={`${selectedExpr} ? 'text-foreground' : 'text-soft-foreground'`}
+      x-text={nameExpr}
+    ></span>
+    <span
+      class="font-mono text-eyebrow font-semibold uppercase text-muted"
+      x-text={detailExpr}
+    ></span>
+  </span>
+  <span
+    class="flex size-6 shrink-0 items-center justify-center rounded-full phone-wide:size-5"
+    :class={`${selectedExpr} ? 'bg-accent text-accent-foreground' : 'border-medium border-white/20'`}
+  >
+    <span
+      class="flex"
+      x-show={selectedExpr}
+      x-cloak
+    >
+      <CheckIcon class="size-3.5 phone-wide:size-3" />
+    </span>
+  </span>
+</button>

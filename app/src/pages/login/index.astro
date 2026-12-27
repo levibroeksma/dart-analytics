@@ -12,29 +12,40 @@ import { cn } from "@client/cn";
 
 // Styles
 const formClass = "flex flex-col gap-2";
+const paneClass =
+  "phone-wide:col-span-6 phone-wide:col-start-6 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:self-center";
+const stepClass = cn(formClass, "phone-wide:contents");
+const fieldsClass = cn(
+  "contents phone-wide:flex phone-wide:flex-col phone-wide:gap-2",
+  paneClass,
+);
 const eyebrowClass = cn(
   "px-0.5 font-mono text-eyebrow font-semibold uppercase text-muted-foreground transition-colors duration-150 group-has-focus:text-accent-bright",
 );
 const fieldClass = cn(
   "field-inset h-13 rounded-xl border-0 px-4 text-control font-medium",
 );
-const headingClass = "flex flex-col items-center gap-1.5 pt-1 pb-2 text-center";
+const headingClass =
+  "flex flex-col items-center gap-1.5 pt-1 pb-2 text-center phone-wide:col-span-5 phone-wide:row-start-2 phone-wide:self-start";
 const titleClass = "font-display text-xl text-foreground";
 const introClass = "text-balance text-sm text-muted-foreground";
 const messageClass = "px-0.5 text-body-sm font-medium italic select-text";
-const submitClass = "mt-2 w-full rounded-xl";
+const submitClass = "mt-2 w-full rounded-xl phone-wide:mt-1";
 const pairClass = "h-11 px-1 text-body-sm text-soft-foreground";
 const quietClass = "h-11 self-center px-3 text-body-sm text-soft-foreground";
 ---
 
-<BaseLayout>
-  <div class="mx-auto flex h-full max-w-lg flex-col">
-    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-4 py-6">
+<BaseLayout phoneWide>
+  <div class="mx-auto flex h-full max-w-lg flex-col phone-wide:max-w-none">
+    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-4 py-6 phone-wide:px-safe phone-wide:pt-3 phone-wide:pb-home-bar">
       <div
-        class="glass shadow-card my-auto flex flex-col gap-2 rounded-board px-5 pt-7 pb-5"
+        class="glass shadow-card my-auto flex flex-col gap-2 rounded-board px-5 pt-7 pb-5 phone-wide:m-auto phone-wide:grid phone-wide:min-h-78 phone-wide:w-full phone-wide:max-w-184 phone-wide:grid-cols-11 phone-wide:grid-rows-2 phone-wide:gap-x-6 phone-wide:px-6 phone-wide:py-5"
         x-data="loginForm()"
       >
-        <div class="flex justify-center">
+        <div
+          class="flex justify-center phone-wide:col-span-5"
+          :class="step === 'login' ? 'phone-wide:row-span-2 phone-wide:self-center' : 'phone-wide:self-end'"
+        >
           <LogoLockup
             role="img"
             aria-label="Darts Analytics"
@@ -43,7 +54,7 @@ const quietClass = "h-11 self-center px-3 text-body-sm text-soft-foreground";
         </div>
 
         <form
-          class={formClass}
+          class={cn(formClass, paneClass)}
           :class="step !== 'login' && 'hidden'"
           @submit.prevent="submit"
         >
@@ -101,7 +112,7 @@ const quietClass = "h-11 self-center px-3 text-body-sm text-soft-foreground";
 
         <template x-if="step === 'email'">
           <form
-            class={formClass}
+            class={stepClass}
             @submit.prevent="sendCode()"
           >
             <div class={headingClass}>
@@ -110,49 +121,51 @@ const quietClass = "h-11 self-center px-3 text-body-sm text-soft-foreground";
                 Enter your email and we will send you a 6-digit code.
               </p>
             </div>
-            <label
-              for="reset-email"
-              class="group flex flex-col gap-2"
-            >
-              <span class={eyebrowClass}>Email</span>
-              <Input
-                id="reset-email"
-                type="email"
-                autocomplete="email"
-                placeholder="example@email.com"
-                x-model="email"
-                required
-                class={fieldClass}
+            <div class={fieldsClass}>
+              <label
+                for="reset-email"
+                class="group flex flex-col gap-2"
+              >
+                <span class={eyebrowClass}>Email</span>
+                <Input
+                  id="reset-email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="example@email.com"
+                  x-model="email"
+                  required
+                  class={fieldClass}
+                />
+              </label>
+              <p
+                x-show="error"
+                x-cloak
+                x-text="error"
+                role="alert"
+                class={cn(messageClass, "text-error")}
+              ></p>
+              <Button
+                type="submit"
+                variant="sheet-raised"
+                class={submitClass}
+                :disabled="loading"
+                title="Send code"
               />
-            </label>
-            <p
-              x-show="error"
-              x-cloak
-              x-text="error"
-              role="alert"
-              class={cn(messageClass, "text-error")}
-            ></p>
-            <Button
-              type="submit"
-              variant="sheet-raised"
-              class={submitClass}
-              :disabled="loading"
-              title="Send code"
-            />
-            <Button
-              variant="ghost"
-              title="Back to sign in"
-              loadingExpr="false"
-              class={quietClass}
-              :disabled="loading"
-              @click="go('login')"
-            />
+              <Button
+                variant="ghost"
+                title="Back to sign in"
+                loadingExpr="false"
+                class={quietClass}
+                :disabled="loading"
+                @click="go('login')"
+              />
+            </div>
           </form>
         </template>
 
         <template x-if="step === 'code'">
           <form
-            class={formClass}
+            class={stepClass}
             @submit.prevent="reset()"
           >
             <div class={headingClass}>
@@ -166,58 +179,60 @@ const quietClass = "h-11 self-center px-3 text-body-sm text-soft-foreground";
                 has an account, a code is on its way.
               </p>
             </div>
-            <CodeField
-              id="reset-code"
-              label="Code"
-              model="code"
-              errorExpr="errorField === 'code'"
-            />
-            <PasswordField
-              id="reset-password"
-              label="New password"
-              hint="at least 8 characters"
-              model="newPassword"
-              autocomplete="new-password"
-              errorExpr="errorField === 'new'"
-            />
-            <p
-              x-show="error"
-              x-cloak
-              x-text="error"
-              role="alert"
-              class={cn(messageClass, "text-error")}
-            ></p>
-            <p
-              x-show="notice"
-              x-cloak
-              x-text="notice"
-              role="status"
-              class={cn(messageClass, "text-muted-foreground")}
-            ></p>
-            <Button
-              type="submit"
-              variant="sheet-raised"
-              class={submitClass}
-              :disabled="!canReset"
-              title="Save and sign in"
-            />
-            <div class="flex justify-between">
-              <Button
-                variant="ghost"
-                title="Back to sign in"
-                loadingExpr="false"
-                class={pairClass}
-                :disabled="loading"
-                @click="go('login')"
+            <div class={fieldsClass}>
+              <CodeField
+                id="reset-code"
+                label="Code"
+                model="code"
+                errorExpr="errorField === 'code'"
               />
-              <Button
-                variant="ghost"
-                title="Send a new code"
-                loadingExpr="false"
-                class={pairClass}
-                :disabled="loading"
-                @click="sendCode()"
+              <PasswordField
+                id="reset-password"
+                label="New password"
+                hint="at least 8 characters"
+                model="newPassword"
+                autocomplete="new-password"
+                errorExpr="errorField === 'new'"
               />
+              <p
+                x-show="error"
+                x-cloak
+                x-text="error"
+                role="alert"
+                class={cn(messageClass, "text-error")}
+              ></p>
+              <p
+                x-show="notice"
+                x-cloak
+                x-text="notice"
+                role="status"
+                class={cn(messageClass, "text-muted-foreground")}
+              ></p>
+              <Button
+                type="submit"
+                variant="sheet-raised"
+                class={submitClass}
+                :disabled="!canReset"
+                title="Save and sign in"
+              />
+              <div class="flex justify-between">
+                <Button
+                  variant="ghost"
+                  title="Back to sign in"
+                  loadingExpr="false"
+                  class={pairClass}
+                  :disabled="loading"
+                  @click="go('login')"
+                />
+                <Button
+                  variant="ghost"
+                  title="Send a new code"
+                  loadingExpr="false"
+                  class={pairClass}
+                  :disabled="loading"
+                  @click="sendCode()"
+                />
+              </div>
             </div>
           </form>
         </template>
