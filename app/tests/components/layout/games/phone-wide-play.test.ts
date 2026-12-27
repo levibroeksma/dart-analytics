@@ -147,7 +147,7 @@ describe("phone-wide training layout (static source)", () => {
     ).toBe(true);
   });
 
-  it("puts the ready screen's steps beside its title and slide", () => {
+  it("gives the ready screen two cards: title and slide, then the centred steps", () => {
     const gate = training("routines/RoutineReadyGate");
     expect(/phone-wide:grid-cols-2 phone-wide:grid-rows-fill/.test(gate)).toBe(
       true,
@@ -155,9 +155,16 @@ describe("phone-wide training layout (static source)", () => {
     expect(/phone-wide:col-start-2 phone-wide:row-span-2/.test(gate)).toBe(
       true,
     );
+    expect(/phone-wide:col-start-1 phone-wide:row-start-2/.test(gate)).toBe(
+      true,
+    );
     expect(
-      /class="phone-wide:col-start-1 phone-wide:row-start-2"/.test(gate),
+      /class="glass absolute[^"]* col-start-1 col-end-2 hidden[^"]*phone-wide:block"/.test(
+        gate,
+      ),
     ).toBe(true);
+    expect(gate.includes("phone-wide:glass")).toBe(true);
+    expect(gate.includes("phone-wide:justify-center-safe")).toBe(true);
   });
 
   it.each(["routines/RoutineSummaryModal", "trivia/QuickSubtract"])(

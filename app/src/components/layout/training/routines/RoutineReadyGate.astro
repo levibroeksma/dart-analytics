@@ -6,8 +6,10 @@
  * Reads `readyGateView()`, `confirmRoutineReady()` and `confirmingReady`
  * from the routine play scope. The card centres with `my-auto` in a
  * scrolling column, so a card taller than the column scrolls from its top.
- * On a phone on its side it fills the column: title and slide left, the
- * steps right, scrolling on their own. While the page is `loading`, blocks
+ * On a phone on its side it becomes two cards that fill the column: title
+ * and slide left, the steps right, centred, scrolling when they do not fit.
+ * The form's own glass is off there; the left card's glass is an element
+ * behind the title and the slide. While the page is `loading`, blocks
  * cover the values and the slide is off.
  */
 
@@ -20,11 +22,13 @@ import { cn } from "@client/cn";
 // Styles
 const cardClass = cn(
   "glass my-auto flex flex-col items-center gap-5 rounded-3xl px-5 pt-7 pb-5",
-  "phone-wide:my-0 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:grid-cols-2 phone-wide:grid-rows-fill phone-wide:gap-x-5 phone-wide:gap-y-0 phone-wide:p-4",
+  "phone-wide:my-0 phone-wide:grid phone-wide:min-h-0 phone-wide:flex-1 phone-wide:grid-cols-2 phone-wide:grid-rows-fill phone-wide:gap-x-3 phone-wide:gap-y-0 phone-wide:p-0",
+  "phone-wide:relative phone-wide:isolate phone-wide:border-0 phone-wide:bg-transparent phone-wide:bg-none phone-wide:shadow-none phone-wide:backdrop-filter-none",
 );
 const listClass = cn(
   "flex w-full flex-col gap-2",
-  "phone-wide:col-start-2 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:h-full phone-wide:gap-1.5 phone-wide:overflow-y-auto",
+  "phone-wide:col-start-2 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:h-full phone-wide:justify-center-safe phone-wide:gap-1.5 phone-wide:overflow-y-auto",
+  "phone-wide:glass phone-wide:rounded-3xl phone-wide:p-4",
 );
 /** Covers a value while the routine loads. */
 const covered = { ":class": "loading && 'loading-block'" };
@@ -37,6 +41,10 @@ const covered = { ":class": "loading && 'loading-block'" };
     :aria-busy="loading"
     @submit.prevent="confirmRoutineReady()"
   >
+    <div
+      class="glass absolute inset-0 -z-1 col-start-1 col-end-2 hidden rounded-3xl phone-wide:block"
+      aria-hidden="true"
+    ></div>
     <div class="flex flex-col items-center gap-2 phone-wide:self-center">
       <span
         class="font-mono text-eyebrow font-semibold uppercase tracking-widest text-accent-bright"
@@ -73,7 +81,7 @@ const covered = { ":class": "loading && 'loading-block'" };
     </ol>
     <SlideToStart
       inline
-      class="phone-wide:col-start-1 phone-wide:row-start-2"
+      class="phone-wide:col-start-1 phone-wide:row-start-2 phone-wide:m-4 phone-wide:w-auto"
       disabledExpr="loading || confirmingReady"
       failedExpr="error"
     />
