@@ -49,20 +49,34 @@ describe("main pages on a phone on its side (static source)", () => {
     expect(tab).not.toMatch(/phone-wide:(h-|flex-)/);
   });
 
-  it("gives every home card a fixed cell, so none moves without an open game", () => {
+  it.each([
+    ["HomeHero", "col-start-1 phone-wide:row-start-2"],
+    ["TrainingScheduleCard", "col-start-2 phone-wide:row-start-1"],
+    ["CareerTiles", "col-span-full phone-wide:row-start-3"],
+  ])("keeps the home %s in a fixed cell above an open game", (name, cell) => {
     const home = read("src/pages/index.astro");
     expect(home).toMatch(/phone-wide:grid-home-phone/);
-    for (const name of [
-      "HomeHero",
-      "ResumeSessionDeck",
-      "CareerTiles",
-      "DailyAverageCard",
-      "TrainingScheduleCard",
-      "LandingHeatmapCard",
+    expect(home).toMatch(new RegExp(`<${name}\\s+class="phone-wide:${cell} `));
+  });
+
+  it("shows the home career tiles as three columns", () => {
+    const tiles = layout("home/CareerTiles");
+    expect(tiles).toMatch(/"grid grid-cols-3 /);
+    expect(tiles).not.toMatch(/phone-wide:grid-cols-\d/);
+  });
+
+  it("gives an open game a full row on Home and leaves no hole without one", () => {
+    const home = read("src/pages/index.astro");
+    expect(home).toMatch(
+      /<ResumeSessionDeck class="phone-wide:col-span-full tablet:/,
+    );
+    for (const [name, column] of [
+      ["DailyAverageCard", 1],
+      ["LandingHeatmapCard", 2],
     ])
       expect(home).toMatch(
         new RegExp(
-          `<${name}\\s+class="[^"]*phone-wide:col-start-\\d phone-wide:row-start-\\d`,
+          `<${name} class="phone-wide:col-start-${column} phone-wide:h-68 tablet:`,
         ),
       );
   });
