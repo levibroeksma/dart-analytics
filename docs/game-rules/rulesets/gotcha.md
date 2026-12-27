@@ -22,9 +22,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | One visit can kill several opponents | V1 | All | |
 | A bust kills nobody | V1 | All | |
 | Win: first to exactly 301 | V1 | All | |
-| Adjustable Target | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the target is a setting: 101, 301 or 501 |
-| Double-Out | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the finish is a setting |
-| Freeze | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what a kill costs is a setting |
+| Adjustable Target | V2 | All | Shipped 2026-12-27 (D0686): the target is a setting: 101, 301 or 501 |
+| Double-Out | V2 | All | Shipped 2026-12-27 (D0686): the finish is a setting |
+| Freeze | V2 | 2+ | Shipped 2026-12-27 (D0686): what a kill costs is a setting |
 | No-Bust | V2+ | All | Wanted, unscheduled: a second overshoot rule V1 does not need |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |

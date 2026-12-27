@@ -27,7 +27,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Win: first seat with all 23 targets | V1 | 2+ | |
 | Finish: all 23 targets; the result is darts thrown | V1 | Single | |
 | Handicap Mode | V2+ | 2+ | Wanted, unscheduled: a per-seat advantage set at config, and the source's relaxed-adjacency half is ambiguous (see Open questions) |
-| Strict-Bull Mode | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): whether a bull gives extra throws is a setting |
+| Strict-Bull Mode | V2 | All | Shipped 2026-12-27 (D0686): whether a bull gives extra throws is a setting |
 | Team Mode | Deferred | 2+ | Blocked on: a session allows one seat per side (`app/src/services/session-seats.service.ts#Only one seat per side`) |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |

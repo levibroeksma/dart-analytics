@@ -22,9 +22,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Bust: a visit that would pass 51 scores nothing | V1 | All | |
 | Win: first to exactly 51 | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Alternate Target | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the target is a setting: 51, 61 or 101 |
-| No-Bust | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the finish is a setting |
-| No Void for Missed Board | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): what an off-board dart does is a setting |
+| Alternate Target | V2 | All | Shipped 2026-12-27 (D0686): the target is a setting: 51, 61 or 101 |
+| No-Bust | V2 | All | Shipped 2026-12-27 (D0686): the finish is a setting |
+| No Void for Missed Board | V2 | All | Shipped 2026-12-27 (D0686): what an off-board dart does is a setting |
 | Match of several legs | V2+ | All | Wanted, unscheduled: the source suggests best of 3 or 5; V1 plays one leg |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 

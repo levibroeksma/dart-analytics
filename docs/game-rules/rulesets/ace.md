@@ -22,7 +22,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Highest total after the last round wins | V1 | All | |
 | Equal totals: a shared win | V1 | All | |
 | Target picked by an electronic board | Dropped | All | Decided against: the source's machine pick is a random draw, which the app makes itself (the source itself suggests a random number generator for a bristle board); no electronic board is involved |
-| Sudden-death tiebreak round | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what equal totals do is a setting |
+| Sudden-death tiebreak round | V2 | 2+ | Shipped 2026-12-27 (D0686): what equal totals do is a setting |
 | Solo play | V2+ | Single | Wanted, unscheduled: the source lists two players as the minimum; a solo run has no winner, so what its result shows is undecided |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source's own maximum is also four |
 

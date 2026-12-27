@@ -23,9 +23,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Ranking: Blackjack, then 21, then higher totals, then a bust | V1 | All | |
 | Win: the best-ranked seat | V1 | All | |
 | Draw: the best rank and total is shared, so nobody wins | V1 | All | |
-| Multi-round: most rounds won | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the number of rounds is a setting |
+| Multi-round: most rounds won | V2 | 2+ | Shipped 2026-12-27 (D0686): the number of rounds is a setting |
 | Cumulative Blackjack | V2+ | 2+ | Wanted, unscheduled: a second multi-round result — highest total after a set number of rounds — V1 does not need |
-| Rotating throwing order | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): comes with more than one round |
+| Rotating throwing order | V2 | 2+ | Shipped 2026-12-27 (D0686): comes with more than one round |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Casino Blackjack | V2+ | 2+ | Wanted, unscheduled: needs a casino-style board of card segments, Ace as 1 or 11 and a suit rule, none of which V1's standard board has |
 | Skilled Casino Blackjack | V2+ | 2+ | Wanted, unscheduled: depends on Casino Blackjack |

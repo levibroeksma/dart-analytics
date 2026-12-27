@@ -26,9 +26,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Timed result: runs completed and the Best run | V2 | Single | Shipped 2026-12-24 (D0658): a timed session has several runs, so one total cannot describe it |
 | Playable as a routine step, timed by the step's minutes | V2 | Single | Shipped 2026-12-24 (D0658): needs the V2 clock |
 | Multiplayer (2–4 seats) | V2+ | 2+ | Wanted, unscheduled: V1 is the single-player cut; a new ruleset defaults to one seat until it has an entry in `SEAT_CAPS` (`app/src/services/session-seats.service.ts#SEAT_CAPS ?? 1`), and a session seats at most four (`#MAX_SEATS`) |
-| 19 Only | V3 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the live number is a setting |
-| 19 and 20 | V3 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the live number is a setting |
-| Adjusted target score | V3 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the target is a setting: 300, 500 or 1000 |
+| 19 Only | V3 | All | Shipped 2026-12-27 (D0686): the live number is a setting |
+| 19 and 20 | V3 | All | Shipped 2026-12-27 (D0686): the live number is a setting |
+| Adjusted target score | V3 | All | Shipped 2026-12-27 (D0686): the target is a setting: 300, 500 or 1000 |
 | Takeover rule | V2+ | 2+ | Wanted, unscheduled: scoring rights held by one seat at a time need two or more seats |
 | League format | V2+ | 2+ | Wanted, unscheduled: play on until every seat's finishing place is known, which needs three or more seats |
 
