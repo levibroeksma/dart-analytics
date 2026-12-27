@@ -22,10 +22,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Out after three visits without clearing the current segment | V1 | All | |
 | First seat to hit the finishing bull wins, at once | V1 | All | |
 | Ranking by how far each seat got | V1 | All | |
-| Adjusted Fences | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the fences are a setting: 2, 4 or 7 |
-| Relaxed Singles | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): what clears a regular segment is a setting; capture stays the visual board |
-| Adjusted Elimination Threshold | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the visits per number are a setting: 2, 3 or 4 |
-| Outer Bull Finish | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the finish is a setting |
+| Adjusted Fences | V2 | All | Shipped 2026-12-27 (D0686): the fences are a setting: 2, 4 or 7 |
+| Relaxed Singles | V2 | All | Shipped 2026-12-27 (D0686): what clears a regular segment is a setting; capture stays the visual board |
+| Adjusted Elimination Threshold | V2 | All | Shipped 2026-12-27 (D0686): the visits per number are a setting: 2, 3 or 4 |
+| Outer Bull Finish | V2 | All | Shipped 2026-12-27 (D0686): the finish is a setting |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 
 ## Identity

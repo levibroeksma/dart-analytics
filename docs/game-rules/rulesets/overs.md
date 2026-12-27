@@ -23,9 +23,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Last seat with a life wins | V1 | 2+ | |
 | Simultaneous out: every seat left loses its last life in one round, each gets one life back | V1 | 2+ | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Unders | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the direction is a setting |
+| Unders | V2 | 2+ | Shipped 2026-12-27 (D0686): the direction is a setting |
 | Random Target | V2+ | 2+ | Wanted, unscheduled: one shared random number a round replaces every seat's own target. The number is a fact of the round that `turns` and `darts` cannot hold (`database/migrations/0006_runtime_events.sql:24-34`), so it needs a home first |
-| Adjusted Lives | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the lives are a setting: 2, 3 or 5, the same for every seat |
+| Adjusted Lives | V2 | All | Shipped 2026-12-27 (D0686): the lives are a setting: 2, 3 or 5, the same for every seat |
 | Overs and Unders Combined | V2+ | 2+ | Wanted, unscheduled: needs Unders first |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no game are a separate capture problem (`501.md:17`) |
 | Best-of-N games | V2+ | 2+ | Wanted, unscheduled: the source leaves a series to agreement (it names it for Unders); V1 plays one game |

@@ -25,8 +25,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Low phase (reversed direction; bulls negative, a miss adds 25) | Deferred | 2+ | Blocked on: the source does not say when play switches between phases — "each round (or after each elimination)" — see Open questions. Its scoring also needs a dart that hit nothing recorded as a fact, which V1 does not need |
 | Low Only | V2+ | 2+ | Wanted, unscheduled: the whole game in the Low phase, so no switch point is needed; V1 does not need it |
 | Alternating High and Low | Deferred | 2+ | Blocked on: the same unstated switch point as the Low phase |
-| Adjusted Lives | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the lives are a setting: 3, 5 or 7 |
-| Ties Count | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what an equal score does is a setting |
+| Adjusted Lives | V2 | 2+ | Shipped 2026-12-27 (D0686): the lives are a setting: 3, 5 or 7 |
+| Ties Count | V2 | 2+ | Shipped 2026-12-27 (D0686): what an equal score does is a setting |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |
 

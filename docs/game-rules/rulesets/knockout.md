@@ -23,12 +23,12 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Last seat standing wins | V1 | All | |
 | Sudden Death Knockout | V2+ | 2+ | Wanted, unscheduled: a second elimination rule — lowest score each round is out — V1 does not need |
 | Progressive Knockout | V2+ | 2+ | Wanted, unscheduled: a target that rises a fixed step per round; its starting target is an open question |
-| Legs | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the equal-score and next-target settings together |
+| Legs | V2 | 2+ | Shipped 2026-12-27 (D0686): the equal-score and next-target settings together |
 | Under the Hat (beat the target strictly; five lives; every visit sets the target) | V2+ | 2+ | Wanted, unscheduled: a second survive/target rule set — V1 plays one, and this one changes the tie, the life count and when the target moves |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Strikes to go out: 1 to 5 | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the strikes are a setting |
-| Equal score: survives or takes a strike | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): a setting; the source names it for Legs and Under the Hat |
-| Next target: from the last survivor or the last visit | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): a setting; the source names it for Legs and Under the Hat |
+| Strikes to go out: 1 to 5 | V2 | 2+ | Shipped 2026-12-27 (D0686): the strikes are a setting |
+| Equal score: survives or takes a strike | V2 | 2+ | Shipped 2026-12-27 (D0686): a setting; the source names it for Legs and Under the Hat |
+| Next target: from the last survivor or the last visit | V2 | 2+ | Shipped 2026-12-27 (D0686): a setting; the source names it for Legs and Under the Hat |
 
 ## Identity
 

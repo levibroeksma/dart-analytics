@@ -29,9 +29,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Three lives; a failed match costs one | V1 | 2+ | |
 | Out at zero lives; last seat standing wins | V1 | 2+ | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Number-Only Matching | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what matches the target is a setting |
-| Five Lives | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the lives are a setting: 3 or 5 |
-| Off-Hand Target Setting Throughout | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): a setting that changes the on-screen instruction; no hand is recorded |
+| Number-Only Matching | V2 | 2+ | Shipped 2026-12-27 (D0686): what matches the target is a setting |
+| Five Lives | V2 | 2+ | Shipped 2026-12-27 (D0686): the lives are a setting: 3 or 5 |
+| Off-Hand Target Setting Throughout | V2 | 2+ | Shipped 2026-12-27 (D0686): a setting that changes the on-screen instruction; no hand is recorded |
 | HORSE | V2+ | 2+ | Wanted, unscheduled: five letters in place of three lives, a third-dart match that earns a fresh set of darts to set with, and six bed types that tell the inner single from the outer; telling the singles apart needs coordinate capture, because the keypad records an unbanded `SINGLE` (`app/src/modules/game/types.ts:390-394`) |
 | Loop | V2+ | 2+ | Wanted, unscheduled: targets restricted to the numbers with a looped digit, setting darts re-thrown until they qualify, a match by number, and a tie clause of its own (see Open questions); a second target set and a second match rule |
 | Big 6 | V2+ | 2+ | Wanted, unscheduled: a different hand-off — the seat that has just thrown always sets the next target with one dart, hit or miss — so there is no leader, no keep and no spare-dart set; V1 would have to carry two hand-off rules |
