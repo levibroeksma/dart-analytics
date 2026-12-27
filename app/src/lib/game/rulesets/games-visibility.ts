@@ -120,14 +120,6 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
     caption: "A pub classic, and great practice.",
   },
   {
-    rulesetVersionKey: "AROUND_THE_CLOCK_V3",
-    gameTypeKey: "AROUND_THE_CLOCK",
-    group: "CLASSICS",
-    href: "/games/around-the-clock/setup?lives=3",
-    title: "Nine Lives",
-    caption: "Three lives. Miss a whole visit and one goes.",
-  },
-  {
     rulesetVersionKey: "NEIGHBOURS_V1",
     gameTypeKey: "NEIGHBOURS",
     group: "CLASSICS",
@@ -551,7 +543,6 @@ function cardRulesets(
  */
 export const THREE_TAG_CARDS: ReadonlySet<RulesetVersionKey> =
   new Set<RulesetVersionKey>([
-    "AROUND_THE_CLOCK_V3",
     "OVERS_V1",
     "HIGH_AND_LOW_V1",
     "KNOCKOUT_V1",
@@ -589,7 +580,7 @@ export function sectionOf(range: PlayerRange): GameSectionKey {
   return range.min === 1 ? "SOLO_OR_VERSUS" : "GROUP";
 }
 
-/** The first card of each game type: a preset card of an existing game (Nine Lives) is not a game of its own for pickers and titles. */
+/** The first card of each game type: a further card of an existing game is not a game of its own for pickers and titles. */
 export function primaryCards(
   cards: readonly GameCardDescriptor[] = GAME_CARDS,
 ): GameCardDescriptor[] {

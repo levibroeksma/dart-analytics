@@ -6,7 +6,6 @@ import {
   rallyCourseOf,
 } from "@lib/game/around-the-clock-course";
 import { CLOCK_SEGMENTS } from "@lib/game/around-the-clock-options.data";
-import { searchParamFromLocation } from "@lib/location";
 import type { AroundTheClockSetupContext } from "./types";
 
 const LIVES = 3;
@@ -134,10 +133,6 @@ export function aroundTheClockSetup() {
   return {
     ...formDefaults(),
     ...controller,
-    async init(this: AroundTheClockSetupContext) {
-      this.lives = searchParamFromLocation("lives") === String(LIVES);
-      await controller.init.call(this);
-    },
     addBot(this: AroundTheClockSetupContext) {
       controller.addBot.call(this);
       if (this.bot) Object.assign(this, formDefaults());
