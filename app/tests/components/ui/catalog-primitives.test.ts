@@ -68,9 +68,15 @@ describe("catalog primitives (static source)", () => {
     expect(src).not.toMatch(/\bfirst:border-t-0/);
   });
 
-  it("games page lists each group's games as rows in one glass card", () => {
+  it("games page lists each group's games as rows in a CatalogRows glass card", () => {
     const src = read("src/pages/games/index.astro");
     expect(src).toMatch(/<CatalogRows>\s*\{group\.games\.map/);
+    expect(read("src/components/ui/CatalogRows.astro")).toMatch(
+      /cn\("catalog-rows", classNameProp\)/,
+    );
+    expect(read("src/styles/global.css")).toMatch(
+      /\.catalog-rows \{[^}]*@apply glass flex flex-col/,
+    );
     expect(src).toMatch(/<GameCatalogRow\b[^>]*\bx-show=\{`isShown\(/);
     expect(src).not.toMatch(/<CatalogCard\b/);
     const row = read("src/components/layout/games/GameCatalogRow.astro");
