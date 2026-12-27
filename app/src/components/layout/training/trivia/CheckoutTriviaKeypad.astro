@@ -7,40 +7,19 @@
  */
 // Components
 import InputButton from "@components/layout/games/InputButton.astro";
-
-// Icons
-import UndoIcon from "@icons/undo.svg";
-
-// Data
-const rings = [
-  { key: "S", ring: "SINGLE" },
-  { key: "D", ring: "DOUBLE" },
-  { key: "T", ring: "TREBLE" },
-];
+import RingKeyRow from "@components/layout/games/RingKeyRow.astro";
 
 // Styles
 const gapClass = "gap-2 tablet:gap-3 phone-wide:gap-1.5";
 ---
 
 <div class={`input-well flex min-h-0 flex-1 flex-col ${gapClass}`}>
-  <div class={`grid min-h-0 flex-1 grid-cols-4 ${gapClass}`}>
-    <InputButton
-      variant="muted"
-      aria-label="Undo last dart"
-      :disabled="!darts.length"
-      @click="back()"
-    >
-      <UndoIcon class="size-6 text-muted-foreground" />
-    </InputButton>
-    {rings.map(({ key, ring }) => (
-      <InputButton
-        pressedExpr={`$ringKeyActive(ring, '${key}')`}
-        {...{ "x-on:click": `setRing('${ring}')` }}
-      >
-        {key}
-      </InputButton>
-    ))}
-  </div>
+  <RingKeyRow
+    owner="set"
+    undoClick="set.back()"
+    undoDisabled="!set.darts.length"
+    ringsDisabled="set.confirming"
+  />
   <div class={`grid min-h-0 flex-4 auto-rows-fr grid-cols-5 ${gapClass}`}>
     <template
       x-for="n in 20"
@@ -48,7 +27,7 @@ const gapClass = "gap-2 tablet:gap-3 phone-wide:gap-1.5";
     >
       <InputButton
         class="text-2xl"
-        @click="enterNumber(n)"
+        @click="set.enterNumber(n)"
         x-text="n"
       />
     </template>
@@ -57,21 +36,21 @@ const gapClass = "gap-2 tablet:gap-3 phone-wide:gap-1.5";
     <InputButton
       class="text-2xl"
       aria-label="Outer bull, 25"
-      @click="enter('25')"
+      @click="set.enter('25')"
     >
       25
     </InputButton>
     <InputButton
       class="font-sans text-control font-medium uppercase"
       aria-label="Bullseye, 50"
-      @click="enter('BULL')"
+      @click="set.enter('BULL')"
     >
       Bull
     </InputButton>
     <InputButton
       class="font-sans text-control/tight font-medium text-accent"
-      :disabled="darts.length > 0"
-      @click="declareNotPossible()"
+      :disabled="set.darts.length > 0"
+      @click="set.declareNotPossible()"
     >
       Not possible
     </InputButton>

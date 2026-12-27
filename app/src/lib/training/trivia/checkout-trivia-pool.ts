@@ -1,8 +1,8 @@
 import { checkoutPathFor } from "@modules/game/checkout-path.module";
 import type { CheckoutTriviaFilter } from "./types";
 
-export const TRIVIA_MIN_TARGET = 41;
-export const TRIVIA_MAX_TARGET = 170;
+const TRIVIA_MIN_TARGET = 41;
+const TRIVIA_MAX_TARGET = 170;
 export const TRIVIA_MIN_QUESTIONS = 10;
 
 /** `value` as a target of the pool; anything unreadable reads as `fallback`. */
@@ -45,6 +45,13 @@ export function buildCheckoutTriviaPool(
 export function clampQuestionCount(count: number, poolSize: number): number {
   const wanted = Number.isFinite(count) ? Math.round(count) : poolSize;
   return Math.min(poolSize, Math.max(TRIVIA_MIN_QUESTIONS, wanted));
+}
+
+/** The line under the question count: what the pool allows. */
+export function questionHint(poolSize: number): string {
+  if (poolSize === 0) return "No checkouts match these settings";
+  if (poolSize <= TRIVIA_MIN_QUESTIONS) return `All ${poolSize} are asked`;
+  return `Between ${TRIVIA_MIN_QUESTIONS} and ${poolSize}`;
 }
 
 /** `count` targets of the pool in random order, none twice. */

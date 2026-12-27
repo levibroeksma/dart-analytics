@@ -107,8 +107,8 @@ const inputClass = "glass border-tab-border";
       </span>
       <p
         class="font-display leading-none tabular-nums text-foreground text-shadow-glow"
-        :class="$bigValueSize(target())"
-        x-text="target()"
+        :class="$bigValueSize(set.target())"
+        x-text="set.target()"
       ></p>
     </div>
     <VisitPreview labelled />
@@ -118,7 +118,7 @@ const inputClass = "glass border-tab-border";
   </div>
 </div>
 
-<template x-if="confirming">
+<template x-if="set.confirming">
   <ConfirmDialog
     title="Finish the set?"
     titleId="checkout-trivia-finish-title"
@@ -126,7 +126,7 @@ const inputClass = "glass border-tab-border";
     cancelLabel="Change answer"
     confirmLabel="See results"
     dismissible={false}
-    onCancel="changeAnswer()"
+    onCancel="set.changeAnswer()"
     onConfirm="seeResults()"
   />
 </template>

@@ -32,26 +32,26 @@ const answerColour = {
     slot="header"
     id="checkout-trivia-results-title"
     class="text-balance font-display text-xl text-foreground"
-    x-text="resultTitle()"
+    x-text="set.resultTitle()"
   ></h2>
   <div class="flex min-h-0 w-full flex-col gap-2 phone-wide:sheet-split-body">
     <dl class="grid shrink-0 grid-cols-3 gap-2">
       <StatTile
         labelExpr="'Preferred'"
-        valueExpr="countOf('PREFERRED', 'NO_FINISH')"
+        valueExpr="set.countOf('PREFERRED', 'NO_FINISH')"
       />
       <StatTile
         labelExpr="'Alternate'"
-        valueExpr="countOf('ALTERNATE')"
+        valueExpr="set.countOf('ALTERNATE')"
       />
       <StatTile
         labelExpr="'Incorrect'"
-        valueExpr="countOf('INCORRECT')"
+        valueExpr="set.countOf('INCORRECT')"
       />
     </dl>
     <ul class="inset-well flex min-h-0 flex-col divide-y divide-border overflow-y-auto overscroll-y-contain rounded-2xl px-4">
       <template
-        x-for="(row, index) in results"
+        x-for="(row, index) in set.results"
         :key="index"
       >
         <li class="flex flex-col py-2.5">

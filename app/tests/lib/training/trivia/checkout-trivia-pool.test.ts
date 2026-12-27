@@ -5,6 +5,7 @@ import {
   clampQuestionCount,
   clampRange,
   drawQuestions,
+  questionHint,
 } from "@lib/training/trivia/checkout-trivia-pool";
 
 const full = { finish: "ALL", rangeMin: 41, rangeMax: 170 } as const;
@@ -58,5 +59,15 @@ describe("drawQuestions", () => {
     const drawn = drawQuestions(pool, 40);
     expect(new Set(drawn).size).toBe(40);
     expect(drawn.every((target) => pool.includes(target))).toBe(true);
+  });
+});
+
+describe("questionHint", () => {
+  it.each([
+    [0, "No checkouts match these settings"],
+    [10, "All 10 are asked"],
+    [59, "Between 10 and 59"],
+  ])("describes a pool of %i", (size, hint) => {
+    expect(questionHint(size)).toBe(hint);
   });
 });
