@@ -101,13 +101,13 @@ All three render only while `bugReportsEnabled` (`PUBLIC_BUG_REPORTS=on` at buil
 | --------- | ------- | --------- |
 | `BugReportSheet.astro` | The report sheet (`bugReport()`): where, what went wrong, one optional screenshot, the details the app adds, then "Report sent". One per page; a `bug-report-open` window event opens it (2026-12-25) | none |
 | `BugReportButton.astro` | Round 44px bug button at the right end of `GameLayout`'s header; opens the sheet (2026-12-25) | none |
-| `BugReportCard.astro` | Profile's "Found a bug?" card; opens the sheet (2026-12-25) On a phone on its side a full-width bar with its button on the right (2026-12-27) [pending:profile-landscape-action-bars] | none |
+| `BugReportCard.astro` | Profile's "Found a bug?" card; opens the sheet (2026-12-25) On a phone on its side a full-width bar with its button on the right (2026-12-27) D0684 | none |
 
 ## `components/layout/profile/`
 
 | Component | Purpose | Key props |
 | --------- | ------- | --------- |
-| `PasswordCard.astro` | Profile's password card; opens the sheet (2026-12-26) On a phone on its side a full-width bar with its button on the right (2026-12-27) [pending:profile-landscape-action-bars] | none |
+| `PasswordCard.astro` | Profile's password card; opens the sheet (2026-12-26) On a phone on its side a full-width bar with its button on the right (2026-12-27) D0684 | none |
 | `PasswordSheet.astro` | The change-password sheet (`passwordChange()`): current and new password, then "Password changed". A `password-change-open` window event opens it (2026-12-26) | none |
 
 ## `components/layout/games/` (shared across rulesets)
