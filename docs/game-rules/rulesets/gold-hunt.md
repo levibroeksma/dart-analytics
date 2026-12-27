@@ -1,6 +1,6 @@
 # Gold Hunt
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Game type: `GOLD_HUNT`
 Entry points: standalone
 Kernel: VISIT_POINTS
@@ -22,7 +22,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Win: most gold after the last round | V1 | All | |
 | Equal top gold is a draw | V1 | 2+ | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Extra-round tiebreak | V2+ | 2+ | Wanted, unscheduled: the source suggests an additional round to split equal gold; V1 declares a draw instead |
+| Extra-round tiebreak | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what equal gold does is a setting |
 | Gold stealing | Deferred | 2+ | Blocked on: the stealing rules are unpublished; on the source's electronic board the machine defines them |
 | Team play | Deferred | 2+ | Blocked on: a session allows one seat per side; teams are rejected (`app/src/services/session-seats.service.ts#Only one seat per side`); the source names no team format |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
@@ -63,10 +63,11 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2; the engine takes up to 4) | Shown, locked |
+| Players | 2 seats (min 2; the engine takes up to 4) | Editable |
 | Rounds | 10 (min 5, max 20) | Editable |
-| Target | 181 | Shown, locked |
-| Gold per hit | 3 | Shown, locked |
+| Equal gold | Draw | Editable: draw or extra round (V2) |
+| Target | 181 | Rules card |
+| Gold per hit | 3 | Rules card |
 
 The round range and default are a user decision of 2026-10-12; the source
 leaves game length to the machine. Seat order is fixed at setup, as 501
@@ -101,6 +102,13 @@ remaining darts cannot add up to another 181. Gold is only ever earned, never
 lost, in V1. A running score still short of 181 when the game ends earns
 nothing.
 
+### Settings
+
+- **Extra-round tiebreak** ("Extra round") — when seats are level on the most
+  gold after the last round, those seats throw one more visit; repeat while
+  still level. The running scores carry on, and the most gold in the extra
+  round wins.
+
 ### Ends when
 
 The last seat has thrown its visit of the final round (the number of rounds on
@@ -119,9 +127,6 @@ as normal.
 
 ### Variants
 
-- **Extra-round tiebreak** — when seats are level on the most gold after the
-  last round, play one more round among them; repeat while still level. The
-  source suggests "an additional round of play".
 
 - **Gold stealing** — the source gives players an offensive way to take gold
   from opponents, with conditions the Phoenix board manages and the source
@@ -169,7 +174,7 @@ V1 ships this capture shape (D0595).
 | **Gold** | V1 | The 3 points a seat earns each time its running score lands exactly on 181 |
 | **Wrap** | V1 | An overshoot of 181: the score becomes the total minus 181, with no gold |
 | **Round** | V1 | One visit for every seat, in seat order |
-| **Extra-round tiebreak** | V2+ | One more round among seats level on the most gold |
+| **Extra-round tiebreak** | V2 | One more round among seats level on the most gold |
 | **Gold stealing** | Deferred | A seat taking gold from an opponent, under rules the source does not publish |
 
 ## Open questions

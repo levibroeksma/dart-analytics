@@ -1,6 +1,6 @@
 # Blackjack Darts
 
-Current version: V1 (shipped 2026-12-18)
+Current version: V2 (shipped 2026-12-27)
 Game type: `BLACKJACK_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -23,9 +23,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Ranking: Blackjack, then 21, then higher totals, then a bust | V1 | All | |
 | Win: the best-ranked seat | V1 | All | |
 | Draw: the best rank and total is shared, so nobody wins | V1 | All | |
-| Multi-round: most rounds won | V2+ | 2+ | Wanted, unscheduled: a single round is playable without it; a series adds a round count and a round-wins result |
+| Multi-round: most rounds won | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): the number of rounds is a setting |
 | Cumulative Blackjack | V2+ | 2+ | Wanted, unscheduled: a second multi-round result — highest total after a set number of rounds — V1 does not need |
-| Rotating throwing order | V2+ | 2+ | Wanted, unscheduled: only meaningful once there is more than one round |
+| Rotating throwing order | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): comes with more than one round |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Casino Blackjack | V2+ | 2+ | Wanted, unscheduled: needs a casino-style board of card segments, Ace as 1 or 11 and a suit rule, none of which V1's standard board has |
 | Skilled Casino Blackjack | V2+ | 2+ | Wanted, unscheduled: depends on Casino Blackjack |
@@ -64,8 +64,8 @@ round.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 2 seats (min 2, max 4) | Editable |
-| Target | 21 | Shown, locked |
-| Rounds | 1 | Shown, locked |
+| Rounds | 1 (min 1, max 10) | Editable (V2) |
+| Target | 21 | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. The last seat to throw sees every other result before it decides when
@@ -107,6 +107,14 @@ From best to worst:
 
 Two visits with the same total and the same rank tie; two Blackjacks tie.
 
+### Settings
+
+- **Multi-round** — the round above is played 1 to 10 times. A drawn round is
+  won by nobody. After the last round the seat with the most rounds won wins the
+  game; an equal most is a draw.
+- **Rotating throwing order** — the seat after the last round's first thrower
+  throws first, so no seat always throws last.
+
 ### Ends when
 
 Every seat has thrown its visit. The round, and in V1 the game, is over.
@@ -133,13 +141,8 @@ seat busting). Shown beside the outcome: each seat's total, rank (Blackjack,
 
 ### Match structure
 
-- **Multi-round: most rounds won** — a round is judged as in V1; the overall
-  winner is the seat with the most rounds won over an agreed number (the
-  source gives best of 5 or 7 as examples). A drawn round is won by nobody.
 - **Cumulative Blackjack** — round totals are added across a set number of
   rounds; the highest cumulative total wins. A bust adds zero.
-- **Rotating throwing order** — the seat order shifts each round so no seat
-  always throws last.
 - The source decides the first thrower by a throw at the bull; deferred, as
   501's.
 - More than four seats (the source allows up to eight).
@@ -163,7 +166,7 @@ V1 is built on this shape (2026-12-18), hand-written on the dart engine shell
 - **Stage type:** one shared stage for the round (the whole game in V1) —
   every seat's visit is compared against the others, as 501's `SHARED` leg
   (`app/src/modules/game/five-oh-one.engine.module.ts:380`). Multi-round
-  play would open one per round.
+  play (V2) keeps the one stage: a round is the next visit of every seat.
 - **Derived, never stored:** each seat's running total, bust, rank, the
   round winner or draw.
 
@@ -175,9 +178,9 @@ V1 is built on this shape (2026-12-18), hand-written on the dart engine shell
 | **Bust** | V1 | A running total above 21; the visit scores zero |
 | **Blackjack** | V1 | Exactly 21 within the first two darts |
 | **Draw** | V1 | The best rank and total is shared; nobody wins the round |
-| **Multi-round** | V2+ | The series is won by most rounds won |
+| **Multi-round** | V2 | The series is won by most rounds won |
 | **Cumulative Blackjack** | V2+ | The series is won by highest total across rounds |
-| **Rotating throwing order** | V2+ | Seat order shifts each round |
+| **Rotating throwing order** | V2 | Seat order shifts each round |
 | **Casino Blackjack** | V2+ | Casino-style card board with Ace 1 or 11 and a suit rule |
 | **Skilled Casino Blackjack** | V2+ | Casino Blackjack with only doubles and trebles scoring |
 

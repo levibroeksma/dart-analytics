@@ -1,7 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@client/api/sessions");
+vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@lib/game/play-lifecycle")>()),
+  runPlayAgain: vi.fn(),
+}));
 
+import { runPlayAgain } from "@lib/game/play-lifecycle";
 import { keypadSeatRacePlay } from "@lib/game/keypad-seat-play";
 
 type FakeEngine = {
@@ -36,6 +41,31 @@ function page(complete = false) {
   };
   return ctx;
 }
+
+describe("keypadSeatRacePlay Play Again", () => {
+  it.each([
+    ["GOTCHA_V1", false],
+    ["GOTCHA_V2", true],
+  ])("replays %s, its settings resent: %s", async (key, resent) => {
+    const play = keypadSeatRacePlay(
+      {
+        gameTypeKey: "X",
+        rulesetVersionKey: "GOTCHA_V1",
+        settingsVersionKey: "GOTCHA_V2",
+        engineClass: class {} as unknown as abstract new () => never,
+        seatResult: (seat: { participantRef: string }) => seat.participantRef,
+      },
+      {},
+    );
+    await play.playAgain.call({
+      ...play,
+      $store: { game: { rulesetVersionKey: key } },
+    } as never);
+    const [, , playedKey, , build] = vi.mocked(runPlayAgain).mock.lastCall!;
+    expect(playedKey).toBe(key);
+    expect(build !== undefined).toBe(resent);
+  });
+});
 
 describe("keypadSeatRacePlay", () => {
   it("keeps the game's readouts beside the shared keypad page", () => {

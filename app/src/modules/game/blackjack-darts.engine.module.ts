@@ -1,17 +1,24 @@
-import type { BlackjackDartsSnapshot, Seated } from "@lib/types";
+import { BLACKJACK_DARTS_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { BlackjackDartsEngineConfig, SeatFact } from "@lib/types";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
 import { boardScore } from "./board-progression.module";
-import { scoreCompareOutcome } from "./match-outcome.module";
+import {
+  scoreCompareOutcome,
+  scoreCompareWinner,
+} from "./match-outcome.module";
+import { startingSeatFor } from "./seat-rota.module";
 import { NO_INTENT, endVisitActions, endedRefusal } from "./turn-log.module";
 import type { DartGameSpec } from "./interfaces";
 import type {
   BlackjackDartsAction,
   BlackjackDartsSeatState,
   BlackjackDartsState,
+  BlackjackHand,
   BlackjackRank,
   DartObservation,
   EngineFacts,
@@ -60,10 +67,10 @@ export function blackjackRankValue(rank: BlackjackRank, total: number): number {
 const endsByDarts = (darts: readonly ScoredDart[]): boolean =>
   darts.length >= DARTS_PER_VISIT || blackjackTotal(darts) > BLACKJACK_TARGET;
 
-function seatState(
-  seat: Seated<BlackjackDartsSnapshot>["seats"][number],
-  turn: TurnFact | undefined,
-): BlackjackDartsSeatState {
+/** One seat's visit of one round; the round's outcome and earlier hands are the fold's to add. */
+type RoundHand = Omit<BlackjackDartsSeatState, "roundsWon" | "lastHand">;
+
+function roundHand(seat: SeatFact, turn: TurnFact | undefined): RoundHand {
   const darts = turn?.darts ?? [];
   const done =
     turn !== undefined && (turn.completedAt !== null || endsByDarts(darts));
@@ -77,35 +84,87 @@ function seatState(
   };
 }
 
+/** The side whose finished visit alone ranks best, or null when equal best hands draw the round. */
+function roundWinner(hands: readonly RoundHand[]): string | null {
+  return scoreCompareWinner(
+    hands.map((hand) => ({
+      sideKey: hand.sideKey,
+      completed: hand.done,
+      metric: blackjackRankValue(hand.rank ?? "BUST", hand.total),
+    })),
+    "HIGHEST",
+  );
+}
+
+/** Every round played so far, the one on the board last: the next opens once each seat has finished its visit. */
+function playedRounds(
+  turns: readonly TurnFact[],
+  seats: readonly SeatFact[],
+  rounds: number,
+): RoundHand[][] {
+  const played: RoundHand[][] = [];
+  do {
+    const start = played.length * seats.length;
+    const thrown = turns.slice(start, start + seats.length);
+    played.push(
+      seats.map((seat) =>
+        roundHand(
+          seat,
+          thrown.find((turn) => turn.participantRef === seat.participantRef),
+        ),
+      ),
+    );
+  } while (played.length < rounds && played.at(-1)!.every((hand) => hand.done));
+  return played;
+}
+
+/** A seat's latest finished visit over the rounds played, null before its first. */
+function lastHandOf(
+  played: readonly RoundHand[][],
+  index: number,
+): BlackjackHand | null {
+  const last = played.findLast((hands) => hands[index].rank !== null)?.[index];
+  return last?.rank ? { total: last.total, rank: last.rank } : null;
+}
+
 /**
- * Folds the fact log into Blackjack Darts' state: each seat's one visit (its
- * first turn), the seat still to finish its visit, and once every seat has,
- * the single best-ranked seat, or a tie when the best rank and total are shared.
+ * Folds the fact log into Blackjack Darts' state. A round is one visit per
+ * seat, the next seat in order throwing first each round; the seat with the
+ * single best hand wins it and equal best hands draw it. After the last round
+ * the seat with the most rounds won wins, and a shared most is a tie.
  */
 export function foldBlackjackDartsState(
   facts: EngineFacts,
-  config: Seated<BlackjackDartsSnapshot>,
+  config: BlackjackDartsEngineConfig,
 ): BlackjackDartsState {
-  const seats = config.seats.map((seat) =>
-    seatState(
-      seat,
-      facts.turns.find((turn) => turn.participantRef === seat.participantRef),
-    ),
-  );
+  const { rounds } = { ...BLACKJACK_DARTS_DEFAULTS, ...config };
+  const played = playedRounds(facts.turns, config.seats, rounds);
+  const winners = played.map(roundWinner);
+  const wonBy = (sideKey: string) =>
+    winners.filter((winner) => winner === sideKey).length;
+  const seats = played.at(-1)!.map((hand, index) => ({
+    ...hand,
+    lastHand: lastHandOf(played, index),
+    roundsWon: rounds > 1 ? wonBy(hand.sideKey) : null,
+  }));
   const outcome = scoreCompareOutcome(
     seats.map((seat) => ({
       sideKey: seat.sideKey,
       completed: seat.done,
-      metric: blackjackRankValue(seat.rank ?? "BUST", seat.total),
+      metric: wonBy(seat.sideKey),
     })),
     "HIGHEST",
     "IN_PROGRESS",
   );
-  const active = seats.find((seat) => !seat.done) ?? seats.at(-1)!;
+  const first = startingSeatFor(played.length - 1, seats.length);
+  const order = [...seats.slice(first), ...seats.slice(0, first)];
+  const active = order.find((seat) => !seat.done) ?? order.at(-1)!;
   return {
     activeParticipantRef: active.participantRef,
     status: outcome.status,
     winningSideKey: outcome.winningSideKey,
+    round: played.length,
+    rounds,
     seats,
   };
 }
@@ -114,32 +173,23 @@ const isLive = (state: BlackjackDartsState): boolean =>
   state.status === "IN_PROGRESS";
 
 const visitActions = endVisitActions<
-  Seated<BlackjackDartsSnapshot>,
+  BlackjackDartsEngineConfig,
   BlackjackDartsState,
   BlackjackDartsAction
 >(STICK_REFUSED, (turn) => !endsByDarts(turn.darts));
 
-/** Whether `input` ends the active seat's visit: a stick after a dart, or a dart that makes three or busts. */
-function closesVisit(
-  input: DartObservation | BlackjackDartsAction,
-  open: TurnFact | null,
-): boolean {
-  const darts: readonly ScoredDart[] = open?.darts ?? [];
-  if (visitActions.isAction(input)) return darts.length > 0;
-  return endsByDarts([...darts, input]);
-}
-
 /**
  * Blackjack Darts' rules for the dart engine shell over one `SHARED` stage
- * (`blackjack-darts.md`): each seat throws one visit in seat order, of one to
+ * (`blackjack-darts.md`): each seat throws one visit a round, of one to
  * three darts, ended by a stick (`STICK`), the third dart or a bust.
  */
 const blackjackDartsSpec: DartGameSpec<
-  Seated<BlackjackDartsSnapshot>,
+  BlackjackDartsEngineConfig,
   BlackjackDartsState,
   BlackjackDartsAction
 > = {
   rulesetVersionKey: "BLACKJACK_DARTS_V1",
+  rulesetVersionKeys: ["BLACKJACK_DARTS_V2"],
   stageOwnership: "SHARED",
   fold: foldBlackjackDartsState,
   refusal: (state) => (isLive(state) ? null : GAME_ENDED),
@@ -149,10 +199,6 @@ const blackjackDartsSpec: DartGameSpec<
     turn.completedAt === null &&
     turn.participantRef === state.activeParticipantRef &&
     !endsByDarts(turn.darts),
-  wouldComplete: (state, input, _config, open) =>
-    isLive(state) &&
-    state.seats.filter((seat) => !seat.done).length === 1 &&
-    closesVisit(input, open),
   visitActions,
 };
 
@@ -167,3 +213,4 @@ export const blackjackDartsEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(blackjackDartsEngineFactory);
+registerLaterVersions(blackjackDartsSpec, BlackjackDartsEngine);

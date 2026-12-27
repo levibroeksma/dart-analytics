@@ -5,12 +5,10 @@ import { closedCount } from "@modules/game/bingo-darts.engine.module";
 import { closedBeds } from "@modules/game/shove-hapenny.engine.module";
 import { bedMarks } from "@lib/game/shove-hapenny-seats";
 import { blackjackRankLabel } from "@lib/game/blackjack-darts-seats";
+import { blackjackTotal } from "@modules/game/blackjack-darts.engine.module";
 import { pokerHandLabel } from "@lib/game/poker-darts-seats";
 import { sessionRunsOf } from "@modules/game/baseball.engine.module";
-import {
-  bull500Unlocked,
-  bull500VisitPoints,
-} from "@modules/game/bull-500.engine.module";
+import { bull500Unlocked } from "@modules/game/bull-500.engine.module";
 import { gotchaVisitResult } from "@modules/game/gotcha.engine.module";
 import { oversResultLabel } from "@lib/game/overs-seats";
 import { knockoutResultLabel } from "@lib/game/knockout-seats";
@@ -105,6 +103,7 @@ import type {
   NeighboursSeatState,
   TennisDartsSeatState,
   BlackjackDartsSeatState,
+  BlackjackDartsState,
   PokerDartsSeatState,
   Indy500SeatState,
   KillerSeatState,
@@ -894,18 +893,35 @@ const SHOVE_HAPENNY = seatPresenter<ShoveHapennySeatState>(
   (seat) => closedBeds(seat),
 );
 
+/** The hand a Blackjack Darts turn ended on: `—` while its visit is unfinished. */
+function blackjackHandLabel(seat: BlackjackDartsSeatState): string {
+  const isThrowing = seat.darts > 0 && !seat.done;
+  if (isThrowing || seat.lastHand === null) return "—";
+  return blackjackRankLabel(seat.lastHand.rank, seat.lastHand.total);
+}
+
 /**
- * Blackjack Darts: the seat's visit total and its hand once the visit is
- * over (`Blackjack`, `21`, `Bust`); the session line is each seat's total.
+ * Blackjack Darts: the visit's total and its hand once the visit is over
+ * (`Blackjack`, `21`, `Bust`); the session line is each seat's rounds won, or
+ * its total in a game of one round.
  */
-const BLACKJACK_DARTS = seatPresenter<BlackjackDartsSeatState>(
-  (_prior, seat) => [
-    ["Total", seat.total],
-    ["Hand", seat.rank ? blackjackRankLabel(seat.rank, seat.total) : "—"],
-  ],
-  "Total",
-  (seat) => seat.total,
-);
+const BLACKJACK_DARTS: ReplayPresenter = {
+  turn({ turn, after }) {
+    const seat = seatIn<BlackjackDartsSeatState>(after, turn.participantRef);
+    return [
+      valueCell("Total", blackjackTotal(turn.darts)),
+      valueCell("Hand", blackjackHandLabel(seat)),
+    ];
+  },
+  session(steps) {
+    const { rounds } = steps.at(-1)!.after as BlackjackDartsState;
+    return finalLine<BlackjackDartsSeatState>(
+      steps,
+      rounds > 1 ? "Rounds" : "Total",
+      (seat) => seat.roundsWon ?? seat.total,
+    );
+  },
+};
 
 /**
  * Poker Darts: the seat's points (rounds won) and its hand once the visit is
@@ -1092,11 +1108,11 @@ const INDY_500 = totalRacePresenter<Indy500SeatState>(
  * hit but no scoring dart followed, else `Scored`.
  */
 const BULL_500 = totalRacePresenter<Bull500SeatState>(
-  (turn) => {
-    if (bull500VisitPoints(turn.darts) > 0) return "Scored";
+  (turn, _prior, seat) => {
+    if (seat.latestPoints > 0) return "Scored";
     return bull500Unlocked(turn.darts) ? "Bull" : "Locked";
   },
-  (turn) => bull500VisitPoints(turn.darts),
+  (_turn, _prior, seat) => seat.latestPoints,
 );
 
 /**

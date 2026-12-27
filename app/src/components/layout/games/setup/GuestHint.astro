@@ -1,0 +1,25 @@
+---
+/**
+ * What blocks Start on a setup that needs guests, shown while fewer than
+ * `minGuests` are seated.
+ * @param {string} title Game name
+ * @param {1 | 2} [minGuests] Guests the game needs (default 1)
+ */
+interface Props {
+  title: string;
+  minGuests?: 1 | 2;
+}
+
+// Props
+const { title, minGuests = 1 }: Props = Astro.props;
+
+const needed = minGuests === 2 ? "two guests" : "a guest";
+const attrs = { "x-show": `guests.length < ${minGuests}`, "x-cloak": "" };
+---
+
+<p
+  class="text-sm text-muted-foreground"
+  {...attrs}
+>
+  Add {needed} to play {title}.
+</p>

@@ -1,4 +1,3 @@
-import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fivesSetup } from "@lib/game/fives-setup.data";
 import type { FivesSetupContext } from "@lib/types";
@@ -91,8 +90,12 @@ describe("fivesSetup", () => {
     await setup.start();
 
     const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
-    expect(call.rulesetVersionKey).toBe("FIVES_V1");
-    expect(call.config.overrides).toBeUndefined();
+    expect(call.rulesetVersionKey).toBe("FIVES_V2");
+    expect(call.config.overrides).toEqual({
+      target: 51,
+      finish: "EXACT",
+      off_board: "VOID",
+    });
     expect(call.participants.map((p: any) => p.participantTypeKey)).toEqual([
       "PLAYER",
       "GUEST",
@@ -117,16 +120,25 @@ describe("fivesSetup", () => {
     ]);
     expect(call.participants.map((p: any) => p.sideKey)).toEqual(["A", "B"]);
   });
-});
 
-describe("fivesSetup controller source", () => {
-  it("is the guest-required preset controller for FIVES", () => {
-    const shared = createGuestRequiredSetupController({
-      gameTypeKey: "FIVES",
-      rulesetVersionKey: "FIVES_V1",
-      playHref: "",
-      label: "",
+  it("sends the chosen settings, read back from the form's strings", async () => {
+    mockCreated(false);
+    const setup = createSetup({
+      settings: {
+        target: "101",
+        finish: "REACH",
+        offBoard: "ZERO",
+      } as never,
     });
-    expect(Object.keys(fivesSetup())).toEqual(Object.keys(shared));
+    withGuest(setup);
+
+    await setup.start();
+
+    const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
+    expect(call.config.overrides).toEqual({
+      target: 101,
+      finish: "REACH",
+      off_board: "ZERO",
+    });
   });
 });

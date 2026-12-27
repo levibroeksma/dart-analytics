@@ -62,7 +62,6 @@ export function foldAcesState(
 const acesSpec = tennisMatchSpec({
   rulesetVersionKey: "ACES_V1",
   fold: foldAcesState,
-  applyDart,
 });
 
 /** Aces engine (Pattern 18), hand-written on the dart engine shell over the shared tennis match. */

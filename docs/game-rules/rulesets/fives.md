@@ -1,6 +1,6 @@
 # Fives
 
-Current version: V1 (shipped 2026-11-09)
+Current version: V2 (shipped 2026-12-27)
 Entry points: standalone
 Game type: `FIVES`
 Kernel: VISIT_POINTS
@@ -22,9 +22,9 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Bust: a visit that would pass 51 scores nothing | V1 | All | |
 | Win: first to exactly 51 | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Alternate Target | V2+ | All | Wanted, unscheduled: the source plays to 61 or 101 with identical rules; V1 locks 51, the formal name's number |
-| No-Bust | V2+ | All | Wanted, unscheduled: a second overshoot rule — reach or pass the target to win — V1 does not need |
-| No Void for Missed Board | V2+ | All | Wanted, unscheduled: a second miss rule — an off-board dart counts as nothing and the other darts still score — V1 does not need |
+| Alternate Target | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the target is a setting: 51, 61 or 101 |
+| No-Bust | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the finish is a setting |
+| No Void for Missed Board | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): what an off-board dart does is a setting |
 | Match of several legs | V2+ | All | Wanted, unscheduled: the source suggests best of 3 or 5; V1 plays one leg |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 
@@ -61,9 +61,9 @@ session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 2 seats (min 2; the engine takes up to 4) | Editable |
-| Target | 51 | Shown, locked |
-| Off-board dart | Voids the visit | Shown, locked |
-| Overshoot | Bust | Shown, locked |
+| Target | 51 | Editable: 51, 61 or 101 (V2) |
+| Finish | Exactly the target; passing it busts | Editable: exactly, or reach or pass (V2) |
+| Off-board dart | Voids the visit | Editable: voids the visit or scores 0 (V2) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. A new ruleset allows one seat until it is added to `SEAT_CAPS`
@@ -105,6 +105,15 @@ A visit that brings the running total to exactly 51 wins at once, before any
 later seat has thrown that round; seat 1 therefore has a first-throw edge, as in
 501.
 
+### Settings
+
+- **Alternate Target** — 61 or 101 instead of 51; all else the same.
+- **No-Bust** ("Reach or pass") — reaching or passing the target wins, so no
+  visit busts.
+- **No Void for Missed Board** ("Scores 0") — an off-board dart counts for
+  nothing, and the remaining darts still score. The source's example: two darts
+  totalling 25 and an off-board third score 5.
+
 ### Ends when
 
 A seat reaches exactly 51; it wins at once, and later seats do not throw.
@@ -114,15 +123,6 @@ A seat reaches exactly 51; it wins at once, and later seats do not throw.
 Winner, each seat's final total, visits taken, scoring visits, voids and busts.
 
 ## Later versions
-
-### Variants
-
-- **Alternate Target** — another target, e.g. 61 or 101; all else the same.
-- **No-Bust** — no exact finish: reaching or passing the target wins. Removes
-  the Bust rule.
-- **No Void for Missed Board** — an off-board dart counts for nothing, and
-  the remaining darts still score. The source's example: two darts totalling
-  25 and an off-board third score 5.
 
 ### Match structure
 
@@ -157,9 +157,9 @@ Fives V1's capture shape.
 | **Fives points** | V1 | A divisible-by-5 visit total ÷ 5 |
 | **Void** | V1 | An off-board dart: the visit scores 0 |
 | **Bust** | V1 | A visit that would pass 51; it scores nothing |
-| **Alternate Target** | V2+ | A target other than 51 |
-| **No-Bust** | V2+ | Reach or pass the target to win |
-| **No Void for Missed Board** | V2+ | An off-board dart counts for nothing; the others score |
+| **Alternate Target** | V2 | A target other than 51 |
+| **No-Bust** | V2 | Reach or pass the target to win |
+| **No Void for Missed Board** | V2 | An off-board dart counts for nothing; the others score |
 
 ## Open questions
 

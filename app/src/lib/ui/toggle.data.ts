@@ -13,7 +13,7 @@ type ToggleDataContext = {
   orientation: Orientation;
   pill: Pill;
   $refs: { list?: HTMLElement };
-  $watch(key: "activeTab", callback: (value: string) => void): void;
+  $watch(key: "activeTab", callback: (value: string | number) => void): void;
   $nextTick(callback: () => void): void;
   init(this: ToggleDataContext): void;
   destroy(this: ToggleDataContext): void;
@@ -21,7 +21,8 @@ type ToggleDataContext = {
 };
 
 /**
- * Alpine factory for the setup Toggle. The Toggle instance stays in this
+ * Alpine factory for the setup Toggle. A parent `x-model` holding a number is
+ * written back as its digits, the form the options' values take. The Toggle instance stays in this
  * closure: Alpine deep-proxies `this.*`, and a proxied class throws on every
  * ES private field, so `mount()` / `layout()` would never run.
  */
@@ -50,7 +51,8 @@ export function toggleData(config: ToggleDataConfig = {}) {
       });
 
       this.$watch("activeTab", (value) => {
-        toggle?.setValue(value);
+        if (typeof value === "string") toggle?.setValue(value);
+        else this.activeTab = String(value);
       });
 
       this.$nextTick(() => {

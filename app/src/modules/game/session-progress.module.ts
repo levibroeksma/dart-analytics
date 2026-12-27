@@ -39,16 +39,17 @@ import { foldFollowTheLeaderState } from "@modules/game/follow-the-leader.engine
 import { foldPrisonerState } from "@modules/game/prisoner.engine.module";
 import { foldKillerState } from "@modules/game/killer.engine.module";
 import { foldAceState } from "@modules/game/ace.engine.module";
+import { inExtraRounds } from "@modules/game/visit-points-kernel.module";
 import {
-  FIVES_TARGET,
+  fivesRulesOf,
   foldFivesState,
 } from "@modules/game/fives.engine.module";
 import {
-  BULL_500_TARGET,
+  bull500RulesOf,
   foldBull500State,
 } from "@modules/game/bull-500.engine.module";
 import {
-  GOTCHA_TARGET,
+  gotchaRulesOf,
   foldGotchaState,
 } from "@modules/game/gotcha.engine.module";
 import { foldOversState } from "@modules/game/overs.engine.module";
@@ -104,7 +105,7 @@ import {
   foldCastleState,
 } from "@modules/game/castle.engine.module";
 import {
-  INDY_500_TARGET,
+  indy500RulesOf,
   foldIndy500State,
 } from "@modules/game/indy-500.engine.module";
 import {
@@ -136,19 +137,19 @@ import type {
   DoublesTrainingSnapshot,
   FiveOhOneAnySnapshot,
   FollowTheLeaderSnapshot,
-  AceSnapshot,
-  FivesSnapshot,
+  AceEngineConfig,
+  FivesEngineConfig,
   Bull500EngineConfig,
   CastleSnapshot,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
   FootballDartsSnapshot,
   WarfareSnapshot,
-  GoldHuntSnapshot,
+  GoldHuntEngineConfig,
   GolfDartsSnapshot,
   BowlingDartsSnapshot,
   DolfSnapshot,
-  GotchaSnapshot,
+  GotchaEngineConfig,
   OversSnapshot,
   KnockoutSnapshot,
   HighAndLowSnapshot,
@@ -160,9 +161,9 @@ import type {
   SnookerDartsSnapshot,
   TennisDartsSnapshot,
   AcesSnapshot,
-  BlackjackDartsSnapshot,
+  BlackjackDartsEngineConfig,
   PokerDartsSnapshot,
-  Indy500Snapshot,
+  Indy500EngineConfig,
   KillerSnapshot,
   PrisonerSnapshot,
   ScoreTrainingSnapshot,
@@ -427,16 +428,30 @@ function warfare(
   };
 }
 
+/** A row's detail line for a game of several seats: how many play, then the game's own `parts`. */
+const playersDetail = (
+  config: { seats: readonly unknown[] },
+  ...parts: string[]
+): string => joinSubtitle([`${config.seats.length} players`, ...parts]);
+
+/** The active seat's round of a fixed-rounds race, or that it is being played off. */
+function roundOrExtra(
+  state: MultiSeatState<SeatState & { visits: number }> & { status: string },
+  rounds: number,
+): string {
+  if (inExtraRounds(state, rounds)) return "Extra round";
+  const visits = activeOf(state)?.visits ?? 0;
+  return `Round ${Math.min(visits + 1, rounds)} of ${rounds}`;
+}
+
 function goldHunt(
-  config: Seated<GoldHuntSnapshot>,
+  config: GoldHuntEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
-  const seat = activeOf(foldGoldHuntState(facts, config));
+  const state = foldGoldHuntState(facts, config);
+  const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      "1v1",
-      `Round ${Math.min((seat?.visits ?? 0) + 1, config.rounds)} of ${config.rounds}`,
-    ]),
+    detail: joinSubtitle(["1v1", roundOrExtra(state, config.rounds)]),
     big: big(seat?.gold, "GOLD"),
   };
 }
@@ -484,27 +499,18 @@ function dolf(
   };
 }
 
-function fives(
-  config: Seated<FivesSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
+function fives(config: FivesEngineConfig, facts: EngineFacts): SessionProgress {
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `First to ${FIVES_TARGET}`,
-    ]),
+    detail: playersDetail(config, `First to ${fivesRulesOf(config).target}`),
     big: big(activeOf(foldFivesState(facts, config))?.total, "POINTS"),
   };
 }
 
-function ace(config: Seated<AceSnapshot>, facts: EngineFacts): SessionProgress {
+function ace(config: AceEngineConfig, facts: EngineFacts): SessionProgress {
   const state = foldAceState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `Round ${Math.min((seat?.visits ?? 0) + 1, config.rounds)} of ${config.rounds}`,
-    ]),
+    detail: playersDetail(config, roundOrExtra(state, config.rounds)),
     big: big(seat?.total, "POINTS"),
   };
 }
@@ -515,10 +521,7 @@ function shootOut(
 ): SessionProgress {
   const state = foldShootOutState(facts, config);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `${state.open.length} open`,
-    ]),
+    detail: playersDetail(config, `${state.open.length} open`),
     big: big(activeOf(state)?.total, "POINTS"),
   };
 }
@@ -545,10 +548,10 @@ function noughtsAndCrosses(
   const state = foldNoughtsAndCrossesState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
+    detail: playersDetail(
+      config,
       `${state.owners.filter((owner) => owner === null).length} open`,
-    ]),
+    ),
     big: big(seat?.claimed, "SQUARES"),
   };
 }
@@ -560,10 +563,7 @@ function bowlsDarts(
   const state = foldBowlsDartsState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `End ${state.end}`,
-    ]),
+    detail: playersDetail(config, `End ${state.end}`),
     big: big(seat?.score, "SCORE"),
   };
 }
@@ -575,10 +575,7 @@ function lawnDarts(
   const state = foldLawnDartsState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `Round ${state.round}`,
-    ]),
+    detail: playersDetail(config, `Round ${state.round}`),
     big: big(seat?.score, "SCORE"),
   };
 }
@@ -590,10 +587,7 @@ function snookerDarts(
   const state = foldSnookerDartsState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      snookerTableLabel(state),
-    ]),
+    detail: playersDetail(config, snookerTableLabel(state)),
     big: big(seat?.score, "SCORE"),
   };
 }
@@ -605,10 +599,7 @@ function tennisDarts(
   const state = foldTennisDartsState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `Set ${state.setNumber}`,
-    ]),
+    detail: playersDetail(config, `Set ${state.setNumber}`),
     big: big(seat?.games, "GAMES"),
   };
 }
@@ -620,26 +611,24 @@ function aces(
   const state = foldAcesState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `Set ${state.setNumber}`,
-    ]),
+    detail: playersDetail(config, `Set ${state.setNumber}`),
     big: big(seat?.games, "GAMES"),
   };
 }
 
 function blackjackDarts(
-  config: Seated<BlackjackDartsSnapshot>,
+  config: BlackjackDartsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldBlackjackDartsState(facts, config);
   const seat = activeOf(state);
   const left = state.seats.filter((each) => !each.done).length;
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
+    detail: playersDetail(
+      config,
+      state.rounds > 1 ? `Round ${state.round} of ${state.rounds}` : "",
       left > 0 ? `${left} to throw` : "",
-    ]),
+    ),
     big: big(seat?.total, "TOTAL"),
   };
 }
@@ -651,12 +640,12 @@ function pokerDarts(
   const state = foldPokerDartsState(facts, config);
   const seat = activeOf(state);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
+    detail: playersDetail(
+      config,
       state.suddenDeath
         ? "Sudden death"
         : `Round ${Math.min(state.round, config.rounds)} of ${config.rounds}`,
-    ]),
+    ),
     big: big(seat?.points, "POINTS"),
   };
 }
@@ -669,31 +658,37 @@ function bull500(
   return {
     detail: joinSubtitle([
       "Solo",
-      seat?.timed ? `Run ${seat.timed.run}` : `First to ${BULL_500_TARGET}`,
+      seat?.timed
+        ? `Run ${seat.timed.run}`
+        : `First to ${bull500RulesOf(config).target}`,
     ]),
     big: big(seat?.total, "POINTS"),
   };
 }
 
 function indy500(
-  config: Seated<Indy500Snapshot>,
+  config: Indy500EngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
+  const { target, pitInterval } = indy500RulesOf(config);
   return {
-    detail: joinSubtitle([
-      `${config.seats.length} players`,
-      `Exactly ${INDY_500_TARGET}, pit stop every 100`,
-    ]),
+    detail: playersDetail(
+      config,
+      `Exactly ${target}, pit stop every ${pitInterval}`,
+    ),
     big: big(activeOf(foldIndy500State(facts, config))?.total, "POINTS"),
   };
 }
 
 function gotcha(
-  config: Seated<GotchaSnapshot>,
+  config: GotchaEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   return {
-    detail: joinSubtitle(["1v1", `First to exactly ${GOTCHA_TARGET}`]),
+    detail: joinSubtitle([
+      "1v1",
+      `First to exactly ${gotchaRulesOf(config).target}`,
+    ]),
     big: big(activeOf(foldGotchaState(facts, config))?.total, "POINTS"),
   };
 }
@@ -854,6 +849,13 @@ function aroundTheClock(
   };
 }
 
+const neighbours = seatedProgress(
+  foldNeighboursState,
+  () => `${NEIGHBOURS_TARGETS} targets`,
+  targetsMarked,
+  "MARKED",
+);
+
 const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   "501_V1": fiveOhOne,
   "501_V2": fiveOhOne,
@@ -872,10 +874,14 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   BASEBALL_V2: baseball,
   KILLER_V1: killer,
   FIVES_V1: fives,
+  FIVES_V2: fives,
   ACE_V1: ace,
+  ACE_V2: ace,
   BULL_500_V1: bull500,
   BULL_500_V2: bull500,
+  BULL_500_V3: bull500,
   GOTCHA_V1: gotcha,
+  GOTCHA_V2: gotcha,
   OVERS_V1: overs,
   KNOCKOUT_V1: knockout,
   HIGH_AND_LOW_V1: highAndLow,
@@ -920,23 +926,22 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
     (seat) => seat.sunk,
     "SUNK",
   ),
-  NEIGHBOURS_V1: seatedProgress(
-    foldNeighboursState,
-    () => `${NEIGHBOURS_TARGETS} targets`,
-    targetsMarked,
-    "MARKED",
-  ),
+  NEIGHBOURS_V1: neighbours,
+  NEIGHBOURS_V2: neighbours,
   TENNIS_DARTS_V1: tennisDarts,
   ACES_V1: aces,
   BLACKJACK_DARTS_V1: blackjackDarts,
+  BLACKJACK_DARTS_V2: blackjackDarts,
   POKER_DARTS_V1: pokerDarts,
   INDY_500_V1: indy500,
+  INDY_500_V2: indy500,
   CASTLE_V1: castle,
   ENGLISH_CRICKET_V1: englishCricket,
   HARE_AND_HOUNDS_V1: hareAndHounds,
   FOOTBALL_DARTS_V1: footballDarts,
   WARFARE_V1: warfare,
   GOLD_HUNT_V1: goldHunt,
+  GOLD_HUNT_V2: goldHunt,
   GOLF_DARTS_V1: golfDarts,
   BOWLING_DARTS_V1: bowlingDarts,
   DOLF_V1: dolf,

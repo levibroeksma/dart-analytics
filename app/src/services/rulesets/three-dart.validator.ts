@@ -95,6 +95,12 @@ function negativeScoreIssue(turn: BatchTurn): string | null {
     : null;
 }
 
+/** One game's three-dart batch rules for each of its config versions: call it with a version's schema. */
+export const threeDartVersions =
+  (options: Omit<ThreeDartValidatorOptions, "configSchema">) =>
+  (configSchema: ThreeDartValidatorOptions["configSchema"]): RulesetValidator =>
+    createThreeDartValidator({ ...options, configSchema });
+
 /**
  * The validator five three-dart rulesets share. Each supports two mode pairs.
  * Under RECREATIONAL + DETAILED_DARTS the engine emits one dart row per

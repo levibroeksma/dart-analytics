@@ -1,6 +1,10 @@
 import { foldVisitPoints } from "@modules/game/visit-points-kernel.module";
-import { FIVES_RULES } from "@modules/game/fives.engine.module";
-import type { FivesLastVisit, FivesSeatResult } from "@lib/types";
+import { fivesVisitRules } from "@modules/game/fives.engine.module";
+import type {
+  FivesEngineConfig,
+  FivesLastVisit,
+  FivesSeatResult,
+} from "@lib/types";
 import type { FivesSeatState, TurnFact } from "@modules/types";
 
 /** Projects one folded Fives seat to its stored result row. */
@@ -23,17 +27,19 @@ export function fivesSeatResult(seat: FivesSeatState): FivesSeatResult {
  */
 export function fivesLastVisit(
   turns: readonly TurnFact[],
+  config: FivesEngineConfig,
   participantRef: string,
 ): FivesLastVisit | null {
+  const rules = fivesVisitRules(config);
   const closed = turns.filter(
     (turn) =>
       turn.participantRef === participantRef &&
-      turn.darts.length >= FIVES_RULES.dartsPerVisit,
+      turn.darts.length >= rules.dartsPerVisit,
   );
   const last = closed.at(-1);
   if (!last) return null;
-  const before = foldVisitPoints(closed.slice(0, -1), FIVES_RULES);
-  const after = foldVisitPoints(closed, FIVES_RULES);
+  const before = foldVisitPoints(closed.slice(0, -1), rules);
+  const after = foldVisitPoints(closed, rules);
   const points = after.points - before.points;
   const kind =
     after.voids > before.voids

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { aceSetup } from "@lib/game/ace-setup.data";
 import type { AceSetupContext } from "@lib/types";
 import * as sessionsApi from "@client/api/sessions";
-import * as templatesApi from "@client/api/configuration-templates";
 import { singleSlotRecords } from "../../support/single-slot-records";
 
 vi.mock("@client/api/sessions");
@@ -74,55 +73,37 @@ describe("aceSetup", () => {
 
   it("starts with the chosen rounds and a minted draw seed as overrides", async () => {
     mockCreated();
-    const setup = createSetup({ rounds: 10 });
+    const setup = createSetup({
+      settings: { rounds: 10, equalTotals: "EXTRA_ROUND" },
+    });
     withGuest(setup);
 
     await setup.start();
 
     const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
-    expect(call.rulesetVersionKey).toBe("ACE_V1");
+    expect(call.rulesetVersionKey).toBe("ACE_V2");
     expect(call.config.overrides.rounds).toBe(10);
-    expect(Number.isInteger(call.config.overrides.drawSeed)).toBe(true);
+    expect(Number.isInteger(call.config.overrides.draw_seed)).toBe(true);
     const started = vi.mocked(store.game.startSession).mock.calls[0][0] as any;
-    expect(started.configSnapshot.rounds).toBe(10);
+    expect(started.configSnapshot).toMatchObject({
+      rounds: 10,
+      equalTotals: "EXTRA_ROUND",
+    });
     expect(started.configSnapshot.drawSeed).toBe(
-      call.config.overrides.drawSeed,
+      call.config.overrides.draw_seed,
     );
     expect(globalThis.location.href).toBe("/games/ace/play");
   });
 
-  it("clamps the rounds into 3-12 and falls back on a non-number", async () => {
+  it("starts on eight rounds with a shared win", async () => {
     mockCreated();
-    const low = createSetup({ rounds: 1 });
-    withGuest(low);
-    await low.start();
-    const high = createSetup({ rounds: 99 });
-    withGuest(high);
-    await high.start();
-    const odd = createSetup({ rounds: Number.NaN });
-    withGuest(odd);
-    await odd.start();
-    const sent = vi
-      .mocked(sessionsApi.createSession)
-      .mock.calls.map((c) => (c[0] as any).config.overrides.rounds);
-    expect(sent).toEqual([3, 12, 8]);
-  });
-
-  it("takes the preset's rounds on init", async () => {
-    vi.mocked(templatesApi.fetchConfigurationPresets).mockResolvedValue([
-      PRESET,
-    ]);
-    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
-    const setup = createSetup({ presets: [] });
-    await setup.init.call(setup);
-    expect(setup.rounds).toBe(6);
-  });
-
-  it("keeps the default rounds when the preset has none", async () => {
-    vi.mocked(templatesApi.fetchConfigurationPresets).mockResolvedValue([]);
-    vi.mocked(sessionsApi.fetchActiveSessions).mockResolvedValue([]);
-    const setup = createSetup({ presets: [] });
-    await setup.init.call(setup);
-    expect(setup.rounds).toBe(8);
+    const setup = createSetup();
+    withGuest(setup);
+    await setup.start();
+    const call = vi.mocked(sessionsApi.createSession).mock.calls[0][0] as any;
+    expect(call.config.overrides).toMatchObject({
+      rounds: 8,
+      equal_totals: "SHARED",
+    });
   });
 });

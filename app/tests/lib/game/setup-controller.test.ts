@@ -187,6 +187,48 @@ describe("createPresetSetupController", () => {
     });
   });
 
+  it("sends its settings as wire keys, a number read back from the form's string", async () => {
+    const setup = {
+      ...createPresetSetupController<PresetSetupContext & { settings: object }>(
+        {
+          gameTypeKey: "GOTCHA",
+          rulesetVersionKey: "GOTCHA_V2",
+          settings: { target: 301, finish: "ANY", kill: "RESET" },
+          playHref: "",
+          label: "Gotcha",
+        },
+      ),
+      $store: store,
+      presets: [PRESET],
+    } as unknown as PresetSetupContext & { settings: object };
+    setup.settings = { target: "501", finish: "DOUBLE", kill: "RESET" };
+    vi.mocked(sessionsApi.createSession).mockResolvedValue(SESSION);
+
+    await setup.start();
+
+    const body = vi.mocked(sessionsApi.createSession).mock.calls[0][0];
+    expect(body.config).toEqual({
+      source: "template",
+      templateRef: "tmpl-1",
+      overrides: { target: 501, finish: "DOUBLE", kill: "RESET" },
+    });
+  });
+
+  it("starts every controller on its own copy of the settings", () => {
+    const settings = { rounds: 8 };
+    const make = () =>
+      createPresetSetupController({
+        gameTypeKey: "ACE",
+        rulesetVersionKey: "ACE_V2",
+        settings,
+        playHref: "",
+        label: "",
+      } as never) as unknown as { settings: { rounds: number } };
+    make().settings.rounds = 3;
+    expect(make().settings.rounds).toBe(8);
+    expect(plain()).not.toHaveProperty("settings");
+  });
+
   it("retries reconciliation instead of erroring on SESSION_ALREADY_ACTIVE", async () => {
     const setup = plain();
     setup.presets = [PRESET];

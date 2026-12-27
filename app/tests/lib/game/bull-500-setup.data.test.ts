@@ -160,7 +160,7 @@ describe("bull500Setup", () => {
   });
 
   describe("start", () => {
-    it("creates a session from the seeded preset as an untimed V2 session and redirects", async () => {
+    it("creates a session from the seeded preset as an untimed V3 session and redirects", async () => {
       const setup = createSetup({ presets: [STANDARD_PRESET] });
       vi.mocked(sessionsApi.createSession).mockResolvedValue({
         sessionId: "new-session-id",
@@ -179,13 +179,18 @@ describe("bull500Setup", () => {
 
       expect(sessionsApi.createSession).toHaveBeenCalledWith({
         gameTypeKey: "BULL_500",
-        rulesetVersionKey: "BULL_500_V2",
+        rulesetVersionKey: "BULL_500_V3",
         captureModeKey: "RECREATIONAL",
         inputModeKey: "DETAILED_DARTS",
         config: {
           source: "template",
           templateRef: "tmpl-standard",
-          overrides: { duration_type: "UNTIMED", duration_value: null },
+          overrides: {
+            target: 500,
+            live_number: "20",
+            duration_type: "UNTIMED",
+            duration_value: null,
+          },
         },
       });
       expect(store.game.startSession).toHaveBeenCalledWith(
@@ -207,6 +212,7 @@ describe("bull500Setup", () => {
       ["emptied", "", 10],
     ])("starts a timed session: %s minutes", async (_label, typed, sent) => {
       const setup = createSetup({ presets: [STANDARD_PRESET] });
+      setup.settings = { target: "300" as never, liveNumber: "19_20" };
       setup.durationType = "MINUTES";
       setup.durationValue = typed;
       vi.mocked(sessionsApi.createSession).mockResolvedValue({
@@ -220,7 +226,12 @@ describe("bull500Setup", () => {
       expect(sessionsApi.createSession).toHaveBeenCalledWith(
         expect.objectContaining({
           config: expect.objectContaining({
-            overrides: { duration_type: "MINUTES", duration_value: sent },
+            overrides: {
+              target: 300,
+              live_number: "19_20",
+              duration_type: "MINUTES",
+              duration_value: sent,
+            },
           }),
         }),
       );

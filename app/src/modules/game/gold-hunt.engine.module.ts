@@ -1,11 +1,13 @@
-import type { GoldHuntSnapshot, Seated } from "@lib/types";
+import type { GoldHuntEngineConfig } from "@lib/types";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
 import { foldEachSeat } from "./seat-state.module";
 import {
+  extraRoundsOutcome,
   foldVisitPoints,
   roundsOutcome,
   roundsVisitSpec,
@@ -64,15 +66,17 @@ export function walkGoldHuntDarts(
 function foldGoldHuntSeat(
   turns: readonly TurnFact[],
 ): Omit<GoldHuntSeatState, "participantRef" | "sideKey"> {
-  const runningBefore = (visitIndex: number) =>
+  const goldOf = (darts: readonly DartFact[], visitIndex: number) =>
     walkGoldHuntDarts(
-      0,
-      turns.slice(0, visitIndex).flatMap((turn) => turn.darts),
-    ).running;
+      walkGoldHuntDarts(
+        0,
+        turns.slice(0, visitIndex).flatMap((turn) => turn.darts),
+      ).running,
+      darts,
+    ).gold;
   const kernel = foldVisitPoints(turns, {
     dartsPerVisit: DARTS_PER_VISIT,
-    visitPoints: (darts, visitIndex) =>
-      walkGoldHuntDarts(runningBefore(visitIndex), darts).gold,
+    visitPoints: goldOf,
   });
   const live = walkGoldHuntDarts(
     0,
@@ -80,6 +84,9 @@ function foldGoldHuntSeat(
   );
   return {
     ...live,
+    visitGold: turns
+      .slice(0, kernel.visits)
+      .map((turn, index) => goldOf(turn.darts, index)),
     hits: kernel.scoringVisits,
     visits: kernel.visits,
     dartsInVisit: kernel.dartsInVisit,
@@ -99,42 +106,53 @@ export function goldHuntVisitResult(
   return "0";
 }
 
+/** Whether equal most gold is played off in extra rounds (V2) instead of drawn. */
+const playsExtraRounds = (config: GoldHuntEngineConfig): boolean =>
+  "equalGold" in config && config.equalGold === "EXTRA_ROUND";
+
 /**
  * Folds the whole fact log into Gold Hunt's state: each seat's own turns,
  * independent of the others. The game ends when every seat has thrown
- * `rounds` visits; the most gold wins and equal most gold is a `TIE`.
+ * `rounds` visits; the most gold wins and equal most gold is a `TIE`, or is
+ * played off in extra rounds until one seat earns the most in a round.
  */
 export function foldGoldHuntState(
   facts: EngineFacts,
-  config: Seated<GoldHuntSnapshot>,
+  config: GoldHuntEngineConfig,
 ): GoldHuntState {
   const seats = foldEachSeat<GoldHuntSeatState>(
     facts,
     config.seats,
     foldGoldHuntSeat,
   );
-  return {
-    ...roundsOutcome(
-      seats,
-      facts,
-      config.seats,
-      config.rounds,
-      (seat) => seat.gold,
-    ),
-    seats,
-  };
+  const outcome = playsExtraRounds(config)
+    ? extraRoundsOutcome(
+        seats,
+        facts,
+        config.seats,
+        config.rounds,
+        (seat) => seat.visitGold,
+      )
+    : roundsOutcome(
+        seats,
+        facts,
+        config.seats,
+        config.rounds,
+        (seat) => seat.gold,
+      );
+  return { ...outcome, seats };
 }
 
 /**
  * Gold Hunt's rules for the dart engine shell, one `PER_SEAT` stage per
- * seat (`gold-hunt.md`): three darts a visit, always all three; the last
- * seat's visit of the final round ends the game.
+ * seat (`gold-hunt.md`): three darts a visit, always all three.
  */
-const goldHuntSpec: DartGameSpec<Seated<GoldHuntSnapshot>, GoldHuntState> = {
+const goldHuntSpec: DartGameSpec<GoldHuntEngineConfig, GoldHuntState> = {
   rulesetVersionKey: "GOLD_HUNT_V1",
+  rulesetVersionKeys: ["GOLD_HUNT_V2"],
   stageOwnership: "PER_SEAT",
   fold: foldGoldHuntState,
-  ...roundsVisitSpec<Seated<GoldHuntSnapshot>, GoldHuntState>(DARTS_PER_VISIT),
+  ...roundsVisitSpec<GoldHuntEngineConfig, GoldHuntState>(DARTS_PER_VISIT),
 };
 
 /** Gold Hunt engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -146,3 +164,4 @@ export const goldHuntEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(goldHuntEngineFactory);
+registerLaterVersions(goldHuntSpec, GoldHuntEngine);

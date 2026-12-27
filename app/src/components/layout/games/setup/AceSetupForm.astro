@@ -1,51 +1,45 @@
 ---
 // Components
-import InfoSection from "@components/ui/InfoSection.astro";
-import SetupShell from "./SetupShell.astro";
-import SettingSectionShell from "./SettingSectionShell.astro";
-import StepperSetting from "./StepperSetting.astro";
-import LockedRows from "./LockedRows.astro";
-import UserSection from "./UserSection.astro";
+import RangeSlider from "@components/forms/RangeSlider.astro";
+import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
 import { ACE_ROUNDS_MAX, ACE_ROUNDS_MIN } from "@lib/game/rulesets/types";
 
 // Data
-const lockedRows = [
-  { label: "TARGETS", value: "1–20 and the bull, drawn each round" },
-  { label: "SCORING", value: "Single 1, double 2, treble 3; bull 4 or 6" },
+const equalTotalsRules = [
+  { value: "SHARED", label: "Shared win" },
+  { value: "EXTRA_ROUND", label: "Extra round" },
 ];
-const infoSection = {
+const rules = {
   title: "Ace rules",
   description:
-    "Each round the app draws one target, and every player throws a visit of three darts at it. Only darts on the target score: single 1, double 2, treble 3; the outer bull 4, the inner bull 6. Anything else scores 0. The highest total after the last round wins; equal totals share the win. 1v1 against a guest.",
+    "Each round the app draws one target, and every player throws three darts at it. Only darts on the target score. The highest total after the last round wins. On equal totals the win is shared, or the tied players throw extra rounds on a new target until one scores higher. 1v1 against a guest.",
+  facts: [
+    { label: "Targets", value: "1–20 and the bull, drawn each round" },
+    { label: "Number", value: "Single 1, double 2, treble 3" },
+    { label: "Bull", value: "Outer 4, inner 6" },
+  ],
 };
 ---
 
-<SetupShell
+<LockedSetupForm
   title="Ace"
-  startBlockedExpr="!canStart()"
+  rules={rules}
+  allowGuests
+  guestRequired
 >
-  <UserSection allowGuests />
-  <InfoSection
-    title={infoSection.title}
-    description={infoSection.description}
+  <RangeSlider
+    label="ROUNDS"
+    min={ACE_ROUNDS_MIN}
+    max={ACE_ROUNDS_MAX}
+    ariaLabel="Rounds"
+    x-model="settings.rounds"
   />
-  <SettingSectionShell>
-    <StepperSetting
-      label="ROUNDS"
-      min={ACE_ROUNDS_MIN}
-      max={ACE_ROUNDS_MAX}
-      ariaLabel="Rounds"
-      model="rounds"
-    />
-    <LockedRows rows={lockedRows} />
-    <p
-      class="text-sm text-muted-foreground"
-      x-show="!canStart()"
-      x-cloak
-    >
-      Add a guest to play Ace.
-    </p>
-  </SettingSectionShell>
-</SetupShell>
+  <ToggleSetting
+    label="EQUAL TOTALS"
+    options={equalTotalsRules}
+    model="settings.equalTotals"
+  />
+</LockedSetupForm>

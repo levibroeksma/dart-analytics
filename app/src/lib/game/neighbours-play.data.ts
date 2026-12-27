@@ -172,6 +172,7 @@ export function neighboursPlay() {
     {
       gameTypeKey: "NEIGHBOURS",
       rulesetVersionKey: "NEIGHBOURS_V1",
+      settingsVersionKey: "NEIGHBOURS_V2",
       isEngine: (engine): engine is NeighboursEngine =>
         engine instanceof NeighboursEngine,
       seatResult: neighboursSeatResult,

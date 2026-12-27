@@ -3,6 +3,7 @@ import {
   AroundTheClockV2Config,
   AroundTheClockV5Config,
   Bull500V2Config,
+  Bull500V3Config,
   DoublesTrainingConfig,
   DoublesTrainingV2Config,
   DoublesTrainingV3Config,
@@ -927,6 +928,22 @@ const bull500V2Contract: SchemaRefinementContract<Bull500V2Input> = {
   ],
 };
 
+type Bull500V3Input = z.input<typeof Bull500V3Config>;
+
+/** V3 keeps V2's optional clock beside its chosen target and live number. */
+const bull500V3Contract: SchemaRefinementContract<Bull500V3Input> = {
+  schemaName: "Bull500V3Config",
+  schema: Bull500V3Config,
+  fields: [
+    optionalMinutesField<Bull500V3Input>({
+      target: 300,
+      live_number: "19_20",
+      duration_type: "UNTIMED",
+      duration_value: null,
+    }),
+  ],
+};
+
 type AroundTheClockV5Input = z.input<typeof AroundTheClockV5Config>;
 
 const aroundTheClockV5Base = {
@@ -1443,6 +1460,7 @@ export const REFINEMENT_CONTRACTS: readonly SchemaRefinementContract[] = [
   aroundTheClockV2Contract,
   aroundTheClockV5Contract,
   bull500V2Contract,
+  bull500V3Contract,
   fiveOhOneV2Contract,
   fiveOhOneV3Contract,
   shanghaiV3Contract,

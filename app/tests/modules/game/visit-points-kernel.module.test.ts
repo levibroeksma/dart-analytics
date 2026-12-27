@@ -11,13 +11,14 @@ import {
   VISIT_TOTAL_RULES,
   applyVisitPointsTurn,
   closingVisitDarts,
-  exactTargetRaceOutcome,
+  targetRaceOutcome,
   foldPlayoffGame,
+  extraRoundsOutcome,
+  inExtraRounds,
   playoffStanding,
   roundsOutcome,
   roundsVisitSpec,
   visitRaceVisitOpen,
-  visitRaceWouldComplete,
   foldVisitPoints,
 } from "@modules/game/visit-points-kernel.module";
 import type { VisitPointsRules } from "@modules/interfaces";
@@ -289,39 +290,16 @@ describe("visit points kernel", () => {
         { participantRef: "p2", total: 40 },
       ],
     });
-    const observation = {
-      hitTargetNumber: 20,
-      hitZoneKey: "TREBLE" as const,
-      locationX: null,
-      locationY: null,
-    };
-
     it("visitRaceVisitOpen closes at the dart count or when the game ends", () => {
       const open = visitRaceVisitOpen(3);
       expect(open(dartsTurn([1, 2]), state("IN_PROGRESS"))).toBe(true);
       expect(open(dartsTurn([1, 2, 3]), state("IN_PROGRESS"))).toBe(false);
       expect(open(dartsTurn([1]), state("COMPLETE"))).toBe(false);
     });
-
-    it("visitRaceWouldComplete judges the active seat's total against the closing darts", () => {
-      const seen: [number, number[]][] = [];
-      const would = visitRaceWouldComplete(3, (total, darts) => {
-        seen.push([total, darts.map((dart) => dart.score)]);
-        return total + 60 >= 100;
-      });
-      const open = dartsTurn([5, 7]);
-      expect(would(state("IN_PROGRESS"), observation, null, open)).toBe(true);
-      expect(seen).toEqual([[40, [5, 7, 60]]]);
-      expect(would(state("COMPLETE"), observation, null, open)).toBe(false);
-      expect(
-        would(state("IN_PROGRESS"), observation, null, dartsTurn([5])),
-      ).toBe(false);
-      expect(would(state("IN_PROGRESS"), observation, null, null)).toBe(false);
-    });
   });
 });
 
-describe("exactTargetRaceOutcome", () => {
+describe("targetRaceOutcome", () => {
   const seatFacts = [
     { participantRef: "p1", sideKey: "A" },
     { participantRef: "p2", sideKey: "B" },
@@ -335,7 +313,7 @@ describe("exactTargetRaceOutcome", () => {
 
   it("keeps the rota's seat up while no seat is on the target", () => {
     const seats = [seat("p1", "A", 40), seat("p2", "B", 50)];
-    expect(exactTargetRaceOutcome(seats, 51, noFacts, seatFacts)).toEqual({
+    expect(targetRaceOutcome(seats, 51, noFacts, seatFacts)).toEqual({
       activeParticipantRef: "p1",
       status: "IN_PROGRESS",
       winningSideKey: null,
@@ -343,15 +321,17 @@ describe("exactTargetRaceOutcome", () => {
     });
   });
 
-  it("hands the win and the turn to the seat on exactly the target", () => {
+  it("hands the win and the turn to the seat on or past the target", () => {
     const seats = [seat("p1", "A", 40), seat("p2", "B", 51)];
-    expect(exactTargetRaceOutcome(seats, 51, noFacts, seatFacts)).toMatchObject(
-      {
-        activeParticipantRef: "p2",
-        status: "COMPLETE",
-        winningSideKey: "B",
-      },
-    );
+    expect(targetRaceOutcome(seats, 51, noFacts, seatFacts)).toMatchObject({
+      activeParticipantRef: "p2",
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+    expect(
+      targetRaceOutcome([seats[0], seat("p2", "B", 60)], 51, noFacts, seatFacts)
+        .winningSideKey,
+    ).toBe("B");
   });
 });
 
@@ -426,20 +406,6 @@ describe("roundsVisitSpec", () => {
     ).toBe(true);
     expect(
       spec.isVisitOpen(open(3), state("IN_PROGRESS", [0, 0]), config),
-    ).toBe(false);
-  });
-
-  it("completes on the last dart of the last seat's final round", () => {
-    const last = state("IN_PROGRESS", [5, 4]);
-    expect(spec.wouldComplete(last, {} as never, config, open(2))).toBe(true);
-    expect(spec.wouldComplete(last, {} as never, config, open(1))).toBe(false);
-    expect(
-      spec.wouldComplete(
-        state("IN_PROGRESS", [4, 4]),
-        {} as never,
-        config,
-        open(2),
-      ),
     ).toBe(false);
   });
 });
@@ -800,5 +766,82 @@ describe("foldLastStanding", () => {
       activeParticipantRef: "a",
     });
     expect(state.seats[1]).toMatchObject({ out: true, outPlace: 2, fails: 1 });
+  });
+});
+
+describe("extraRoundsOutcome", () => {
+  const seatFacts = [
+    { participantRef: "p1", sideKey: "A" },
+    { participantRef: "p2", sideKey: "B" },
+  ] as never;
+  const outcomeOf = (first: number[], second: number[]) => {
+    const seats = [first, second].map((points, index) => ({
+      participantRef: `p${index + 1}`,
+      sideKey: "AB"[index],
+      visits: points.length,
+      points,
+    }));
+    const turns = Array.from(
+      { length: first.length + second.length },
+      (_, index) => ({
+        participantRef: `p${(index % 2) + 1}`,
+        completedAt: "x",
+      }),
+    ) as never;
+    return extraRoundsOutcome(
+      seats,
+      { stages: [], turns },
+      seatFacts,
+      2,
+      (seat) => seat.points,
+    );
+  };
+
+  it("wins outright on the better regular total", () => {
+    expect(outcomeOf([3, 1], [2, 1])).toEqual({
+      activeParticipantRef: "p1",
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+  });
+
+  it("gives level seats one more visit each until one is best", () => {
+    expect(outcomeOf([3, 0], [1, 2]).status).toBe("IN_PROGRESS");
+    expect(outcomeOf([3, 0, 2], [1, 2])).toMatchObject({
+      status: "IN_PROGRESS",
+      activeParticipantRef: "p2",
+    });
+    expect(outcomeOf([3, 0, 2], [1, 2, 2]).status).toBe("IN_PROGRESS");
+    expect(outcomeOf([3, 0, 2, 0], [1, 2, 2, 1])).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+  });
+
+  it("knows the extra rounds from the regular ones and from a finished game", () => {
+    const at = (status: string, ...visits: number[]) =>
+      inExtraRounds({ status, seats: visits.map((v) => ({ visits: v })) }, 2);
+    expect(at("IN_PROGRESS", 2, 1)).toBe(false);
+    expect(at("IN_PROGRESS", 2, 2)).toBe(true);
+    expect(at("IN_PROGRESS", 3, 2)).toBe(true);
+    expect(at("COMPLETE", 3, 3)).toBe(false);
+  });
+});
+
+describe("a game's own bust", () => {
+  it("books nothing and counts a bust when `busts` marks the visit", () => {
+    const rules = {
+      dartsPerVisit: 3,
+      points: (total: number) => total,
+      busts: (reached: number) => reached === 50,
+    };
+    const visitOf = (score: number) =>
+      ({ darts: Array(3).fill({ score }), totalScore: score * 3 }) as never;
+    const kernel = foldVisitPoints([visitOf(10), visitOf(20)], {
+      ...rules,
+      busts: (reached) => reached === 90,
+    });
+    expect(kernel).toMatchObject({ points: 30, busts: 1, visits: 2 });
+    expect(foldVisitPoints([visitOf(10)], rules).busts).toBe(0);
   });
 });

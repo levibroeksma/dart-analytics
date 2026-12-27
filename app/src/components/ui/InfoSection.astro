@@ -1,22 +1,26 @@
 ---
 /**
- * Accent rules card: closed it shows only the heading with a right-pointing
- * chevron; a tap folds the explanation open (`x-collapse`) and turns the
- * chevron down, a second tap folds it away. It starts
- * closed, and open on a phone on its side, where the text scrolls in the card. `title` is rendered verbatim — callers own any suffix
- * (e.g. a setup form passes "Scoring Training rules").
+ * Accent rules card: closed it shows only the heading with a chevron; a tap folds
+ * the explanation open (`x-collapse`) and turns the chevron. It starts closed, and
+ * open on a phone on its side, where the text scrolls in the card. `title` is rendered
+ * verbatim: callers own any suffix (e.g. "Scoring Training rules").
  * @param {string} title
  * @param {string} description
+ * @param {{ label: string; value: string }[]} [facts] The game's fixed values, as rows above the description
  * @param {string} [id] Id placed on the heading, for a caller's `aria-labelledby`
  */
 interface Props {
   title: string;
   description: string;
+  facts?: { label: string; value: string }[];
   id?: string;
 }
 
 // Props
-const { title, description, id }: Props = Astro.props;
+const { title, description, facts, id }: Props = Astro.props;
+
+// Components
+import FactRows from "./FactRows.astro";
 
 // Icons
 import ChevronDownIcon from "@icons/chevron-down.svg";
@@ -48,6 +52,7 @@ import ChevronDownIcon from "@icons/chevron-down.svg";
     x-collapse
     x-cloak
   >
+    {facts && <FactRows rows={facts} />}
     <p class="pt-2 text-xs leading-relaxed text-muted text-pretty">
       {description}
     </p>

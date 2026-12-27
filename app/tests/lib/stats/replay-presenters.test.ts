@@ -1029,6 +1029,67 @@ describe("REPLAY_PRESENTERS.BULL_500", () => {
   });
 });
 
+describe("REPLAY_PRESENTERS under the settings versions", () => {
+  const seat = (participantRef: string, sideKey: string) => ({
+    participantRef,
+    displayName: participantRef,
+    sideKey,
+    participantTypeKey: "PLAYER" as const,
+  });
+  const hit = (
+    hitTargetNumber: number,
+    hitZoneKey: "OUTER_SINGLE" | "TREBLE" | "OUTER_BULL",
+  ) => ({ hitTargetNumber, hitZoneKey, locationX: null, locationY: null });
+  const texts = (cells: { kind: string; value?: unknown }[]) =>
+    cells.map((cell) => (cell.kind === "value" ? cell.value : ""));
+
+  it("books a Bull 500 visit on the chosen live number", () => {
+    const config = {
+      target: 300 as const,
+      liveNumber: "19" as const,
+      durationType: "UNTIMED" as const,
+      durationValue: null,
+      seats: [seat("p1", "A")],
+    };
+    const engine = new Bull500Engine(config);
+    const before = engine.state();
+    for (const dart of [
+      hit(25, "OUTER_BULL"),
+      hit(19, "TREBLE"),
+      hit(20, "TREBLE"),
+    ])
+      engine.record(dart);
+    const cells = REPLAY_PRESENTERS.BULL_500.turn(
+      { turn: engine.facts().turns[0], before, after: engine.state() },
+      config,
+    );
+    expect(texts(cells)).toEqual(["57", "Scored", "57"]);
+  });
+
+  it("reads a Blackjack visit that closed its round, and ends on rounds won", () => {
+    const config = { rounds: 2, seats: [seat("p1", "A"), seat("p2", "B")] };
+    const engine = new BlackjackDartsEngine(config);
+    const single = (n: number) => hit(n, "OUTER_SINGLE");
+    for (const dart of [single(5), single(5), single(5)]) engine.record(dart);
+    const before = engine.state();
+    for (const dart of [single(6), single(6), single(6)]) engine.record(dart);
+    const step = {
+      turn: engine.facts().turns[1],
+      before,
+      after: engine.state(),
+    };
+    expect(texts(REPLAY_PRESENTERS.BLACKJACK_DARTS.turn(step, config))).toEqual(
+      ["18", "18"],
+    );
+    expect(
+      REPLAY_PRESENTERS.BLACKJACK_DARTS.session([step], config).entries,
+    ).toEqual([
+      { participantId: "p1", label: "Rounds", value: "0" },
+      { participantId: "p2", label: "Rounds", value: "1" },
+    ]);
+  });
+});
+
 describe("REPLAY_PRESENTERS.FIVES", () => {
   const config = {
     seats: [

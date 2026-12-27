@@ -1,6 +1,7 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 import TimedRunFields from "./TimedRunFields.astro";
 
 // Lib
@@ -11,26 +12,44 @@ import {
 
 // Data
 const minutes = timedRunMinuteBounds();
-const lockedRows = [
-  { label: "TARGET", value: "500" },
-  { label: "LIVE SEGMENT", value: "20" },
+const targets = [
+  { value: "300", label: "300" },
+  { value: "500", label: "500" },
+  { value: "1000", label: "1000" },
 ];
-const infoSection = {
+const liveNumbers = [
+  { value: "20", label: "20" },
+  { value: "19", label: "19" },
+  { value: "19_20", label: "19 and 20" },
+];
+const rules = {
   title: "Bull 500 rules",
   description:
-    "Every visit starts locked. Hit the bull (outer or inner) to unlock it; the bull itself scores nothing. After the unlock, darts in the 20 score their value: single 20, double 40, treble 60. Every other dart scores 0. Always throw all three darts; the unlock does not carry to the next visit. Reach 500 or more in as few visits as you can. Timed: a new run starts after each 500 until the time is up, and the visit you are in is played out.",
+    "Every visit starts locked. Hit the bull (outer or inner) to unlock the live number; the bull itself scores nothing. After the unlock, darts in a live number score their value. Every other dart scores 0. Always throw all three darts; the unlock does not carry to the next visit. Reach the target or more in as few visits as you can. Timed: a new run starts each time you reach the target until the time is up, and the visit you are in is played out.",
+  facts: [
+    { label: "Unlock", value: "Either bull, every visit" },
+    { label: "Scoring", value: "Single, double and treble at board value" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Bull 500"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
 >
   <TimedRunFields
-    slot="notes"
     minutes={minutes}
     defaultMinutes={TIMED_RUN_DEFAULT_MINUTES}
-    hint={`${minutes.min}–${minutes.max} minutes. A new run starts after each 500.`}
+    hint={`${minutes.min}–${minutes.max} minutes. A new run starts each time you reach the target.`}
+  />
+  <ToggleSetting
+    label="TARGET"
+    options={targets}
+    model="settings.target"
+  />
+  <ToggleSetting
+    label="LIVE NUMBER"
+    options={liveNumbers}
+    model="settings.liveNumber"
   />
 </LockedSetupForm>

@@ -154,9 +154,12 @@ import type {
   BaseballV2Snapshot,
   KillerSnapshot,
   FivesSnapshot,
+  FivesV2Snapshot,
   Bull500Snapshot,
   Bull500V2Snapshot,
+  Bull500V3Snapshot,
   GotchaSnapshot,
+  GotchaV2Snapshot,
   OversSnapshot,
   KnockoutSnapshot,
   HighAndLowSnapshot,
@@ -172,20 +175,25 @@ import type {
   SnookerDartsSnapshot,
   BattleshipDartsSnapshot,
   NeighboursSnapshot,
+  NeighboursV2Snapshot,
   TennisDartsSnapshot,
   BlackjackDartsSnapshot,
+  BlackjackDartsV2Snapshot,
   PokerDartsSnapshot,
   Indy500Snapshot,
+  Indy500V2Snapshot,
   CastleSnapshot,
   EnglishCricketSnapshot,
   HareAndHoundsSnapshot,
   FootballDartsSnapshot,
   WarfareSnapshot,
   GoldHuntSnapshot,
+  GoldHuntV2Snapshot,
   GolfDartsSnapshot,
   BowlingDartsSnapshot,
   DolfSnapshot,
   AceSnapshot,
+  AceV2Snapshot,
   FollowTheLeaderSnapshot,
   PrisonerSnapshot,
   SinglesSnapshot,
@@ -207,6 +215,11 @@ import type {
   AroundTheClockSnapshot,
   TuodSnapshot,
 } from "./rulesets/types";
+import type {
+  ACE_DEFAULTS,
+  BULL_500_DEFAULTS,
+  GOLD_HUNT_DEFAULTS,
+} from "./rulesets/default-settings";
 
 export * from "./rulesets/types";
 export * from "./board/types";
@@ -822,6 +835,7 @@ export type FiveOhOneSetupContext = SetupSessionContext & {
  * type; only `configOverrides` does, and it takes it as a generic parameter.
  */
 export type PresetSetupContext = SetupSessionContext & {
+  settings?: object;
   presets: ConfigurationPresetData[];
   init(this: PresetSetupContext): Promise<void>;
   addGuest(this: PresetSetupContext): void;
@@ -838,6 +852,11 @@ export type PresetSetupContext = SetupSessionContext & {
  * overrides; nothing else among the games still on this controller deviates
  * at all.
  *
+ * `settings` are the game's settings with the values a new setup starts on,
+ * keyed as in the play snapshot: the controller keeps a copy as
+ * `settings`, which the form's controls write to, and sends every one of
+ * them as an override.
+ *
  * `label` is not derived from a key. The shipped copy reads `Bob's 27`, not
  * `BOBS27`, and a derivation would silently reword a user-visible message.
  */
@@ -846,7 +865,13 @@ export type PresetSetupControllerOptions<Ctx extends PresetSetupContext> = {
   rulesetVersionKey: RulesetVersionKey | ((ctx: Ctx) => RulesetVersionKey);
   playHref: string;
   label: string;
+  settings?: object;
   configOverrides?: (ctx: Ctx) => Record<string, unknown> | undefined;
+};
+
+/** Setup of a seated game with settings: Start needs its guests seated. */
+type SettingsSetupContext<TSettings extends object> = GotchaSetupContext & {
+  settings: TSettings;
 };
 
 export type Bobs27SetupContext = PresetSetupContext & {
@@ -863,13 +888,14 @@ export type TacticsSetupContext = TimedMarksSetupContext;
 
 export type MickeyMouseSetupContext = PresetSetupContext;
 
-/** Bull 500 setup: one seat, every rule shown and locked. */
+/** Bull 500 setup: one seat, the target, live number and clock. */
 export type Bull500SetupContext = PresetSetupContext & {
+  settings: typeof BULL_500_DEFAULTS;
   durationType: Bull500V2Snapshot["durationType"];
   durationValue: number | string | null;
 };
 
-/** Gotcha setup: Start needs a guest seated (the setup screens seat one guest). */
+/** A seated game's setup: Start needs a guest seated (the setup screens seat one guest). */
 export type GotchaSetupContext = PresetSetupContext & {
   canStart(): boolean;
 };
@@ -921,24 +947,28 @@ export type SnookerDartsSetupContext = GotchaSetupContext;
 /** Battleship Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
 export type BattleshipDartsSetupContext = GotchaSetupContext;
 
-/** Neighbours setup: solo or up to three guests, in setup order; nothing else to set. */
-export type NeighboursSetupContext = GotchaSetupContext;
+/** Neighbours setup: solo or up to three guests, in setup order, and the bulls rule. */
+export type NeighboursSetupContext = SettingsSetupContext<NeighboursV2Snapshot>;
 
 /** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
 export type TennisDartsSetupContext = GotchaSetupContext & {
   sets: string;
 };
 
-/** Blackjack Darts setup: Start needs one to three guests seated (two to four seats). */
-export type BlackjackDartsSetupContext = GotchaSetupContext;
+/** Blackjack Darts setup: Start needs one to three guests seated (two to four seats) and a round count. */
+export type BlackjackDartsSetupContext =
+  SettingsSetupContext<BlackjackDartsV2Snapshot>;
 
 /** Poker Darts setup: Start needs one to three guests seated (two to four seats) and a round count (1–20). */
 export type PokerDartsSetupContext = GotchaSetupContext & {
   rounds: number;
 };
 
-/** Indy 500 setup: Start needs a guest seated (two to four seats). */
-export type Indy500SetupContext = GotchaSetupContext;
+/** Indy 500 setup: Start needs a guest seated (two to four seats); the pit stop is `BULL` or a double's number as its select writes it. */
+export type Indy500SetupContext = SettingsSetupContext<{
+  target: Indy500V2Snapshot["target"];
+  pitStop: string;
+}>;
 
 /** Which targets a Singles Training run plays: 1..20 with or without BULL. */
 export type SinglesTargetSet = SinglesV4Snapshot["targetSet"];
@@ -1594,10 +1624,10 @@ export type WarfareSetupContext = GotchaSetupContext & {
   playerArmy: "TOP" | "BOTTOM";
 };
 
-/** Gold Hunt setup: the editable round count; Start needs a guest seated. */
-export type GoldHuntSetupContext = GotchaSetupContext & {
-  rounds: number;
-};
+/** Gold Hunt setup: the round count and the equal-gold rule; Start needs a guest seated. */
+export type GoldHuntSetupContext = SettingsSetupContext<
+  typeof GOLD_HUNT_DEFAULTS
+>;
 
 /** Golf Darts setup: every rule locked; Start needs a guest seated. */
 export type GolfDartsSetupContext = GotchaSetupContext;
@@ -1614,15 +1644,10 @@ export type DolfSetupContext = GotchaSetupContext;
 export type CastleSetupContext = SeatNumbersSetupContext;
 
 /** Fives setup: Start needs a guest seated (the setup screens seat one guest). */
-export type FivesSetupContext = PresetSetupContext & {
-  canStart(): boolean;
-};
+export type FivesSetupContext = SettingsSetupContext<FivesV2Snapshot>;
 
-/** Ace setup: the editable round count; Start needs a guest seated (the setup screens seat one guest). */
-export type AceSetupContext = PresetSetupContext & {
-  rounds: number;
-  canStart(): boolean;
-};
+/** Ace setup: the round count and the equal-totals rule; Start needs a guest seated (the setup screens seat one guest). */
+export type AceSetupContext = SettingsSetupContext<typeof ACE_DEFAULTS>;
 
 /** Follow the Leader setup: Start needs a guest seated. */
 export type FollowTheLeaderSetupContext = PresetSetupContext & {
@@ -2025,21 +2050,22 @@ export type ShoveHapennyStanding = Standing<
 export type ShoveHapennyResultsSnapshot =
   SeatRaceResults<ShoveHapennySeatResult>;
 
-/** One seat's Blackjack Darts result: its visit total, darts thrown and how the visit ranked. */
+/** One seat's Blackjack Darts result: its last visit's total, darts thrown and rank, and the rounds it won (null in a game of one round). */
 export type BlackjackDartsSeatResult = {
   participantRef: string;
   sideKey: string;
   total: number;
   darts: number;
   rank: BlackjackRank;
+  roundsWon: number | null;
 };
 
-/** One standings row on the Blackjack Darts results sheet: best hand first, with `rankLabel` (`Blackjack`, `21`, `19`, `Bust`). */
+/** One standings row on the Blackjack Darts results sheet: most rounds won first, or the best hand in a game of one round, with `rankLabel` (`Blackjack`, `21`, `19`, `Bust`, or `3 won`). */
 export type BlackjackDartsStanding = Standing<
   BlackjackDartsSeatResult & { place: string; rankLabel: string }
 >;
 
-/** Stored final snapshot of a Blackjack Darts session; `winningSideKey` is the single best hand, null on a draw. */
+/** Stored final snapshot of a Blackjack Darts session; `winningSideKey` is the single winner, null on a draw. */
 export type BlackjackDartsResultsSnapshot =
   SeatRaceResults<BlackjackDartsSeatResult>;
 
@@ -2349,7 +2375,7 @@ export type PrisonerPlayContext = PlayLifecycleContext<
 
 /** Alpine context of the Fives play page: play lifecycle plus starter-step state. */
 export type FivesPlayContext = PlayLifecycleContext<
-  FivesSnapshot,
+  FivesSnapshot | FivesV2Snapshot,
   FivesEngine,
   FivesResultsSnapshot
 > & {
@@ -2393,7 +2419,7 @@ export type FivesPlayContext = PlayLifecycleContext<
 
 /** Alpine context of the Bull 500 play page: play lifecycle plus the ring picker. */
 export type Bull500PlayContext = PlayLifecycleContext<
-  Bull500Snapshot | Bull500V2Snapshot,
+  Bull500Snapshot | Bull500V2Snapshot | Bull500V3Snapshot,
   Bull500Engine,
   Bull500ResultsSnapshot
 > & {
@@ -2469,7 +2495,11 @@ export type SeatLabelReadouts<C, K extends string> = {
 /** Alpine context of the Gotcha play page: play lifecycle, keypad buffer and starter-step state. */
 export interface GotchaPlayContext
   extends
-    PlayLifecycleContext<GotchaSnapshot, GotchaEngine, GotchaResultsSnapshot>,
+    PlayLifecycleContext<
+      GotchaSnapshot | GotchaV2Snapshot,
+      GotchaEngine,
+      GotchaResultsSnapshot
+    >,
     SeatedBoardPlayMethods<GotchaPlayContext>,
     SeatLabelReadouts<GotchaPlayContext, "total" | "visit" | "last" | "kills"> {
   scoreInput: ScoreInputBuffer;
@@ -2652,7 +2682,7 @@ export interface BlackjackDartsPlayContext
   extends
     NumberBullMissRaceContext<
       BlackjackDartsPlayContext,
-      BlackjackDartsSnapshot,
+      BlackjackDartsSnapshot | BlackjackDartsV2Snapshot,
       BlackjackDartsEngine,
       BlackjackDartsResultsSnapshot,
       BlackjackDartsState
@@ -2801,7 +2831,7 @@ export interface NeighboursPlayContext
   extends
     NumberBullMissRaceContext<
       NeighboursPlayContext,
-      NeighboursSnapshot,
+      NeighboursSnapshot | NeighboursV2Snapshot,
       NeighboursEngine,
       NeighboursResultsSnapshot,
       NeighboursState
@@ -2896,7 +2926,7 @@ export interface NumberBullMissPlayMethods<
 export interface Indy500PlayContext
   extends
     PlayLifecycleContext<
-      Indy500Snapshot,
+      Indy500Snapshot | Indy500V2Snapshot,
       Indy500Engine,
       Indy500ResultsSnapshot
     >,
@@ -2992,7 +3022,7 @@ export interface GoldHuntPlayContext
   extends
     NumberBullMissRaceContext<
       GoldHuntPlayContext,
-      GoldHuntSnapshot,
+      GoldHuntSnapshot | GoldHuntV2Snapshot,
       GoldHuntEngine,
       GoldHuntResultsSnapshot,
       GoldHuntState
@@ -3059,7 +3089,7 @@ export interface CastlePlayContext
 
 /** Alpine context of the Ace play page: play lifecycle plus starter-step state. */
 export type AcePlayContext = PlayLifecycleContext<
-  AceSnapshot,
+  AceSnapshot | AceV2Snapshot,
   AceEngine,
   AceResultsSnapshot
 > & {

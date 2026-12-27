@@ -6,9 +6,9 @@ import { joinSubtitle } from "@lib/game/play-subtitle";
 import type { GotchaSeatState } from "@modules/types";
 import type { GotchaPlayContext } from "./types";
 import {
-  GOTCHA_TARGET,
   GotchaEngine,
   foldGotchaState,
+  gotchaRulesOf,
 } from "@modules/game/gotcha.engine.module";
 
 type GotchaLabel = "total" | "visit" | "last" | "kills";
@@ -17,15 +17,18 @@ type GotchaLabel = "total" | "visit" | "last" | "kills";
 const gotchaPlayReadouts = {
   state: storeFoldedState(foldGotchaState),
 
-  /** Play-header subtitle: the exact target every seat counts up to. */
+  /** Play-header subtitle: the exact target every seat counts up to, and a double finish. */
   subtitle(this: GotchaPlayContext): string {
-    return this.$store.game.configSnapshot
-      ? joinSubtitle([`First to exactly ${GOTCHA_TARGET}`])
-      : "";
+    const config = this.$store.game.configSnapshot;
+    if (!config) return "";
+    const { target, finish } = gotchaRulesOf(config);
+    return finish === "DOUBLE"
+      ? joinSubtitle([`Exactly ${target}`, "Double finish"])
+      : joinSubtitle([`First to exactly ${target}`]);
   },
 
   /**
-   * Total toward 301; the open board visit's dart sum (`—` before a dart);
+   * Total toward the target; the open board visit's dart sum (`—` before a dart);
    * the last visit (`+60`, `0`, `Bust`, `Kill`); kills made.
    */
   ...seatLabelReadouts<GotchaPlayContext, GotchaSeatState, GotchaLabel>({
@@ -46,6 +49,7 @@ export function gotchaPlay() {
     {
       gameTypeKey: "GOTCHA",
       rulesetVersionKey: "GOTCHA_V1",
+      settingsVersionKey: "GOTCHA_V2",
       engineClass: GotchaEngine,
       seatResult: gotchaSeatResult,
     },

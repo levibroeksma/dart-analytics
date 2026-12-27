@@ -1,6 +1,6 @@
 # Neighbours
 
-Current version: V1 (shipped 2026-12-23)
+Current version: V2 (shipped 2026-12-27)
 Game type: `NEIGHBOURS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -27,7 +27,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Win: first seat with all 23 targets | V1 | 2+ | |
 | Finish: all 23 targets; the result is darts thrown | V1 | Single | |
 | Handicap Mode | V2+ | 2+ | Wanted, unscheduled: a per-seat advantage set at config, and the source's relaxed-adjacency half is ambiguous (see Open questions) |
-| Strict-Bull Mode | V2+ | All | Wanted, unscheduled: a second bull rule set V1 does not need |
+| Strict-Bull Mode | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): whether a bull gives extra throws is a setting |
 | Team Mode | Deferred | 2+ | Blocked on: a session allows one seat per side (`app/src/services/session-seats.service.ts#Only one seat per side`) |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | Standard dartboard scoring (assumed) | V1 | All | |
@@ -65,9 +65,9 @@ Bull, Green Bull and Triple 20.
 | Setting | Preset | On config screen |
 | --- | --- | --- |
 | Players | 1 seat (min 1, max 4) | Editable |
-| Targets | 23: 1–20, Red Bull, Green Bull, Triple 20 | Shown, locked |
-| Repeats | Strict: a marked number confers nothing | Shown, locked |
-| Bull rule | Retrieve the dart; Red Bull +2 throws and 2 picks, Green Bull +1 throw and 1 pick | Shown, locked |
+| Bulls | Extra throws: Red Bull +2 throws and 2 picks, Green Bull +1 throw and 1 pick | Editable: extra throws or picks only (V2) |
+| Targets | 23: 1–20, Red Bull, Green Bull, Triple 20 | Rules card |
+| Repeats | Strict: a marked number confers nothing | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. Every seat keeps its own scorecard; nothing one seat throws changes
@@ -116,6 +116,12 @@ A bull hit whose target is already marked pays in the same way (see Open
 questions). Extra throws are thrown like any other dart, so a bull among them
 earns more.
 
+### Settings
+
+- **Strict-Bull Mode** ("Picks only") — the bulls still make their picks (2 for
+  Red Bull, 1 for Green Bull) but give no extra throw, so every visit is three
+  darts.
+
 ### Ends when
 
 A seat marks its 23rd target; it wins at once and any darts it has left are not
@@ -139,8 +145,6 @@ Winner (2+) or darts thrown (Single), beside each seat's targets marked.
   bonus when that neighbour is already marked (the "only if open" limit is
   lifted for it). A Double or Triple of an already-marked number still confers
   nothing for any seat.
-- **Strict-Bull Mode** — the bulls still make their picks (2 for Red Bull, 1
-  for Green Bull) but the dart is not retrieved, so no extra throw.
 
 **2+:** Handicap Mode needs two or more seats to have a "weaker" seat.
 
@@ -188,7 +192,7 @@ As built for V1 (D0633):
 | **Red Bull** | V1 | The inner bull: retrieve the dart, 2 extra throws, 2 picks |
 | **Green Bull** | V1 | The outer bull: retrieve the dart, 1 extra throw, 1 pick |
 | **Handicap Mode** | V2+ | The weaker seat starts with the bulls and Triple 20 marked, and may claim already-marked neighbours |
-| **Strict-Bull Mode** | V2+ | Bulls make their picks but the dart is not retrieved |
+| **Strict-Bull Mode** | V2 | Bulls make their picks but the dart is not retrieved |
 | **Team Mode** | Deferred | Teams alternate and share one card; waits on teams |
 
 ## Open questions

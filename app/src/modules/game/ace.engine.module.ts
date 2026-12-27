@@ -1,12 +1,14 @@
-import type { AceSnapshot, Seated } from "@lib/types";
+import type { AceEngineConfig } from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import { NO_INTENT } from "./turn-log.module";
 import { BULL_TARGET_NUMBER } from "./board-progression.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
+  extraRoundsOutcome,
   foldVisitPoints,
   roundsOutcome,
   roundsVisitSpec,
@@ -73,7 +75,11 @@ function visitAcePoints(
   return darts.reduce((sum, dart) => sum + aceDartPoints(target, dart), 0);
 }
 
-/** Ace V1 as Visit points rules: a visit earns the sum of its darts' Ace points on the round's target. */
+/** Whether equal highest totals throw extra rounds (V2) instead of sharing the win. */
+const playsExtraRounds = (config: AceEngineConfig): boolean =>
+  "equalTotals" in config && config.equalTotals === "EXTRA_ROUND";
+
+/** Ace as Visit points rules: a visit earns the sum of its darts' Ace points on the round's target. */
 function aceRules(drawSeed: number): VisitPointsRules {
   return {
     dartsPerVisit: DARTS_PER_VISIT,
@@ -92,11 +98,12 @@ function seatTurns(
  * Folds the whole fact log into Ace's state: each seat's turns through the
  * Visit points kernel with the round's target. The game ends when every seat
  * has thrown `rounds` visits; the highest total wins and equal highest
- * totals share it (`TIE`).
+ * totals share it (`TIE`), or throw an extra round each, at a new target,
+ * until one is best.
  */
 export function foldAceState(
   facts: EngineFacts,
-  config: Seated<AceSnapshot>,
+  config: AceEngineConfig,
 ): AceState {
   const rules = aceRules(config.drawSeed);
   const seats: AceSeatState[] = config.seats.map((seat) => {
@@ -107,6 +114,9 @@ export function foldAceState(
       participantRef: seat.participantRef,
       sideKey: seat.sideKey,
       total: kernel.points,
+      roundPoints: aceRoundScores(facts, config, seat.participantRef).map(
+        (round) => round.points,
+      ),
       visits: kernel.visits,
       scoringVisits: kernel.scoringVisits,
       openPoints: open
@@ -115,13 +125,21 @@ export function foldAceState(
       dartsInVisit: kernel.dartsInVisit,
     };
   });
-  const outcome = roundsOutcome(
-    seats,
-    facts,
-    config.seats,
-    config.rounds,
-    (seat) => seat.total,
-  );
+  const outcome = playsExtraRounds(config)
+    ? extraRoundsOutcome(
+        seats,
+        facts,
+        config.seats,
+        config.rounds,
+        (seat) => seat.roundPoints,
+      )
+    : roundsOutcome(
+        seats,
+        facts,
+        config.seats,
+        config.rounds,
+        (seat) => seat.total,
+      );
   const activeVisits = seats.find(
     (seat) => seat.participantRef === outcome.activeParticipantRef,
   )!.visits;
@@ -141,7 +159,7 @@ export function foldAceState(
  */
 export function aceRoundScores(
   facts: EngineFacts,
-  config: Seated<AceSnapshot>,
+  config: AceEngineConfig,
   participantRef: string,
 ): { round: number; target: number; points: number }[] {
   return seatTurns(facts, participantRef)
@@ -157,12 +175,13 @@ export function aceRoundScores(
  * Ace's rules for the dart engine shell, one `PER_SEAT` stage per seat
  * (`ace.md`): three darts a visit, no early close.
  */
-const aceSpec: DartGameSpec<Seated<AceSnapshot>, AceState> = {
+const aceSpec: DartGameSpec<AceEngineConfig, AceState> = {
   rulesetVersionKey: "ACE_V1",
+  rulesetVersionKeys: ["ACE_V2"],
   stageOwnership: "PER_SEAT",
   fold: foldAceState,
   intent: () => NO_INTENT,
-  ...roundsVisitSpec<Seated<AceSnapshot>, AceState>(DARTS_PER_VISIT),
+  ...roundsVisitSpec<AceEngineConfig, AceState>(DARTS_PER_VISIT),
 };
 
 /** Ace engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -171,3 +190,4 @@ export class AceEngine extends dartGameEngineClass(aceSpec) {}
 export const aceEngineFactory = dartGameEngineFactory(aceSpec, AceEngine);
 
 registerEngineFactory(aceEngineFactory);
+registerLaterVersions(aceSpec, AceEngine);

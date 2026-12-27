@@ -1,22 +1,26 @@
-import type { GotchaSnapshot, Seated } from "@lib/types";
+import { GOTCHA_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  GotchaEngineConfig,
+  GotchaV2Snapshot,
+  SeatFact,
+} from "@lib/types";
 import { registerEngineFactory } from "./engine.registry";
 import { endedRefusal } from "./turn-log.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import {
   applyVisitPointsTurn,
-  isKeypadVisitTotal,
   keypadVisitInput,
-  exactTargetRaceOutcome,
+  targetRaceOutcome,
   foldVisitPoints,
   visitRaceVisitOpen,
-  visitRaceWouldComplete,
 } from "./visit-points-kernel.module";
 import type { DartGameSpec, VisitPointsRules } from "./interfaces";
 import type {
-  DartObservation,
+  DartFact,
   EngineFacts,
   GotchaSeatState,
   GotchaState,
@@ -24,76 +28,129 @@ import type {
   VisitPointsSeat,
 } from "./types";
 
-/** The running total a seat must reach exactly to win. */
-export const GOTCHA_TARGET = 301;
+/** A config's rules: V1 plays the defaults. */
+export const gotchaRulesOf = (
+  config: GotchaEngineConfig,
+): GotchaV2Snapshot => ({
+  ...GOTCHA_DEFAULTS,
+  ...config,
+});
 
 /** The highest total one three-dart visit can score. */
 const GOTCHA_MAX_VISIT = 180;
 
-const DARTS_PER_VISIT = 3;
+export const GOTCHA_DARTS_PER_VISIT = 3;
 
 const GAME_ENDED = endedRefusal("game has ended");
 
-/** Gotcha V1 as Visit points rules: a visit scores its total; passing 301 busts. */
-export const GOTCHA_RULES: VisitPointsRules = {
-  dartsPerVisit: DARTS_PER_VISIT,
-  goal: GOTCHA_TARGET,
-  points: (total) => total,
-};
+/** Whether a visit's last scoring dart is a double or the inner bull; a keypad total carries no darts and is taken on the player's word. */
+function finishesOnDouble(darts: readonly DartFact[]): boolean {
+  const last = darts.findLast((dart) => dart.score > 0);
+  return (
+    darts.length === 0 ||
+    last?.hitZoneKey === "DOUBLE" ||
+    last?.hitZoneKey === "INNER_BULL"
+  );
+}
+
+/**
+ * Gotcha as Visit points rules (`gotcha.md`): a visit scores its total and
+ * passing the target busts. With a double finish, landing on the target
+ * without one busts too, and so does leaving 1, which no double takes out.
+ */
+function visitRules({ target, finish }: GotchaV2Snapshot): VisitPointsRules {
+  return {
+    dartsPerVisit: GOTCHA_DARTS_PER_VISIT,
+    goal: target,
+    points: (total) => total,
+    busts: (reached, darts) =>
+      finish === "DOUBLE" &&
+      (reached === target - 1 ||
+        (reached === target && !finishesOnDouble(darts))),
+  };
+}
 
 type GotchaTally = {
   kernel: VisitPointsSeat;
   killsMade: number;
   killsSuffered: number;
+  /** Turns this seat still misses for its kills. */
+  skips: number;
 };
-
-function freshTally(): GotchaTally {
-  return {
-    kernel: foldVisitPoints([], GOTCHA_RULES),
-    killsMade: 0,
-    killsSuffered: 0,
-  };
-}
 
 /**
  * One turn on the whole table: the thrower's seat through the kernel; when
- * the turn closes a visit that did not bust and the thrower's new total is
- * above 0, every opponent on that same total is killed back to 0.
+ * the turn closes a visit that moved the thrower to a new total, every
+ * opponent on that same total is killed: back to 0, or out of a turn.
  */
 function applyGotchaTurn(
   tallies: Map<string, GotchaTally>,
   turn: TurnFact,
+  visit: VisitPointsRules,
+  kill: GotchaV2Snapshot["kill"],
 ): void {
   const thrower = tallies.get(turn.participantRef);
   if (!thrower) return;
   const before = thrower.kernel;
-  const after = applyVisitPointsTurn(before, turn, GOTCHA_RULES);
+  const after = applyVisitPointsTurn(before, turn, visit);
   thrower.kernel = after;
-  const closedClean =
-    after.visits > before.visits && after.busts === before.busts;
-  if (!closedClean || after.points === 0) return;
+  if (after.points === before.points) return;
   for (const [ref, tally] of tallies) {
     if (ref === turn.participantRef || tally.kernel.points !== after.points)
       continue;
-    tally.kernel = { ...tally.kernel, points: 0 };
+    if (kill === "RESET") tally.kernel = { ...tally.kernel, points: 0 };
+    else tally.skips += 1;
     tally.killsSuffered += 1;
     thrower.killsMade += 1;
+  }
+}
+
+/** The seat after `thrower` in seat order that misses no turn; a seat passed over has served one of its skips. */
+function nextThrower(
+  tallies: Map<string, GotchaTally>,
+  seats: readonly SeatFact[],
+  thrower: string,
+): string {
+  let index = seats.findIndex((seat) => seat.participantRef === thrower);
+  for (;;) {
+    index = (index + 1) % seats.length;
+    const { participantRef } = seats[index];
+    const tally = tallies.get(participantRef)!;
+    if (tally.skips === 0) return participantRef;
+    tally.skips -= 1;
   }
 }
 
 /**
  * Folds the whole fact log into Gotcha's state: every turn in write order,
  * each through the Visit points kernel for its own seat, then the kill rule
- * across the table. The first seat on exactly 301 wins at once.
+ * across the table. The first seat on exactly the target wins at once.
  */
 export function foldGotchaState(
   facts: EngineFacts,
-  config: Seated<GotchaSnapshot>,
+  config: GotchaEngineConfig,
 ): GotchaState {
-  const tallies = new Map(
-    config.seats.map((seat) => [seat.participantRef, freshTally()]),
+  const rules = gotchaRulesOf(config);
+  const visit = visitRules(rules);
+  const tallies = new Map<string, GotchaTally>(
+    config.seats.map((seat) => [
+      seat.participantRef,
+      {
+        kernel: foldVisitPoints([], visit),
+        killsMade: 0,
+        killsSuffered: 0,
+        skips: 0,
+      },
+    ]),
   );
-  for (const turn of facts.turns) applyGotchaTurn(tallies, turn);
+  let thrower = config.seats[0].participantRef;
+  for (const turn of facts.turns) {
+    applyGotchaTurn(tallies, turn, visit, rules.kill);
+    thrower =
+      turn.completedAt === null
+        ? turn.participantRef
+        : nextThrower(tallies, config.seats, turn.participantRef);
+  }
   const seats: GotchaSeatState[] = config.seats.map((seat) => {
     const { kernel, killsMade, killsSuffered } = tallies.get(
       seat.participantRef,
@@ -111,7 +168,10 @@ export function foldGotchaState(
       dartsInVisit: kernel.dartsInVisit,
     };
   });
-  return exactTargetRaceOutcome(seats, GOTCHA_TARGET, facts, config.seats);
+  const outcome = targetRaceOutcome(seats, rules.target, facts, config.seats);
+  return outcome.status === "COMPLETE"
+    ? outcome
+    : { ...outcome, activeParticipantRef: thrower };
 }
 
 /**
@@ -130,41 +190,18 @@ export function gotchaVisitResult(
   return booked > 0 ? `+${booked}` : "0";
 }
 
-const dartsWouldComplete = visitRaceWouldComplete(
-  DARTS_PER_VISIT,
-  (total, darts) =>
-    total + darts.reduce((sum, dart) => sum + dart.score, 0) === GOTCHA_TARGET,
-);
-
-function gotchaWouldComplete(
-  state: GotchaState,
-  input: DartObservation | number,
-  config: Seated<GotchaSnapshot>,
-  open: TurnFact | null,
-): boolean {
-  if (typeof input !== "number") {
-    return dartsWouldComplete(state, input, config, open);
-  }
-  if (state.status !== "IN_PROGRESS" || open !== null) return false;
-  if (!isKeypadVisitTotal(input, GOTCHA_MAX_VISIT)) return false;
-  const seat = state.seats.find(
-    (candidate) => candidate.participantRef === state.activeParticipantRef,
-  )!;
-  return seat.total + input === GOTCHA_TARGET;
-}
-
 /**
  * Gotcha's rules for the dart engine shell over one `SHARED` stage
  * (`gotcha.md`): a visit is three board darts or one keypad total, judged on
- * its total; the visit that lands on exactly 301 ends the game.
+ * its total; the visit that lands on exactly the target ends the game.
  */
-const gotchaSpec: DartGameSpec<Seated<GotchaSnapshot>, GotchaState, number> = {
+const gotchaSpec: DartGameSpec<GotchaEngineConfig, GotchaState, number> = {
   rulesetVersionKey: "GOTCHA_V1",
+  rulesetVersionKeys: ["GOTCHA_V2"],
   stageOwnership: "SHARED",
   fold: foldGotchaState,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
-  isVisitOpen: visitRaceVisitOpen(DARTS_PER_VISIT),
-  wouldComplete: gotchaWouldComplete,
+  isVisitOpen: visitRaceVisitOpen(GOTCHA_DARTS_PER_VISIT),
   ...keypadVisitInput(GOTCHA_MAX_VISIT),
   coordinateCapture: true,
   liveTotal: true,
@@ -179,3 +216,4 @@ export const gotchaEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(gotchaEngineFactory);
+registerLaterVersions(gotchaSpec, GotchaEngine);

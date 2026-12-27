@@ -1196,11 +1196,13 @@ export type FivesState = MultiSeatState<FivesSeatState> & {
 
 /**
  * One Ace seat: its running `total` of Ace points over its closed `visits`
- * (rounds), the open visit's `openPoints` and `dartsInVisit`, and the
- * `scoringVisits` that booked a point.
+ * (rounds), the points of each of those rounds, extra rounds included, the
+ * open visit's `openPoints` and `dartsInVisit`, and the `scoringVisits` that
+ * booked a point.
  */
 export type AceSeatState = SeatState & {
   total: number;
+  roundPoints: readonly number[];
   visits: number;
   scoringVisits: number;
   openPoints: number;
@@ -1210,7 +1212,7 @@ export type AceSeatState = SeatState & {
 /**
  * Ace's folded state: `target` is the number (25 for the bull) the active
  * seat throws at, `null` once the game is over; equal highest totals are a
- * `TIE`, the shared win.
+ * `TIE`, the shared win, unless they play extra rounds.
  */
 export type AceState = MultiSeatState<AceSeatState> & {
   status: "IN_PROGRESS" | "COMPLETE" | "TIE";
@@ -1221,14 +1223,15 @@ export type AceState = MultiSeatState<AceSeatState> & {
 
 /**
  * One seat of a Bull 500 game: the running total (points, never board
- * scores), closed visits and darts thrown, the best visit, visits that
- * scored, and the open visit's dart sum, dart count and unlock state.
+ * scores), closed visits and darts thrown, the best visit, the
+ * points of the latest visit, open or closed, visits that scored, and the open visit's dart sum, dart count and unlock state.
  */
 export type Bull500SeatState = SeatState & {
   total: number;
   visits: number;
   dartsThrown: number;
   bestVisit: number;
+  latestPoints: number;
   scoringVisits: number;
   openTotal: number;
   dartsInVisit: number;
@@ -1238,7 +1241,7 @@ export type Bull500SeatState = SeatState & {
 
 /**
  * A timed Bull 500 seat's runs: `run` is the one on the board, counted from 1,
- * `completed` the runs that reached 500, `bestVisits` the fewest visits of a
+ * `completed` the runs that reached the target, `bestVisits` the fewest visits of a
  * completed run (null before one) and `bestTotal` the highest total any run
  * reached.
  */
@@ -1249,7 +1252,7 @@ export type Bull500TimedRuns = {
   bestTotal: number;
 };
 
-/** Bull 500's folded state: the seat and the outcome. An untimed game ends at the close of the visit that reaches 500, a timed one at the first closed visit after expiry. */
+/** Bull 500's folded state: the seat and the outcome. An untimed game ends at the close of the visit that reaches the target, a timed one at the first closed visit after expiry. */
 export type Bull500State = MultiSeatState<Bull500SeatState> & {
   status: "IN_PROGRESS" | "COMPLETE";
   winningSideKey: string | null;
@@ -1258,7 +1261,7 @@ export type Bull500State = MultiSeatState<Bull500SeatState> & {
 };
 
 /**
- * One Gotcha seat: its running total toward 301, kills made and suffered, and
+ * One Gotcha seat: its running total toward the target, kills made and suffered, and
  * the visit-points counters it shares with the kernel's seat.
  */
 export type GotchaSeatState = SeatState &
@@ -1274,7 +1277,7 @@ type SeatRaceState<TSeat extends SeatState> = MultiSeatState<TSeat> & {
   seats: TSeat[];
 };
 
-/** Gotcha's folded state: the first seat on exactly 301 wins at once. */
+/** Gotcha's folded state: the first seat on exactly the target wins at once. */
 export type GotchaState = SeatRaceState<GotchaSeatState>;
 
 /** How an Overs visit went against the seat's own target: the opening visit only sets it. */
@@ -1709,16 +1712,23 @@ export type AcesState = TennisDartsState;
 /** How a Blackjack Darts visit ranks (`blackjack-darts.md` §Ranking), best first: 21 in two darts or fewer, 21 in three, a total of 20 or less, over 21. */
 export type BlackjackRank = "BLACKJACK" | "TWENTY_ONE" | "TOTAL" | "BUST";
 
-/** One Blackjack Darts seat: its single visit's running board-score `total`, the darts thrown, and once the visit is over (`done`) its `rank`. */
+/** A finished Blackjack Darts visit: its total and how it ranks. */
+export type BlackjackHand = { total: number; rank: BlackjackRank };
+
+/** One Blackjack Darts seat: its visit of the round on the board as a running board-score `total`, the darts thrown, and once the visit is over (`done`) its `rank`. `lastHand` is its latest finished visit in any round, and `roundsWon` counts the rounds it won, null in a game of one round. */
 export type BlackjackDartsSeatState = SeatState & {
+  roundsWon: number | null;
+  lastHand: BlackjackHand | null;
   total: number;
   darts: number;
   done: boolean;
   rank: BlackjackRank | null;
 };
 
-/** Blackjack Darts' folded state: every seat's visit in seat order; `winningSideKey` is the single best-ranked seat once every seat has thrown, `TIE` when the best is shared. */
+/** Blackjack Darts' folded state: the round on the board (counted from 1) of `rounds` and every seat's visit in it; `winningSideKey` is the single seat with the most rounds won once the last round is over, `TIE` when the most is shared. */
 export type BlackjackDartsState = MultiSeatState<BlackjackDartsSeatState> & {
+  round: number;
+  rounds: number;
   status: "IN_PROGRESS" | "COMPLETE" | "TIE";
   winningSideKey: string | null;
   seats: BlackjackDartsSeatState[];
@@ -1854,11 +1864,13 @@ export type WarfareState = SeatRaceState<WarfareSeatState>;
 
 /**
  * One Gold Hunt seat: gold (3 per exact 181, the open visit's included),
- * the running score, wraps past 181, visits that earned gold, closed visits
- * and the open visit's darts.
+ * the gold of each closed visit, extra rounds included, the running score,
+ * wraps past 181, visits that earned gold, closed visits and the open
+ * visit's darts.
  */
 export type GoldHuntSeatState = SeatState & {
   gold: number;
+  visitGold: readonly number[];
   running: number;
   wraps: number;
   hits: number;

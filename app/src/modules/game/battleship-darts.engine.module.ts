@@ -147,7 +147,6 @@ const battleshipDartsSpec = dartWalkSpec<
   Seated<BattleshipDartsSnapshot>,
   BattleshipDartsState
 >({
-  applyDart,
   fold: foldBattleshipDartsState,
   rulesetVersionKey: "BATTLESHIP_DARTS_V1",
 });

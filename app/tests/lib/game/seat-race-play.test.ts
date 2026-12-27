@@ -55,7 +55,9 @@ describe("numberBullMissBoardPlay", () => {
       rulesetVersionKey: "CASTLE_V1",
       isEngine,
     } as const;
-    const ctx = {} as never;
+    const ctx = {
+      $store: { game: { rulesetVersionKey: "CASTLE_V1" } },
+    } as never;
     await numberBullMissBoardPlay(spec).playAgain.call(ctx);
     expect(vi.mocked(runPlayAgain).mock.calls[0][4]).toBeUndefined();
     await numberBullMissBoardPlay<never, never, { rounds: number }>({
@@ -67,6 +69,30 @@ describe("numberBullMissBoardPlay", () => {
     expect(build(prior as never)).toEqual({
       snapshot: prior,
       wire: { rounds: 7 },
+    });
+  });
+
+  it("replays a settings session on its own version with every setting resent", async () => {
+    const spec = {
+      gameTypeKey: "X",
+      rulesetVersionKey: "GOLD_HUNT_V1",
+      settingsVersionKey: "GOLD_HUNT_V2",
+      isEngine: (_candidate: unknown): _candidate is never => false,
+    } as const;
+    const replay = async (rulesetVersionKey: string) => {
+      vi.mocked(runPlayAgain).mockClear();
+      await numberBullMissBoardPlay(spec).playAgain.call({
+        $store: { game: { rulesetVersionKey } },
+      } as never);
+      return vi.mocked(runPlayAgain).mock.calls[0];
+    };
+    expect((await replay("GOLD_HUNT_V1")).slice(2, 5)[0]).toBe("GOLD_HUNT_V1");
+    const [, , key, , build] = await replay("GOLD_HUNT_V2");
+    expect(key).toBe("GOLD_HUNT_V2");
+    const settings = { rounds: 7, equalGold: "EXTRA_ROUND" };
+    expect(build!({ ...settings, seats: [] } as never)).toEqual({
+      snapshot: settings,
+      wire: { rounds: 7, equal_gold: "EXTRA_ROUND" },
     });
   });
 });

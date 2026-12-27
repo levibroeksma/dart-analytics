@@ -6,16 +6,18 @@
  * @param {string} model Setup field the toggle binds
  * @param {{ value: string; label: string }[]} options Toggle options
  * @param {string} [hint] Alpine expression for the caption under the control
+ * @param {string} [caption] Fixed caption under the control
  */
 interface Props {
   label: string;
   model: string;
   options: { value: string; label: string }[];
   hint?: string;
+  caption?: string;
 }
 
 // Props
-const { label, model, options, hint }: Props = Astro.props;
+const { label, model, options, hint, caption }: Props = Astro.props;
 
 // Components
 import SettingLabel from "./SettingLabel.astro";
@@ -31,4 +33,5 @@ import Toggle from "./Toggle.astro";
     hint={hint}
     class="w-full"
   />
+  {caption && <p class="px-0.5 text-xs text-muted">{caption}</p>}
 </div>

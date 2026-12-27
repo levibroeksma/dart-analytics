@@ -5,6 +5,7 @@ import type {
   GameEngineFactory,
   ShellGameEngine,
 } from "./interfaces";
+import { registerEngineFactory } from "./engine.registry";
 import {
   appendCompletedTurn,
   appendKeptTurn,
@@ -233,7 +234,28 @@ class DartShellEngine<
     return true;
   }
 
+  /** Plays `input` on a copy of this engine: true when it is accepted and ends the game. */
+  private endsOn(input: DartObservation | TVisit): boolean {
+    const scratch = new DartShellEngine(
+      this.spec,
+      this.blockStage,
+      this.config,
+      this.facts(),
+      this.rulesetVersionKey,
+    );
+    scratch.timerExpired = this.timerExpired;
+    scratch.expiredAt = this.expiredAt;
+    if (scratch.isComplete()) return false;
+    try {
+      scratch.record(input);
+    } catch {
+      return false;
+    }
+    return scratch.isComplete();
+  }
+
   wouldComplete(input: DartObservation | TVisit): boolean {
+    if (!this.spec.wouldComplete) return this.endsOn(input);
     return this.spec.wouldComplete(
       this.deriveState(),
       input,
@@ -317,4 +339,17 @@ export function dartGameEngineFactory<
     stageOwnership: spec.stageOwnership,
     create: (config, prior) => new Engine(config, prior, rulesetVersionKey),
   };
+}
+
+/** Registers a factory for every later version `spec` serves beside its first. */
+export function registerLaterVersions<
+  TConfig,
+  TState extends ShellState,
+  TVisit,
+>(
+  spec: DartGameSpec<TConfig, TState, TVisit>,
+  Engine: DartGameEngineClass<TConfig, TState, DartObservation | TVisit>,
+): void {
+  for (const key of spec.rulesetVersionKeys ?? [])
+    registerEngineFactory(dartGameEngineFactory(spec, Engine, key));
 }

@@ -58,6 +58,8 @@ import {
   playVisitMarkers,
   releaseHeldDart,
   resumeGameEngine,
+  replayedVersion,
+  resumePlayVersion,
   resumeVersionedEngine,
   runPlayAgain,
   variantsPlayAgain,
@@ -2691,6 +2693,43 @@ describe("resumeVersionedEngine", () => {
     expect(
       resumeVersionedEngine(game({}), resumable, (_c): _c is never => false),
     ).toBeNull();
+  });
+});
+
+describe("a play page's versions", () => {
+  const isFake = (candidate: unknown): candidate is FakeEngine =>
+    candidate instanceof FakeEngine;
+  const game = {
+    configSnapshot: {},
+    rulesetVersionKey: RULESET_VERSION_KEY,
+    stages: [],
+    turns: [],
+  } as unknown as Parameters<typeof resumePlayVersion>[0];
+
+  it("resumes a session of either version, and no other", () => {
+    const first = { rulesetVersionKey: RULESET_VERSION_KEY };
+    const settings = {
+      rulesetVersionKey: "GOTCHA_V1",
+      settingsVersionKey: RULESET_VERSION_KEY,
+    } as const;
+    const neither = { rulesetVersionKey: "GOTCHA_V1" } as const;
+    expect(resumePlayVersion(game, first, isFake)).toBeInstanceOf(FakeEngine);
+    expect(resumePlayVersion(game, settings, isFake)).toBeInstanceOf(
+      FakeEngine,
+    );
+    expect(resumePlayVersion(game, neither, isFake)).toBeNull();
+  });
+
+  it("replays the version that was played", () => {
+    const versions = {
+      rulesetVersionKey: "GOTCHA_V1",
+      settingsVersionKey: "GOTCHA_V2",
+    } as const;
+    expect(replayedVersion("GOTCHA_V1", versions)).toEqual({
+      key: "GOTCHA_V1",
+      buildOverrides: undefined,
+    });
+    expect(replayedVersion("GOTCHA_V2", versions).key).toBe("GOTCHA_V2");
   });
 });
 

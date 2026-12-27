@@ -118,7 +118,6 @@ export function foldLawnDartsState(
 const lawnDartsSpec = dartWalkSpec<Seated<LawnDartsSnapshot>, LawnDartsState>({
   rulesetVersionKey: "LAWN_DARTS_V1",
   fold: foldLawnDartsState,
-  applyDart,
   intent: doubleTargetIntent({ kind: "BULL" }),
 });
 

@@ -1,15 +1,16 @@
+import { BULL_500_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { Bull500EngineConfig, SeatFact } from "@lib/types";
 import { isEitherBull } from "./board-progression.module";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
 import { endedRefusal } from "./turn-log.module";
 import {
   foldVisitPoints,
   visitRaceVisitOpen,
-  visitRaceWouldComplete,
 } from "./visit-points-kernel.module";
 import { activeSeat } from "./seat-rota.module";
 import type { DartGameSpec, VisitPointsRules } from "./interfaces";
@@ -24,13 +25,16 @@ import type {
 
 const GAME_ENDED = endedRefusal("game has ended");
 
-/** The running total a seat must reach, or pass, to finish. */
-export const BULL_500_TARGET = 500;
+/** What a Bull 500 config plays: the total to reach or pass, and the numbers that score once a visit is unlocked. */
+type Bull500Rules = { target: number; liveNumbers: readonly number[] };
 
-/** The one number that scores once a visit is unlocked. */
-export const BULL_500_LIVE_NUMBER = 20;
+/** A config's rules. V1 and V2 store the live number as 20, V3 as a key (`19_20` for both). */
+export function bull500RulesOf(config: Bull500EngineConfig): Bull500Rules {
+  const { target, liveNumber } = { ...BULL_500_DEFAULTS, ...config };
+  return { target, liveNumbers: String(liveNumber).split("_").map(Number) };
+}
 
-const DARTS_PER_VISIT = 3;
+export const BULL_500_DARTS_PER_VISIT = 3;
 
 /** Whether a bull (outer or inner) is among a visit's darts. */
 export function bull500Unlocked(darts: readonly DartFact[]): boolean {
@@ -39,58 +43,69 @@ export function bull500Unlocked(darts: readonly DartFact[]): boolean {
 
 /**
  * A visit's Bull 500 points: the first bull unlocks and scores nothing; each
- * later dart on the 20 scores its board score; every other dart scores 0.
+ * later dart on a live number scores its board score; every other dart scores 0.
  */
-export function bull500VisitPoints(darts: readonly DartFact[]): number {
+export function bull500VisitPoints(
+  darts: readonly DartFact[],
+  liveNumbers: readonly number[],
+): number {
   let unlocked = false;
   let points = 0;
   for (const dart of darts) {
     if (isEitherBull(dart)) {
       unlocked = true;
-    } else if (unlocked && dart.hitTargetNumber === BULL_500_LIVE_NUMBER) {
+    } else if (unlocked && liveNumbers.includes(dart.hitTargetNumber ?? 0)) {
       points += dart.score;
     }
   }
   return points;
 }
 
-/** Bull 500 V1 as Visit points rules: points come from the ordered darts. */
-export const BULL_500_RULES: VisitPointsRules = {
-  dartsPerVisit: DARTS_PER_VISIT,
-  visitPoints: bull500VisitPoints,
-};
-
-function isClosed(turn: { darts: readonly DartFact[] }): boolean {
-  return turn.darts.length >= DARTS_PER_VISIT;
+/** Bull 500 as Visit points rules: points come from the ordered darts. */
+function visitRules({ liveNumbers }: Bull500Rules): VisitPointsRules {
+  return {
+    dartsPerVisit: BULL_500_DARTS_PER_VISIT,
+    visitPoints: (darts) => bull500VisitPoints(darts, liveNumbers),
+  };
 }
 
-/** Whether a session runs on a clock (V2 `MINUTES`), starting a new run after each 500. */
+function isClosed(turn: { darts: readonly DartFact[] }): boolean {
+  return turn.darts.length >= BULL_500_DARTS_PER_VISIT;
+}
+
+/** Whether a session runs on a clock (`MINUTES`), starting a new run each time the target is reached. */
 function isTimedBull500(config: Bull500EngineConfig): boolean {
   return "durationType" in config && config.durationType === "MINUTES";
 }
 
 /**
  * Splits a seat's turns into runs: a run ends at the closed visit that brings
- * it to `BULL_500_TARGET`, and the next turn opens the next run. The last
+ * it to the target, and the next turn opens the next run. The last
  * entry is the run on the board, complete or not; no turns is one empty run.
  */
-export function bull500Runs(turns: readonly TurnFact[]): TurnFact[][] {
+export function bull500Runs(
+  turns: readonly TurnFact[],
+  { target, liveNumbers }: Bull500Rules,
+): TurnFact[][] {
   const runs: TurnFact[][] = [[]];
   let total = 0;
   for (const turn of turns) {
-    if (total >= BULL_500_TARGET) {
+    if (total >= target) {
       runs.push([]);
       total = 0;
     }
     runs.at(-1)!.push(turn);
-    if (isClosed(turn)) total += bull500VisitPoints(turn.darts);
+    if (isClosed(turn)) total += bull500VisitPoints(turn.darts, liveNumbers);
   }
   return runs;
 }
 
-function timedRunsOf(runs: readonly TurnFact[][]): Bull500TimedRuns {
-  const folded = runs.map((run) => foldVisitPoints(run, BULL_500_RULES));
-  const completed = folded.filter((run) => run.points >= BULL_500_TARGET);
+function timedRunsOf(
+  runs: readonly TurnFact[][],
+  rules: Bull500Rules,
+): Bull500TimedRuns {
+  const folded = runs.map((run) => foldVisitPoints(run, visitRules(rules)));
+  const completed = folded.filter((run) => run.points >= rules.target);
   return {
     run: runs.length,
     completed: completed.length,
@@ -106,36 +121,42 @@ function foldBull500Seat(
   seat: SeatFact,
   turns: readonly TurnFact[],
   isTimed: boolean,
+  rules: Bull500Rules,
 ): Bull500SeatState {
-  const kernel = foldVisitPoints(turns, BULL_500_RULES);
-  const runs = isTimed ? bull500Runs(turns) : null;
+  const kernel = foldVisitPoints(turns, visitRules(rules));
+  const runs = isTimed ? bull500Runs(turns, rules) : null;
   const open = kernel.dartsInVisit > 0 ? turns.at(-1)! : null;
   return {
     participantRef: seat.participantRef,
     sideKey: seat.sideKey,
     total: runs
-      ? foldVisitPoints(runs.at(-1)!, BULL_500_RULES).points
+      ? foldVisitPoints(runs.at(-1)!, visitRules(rules)).points
       : kernel.points,
     visits: kernel.visits,
     dartsThrown: kernel.dartsThrown,
     bestVisit: turns
       .filter(isClosed)
       .reduce(
-        (best, turn) => Math.max(best, bull500VisitPoints(turn.darts)),
+        (best, turn) =>
+          Math.max(best, bull500VisitPoints(turn.darts, rules.liveNumbers)),
         0,
       ),
+    latestPoints: bull500VisitPoints(
+      turns.at(-1)?.darts ?? [],
+      rules.liveNumbers,
+    ),
     scoringVisits: kernel.scoringVisits,
     openTotal: kernel.openTotal,
     dartsInVisit: kernel.dartsInVisit,
     unlocked: open !== null && bull500Unlocked(open.darts),
-    ...(runs && { timed: timedRunsOf(runs) }),
+    ...(runs && { timed: timedRunsOf(runs, rules) }),
   };
 }
 
 /**
  * Folds the whole fact log into Bull 500's state: each seat's turns through
- * the Visit points kernel with `BULL_500_RULES`. Untimed, a seat whose closed
- * visits total `BULL_500_TARGET` or more has won; an open visit never decides
+ * the Visit points kernel with the config's rules. Untimed, a seat whose closed
+ * visits total the target or more has won; an open visit never decides
  * it. Timed, `total` is the run on the board, and the session is over once
  * the timer has expired with no visit open, with no winner.
  */
@@ -145,16 +166,18 @@ export function foldBull500State(
   timerExpired = false,
 ): Bull500State {
   const isTimed = isTimedBull500(config);
+  const rules = bull500RulesOf(config);
   const seats = config.seats.map((seat) =>
     foldBull500Seat(
       seat,
       facts.turns.filter((turn) => turn.participantRef === seat.participantRef),
       isTimed,
+      rules,
     ),
   );
   const winner = isTimed
     ? undefined
-    : seats.find((seat) => seat.total >= BULL_500_TARGET);
+    : seats.find((seat) => seat.total >= rules.target);
   const isTimeUp =
     isTimed && timerExpired && seats.every((seat) => seat.dartsInVisit === 0);
   return {
@@ -167,30 +190,18 @@ export function foldBull500State(
   };
 }
 
-const reachesTarget = visitRaceWouldComplete(
-  DARTS_PER_VISIT,
-  (total, darts) => total + bull500VisitPoints(darts) >= BULL_500_TARGET,
-);
-
-/** Timed, any dart that closes a visit after expiry ends the session. */
-const closesVisit = visitRaceWouldComplete(DARTS_PER_VISIT, () => true);
-
 /**
  * Bull 500's rules for the dart engine shell over one `PER_SEAT` stage
  * (`bull-500.md`): three darts a visit, always all three, including the
- * visit that reaches 500 or is open when a timed session's clock runs out.
+ * visit that reaches the target or is open when a timed session's clock runs out.
  */
 const bull500Spec: DartGameSpec<Bull500EngineConfig, Bull500State> = {
   rulesetVersionKey: "BULL_500_V1",
-  rulesetVersionKeys: ["BULL_500_V2"],
+  rulesetVersionKeys: ["BULL_500_V2", "BULL_500_V3"],
   stageOwnership: "PER_SEAT",
   fold: foldBull500State,
   refusal: (state) => (state.status === "IN_PROGRESS" ? null : GAME_ENDED),
-  isVisitOpen: visitRaceVisitOpen(DARTS_PER_VISIT),
-  wouldComplete: (state, observation, config, open) =>
-    isTimedBull500(config)
-      ? state.timerExpired && closesVisit(state, observation, config, open)
-      : reachesTarget(state, observation, config, open),
+  isVisitOpen: visitRaceVisitOpen(BULL_500_DARTS_PER_VISIT),
 };
 
 /** Bull 500 engine (Pattern 18), built by the dart engine shell on the Visit points kernel. */
@@ -201,11 +212,5 @@ export const bull500EngineFactory = dartGameEngineFactory(
   Bull500Engine,
 );
 
-export const bull500V2EngineFactory = dartGameEngineFactory(
-  bull500Spec,
-  Bull500Engine,
-  "BULL_500_V2",
-);
-
 registerEngineFactory(bull500EngineFactory);
-registerEngineFactory(bull500V2EngineFactory);
+registerLaterVersions(bull500Spec, Bull500Engine);

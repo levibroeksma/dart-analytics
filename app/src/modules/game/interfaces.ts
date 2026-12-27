@@ -119,8 +119,8 @@ export interface DartGameSpec<
   intent?(state: TState, config: TConfig): DartIntent;
   /** Whether `turn` still takes darts, given the folded state before the dart (reuse) or after it (close). */
   isVisitOpen(turn: TurnFact, state: TState, config: TConfig): boolean;
-  /** `open` is the turn still taking darts, or `null`. */
-  wouldComplete(
+  /** Whether `input` ends the game; `open` is the turn still taking darts, or `null`. Omitted, the shell plays the input on a scratch copy. */
+  wouldComplete?(
     state: TState,
     input: DartObservation | TVisit,
     config: TConfig,
@@ -213,12 +213,14 @@ export interface CheckoutRules<TExt> {
  * (`points`), or from its darts and the seat's zero-based visit index
  * (`visitPoints`, for a game whose scoring varies by round). `voids` marks
  * a closed visit that books nothing whatever its total; `goal` makes a visit
- * that would take the seat's points above it a bust.
+ * that would take the seat's points above it a bust, and `busts` adds a
+ * game's own bust, judged on the points the visit would reach.
  */
 export type VisitPointsRules = {
   readonly dartsPerVisit: number;
   readonly goal?: number;
   voids?(darts: readonly DartFact[]): boolean;
+  busts?(reached: number, darts: readonly DartFact[]): boolean;
 } & (
   | { points(visitTotal: number): number; visitPoints?: never }
   | {

@@ -1,6 +1,6 @@
 # Ace
 
-Current version: V1 (shipped 2026-11-10)
+Current version: V2 (shipped 2026-12-27)
 Entry points: standalone
 Game type: `ACE`
 Kernel: VISIT_POINTS
@@ -22,7 +22,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Highest total after the last round wins | V1 | All | |
 | Equal totals: a shared win | V1 | All | |
 | Target picked by an electronic board | Dropped | All | Decided against: the source's machine pick is a random draw, which the app makes itself (the source itself suggests a random number generator for a bristle board); no electronic board is involved |
-| Sudden-death tiebreak round | V2+ | 2+ | Wanted, unscheduled: the source leaves "one extra round with a new random target, or accept the draw" to the players before the game, so it is a setting V1 does not need |
+| Sudden-death tiebreak round | V2 | 2+ | Shipped 2026-12-27 ([pending:score-race-settings]): what equal totals do is a setting |
 | Solo play | V2+ | Single | Wanted, unscheduled: the source lists two players as the minimum; a solo run has no winner, so what its result shows is undecided |
 | More than four seats | Deferred | 2+ | Blocked on: a session seats at most four (`app/src/services/session-seats.service.ts#MAX_SEATS`); the source's own maximum is also four |
 
@@ -58,7 +58,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | --- | --- | --- |
 | Players | 2 seats (min 2; the engine takes up to 4) | Editable |
 | Rounds | 8 (min 3, max 12) | Editable |
-| Targets drawn from | 1–20 and the bull | Shown, locked |
+| Equal totals | Shared win | Editable: shared win or extra round (V2) |
+| Targets drawn from | 1–20 and the bull | Rules card |
 | Draw seed | minted per game | Not shown |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
@@ -87,6 +88,13 @@ the round ends.
   other dart scores **0**.
 - The best visit on a number is 9 (three trebles); on the bull, 18.
 
+### Settings
+
+- **Sudden-death tiebreak round** ("Extra round") — on equal highest totals
+  after the last round, the tied seats throw one more visit at a newly drawn
+  target. The highest score in it wins; seats still level play another. The
+  points of an extra round also count in the seats' shown totals.
+
 ### Ends when
 
 The last seat has thrown its visit in the last round.
@@ -103,8 +111,6 @@ tiebreak round.
 
 ### Variants
 
-- **Sudden-death tiebreak round** — on equal highest totals, one more round
-  with a newly drawn target; the highest score in it wins.
 - **Solo play** — one seat, rounds as above; the result would be a total with
   no opponent.
 
@@ -141,13 +147,13 @@ The V1 engine (`app/src/modules/game/ace.engine.module.ts`) stores this shape.
 | Term | Version | Meaning |
 | --- | --- | --- |
 | **Target drawn by the app each round** | V1 | The one number, or the bull, every seat throws at in a round |
-| **Sudden-death tiebreak round** | V2+ | One extra round on equal highest totals |
+| **Sudden-death tiebreak round** | V2 | One extra round on equal highest totals |
 | **Solo play** | V2+ | One seat playing the rounds alone |
 
 ## Open questions
 
 - Resolved (D543): the draw is uniform over all 21 targets and the same target
   may come up twice, since each round is a fresh draw.
-- The source puts the sudden-death-or-draw choice to the players before the
-  game. V1 plays the draw; does that choice become a config setting later?
+- ~~The source puts the sudden-death-or-draw choice to the players before the
+  game. V1 plays the draw; does that choice become a config setting later?~~ **Resolved** (V2): yes, the Equal totals setting.
 - Solo play: what would a solo result show, with no opponent to beat?

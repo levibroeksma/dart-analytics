@@ -9,6 +9,19 @@ describe("seat limits", () => {
     }
   });
 
+  it("seats every version of a guest game alike", () => {
+    const seats = (key: string) => [SEAT_CAPS[key], SEAT_FLOORS[key]];
+    const versions = Object.keys(SEAT_CAPS).filter(
+      (key) => SEAT_FLOORS[key] !== undefined && !key.endsWith("_V1"),
+    );
+    expect(versions).toContain("GOTCHA_V2");
+    for (const key of versions)
+      expect([key, seats(key)]).toEqual([
+        key,
+        seats(key.replace(/_V\d+$/, "_V1")),
+      ]);
+  });
+
   it("gives every DartBot ruleset a second seat for the bot", () => {
     for (const key of Object.keys(RULESET_DARTBOT)) {
       expect([key, (SEAT_CAPS[key] ?? 1) >= 2]).toEqual([key, true]);

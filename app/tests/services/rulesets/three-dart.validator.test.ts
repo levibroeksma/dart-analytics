@@ -4,6 +4,7 @@ import {
   createBandedBoardValidator,
   createThreeDartValidator,
   rejectFirstTurn,
+  threeDartVersions,
   unbandedSingleIssue,
 } from "@services/rulesets/three-dart.validator";
 import type { DartFactInput } from "@routes/types";
@@ -48,6 +49,32 @@ function batchWithTurns(darts: DartFactInput[][]) {
     ],
   };
 }
+
+describe("threeDartVersions", () => {
+  it("gives each version its own schema over the game's one batch rule", () => {
+    const versions = threeDartVersions({
+      label: "Test Game",
+      dartlessIssue: (clientKey) => `turn ${clientKey} needs darts`,
+    });
+    const first = versions(TestConfig);
+    const second = versions(TestConfig.extend({ target: z.number() }));
+    const modes = {
+      captureModeKey: "RECREATIONAL",
+      inputModeKey: "DETAILED_DARTS",
+    };
+    const config = { rounds: 3, target: 51 };
+    expect(first.validateConfig({ config, ...modes }).valid).toBe(false);
+    expect(second.validateConfig({ config, ...modes }).valid).toBe(true);
+    for (const version of [first, second])
+      expect(
+        version.validateBatch({
+          config,
+          batch: batchWithTurns([[]]),
+          existingTurnCounts: {},
+        }),
+      ).toMatchObject({ valid: false, issues: ["turn t1 needs darts"] });
+  });
+});
 
 describe("createThreeDartValidator — validateConfig", () => {
   it("accepts RECREATIONAL + DETAILED_DARTS", () => {

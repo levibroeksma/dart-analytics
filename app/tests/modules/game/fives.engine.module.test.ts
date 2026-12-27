@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
 import {
-  FIVES_TARGET,
   fivesEngineFactory,
   FivesEngine,
   fivesPoints,
+  fivesRulesOf,
   foldFivesState,
 } from "@modules/game/fives.engine.module";
-import { exactTargetRaceOutcome } from "@modules/game/visit-points-kernel.module";
+import { targetRaceOutcome } from "@modules/game/visit-points-kernel.module";
 import { dartGameEngineFactory } from "@modules/game/dart-engine-shell.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import { seededUniform } from "@modules/game/seeded-rng.module";
 import { randomObservation } from "./support/engine-oracle";
 import type { DartObservation, DartZoneKey, FivesState } from "@modules/types";
-import type { FivesSnapshot, Seated } from "@lib/types";
+import type { FivesSnapshot, FivesV2Snapshot, Seated } from "@lib/types";
 
 function configOf(count: number): Seated<FivesSnapshot> {
   const sides = ["A", "B", "C", "D"];
@@ -42,7 +42,7 @@ const missVisit = [miss, miss, miss];
 
 function engineAfter(
   observations: DartObservation[],
-  config = duel,
+  config: Seated<FivesSnapshot | FivesV2Snapshot> = duel,
 ): FivesEngine {
   const engine = new FivesEngine(config);
   for (const observation of observations) engine.record(observation);
@@ -72,7 +72,7 @@ describe("fives engine", () => {
   it("registers FIVES_V1 as a SHARED engine", () => {
     expect(getEngineFactory("FIVES_V1")).toBe(fivesEngineFactory);
     expect(fivesEngineFactory.stageOwnership).toBe("SHARED");
-    expect(FIVES_TARGET).toBe(51);
+    expect(fivesRulesOf(duel).target).toBe(51);
   });
 
   it("a visit with an off-board dart scores nothing, however its total divides", () => {
@@ -265,7 +265,7 @@ describe("fives engine", () => {
     const facts = engineAfter(A_AT_36).facts();
     const state = foldFivesState(facts, duel);
     expect(state).toEqual(
-      exactTargetRaceOutcome(state.seats, FIVES_TARGET, facts, duel.seats),
+      targetRaceOutcome(state.seats, 51, facts, duel.seats),
     );
   });
 
@@ -287,4 +287,50 @@ describe("fives engine", () => {
       }
     },
   );
+});
+
+describe("fives V2, the settings", () => {
+  const configWith = (
+    settings: Partial<FivesV2Snapshot>,
+  ): Seated<FivesV2Snapshot> => ({
+    target: 51,
+    finish: "EXACT",
+    offBoard: "VOID",
+    ...settings,
+    ...duel,
+  });
+
+  it("registers FIVES_V2 beside V1", () => {
+    expect(getEngineFactory("FIVES_V2")?.rulesetVersionKey).toBe("FIVES_V2");
+  });
+
+  it("plays on past 51 when the target is higher", () => {
+    const visits = [...A_AT_36, s(20), s(20), t(20)];
+    const seat = seatOf(
+      engineAfter(visits, configWith({ target: 61 })).state(),
+      "p1",
+    );
+    expect(seat).toMatchObject({ total: 56, busts: 0 });
+  });
+
+  it("reaching or passing the target wins when the finish is REACH", () => {
+    const visits = [...A_AT_36, t(20), t(20)];
+    const engine = engineAfter(visits, configWith({ finish: "REACH" }));
+    expect(engine.wouldComplete(t(20))).toBe(true);
+    engine.record(t(20));
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+    expect(seatOf(engine.state(), "p1").total).toBe(72);
+    expect(engineAfter([...visits, t(20)]).state().status).toBe("IN_PROGRESS");
+  });
+
+  it("a dart off the board scores 0 instead of voiding the visit", () => {
+    const visit = [t(20), miss, s(5)];
+    const totalWith = (offBoard: FivesV2Snapshot["offBoard"]) =>
+      seatOf(engineAfter(visit, configWith({ offBoard })).state(), "p1");
+    expect(totalWith("ZERO")).toMatchObject({ total: 13, voids: 0 });
+    expect(totalWith("VOID")).toMatchObject({ total: 0, voids: 1 });
+  });
 });

@@ -1,24 +1,52 @@
 ---
 // Components
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Data
-const lockedRows = [
-  { label: "TARGET", value: "Exactly 301" },
-  { label: "OVERSHOOT", value: "Bust" },
-  { label: "KILL", value: "Opponent back to 0" },
+const targets = [
+  { value: "101", label: "101" },
+  { value: "301", label: "301" },
+  { value: "501", label: "501" },
 ];
-const infoSection = {
+const finishes = [
+  { value: "ANY", label: "Any dart" },
+  { value: "DOUBLE", label: "Double" },
+];
+const kills = [
+  { value: "RESET", label: "Back to 0" },
+  { value: "SKIP_TURN", label: "Skip a turn" },
+];
+const rules = {
   title: "Gotcha rules",
   description:
-    "Count up from 0. Each visit adds its three-dart total. A visit that would pass 301 is a bust and scores nothing. End a visit on an opponent's exact total and they go back to 0. First to exactly 301 wins. 1v1 against a guest. Locked rules.",
+    "Count up from 0. Each visit adds its three-dart total. A visit that would pass the target is a bust and scores nothing. End a visit on an opponent's exact total to kill them: they go back to 0, or keep their score and skip their next turn. First to land exactly on the target wins; with a double finish the last dart must be a double or the inner bull. 1v1 against a guest.",
+  facts: [
+    { label: "Win", value: "Land on the target exactly" },
+    { label: "Overshoot", value: "Bust, the visit scores nothing" },
+  ],
 };
 ---
 
 <LockedSetupForm
   title="Gotcha"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="TARGET"
+    options={targets}
+    model="settings.target"
+  />
+  <ToggleSetting
+    label="FINISH"
+    options={finishes}
+    model="settings.finish"
+  />
+  <ToggleSetting
+    label="KILL"
+    options={kills}
+    model="settings.kill"
+  />
+</LockedSetupForm>

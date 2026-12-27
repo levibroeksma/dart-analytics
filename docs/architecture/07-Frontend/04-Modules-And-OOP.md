@@ -182,7 +182,7 @@ tools built this way.
 | Engine accumulates a score/points field instead of folding `facts()` | The derivation survives and the fact is discarded — inverts "store what happened" (Pattern 9) |
 | Engine that cannot be rebuilt from persisted facts | Breaks local-first resume (D67/D88); `create(config, prior)` is the rehydrate path |
 | Per-game payload module | `events.payload.module.ts` builds every batch; stage assembly belongs to the engine |
-| Deciding completion by `record()` then `undo()` | Use `wouldComplete()`; a rollback can strand a stage the record opened |
+| Deciding completion by `record()` then `undo()` on the live engine | Use `wouldComplete()`; a rollback can strand a stage the record opened |
 | Engine hardcodes its rules as module constants | Rules come from the validated config snapshot bound to its ruleset version |
 | `state()` returns a live internal object, or `facts()` returns a shared module constant | The value lands in an Alpine `$persist` proxy (D120) and a caller's write silently reaches engine internals in one game while no-opping in the rest; hand back derived copies and expose a named method for anything a caller must change |
 

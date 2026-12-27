@@ -1,12 +1,9 @@
-import {
-  playScreenState,
-  boardPlayActions,
-  playScreenActions,
-  forActiveSeat,
-  seatStateFor,
-} from "@lib/game/play-screen.data";
-import { playAgainStarterData } from "@lib/game/play-again-starter";
+import { seatLabelReadouts, seatStateFor } from "@lib/game/play-screen.data";
 import { matchWinnerName } from "@lib/game/match-result-text";
+import {
+  numberBullMissBoardPlay,
+  storeFoldedState,
+} from "@lib/game/seat-race-play";
 import {
   aceLastLabel,
   aceRoundResults,
@@ -16,133 +13,67 @@ import {
   aceTargetLabel,
   mintAceDrawSeed,
 } from "@lib/game/ace-seats";
-import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
-  playPreviewSegments,
   playUploadAndCompleteSession,
+  replayedVersion,
   runPlayAgain,
-  resumeGameEngine,
 } from "@lib/game/play-lifecycle";
-import { joinSubtitle } from "@lib/game/play-subtitle";
-import type { RulesetVersionKey } from "@lib/types";
-import type { AceState } from "@modules/types";
-import type {
-  AcePlayContext,
-  AceResultsSnapshot,
-  AceRoundRow,
-  GamePreviewSegment,
-  MarksRing,
-} from "./types";
+import type { AceSnapshot, AceV2Snapshot } from "@lib/types";
+import type { AceSeatState } from "@modules/types";
+import type { AcePlayContext, AceResultsSnapshot, AceRoundRow } from "./types";
 import {
   AceEngine,
   aceDartPoints,
   aceTargetFor,
   foldAceState,
 } from "@modules/game/ace.engine.module";
+import { inExtraRounds } from "@modules/game/visit-points-kernel.module";
 
-const GAME_TYPE_KEY = "ACE";
-const RULESET_VERSION_KEY: RulesetVersionKey = "ACE_V1";
+/** The configs this page plays, one per version. */
+type AceConfig = AceSnapshot | AceV2Snapshot;
 
-/** Rebuilds the engine for the persisted session from the store's fact log. */
-function resumeEngine(
-  game: AcePlayContext["$store"]["game"],
-): AceEngine | null {
-  return resumeGameEngine(
-    game,
-    RULESET_VERSION_KEY,
-    (engine): engine is AceEngine => engine instanceof AceEngine,
-  );
-}
+const VERSIONS = {
+  rulesetVersionKey: "ACE_V1",
+  settingsVersionKey: "ACE_V2",
+} as const;
 
-function factsOf(context: AcePlayContext) {
-  return {
-    stages: context.$store.game.stages,
-    turns: context.$store.game.turns,
-  };
-}
+/** `acePlay`'s readouts; each reads its instance through `this`. */
+const acePlayReadouts = {
+  state: storeFoldedState(foldAceState),
 
-/** `acePlay`'s methods; each reads its instance through `this`. */
-const acePlayMethods = {
-  state(this: AcePlayContext): AceState | null {
-    const config = this.$store.game.configSnapshot;
-    if (!config) return null;
-    return foldAceState(factsOf(this), config);
-  },
-
-  /** Play-header subtitle: the active seat's round of the total. */
+  /** Play-header subtitle: the active seat's round of the total, or the extra round. */
   subtitle(this: AcePlayContext): string {
     const config = this.$store.game.configSnapshot;
-    const seat = seatStateFor(
-      this.state(),
-      this.state()?.activeParticipantRef ?? "",
-    );
-    if (!config || !seat) return "";
-    return joinSubtitle([
-      `Round ${Math.min(seat.visits + 1, config.rounds)} of ${config.rounds}`,
-    ]);
+    const state = this.state();
+    const seat = seatStateFor(state, state?.activeParticipantRef ?? "");
+    if (!config || !state || !seat) return "";
+    if (inExtraRounds(state, config.rounds))
+      return `Extra round ${seat.visits + 1 - config.rounds}`;
+    return `Round ${Math.min(seat.visits + 1, config.rounds)} of ${config.rounds}`;
   },
 
-  /** The target the seat throws at next: the number, or `Bull`. */
-  targetLabelFor(this: AcePlayContext, seatRef: string): string {
-    const config = this.$store.game.configSnapshot;
-    const seat = seatStateFor(this.state(), seatRef);
-    if (!config || !seat) return "";
-    return aceTargetLabel(aceSeatTarget(seat, config));
-  },
+  /**
+   * The target a seat throws at next (the number, or `Bull`), its total, its
+   * open visit's points (`—` before a dart) and how its last closed round
+   * scored: `+3`, `0`, or `—` before its first.
+   */
+  ...seatLabelReadouts<
+    AcePlayContext,
+    AceSeatState,
+    "target" | "total" | "visit" | "last"
+  >({
+    target: (seat, context) => {
+      const config = context.$store.game.configSnapshot!;
+      const isExtra = inExtraRounds(context.state()!, config.rounds);
+      return aceTargetLabel(aceSeatTarget(seat, config, isExtra));
+    },
+    total: (seat) => String(seat.total),
+    visit: (seat) => (seat.dartsInVisit > 0 ? String(seat.openPoints) : "—"),
+    last: (seat, { $store: { game } }) =>
+      aceLastLabel(game, game.configSnapshot!, seat.participantRef),
+  }),
 
-  targetLabel(this: AcePlayContext): string {
-    return forActiveSeat(this, (ref) => this.targetLabelFor(ref), "");
-  },
-
-  /** A seat's running Ace total. */
-  totalLabelFor(this: AcePlayContext, seatRef: string): string {
-    const seat = seatStateFor(this.state(), seatRef);
-    return seat ? String(seat.total) : "";
-  },
-
-  totalLabel(this: AcePlayContext): string {
-    return forActiveSeat(this, (ref) => this.totalLabelFor(ref), "");
-  },
-
-  /** The open visit's Ace points; `—` with no dart thrown yet. */
-  visitLabelFor(this: AcePlayContext, seatRef: string): string {
-    const seat = seatStateFor(this.state(), seatRef);
-    if (!seat) return "";
-    return seat.dartsInVisit > 0 ? String(seat.openPoints) : "—";
-  },
-
-  visitLabel(this: AcePlayContext): string {
-    return forActiveSeat(this, (ref) => this.visitLabelFor(ref), "");
-  },
-
-  /** How the seat's last closed round scored: `+3`, `0`, or `—` before its first. */
-  lastLabelFor(this: AcePlayContext, seatRef: string): string {
-    const config = this.$store.game.configSnapshot;
-    if (!config || !seatStateFor(this.state(), seatRef)) return "";
-    return aceLastLabel(factsOf(this), config, seatRef);
-  },
-
-  lastLabel(this: AcePlayContext): string {
-    return forActiveSeat(this, (ref) => this.lastLabelFor(ref), "");
-  },
-
-  isBullVisit(): boolean {
-    return false;
-  },
-
-  /** The open (or last) visit's darts: a hit scored on that round's target, a miss did not. */
-  previewSegments(this: AcePlayContext): GamePreviewSegment[] {
-    const config = this.$store.game.configSnapshot;
-    const turns = this.$store.game.turns;
-    return playPreviewSegments(turns, this.hiddenTurnKey, (dart) => {
-      const last = turns.at(-1)!;
-      const round =
-        turns.filter((turn) => turn.participantRef === last.participantRef)
-          .length - 1;
-      const target = aceTargetFor(config!.drawSeed, round);
-      return aceDartPoints(target, dart) > 0 ? "hit" : "miss";
-    });
-  },
+  isBullVisit: () => false,
 };
 
 /** `acePlay`'s result and replay methods; each reads its instance through `this`. */
@@ -150,7 +81,7 @@ const acePlayResults = {
   uploadAndCompleteSession(this: AcePlayContext): Promise<void> {
     return playUploadAndCompleteSession(this, (finalState) => {
       const rounds = aceRoundResults(
-        factsOf(this),
+        this.$store.game,
         this.$store.game.configSnapshot!,
       );
       return {
@@ -179,15 +110,20 @@ const acePlayResults = {
     return (this.resultsSnapshot?.rounds ?? []).map(aceRoundRow);
   },
 
-  /** Replays the same preset: the rounds again, a fresh draw, the chosen starter first. */
+  /** Replays the same version and settings: a fresh draw, the chosen starter first. */
   playAgain(this: AcePlayContext) {
+    const { key, buildOverrides } = replayedVersion<AceConfig>(
+      this.$store.game.rulesetVersionKey,
+      VERSIONS,
+    );
     return runPlayAgain(
       this,
-      GAME_TYPE_KEY,
-      RULESET_VERSION_KEY,
+      "ACE",
+      key,
       (engine) => (engine instanceof AceEngine ? engine : null),
       (prior) => {
         const drawSeed = mintAceDrawSeed();
+        if (buildOverrides) return buildOverrides({ ...prior, drawSeed });
         return {
           snapshot: { ...prior, drawSeed },
           wire: { rounds: prior.rounds, drawSeed },
@@ -199,14 +135,14 @@ const acePlayResults = {
 
 export function acePlay() {
   return {
-    ...playScreenState<AceEngine, AceResultsSnapshot>(),
-    ...playAgainStarterData(),
-    ...boardPlayActions({ gameTypeKey: GAME_TYPE_KEY, resume: resumeEngine }),
-    ...playScreenActions(),
-
-    ring: "SINGLE" as MarksRing,
-    ...acePlayMethods,
-    ...numberBullMissTapActions(),
+    ...numberBullMissBoardPlay<AceEngine, AceResultsSnapshot, AceConfig>({
+      gameTypeKey: "ACE",
+      ...VERSIONS,
+      isEngine: (engine): engine is AceEngine => engine instanceof AceEngine,
+      previewHit: (dart, config, round) =>
+        aceDartPoints(aceTargetFor(config!.drawSeed, round), dart) > 0,
+    }),
+    ...acePlayReadouts,
     ...acePlayResults,
   };
 }

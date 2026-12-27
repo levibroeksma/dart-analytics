@@ -54,15 +54,21 @@ describe("neighboursSetup", () => {
     expect(createSetup(4).canStart()).toBe(false);
   });
 
-  it("starts a Neighbours session with no overrides", async () => {
+  it("starts a V2 session with the chosen bull rule", async () => {
     vi.mocked(sessionsApi.createSession).mockResolvedValue({
       sessionId: "sid",
       participants: [],
     } as never);
-    await createSetup(1).start();
+    const setup = createSetup(1);
+    setup.settings.bulls = "PICKS_ONLY";
+    await setup.start();
     const call = vi.mocked(sessionsApi.createSession).mock
-      .calls[0][0] as unknown as { rulesetVersionKey: string };
-    expect(call.rulesetVersionKey).toBe("NEIGHBOURS_V1");
+      .calls[0][0] as unknown as {
+      rulesetVersionKey: string;
+      config: { overrides?: unknown };
+    };
+    expect(call.rulesetVersionKey).toBe("NEIGHBOURS_V2");
+    expect(call.config.overrides).toEqual({ bulls: "PICKS_ONLY" });
   });
 
   it("seats three typed guests, no more", () => {

@@ -2,7 +2,7 @@ import {
   foldIndy500State,
   indy500VisitResult,
 } from "@modules/game/indy-500.engine.module";
-import type { Indy500SeatResult, Indy500Snapshot, Seated } from "@lib/types";
+import type { Indy500EngineConfig, Indy500SeatResult } from "@lib/types";
 import type { Indy500SeatState, TurnFact } from "@modules/types";
 
 /** Projects one folded Indy 500 seat to its stored result row. */
@@ -24,7 +24,7 @@ export function indy500SeatResult(seat: Indy500SeatState): Indy500SeatResult {
  */
 export function indy500LastVisitLabel(
   turns: readonly TurnFact[],
-  config: Seated<Indy500Snapshot>,
+  config: Indy500EngineConfig,
   participantRef: string,
 ): string {
   const own = turns.filter((turn) => turn.participantRef === participantRef);

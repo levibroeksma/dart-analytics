@@ -1,6 +1,6 @@
 # Indy 500
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Entry points: standalone
 Game type: `INDY_500`
 Kernel: VISIT_POINTS
@@ -24,8 +24,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Bust: a visit that would pass 500 is void, and a stop cleared in it is owed again | V1 | All | |
 | Win: first to exactly 500, at once | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Short Track | V2+ | All | Wanted, unscheduled: a 250 target with a stop every 50 is a configuration V1 locks |
-| Custom Pit Stops | V2+ | All | Wanted, unscheduled: the source leaves the interval and the target (a double, say) to house rules; V1 fixes both |
+| Short Track | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the race is a setting |
+| Custom Pit Stops | V2 | All | Shipped 2026-12-27 ([pending:score-race-settings]): the pit target is a setting; the interval comes with the race |
 | Variable Pit Stops | V2+ | All | Wanted, unscheduled: thresholds drawn at random before the race need a draw the app would have to record, and V1 fixes them |
 | Best-of series | V2+ | 2+ | Wanted, unscheduled: V1 is one race; a series of races needs match structure on top |
 | Team Relay | Deferred | 2+ | Blocked on: a session allows one seat per side; teams are rejected (`app/src/services/session-seats.service.ts#Only one seat per side`) |
@@ -64,11 +64,10 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2; the engine takes up to 4) | Shown, locked |
-| Target | 500 | Shown, locked |
-| Pit-stop thresholds | 100, 200, 300, 400 | Shown, locked |
-| Pit target | Either bull (outer 25 or inner 50) | Shown, locked |
-| Variant | Indy 500; Short Track, Custom Pit Stops, Variable Pit Stops (V2+) | Editable (V2+) |
+| Players | 2 seats (min 2; the engine takes up to 4) | Editable |
+| Race | Indy, 500 | Editable: Short Track 250 or Indy 500 (V2) |
+| Pit-stop thresholds | Every 100 (every 50 on the Short Track) | In the hint under Race |
+| Pit target | Either bull (outer 25 or inner 50) | Editable: either bull or a double of 1–20 (V2) |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. A new ruleset defaults to one seat until it has an entry in `SEAT_CAPS`
@@ -132,6 +131,14 @@ thrown. Because play stops at the winning dart, two seats can never both finish:
 the seat first to 500 in throwing order wins, which is the source's tie rule
 and needs no separate clause.
 
+### Settings
+
+- **Short Track** — a 250 target with a pit stop every 50 points (so 50, 100,
+  150, 200); all else the same.
+- **Custom Pit Stops** — the pit target is a double of your choice instead of
+  either bull. Only that double clears a stop, and it scores 0 when it does;
+  while a stop is owed a bull scores 0 like any other dart.
+
 ### Ends when
 
 A seat's running total is exactly 500. Nothing else bounds the game: V1 has no
@@ -145,11 +152,6 @@ Winner, each seat's final running total, visits taken, pit stops made, busts.
 
 ### Variants
 
-- **Short Track** — a 250 target with a pit stop every 50 points (so 50, 100,
-  150, 200); all else the same.
-- **Custom Pit Stops** — another interval, or another pit target such as a
-  named double, agreed before the race. Whether the pit target's ring matters
-  would then be a setting.
 - **Variable Pit Stops** — the thresholds are drawn at random before the race
   rather than fixed.
 
@@ -193,8 +195,8 @@ Indy 500 V1 ships with this capture shape.
 | **Pit stop** | V1 | A bull hit a seat owes after crossing a threshold, before points count again |
 | **Pit stop owed** | V1 | The state of a seat that crossed a threshold and has not yet cleared its stop |
 | **Bust** | V1 | A visit that would pass 500; void, and the pit-stop state reverts |
-| **Short Track** | V2+ | A 250 target with a pit stop every 50 points |
-| **Custom Pit Stops** | V2+ | Another pit-stop interval or target |
+| **Short Track** | V2 | A 250 target with a pit stop every 50 points |
+| **Custom Pit Stops** | V2 | Another pit-stop interval or target |
 | **Variable Pit Stops** | V2+ | Thresholds drawn at random before the race |
 | **Best-of series** | V2+ | A series of races, the first to a set number of wins taking it |
 | **Team Relay** | Deferred | Teammates alternate visits on one shared total |
@@ -205,9 +207,9 @@ Indy 500 V1 ships with this capture shape.
   threshold during a visit; and a seat that clears its stop and crosses
   another threshold in the same visit is read as owed again next visit. The
   source speaks only of a single crossing.
-- The source's pit-stop example names "the bullseye or a specified double". V1
+- ~~The source's pit-stop example names "the bullseye or a specified double". V1
   takes either bull (user decision 2026-10-12); does a later Custom Pit Stops
-  need a per-threshold target?
+  need a per-threshold target?~~ **Resolved** (V2): one pit target for the whole race, chosen at setup.
 - The source's note that a bust makes the visit void does not say what happens
   to a stop cleared in that visit; V1 reverts it (user decision 2026-10-12).
   Is that wanted at 400 and above, where a bust is likeliest?

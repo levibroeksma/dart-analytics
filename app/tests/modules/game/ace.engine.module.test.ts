@@ -12,7 +12,7 @@ import { getEngineFactory } from "@modules/game/engine.registry";
 import { seededUniform } from "@modules/game/seeded-rng.module";
 import { randomObservation } from "./support/engine-oracle";
 import type { DartObservation, DartZoneKey } from "@modules/types";
-import type { AceSnapshot, Seated } from "@lib/types";
+import type { AceSnapshot, AceV2Snapshot, Seated } from "@lib/types";
 
 function configOf(
   count: number,
@@ -225,5 +225,53 @@ describe("ace engine", () => {
       expect(rebuilt.state()).toEqual(live.state());
       expect(foldAceState(live.facts(), config)).toEqual(live.state());
     }
+  });
+});
+
+describe("ace V2, equal totals", () => {
+  const withEqualTotals = (
+    equalTotals: AceV2Snapshot["equalTotals"],
+  ): Seated<AceV2Snapshot> => ({ ...configOf(2), equalTotals });
+  const after = (
+    config: Seated<AceV2Snapshot>,
+    observations: DartObservation[],
+  ) => {
+    const engine = new AceEngine(config);
+    for (const observation of observations) engine.record(observation);
+    return engine;
+  };
+  const level = Array.from({ length: 18 }, () => miss);
+
+  it("registers ACE_V2 beside V1", () => {
+    expect(getEngineFactory("ACE_V2")?.rulesetVersionKey).toBe("ACE_V2");
+  });
+
+  it("shares the win", () => {
+    expect(after(withEqualTotals("SHARED"), level).state().status).toBe("TIE");
+  });
+
+  it("throws extra rounds at new targets until one seat is best", () => {
+    const engine = after(withEqualTotals("EXTRA_ROUND"), level);
+    expect(engine.state()).toMatchObject({
+      status: "IN_PROGRESS",
+      target: aceTargetFor(7, 3),
+    });
+    for (let dart = 0; dart < 6; dart += 1) engine.record(miss);
+    expect(engine.state()).toMatchObject({
+      status: "IN_PROGRESS",
+      target: aceTargetFor(7, 4),
+    });
+    const target = aceTargetFor(7, 4);
+    engine.record(ringOn(target, target === 25 ? "OUTER_BULL" : "DOUBLE"));
+    for (let dart = 0; dart < 4; dart += 1) engine.record(miss);
+    expect(engine.wouldComplete(miss)).toBe(true);
+    engine.record(miss);
+    const state = engine.state();
+    expect(state).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+      target: null,
+    });
+    expect(state.seats[0].roundPoints).toHaveLength(5);
   });
 });
