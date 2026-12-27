@@ -181,13 +181,17 @@ import type {
   NoughtsAndCrossesSnapshot,
   NoughtsAndCrossesV2Snapshot,
   BowlsDartsSnapshot,
+  BowlsDartsV2Snapshot,
   LawnDartsSnapshot,
+  LawnDartsV2Snapshot,
   SnookerDartsSnapshot,
+  SnookerDartsV2Snapshot,
   BattleshipDartsSnapshot,
   BattleshipDartsV2Snapshot,
   NeighboursSnapshot,
   NeighboursV2Snapshot,
   TennisDartsSnapshot,
+  TennisDartsV2Snapshot,
   BlackjackDartsSnapshot,
   BlackjackDartsV2Snapshot,
   PokerDartsSnapshot,
@@ -196,15 +200,20 @@ import type {
   CastleSnapshot,
   CastleV2Snapshot,
   EnglishCricketSnapshot,
+  EnglishCricketV2Snapshot,
   HareAndHoundsSnapshot,
+  HareAndHoundsV2Snapshot,
   FootballDartsSnapshot,
+  FootballDartsV2Snapshot,
   WarfareSnapshot,
   WarfareV2Snapshot,
   GoldHuntSnapshot,
   GoldHuntV2Snapshot,
   GolfDartsSnapshot,
+  GolfDartsV2Snapshot,
   BowlingDartsSnapshot,
   DolfSnapshot,
+  DolfV2Snapshot,
   AceSnapshot,
   AceV2Snapshot,
   FollowTheLeaderSnapshot,
@@ -237,6 +246,7 @@ import type {
   CASTLE_DEFAULTS,
   GOLD_HUNT_DEFAULTS,
   MULLIGAN_DEFAULTS,
+  TENNIS_DARTS_DEFAULTS,
   WARFARE_DEFAULTS,
 } from "./rulesets/default-settings";
 
@@ -963,16 +973,15 @@ export type ShoveHapennySetupContext =
 export type NoughtsAndCrossesSetupContext =
   SettingsSetupContext<NoughtsAndCrossesV2Snapshot>;
 
-/** Bowls Darts setup: Start needs exactly one guest seated (two seats), in setup order; `target` is the score to reach. */
-export type BowlsDartsSetupContext = GotchaSetupContext & {
-  target: number;
-};
+/** Bowls Darts setup: the target score and how an end scores; Start needs exactly one guest seated, in setup order. */
+export type BowlsDartsSetupContext = SettingsSetupContext<BowlsDartsV2Snapshot>;
 
-/** Lawn Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
-export type LawnDartsSetupContext = GotchaSetupContext;
+/** Lawn Darts setup: the exact total that wins; Start needs exactly one guest seated, in setup order. */
+export type LawnDartsSetupContext = SettingsSetupContext<LawnDartsV2Snapshot>;
 
-/** Snooker Darts setup: Start needs exactly one guest seated (two seats), in setup order; nothing else to set. */
-export type SnookerDartsSetupContext = GotchaSetupContext;
+/** Snooker Darts setup: the reds of the frame; Start needs exactly one guest seated, in setup order. */
+export type SnookerDartsSetupContext =
+  SettingsSetupContext<SnookerDartsV2Snapshot>;
 
 /** Battleship Darts setup: the fleet; Start needs a guest seated. */
 export type BattleshipDartsSetupContext =
@@ -981,8 +990,10 @@ export type BattleshipDartsSetupContext =
 /** Neighbours setup: solo or up to three guests, in setup order, and the bulls rule. */
 export type NeighboursSetupContext = SettingsSetupContext<NeighboursV2Snapshot>;
 
-/** Tennis Darts setup: Start needs exactly one guest seated (two seats), in setup order. */
-export type TennisDartsSetupContext = GotchaSetupContext & {
+/** Tennis Darts and Aces setup: the match length, and in Tennis Darts whether an Ace wins the point; Start needs exactly one guest seated, in setup order. */
+export type TennisDartsSetupContext = SettingsSetupContext<
+  typeof TENNIS_DARTS_DEFAULTS
+> & {
   sets: string;
 };
 
@@ -1641,14 +1652,17 @@ export type SeatNumbersSetupContext = PresetSetupContext & {
 /** Killer setup: the two seats' target numbers and whether the pair can start. */
 export type KillerSetupContext = SeatNumbersSetupContext;
 
-/** English Cricket setup: every rule locked; Start needs a guest seated. */
-export type EnglishCricketSetupContext = GotchaSetupContext;
+/** English Cricket setup: the wickets, the run threshold and the second innings; Start needs a guest seated. */
+export type EnglishCricketSetupContext =
+  SettingsSetupContext<EnglishCricketV2Snapshot>;
 
-/** Hare and Hounds setup: every rule locked; Start needs a guest seated. */
-export type HareAndHoundsSetupContext = GotchaSetupContext;
+/** Hare and Hounds setup: the Hound's start and the hits that move a seat on; Start needs a guest seated. */
+export type HareAndHoundsSetupContext =
+  SettingsSetupContext<HareAndHoundsV2Snapshot>;
 
-/** Football Darts setup: every rule locked; Start needs a guest seated. */
-export type FootballDartsSetupContext = GotchaSetupContext;
+/** Football Darts setup: the goals to win and the dart off the board; Start needs a guest seated. */
+export type FootballDartsSetupContext =
+  SettingsSetupContext<FootballDartsV2Snapshot>;
 
 /** Warfare setup: the player's army is chosen; Start needs a guest seated. */
 export type WarfareSetupContext = SettingsSetupContext<
@@ -1662,16 +1676,16 @@ export type GoldHuntSetupContext = SettingsSetupContext<
   typeof GOLD_HUNT_DEFAULTS
 >;
 
-/** Golf Darts setup: every rule locked; Start needs a guest seated. */
-export type GolfDartsSetupContext = GotchaSetupContext;
+/** Golf Darts setup: the holes and the inner single; Start needs a guest seated. */
+export type GolfDartsSetupContext = SettingsSetupContext<GolfDartsV2Snapshot>;
 
 /** Bowling Darts setup: the alley number (`null` until picked); Start needs a guest seated and a number. */
 export type BowlingDartsSetupContext = GotchaSetupContext & {
   alleyNumber: number | null;
 };
 
-/** DOLF setup: every rule locked; Start needs a guest seated. */
-export type DolfSetupContext = GotchaSetupContext;
+/** DOLF setup: the holes and the bull bonus; Start needs a guest seated. */
+export type DolfSetupContext = SettingsSetupContext<DolfV2Snapshot>;
 
 /** Castle setup: the two seats' castle numbers and whether the pair can start. */
 export type CastleSetupContext = SeatNumbersSetupContext & {
@@ -1858,12 +1872,13 @@ export type GoldHuntSeatResult = {
 /** Stored final snapshot of a Gold Hunt session; no `winningSideKey` on a draw. */
 export type GoldHuntResultsSnapshot = SeatRaceResults<GoldHuntSeatResult>;
 
-/** One seat's Golf Darts result: its nine-hole stroke total, strokes per hole, and its playoff counts (`—` when it played none). */
+/** One seat's Golf Darts result: its stroke total over the round, strokes per hole and in lines of five holes, and its playoff counts (`—` when it played none). */
 export type GolfDartsSeatResult = {
   participantRef: string;
   sideKey: string;
   strokes: number;
   holeStrokes: number[];
+  holeLines: readonly string[];
   playoff: string;
 };
 
@@ -2178,7 +2193,7 @@ export type BowlsDartsStanding = Standing<
 /** Stored final snapshot of a Bowls Darts session; `winningSideKey` is the side that reached the target. */
 export type BowlsDartsResultsSnapshot = SeatRaceResults<BowlsDartsSeatResult>;
 
-/** One seat's Lawn Darts result: whether it stood on 21, its final total, ringers thrown and busted rounds. */
+/** One seat's Lawn Darts result: whether it stood on the winning total, its final total, ringers thrown and busted rounds. */
 export type LawnDartsSeatResult = Pick<
   LawnDartsSeatState,
   "participantRef" | "sideKey" | "won" | "score" | "ringers" | "busts"
@@ -2785,7 +2800,7 @@ export interface BowlsDartsPlayContext
   extends
     NumberBullMissRaceContext<
       BowlsDartsPlayContext,
-      BowlsDartsSnapshot,
+      BowlsDartsSnapshot | BowlsDartsV2Snapshot,
       BowlsDartsEngine,
       BowlsDartsResultsSnapshot,
       BowlsDartsState
@@ -2810,7 +2825,7 @@ export interface SnookerDartsPlayContext
   extends
     NumberBullMissRaceContext<
       SnookerDartsPlayContext,
-      SnookerDartsSnapshot,
+      SnookerDartsSnapshot | SnookerDartsV2Snapshot,
       SnookerDartsEngine,
       SnookerDartsResultsSnapshot,
       SnookerDartsState
@@ -2924,7 +2939,7 @@ export interface LawnDartsPlayContext
   extends
     NumberBullMissRaceContext<
       LawnDartsPlayContext,
-      LawnDartsSnapshot,
+      LawnDartsSnapshot | LawnDartsV2Snapshot,
       LawnDartsEngine,
       LawnDartsResultsSnapshot,
       LawnDartsState
@@ -2938,7 +2953,7 @@ export interface TennisDartsPlayContext
   extends
     NumberBullMissRaceContext<
       TennisDartsPlayContext,
-      TennisDartsSnapshot,
+      TennisDartsSnapshot | TennisDartsV2Snapshot,
       TennisDartsEngine | AcesEngine,
       TennisDartsResultsSnapshot,
       TennisDartsState
@@ -3006,7 +3021,7 @@ export interface EnglishCricketPlayContext
   extends
     NumberBullMissRaceContext<
       EnglishCricketPlayContext,
-      EnglishCricketSnapshot,
+      EnglishCricketSnapshot | EnglishCricketV2Snapshot,
       EnglishCricketEngine,
       EnglishCricketResultsSnapshot,
       EnglishCricketState
@@ -3021,7 +3036,7 @@ export interface HareAndHoundsPlayContext
   extends
     NumberBullMissRaceContext<
       HareAndHoundsPlayContext,
-      HareAndHoundsSnapshot,
+      HareAndHoundsSnapshot | HareAndHoundsV2Snapshot,
       HareAndHoundsEngine,
       HareAndHoundsResultsSnapshot,
       HareAndHoundsState
@@ -3036,7 +3051,7 @@ export interface FootballDartsPlayContext
   extends
     NumberBullMissRaceContext<
       FootballDartsPlayContext,
-      FootballDartsSnapshot,
+      FootballDartsSnapshot | FootballDartsV2Snapshot,
       FootballDartsEngine,
       FootballDartsResultsSnapshot,
       FootballDartsState
@@ -3081,7 +3096,7 @@ export interface GolfDartsPlayContext
   extends
     NumberBullMissRaceContext<
       GolfDartsPlayContext,
-      GolfDartsSnapshot,
+      GolfDartsSnapshot | GolfDartsV2Snapshot,
       GolfDartsEngine,
       GolfDartsResultsSnapshot,
       GolfDartsState
@@ -3114,7 +3129,7 @@ export interface DolfPlayContext
   extends
     NumberBullMissRaceContext<
       DolfPlayContext,
-      DolfSnapshot,
+      DolfSnapshot | DolfV2Snapshot,
       DolfEngine,
       DolfResultsSnapshot,
       DolfState

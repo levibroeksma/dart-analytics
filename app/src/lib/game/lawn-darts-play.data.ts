@@ -9,10 +9,10 @@ import {
   lawnDartsStandings,
 } from "@lib/game/lawn-darts-seats";
 import {
-  LAWN_DARTS_TARGET,
   LawnDartsEngine,
   foldLawnDartsState,
   isRinger,
+  lawnDartsRulesOf,
 } from "@modules/game/lawn-darts.engine.module";
 import type { LawnDartsSeatState } from "@modules/types";
 import type { LawnDartsPlayContext } from "./types";
@@ -24,7 +24,10 @@ const lawnDartsPlayReadouts = {
     const state = this.state();
     if (state?.status === "COMPLETE")
       return `Final · ${state.seats.map((seat) => seat.score).join("–")}`;
-    return state ? `Round ${state.round} · Exactly ${LAWN_DARTS_TARGET}` : "";
+    const config = this.$store.game.configSnapshot;
+    if (!state || !config) return "";
+    const { playTo } = lawnDartsRulesOf(config);
+    return `Round ${state.round} · Exactly ${playTo}`;
   },
 
   state: storeFoldedState(foldLawnDartsState),
@@ -50,6 +53,7 @@ export function lawnDartsPlay() {
     {
       gameTypeKey: "LAWN_DARTS",
       rulesetVersionKey: "LAWN_DARTS_V1",
+      settingsVersionKey: "LAWN_DARTS_V2",
       isEngine: (engine): engine is LawnDartsEngine =>
         engine instanceof LawnDartsEngine,
       seatResult: lawnDartsSeatResult,

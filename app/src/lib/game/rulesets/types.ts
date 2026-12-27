@@ -1038,11 +1038,26 @@ export const BowlsDartsConfig = wholeCountConfig(
   BOWLS_DARTS_TARGET_MAX,
 );
 
+/** Bowls Darts V2: the target score and how an end scores */
+export const BowlsDartsV2Config = BowlsDartsConfig.extend({
+  scoring: z.enum(["CLOSEST", "EXACT", "THREE_AND_ONE"]),
+});
+
 /** Lawn Darts V1 locks every rule (two darts a round at the bull, Ringers Only at 3, cancellation, exactly 21, two seats); seat order comes from setup, so the config carries nothing. */
 export const LawnDartsConfig = z.object({}).strict();
 
+/** Lawn Darts V2: the exact total that wins */
+export const LawnDartsV2Config = z
+  .object({ play_to: z.literal([9, 15, 21]) })
+  .strict();
+
 /** Snooker Darts V1 locks every rule (reds 1–15, colours 16–20 and the bull, a called colour, fouls of at least 4, one frame, two seats); seat order comes from setup, so the config carries nothing. */
 export const SnookerDartsConfig = z.object({}).strict();
+
+/** Snooker Darts V2: the reds of the frame */
+export const SnookerDartsV2Config = z
+  .object({ reds: z.literal([6, 15]) })
+  .strict();
 
 /** Battleship Darts V1 locks every rule (the full eight-ship fleet on paper, three darts a visit, two seats); seat order comes from setup, so the config carries nothing. */
 export const BattleshipDartsConfig = z.object({}).strict();
@@ -1069,6 +1084,11 @@ export const TennisDartsConfig = z
     sets: z.union([z.literal(1), z.literal(3), z.literal(5)]),
   })
   .strict();
+
+/** Tennis Darts V2: the match length in sets and whether an Ace wins the point */
+export const TennisDartsV2Config = TennisDartsConfig.extend({
+  aces: z.boolean(),
+});
 
 /** Aces V1: the Tennis Darts match config (best of 1, 3 or 5 sets, `aces.md` §Config & presets); games to 4, the 3–3 tiebreak, the Ace, bull value and halves are locked. */
 export const AcesConfig = TennisDartsConfig;
@@ -1136,14 +1156,48 @@ export const EnglishCricketConfig = z
   .object({ wickets: z.literal(10), run_threshold: z.literal(40) })
   .strict();
 
+/** English Cricket V2: the wickets of an innings, the total a batting visit must pass and whether the second innings stops once the chaser is ahead */
+export const EnglishCricketV2Config = z
+  .object({
+    wickets: z.literal([5, 10]),
+    run_threshold: z.literal([30, 40]),
+    second_innings: z.enum(["ALL_WICKETS", "STOPS_WHEN_WON"]),
+  })
+  .strict();
+
 /** Hare and Hounds V1 locks the Hare's start on 20 and the Hound's on 5; the config only carries them. */
 export const HareAndHoundsConfig = z
   .object({ hare_start: z.literal(20), hound_start: z.literal(5) })
   .strict();
 
+/** Hare and Hounds V2: the Hound's start, one to three steps behind the Hare on 20, and the hits that move a seat on */
+export const HareAndHoundsV2Config = z
+  .object({
+    hare_start: z.literal(20),
+    hound_start: z.literal([5, 12, 9]),
+    move_on_with: z.enum(["ANY_RING", "DOUBLE"]),
+  })
+  .strict();
+
 /** Football Darts V1 locks 10 goals to win; the config only carries it. */
 export const FootballDartsConfig = z
   .object({ goals_to_win: z.literal(10) })
+  .strict();
+
+/** The goals a Football Darts game can be played to. */
+export const FOOTBALL_DARTS_GOALS_MIN = 1;
+export const FOOTBALL_DARTS_GOALS_MAX = 20;
+
+/** Football Darts V2: the goals to win and what a dart off the board does */
+export const FootballDartsV2Config = z
+  .object({
+    goals_to_win: z
+      .number()
+      .int()
+      .min(FOOTBALL_DARTS_GOALS_MIN)
+      .max(FOOTBALL_DARTS_GOALS_MAX),
+    off_board: z.enum(["NOTHING", "LOSES_BALL"]),
+  })
   .strict();
 
 /** Warfare V1: ten soldiers an army, locked; the player's army (`TOP` or `BOTTOM`) is chosen at setup. */
@@ -1188,6 +1242,11 @@ export const GoldHuntV2Config = GoldHuntConfig.extend({
 /** Golf Darts V1 locks every rule: nine holes, both single beds 3 strokes, ties replay hole 1. */
 export const GolfDartsConfig = z.object({ holes: z.literal(9) }).strict();
 
+/** Golf Darts V2: the holes of a round and the strokes of the hole's inner single; ties replay hole 1 */
+export const GolfDartsV2Config = z
+  .object({ holes: z.literal([9, 18, 20]), inner_single: z.literal([3, 4]) })
+  .strict();
+
 /** Bowling Darts V1: the alley number (1–20) is picked at setup; frames, pin values and the tie-break frame are locked. */
 export const BowlingDartsConfig = z
   .object({ alley_number: z.number().int().min(1).max(20) })
@@ -1195,6 +1254,14 @@ export const BowlingDartsConfig = z
 
 /** DOLF V1 locks every rule: twenty holes, par 0, the bull bonus; nothing to configure. */
 export const DolfConfig = z.object({ holes: z.literal(20) }).strict();
+
+/** DOLF V2: the holes played (1 to 9, 11 to 19 or all twenty) and whether the bulls have their bonus */
+export const DolfV2Config = z
+  .object({
+    holes: z.enum(["FRONT_NINE", "BACK_NINE", "ALL"]),
+    bull_bonus: z.boolean(),
+  })
+  .strict();
 
 /** Baseball Darts V1 locks every rule (nine innings, runs by ring, solo seat) — nothing to configure. */
 export const BaseballConfig = z.object({}).strict();
@@ -1432,105 +1499,6 @@ export const PrisonerV2Config = z
   })
   .strict();
 
-export type RulesetVersionKey =
-  | "SCORE_TRAINING_V1"
-  | "SCORE_TRAINING_V2"
-  | "BOBS27_V1"
-  | "BOBS27_V2"
-  | "BOBS27_V3"
-  | "SINGLES_V1"
-  | "SINGLES_V2"
-  | "SINGLES_V3"
-  | "SINGLES_V4"
-  | "SINGLES_V5"
-  | "DOUBLES_TRAINING_V1"
-  | "DOUBLES_TRAINING_V2"
-  | "DOUBLES_TRAINING_V3"
-  | "501_V1"
-  | "501_V2"
-  | "501_V3"
-  | "TUOD_V1"
-  | "SHANGHAI_V1"
-  | "SHANGHAI_V2"
-  | "SHANGHAI_V3"
-  | "SHANGHAI_V4"
-  | "121_V1"
-  | "121_V2"
-  | "121_V3"
-  | "AROUND_THE_CLOCK_V1"
-  | "AROUND_THE_CLOCK_V2"
-  | "AROUND_THE_CLOCK_V3"
-  | "AROUND_THE_CLOCK_V5"
-  | "CRICKET_V1"
-  | "CRICKET_V2"
-  | "CRICKET_V3"
-  | "TACTICS_V1"
-  | "TACTICS_V2"
-  | "TACTICS_V3"
-  | "BASEBALL_V1"
-  | "BASEBALL_V2"
-  | "KILLER_V1"
-  | "FOLLOW_THE_LEADER_V1"
-  | "FOLLOW_THE_LEADER_V2"
-  | "MICKEY_MOUSE_V1"
-  | "PRISONER_V1"
-  | "PRISONER_V2"
-  | "FIVES_V1"
-  | "FIVES_V2"
-  | "ACE_V1"
-  | "ACE_V2"
-  | "BULL_500_V1"
-  | "BULL_500_V2"
-  | "BULL_500_V3"
-  | "GOTCHA_V1"
-  | "GOTCHA_V2"
-  | "INDY_500_V1"
-  | "INDY_500_V2"
-  | "CASTLE_V1"
-  | "CASTLE_V2"
-  | "ENGLISH_CRICKET_V1"
-  | "HARE_AND_HOUNDS_V1"
-  | "FOOTBALL_DARTS_V1"
-  | "WARFARE_V1"
-  | "WARFARE_V2"
-  | "GOLD_HUNT_V1"
-  | "GOLD_HUNT_V2"
-  | "GOLF_DARTS_V1"
-  | "BOWLING_DARTS_V1"
-  | "DOLF_V1"
-  | "OVERS_V1"
-  | "OVERS_V2"
-  | "KNOCKOUT_V1"
-  | "KNOCKOUT_V2"
-  | "HIGH_AND_LOW_V1"
-  | "HIGH_AND_LOW_V2"
-  | "SHOOT_OUT_V1"
-  | "SHOOT_OUT_V2"
-  | "STEEPLECHASE_V1"
-  | "STEEPLECHASE_V2"
-  | "MULLIGAN_V1"
-  | "MULLIGAN_V2"
-  | "SCRAM_V1"
-  | "SCRAM_V2"
-  | "BINGO_DARTS_V1"
-  | "BINGO_DARTS_V2"
-  | "BLACKJACK_DARTS_V1"
-  | "BLACKJACK_DARTS_V2"
-  | "SHOVE_HAPENNY_V1"
-  | "SHOVE_HAPENNY_V2"
-  | "POKER_DARTS_V1"
-  | "NOUGHTS_AND_CROSSES_V1"
-  | "NOUGHTS_AND_CROSSES_V2"
-  | "TENNIS_DARTS_V1"
-  | "ACES_V1"
-  | "BOWLS_DARTS_V1"
-  | "LAWN_DARTS_V1"
-  | "SNOOKER_DARTS_V1"
-  | "BATTLESHIP_DARTS_V1"
-  | "BATTLESHIP_DARTS_V2"
-  | "NEIGHBOURS_V1"
-  | "NEIGHBOURS_V2";
-
 /** A fact tag a ruleset version's engine produces (`10-Statistics/00-Overview.md` §3). */
 export type StatsTag =
   | "board"
@@ -1543,10 +1511,8 @@ export type StatsTag =
   | "intent-inferred"
   | "target-sequence";
 
-export const RULESET_CONFIGS: Record<
-  RulesetVersionKey,
-  z.ZodType<Record<string, unknown>>
-> = {
+/** Every ruleset version and its config schema. Adding a version starts here. */
+export const RULESET_CONFIGS = {
   SCORE_TRAINING_V1: ScoreTrainingConfig,
   SCORE_TRAINING_V2: ScoreTrainingV2Config,
   BOBS27_V1: Bobs27Config,
@@ -1619,13 +1585,17 @@ export const RULESET_CONFIGS: Record<
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesConfig,
   NOUGHTS_AND_CROSSES_V2: NoughtsAndCrossesV2Config,
   BOWLS_DARTS_V1: BowlsDartsConfig,
+  BOWLS_DARTS_V2: BowlsDartsV2Config,
   LAWN_DARTS_V1: LawnDartsConfig,
+  LAWN_DARTS_V2: LawnDartsV2Config,
   SNOOKER_DARTS_V1: SnookerDartsConfig,
+  SNOOKER_DARTS_V2: SnookerDartsV2Config,
   BATTLESHIP_DARTS_V1: BattleshipDartsConfig,
   BATTLESHIP_DARTS_V2: BattleshipDartsV2Config,
   NEIGHBOURS_V1: NeighboursConfig,
   NEIGHBOURS_V2: NeighboursV2Config,
   TENNIS_DARTS_V1: TennisDartsConfig,
+  TENNIS_DARTS_V2: TennisDartsV2Config,
   ACES_V1: AcesConfig,
   BLACKJACK_DARTS_V1: BlackjackDartsConfig,
   BLACKJACK_DARTS_V2: BlackjackDartsV2Config,
@@ -1635,16 +1605,24 @@ export const RULESET_CONFIGS: Record<
   CASTLE_V1: CastleConfig,
   CASTLE_V2: CastleV2Config,
   ENGLISH_CRICKET_V1: EnglishCricketConfig,
+  ENGLISH_CRICKET_V2: EnglishCricketV2Config,
   HARE_AND_HOUNDS_V1: HareAndHoundsConfig,
+  HARE_AND_HOUNDS_V2: HareAndHoundsV2Config,
   FOOTBALL_DARTS_V1: FootballDartsConfig,
+  FOOTBALL_DARTS_V2: FootballDartsV2Config,
   WARFARE_V1: WarfareConfig,
   WARFARE_V2: WarfareV2Config,
   GOLD_HUNT_V1: GoldHuntConfig,
   GOLD_HUNT_V2: GoldHuntV2Config,
   GOLF_DARTS_V1: GolfDartsConfig,
+  GOLF_DARTS_V2: GolfDartsV2Config,
   BOWLING_DARTS_V1: BowlingDartsConfig,
   DOLF_V1: DolfConfig,
-};
+  DOLF_V2: DolfV2Config,
+} satisfies Record<string, z.ZodType<Record<string, unknown>>>;
+
+/** The key of a ruleset version, off the versions with a config. */
+export type RulesetVersionKey = keyof typeof RULESET_CONFIGS;
 
 /** A game page's route segment (`10-Statistics/00-Overview.md` §6): one key per game, spanning its ruleset versions. */
 export type GameTypeKey = CoreGameTypeKey | RulebookGameTypeKey;
@@ -2145,11 +2123,35 @@ export type NoughtsAndCrossesEngineConfig = Seated<
 /** Bowls Darts V1: the target score (first to reach it wins). */
 export type BowlsDartsSnapshot = { target: number };
 
+/** Bowls Darts V2: the target score and the scoring of an end are settings. */
+export type BowlsDartsV2Snapshot = SnapshotOf<typeof BowlsDartsV2Config>;
+
+/** Every config the Bowls Darts engine plays: V1 or V2. */
+export type BowlsDartsEngineConfig = Seated<
+  BowlsDartsSnapshot | BowlsDartsV2Snapshot
+>;
+
 /** Lawn Darts V1: every rule is locked; the snapshot carries nothing. */
 export type LawnDartsSnapshot = Record<string, never>;
 
+/** Lawn Darts V2: the exact total that wins is a setting. */
+export type LawnDartsV2Snapshot = SnapshotOf<typeof LawnDartsV2Config>;
+
+/** Every config the Lawn Darts engine plays: V1 or V2. */
+export type LawnDartsEngineConfig = Seated<
+  LawnDartsSnapshot | LawnDartsV2Snapshot
+>;
+
 /** Snooker Darts V1: every rule is locked; the snapshot carries nothing. */
 export type SnookerDartsSnapshot = Record<string, never>;
+
+/** Snooker Darts V2: the reds are a setting. */
+export type SnookerDartsV2Snapshot = SnapshotOf<typeof SnookerDartsV2Config>;
+
+/** Every config the Snooker Darts engine plays: V1 or V2. */
+export type SnookerDartsEngineConfig = Seated<
+  SnookerDartsSnapshot | SnookerDartsV2Snapshot
+>;
 
 /** Battleship Darts V1: every rule is locked; the snapshot carries nothing. */
 export type BattleshipDartsSnapshot = Record<string, never>;
@@ -2177,6 +2179,14 @@ export type NeighboursEngineConfig = Seated<
 
 /** Tennis Darts V1: the match length in sets (best of 1, 3 or 5). */
 export type TennisDartsSnapshot = { sets: 1 | 3 | 5 };
+
+/** Tennis Darts V2: the match length and the Ace are settings. */
+export type TennisDartsV2Snapshot = SnapshotOf<typeof TennisDartsV2Config>;
+
+/** Every config the Tennis Darts engine plays: V1 or V2. */
+export type TennisDartsEngineConfig = Seated<
+  TennisDartsSnapshot | TennisDartsV2Snapshot
+>;
 
 /** Aces V1: the match length in sets (best of 1, 3 or 5), as Tennis Darts. */
 export type AcesSnapshot = TennisDartsSnapshot;
@@ -2216,11 +2226,37 @@ export type CastleEngineConfig = Seated<CastleSnapshot | CastleV2Snapshot>;
 /** English Cricket V1: ten wickets an innings, runs over a 40 visit total. */
 export type EnglishCricketSnapshot = { wickets: 10; runThreshold: 40 };
 
+/** English Cricket V2: the wickets, the run threshold and the end of the second innings are settings. */
+export type EnglishCricketV2Snapshot = SnapshotOf<
+  typeof EnglishCricketV2Config
+>;
+
+/** Every config the English Cricket engine plays: V1 or V2. */
+export type EnglishCricketEngineConfig = Seated<
+  EnglishCricketSnapshot | EnglishCricketV2Snapshot
+>;
+
 /** Hare and Hounds V1: the Hare starts on 20, the Hound on 5 (one step behind). */
 export type HareAndHoundsSnapshot = { hareStart: 20; houndStart: 5 };
 
+/** Hare and Hounds V2: the Hound's start and the hits that move a seat on are settings. */
+export type HareAndHoundsV2Snapshot = SnapshotOf<typeof HareAndHoundsV2Config>;
+
+/** Every config the Hare and Hounds engine plays: V1 or V2. */
+export type HareAndHoundsEngineConfig = Seated<
+  HareAndHoundsSnapshot | HareAndHoundsV2Snapshot
+>;
+
 /** Football Darts V1: the first seat to 10 goals wins. */
 export type FootballDartsSnapshot = { goalsToWin: 10 };
+
+/** Football Darts V2: the goals to win and the dart off the board are settings. */
+export type FootballDartsV2Snapshot = SnapshotOf<typeof FootballDartsV2Config>;
+
+/** Every config the Football Darts engine plays: V1 or V2. */
+export type FootballDartsEngineConfig = Seated<
+  FootballDartsSnapshot | FootballDartsV2Snapshot
+>;
 
 /** Warfare V1: ten soldiers an army; the PLAYER seat's army, the other seat holding the other half. */
 export type WarfareSnapshot = { soldiers: 10; playerArmy: "TOP" | "BOTTOM" };
@@ -2245,11 +2281,25 @@ export type GoldHuntEngineConfig = Seated<
 /** Golf Darts V1: nine holes, locked. */
 export type GolfDartsSnapshot = { holes: 9 };
 
+/** Golf Darts V2: the holes and the inner single are settings. */
+export type GolfDartsV2Snapshot = SnapshotOf<typeof GolfDartsV2Config>;
+
+/** Every config the Golf Darts engine plays: V1 or V2. */
+export type GolfDartsEngineConfig = Seated<
+  GolfDartsSnapshot | GolfDartsV2Snapshot
+>;
+
 /** Bowling Darts V1: the alley number whose segments score, picked at setup. */
 export type BowlingDartsSnapshot = { alleyNumber: number };
 
 /** DOLF V1: twenty holes, locked. */
 export type DolfSnapshot = { holes: 20 };
+
+/** DOLF V2: the holes and the bull bonus are settings. */
+export type DolfV2Snapshot = SnapshotOf<typeof DolfV2Config>;
+
+/** Every config the DOLF engine plays: V1 or V2. */
+export type DolfEngineConfig = Seated<DolfSnapshot | DolfV2Snapshot>;
 
 /** Baseball Darts V1 has nothing to configure — no fields to carry. */
 export type BaseballSnapshot = Record<string, never>;
@@ -2352,15 +2402,20 @@ type ConfigSnapshotByRuleset = {
   CASTLE_V1: CastleSnapshot;
   CASTLE_V2: CastleV2Snapshot;
   ENGLISH_CRICKET_V1: EnglishCricketSnapshot;
+  ENGLISH_CRICKET_V2: EnglishCricketV2Snapshot;
   HARE_AND_HOUNDS_V1: HareAndHoundsSnapshot;
+  HARE_AND_HOUNDS_V2: HareAndHoundsV2Snapshot;
   FOOTBALL_DARTS_V1: FootballDartsSnapshot;
+  FOOTBALL_DARTS_V2: FootballDartsV2Snapshot;
   WARFARE_V1: WarfareSnapshot;
   WARFARE_V2: WarfareV2Snapshot;
   GOLD_HUNT_V1: GoldHuntSnapshot;
   GOLD_HUNT_V2: GoldHuntV2Snapshot;
   GOLF_DARTS_V1: GolfDartsSnapshot;
+  GOLF_DARTS_V2: GolfDartsV2Snapshot;
   BOWLING_DARTS_V1: BowlingDartsSnapshot;
   DOLF_V1: DolfSnapshot;
+  DOLF_V2: DolfV2Snapshot;
   OVERS_V1: OversSnapshot;
   OVERS_V2: OversV2Snapshot;
   KNOCKOUT_V1: KnockoutSnapshot;
@@ -2384,14 +2439,18 @@ type ConfigSnapshotByRuleset = {
   NOUGHTS_AND_CROSSES_V1: NoughtsAndCrossesSnapshot;
   NOUGHTS_AND_CROSSES_V2: NoughtsAndCrossesV2Snapshot;
   TENNIS_DARTS_V1: TennisDartsSnapshot;
+  TENNIS_DARTS_V2: TennisDartsV2Snapshot;
   ACES_V1: AcesSnapshot;
   BOWLS_DARTS_V1: BowlsDartsSnapshot;
+  BOWLS_DARTS_V2: BowlsDartsV2Snapshot;
   LAWN_DARTS_V1: LawnDartsSnapshot;
+  LAWN_DARTS_V2: LawnDartsV2Snapshot;
   NEIGHBOURS_V1: NeighboursSnapshot;
   NEIGHBOURS_V2: NeighboursV2Snapshot;
   BATTLESHIP_DARTS_V1: BattleshipDartsSnapshot;
   BATTLESHIP_DARTS_V2: BattleshipDartsV2Snapshot;
   SNOOKER_DARTS_V1: SnookerDartsSnapshot;
+  SNOOKER_DARTS_V2: SnookerDartsV2Snapshot;
   POKER_DARTS_V1: PokerDartsSnapshot;
   BASEBALL_V1: BaseballSnapshot;
   BASEBALL_V2: BaseballV2Snapshot;

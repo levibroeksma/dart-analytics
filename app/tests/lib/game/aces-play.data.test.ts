@@ -7,6 +7,12 @@ vi.mock("@client/api/sessions", () => ({
   createSession: vi.fn(),
 }));
 
+vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@lib/game/play-lifecycle")>()),
+  runPlayAgain: vi.fn(),
+}));
+
+import { runPlayAgain } from "@lib/game/play-lifecycle";
 import { acesPlay } from "@lib/game/aces-play.data";
 import { AcesEngine } from "@modules/game/aces.engine.module";
 import type { Seated, TennisDartsPlayContext, AcesSnapshot } from "@lib/types";
@@ -65,5 +71,12 @@ describe("acesPlay", () => {
     const ctx = contextAfter([dart(25, "INNER_BULL")]);
     expect(ctx.pointLabelFor("p1")).toBe("15");
     expect(ctx.previewSegments()[0]?.status).toBe("hit");
+  });
+
+  it("plays again on ACES_V1 with the same match length", async () => {
+    await contextAfter([]).playAgain();
+    const [, , key, , build] = vi.mocked(runPlayAgain).mock.calls[0];
+    expect(key).toBe("ACES_V1");
+    expect(build!(SNAPSHOT as never)).toMatchObject({ wire: { sets: 1 } });
   });
 });

@@ -16,7 +16,11 @@ import {
   isAce,
 } from "@modules/game/tennis-darts.engine.module";
 import { TENNIS_HALVES } from "@modules/game/tennis-match.module";
-import type { TennisDartsSnapshot, Seated } from "@lib/types";
+import type {
+  RulesetVersionKey,
+  Seated,
+  TennisDartsSnapshot,
+} from "@lib/types";
 import type { AcesEngine } from "@modules/game/aces.engine.module";
 import type {
   DartObservation,
@@ -126,6 +130,8 @@ type PreviewHit = (dart: Dart, half: TennisHalf, aced: boolean) => boolean;
 export function tennisMatchPlay(
   game: {
     gameTypeKey: "TENNIS_DARTS" | "ACES";
+    rulesetVersionKey: RulesetVersionKey;
+    settingsVersionKey?: RulesetVersionKey;
     engineClass: typeof TennisDartsEngine | typeof AcesEngine;
     fold: typeof foldTennisDartsState;
   },
@@ -134,7 +140,8 @@ export function tennisMatchPlay(
   return seatRaceBoardPlay(
     {
       gameTypeKey: game.gameTypeKey,
-      rulesetVersionKey: `${game.gameTypeKey}_V1`,
+      rulesetVersionKey: game.rulesetVersionKey,
+      settingsVersionKey: game.settingsVersionKey,
       isEngine: (engine): engine is TennisDartsEngine | AcesEngine =>
         engine instanceof game.engineClass,
       seatResult: tennisDartsSeatResult,
@@ -163,6 +170,8 @@ export function tennisDartsPlay() {
   return tennisMatchPlay(
     {
       gameTypeKey: "TENNIS_DARTS",
+      rulesetVersionKey: "TENNIS_DARTS_V1",
+      settingsVersionKey: "TENNIS_DARTS_V2",
       engineClass: TennisDartsEngine,
       fold: foldTennisDartsState,
     },

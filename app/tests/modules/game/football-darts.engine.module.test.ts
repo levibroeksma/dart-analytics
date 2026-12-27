@@ -11,7 +11,11 @@ import type {
   DartZoneKey,
   FootballDartsState,
 } from "@modules/types";
-import type { FootballDartsSnapshot, Seated } from "@lib/types";
+import type {
+  FootballDartsSnapshot,
+  FootballDartsV2Snapshot,
+  Seated,
+} from "@lib/types";
 
 const config: Seated<FootballDartsSnapshot> = {
   goalsToWin: 10,
@@ -135,5 +139,41 @@ describe("football darts engine", () => {
     expect(foldFootballDartsState(engine.facts(), config)).toEqual(
       engine.state(),
     );
+  });
+});
+
+describe("FOOTBALL_DARTS_V2", () => {
+  const strict: Seated<FootballDartsV2Snapshot> = {
+    ...config,
+    goalsToWin: 2,
+    offBoard: "LOSES_BALL",
+  };
+
+  it("ends the visit and loses the ball on a dart off the board", () => {
+    const engine = new FootballDartsEngine(strict);
+    for (const each of [bull, miss]) engine.record(each);
+    expect(engine.state().activeParticipantRef).toBe("p2");
+    expect(seatA(engine.state())).toMatchObject({
+      goals: 0,
+      possession: false,
+    });
+    expect(foldFootballDartsState(engine.facts(), strict)).toEqual(
+      engine.state(),
+    );
+  });
+
+  it("keeps the visit open on a miss inside the board", () => {
+    const engine = new FootballDartsEngine(strict);
+    for (const each of [bull, t20]) engine.record(each);
+    expect(engine.state().activeParticipantRef).toBe("p1");
+  });
+
+  it("wins on the chosen number of goals", () => {
+    const engine = new FootballDartsEngine(strict);
+    for (const each of [bull, d(20), d(20)]) engine.record(each);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
   });
 });

@@ -1,24 +1,45 @@
 ---
 // Components
+import Switch from "@components/forms/Switch.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
+import ToggleSetting from "./ToggleSetting.astro";
+
+// Lib
+import { choices, factRows } from "@lib/game/setup-options";
 
 // Data
-const lockedRows = [
-  { label: "HOLES", value: "20, hole n is number n · par 0" },
-  { label: "SCORES", value: "Treble −2 · Double −1 · Single 0 · Other +1" },
-  { label: "BULL", value: "Inner +2 darts · Outer re-throw" },
-];
-const infoSection = {
+const rounds = choices({
+  FRONT_NINE: "1 to 9",
+  BACK_NINE: "11 to 19",
+  ALL: "1 to 20",
+});
+const rules = {
   title: "DOLF rules",
   description:
-    "Golf on the dartboard: twenty holes, hole 1 is the 1, hole 2 the 2, up to 20, and par is 0. Each hole is three darts at its number: a treble is an eagle (−2), a double a birdie (−1), either single a par (0), and any other dart, off the board included, a bogey (+1). An inner bull scores 0 and earns two extra darts, which stack; an outer bull is thrown again and counts for nothing. Every seat plays each hole before the next. The lowest total wins; level totals are a draw. 1v1 against a guest. Locked rules.",
+    "Golf on the dartboard: every hole is a number, and par is 0. Each hole is three darts at its number: a treble is an eagle (−2), a double a birdie (−1), either single a par (0), and any other dart, off the board included, a bogey (+1). With the bull bonus an inner bull scores 0 and earns two extra darts, which stack, and an outer bull is thrown again; without it both are a bogey. Every seat plays each hole before the next. The lowest total wins. 1v1 against a guest.",
+  facts: factRows({
+    Hole: "Hole n is number n, par 0",
+    Scores: "Treble −2, double −1, single 0",
+    "Any other dart": "+1",
+    "Equal totals": "A draw",
+  }),
 };
 ---
 
 <LockedSetupForm
   title="DOLF"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
-/>
+>
+  <ToggleSetting
+    label="HOLES"
+    options={rounds}
+    model="settings.holes"
+  />
+  <Switch
+    label="Bull bonus"
+    x-model="settings.bullBonus"
+    hint="Inner bull: two extra darts. Outer bull: throw again."
+  />
+</LockedSetupForm>

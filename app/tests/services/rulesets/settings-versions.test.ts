@@ -22,6 +22,15 @@ import { scramV2Validator } from "@services/rulesets/scram/scram.validator";
 import { shootOutV2Validator } from "@services/rulesets/shoot-out/shoot-out.validator";
 import { shoveHapennyV2Validator } from "@services/rulesets/shove-hapenny/shove-hapenny.validator";
 import { warfareV2Validator } from "@services/rulesets/warfare/warfare.validator";
+import { englishCricketV2Validator } from "@services/rulesets/english-cricket/english-cricket.validator";
+import { hareAndHoundsV2Validator } from "@services/rulesets/hare-and-hounds/hare-and-hounds.validator";
+import { golfDartsV2Validator } from "@services/rulesets/golf-darts/golf-darts.validator";
+import { dolfV2Validator } from "@services/rulesets/dolf/dolf.validator";
+import { footballDartsV2Validator } from "@services/rulesets/football-darts/football-darts.validator";
+import { tennisDartsV2Validator } from "@services/rulesets/tennis-darts/tennis-darts.validator";
+import { bowlsDartsV2Validator } from "@services/rulesets/bowls-darts/bowls-darts.validator";
+import { lawnDartsV2Validator } from "@services/rulesets/lawn-darts/lawn-darts.validator";
+import { snookerDartsV2Validator } from "@services/rulesets/snooker-darts/snooker-darts.validator";
 import { getRulesetValidator } from "@services/rulesets/registry";
 import type { RulesetValidator } from "@services/interfaces";
 
@@ -49,6 +58,15 @@ const VALIDATORS: Record<string, RulesetValidator> = {
   SHOOT_OUT_V2: shootOutV2Validator,
   SHOVE_HAPENNY_V2: shoveHapennyV2Validator,
   WARFARE_V2: warfareV2Validator,
+  ENGLISH_CRICKET_V2: englishCricketV2Validator,
+  HARE_AND_HOUNDS_V2: hareAndHoundsV2Validator,
+  GOLF_DARTS_V2: golfDartsV2Validator,
+  DOLF_V2: dolfV2Validator,
+  FOOTBALL_DARTS_V2: footballDartsV2Validator,
+  TENNIS_DARTS_V2: tennisDartsV2Validator,
+  BOWLS_DARTS_V2: bowlsDartsV2Validator,
+  LAWN_DARTS_V2: lawnDartsV2Validator,
+  SNOOKER_DARTS_V2: snookerDartsV2Validator,
 };
 
 const visitTotals = new Set([
@@ -128,6 +146,12 @@ const WARFARE = {
 };
 const INDY = { target: 250, pit_interval: 50, pit_stop: 20 };
 
+const CRICKET = {
+  wickets: 5,
+  run_threshold: 30,
+  second_innings: "STOPS_WHEN_WON",
+};
+const HARE = { hare_start: 20, hound_start: 9, move_on_with: "DOUBLE" };
 describe("settings versions — registry", () => {
   it.each(Object.entries(VALIDATORS))("serves %s", (key, validator) => {
     expect(getRulesetValidator(key)).toBe(validator);
@@ -156,6 +180,15 @@ describe("settings versions — validateConfig", () => {
     ["SHOOT_OUT_V2", { bull: true }],
     ["SHOVE_HAPENNY_V2", SHOVE],
     ["WARFARE_V2", WARFARE],
+    ["ENGLISH_CRICKET_V2", CRICKET],
+    ["HARE_AND_HOUNDS_V2", HARE],
+    ["GOLF_DARTS_V2", { holes: 18, inner_single: 3 }],
+    ["DOLF_V2", { holes: "BACK_NINE", bull_bonus: false }],
+    ["FOOTBALL_DARTS_V2", { goals_to_win: 20, off_board: "LOSES_BALL" }],
+    ["TENNIS_DARTS_V2", { sets: 3, aces: false }],
+    ["BOWLS_DARTS_V2", { target: 99, scoring: "THREE_AND_ONE" }],
+    ["LAWN_DARTS_V2", { play_to: 9 }],
+    ["SNOOKER_DARTS_V2", { reds: 6 }],
   ])("%s takes %o", (key, config) => {
     expect(accepts(key, config)).toEqual([true, true]);
   });
@@ -219,6 +252,16 @@ describe("settings versions — validateConfig", () => {
     ["SHOOT_OUT_V2", {}],
     ["SHOVE_HAPENNY_V2", { ...SHOVE, beds: 12 }],
     ["WARFARE_V2", { ...WARFARE, lives: 2 }],
+    ["ENGLISH_CRICKET_V2", { ...CRICKET, wickets: 6 }],
+    ["ENGLISH_CRICKET_V2", { wickets: 10, run_threshold: 40 }],
+    ["HARE_AND_HOUNDS_V2", { ...HARE, hound_start: 14 }],
+    ["GOLF_DARTS_V2", { holes: 10, inner_single: 3 }],
+    ["DOLF_V2", { holes: 20, bull_bonus: true }],
+    ["FOOTBALL_DARTS_V2", { goals_to_win: 21, off_board: "NOTHING" }],
+    ["TENNIS_DARTS_V2", { sets: 1 }],
+    ["BOWLS_DARTS_V2", { target: 100, scoring: "CLOSEST" }],
+    ["LAWN_DARTS_V2", { play_to: 12 }],
+    ["SNOOKER_DARTS_V2", { reds: 10 }],
   ])("%s refuses %o", (key, config) => {
     expect(accepts(key, config)).toEqual([false, false]);
   });
@@ -228,6 +271,7 @@ describe("settings versions — validateConfig", () => {
     ["BATTLESHIP_DARTS_V2", { fleet: "SMALL" }],
     ["NOUGHTS_AND_CROSSES_V2", { grid: "TREBLES" }],
     ["PRISONER_V2", PRISONER],
+    ["GOLF_DARTS_V2", { holes: 9, inner_single: 4 }],
   ])("%s takes its settings with a dart board only", (key, config) => {
     expect(accepts(key, config)).toEqual([false, true]);
   });

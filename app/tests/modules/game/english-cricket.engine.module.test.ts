@@ -11,7 +11,11 @@ import type {
   DartZoneKey,
   EnglishCricketState,
 } from "@modules/types";
-import type { EnglishCricketSnapshot, Seated } from "@lib/types";
+import type {
+  EnglishCricketSnapshot,
+  EnglishCricketV2Snapshot,
+  Seated,
+} from "@lib/types";
 
 const config: Seated<EnglishCricketSnapshot> = {
   wickets: 10,
@@ -170,5 +174,50 @@ describe("english cricket engine", () => {
       dartsInVisit: 2,
       openTotal: 25,
     });
+  });
+});
+
+describe("ENGLISH_CRICKET_V2", () => {
+  const after = (
+    rules: Partial<EnglishCricketV2Snapshot>,
+    darts: DartObservation[],
+  ) => {
+    const engine = new EnglishCricketEngine({
+      ...config,
+      secondInnings: "ALL_WICKETS",
+      ...rules,
+    });
+    for (const each of darts) engine.record(each);
+    return engine;
+  };
+  /** Innings 1 without a run, then a chase of 140 for seat 2. */
+  const CHASE = [
+    ...[miss, miss, miss],
+    ...BOWL_6,
+    ...[miss, miss, miss],
+    ...[dbull, dbull],
+    ...BAT_180,
+  ];
+
+  it("counts runs above the chosen threshold", () => {
+    const state = after({ runThreshold: 30 }, [t20, miss, miss]).state();
+    expect(seat(state, 0).runs).toBe(30);
+  });
+
+  it("closes an innings on the fifth wicket", () => {
+    const state = after({ wickets: 5 }, [...BAT_180, ...BOWL_6]).state();
+    expect(state).toMatchObject({ innings: 2, batterRef: "p2" });
+    expect(seat(state, 1).wickets).toBe(5);
+  });
+
+  it("stops the chase at the end of the visit that goes ahead", () => {
+    const stops = after({ secondInnings: "STOPS_WHEN_WON" }, CHASE);
+    expect(stops.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+    expect(() => stops.record(miss)).toThrow();
+    const all = after({ secondInnings: "ALL_WICKETS" }, CHASE);
+    expect(all.state().status).toBe("IN_PROGRESS");
   });
 });

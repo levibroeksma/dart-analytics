@@ -268,7 +268,7 @@ export function createSeatOrderSetupController<
 
 /**
  * `createSeatOrderSetupController` plus one bounded whole-number setting
- * (Poker Darts' rounds, Bowls Darts' target): the setting starts on
+ * (Poker Darts' rounds): the setting starts on
  * `fallback` and is sent as the override `key`, clamped to `min`–`max`.
  */
 export function createSeatOrderCountSetupController<

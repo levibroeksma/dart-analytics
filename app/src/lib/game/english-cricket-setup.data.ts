@@ -1,4 +1,5 @@
 import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
+import { ENGLISH_CRICKET_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { EnglishCricketSetupContext } from "@lib/types";
 
 /**
@@ -8,7 +9,8 @@ import type { EnglishCricketSetupContext } from "@lib/types";
 export function englishCricketSetup() {
   return createGuestRequiredSetupController<EnglishCricketSetupContext>({
     gameTypeKey: "ENGLISH_CRICKET",
-    rulesetVersionKey: "ENGLISH_CRICKET_V1",
+    rulesetVersionKey: "ENGLISH_CRICKET_V2",
+    settings: ENGLISH_CRICKET_DEFAULTS,
     playHref: "/games/english-cricket/play",
     label: "English Cricket",
   });

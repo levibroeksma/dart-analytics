@@ -24,6 +24,15 @@ import {
   KNOCKOUT_DEFAULTS,
   OVERS_DEFAULTS,
   STEEPLECHASE_DEFAULTS,
+  ENGLISH_CRICKET_DEFAULTS,
+  HARE_AND_HOUNDS_DEFAULTS,
+  GOLF_DARTS_DEFAULTS,
+  DOLF_DEFAULTS,
+  FOOTBALL_DARTS_DEFAULTS,
+  TENNIS_DARTS_DEFAULTS,
+  BOWLS_DARTS_DEFAULTS,
+  LAWN_DARTS_DEFAULTS,
+  SNOOKER_DARTS_DEFAULTS,
 } from "@lib/game/rulesets/default-settings";
 import {
   DoublesTrainingConfig,
@@ -1934,6 +1943,15 @@ describe("the settings of the games", () => {
     ["KNOCKOUT_V2", KNOCKOUT_DEFAULTS, { strikes: 3 }],
     ["OVERS_V2", OVERS_DEFAULTS, { lives: 3 }],
     ["STEEPLECHASE_V2", STEEPLECHASE_DEFAULTS, {}],
+    ["ENGLISH_CRICKET_V2", ENGLISH_CRICKET_DEFAULTS, {}],
+    ["HARE_AND_HOUNDS_V2", HARE_AND_HOUNDS_DEFAULTS, { hare_start: 20 }],
+    ["GOLF_DARTS_V2", GOLF_DARTS_DEFAULTS, {}],
+    ["DOLF_V2", DOLF_DEFAULTS, {}],
+    ["FOOTBALL_DARTS_V2", FOOTBALL_DARTS_DEFAULTS, {}],
+    ["TENNIS_DARTS_V2", TENNIS_DARTS_DEFAULTS, { sets: 1 }],
+    ["BOWLS_DARTS_V2", BOWLS_DARTS_DEFAULTS, {}],
+    ["LAWN_DARTS_V2", LAWN_DARTS_DEFAULTS, {}],
+    ["SNOOKER_DARTS_V2", SNOOKER_DARTS_DEFAULTS, {}],
   ] as const)("%s takes its setup's defaults", (key, defaults, preset) => {
     const wire = toWireConfig(key, { ...preset, ...defaults } as never);
     expect(RULESET_CONFIGS[key].safeParse(wire).success).toBe(true);

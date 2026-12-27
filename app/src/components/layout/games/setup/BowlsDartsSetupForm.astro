@@ -1,43 +1,52 @@
 ---
 // Components
+import RangeSlider from "@components/forms/RangeSlider.astro";
 import LockedSetupForm from "./LockedSetupForm.astro";
-import StepperSetting from "./StepperSetting.astro";
+import ToggleSetting from "./ToggleSetting.astro";
 
 // Lib
 import {
   BOWLS_DARTS_TARGET_MAX,
   BOWLS_DARTS_TARGET_MIN,
 } from "@lib/game/rulesets/types";
+import { choices, factRows } from "@lib/game/setup-options";
 
 // Data
-// One guest, as `bowls-darts-seats.ts` (a prerendered form cannot import
-// that client module).
-const lockedRows = [
-  { label: "END", value: "One jack dart, then 3 darts a seat" },
-  { label: "JACK", value: "The jack dart's number" },
-  { label: "DISTANCE", value: "Numbers apart; bull or miss is dead" },
-  { label: "SCORING", value: "A point per dart closer than theirs" },
-];
-const infoSection = {
+const scorings = choices({
+  CLOSEST: "Closest",
+  EXACT: "Exact",
+  THREE_AND_ONE: "3 and 1",
+});
+const scoringHint = `{ CLOSEST: "A point for every dart closer to the jack than the other seat's best.", EXACT: "A point for every dart on the jack number.", THREE_AND_ONE: "3 points on the jack number, 1 on a number beside it." }[settings.scoring]`;
+const rules = {
   title: "Bowls Darts rules",
   description:
-    "Lawn bowls on the board. Each end one dart sets the jack: its number, whatever the ring; a bull or a miss is thrown again. Then the other seat throws three darts, and the jack thrower throws three. Only a dart's number counts: its distance is how far the number is from the jack (jack 14: 15 and 13 are 1 away). A bull or a miss is dead and never scores. The seat with the closest dart wins the end and scores a point for each dart closer than the other seat's best; tied closest darts are set aside and the next compared. The jack passes every end. First to the target score wins. You throw the first jack. 1v1 against a guest.",
+    "Lawn bowls on the board. Each end one dart sets the jack: its number, whatever the ring; a bull or a miss is thrown again. Then the other seat throws three darts, and the jack thrower throws three. Closest: the seat with the closest dart scores a point for each dart closer than the other seat's best. Exact: every dart on the jack number is a point. 3 and 1: the jack number is 3 points, a number next to it 1. The jack passes every end. First to the target score wins. You throw the first jack. 1v1 against a guest.",
+  facts: factRows({
+    End: "One jack dart, then three darts a seat",
+    Jack: "The jack dart's number",
+    Distance: "Numbers apart; a bull or miss is dead",
+  }),
 };
 ---
 
 <LockedSetupForm
   title="Bowls Darts"
-  rules={infoSection}
-  lockedRows={lockedRows}
+  rules={rules}
   allowGuests
   guestRequired
 >
-  <StepperSetting
-    slot="notes"
+  <RangeSlider
     label="TARGET"
     min={BOWLS_DARTS_TARGET_MIN}
     max={BOWLS_DARTS_TARGET_MAX}
     ariaLabel="Target score"
-    model="target"
+    x-model="settings.target"
+  />
+  <ToggleSetting
+    label="SCORING"
+    options={scorings}
+    model="settings.scoring"
+    hint={scoringHint}
   />
 </LockedSetupForm>

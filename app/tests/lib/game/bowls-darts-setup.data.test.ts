@@ -54,27 +54,32 @@ describe("bowlsDartsSetup", () => {
     expect(createSetup(2).canStart()).toBe(false);
   });
 
-  it("starts a Bowls Darts session on the target score, 21 by default, clamped to 1–99", async () => {
+  it("starts a Bowls Darts session on its target and scoring, 21 and Closest by default", async () => {
     vi.mocked(sessionsApi.createSession).mockResolvedValue({
       sessionId: "sid",
       participants: [],
     } as never);
-    const overridesAfterStart = async (target?: number) => {
+    const overridesAfterStart = async (chosen: object = {}) => {
       vi.mocked(sessionsApi.createSession).mockClear();
       const setup = createSetup(1);
-      if (target !== undefined) setup.target = target;
+      setup.settings = { ...setup.settings };
+      Object.assign(setup.settings, chosen);
       await setup.start();
       const call = vi.mocked(sessionsApi.createSession).mock
         .calls[0][0] as unknown as {
         rulesetVersionKey: string;
         config: { overrides?: unknown };
       };
-      expect(call.rulesetVersionKey).toBe("BOWLS_DARTS_V1");
+      expect(call.rulesetVersionKey).toBe("BOWLS_DARTS_V2");
       return call.config.overrides;
     };
-    expect(await overridesAfterStart()).toEqual({ target: 21 });
-    expect(await overridesAfterStart(11)).toEqual({ target: 11 });
-    expect(await overridesAfterStart(150)).toEqual({ target: 99 });
+    expect(await overridesAfterStart()).toEqual({
+      target: 21,
+      scoring: "CLOSEST",
+    });
+    expect(
+      await overridesAfterStart({ target: "99", scoring: "EXACT" }),
+    ).toEqual({ target: 99, scoring: "EXACT" });
   });
 
   it("seats one typed guest, no more", () => {

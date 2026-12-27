@@ -1,6 +1,12 @@
-import { TennisDartsConfig } from "@lib/types";
-import type { RulesetValidator } from "@services/interfaces";
-import { createThreeDartValidator } from "../three-dart.validator";
+import { TennisDartsConfig, TennisDartsV2Config } from "@lib/types";
+import { threeDartVersions } from "../three-dart.validator";
+
+const versionValidator = threeDartVersions({
+  label: "Tennis Darts",
+  dartlessIssue: (clientKey) =>
+    `turn ${clientKey} must carry dart rows — every Tennis Darts visit is 1 to 3 darts, never a dartless total`,
+  maxDartsPerTurn: 3,
+});
 
 /**
  * Tennis Darts: the shared three-dart rules, one to three darts a turn (a
@@ -8,10 +14,7 @@ import { createThreeDartValidator } from "../three-dart.validator";
  * number and ring are kept; half totals, points, games, sets and the winner
  * are derived on read.
  */
-export const tennisDartsValidator: RulesetValidator = createThreeDartValidator({
-  label: "Tennis Darts",
-  configSchema: TennisDartsConfig,
-  dartlessIssue: (clientKey) =>
-    `turn ${clientKey} must carry dart rows — every Tennis Darts visit is 1 to 3 darts, never a dartless total`,
-  maxDartsPerTurn: 3,
-});
+export const tennisDartsValidator = versionValidator(TennisDartsConfig);
+
+/** Tennis Darts V2: V1's batch rules with the match length and the Ace setting. */
+export const tennisDartsV2Validator = versionValidator(TennisDartsV2Config);

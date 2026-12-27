@@ -1,6 +1,6 @@
 # DOLF
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Game type: `DOLF`
 Entry points: standalone
 Kernel: VISIT_POINTS
@@ -26,10 +26,11 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Standard dartboard scoring (assumed) | V1 | All | |
 | Hooves | Deferred | 2+ | Blocked on: the tie-break is a dart at the bull that belongs to no hole, and a tie is judged on "closest to the center" — a separate capture problem (`501.md` §Features, multiplayer note) |
 | First thrower by a throw at the bull | Deferred | 2+ | Blocked on: the same capture problem as Hooves |
-| 9-Hole DOLF | V2+ | All | Wanted, unscheduled: the source plays holes 1–9 or 11–19; V1 plays all twenty |
+| 9-Hole DOLF | V2 | All | Shipped 2026-12-27 (D0686): the holes are a setting: 1 to 9, 11 to 19 or all twenty |
 | Match Play | V2+ | 1v1 | Wanted, unscheduled: a second win rule — most holes won — V1 does not need |
 | Skins | V2+ | 2+ | Wanted, unscheduled: a second win rule with carried hole values; V1 does not need it |
 | Stroke Play Tournament | V2+ | All | Wanted, unscheduled: several rounds summed over a day or weekend; V1 plays one round |
+| No Bullseye Bonus | V2 | All | Shipped 2026-12-27 (D0686): the bonus is a setting, on by default |
 
 ## Identity
 
@@ -63,10 +64,10 @@ under par. A session seats at most four
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
-| Holes | 1–20, in order | Shown, locked |
-| Par | 0 per hole | Shown, locked |
-| Bullseye Bonus | On | Shown, locked |
+| Players | 2 seats | Rules card |
+| Holes | 1–20, in order | Editable: 1 to 9, 11 to 19 or 1 to 20 (V2) |
+| Bullseye Bonus | On | Editable: on or off (V2) |
+| Par | 0 per hole | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws first
 on every hole. V1 seats exactly two
@@ -104,6 +105,14 @@ Because of this a visit can have more than three darts.
 A dart in the outer bull is thrown again. It counts for nothing, for or
 against, and does not use up one of the counted darts.
 
+### Settings
+
+- **9-Hole DOLF** ("Holes") — the round is the front nine, holes 1 to 9, or the
+  back nine, holes 11 to 19. Every hole keeps its own number.
+- **No Bullseye Bonus** ("Bull bonus" off) — neither bull is special: an inner or
+  an outer bull is a bogey, as any dart off the hole's number, and a hole is
+  always three darts.
+
 ### Ends when
 
 All seats have finished hole 20.
@@ -121,7 +130,6 @@ of eagles, birdies, pars and bogeys.
 - **Hooves** — the source's tie-break: tied seats each throw one dart at the
   bull; closest to the center wins, an inner bull beating an outer bull, an
   outer bull beating any other segment; repeat until the tie breaks.
-- **9-Hole DOLF** — play only holes 1–9 or 11–19.
 - **Match Play** — two seats; each hole goes to the lower hole score, and the
   most holes won takes the match.
 - **Skins** — every hole is worth one skin; the lowest hole score wins it, and
@@ -170,10 +178,11 @@ shows a longer visit's last three.
 | **Bogey** | V1 | Any other dart; +1 |
 | **Bullseye Bonus** | V1 | An inner bull earns 2 extra darts; bonuses stack |
 | **Hooves** | Deferred | A throw at the bull to break a tie |
-| **9-Hole DOLF** | V2+ | Holes 1–9 or 11–19 only |
+| **9-Hole DOLF** | V2 | Holes 1–9 or 11–19 only |
 | **Match Play** | V2+ | Two seats; most holes won |
 | **Skins** | V2+ | Lowest hole score wins a skin; ties carry it forward |
 | **Stroke Play Tournament** | V2+ | Several rounds; lowest cumulative total |
+| **No Bullseye Bonus** | V2 | Both bulls count as a bogey |
 
 ## Open questions
 

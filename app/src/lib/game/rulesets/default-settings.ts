@@ -1,4 +1,13 @@
 import type {
+  EnglishCricketV2Snapshot,
+  HareAndHoundsV2Snapshot,
+  GolfDartsV2Snapshot,
+  DolfV2Snapshot,
+  FootballDartsV2Snapshot,
+  TennisDartsV2Snapshot,
+  BowlsDartsV2Snapshot,
+  LawnDartsV2Snapshot,
+  SnookerDartsV2Snapshot,
   ShootOutV2Snapshot,
   BingoDartsV2Snapshot,
   CastleV2Snapshot,
@@ -143,3 +152,40 @@ export const MULLIGAN_DEFAULTS: Pick<
 export const BATTLESHIP_DARTS_DEFAULTS: BattleshipDartsV2Snapshot = {
   fleet: "FULL",
 };
+
+export const ENGLISH_CRICKET_DEFAULTS: EnglishCricketV2Snapshot = {
+  wickets: 10,
+  runThreshold: 40,
+  secondInnings: "ALL_WICKETS",
+};
+
+export const HARE_AND_HOUNDS_DEFAULTS: HareAndHoundsV2Snapshot = {
+  hareStart: 20,
+  houndStart: 5,
+  moveOnWith: "ANY_RING",
+};
+
+export const GOLF_DARTS_DEFAULTS: GolfDartsV2Snapshot = {
+  holes: 9,
+  innerSingle: 3,
+};
+
+export const DOLF_DEFAULTS: DolfV2Snapshot = { holes: "ALL", bullBonus: true };
+
+export const FOOTBALL_DARTS_DEFAULTS: FootballDartsV2Snapshot = {
+  goalsToWin: 10,
+  offBoard: "NOTHING",
+};
+
+export const TENNIS_DARTS_DEFAULTS: Pick<TennisDartsV2Snapshot, "aces"> = {
+  aces: true,
+};
+
+export const BOWLS_DARTS_DEFAULTS: BowlsDartsV2Snapshot = {
+  target: 21,
+  scoring: "CLOSEST",
+};
+
+export const LAWN_DARTS_DEFAULTS: LawnDartsV2Snapshot = { playTo: 21 };
+
+export const SNOOKER_DARTS_DEFAULTS: SnookerDartsV2Snapshot = { reds: 15 };

@@ -1,4 +1,5 @@
 import { createGuestRequiredSetupController } from "@lib/game/setup-controller";
+import { FOOTBALL_DARTS_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { FootballDartsSetupContext } from "@lib/types";
 
 /**
@@ -8,7 +9,8 @@ import type { FootballDartsSetupContext } from "@lib/types";
 export function footballDartsSetup() {
   return createGuestRequiredSetupController<FootballDartsSetupContext>({
     gameTypeKey: "FOOTBALL_DARTS",
-    rulesetVersionKey: "FOOTBALL_DARTS_V1",
+    rulesetVersionKey: "FOOTBALL_DARTS_V2",
+    settings: FOOTBALL_DARTS_DEFAULTS,
     playHref: "/games/football-darts/play",
     label: "Football Darts",
   });

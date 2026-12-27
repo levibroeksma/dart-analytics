@@ -63,10 +63,10 @@ frames.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
+| Players | 2 seats | Rules card |
 | Alley number | None; one must be picked (1–20) | Editable |
-| Frames | 10 | Shown, locked |
-| Pin values | T 10, D 9, inner single 7, outer single 3 | Shown, locked |
+| Frames | 10 | Rules card |
+| Pin values | T 10, D 9, inner single 7, outer single 3 | Rules card |
 
 Seat order is fixed at setup; seat 1 throws first in every frame. The source
 agrees the alley number "before play begins" and gives it no default, so V1

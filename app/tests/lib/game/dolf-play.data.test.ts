@@ -78,7 +78,7 @@ function makeContext(overrides: Partial<GameStub> = {}) {
         inputModeKey: "VISUAL_BOARD",
       },
     },
-  } as DolfPlayContext;
+  } as unknown as DolfPlayContext;
 }
 
 async function started(overrides: Partial<GameStub> = {}) {

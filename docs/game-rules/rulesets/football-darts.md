@@ -1,6 +1,6 @@
 # Football Darts
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Game type: `FOOTBALL_DARTS`
 Entry points: standalone
 Kernel: ELIMINATION
@@ -22,12 +22,12 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Possession lasts only to the end of the visit | V1 | All | |
 | First to 10 goals wins; the match ends at once | V1 | All | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Goal Target | V2+ | All | Wanted, unscheduled: the source also plays to 5 goals; V1 locks 10 |
+| Goal Target | V2 | All | Shipped 2026-12-27 (D0686): the goals to win are a setting: 1 to 20 |
 | Match series | V2+ | All | Wanted, unscheduled: best of 3 games to 10 goals; V1 plays one game |
 | Fixed-Round Format | V2+ | All | Wanted, unscheduled: a second end rule — most goals after a set number of rounds — with a draw possible, which V1 does not have |
 | Penalty Shootout Tiebreaker | V2+ | All | Wanted, unscheduled: depends on Fixed-Round Format, the only way V1-style play ends level |
 | Specific Doubles | V2+ | All | Wanted, unscheduled: a second goal rule — only an assigned double scores — V1 does not need |
-| Offsides Penalty | V2+ | All | Wanted, unscheduled: a house rule — an off-board dart ends the visit and loses possession — V1 does not need |
+| Offsides Penalty | V2 | All | Shipped 2026-12-27 (D0686): a dart off the board is a setting |
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
 | American Football Darts | Dropped | All | A different game, not a rule switch: a field of segments, four downs, touchdowns of 6, extra points and field goals; it would be its own ruleset |
 
@@ -62,10 +62,11 @@ or two-team" game; V1 seats two.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
-| Goals to win | 10 | Shown, locked |
-| Goal | Any double | Shown, locked |
-| Possession | Outer or inner bull | Shown, locked |
+| Players | 2 seats | Rules card |
+| Goals to win | 10 | Editable: 1 to 20 (V2) |
+| Dart off the board | Counts for nothing | Editable: counts for nothing, or loses the ball (V2) |
+| Goal | Any double | Rules card |
+| Possession | Outer or inner bull | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features); seat 1 throws
 first. Neither seat starts in possession. `SEAT_CAPS` and `SEAT_FLOORS` both
@@ -96,6 +97,14 @@ Three darts. Every visit starts without possession.
 - A double thrown before possession scores nothing.
 - A dart off the board is a dart with no effect.
 
+### Settings
+
+- **Goal Target** ("Goals to win") — any number from 1 to 20.
+- **Offsides Penalty** ("Loses the ball") — a dart off the board ends the visit at
+  once, and with it possession. It does so whether or not the seat had the ball.
+  Goals already scored in the visit stand. A dart on the board that hits neither
+  a bull nor a double still counts for nothing.
+
 ### Ends when
 
 A seat's goal total reaches 10; it wins at once. The other seat gets no reply
@@ -110,7 +119,6 @@ possession.
 
 ### Variants
 
-- **Goal Target** — another target; the source names 5 for a short game.
 - **Fixed-Round Format** — play a set number of rounds (the source's example is
   20 per player); most goals wins. A level score is a draw.
 - **Penalty Shootout Tiebreaker** — after a level Fixed-Round game each seat
@@ -118,8 +126,6 @@ possession.
   sudden-death rounds of one dart each.
 - **Specific Doubles** — a goal needs a named double, e.g. only double 20, or
   one double assigned to each seat.
-- **Offsides Penalty** — a dart that leaves the board ends the visit and loses
-  possession.
 
 ### Match structure
 
@@ -157,12 +163,12 @@ closes, and the tenth goal decides the winner
 | --- | --- | --- |
 | **Possession** | V1 | Gained by a bull; lets later darts in the same visit score |
 | **Goal** | V1 | A double thrown while in possession; one goal each |
-| **Goal Target** | V2+ | A goal total other than 10 |
+| **Goal Target** | V2 | A goal total other than 10 |
 | **Match series** | V2+ | Best of 3 games to 10 goals |
 | **Fixed-Round Format** | V2+ | Play a set number of rounds; most goals wins |
 | **Penalty Shootout Tiebreaker** | V2+ | Five darts each at the doubles, then sudden death |
 | **Specific Doubles** | V2+ | Only a named double scores a goal |
-| **Offsides Penalty** | V2+ | An off-board dart ends the visit and loses possession |
+| **Offsides Penalty** | V2 | An off-board dart ends the visit and loses possession |
 | **American Football Darts** | Dropped | A separate game; see Features |
 
 ## Open questions

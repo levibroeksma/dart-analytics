@@ -8,7 +8,6 @@ import { englishCricketSeatResult } from "@lib/game/english-cricket-seats";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import { isEitherBull } from "@modules/game/board-progression.module";
-import type { RulesetVersionKey } from "@lib/types";
 import type { EnglishCricketSeatState } from "@modules/types";
 import type {
   EnglishCricketPlayContext,
@@ -21,7 +20,10 @@ import {
 } from "@modules/game/english-cricket.engine.module";
 
 const GAME_TYPE_KEY = "ENGLISH_CRICKET";
-const RULESET_VERSION_KEY: RulesetVersionKey = "ENGLISH_CRICKET_V1";
+const VERSIONS = {
+  rulesetVersionKey: "ENGLISH_CRICKET_V1",
+  settingsVersionKey: "ENGLISH_CRICKET_V2",
+} as const;
 
 type CricketLabel = "runs" | "role" | "wickets" | "best";
 
@@ -82,7 +84,7 @@ export function englishCricketPlay() {
       EnglishCricketResultsSnapshot
     >({
       gameTypeKey: GAME_TYPE_KEY,
-      rulesetVersionKey: RULESET_VERSION_KEY,
+      ...VERSIONS,
       isEngine: (engine): engine is EnglishCricketEngine =>
         engine instanceof EnglishCricketEngine,
     }),

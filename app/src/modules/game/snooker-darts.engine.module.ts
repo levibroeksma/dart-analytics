@@ -1,7 +1,12 @@
-import type { Seated, SnookerDartsSnapshot } from "@lib/types";
+import { SNOOKER_DARTS_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type {
+  SnookerDartsEngineConfig,
+  SnookerDartsV2Snapshot,
+} from "@lib/types";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { dartWalkSpec, walkDarts } from "./dart-walk.module";
 import { registerEngineFactory } from "./engine.registry";
@@ -16,8 +21,11 @@ import type {
   SnookerDartsState,
 } from "./types";
 
-/** Reds are segments 1–15 (`snooker-darts.md` §Balls). */
-const RED_COUNT = 15;
+/** A config's rules: V1 plays the defaults. */
+const snookerDartsRulesOf = (
+  config: SnookerDartsEngineConfig,
+): SnookerDartsV2Snapshot => ({ ...SNOOKER_DARTS_DEFAULTS, ...config });
+
 /** The colours in final order, yellow to black (16–20, then the bull). */
 export const SNOOKER_COLOURS = [16, 17, 18, 19, 20, BULL_TARGET_NUMBER];
 /** The least a foul pays the opponent (§Foul). */
@@ -124,7 +132,7 @@ function applyDart(state: SnookerDartsState, dart: Dart): void {
 }
 
 const freshSeat = (
-  seat: Seated<SnookerDartsSnapshot>["seats"][number],
+  seat: SnookerDartsEngineConfig["seats"][number],
 ): SnookerDartsSeatState => ({
   participantRef: seat.participantRef,
   sideKey: seat.sideKey,
@@ -141,13 +149,16 @@ const freshSeat = (
 /** Folds the fact log into Snooker Darts's state: every dart in throw order, seat 1 at the table first. */
 export function foldSnookerDartsState(
   facts: EngineFacts,
-  config: Seated<SnookerDartsSnapshot>,
+  config: SnookerDartsEngineConfig,
 ): SnookerDartsState {
   const state: SnookerDartsState = {
     activeParticipantRef: "",
     status: "IN_PROGRESS",
     winningSideKey: null,
-    redsLeft: Array.from({ length: RED_COUNT }, (_, index) => index + 1),
+    redsLeft: Array.from(
+      { length: snookerDartsRulesOf(config).reds },
+      (_, index) => index + 1,
+    ),
     phase: "RED",
     finalIndex: 0,
     thrower: 0,
@@ -172,10 +183,11 @@ export function snookerIntent(state: SnookerDartsState): DartIntent {
  * seat keeps potting, and the frame ends on the dart that pots the black.
  */
 const snookerDartsSpec = dartWalkSpec<
-  Seated<SnookerDartsSnapshot>,
+  SnookerDartsEngineConfig,
   SnookerDartsState
 >({
   rulesetVersionKey: "SNOOKER_DARTS_V1",
+  rulesetVersionKeys: ["SNOOKER_DARTS_V2"],
   fold: foldSnookerDartsState,
   intent: snookerIntent,
 });
@@ -189,3 +201,4 @@ export const snookerDartsEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(snookerDartsEngineFactory);
+registerLaterVersions(snookerDartsSpec, SnookerDartsEngine);

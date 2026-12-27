@@ -1,7 +1,9 @@
-import type { GolfDartsSnapshot, Seated } from "@lib/types";
+import { GOLF_DARTS_DEFAULTS } from "@lib/game/rulesets/default-settings";
+import type { GolfDartsEngineConfig, GolfDartsV2Snapshot } from "@lib/types";
 import {
   dartGameEngineClass,
   dartGameEngineFactory,
+  registerLaterVersions,
 } from "./dart-engine-shell.module";
 import { registerEngineFactory } from "./engine.registry";
 import { endVisitActions, endedRefusal } from "./turn-log.module";
@@ -14,7 +16,6 @@ import type { DartGameSpec } from "./interfaces";
 import type {
   PlayoffStanding,
   DartFact,
-  DartObservation,
   EngineFacts,
   GolfDartsAction,
   GolfDartsSeatState,
@@ -22,8 +23,10 @@ import type {
   TurnFact,
 } from "./types";
 
-/** The holes a V1 round plays (`golf-darts.md` §Config & presets). */
-export const GOLF_DARTS_HOLES = 9;
+/** A config's rules: V1 plays the defaults. */
+const golfDartsRulesOf = (
+  config: GolfDartsEngineConfig,
+): GolfDartsV2Snapshot => ({ ...GOLF_DARTS_DEFAULTS, ...config });
 
 const DARTS_PER_VISIT = 3;
 
@@ -40,15 +43,19 @@ export function golfHoleOf(visitIndex: number, holes: number): number {
 
 /**
  * The strokes a counting dart scores on `hole` (`golf-darts.md` §Strokes):
- * double 1, treble 2, single 3 of the hole's number; any other number or
- * the bull 4; off the scoring area 5.
+ * double 1, treble 2, single 3 of the hole's number, its inner single
+ * `innerSingle`; any other number or the bull 4; off the scoring area 5.
  */
-export function golfStrokes(dart: CountingDart, hole: number): number {
+export function golfStrokes(
+  dart: CountingDart,
+  hole: number,
+  innerSingle: number,
+): number {
   if (dart.hitTargetNumber === null || dart.hitZoneKey === "MISS") return 5;
   if (dart.hitTargetNumber !== hole) return 4;
   if (dart.hitZoneKey === "DOUBLE") return 1;
   if (dart.hitZoneKey === "TREBLE") return 2;
-  return 3;
+  return dart.hitZoneKey === "INNER_SINGLE" ? innerSingle : 3;
 }
 
 /**
@@ -81,10 +88,10 @@ export function golfStanding(
  */
 function foldGolfDartsSeat(
   turns: readonly TurnFact[],
-  holes: number,
+  { holes, innerSingle }: GolfDartsV2Snapshot,
 ): Omit<GolfDartsSeatState, "participantRef" | "sideKey"> {
   const strokesOf = (darts: readonly DartFact[], visitIndex: number) =>
-    golfStrokes(darts.at(-1)!, golfHoleOf(visitIndex, holes));
+    golfStrokes(darts.at(-1)!, golfHoleOf(visitIndex, holes), innerSingle);
   const kernel = foldVisitPoints(turns, {
     dartsPerVisit: DARTS_PER_VISIT,
     visitPoints: strokesOf,
@@ -93,6 +100,7 @@ function foldGolfDartsSeat(
   const holeStrokes = closed.map((turn, index) => strokesOf(turn.darts, index));
   const open = kernel.dartsInVisit > 0 ? turns.at(-1)! : null;
   return {
+    holes,
     strokes: holeStrokes.slice(0, holes).reduce((sum, n) => sum + n, 0),
     holeStrokes,
     visits: kernel.visits,
@@ -108,12 +116,13 @@ function foldGolfDartsSeat(
  */
 export function foldGolfDartsState(
   facts: EngineFacts,
-  config: Seated<GolfDartsSnapshot>,
+  config: GolfDartsEngineConfig,
 ): GolfDartsState {
+  const rules = golfDartsRulesOf(config);
   return foldPlayoffGame<GolfDartsSeatState>(
     facts,
     config.seats,
-    (turns) => foldGolfDartsSeat(turns, config.holes),
+    (turns) => foldGolfDartsSeat(turns, rules),
     (seats) =>
       golfStanding(
         seats.map((seat) => seat.holeStrokes),
@@ -126,23 +135,8 @@ export function foldGolfDartsState(
 const isLive = (state: GolfDartsState): boolean =>
   state.status === "IN_PROGRESS";
 
-const isAction = (
-  input: DartObservation | GolfDartsAction,
-): input is GolfDartsAction => "kind" in input;
-
-/** The active seat's open visit's darts after `input`, when `input` closes it; null when the visit stays open. */
-function closingDarts(
-  input: DartObservation | GolfDartsAction,
-  open: TurnFact | null,
-): readonly CountingDart[] | null {
-  const darts: readonly CountingDart[] = open?.darts ?? [];
-  if (isAction(input)) return darts.length > 0 ? darts : null;
-  const after = [...darts, input];
-  return after.length === DARTS_PER_VISIT ? after : null;
-}
-
 const visitActions = endVisitActions<
-  Seated<GolfDartsSnapshot>,
+  GolfDartsEngineConfig,
   GolfDartsState,
   GolfDartsAction
 >(STOP_REFUSED, (turn) => turn.darts.length < DARTS_PER_VISIT);
@@ -153,11 +147,12 @@ const visitActions = endVisitActions<
  * dart (`STOP`), and the last dart thrown decides the hole.
  */
 const golfDartsSpec: DartGameSpec<
-  Seated<GolfDartsSnapshot>,
+  GolfDartsEngineConfig,
   GolfDartsState,
   GolfDartsAction
 > = {
   rulesetVersionKey: "GOLF_DARTS_V1",
+  rulesetVersionKeys: ["GOLF_DARTS_V2"],
   stageOwnership: "PER_SEAT",
   fold: foldGolfDartsState,
   refusal: (state) => (isLive(state) ? null : GAME_ENDED),
@@ -165,20 +160,6 @@ const golfDartsSpec: DartGameSpec<
     isLive(state) &&
     turn.completedAt === null &&
     turn.darts.length < DARTS_PER_VISIT,
-  wouldComplete: (state, input, config, open) => {
-    if (!isLive(state)) return false;
-    const darts = closingDarts(input, open);
-    if (darts === null) return false;
-    const holeStrokes = state.seats.map((seat) =>
-      seat.participantRef === state.activeParticipantRef
-        ? [
-            ...seat.holeStrokes,
-            golfStrokes(darts.at(-1)!, golfHoleOf(seat.visits, config.holes)),
-          ]
-        : seat.holeStrokes,
-    );
-    return golfStanding(holeStrokes, config.holes).status === "COMPLETE";
-  },
   visitActions,
 };
 
@@ -191,3 +172,4 @@ export const golfDartsEngineFactory = dartGameEngineFactory(
 );
 
 registerEngineFactory(golfDartsEngineFactory);
+registerLaterVersions(golfDartsSpec, GolfDartsEngine);

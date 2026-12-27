@@ -6,7 +6,11 @@ import {
 } from "@lib/game/seat-race-play";
 import { golfDartsSeatResult } from "@lib/game/golf-darts-seats";
 import { activeSeatState } from "@modules/game/seat-state.module";
-import type { RulesetVersionKey } from "@lib/types";
+import type {
+  GolfDartsSnapshot,
+  GolfDartsV2Snapshot,
+  Seated,
+} from "@lib/types";
 import type {
   GolfDartsAction,
   GolfDartsSeatState,
@@ -14,14 +18,16 @@ import type {
 } from "@modules/types";
 import type { GolfDartsPlayContext } from "./types";
 import {
-  GOLF_DARTS_HOLES,
   GolfDartsEngine,
   foldGolfDartsState,
   golfHoleOf,
 } from "@modules/game/golf-darts.engine.module";
 
 const GAME_TYPE_KEY = "GOLF_DARTS";
-const RULESET_VERSION_KEY: RulesetVersionKey = "GOLF_DARTS_V1";
+const VERSIONS = {
+  rulesetVersionKey: "GOLF_DARTS_V1",
+  settingsVersionKey: "GOLF_DARTS_V2",
+} as const;
 
 const STOP: GolfDartsAction = { kind: "STOP" };
 
@@ -37,16 +43,14 @@ const golfDartsPlayReadouts = {
     if (!state) return "";
     return state.playoff
       ? "Playoff · Hole 1"
-      : `${GOLF_DARTS_HOLES} holes · Lowest wins`;
+      : `${state.seats[0].holes} holes · Lowest wins`;
   },
 
-  /** Nine-hole strokes, the hole (`4/9`, `Playoff`), what the open visit's last dart would bank (`—` before a dart) and the last closed hole's strokes. */
+  /** The round's strokes, the hole (`4/9`, `Playoff`), what the open visit's last dart would bank (`—` before a dart) and the last closed hole's strokes. */
   ...seatLabelReadouts<GolfDartsPlayContext, GolfDartsSeatState, GolfLabel>({
     strokes: (seat) => String(seat.strokes),
     hole: (seat) =>
-      seat.visits >= GOLF_DARTS_HOLES
-        ? "Playoff"
-        : `${seat.hole}/${GOLF_DARTS_HOLES}`,
+      seat.visits >= seat.holes ? "Playoff" : `${seat.hole}/${seat.holes}`,
     counting: (seat) => (seat.counting === null ? "—" : String(seat.counting)),
     last: (seat) => String(seat.holeStrokes.at(-1) ?? "—"),
   }),
@@ -62,11 +66,16 @@ export function golfDartsPlay() {
   return seatRaceBoardPlay(
     {
       gameTypeKey: GAME_TYPE_KEY,
-      rulesetVersionKey: RULESET_VERSION_KEY,
+      ...VERSIONS,
       isEngine: (engine): engine is GolfDartsEngine =>
         engine instanceof GolfDartsEngine,
-      previewHit: (dart, _config, visitIndex) =>
-        dart.hitTargetNumber === golfHoleOf(visitIndex, GOLF_DARTS_HOLES),
+      previewHit: (
+        dart,
+        config: Seated<GolfDartsSnapshot | GolfDartsV2Snapshot> | null,
+        visitIndex,
+      ) =>
+        config !== null &&
+        dart.hitTargetNumber === golfHoleOf(visitIndex, config.holes),
       seatResult: golfDartsSeatResult,
     },
     golfDartsPlayReadouts,

@@ -74,9 +74,12 @@ describe.each([
       rulesetVersionKey: string;
       config: { overrides?: unknown };
     };
-    expect(call.rulesetVersionKey).toBe(`${game}_V1`);
+    const tennis = game === "TENNIS_DARTS";
+    expect(call.rulesetVersionKey).toBe(`${game}_${tennis ? "V2" : "V1"}`);
     expect(vi.mocked(location).href).toBe(`/games/${slug}/play`);
-    expect(call.config.overrides).toEqual({ sets: 3 });
+    expect(call.config.overrides).toEqual(
+      tennis ? { aces: true, sets: 3 } : { sets: 3 },
+    );
   });
 
   it("reads 1, 3 or 5 sets and falls back to one set", () => {

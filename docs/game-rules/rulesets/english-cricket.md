@@ -1,6 +1,6 @@
 # English Cricket
 
-Current version: V1 (shipped 2026-12-12)
+Current version: V2 (shipped 2026-12-27)
 Entry points: standalone
 Game type: `ENGLISH_CRICKET`
 Kernel: VISIT_POINTS
@@ -21,12 +21,13 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Innings ends at 10 wickets; excess wickets are ignored | V1 | 1v1 | |
 | Higher run total wins; equal totals are a draw | V1 | 1v1 | |
 | Standard dartboard scoring (assumed) | V1 | All | |
-| Early finish: the chaser passes the target | V2+ | 1v1 | Wanted, unscheduled: the source leaves it to agreement; V1 plays every innings to ten wickets (see Open questions) |
+| Early finish: the chaser passes the target | V2 | 1v1 | Shipped 2026-12-27 (D0686): the second innings is a setting; it plays to the last wicket by default |
 | Tiebreaker innings | V2+ | 1v1 | Wanted, unscheduled: the source offers one more innings each by prior agreement; V1 ends a level game as a draw |
-| Beginner's Threshold | V2+ | 1v1 | Wanted, unscheduled: the source lowers the 40 threshold to 30 "or another agreed-upon value"; V1 locks 40 |
+| Beginner's Threshold | V2 | 1v1 | Shipped 2026-12-27 (D0686): the threshold is a setting: 30 or 40 |
 | Bullseye Bonus | V2+ | 1v1 | Wanted, unscheduled: a house rule awarding the batter bonus runs for a bull; V1 does not need it |
 | Expanded Wicket Targets | Deferred | 1v1 | Blocked on: the source says the segments and wicket values "should be agreed upon before play" and names none |
 | First batter and role by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no leg are a separate capture problem (`501.md` §Features, multiplayer note) |
+| Short innings | V2 | 1v1 | Shipped 2026-12-27 (D0686): the wickets are a setting: 5 or 10 |
 
 ## Identity
 
@@ -60,10 +61,11 @@ theirs.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats | Shown, locked |
-| Wickets per innings | 10 | Shown, locked |
-| Run threshold | 40 | Shown, locked |
-| First batter | Seat 1 | Shown, locked |
+| Players | 2 seats | Rules card |
+| Wickets per innings | 10 | Editable: 5 or 10 (V2) |
+| Run threshold | 40 | Editable: 30 or 40 (V2) |
+| Second innings | Plays to the last wicket | Editable: all wickets, or stops when won (V2) |
+| First batter | Seat 1 | Rules card |
 
 Seat order is fixed at setup, as 501 (`501.md` §Features). `SEAT_CAPS` and
 `SEAT_FLOORS` both hold two seats for this ruleset
@@ -95,6 +97,17 @@ ignored: an inner bull with one wicket left takes that wicket and the innings
 ends. Darts left in the bowler's visit are not thrown. The second innings plays
 to 10 wickets in the same way, whatever the first innings' score.
 
+### Settings
+
+- **Beginner's Threshold** ("Runs count above") — a batting visit scores what it
+  makes above 30 instead of 40, so 41 is 11 runs and 180 is 150.
+- **Short innings** ("Wickets an innings") — an innings ends at five wickets.
+  Wickets beyond the last are still ignored.
+- **Early finish** ("Stops when won") — the second innings ends as soon as the
+  chaser is ahead on runs. Runs are counted for the whole visit, so this is
+  judged when the batting visit closes: its darts are always all thrown. Level
+  runs play on. If the last wicket falls first, the innings ends as usual.
+
 ### Ends when
 
 The second innings ends at its tenth wicket.
@@ -109,12 +122,7 @@ and each seat's wickets taken per bowling visit.
 
 ### Variants
 
-- **Early finish** — the second innings ends the moment the chaser's runs pass
-  the target. The source says only that the innings "may continue to establish
-  a final score, or the game may be called at that point by agreement".
 - **Tiebreaker innings** — after equal run totals, one more full innings each.
-- **Beginner's Threshold** — the run threshold lowered from 40 to 30, or to
-  another agreed value.
 - **Bullseye Bonus** — extra runs for a bull in the batter's visit, e.g. 25
   for an outer bull and 50 for an inner one, on top of the normal score.
 - **Expanded Wicket Targets** — the bowler may also take wickets on other
@@ -159,15 +167,16 @@ and counts the bowler's wickets in its own fold.
 | **Innings** | V1 | One batter against one bowler until ten wickets fall |
 | **Runs** | V1 | The excess of a batter's visit total over 40 |
 | **Wicket** | V1 | One bowler hit: outer bull 1, inner bull 2 |
-| **Early finish** | V2+ | The second innings ends when the chaser passes the target |
+| **Early finish** | V2 | The second innings ends when the chaser passes the target |
 | **Tiebreaker innings** | V2+ | One more full innings each after a draw |
-| **Beginner's Threshold** | V2+ | The 40 threshold lowered to 30 or another value |
+| **Beginner's Threshold** | V2 | The 40 threshold lowered to 30 or another value |
 | **Bullseye Bonus** | V2+ | Extra batter runs for a bull |
 | **Expanded Wicket Targets** | Deferred | Other segments that take wickets |
+| **Short innings** | V2 | An innings of five wickets |
 
 ## Open questions
 
-- The chase innings: does it run to ten wickets, or stop when the chaser
+- ~~The chase innings: does it run to ten wickets, or stop when the chaser
   passes the target? The source allows both. V1 shipped the reading of ten
   wickets, so a winning chaser keeps batting until the innings is over; Early
-  finish stays a V2+ variant.
+  finish stays a V2+ variant.~~ **Resolved** (V2): a setting; the preset plays to the last wicket.

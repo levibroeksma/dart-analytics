@@ -81,7 +81,7 @@ function makeContext(overrides: Partial<GameStub> = {}) {
         inputModeKey: "DETAILED_DARTS",
       },
     },
-  } as GolfDartsPlayContext;
+  } as unknown as GolfDartsPlayContext;
 }
 
 async function started(overrides: Partial<GameStub> = {}) {

@@ -3,7 +3,6 @@ import { seatRaceBoardPlay, storeFoldedState } from "@lib/game/seat-race-play";
 import { footballDartsSeatResult } from "@lib/game/football-darts-seats";
 import { playPreviewSegments } from "@lib/game/play-lifecycle";
 import { joinSubtitle } from "@lib/game/play-subtitle";
-import type { RulesetVersionKey } from "@lib/types";
 import type { FootballDartsSeatState } from "@modules/types";
 import type { FootballDartsPlayContext, GamePreviewSegment } from "./types";
 import {
@@ -13,7 +12,10 @@ import {
 } from "@modules/game/football-darts.engine.module";
 
 const GAME_TYPE_KEY = "FOOTBALL_DARTS";
-const RULESET_VERSION_KEY: RulesetVersionKey = "FOOTBALL_DARTS_V1";
+const VERSIONS = {
+  rulesetVersionKey: "FOOTBALL_DARTS_V1",
+  settingsVersionKey: "FOOTBALL_DARTS_V2",
+} as const;
 
 type FootballLabel = "goals" | "toWin" | "ball" | "won";
 
@@ -69,7 +71,7 @@ export function footballDartsPlay() {
   return seatRaceBoardPlay(
     {
       gameTypeKey: GAME_TYPE_KEY,
-      rulesetVersionKey: RULESET_VERSION_KEY,
+      ...VERSIONS,
       isEngine: (engine): engine is FootballDartsEngine =>
         engine instanceof FootballDartsEngine,
       seatResult: footballDartsSeatResult,

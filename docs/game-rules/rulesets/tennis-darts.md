@@ -1,6 +1,6 @@
 # Tennis Darts
 
-Current version: V1 (shipped 2026-12-19)
+Current version: V2 (shipped 2026-12-27)
 Game type: `TENNIS_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -26,7 +26,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Set: first to 4 games | V1 | All | |
 | Tiebreak at 3–3 in games: first to 7 points, win by 2 | V1 | All | |
 | Match of 1, 3 or 5 sets (default 1) | V1 | All | |
-| No-Ace Variant | V2+ | All | Wanted, unscheduled: the source's softer serve (a first-dart double scores like any dart); V1 plays the source default |
+| No-Ace Variant | V2 | All | Shipped 2026-12-27 (D0686): the Ace is a setting, on by default |
 | Standard dartboard scoring (assumed) | V1 | All | |
 
 ## Identity
@@ -63,13 +63,13 @@ rejects teams (`app/src/services/session-seats.service.ts#MAX_SEATS`, `#Only one
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 2) | Shown, locked |
+| Players | 2 seats (min 2, max 2) | Rules card |
 | First server | Seat that won the opening throw | Editable |
 | Sets | 1 (allowed: 1, 3, 5) | Editable |
-| Games per set | First to 4 | Shown, locked |
-| Tiebreak | At 3–3 in games; first to 7, win by 2 | Shown, locked |
-| Ace | On | Shown, locked |
-| Halves | Left: 5, 12, 9, 14, 11, 8, 16, 7, 19. Right: 1, 18, 4, 13, 6, 10, 15, 2, 17 | Shown, locked |
+| Ace | On | Editable: on or off (V2) |
+| Games per set | First to 4 | Rules card |
+| Tiebreak | At 3–3 in games; first to 7, win by 2 | Rules card |
+| Halves | Left: 5, 12, 9, 14, 11, 8, 16, 7, 19. Right: 1, 18, 4, 13, 6, 10, 15, 2, 17 | Rules card |
 
 Sets default to 1 and may be 1, 3 or 5 (user decision 2026-10-12); a best-of-N
 match is won by the first seat to take (N+1)/2 sets. A new ruleset seats one
@@ -161,6 +161,12 @@ board score serves first. A tie on that throw is thrown again (reading; see
 Open questions). The throw is made off the record and its winner is picked as
 the **First server** on the config screen.
 
+### Settings
+
+- **No-Ace Variant** ("Aces" off) — the server's first dart in a double wins
+  nothing by itself. It scores like any other dart: its value if the number lies
+  in the half in play, else 0, and the server throws the rest of the visit.
+
 ### Ends when
 
 A seat has won the configured majority of sets; the match ends immediately.
@@ -171,12 +177,6 @@ Winner, set score (and each set's games), games and points won per seat,
 aces, and each seat's points won on serve and on return.
 
 ## Later versions
-
-### Variants
-
-- **No-Ace Variant** — "a double on the server's first dart does not
-  automatically win the point"; all three darts are thrown and totalled as
-  usual.
 
 ### Match structure
 
@@ -223,7 +223,7 @@ picked in setup's who-throws-first step, not a config field.
 | **Advantage** | V1 | The seat that won the point after Deuce; one more point wins the game |
 | **Tiebreak** | V1 | The decider at 3–3 in games: first to 7 points, win by 2 |
 | **Opening throw** | V1 | One dart each; the higher board score serves first |
-| **No-Ace Variant** | V2+ | A first-dart double scores like any dart; no instant point |
+| **No-Ace Variant** | V2 | A first-dart double scores like any dart; no instant point |
 
 ## Open questions
 

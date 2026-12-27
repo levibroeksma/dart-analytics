@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { dolfParLabel, dolfSeatResult } from "@lib/game/dolf-seats";
 
-const seat = (holeScores: number[]) => ({
+const seat = (holeScores: number[], firstHole = 1, lastHole = 20) => ({
   participantRef: "p1",
   sideKey: "A",
   total: holeScores.reduce((sum, score) => sum + score, 0),
@@ -11,6 +11,8 @@ const seat = (holeScores: number[]) => ({
   visits: holeScores.length,
   dartsInVisit: 0,
   hole: 20,
+  firstHole,
+  lastHole,
   holeSoFar: 0,
   dartsLeft: 3,
 });
@@ -41,5 +43,10 @@ describe("dolfSeatResult", () => {
 
   it("marks every unplayed line with a dash", () => {
     expect(dolfSeatResult(seat([1])).holes).toEqual(["+1", "—", "—", "—"]);
+  });
+
+  it("lines a back nine up under its own hole numbers", () => {
+    const row = dolfSeatResult(seat(Array(9).fill(1), 11, 19));
+    expect(row.holes).toEqual(["—", "—", "+1 +1 +1 +1 +1", "+1 +1 +1 +1"]);
   });
 });

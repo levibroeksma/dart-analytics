@@ -1,6 +1,6 @@
 # Lawn Darts (Indoor)
 
-Current version: V1 (shipped 2026-12-23)
+Current version: V2 (shipped 2026-12-27)
 Game type: `LAWN_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -23,6 +23,7 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Best-of-N games | V2+ | All | Wanted, unscheduled: the source leaves a series to agreement; V1 plays one game |
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no game are a separate capture problem (`501.md:17`) |
 | Outdoor Lawn Darts | Dropped | All | The parent game: weighted darts lobbed at ground rings, not played on a dartboard. This file covers only the board adaptation |
+| Short game | V2 | All | Shipped 2026-12-27 (D0686): the winning total is a setting: 9, 15 or 21 |
 
 ## Identity
 
@@ -55,17 +56,16 @@ range is 2–4 as 1v1 or 2v2; V1 plays the 1v1 half.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (1v1) | Shown, locked |
-| Darts per round | 2 | Shown, locked |
-| Target | At the bull | Shown, locked |
-| Scoring rules | Ringers Only | Shown, locked |
-| Ringer value | 3 points | Shown, locked |
-| Winning total | Exactly 21 | Shown, locked |
+| Players | 2 seats (1v1) | Rules card |
+| Winning total | Exactly 21 | Editable: exactly 9, 15 or 21 (V2) |
+| Darts per round | 2 | Rules card |
+| Target | At the bull | Rules card |
+| Scoring rules | Ringers Only | Rules card |
+| Ringer value | 3 points | Rules card |
 
-Seat order is fixed at setup; seat 1 throws first in every round (owner, 2026-12-23). Nothing is
-editable in V1: the source fixes each of these, and the only choice it offers
-(Handly Cup) is deferred. Handly Cup becomes the Scoring rules choice when it
-ships.
+Seat order is fixed at setup; seat 1 throws first in every round (owner, 2026-12-23).
+The source fixes the other values, and the only choice it offers (Handly Cup) is
+deferred. Handly Cup becomes the Scoring rules choice when it ships.
 
 ## How to play
 
@@ -98,6 +98,12 @@ round, so nothing else changes. Play goes on to the next round.
 
 Under Ringers Only every gain is 3 or 6, so totals are multiples of 3 and 21 is
 always reachable.
+
+### Settings
+
+- **Short game** ("Play to") — the winning total is 9 or 15 instead of 21. The
+  bust moves with it: a gain that would pass the winning total is void. Both are
+  multiples of 3, so they can be reached exactly.
 
 ### Ends when
 
@@ -160,6 +166,7 @@ each seat's two darts are one turn, seat 1's then seat 2's every round.
 | **Best-of-N games** | V2+ | A series of games to 21 |
 | **2v2 teams** | Deferred | Two seats a side sharing one total |
 | **First thrower by a throw at the bull** | Deferred | Closest dart to the bull throws first |
+| **Short game** | V2 | A game to exactly 9 or 15 points |
 
 ## Open questions
 

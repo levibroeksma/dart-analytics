@@ -29,6 +29,15 @@ import { scramPlay } from "@lib/game/scram-play.data";
 import { shootOutPlay } from "@lib/game/shoot-out-play.data";
 import { shoveHapennyPlay } from "@lib/game/shove-hapenny-play.data";
 import { warfarePlay } from "@lib/game/warfare-play.data";
+import { englishCricketPlay } from "@lib/game/english-cricket-play.data";
+import { hareAndHoundsPlay } from "@lib/game/hare-and-hounds-play.data";
+import { golfDartsPlay } from "@lib/game/golf-darts-play.data";
+import { dolfPlay } from "@lib/game/dolf-play.data";
+import { footballDartsPlay } from "@lib/game/football-darts-play.data";
+import { tennisDartsPlay } from "@lib/game/tennis-darts-play.data";
+import { bowlsDartsPlay } from "@lib/game/bowls-darts-play.data";
+import { lawnDartsPlay } from "@lib/game/lawn-darts-play.data";
+import { snookerDartsPlay } from "@lib/game/snooker-darts-play.data";
 import type { TurnFact } from "@modules/types";
 
 const SEATS = ["p1", "p2"].map((participantRef, index) => ({
@@ -84,6 +93,9 @@ type StoredPage = {
   marksOn(target: number): number;
   soldiersLabelFor(seatRef: string): string;
   marksToClose(): number;
+  gapLabelFor(seatRef: string): string;
+  holeLabelFor(seatRef: string): string;
+  endCaption(): string;
   previewSegments(): { status: string }[];
 };
 
@@ -288,6 +300,51 @@ describe("play pages under the settings versions", () => {
     ]);
   });
 
+  it("measures the Hare and Hounds gap from the Hound's start, and hits on doubles", () => {
+    const rules = { hareStart: 20, houndStart: 9, moveOnWith: "DOUBLE" };
+    const chase = page(hareAndHoundsPlay(), "HARE_AND_HOUNDS_V2", rules, [
+      [T20, [20, "DOUBLE"], MISS],
+    ]);
+    expect(chase.gapLabelFor("p2")).toBe("4");
+    expect(chase.previewSegments().map((dart) => dart.status)).toEqual([
+      "miss",
+      "hit",
+      "miss",
+    ]);
+  });
+
+  it("names the round of holes in Golf and DOLF", () => {
+    const golf = page(golfDartsPlay(), "GOLF_DARTS_V2", {
+      holes: 18,
+      innerSingle: 3,
+    });
+    expect(golf.subtitle()).toBe("18 holes · Lowest wins");
+    expect(golf.holeLabelFor("p1")).toBe("1/18");
+    const nine = (holes: string) =>
+      page(dolfPlay(), "DOLF_V2", { holes, bullBonus: true });
+    expect(nine("BACK_NINE").subtitle()).toBe("Holes 11–19 · Lowest wins");
+    expect(nine("BACK_NINE").holeLabelFor("p1")).toBe("11/19");
+    expect(nine("ALL").subtitle()).toBe("20 holes · Lowest wins");
+  });
+
+  it("names the Lawn Darts total and who leads a Bowls end", () => {
+    const lawn = page(lawnDartsPlay(), "LAWN_DARTS_V2", { playTo: 9 });
+    expect(lawn.subtitle()).toBe("Round 1 · Exactly 9");
+    const bowls = page(
+      bowlsDartsPlay(),
+      "BOWLS_DARTS_V2",
+      { target: 21, scoring: "THREE_AND_ONE" },
+      [
+        [[14, "OUTER_SINGLE"]],
+        [
+          [14, "OUTER_SINGLE"],
+          [11, "OUTER_SINGLE"],
+        ],
+      ],
+    );
+    expect(bowls.endCaption()).toBe("Holding · p2 +4");
+  });
+
   it("asks Prisoner for the double of the number", () => {
     const prisoner = page(prisonerPlay(), "PRISONER_V2", {
       darts: 3,
@@ -425,6 +482,50 @@ describe("play pages under the settings versions", () => {
       { bulls: "PICKS_ONLY" },
       { bulls: "PICKS_ONLY" },
     ],
+    [
+      "ENGLISH_CRICKET_V2",
+      englishCricketPlay,
+      { wickets: 5, runThreshold: 30, secondInnings: "STOPS_WHEN_WON" },
+      { wickets: 5, run_threshold: 30, second_innings: "STOPS_WHEN_WON" },
+    ],
+    [
+      "HARE_AND_HOUNDS_V2",
+      hareAndHoundsPlay,
+      { hareStart: 20, houndStart: 9, moveOnWith: "DOUBLE" },
+      { hare_start: 20, hound_start: 9, move_on_with: "DOUBLE" },
+    ],
+    [
+      "GOLF_DARTS_V2",
+      golfDartsPlay,
+      { holes: 18, innerSingle: 4 },
+      { holes: 18, inner_single: 4 },
+    ],
+    [
+      "DOLF_V2",
+      dolfPlay,
+      { holes: "BACK_NINE", bullBonus: false },
+      { holes: "BACK_NINE", bull_bonus: false },
+    ],
+    [
+      "FOOTBALL_DARTS_V2",
+      footballDartsPlay,
+      { goalsToWin: 3, offBoard: "LOSES_BALL" },
+      { goals_to_win: 3, off_board: "LOSES_BALL" },
+    ],
+    [
+      "TENNIS_DARTS_V2",
+      tennisDartsPlay,
+      { sets: 3, aces: false },
+      { sets: 3, aces: false },
+    ],
+    [
+      "BOWLS_DARTS_V2",
+      bowlsDartsPlay,
+      { target: 15, scoring: "EXACT" },
+      { target: 15, scoring: "EXACT" },
+    ],
+    ["LAWN_DARTS_V2", lawnDartsPlay, { playTo: 9 }, { play_to: 9 }],
+    ["SNOOKER_DARTS_V2", snookerDartsPlay, { reds: 6 }, { reds: 6 }],
   ] as const)(
     "%s plays again on its own version with every setting resent",
     async (key, play, settings, wire) => {

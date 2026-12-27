@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  DOLF_HOLES,
   DolfEngine,
   dolfDartKind,
   dolfEngineFactory,
@@ -9,7 +8,7 @@ import {
 } from "@modules/game/dolf.engine.module";
 import { getEngineFactory } from "@modules/game/engine.registry";
 import type { DartObservation, DartZoneKey } from "@modules/types";
-import type { Seated, DolfSnapshot } from "@lib/types";
+import type { DolfSnapshot, DolfV2Snapshot, Seated } from "@lib/types";
 
 const SEATS = [
   {
@@ -25,6 +24,11 @@ const SEATS = [
     participantTypeKey: "GUEST" as const,
   },
 ];
+
+const NINE = (
+  holes: DolfV2Snapshot["holes"],
+  bullBonus = true,
+): Seated<DolfV2Snapshot> => ({ holes, bullBonus, seats: SEATS });
 
 const CONFIG: Seated<DolfSnapshot> = { holes: 20, seats: SEATS };
 
@@ -47,9 +51,10 @@ function playRound(
   engine: DolfEngine,
   a: (hole: number) => DartObservation,
   b: (hole: number) => DartObservation,
-  holes = DOLF_HOLES,
+  holes = 20,
+  firstHole = 1,
 ) {
-  for (let hole = 1; hole <= holes; hole += 1) {
+  for (let hole = firstHole; hole <= holes; hole += 1) {
     for (let i = 0; i < 3; i += 1) engine.record(a(hole));
     for (let i = 0; i < 3; i += 1) engine.record(b(hole));
   }
@@ -57,21 +62,21 @@ function playRound(
 
 describe("dolfDartKind", () => {
   it("names a dart against the hole's number", () => {
-    expect(dolfDartKind(t(4), 4)).toBe("EAGLE");
-    expect(dolfDartKind(d(4), 4)).toBe("BIRDIE");
-    expect(dolfDartKind(s(4), 4)).toBe("PAR");
-    expect(dolfDartKind(dart(4, "INNER_SINGLE"), 4)).toBe("PAR");
-    expect(dolfDartKind(dart(4, "SINGLE"), 4)).toBe("PAR");
-    expect(dolfDartKind(t(20), 4)).toBe("BOGEY");
-    expect(dolfDartKind(miss, 4)).toBe("BOGEY");
-    expect(dolfDartKind(innerBull, 4)).toBe("BONUS");
-    expect(dolfDartKind(outerBull, 4)).toBe("RETHROW");
+    expect(dolfDartKind(t(4), 4, true)).toBe("EAGLE");
+    expect(dolfDartKind(d(4), 4, true)).toBe("BIRDIE");
+    expect(dolfDartKind(s(4), 4, true)).toBe("PAR");
+    expect(dolfDartKind(dart(4, "INNER_SINGLE"), 4, true)).toBe("PAR");
+    expect(dolfDartKind(dart(4, "SINGLE"), 4, true)).toBe("PAR");
+    expect(dolfDartKind(t(20), 4, true)).toBe("BOGEY");
+    expect(dolfDartKind(miss, 4, true)).toBe("BOGEY");
+    expect(dolfDartKind(innerBull, 4, true)).toBe("BONUS");
+    expect(dolfDartKind(outerBull, 4, true)).toBe("RETHROW");
   });
 });
 
 describe("walkDolfHole", () => {
   it("scores three counted darts and closes the hole", () => {
-    expect(walkDolfHole([t(1), d(1), miss], 1)).toEqual({
+    expect(walkDolfHole([t(1), d(1), miss], 1, true)).toEqual({
       score: -2,
       names: { EAGLE: 1, BIRDIE: 1, PAR: 0, BOGEY: 1 },
       bonusDarts: 0,
@@ -81,7 +86,7 @@ describe("walkDolfHole", () => {
   });
 
   it("gives two extra darts per inner bull, stacking", () => {
-    const walk = walkDolfHole([innerBull, s(2), innerBull, s(2)], 2);
+    const walk = walkDolfHole([innerBull, s(2), innerBull, s(2)], 2, true);
     expect(walk).toMatchObject({
       score: 0,
       bonusDarts: 4,
@@ -91,7 +96,9 @@ describe("walkDolfHole", () => {
   });
 
   it("counts an outer bull as nothing", () => {
-    expect(walkDolfHole([outerBull, outerBull, t(3), t(3)], 3)).toMatchObject({
+    expect(
+      walkDolfHole([outerBull, outerBull, t(3), t(3)], 3, true),
+    ).toMatchObject({
       score: -4,
       dartsLeft: 1,
       done: false,
@@ -165,7 +172,7 @@ describe("DolfEngine", () => {
 
   it("predicts the dart that ends the game, not a bonus-earning one", () => {
     const engine = new DolfEngine(CONFIG);
-    playRound(engine, s, s, DOLF_HOLES - 1);
+    playRound(engine, s, s, 20 - 1);
     for (let i = 0; i < 3; i += 1) engine.record(s(20));
     engine.record(s(20));
     engine.record(s(20));
@@ -192,5 +199,42 @@ describe("DolfEngine", () => {
       dartsInVisit: 2,
     });
     expect(engine.state().activeParticipantRef).toBe("p1");
+  });
+});
+
+describe("DOLF_V2", () => {
+  it("counts both bulls as a bogey with the bonus off", () => {
+    expect(dolfDartKind(innerBull, 4, false)).toBe("BOGEY");
+    expect(dolfDartKind(outerBull, 4, false)).toBe("BOGEY");
+    const engine = new DolfEngine(NINE("ALL", false));
+    for (const each of [innerBull, outerBull, s(1)]) engine.record(each);
+    expect(engine.state().seats[0]).toMatchObject({ total: 2, bonusDarts: 0 });
+    expect(engine.state().activeParticipantRef).toBe("p2");
+  });
+
+  it("ends a front nine after hole 9", () => {
+    const engine = new DolfEngine(NINE("FRONT_NINE"));
+    playRound(engine, d, s, 8);
+    expect(engine.state().status).toBe("IN_PROGRESS");
+    playRound(engine, d, s, 9, 9);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "A",
+    });
+  });
+
+  it("plays a back nine on holes 11 to 19", () => {
+    const engine = new DolfEngine(NINE("BACK_NINE"));
+    expect(engine.state().seats[0]).toMatchObject({
+      hole: 11,
+      firstHole: 11,
+      lastHole: 19,
+    });
+    playRound(engine, s, d, 19, 11);
+    expect(engine.state()).toMatchObject({
+      status: "COMPLETE",
+      winningSideKey: "B",
+    });
+    expect(engine.state().seats[1].total).toBe(-27);
   });
 });

@@ -140,14 +140,14 @@ import type {
   FivesEngineConfig,
   Bull500EngineConfig,
   CastleEngineConfig,
-  EnglishCricketSnapshot,
-  HareAndHoundsSnapshot,
-  FootballDartsSnapshot,
+  EnglishCricketEngineConfig,
+  HareAndHoundsEngineConfig,
+  FootballDartsEngineConfig,
   WarfareEngineConfig,
   GoldHuntEngineConfig,
-  GolfDartsSnapshot,
+  GolfDartsEngineConfig,
   BowlingDartsSnapshot,
-  DolfSnapshot,
+  DolfEngineConfig,
   GotchaEngineConfig,
   OversEngineConfig,
   KnockoutEngineConfig,
@@ -155,10 +155,10 @@ import type {
   ShootOutEngineConfig,
   ScramEngineConfig,
   NoughtsAndCrossesEngineConfig,
-  BowlsDartsSnapshot,
-  LawnDartsSnapshot,
-  SnookerDartsSnapshot,
-  TennisDartsSnapshot,
+  BowlsDartsEngineConfig,
+  LawnDartsEngineConfig,
+  SnookerDartsEngineConfig,
+  TennisDartsEngineConfig,
   AcesSnapshot,
   BlackjackDartsEngineConfig,
   PokerDartsSnapshot,
@@ -375,7 +375,7 @@ function castle(
 }
 
 function englishCricket(
-  config: Seated<EnglishCricketSnapshot>,
+  config: EnglishCricketEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldEnglishCricketState(facts, config);
@@ -389,7 +389,7 @@ function englishCricket(
 }
 
 function hareAndHounds(
-  config: Seated<HareAndHoundsSnapshot>,
+  config: HareAndHoundsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldHareAndHoundsState(facts, config);
@@ -403,7 +403,7 @@ function hareAndHounds(
 }
 
 function footballDarts(
-  config: Seated<FootballDartsSnapshot>,
+  config: FootballDartsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldFootballDartsState(facts, config);
@@ -459,7 +459,7 @@ function goldHunt(
 }
 
 function golfDarts(
-  config: Seated<GolfDartsSnapshot>,
+  config: GolfDartsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const seat = activeOf(foldGolfDartsState(facts, config));
@@ -490,13 +490,13 @@ function bowlingDarts(
   };
 }
 
-function dolf(
-  config: Seated<DolfSnapshot>,
-  facts: EngineFacts,
-): SessionProgress {
+function dolf(config: DolfEngineConfig, facts: EngineFacts): SessionProgress {
   const seat = activeOf(foldDolfState(facts, config));
   return {
-    detail: joinSubtitle(["1v1", `Hole ${seat?.hole ?? 1} of ${config.holes}`]),
+    detail: joinSubtitle([
+      "1v1",
+      seat ? `Hole ${seat.hole} of ${seat.lastHole}` : "",
+    ]),
     big: big(seat?.total, "TOTAL"),
   };
 }
@@ -556,7 +556,7 @@ function noughtsAndCrosses(
 }
 
 function bowlsDarts(
-  config: Seated<BowlsDartsSnapshot>,
+  config: BowlsDartsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldBowlsDartsState(facts, config);
@@ -568,7 +568,7 @@ function bowlsDarts(
 }
 
 function lawnDarts(
-  config: Seated<LawnDartsSnapshot>,
+  config: LawnDartsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldLawnDartsState(facts, config);
@@ -580,7 +580,7 @@ function lawnDarts(
 }
 
 function snookerDarts(
-  config: Seated<SnookerDartsSnapshot>,
+  config: SnookerDartsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldSnookerDartsState(facts, config);
@@ -592,7 +592,7 @@ function snookerDarts(
 }
 
 function tennisDarts(
-  config: Seated<TennisDartsSnapshot>,
+  config: TennisDartsEngineConfig,
   facts: EngineFacts,
 ): SessionProgress {
   const state = foldTennisDartsState(facts, config);
@@ -940,13 +940,17 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrosses,
   NOUGHTS_AND_CROSSES_V2: noughtsAndCrosses,
   BOWLS_DARTS_V1: bowlsDarts,
+  BOWLS_DARTS_V2: bowlsDarts,
   LAWN_DARTS_V1: lawnDarts,
+  LAWN_DARTS_V2: lawnDarts,
   SNOOKER_DARTS_V1: snookerDarts,
+  SNOOKER_DARTS_V2: snookerDarts,
   BATTLESHIP_DARTS_V1: battleshipDarts,
   BATTLESHIP_DARTS_V2: battleshipDarts,
   NEIGHBOURS_V1: neighbours,
   NEIGHBOURS_V2: neighbours,
   TENNIS_DARTS_V1: tennisDarts,
+  TENNIS_DARTS_V2: tennisDarts,
   ACES_V1: aces,
   BLACKJACK_DARTS_V1: blackjackDarts,
   BLACKJACK_DARTS_V2: blackjackDarts,
@@ -956,15 +960,20 @@ const SUMMARIZERS: Readonly<Record<string, Summarizer>> = {
   CASTLE_V1: castle,
   CASTLE_V2: castle,
   ENGLISH_CRICKET_V1: englishCricket,
+  ENGLISH_CRICKET_V2: englishCricket,
   HARE_AND_HOUNDS_V1: hareAndHounds,
+  HARE_AND_HOUNDS_V2: hareAndHounds,
   FOOTBALL_DARTS_V1: footballDarts,
+  FOOTBALL_DARTS_V2: footballDarts,
   WARFARE_V1: warfare,
   WARFARE_V2: warfare,
   GOLD_HUNT_V1: goldHunt,
   GOLD_HUNT_V2: goldHunt,
   GOLF_DARTS_V1: golfDarts,
+  GOLF_DARTS_V2: golfDarts,
   BOWLING_DARTS_V1: bowlingDarts,
   DOLF_V1: dolf,
+  DOLF_V2: dolf,
   FOLLOW_THE_LEADER_V1: followTheLeader,
   FOLLOW_THE_LEADER_V2: followTheLeader,
   PRISONER_V1: prisoner,

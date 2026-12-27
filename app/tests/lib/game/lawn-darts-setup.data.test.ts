@@ -54,15 +54,19 @@ describe("lawnDartsSetup", () => {
     expect(createSetup(2).canStart()).toBe(false);
   });
 
-  it("starts a Lawn Darts session with no overrides", async () => {
+  it("starts a Lawn Darts session on its default settings", async () => {
     vi.mocked(sessionsApi.createSession).mockResolvedValue({
       sessionId: "sid",
       participants: [],
     } as never);
     await createSetup(1).start();
     const call = vi.mocked(sessionsApi.createSession).mock
-      .calls[0][0] as unknown as { rulesetVersionKey: string };
-    expect(call.rulesetVersionKey).toBe("LAWN_DARTS_V1");
+      .calls[0][0] as unknown as {
+      rulesetVersionKey: string;
+      config: { overrides: object };
+    };
+    expect(call.rulesetVersionKey).toBe("LAWN_DARTS_V2");
+    expect(call.config.overrides).toEqual({ play_to: 21 });
   });
 
   it("seats one typed guest, no more", () => {

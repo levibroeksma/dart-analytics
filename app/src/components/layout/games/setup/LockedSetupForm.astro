@@ -2,9 +2,8 @@
 /**
  * The setup of most games: seats, the folded rules card (`rules.facts` lists
  * its fixed values), then the Settings card with the game's controls as the
- * default slot. `lockedRows` lists fixed values there instead, for a game not
- * yet moved to `facts` (slot `notes` below them). `guestRequired` blocks Start
- * on `canStart()`, hinting while fewer than `minGuests` are seated.
+ * default slot. `guestRequired` blocks Start on `canStart()`, hinting while
+ * fewer than `minGuests` are seated.
  */
 interface Props {
   title: string;
@@ -13,7 +12,6 @@ interface Props {
     description: string;
     facts?: { label: string; value: string }[];
   };
-  lockedRows?: { label: string; value: string }[];
   allowGuests?: boolean;
   allowDartbot?: boolean;
   guestRequired?: boolean;
@@ -21,18 +19,13 @@ interface Props {
   maxGuests?: number;
 }
 
-const { title, rules, lockedRows, guestRequired, minGuests, ...seats }: Props =
-  Astro.props;
+const { title, rules, guestRequired, minGuests, ...seats }: Props = Astro.props;
 
 import InfoSection from "@components/ui/InfoSection.astro";
 import SetupShell from "./SetupShell.astro";
 import SettingSectionShell from "./SettingSectionShell.astro";
 import GuestHint from "./GuestHint.astro";
-import LockedRows from "./LockedRows.astro";
 import UserSection from "./UserSection.astro";
-
-const hasSettings = Astro.slots.has("default");
-const gapClass = hasSettings ? "gap-4" : "";
 ---
 
 <SetupShell
@@ -41,19 +34,13 @@ const gapClass = hasSettings ? "gap-4" : "";
 >
   <UserSection {...seats} />
   <InfoSection {...rules} />
-  {(lockedRows || hasSettings) && (
-    <SettingSectionShell
-      bodyClass={`tablet:grid tablet:grid-cols-2 tablet:items-start tablet:gap-x-10 ${gapClass}`}
-    >
-      {lockedRows && <LockedRows rows={lockedRows} />}
-      <slot />
-      <slot name="notes" />
-      {guestRequired && (
-        <GuestHint
-          title={title}
-          minGuests={minGuests}
-        />
-      )}
-    </SettingSectionShell>
-  )}
+  <SettingSectionShell bodyClass="gap-4 tablet:grid tablet:grid-cols-2 tablet:items-start tablet:gap-x-10">
+    <slot />
+    {guestRequired && (
+      <GuestHint
+        title={title}
+        minGuests={minGuests}
+      />
+    )}
+  </SettingSectionShell>
 </SetupShell>

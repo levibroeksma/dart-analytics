@@ -22,15 +22,20 @@ import { indy500V2Validator } from "./indy-500/indy-500.validator";
 import { castleValidator } from "./castle/castle.validator";
 import { castleV2Validator } from "./castle/castle.validator";
 import { englishCricketValidator } from "./english-cricket/english-cricket.validator";
+import { englishCricketV2Validator } from "./english-cricket/english-cricket.validator";
 import { hareAndHoundsValidator } from "./hare-and-hounds/hare-and-hounds.validator";
+import { hareAndHoundsV2Validator } from "./hare-and-hounds/hare-and-hounds.validator";
 import { footballDartsValidator } from "./football-darts/football-darts.validator";
+import { footballDartsV2Validator } from "./football-darts/football-darts.validator";
 import { warfareValidator } from "./warfare/warfare.validator";
 import { warfareV2Validator } from "./warfare/warfare.validator";
 import { goldHuntValidator } from "./gold-hunt/gold-hunt.validator";
 import { goldHuntV2Validator } from "./gold-hunt/gold-hunt.validator";
 import { golfDartsValidator } from "./golf-darts/golf-darts.validator";
+import { golfDartsV2Validator } from "./golf-darts/golf-darts.validator";
 import { bowlingDartsValidator } from "./bowling-darts/bowling-darts.validator";
 import { dolfValidator } from "./dolf/dolf.validator";
+import { dolfV2Validator } from "./dolf/dolf.validator";
 import { gotchaValidator } from "./gotcha/gotcha.validator";
 import { gotchaV2Validator } from "./gotcha/gotcha.validator";
 import { oversValidator } from "./overs/overs.validator";
@@ -54,13 +59,17 @@ import { shoveHapennyV2Validator } from "./shove-hapenny/shove-hapenny.validator
 import { noughtsAndCrossesValidator } from "./noughts-and-crosses/noughts-and-crosses.validator";
 import { noughtsAndCrossesV2Validator } from "./noughts-and-crosses/noughts-and-crosses.validator";
 import { bowlsDartsValidator } from "./bowls-darts/bowls-darts.validator";
+import { bowlsDartsV2Validator } from "./bowls-darts/bowls-darts.validator";
 import { lawnDartsValidator } from "./lawn-darts/lawn-darts.validator";
+import { lawnDartsV2Validator } from "./lawn-darts/lawn-darts.validator";
 import { snookerDartsValidator } from "./snooker-darts/snooker-darts.validator";
+import { snookerDartsV2Validator } from "./snooker-darts/snooker-darts.validator";
 import { battleshipDartsValidator } from "./battleship-darts/battleship-darts.validator";
 import { battleshipDartsV2Validator } from "./battleship-darts/battleship-darts.validator";
 import { neighboursValidator } from "./neighbours/neighbours.validator";
 import { neighboursV2Validator } from "./neighbours/neighbours.validator";
 import { tennisDartsValidator } from "./tennis-darts/tennis-darts.validator";
+import { tennisDartsV2Validator } from "./tennis-darts/tennis-darts.validator";
 import { acesValidator } from "./aces/aces.validator";
 import { blackjackDartsValidator } from "./blackjack-darts/blackjack-darts.validator";
 import { blackjackDartsV2Validator } from "./blackjack-darts/blackjack-darts.validator";
@@ -146,15 +155,20 @@ const REGISTRY: Record<string, RulesetValidator> = {
   CASTLE_V1: castleValidator,
   CASTLE_V2: castleV2Validator,
   ENGLISH_CRICKET_V1: englishCricketValidator,
+  ENGLISH_CRICKET_V2: englishCricketV2Validator,
   HARE_AND_HOUNDS_V1: hareAndHoundsValidator,
+  HARE_AND_HOUNDS_V2: hareAndHoundsV2Validator,
   FOOTBALL_DARTS_V1: footballDartsValidator,
+  FOOTBALL_DARTS_V2: footballDartsV2Validator,
   WARFARE_V1: warfareValidator,
   WARFARE_V2: warfareV2Validator,
   GOLD_HUNT_V1: goldHuntValidator,
   GOLD_HUNT_V2: goldHuntV2Validator,
   GOLF_DARTS_V1: golfDartsValidator,
+  GOLF_DARTS_V2: golfDartsV2Validator,
   BOWLING_DARTS_V1: bowlingDartsValidator,
   DOLF_V1: dolfValidator,
+  DOLF_V2: dolfV2Validator,
   GOTCHA_V1: gotchaValidator,
   GOTCHA_V2: gotchaV2Validator,
   OVERS_V1: oversValidator,
@@ -178,13 +192,17 @@ const REGISTRY: Record<string, RulesetValidator> = {
   NOUGHTS_AND_CROSSES_V1: noughtsAndCrossesValidator,
   NOUGHTS_AND_CROSSES_V2: noughtsAndCrossesV2Validator,
   BOWLS_DARTS_V1: bowlsDartsValidator,
+  BOWLS_DARTS_V2: bowlsDartsV2Validator,
   LAWN_DARTS_V1: lawnDartsValidator,
+  LAWN_DARTS_V2: lawnDartsV2Validator,
   SNOOKER_DARTS_V1: snookerDartsValidator,
+  SNOOKER_DARTS_V2: snookerDartsV2Validator,
   BATTLESHIP_DARTS_V1: battleshipDartsValidator,
   BATTLESHIP_DARTS_V2: battleshipDartsV2Validator,
   NEIGHBOURS_V1: neighboursValidator,
   NEIGHBOURS_V2: neighboursV2Validator,
   TENNIS_DARTS_V1: tennisDartsValidator,
+  TENNIS_DARTS_V2: tennisDartsV2Validator,
   ACES_V1: acesValidator,
   BLACKJACK_DARTS_V1: blackjackDartsValidator,
   BLACKJACK_DARTS_V2: blackjackDartsV2Validator,

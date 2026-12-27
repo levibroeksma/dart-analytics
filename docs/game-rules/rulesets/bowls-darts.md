@@ -1,6 +1,6 @@
 # Bowls Darts
 
-Current version: V1 (shipped 2026-12-23)
+Current version: V2 (shipped 2026-12-27)
 Game type: `BOWLS_DARTS`
 Entry points: standalone
 Kernel: HAND_WRITTEN
@@ -27,8 +27,8 @@ Version and `Applies to` vocabulary: see `../templates/GAME_RULESET_TEMPLATE.md`
 | Scoreless end: nothing left to separate the seats | V1 | All | |
 | Win: first to reach the target score, overshoot allowed | V1 | All | |
 | Fixed ends with a sudden-death end | V2+ | All | Wanted, unscheduled: the source's alternative format (a set number of ends, highest score wins, one sudden-death end to break a tie); V1 plays to a target |
-| Exact Number Only: only a dart on the jack number scores | V2+ | All | Wanted, unscheduled: a stricter scoring rule V1 does not need |
-| Weighted Scoring: jack number 3 points, a neighbour on the board 1 | V2+ | All | Wanted, unscheduled: replaces bowls counting; V1 does not need it |
+| Exact Number Only: only a dart on the jack number scores | V2 | All | Shipped 2026-12-27 (D0686): the scoring is a setting |
+| Weighted Scoring: jack number 3 points, a neighbour on the board 1 | V2 | All | Shipped 2026-12-27 (D0686): the scoring is a setting |
 | Moving Jack: hitting the jack number moves the jack | V2+ | All | Wanted, unscheduled: the source does not say how the new jack is chosen (see Open questions) |
 | First thrower by a throw at the bull | Deferred | 1v1 | Blocked on: darts thrown at a target belonging to no game are a separate capture problem (`501.md` §Multiplayer, as implemented) |
 
@@ -64,18 +64,16 @@ ends. The source's second format, two teams, is deferred.
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (1v1) | Shown, locked |
-| Target score | 21 | Editable |
-| Darts per seat per end | 3 | Shown, locked |
-| Scoring | Bowls counting | Shown, locked |
+| Players | 2 seats (1v1) | Rules card |
+| Target score | 21 | Editable: 1 to 99 |
+| Scoring | Closest (bowls counting) | Editable: closest, exact, or 3 and 1 (V2) |
+| Darts per seat per end | 3 | Rules card |
 
 Target score: default 21 (the source's "most common choice"), a whole number
-of at least 1. The source states no upper bound; the config screen's maximum is
-an open question.
+from 1 to 99. The source states no upper bound.
 
-Seat order is fixed at setup; seat 1 throws the first jack. Nothing else is
-editable: Exact Number Only, Weighted Scoring and Moving Jack are the source's
-alternative scoring rules and are deferred.
+Seat order is fixed at setup; seat 1 throws the first jack. Moving Jack, the
+source's other alternative rule, is deferred.
 
 ## How to play
 
@@ -136,6 +134,19 @@ Tie example: jack 14. A lands 14, 12, 20 (0, 2, 6); B lands 14, 16, 3 (0, 2,
 11). The two 0s are disregarded, then the two 2s; the 6 is closer than the 11,
 so A wins the end and scores 1.
 
+### Settings
+
+- **Exact Number Only** ("Exact") — every dart on the jack number is 1 point.
+  Nothing else scores, and distance does not matter.
+- **Weighted Scoring** ("3 and 1") — a dart on the jack number is 3 points, a dart
+  on either number beside it on the board 1. With the jack on 20 those are 1 and
+  5.
+
+Under both, darts do not cancel each other, so both seats can score in one end.
+The end is won by the seat with more points in it. If both seats stand on the
+target or past it after an end, the higher total wins; level totals play another
+end. The jack still passes after every end.
+
 ### Ends when
 
 A seat's total reaches the target score after an end is scored; it wins. There
@@ -154,11 +165,6 @@ scoreless.
 - **Fixed ends with a sudden-death end** — the source's alternative format: a
   set number of ends (for example 10 or 15), highest total wins, and a tie is
   settled by one extra end.
-- **Exact Number Only** — only a dart on the jack number scores a point;
-  proximity does not matter.
-- **Weighted Scoring** — instead of bowls counting, the jack number scores 3
-  points and a number physically next to it on the board scores 1; every other
-  dart scores nothing.
 - **Moving Jack** — if a seat lands a dart on the jack number during the
   scoring darts, the jack moves to a new number, "typically determined by the
   next dart thrown or by a fresh jack throw".
@@ -206,8 +212,8 @@ V1 ships this capture shape (`app/src/modules/game/bowls-darts.engine.module.ts`
 | **Scoreless end** | V1 | An end where nothing is left to separate the seats |
 | **Target score** | V1 | The total that wins the match; default 21 |
 | **Fixed ends with a sudden-death end** | V2+ | A set number of ends, highest total wins, one extra end on a tie |
-| **Exact Number Only** | V2+ | Only a dart on the jack number scores |
-| **Weighted Scoring** | V2+ | Jack number 3 points, a neighbouring number 1 |
+| **Exact Number Only** | V2 | Only a dart on the jack number scores |
+| **Weighted Scoring** | V2 | Jack number 3 points, a neighbouring number 1 |
 | **Moving Jack** | V2+ | Hitting the jack number moves the jack |
 | **Team Play** | Deferred | Teams of two or more a side |
 | **First thrower by a throw at the bull** | Deferred | Closest dart to the bull throws first |
@@ -220,8 +226,8 @@ V1 ships this capture shape (`app/src/modules/game/bowls-darts.engine.module.ts`
   and that points count against "the opponent's closest dart". Confirm.
 - Is a jack dart a one-dart visit of its own in the throw log, or part of the
   jack thrower's visit? V1 only needs the order of darts.
-- Target score: what is the config screen's maximum? The source gives only the
-  default.
+- ~~Target score: what is the config screen's maximum? The source gives only the
+  default.~~ **Resolved** (V2): 99.
 - Moving Jack: the source says the new jack is "typically determined by the
   next dart thrown or by a fresh jack throw", and does not say which, or
   whether the end's earlier darts are rescored.

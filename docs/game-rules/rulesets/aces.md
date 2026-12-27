@@ -69,13 +69,13 @@ rejects teams (`app/src/services/session-seats.service.ts#MAX_SEATS`, `#Only one
 
 | Setting | Preset | On config screen |
 | --- | --- | --- |
-| Players | 2 seats (min 2, max 2) | Shown, locked |
+| Players | 2 seats (min 2, max 2) | Rules card |
 | First server | Seat that won the opening throw | Editable |
 | Sets | 1 (allowed: 1, 3, 5) | Editable |
-| Games per set | First to 4 | Shown, locked |
-| Tiebreak | At 3–3 in games; first to 7, win by 2 | Shown, locked |
-| Bull value in a total | 2 | Shown, locked |
-| Halves | Left: 5, 12, 9, 14, 11, 8, 16, 7, 19. Right: 1, 18, 4, 13, 6, 10, 15, 2, 17 | Shown, locked |
+| Games per set | First to 4 | Rules card |
+| Tiebreak | At 3–3 in games; first to 7, win by 2 | Rules card |
+| Bull value in a total | 2 | Rules card |
+| Halves | Left: 5, 12, 9, 14, 11, 8, 16, 7, 19. Right: 1, 18, 4, 13, 6, 10, 15, 2, 17 | Rules card |
 
 Sets default to 1 and may be 1, 3 or 5 (user decision 2026-10-12); a best-of-N
 match is won by the first seat to take (N+1)/2 sets. A new ruleset seats one
