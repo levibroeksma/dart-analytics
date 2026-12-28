@@ -82,7 +82,7 @@ bash scripts/check-dupes.sh
 bash scripts/check-quality-benchmarks.sh
 ```
 
-`check-quality-benchmarks.sh` also fails a production file below a maintainability of 85 ([pending:every-file-keeps-maintainability-85]); how to raise one: `.claude/skills/validate-app/references/fallow-scoring.md`.
+`check-quality-benchmarks.sh` also fails a production file below a maintainability of 85 (D0694); how to raise one: `.claude/skills/validate-app/references/fallow-scoring.md`.
 
 `.husky/pre-push` runs `npm test`, `check-types.sh` when the pushed range touches `app/`, then `fallow-gate.sh` and `check-quality-benchmarks.sh` when it touches `app/src/` (about 1–2 min; skipped with `SKIP:` when `app/node_modules` is absent).
 
