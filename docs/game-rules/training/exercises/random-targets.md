@@ -154,4 +154,4 @@ defaults. The 10-minute preset is a draft value.
   wrong bed count?~~ **Resolved (2026-12-25, user):** any of the 62 beds, three
   different numbers per visit, and only the exact bed is a hit; the summary
   shows the right number apart (D0669). Since 2026-12-28 T1 to T6 are left out
-  (user, [pending:random-targets-trebles-from-t7]).
+  (user, D0690).
