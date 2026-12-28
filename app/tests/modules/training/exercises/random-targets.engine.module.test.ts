@@ -79,6 +79,34 @@ describe("drawVisitTargets", () => {
   });
 });
 
+describe("drawVisitTargets with a lowest treble", () => {
+  const FROM_T7 = { drawSeed: 1, lowestTreble: 7 };
+  const visits = Array.from({ length: 2000 }, (_, visit) =>
+    drawVisitTargets(FROM_T7, visit),
+  );
+
+  it("brings up every bed but T1 to T6", () => {
+    const labels = new Set(visits.flat().map(boardTargetLabel));
+    const leftOut = RANDOM_TARGETS_POOL.map(boardTargetLabel).filter(
+      (label) => !labels.has(label),
+    );
+    expect(leftOut).toEqual(["T1", "T2", "T3", "T4", "T5", "T6"]);
+  });
+
+  it("never repeats a number in a visit", () => {
+    expect(
+      visits.every((targets) => new Set(targets.map(numberOf)).size === 3),
+    ).toBe(true);
+  });
+
+  it("is what the engine aims at and stores", () => {
+    const engine = new RandomTargetsEngine(FROM_T7);
+    expect(engine.state().targets).toEqual(visits[0]);
+    engine.record(at(visits[0][0]));
+    expect(engine.state().hits).toBe(1);
+  });
+});
+
 describe("RandomTargetsEngine", () => {
   it("starts at the first of three drawn targets with nothing counted", () => {
     expect(play([]).state()).toEqual({
