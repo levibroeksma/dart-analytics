@@ -2,12 +2,12 @@
 status: canonical
 scope: architecture/statistics
 read-when: designing or building any detailed statistics page, insight section, statistics endpoint, or the statistics client cache
-updated: 2026-12-26
+updated: 2026-12-28
 -->
 
 # Statistics — Overview
 
-> **Version:** 1.12.0 (2026-12-26, `GET skills/switching` D0670; prior 1.11.0 2026-12-25, skill statistics: `GET skills/doubles` D0668; prior 1.10.0 2026-12-24, D0648: 501 aggregates count standard rules only; prior 1.9.0 2026-11-13, D557: Home pinned to starting score 501; prior 1.8.0 D556: `variation` query parameter and `GET games/501/variations`; prior 1.7.0 2026-11-12, D555; prior 1.6.0 2026-09-29, D364/D365/D366/D367/D368/D369/D370/D371/D372)
+> **Version:** 1.13.0 (2026-12-28, the draw seed left out of `step_key` [pending:draw-seed-is-not-step-identity]; prior 1.12.0 2026-12-26, `GET skills/switching` D0670; prior 1.11.0 2026-12-25, skill statistics: `GET skills/doubles` D0668; prior 1.10.0 2026-12-24, D0648: 501 aggregates count standard rules only; prior 1.9.0 2026-11-13, D557: Home pinned to starting score 501; prior 1.8.0 D556: `variation` query parameter and `GET games/501/variations`; prior 1.7.0 2026-11-12, D555; prior 1.6.0 2026-09-29, D364/D365/D366/D367/D368/D369/D370/D371/D372)
 >
 > Architecture for the detailed per-game statistics pages on `/statistics`.
 > Design record: `docs/superpowers/specs/2026-09-26-statistics-pages-architecture-design.md`.
@@ -368,12 +368,15 @@ latest run's `routineName`, so a renamed routine keeps its history; a latest
 run whose snapshot has none reads as "Unnamed routine" rather than failing.
 
 **Step identity (decision 2):** `step_key = <sequenceNumber>-<md5>`, the md5
-of the step's snapshot element without `sequenceNumber` (`jsonb` text output
-is canonical). The element is found by `sequenceNumber`, never by array
+of the step's snapshot element without `sequenceNumber` and
+`configuration.drawSeed` (`jsonb` text output is canonical). The server
+mints the draw seed per run (D424), so runs that differ only in it are the
+same step [pending:draw-seed-is-not-step-identity]. The element is found by `sequenceNumber`, never by array
 position. Any change to a step's exercise, ruleset, duration or
 configuration starts a new key; earlier keys stay listed as earlier versions
 of that index. A key never mixes configurations, so no step section needs
-`configGroupKey`. A step key is `current` when it is the latest key seen at
+`configGroupKey`; sessions of a seeded step differ only in `drawSeed`, and
+each folds over its own snapshot. A step key is `current` when it is the latest key seen at
 its `sequenceNumber` and that index is within the latest run's step count —
 so a step edited in the latest run but not yet reached shows its old key as
 current until it is reached.
@@ -418,7 +421,7 @@ per-section views are still planned.
 | `v_stats_dart_facts` | one row per `VISUAL_BOARD` dart, owner-scoped | the base for every `board`/`intent-*` section; `v_dart_locations` columns plus `completed_at`, status, `ruleset_version_key`, `context_key` | built (0043) |
 | `v_game_replay` | one row per dart (or turn total), every seat, scoped by `player_id` | every seat's darts in the owner's sessions — opponent darts need no new view or migration (`step-result`, `marks`, `elimination`, `fives`) | built (0023, widened 0044, 0053) |
 | `v_stats_routine_run_facts` | one row per completed or abandoned training activity, owner-scoped | routine statistics (§8, §12 item 6); routine identity resolved from the `activity_configurations` snapshot, step counts, owner-scoped dart count | built (0045) |
-| `v_stats_routine_step_facts` | one row per completed or abandoned routine step session, owner-scoped | routine statistics (§8, §12 item 6); step identity resolved by `sequenceNumber` (never array position), owner-scoped turn/dart/score counts | built (0045) |
+| `v_stats_routine_step_facts` | one row per completed or abandoned routine step session, owner-scoped | routine statistics (§8, §12 item 6); step identity resolved by `sequenceNumber` (never array position), owner-scoped turn/dart/score counts | built (0045; step key without the draw seed `20261228002228`) |
 | thin per-section views (`v_stats_<section>`) | reduced rows | only where SQL is the compute site; each reads the two base views (dependency depth ≤ 2) | planned |
 
 - Replay reads its stage tree from `v_replay_stages` (migration `0046`, D377:

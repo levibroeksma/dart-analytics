@@ -1292,7 +1292,7 @@ A completed training must not depend on a mutable routine or exercise definition
 
 This follows the existing architecture's Template → Snapshot lifecycle.
 
-Routine statistics read the same snapshot's identity, never the mutable routine: a routine is keyed by the snapshot's `routineTemplateId` and a step by its `sequenceNumber` plus a fingerprint of its snapshot element, so a deleted routine keeps its statistics and an edited step starts a new key (`10-Statistics/00-Overview.md` §8, D372). <!-- 2026-09-29 -->
+Routine statistics read the same snapshot's identity, never the mutable routine: a routine is keyed by the snapshot's `routineTemplateId` and a step by its `sequenceNumber` plus a fingerprint of its snapshot element, so a deleted routine keeps its statistics and an edited step starts a new key (`10-Statistics/00-Overview.md` §8, D372). The fingerprint leaves out `configuration.drawSeed`, the one value the server mints per run; a new seeded exercise stores its seed under that key, or each of its runs reads as a new step [pending:draw-seed-is-not-step-identity]. <!-- 2026-12-28 -->
 
 ---
 
