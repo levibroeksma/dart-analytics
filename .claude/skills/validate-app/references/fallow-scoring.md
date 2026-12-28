@@ -49,7 +49,7 @@ MI = 100 − complexity_density × 30 × dampening − dead_code_ratio × 20 −
 
 Files with no functions are left out. Fan-out counts imported modules, not names: 1 import costs 2.8, 2 cost 4.4, 5 cost 7.2. A project where most files import two modules cannot average above ≈ 95.
 
-### The threshold: 85 per file ([pending:every-file-keeps-maintainability-85])
+### The threshold: 85 per file (D0694)
 
 `check-quality-benchmarks.sh` fails a production file below 85 unless `mi_floor.below` in `scripts/quality-benchmarks.json` lists it, and that list only shrinks. A file at 85 has 15 points to spend on imports and density:
 
