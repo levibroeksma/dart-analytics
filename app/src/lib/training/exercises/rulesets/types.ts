@@ -295,16 +295,18 @@ export const DoubleDownV1Config = z.object({ drawSeed: DrawSeed }).strict();
 
 export type DoubleDownConfigData = z.infer<typeof DoubleDownV1Config>;
 
+const BoardNumber = z.number().int().min(1).max(20);
+
 /**
  * Random Targets v1: three beds per visit, drawn from `drawSeed`
- * (`docs/game-rules/training/exercises/random-targets.md`). The full board is
- * fixed.
+ * (`docs/game-rules/training/exercises/random-targets.md`). `lowestTreble`
+ * leaves the trebles below it out; without it the full board is drawn from.
  */
-export const RandomTargetsV1Config = z.object({ drawSeed: DrawSeed }).strict();
+export const RandomTargetsV1Config = z
+  .object({ drawSeed: DrawSeed, lowestTreble: BoardNumber.optional() })
+  .strict();
 
 export type RandomTargetsConfigData = z.infer<typeof RandomTargetsV1Config>;
-
-const BoardNumber = z.number().int().min(1).max(20);
 
 const HitCountTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("TREBLE"), number: BoardNumber }).strict(),

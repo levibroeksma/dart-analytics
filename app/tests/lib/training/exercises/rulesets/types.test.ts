@@ -587,6 +587,16 @@ describe("CRICKET_NUMBERS_V1, DOUBLE_DOWN_V1 and RANDOM_TARGETS_V1 configs", () 
   );
 });
 
+describe("RANDOM_TARGETS_V1 lowest treble", () => {
+  it("is optional, and a board number when set", () => {
+    const schema = EXERCISE_RULESET_CONFIGS.RANDOM_TARGETS_V1;
+    const accepts = (lowestTreble: unknown) =>
+      schema.safeParse({ drawSeed: 1, lowestTreble }).success;
+    expect([1, 7, 20].every(accepts)).toBe(true);
+    expect([0, 21, 7.5, "7"].some(accepts)).toBe(false);
+  });
+});
+
 describe("EXERCISE_RULESET_CONFIGS", () => {
   it("rejects a config that is not an object under every registered key", () => {
     for (const schema of Object.values(EXERCISE_RULESET_CONFIGS)) {
