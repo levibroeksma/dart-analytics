@@ -1,8 +1,8 @@
 import {
+  fiveOhOneRaceLabel,
   isSpeedFiveOhOne,
   matchFormatOf,
   matchPositionOf,
-  raceLabel,
   raceTarget,
 } from "@modules/game/match-format.module";
 import type { FiveOhOneAnySnapshot } from "@lib/types";
@@ -16,14 +16,7 @@ export function fiveOhOneSubtitle(
   state: FiveOhOneState | null,
 ): string {
   const position = matchPositionOf(stages);
-  if (isSpeedFiveOhOne(config) && "durationValue" in config) {
-    return joinSubtitle([`LEG ${position.leg}`, `${config.durationValue} MIN`]);
-  }
   const format = matchFormatOf(config);
-  const race =
-    format.sets === null
-      ? raceLabel(format.legs)
-      : `${raceLabel(format.sets)} sets`;
   const singleSet = format.sets !== null && raceTarget(format.sets) === 1;
   const flag = state?.suddenDeath
     ? "SUDDEN DEATH"
@@ -33,7 +26,7 @@ export function fiveOhOneSubtitle(
   return joinSubtitle([
     position.set === null ? "" : `SET ${position.set}`,
     `LEG ${position.leg}`,
-    race.toUpperCase(),
+    fiveOhOneRaceLabel(config).toUpperCase(),
     flag,
   ]);
 }

@@ -49,6 +49,26 @@ MI = 100 − complexity_density × 30 × dampening − dead_code_ratio × 20 −
 
 Files with no functions are left out. Fan-out counts imported modules, not names: 1 import costs 2.8, 2 cost 4.4, 5 cost 7.2. A project where most files import two modules cannot average above ≈ 95.
 
+### The threshold: 85 per file ([pending:every-file-keeps-maintainability-85])
+
+`check-quality-benchmarks.sh` fails a production file below 85 unless `mi_floor.below` in `scripts/quality-benchmarks.json` lists it, and that list only shrinks. A file at 85 has 15 points to spend on imports and density:
+
+| Imported modules | Points left | Highest complexity density |
+| ---------------- | ----------- | -------------------------- |
+| 2 | 10.6 | 0.35 |
+| 5 | 7.8 | 0.26 |
+| 8 | 6.2 | 0.20 |
+| 12 | 4.7 | 0.15 |
+| 36 or more | 0 | 0 |
+
+What raises a file, in the order to try:
+
+1. Replace repeated optional reads. Each `?.` and `??` counts, so ten one-line methods reading `this.engine?.state().x ?? 0` cost thirty. One builder over a table of fields costs three (`lib/training/routines/play/readouts.ts`, `modules/game/progress/progress-kit.ts`).
+2. Split by concern, so each part imports only what it needs. Splitting a dense file in two equally dense halves helps only through fewer imports.
+3. Split a registry by family: past 36 imports the penalty is at its cap of 15.
+
+Never trade readability for the number: no comma expressions, no lookup table for a two-way choice, no padding.
+
 ## Commands
 
 | Need | Command (in `app/`) |

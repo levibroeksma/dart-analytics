@@ -5270,6 +5270,22 @@ describe("routinePlay — tipKey", () => {
   });
 });
 
+describe("routinePlay readouts before a step opens", () => {
+  it("show each kind of readout empty", () => {
+    const store = makeStore();
+    expect(store.hitCountHits()).toBe(0);
+    expect(store.hitCountTargetLabel()).toBe("");
+    expect(store.halveItRound()).toBe(1);
+    expect(store.snakesLaddersLevel()).toBe(1);
+    expect(store.doublesCountdownRemaining()).toBe(420);
+    expect(store.doublesCountdownRound()).toBe("1/21");
+    expect(store.exactTotalSuccesses()).toBe("0/0");
+    expect(store.closeSequenceTargetHits()).toBe("0/2");
+    expect(store.checkoutPyramidHighest()).toBe("—");
+    expect(store.targetScoringMarkToBeat()).toBeNull();
+  });
+});
+
 describe("routinePlay shape", () => {
   it("keeps its keys, in order", () => {
     expect(shapeOf(routinePlay())).toMatchSnapshot();

@@ -29,6 +29,18 @@ export function raceLabel(race: RaceSpec): string {
   return `${race.mode === "FIRST_TO" ? "First to" : "Best of"} ${race.count}`;
 }
 
+/** What the match is raced to: its sets (`"First to 2 sets"`), or its legs without sets. */
+function matchRaceLabel({ sets, legs }: MatchFormat): string {
+  return sets === null ? raceLabel(legs) : `${raceLabel(sets)} sets`;
+}
+
+/** What a 501 session is played for: its clock (`"10 min"`), or the match's race. */
+export function fiveOhOneRaceLabel(config: FiveOhOneAnySnapshot): string {
+  return isSpeedFiveOhOne(config) && "durationValue" in config
+    ? `${config.durationValue} min`
+    : matchRaceLabel(matchFormatOf(config));
+}
+
 function tally(
   sideKeys: readonly string[],
   winners: readonly string[],
