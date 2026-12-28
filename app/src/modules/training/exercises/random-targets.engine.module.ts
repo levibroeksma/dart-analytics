@@ -21,7 +21,8 @@ const DARTS_PER_VISIT = 3;
 /**
  * Every bed of the board: the single, double and treble of 1 to 20, the outer
  * bull and the bullseye. Frozen, order included, for `RANDOM_TARGETS_V1`: a
- * stored draw seed must replay to the same targets forever (D424).
+ * stored draw seed must replay to the same targets forever (D424). A
+ * `lowestTreble` in the configuration filters it, keeping the order.
  */
 export const RANDOM_TARGETS_POOL: readonly RandomTarget[] = [
   ...(["SINGLE", "DOUBLE", "TREBLE"] as const).flatMap((kind) =>
@@ -39,22 +40,29 @@ function numberOf(target: RandomTarget): number {
   return "number" in target ? target.number : BULL_TARGET_NUMBER;
 }
 
+/** Whether the configuration lets a bed come up: every bed but the trebles below `lowestTreble`. */
+function inPlay(
+  bed: RandomTarget,
+  { lowestTreble = 1 }: RandomTargetsConfigData,
+): boolean {
+  return bed.kind !== "TREBLE" || bed.number >= lowestTreble;
+}
+
 /**
  * The three targets of visit `visitIndex` (0-based), no number twice: uniform
- * picks keyed by `(drawSeed, visitIndex)` alone, never by earlier darts, so
- * undo and replay redraw them exactly.
+ * picks among the beds in play, keyed by `(drawSeed, visitIndex)` and never
+ * by earlier darts, so undo and replay redraw them exactly.
  */
 export function drawVisitTargets(
-  { drawSeed }: RandomTargetsConfigData,
+  config: RandomTargetsConfigData,
   visitIndex: number,
 ): RandomTarget[] {
-  const uniform = seededUniform(drawSeed, visitIndex);
+  const uniform = seededUniform(config.drawSeed, visitIndex);
+  const pool = RANDOM_TARGETS_POOL.filter((bed) => inPlay(bed, config));
   const drawn: RandomTarget[] = [];
   while (drawn.length < DARTS_PER_VISIT) {
     const numbers = drawn.map(numberOf);
-    const open = RANDOM_TARGETS_POOL.filter(
-      (bed) => !numbers.includes(numberOf(bed)),
-    );
+    const open = pool.filter((bed) => !numbers.includes(numberOf(bed)));
     drawn.push(open[Math.floor(uniform() * open.length)]);
   }
   return drawn;
