@@ -675,7 +675,7 @@ function mapDartFoldRow(row: {
  * Reads every `v_stats_dart_facts` dart the scope covers, inner-joined to
  * `v_stats_session_facts` under `sessionScopeWhere`, each row carrying its
  * session's dart count and the bucket its `completed_at` falls in.
- * `sessionSteps` (`derived-aims.module.ts`) groups the result by
+ * `sessionSteps` (`session-steps.module.ts`) groups the result by
  * session and folds each one through its own engine reducer. Ordered by
  * session, then `(turn_sequence, dart_number)` -- the order every fold
  * replays a session's darts in.
@@ -1558,7 +1558,7 @@ function mapBucketRow(row: {
 /**
  * `findReplaySession`'s primary (session-facts-joined-to-step) query row
  * shape. A session-facts row with no `v_stats_routine_step_facts` match
- * is a standalone game (`session.service.ts`'s
+ * is a standalone game (`session/create.ts`'s
  * `findExerciseTypeId(db, "GAME")`), so it defaults `exerciseTypeKey` to
  * `"GAME"`.
  */

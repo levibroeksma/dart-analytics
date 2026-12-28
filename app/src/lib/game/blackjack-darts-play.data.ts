@@ -10,7 +10,7 @@ import {
   blackjackDartsStandings,
   blackjackRankLabel,
 } from "@lib/game/blackjack-darts-seats";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { activeSeatState } from "@modules/game/seat-state.module";
 import {
   BLACKJACK_TARGET,

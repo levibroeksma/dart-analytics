@@ -2,7 +2,7 @@ import {
   holdFinishingDart,
   playCommitDart,
   undoBotAwareVisit,
-} from "@lib/game/play-lifecycle";
+} from "@lib/game/play-visit";
 import {
   openCheckoutConfirm,
   recordCheckoutVisit,

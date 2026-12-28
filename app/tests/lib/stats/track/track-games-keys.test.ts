@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { trackRowKeys } from "@lib/stats/heatmap-targets";
 import { formatTargetKey } from "@lib/stats/target-key";
-import { rulesOf } from "@modules/game/around-the-clock.engine.module";
+import { rulesOf } from "@modules/game/around-the-clock-rules.module";
 import { aimPairFor } from "@modules/stats/derived-aims.module";
 import type { BoardTarget } from "@modules/types";
 import type { AroundTheClockV5Snapshot, Seated } from "@lib/types";

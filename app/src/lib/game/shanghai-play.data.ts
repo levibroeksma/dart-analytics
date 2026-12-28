@@ -7,10 +7,8 @@ import {
   lastTurnSeatRound,
   ringTapObservation,
 } from "@lib/game/target-practice-play";
-import {
-  playPreviewSegments,
-  playUploadAndCompleteSession,
-} from "@lib/game/play-lifecycle";
+import { playUploadAndCompleteSession } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
   shanghaiBestRunLabel,

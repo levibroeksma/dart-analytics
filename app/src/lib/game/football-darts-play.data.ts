@@ -1,7 +1,7 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import { seatRaceBoardPlay, storeFoldedState } from "@lib/game/seat-race-play";
 import { footballDartsSeatResult } from "@lib/game/football-darts-seats";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import type { FootballDartsSeatState } from "@modules/types";
 import type { FootballDartsPlayContext, GamePreviewSegment } from "./types";

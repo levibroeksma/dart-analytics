@@ -1,74 +1,29 @@
-import { activeBotTurn } from "@lib/game/play-bot-seat";
-import { getEngineFactory } from "@modules/game/engine.registry";
-import { foldOneTwentyOneState } from "@modules/game/one-twenty-one.engine.module";
-import {
-  checkoutPathFor,
-  checkoutPathWithin,
-} from "@modules/game/checkout-path.module";
-import { checkoutDartOptions } from "@modules/game/checkout-darts.module";
-import { formatRemaining, restartCountdown } from "@lib/game/play-countdown";
+import { oneTwentyOneAttemptReadouts } from "@lib/game/one-twenty-one/attempt-readouts";
+import { oneTwentyOneConfirms } from "@lib/game/one-twenty-one/confirms";
+import { countdownConfigOf } from "@lib/game/one-twenty-one/duration";
+import { oneTwentyOneEnding } from "@lib/game/one-twenty-one/ending";
+import { GAME_TYPE_KEY } from "@lib/game/one-twenty-one/keys";
+import { oneTwentyOneReadouts } from "@lib/game/one-twenty-one/readouts";
+import { oneTwentyOneVisits } from "@lib/game/one-twenty-one/visits";
+import { restartCountdown } from "@lib/game/play-countdown";
+import { runPlayAgain, variantsPlayAgain } from "@lib/game/play-lifecycle";
 import {
   boundBoardInput,
-  confirmCheckout,
-  openCheckoutConfirm,
   playTimedInit,
-  playX01BotVisit,
-  recordCheckoutVisit,
   resetTimerStoreFields,
-  restoreCheckoutScore,
-  seatStateFor,
   timedScoreScreenData,
 } from "@lib/game/play-screen.data";
-import {
-  playCommitDart,
-  playUploadAndCompleteSession,
-  runPlayAgain,
-  holdFinishingDart,
-  isInputBlocked,
-  releaseHeldDart,
-  undoBotAwareVisit,
-  variantsPlayAgain,
-} from "@lib/game/play-lifecycle";
-import {
-  checkoutPercentageDisplay,
-  dartsLeftForSeat,
-} from "@lib/game/play-visit-stats";
-import { joinSubtitle } from "@lib/game/play-subtitle";
-import { classifyDoubleAttempts } from "@modules/game/double-attempt.module";
-import { oneTwentyOneCheckoutVisits } from "@modules/game/checkout-visits.module";
-import { matchWinnerName } from "@lib/game/match-result-text";
-import type { RulesetVersionKey } from "@lib/types";
+import { getEngineFactory } from "@modules/game/engine.registry";
+import { OneTwentyOneEngine } from "@modules/game/one-twenty-one.engine.module";
 import type {
-  CheckoutDartOptions,
-  DartCount,
-  DartObservation,
-  OneTwentyOneSeatState,
-  OneTwentyOneState,
-  StageFact,
-  TurnFact,
-} from "@modules/types";
-import type {
-  CountdownConfig,
-  OneTwentyOneDurationType,
+  BotFlight,
   OneTwentyOnePlayContext,
   OneTwentyOneResultsSnapshot,
-  OneTwentyOneSeatResult,
-  BotFlight,
-} from "./types";
+  OneTwentyOneSessionConfig,
+} from "@lib/types";
+import type { DartCount, DartObservation } from "@modules/types";
 
-// Value import, not `import type`: the class is the narrowing target below,
-// and importing it also runs the module's side effect, which registers
-// oneTwentyOneEngineFactory so the registry can resolve either ruleset
-// version this shared play page might be resuming.
-import {
-  OneTwentyOneEngine,
-  oneTwentyOneEngineFactory,
-  oneTwentyOneVisitsPerAttempt,
-} from "@modules/game/one-twenty-one.engine.module";
-
-const GAME_TYPE_KEY = "ONE_TWENTY_ONE";
-const DARTS_PER_VISIT = 3;
-
+/** The ruleset versions the shared 121 play page can resume and replay. */
 const RESUMABLE_RULESET_VERSIONS = new Set(["121_V1", "121_V2", "121_V3"]);
 
 /**
@@ -97,481 +52,45 @@ function resumeEngine(
 }
 
 /**
- * Normalizes either ruleset version's config into `durationType`, mirroring
- * the engine's own `durationOf()` — `121_V1`'s snapshot carries no duration
- * fields at all, so it always reads `TARGET`.
+ * Replays the same configuration template the first session used,
+ * against whichever ruleset version that session actually used —
+ * `121_V1` stays on `121_V1`, `121_V2` on `121_V2`. A `121_V3` replay
+ * resends every rule setting, since no preset carries them. Delegates to `play-lifecycle.ts`'s
+ * shared `runPlayAgain`.
  */
-function durationTypeOf(
-  config: OneTwentyOnePlayContext["$store"]["game"]["configSnapshot"],
-): OneTwentyOneDurationType {
-  if (config && "durationType" in config) return config.durationType;
-  return "TARGET";
-}
-
-function durationValueOf(
-  config: OneTwentyOnePlayContext["$store"]["game"]["configSnapshot"],
-): number | null {
-  if (config && "durationType" in config && config.durationType !== "TARGET") {
-    return config.durationValue ?? null;
+async function replaySession(context: OneTwentyOnePlayContext): Promise<void> {
+  const rulesetVersionKey = context.$store.game.rulesetVersionKey;
+  if (
+    !rulesetVersionKey ||
+    !RESUMABLE_RULESET_VERSIONS.has(rulesetVersionKey)
+  ) {
+    return;
   }
-  return null;
-}
-
-/** The config's countdown fields, in the shape `play-countdown.ts` reads. */
-function countdownConfigOf(
-  config: NonNullable<
-    OneTwentyOnePlayContext["$store"]["game"]["configSnapshot"]
-  >,
-): CountdownConfig {
-  return {
-    durationType: durationTypeOf(config),
-    durationValue: durationValueOf(config),
-  };
-}
-
-/**
- * Whether `playAgain` may proceed once a config, template, and ruleset key
- * are already known to exist: the ruleset is one this shared play page can
- * resume, and no replay is already in flight. Named so the call site reads
- * as one decision rather than folding these two checks into the same
- * five-term condition as the null guards above it.
- */
-function canReplay(
-  rulesetVersionKey: RulesetVersionKey,
-  playAgainLoading: boolean,
-): boolean {
-  return RESUMABLE_RULESET_VERSIONS.has(rulesetVersionKey) && !playAgainLoading;
-}
-
-type OneTwentyOneConfig = NonNullable<
-  OneTwentyOnePlayContext["$store"]["game"]["configSnapshot"]
->;
-
-function statsFor(
-  seat: OneTwentyOneSeatState,
-  stages: StageFact[],
-  turns: readonly TurnFact[],
-  config: OneTwentyOneConfig,
-  inputModeKey: string | null,
-): OneTwentyOneSeatResult {
-  const seatTurns = turns.filter(
-    (turn) => turn.participantRef === seat.participantRef,
-  );
-  const total = seatTurns.reduce((sum, turn) => sum + turn.totalScore, 0);
-  const checkoutPercentage = (() => {
-    if (inputModeKey !== "VISUAL_BOARD") return null;
-    const { hits, misses } = classifyDoubleAttempts(
-      oneTwentyOneCheckoutVisits(
-        seatTurns,
-        stages,
-        turns,
-        config,
-        seat.participantRef,
+  await runPlayAgain(
+    context,
+    GAME_TYPE_KEY,
+    rulesetVersionKey,
+    (engine) => (engine instanceof OneTwentyOneEngine ? engine : null),
+    rulesetVersionKey === "121_V3"
+      ? variantsPlayAgain<OneTwentyOneSessionConfig>(rulesetVersionKey)
+      : undefined,
+    () => {
+      resetTimerStoreFields(context);
+      context.pendingCheckoutScore = null;
+      context.pendingDartObservation = null;
+      context.showDoubleConfirm = false;
+      context.showSessionFinishConfirm = false;
+      context.scoreInput.clear();
+    },
+    (engine) =>
+      restartCountdown(
+        context,
+        context.$store.game.configSnapshot &&
+          countdownConfigOf(context.$store.game.configSnapshot),
+        engine,
       ),
-    );
-    return checkoutPercentageDisplay(hits, hits + misses);
-  })();
-  return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    target: seat.highestTarget,
-    visits: seatTurns.length,
-    average: seatTurns.length === 0 ? 0 : total / seatTurns.length,
-    checkoutPercentage,
-  };
-}
-
-function computeStats(
-  state: OneTwentyOneState,
-  stages: StageFact[],
-  turns: readonly TurnFact[],
-  config: OneTwentyOneConfig,
-  inputModeKey: string | null,
-): OneTwentyOneResultsSnapshot {
-  return {
-    target: state.seats[0].highestTarget,
-    winningSideKey: state.winningSideKey,
-    status: state.status === "WON" ? "WON" : "COMPLETE",
-    seats: state.seats.map((seat) =>
-      statsFor(seat, stages, turns, config, inputModeKey),
-    ),
-  };
-}
-
-/** The page's input guard, with both of its confirms. */
-function inputHeld(ctx: OneTwentyOnePlayContext): boolean {
-  return isInputBlocked(
-    ctx,
-    ctx.showDoubleConfirm,
-    ctx.showSessionFinishConfirm,
   );
 }
-
-/** `oneTwentyOnePlay`'s methods, group 1 of 2; each reads its instance through `this`. */
-const oneTwentyOnePlayMethods1 = {
-  state(this: OneTwentyOnePlayContext): OneTwentyOneState | null {
-    const config = this.$store.game.configSnapshot;
-    if (!config) return null;
-    return foldOneTwentyOneState(
-      { stages: this.$store.game.stages, turns: this.$store.game.turns },
-      config,
-      this.$store.game.timerExpired ?? false,
-    );
-  },
-
-  remainingInAttemptFor(
-    this: OneTwentyOnePlayContext,
-    seatRef: string,
-  ): number {
-    const state = this.state();
-    const seat = state?.seats.find(
-      (candidate) => candidate.participantRef === seatRef,
-    );
-    return seat?.remainingInAttempt ?? 0;
-  },
-
-  remainingInAttempt(this: OneTwentyOnePlayContext): number {
-    const state = this.state();
-    if (!state) return 0;
-    return this.remainingInAttemptFor(state.activeParticipantRef);
-  },
-
-  currentTargetLabelFor(
-    this: OneTwentyOnePlayContext,
-    seatRef: string,
-  ): string {
-    const state = this.state();
-    const seat = state?.seats.find(
-      (candidate) => candidate.participantRef === seatRef,
-    );
-    return seat ? String(seat.currentTarget) : "";
-  },
-
-  currentTargetLabel(this: OneTwentyOnePlayContext): string {
-    const state = this.state();
-    if (!state) return "";
-    return this.currentTargetLabelFor(state.activeParticipantRef);
-  },
-
-  visitsThisAttemptFor(this: OneTwentyOnePlayContext, seatRef: string): number {
-    const state = this.state();
-    const seat = state?.seats.find(
-      (candidate) => candidate.participantRef === seatRef,
-    );
-    return seat?.visitsThisAttempt ?? 0;
-  },
-
-  /** Visits one attempt allows under this session's dart budget. */
-  visitsPerAttempt(this: OneTwentyOnePlayContext): number {
-    const config = this.$store.game.configSnapshot;
-    return config ? oneTwentyOneVisitsPerAttempt(config) : 3;
-  },
-
-  visitsThisAttempt(this: OneTwentyOnePlayContext): number {
-    const state = this.state();
-    if (!state) return 0;
-    return this.visitsThisAttemptFor(state.activeParticipantRef);
-  },
-
-  /**
-   * The finish route for what is left in the seat's open attempt, blank
-   * when no route fits the darts its visit has left (#291). A seat that
-   * is not throwing reads its full visit.
-   */
-  checkoutHintFor(this: OneTwentyOnePlayContext, seatRef: string): string {
-    if (this.$store.checkoutHints?.enabled === false) return "";
-    const remaining = this.remainingInAttemptFor(seatRef);
-    const dartsLeft = dartsLeftForSeat(
-      this.$store.game.turns,
-      seatRef,
-      DARTS_PER_VISIT,
-    );
-    return checkoutPathWithin(remaining, dartsLeft)?.join(" ") ?? "";
-  },
-
-  checkoutHint(this: OneTwentyOnePlayContext): string {
-    const state = this.state();
-    if (!state) return "";
-    return this.checkoutHintFor(state.activeParticipantRef);
-  },
-
-  /** Darts the seat has thrown in its open attempt: three per closed visit plus the open visit's own. */
-  dartsThisAttemptFor(this: OneTwentyOnePlayContext, seatRef: string): number {
-    const openDarts =
-      DARTS_PER_VISIT -
-      dartsLeftForSeat(this.$store.game.turns, seatRef, DARTS_PER_VISIT);
-    return this.visitsThisAttemptFor(seatRef) * DARTS_PER_VISIT + openDarts;
-  },
-
-  dartsThisAttempt(this: OneTwentyOnePlayContext): number {
-    const state = this.state();
-    if (!state) return 0;
-    return this.dartsThisAttemptFor(state.activeParticipantRef);
-  },
-
-  /**
-   * Play-header subtitle: the throwing seat's attempt (`ATTEMPT 3 · 9 DARTS`),
-   * `ATTEMPT 3 OF 10 · 9 DARTS` against a ROUNDS budget, held at the last
-   * attempt once it is spent; blank before config loads.
-   */
-  subtitle(this: OneTwentyOnePlayContext): string {
-    const state = this.state();
-    const seat = state?.seats.find(
-      (candidate) => candidate.participantRef === state.activeParticipantRef,
-    );
-    if (!seat) return "";
-    const config = this.$store.game.configSnapshot;
-    const attempt = seat.attemptsCompleted + 1;
-    const rounds =
-      durationTypeOf(config) === "ROUNDS" ? durationValueOf(config) : null;
-    return joinSubtitle([
-      rounds == null
-        ? `ATTEMPT ${attempt}`
-        : `ATTEMPT ${Math.min(attempt, rounds)} OF ${rounds}`,
-      `${this.visitsPerAttempt() * DARTS_PER_VISIT} DARTS`,
-    ]);
-  },
-
-  remainingLabel(this: OneTwentyOnePlayContext): string {
-    return formatRemaining(this.$store.game.timerRemainingMs);
-  },
-};
-
-/** `oneTwentyOnePlay`'s methods, group 2 of 2; each reads its instance through `this`. */
-const oneTwentyOnePlayMethods2 = {
-  /**
-   * Which dart counts the checkout confirm may offer. The remaining score
-   * the visit finished is exactly `pendingCheckoutScore` — `submitVisit`
-   * only defers a visit that takes the attempt to zero — so the options are
-   * read off the deferred score rather than off `remainingInAttempt()`,
-   * which the dialog is open precisely to avoid moving yet.
-   */
-  checkoutDartOptions(this: OneTwentyOnePlayContext): CheckoutDartOptions {
-    return checkoutDartOptions(this.pendingCheckoutScore ?? 0, 3);
-  },
-
-  /**
-   * Folds one visit into the engine's fact log, then checks for a session
-   * win. Shared by the plain-reduction path (`submitVisit`) and both
-   * checkout confirm (`confirmDouble`) so the
-   * record → mirror → complete sequence exists exactly once.
-   */
-  async recordVisit(
-    this: OneTwentyOnePlayContext,
-    score: number,
-    finishedOnDouble: boolean,
-  ) {
-    if (!this.engine || this.$store.game.timerPaused) return;
-    await recordCheckoutVisit(this, score, finishedOnDouble);
-  },
-
-  async maybeRunBotVisit(this: OneTwentyOnePlayContext) {
-    if (this.$store.game.timerPaused) return;
-    const turn = activeBotTurn(this);
-    if (!turn) return;
-    await playX01BotVisit(this, turn.botSeat, {
-      factory: oneTwentyOneEngineFactory,
-      remainingFor: (seatRef) => this.remainingInAttemptFor(seatRef),
-      scratchRemaining: (state, seatRef) =>
-        seatStateFor(state, seatRef)!.remainingInAttempt,
-    });
-  },
-
-  /**
-   * The board's per-dart counterpart to `recordVisit`: every dart the
-   * player throws arrives here from `boardInputData`'s `onCommit`. A dart
-   * that would complete the whole session is recorded, so the board and
-   * remaining total show it, and then gated behind
-   * `showSessionFinishConfirm`, because uploading and completing the
-   * session is irreversible; `cancelSessionFinish` undoes the dart. A
-   * ladder-climbing checkout or a bust commits straight away.
-   */
-  async recordDart(
-    this: OneTwentyOnePlayContext,
-    observation: DartObservation,
-  ) {
-    this.timer?.unlockAudio();
-    if (!this.engine || inputHeld(this)) return;
-
-    if (this.engine.wouldComplete(observation)) {
-      holdFinishingDart(this, observation);
-      this.showSessionFinishConfirm = true;
-      return;
-    }
-
-    await this.commitDart(observation);
-  },
-
-  async commitDart(
-    this: OneTwentyOnePlayContext,
-    observation: DartObservation,
-  ) {
-    await playCommitDart(this, observation);
-    await this.maybeRunBotVisit();
-  },
-
-  /**
-   * 121 is double-out but this app's keypad only captures a visit's total,
-   * not individual darts — so when the entered score would bring the
-   * attempt's remaining total to exactly 0, the app cannot know from the
-   * number alone whether the last dart was a double (a checkout) or not (a
-   * bust). `isCheckoutAttempt` gates a "Finished on a double?" confirm
-   * before anything is recorded; every other visit records immediately.
-   * `checkoutPathFor` narrows that gate to remainders a double-out finish
-   * can actually reach, mirroring `five-oh-one-play.data.ts`'s
-   * `submitVisit`.
-   */
-  async submitVisit(this: OneTwentyOnePlayContext) {
-    this.timer?.unlockAudio();
-    if (!this.engine || inputHeld(this)) return;
-    this.loading = true;
-
-    const score = Number(this.scoreInput.value);
-    const remaining = this.remainingInAttempt();
-    const isCheckoutAttempt =
-      remaining - score === 0 &&
-      score <= 180 &&
-      checkoutPathFor(remaining) !== null;
-
-    if (isCheckoutAttempt) {
-      openCheckoutConfirm(this, score);
-      this.loading = false;
-      return;
-    }
-
-    await this.recordVisit(score, false);
-  },
-
-  /**
-   * "Yes" on the double-out confirm. A checkout that only climbs the
-   * ladder records immediately. A checkout at the cap target (170) wins
-   * the whole session and is irreversible once uploaded, so this asks
-   * `engine.wouldComplete` and opens a second confirm instead of
-   * recording right away, mirroring `five-oh-one-play.data.ts`'s
-   * `confirmDouble`.
-   */
-  confirmDouble(this: OneTwentyOnePlayContext) {
-    return confirmCheckout(this, () => {
-      this.showSessionFinishConfirm = true;
-    });
-  },
-
-  cancelCheckout(this: OneTwentyOnePlayContext) {
-    if (!this.showDoubleConfirm) return;
-    if (restoreCheckoutScore(this)) this.showDoubleConfirm = false;
-  },
-
-  /**
-   * Confirm on the second, session-ending dialog: completes the session on
-   * the board dart `recordDart` already recorded, or records the keypad's
-   * checkout (`confirmDouble`'s deferral) and completes it.
-   */
-  async confirmSessionFinish(this: OneTwentyOnePlayContext) {
-    if (!this.engine || this.finished || !this.showSessionFinishConfirm) return;
-
-    if (this.pendingDartObservation) {
-      this.pendingDartObservation = null;
-      this.showSessionFinishConfirm = false;
-      this.finished = true;
-      this.completionStatus = "pending";
-      await this.uploadAndCompleteSession();
-      return;
-    }
-
-    if (this.pendingCheckoutScore == null) return;
-    const score = this.pendingCheckoutScore;
-    this.pendingCheckoutScore = null;
-    this.showSessionFinishConfirm = false;
-    await this.recordVisit(score, true);
-  },
-
-  /**
-   * Cancel on the second, session-ending dialog. A deferred keypad score
-   * returns to the keypad; a deferred dart, already recorded by
-   * `recordDart`, is undone so the player throws again.
-   */
-  cancelSessionFinish(this: OneTwentyOnePlayContext) {
-    if (!this.showSessionFinishConfirm) return;
-
-    if (this.pendingDartObservation) {
-      releaseHeldDart(this);
-      this.showSessionFinishConfirm = false;
-      return;
-    }
-
-    if (restoreCheckoutScore(this)) this.showSessionFinishConfirm = false;
-  },
-
-  undoVisit(this: OneTwentyOnePlayContext) {
-    if (inputHeld(this)) return;
-    undoBotAwareVisit(this);
-  },
-
-  async uploadAndCompleteSession(this: OneTwentyOnePlayContext): Promise<void> {
-    return playUploadAndCompleteSession(
-      this,
-      (finalState) =>
-        computeStats(
-          finalState,
-          this.$store.game.stages,
-          this.$store.game.turns,
-          this.$store.game.configSnapshot!,
-          this.$store.game.inputModeKey,
-        ),
-      () => this.state(),
-    );
-  },
-
-  resultsTitle(this: OneTwentyOnePlayContext): string {
-    if (this.resultsSnapshot?.status !== "WON") return "Session complete";
-    const winner = matchWinnerName(
-      this.$store.game.seats,
-      this.resultsSnapshot?.winningSideKey ?? null,
-    );
-    return winner ? `${winner} checks out 170!` : "170 checked out!";
-  },
-
-  /**
-   * Replays the same configuration template the first session used,
-   * against whichever ruleset version that session actually used —
-   * `121_V1` stays on `121_V1`, `121_V2` on `121_V2`. A `121_V3` replay
-   * resends every rule setting, since no preset carries them. Delegates to `play-lifecycle.ts`'s
-   * shared `runPlayAgain`.
-   */
-  async playAgain(this: OneTwentyOnePlayContext) {
-    const rulesetVersionKey = this.$store.game.rulesetVersionKey;
-    if (
-      !rulesetVersionKey ||
-      !canReplay(rulesetVersionKey, this.playAgainLoading)
-    ) {
-      return;
-    }
-    await runPlayAgain(
-      this,
-      GAME_TYPE_KEY,
-      rulesetVersionKey,
-      (engine) => (engine instanceof OneTwentyOneEngine ? engine : null),
-      rulesetVersionKey === "121_V3"
-        ? variantsPlayAgain<OneTwentyOneConfig>(rulesetVersionKey)
-        : undefined,
-      () => {
-        resetTimerStoreFields(this);
-        this.pendingCheckoutScore = null;
-        this.pendingDartObservation = null;
-        this.showDoubleConfirm = false;
-        this.showSessionFinishConfirm = false;
-        this.scoreInput.clear();
-      },
-      (engine) =>
-        restartCountdown(
-          this,
-          this.$store.game.configSnapshot &&
-            countdownConfigOf(this.$store.game.configSnapshot),
-          engine,
-        ),
-    );
-  },
-};
 
 /** `init` binds the board input to the live component (`boundBoardInput`). */
 export function oneTwentyOnePlay() {
@@ -588,12 +107,19 @@ export function oneTwentyOnePlay() {
     showSessionFinishConfirm: false,
     botThrowing: false,
     botFlight: null as BotFlight | null,
-    ...oneTwentyOnePlayMethods1,
+    ...oneTwentyOneReadouts,
+    ...oneTwentyOneAttemptReadouts,
 
     async init(this: OneTwentyOnePlayContext) {
       board.bind(this);
       await playTimedInit(this, GAME_TYPE_KEY, resumeEngine, countdownConfigOf);
     },
-    ...oneTwentyOnePlayMethods2,
+    ...oneTwentyOneVisits,
+    ...oneTwentyOneConfirms,
+    ...oneTwentyOneEnding,
+
+    playAgain(this: OneTwentyOnePlayContext) {
+      return replaySession(this);
+    },
   };
 }

@@ -6,15 +6,10 @@ import {
 } from "@modules/game/singles-training.engine.module";
 import { aceTargetFor } from "@modules/game/ace.engine.module";
 import { zoneBucketOf } from "@modules/game/shanghai.engine.module";
-import {
-  isClockHit,
-  rulesOf,
-} from "@modules/game/around-the-clock.engine.module";
-import {
-  aimedDarts,
-  aimPairFor,
-  sessionSteps,
-} from "@modules/stats/derived-aims.module";
+import { isClockHit } from "@modules/game/around-the-clock-dart.module";
+import { rulesOf } from "@modules/game/around-the-clock-rules.module";
+import { aimedDarts, aimPairFor } from "@modules/stats/derived-aims.module";
+import { sessionSteps } from "@modules/stats/session-steps.module";
 import type { DartFoldRow, DartObservation, DartZoneKey } from "@modules/types";
 
 const SEATS = [

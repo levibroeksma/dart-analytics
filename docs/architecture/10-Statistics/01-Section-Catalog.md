@@ -142,11 +142,11 @@ a bounded range. It is never written back as stored intent.
 The fold is single-seat over the owner's own darts (D370 decision 3): every
 reducer in scope is per seat (`foldSeatStates`), and `v_stats_dart_facts`
 carries only the owner's own darts, so the walker (`foldSeatSteps`,
-`derived-aims.module.ts`) builds a one-seat config off the decoded snapshot
+`session-steps.module.ts`) builds a one-seat config off the decoded snapshot
 with a synthetic seat and never reads the session's stored `seats` — a
 seatless historical snapshot folds exactly the same as one that named real
 seats. The checkout-family fold (`x01-checkout-sessions.module.ts`) does the same for 121 and TUOD, so routine game steps, which store no `seats`, are counted (D413). The synthetic seat has the shape of a real solo
-seat — `sideKey` `"A"`, as `session.service.ts` seats a solo participant —
+seat — `sideKey` `"A"`, as `services/session/seat-plan.ts` seats a solo participant —
 so no `sideKey` exists in the fold that a stored seat cannot have (2026-09-30,
 issue #633).
 

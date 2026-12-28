@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countOfBudget,
   ORDER_MODE_LABELS,
   joinSubtitle,
   orderModeLabel,
@@ -73,5 +74,16 @@ describe("seatNumbersSubtitle", () => {
       }),
     ).toBe("YOU: 20 · GUEST: 19");
     expect(seatNumbersSubtitle(null)).toBe("");
+  });
+});
+
+describe("countOfBudget", () => {
+  it("counts against a budget and holds at the last one", () => {
+    expect(countOfBudget("ROUND", 3, 10)).toBe("ROUND 3 OF 10");
+    expect(countOfBudget("ROUND", 11, 10)).toBe("ROUND 10 OF 10");
+  });
+
+  it("counts on without a budget", () => {
+    expect(countOfBudget("ATTEMPT", 4, null)).toBe("ATTEMPT 4");
   });
 });

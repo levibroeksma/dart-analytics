@@ -1,57 +1,31 @@
-import { isGameTypeKey } from "@lib/game/rulesets/capabilities";
-import {
-  dartExerciseKindOf,
-  sectionsForRoutine,
-  sectionsForStep,
-} from "@lib/stats/section-registry";
-import { routinesLocationFromLocation } from "@lib/stats/replay-route";
-import {
-  resolveStepAdapter,
-  stepAdapterKey,
-} from "@lib/training/routines/adapters/step-adapter.registry";
-import {
-  mergeStepResult,
-  STEP_METRIC_SPECS,
-} from "@modules/stats/step-metrics.module";
-import {
-  routineScopeKey,
-  stepScopeKey,
-} from "@modules/stats/routine-scope.module";
 import {
   fetchRoutineHeader,
-  fetchRoutineSection,
-  fetchRoutineStepSection,
-  fetchRoutineStepSessions,
   fetchTrainedRoutines,
 } from "@client/api/statistics";
+import { noteDataVersion } from "@client/stats-cache/cache";
+import { routinesLocationFromLocation } from "@lib/stats/replay-route";
+import { routineReadouts } from "@lib/stats/routine-readouts";
 import {
-  noteDataVersion,
-  readSection,
-  readSessionPage,
-} from "@client/stats-cache/cache";
+  CACHE_PLAYER_ID,
+  readRoutineSections,
+  readStepSections,
+  readStepSessionPage,
+} from "@lib/stats/routine-reads";
+import { metricLabel, stepDetail, stepLabel } from "@lib/stats/step-labels";
+import { openingStep } from "@lib/stats/step-scope";
+import { routineScopeKey } from "@modules/stats/routine-scope.module";
 import type {
   RoutineHeaderSchemaData,
-  RoutineSectionParams,
-  RoutineStepSessionListResponseData,
   TrainedRoutineListResponseData,
 } from "@client/api/types";
 import type {
-  Bucket,
-  GameTypeKey,
+  RoutineReadouts,
   RoutineSectionId,
-  RoutineSectionMeta,
+  RoutineSeriesView,
   RoutinesLocation,
-  SectionMeta,
-  SeriesBucket,
+  RoutineStatsRange,
+  RoutineStepSession,
 } from "@lib/types";
-import type {
-  DartExerciseKind,
-  RoutineCompletionMetrics,
-  RoutineVolumeMetrics,
-  StepResultMetric,
-  StepVolumeMetrics,
-} from "@modules/types";
-import type { CachedSeries, CacheScope, StatsCacheQuery } from "@client/types";
 
 /** A statistics page's opening range: the last twelve months to a minute from now, bucketed by month in the browser's own time zone. */
 export function defaultRange() {
@@ -67,193 +41,11 @@ export function defaultRange() {
   };
 }
 
-/** A synthetic browser-scoped cache identity: the client never learns its own `player_id`, and sign-out wipes the whole cache. */
-const CACHE_PLAYER_ID = "me";
-
-/**
- * `StatsCacheParams`' `context`/`inputMode`, fixed for every routine read.
- * `paramsKey` hashes them, but no routine fetcher ever sends either: the
- * routine routes fix context server-side and accept no input mode (D372
- * decision 4).
- */
-const ROUTINE_CACHE_PARAMS = {
-  context: "routine" as const,
-  inputMode: "ALL",
-};
-
-/** One step session page, matching the Games tab's own page size. */
-const STEP_SESSION_LIMIT = 25;
-
-/**
- * Metric keys whose display name is not their own words in sentence case;
- * every other `STEP_METRIC_SPECS` key reads as itself (`bestChain` →
- * "Best chain").
- */
-const STEP_METRIC_LABELS: Readonly<Record<string, string>> = {
-  finishRounds: "Rounds to finish",
-  finishDarts: "Darts to finish",
-  twoOfThree: "2 of 3",
-};
-
-/** A camelCase metric key as sentence-case words. */
-function sentenceCaseKey(key: string): string {
-  const words = key.replace(/([A-Z])/g, " $1").toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-type SeriesView = CachedSeries<unknown> | null;
-type StatsRange = RoutineSectionParams & { bucket: Bucket };
 type TrainedRoutine = TrainedRoutineListResponseData["items"][number];
-type RoutineHeader = RoutineHeaderSchemaData;
-type StepDescriptor = RoutineHeader["steps"][number];
-type StepSession = RoutineStepSessionListResponseData["items"][number];
-
-function bucketsOf<M>(view: SeriesView | undefined): SeriesBucket<M>[] {
-  return (view?.buckets ?? []) as SeriesBucket<M>[];
-}
-
-function minutes(seconds: number): number {
-  return Math.round(seconds / 60);
-}
 
 /** The one error line every routine-store failure shows: a raw `StatisticsApiError` message is written for developers, not players. */
 const LOAD_ERROR =
   "Could not load your routine statistics. Check your connection and try again.";
-
-/** A descriptor's `gameTypeKey`, narrowed to a known `GameTypeKey`; `null` for a non-game step or a game type this client does not know. */
-function stepGameType(step: StepDescriptor): GameTypeKey | null {
-  return step.gameTypeKey !== null && isGameTypeKey(step.gameTypeKey)
-    ? step.gameTypeKey
-    : null;
-}
-
-/** A step's dart exercise kind, or `null` for a GAME step or a dartless one (Warm-Up). Resolved from the step's type *and* ruleset version, since a kind is composite wherever one type ships several rulesets. */
-function stepExerciseKind(step: StepDescriptor): DartExerciseKind | null {
-  return dartExerciseKindOf(step);
-}
-
-/**
- * A step's cache scope (`CacheScope`): keyed by the step, versioned by its
- * routine, resolving compute-site against the step's own game type, and
- * carrying its dart exercise kind for `step-result`'s chunk merge.
- */
-function stepScope(routineKey: string, step: StepDescriptor): CacheScope {
-  const scope: CacheScope = {
-    key: stepScopeKey(routineKey, step.stepKey),
-    gameTypeKey: stepGameType(step),
-    versionKey: routineScopeKey(routineKey),
-  };
-  const kind = stepExerciseKind(step);
-  if (kind !== null) scope.exerciseKind = kind;
-  return scope;
-}
-
-/**
- * A section's fetch parameters: the page range, except a section that is not
- * bucketable, which always reads as one un-bucketed request over the whole
- * range.
- */
-function sectionParams(
-  meta: SectionMeta | RoutineSectionMeta,
-  range: StatsRange,
-): StatsRange {
-  if (!meta.bucketable) {
-    return { from: range.from, to: range.to, bucket: "none" };
-  }
-  return { ...range };
-}
-
-function cacheQuery(params: StatsRange): StatsCacheQuery {
-  return { ...params, ...ROUTINE_CACHE_PARAMS };
-}
-
-/** `routine-volume` buckets summed; seconds arrive whole on the wire and convert to minutes only here. */
-function routineVolumeTotals(buckets: SeriesBucket<RoutineVolumeMetrics>[]) {
-  let runs = 0;
-  let seconds = 0;
-  let darts = 0;
-  let shortest: number | null = null;
-  let longest: number | null = null;
-  for (const { metrics } of buckets) {
-    runs += metrics.runs;
-    seconds += metrics.durationSeconds;
-    darts += metrics.darts;
-    shortest = Math.min(shortest ?? Infinity, metrics.minDurationSeconds);
-    longest = Math.max(longest ?? -Infinity, metrics.maxDurationSeconds);
-  }
-  return {
-    runs,
-    minutes: minutes(seconds),
-    shortestMinutes: shortest === null ? null : minutes(shortest),
-    longestMinutes: longest === null ? null : minutes(longest),
-    darts,
-  };
-}
-
-/** `routine-completion`'s three run counts, summed across every loaded bucket. */
-function routineCompletionTotals(
-  buckets: SeriesBucket<RoutineCompletionMetrics>[],
-) {
-  return buckets.reduce(
-    (totals, { metrics }) => ({
-      completed: totals.completed + metrics.completed,
-      abandoned: totals.abandoned + metrics.abandoned,
-      neverStarted: totals.neverStarted + metrics.neverStarted,
-    }),
-    { completed: 0, abandoned: 0, neverStarted: 0 },
-  );
-}
-
-/** The abandon-point distribution: abandoned runs per steps-completed count, summed across buckets, fewest steps first. */
-function abandonPoints(
-  buckets: SeriesBucket<RoutineCompletionMetrics>[],
-): { steps: number; runs: number }[] {
-  const totals = new Map<number, number>();
-  for (const { metrics } of buckets) {
-    for (const [key, runs] of Object.entries(metrics.stepsCompletedAtAbandon)) {
-      const steps = Number(key);
-      totals.set(steps, (totals.get(steps) ?? 0) + runs);
-    }
-  }
-  return Array.from(totals.entries())
-    .sort(([a], [b]) => a - b)
-    .map(([steps, runs]) => ({ steps, runs }));
-}
-
-/** `step-volume` buckets summed, seconds converted to minutes for display. */
-function stepVolumeTotals(buckets: SeriesBucket<StepVolumeMetrics>[]) {
-  let sessions = 0;
-  let seconds = 0;
-  let darts = 0;
-  for (const { metrics } of buckets) {
-    sessions += metrics.sessions;
-    seconds += metrics.durationSeconds;
-    darts += metrics.darts;
-  }
-  return { sessions, minutes: minutes(seconds), darts };
-}
-
-/** `step-result` buckets merged under the kind's own spec, exactly as the cache merges its chunks; every metric zero and both extremes `null` without a bucket. */
-function stepResultTotals(
-  kind: DartExerciseKind,
-  buckets: SeriesBucket<StepResultMetric>[],
-): StepResultMetric {
-  const spec = STEP_METRIC_SPECS[kind];
-  const empty: StepResultMetric = {
-    metrics: Object.fromEntries(
-      Object.entries(spec.metrics)
-        .filter(([, kind]) => kind !== "min")
-        .map(([key]) => [key, 0]),
-    ),
-    headlineMin: null,
-    headlineMax: null,
-    sessions: 0,
-    skippedSessions: 0,
-  };
-  const results = buckets.map((bucket) => bucket.metrics);
-  if (results.length === 0) return empty;
-  return results.reduce((a, b) => mergeStepResult(spec, a, b));
-}
 
 /**
  * The `/statistics` Routines tab's state (`10-Statistics/00-Overview.md`
@@ -266,16 +58,16 @@ function stepResultTotals(
  * is shown (`x-init` is forbidden repo-wide).
  */
 export function routineStatsStore() {
-  return {
+  const state = {
     routines: [] as TrainedRoutine[],
     routineKey: null as string | null,
-    header: null as RoutineHeader | null,
+    header: null as RoutineHeaderSchemaData | null,
     stepKey: null as string | null,
     showEarlierSteps: false,
-    range: defaultRange() as StatsRange,
-    routineSections: {} as Partial<Record<RoutineSectionId, SeriesView>>,
-    stepSections: {} as Record<string, SeriesView>,
-    stepSessions: [] as StepSession[],
+    range: defaultRange() as RoutineStatsRange,
+    routineSections: {} as Partial<Record<RoutineSectionId, RoutineSeriesView>>,
+    stepSections: {} as Record<string, RoutineSeriesView>,
+    stepSessions: [] as RoutineStepSession[],
     nextCursor: null as string | null,
     loading: false,
     error: null as string | null,
@@ -346,49 +138,17 @@ export function routineStatsStore() {
           routineScopeKey(routineKey),
           header.dataVersion,
         );
-        const sections = await this.readRoutineSections(routineKey);
+        const sections = await readRoutineSections(routineKey, this.range);
         if (!this.isSelected(routineKey)) return;
         this.header = header;
         this.routineSections = sections;
-        const first =
-          header.steps.find((step) => step.stepKey === stepKey) ??
-          header.steps.find((step) => step.current) ??
-          header.steps[0];
+        const first = openingStep(header.steps, stepKey);
         if (first !== undefined) await this.selectStep(first.stepKey);
       } catch {
         if (this.isSelected(routineKey)) this.error = LOAD_ERROR;
       } finally {
         if (this.isSelected(routineKey)) this.loading = false;
       }
-    },
-
-    async readRoutineSections(
-      routineKey: string,
-    ): Promise<Partial<Record<RoutineSectionId, SeriesView>>> {
-      const scope: CacheScope = {
-        key: routineScopeKey(routineKey),
-        gameTypeKey: null,
-        versionKey: routineScopeKey(routineKey),
-      };
-      const metas = sectionsForRoutine();
-      const results = await Promise.all(
-        metas.map((meta) =>
-          readSection<unknown>(
-            CACHE_PLAYER_ID,
-            scope,
-            meta,
-            cacheQuery(this.range),
-            (span) =>
-              fetchRoutineSection(routineKey, meta.id, {
-                ...this.range,
-                ...span,
-              }) as Promise<CachedSeries<unknown>>,
-          ),
-        ),
-      );
-      return Object.fromEntries(
-        metas.map((meta, index) => [meta.id, results[index]]),
-      );
     },
 
     resetStep() {
@@ -409,8 +169,8 @@ export function routineStatsStore() {
       this.error = null;
       try {
         const [sections, page] = await Promise.all([
-          this.readStepSections(routineKey, step),
-          this.readStepSessionPage(routineKey, stepKey, undefined),
+          readStepSections(routineKey, step, this.range),
+          readStepSessionPage(routineKey, stepKey, this.range),
         ]);
         if (!this.isSelected(routineKey, stepKey)) return;
         this.stepSections = sections;
@@ -423,66 +183,16 @@ export function routineStatsStore() {
       }
     },
 
-    async readStepSections(
-      routineKey: string,
-      step: StepDescriptor,
-    ): Promise<Record<string, SeriesView>> {
-      const scope = stepScope(routineKey, step);
-      const { sections } = sectionsForStep({
-        exerciseTypeKey: step.exerciseTypeKey,
-        exerciseRulesetVersionKey: step.exerciseRulesetVersionKey,
-        gameTypeKey: scope.gameTypeKey,
-      });
-      const results = await Promise.all(
-        sections.map((meta: SectionMeta | RoutineSectionMeta) => {
-          const params = sectionParams(meta, this.range);
-          return readSection<unknown>(
-            CACHE_PLAYER_ID,
-            scope,
-            meta,
-            cacheQuery(params),
-            (span) =>
-              fetchRoutineStepSection(routineKey, step.stepKey, meta.id, {
-                ...params,
-                ...span,
-              }) as Promise<CachedSeries<unknown>>,
-          );
-        }),
-      );
-      return Object.fromEntries(
-        sections.map((meta, index) => [meta.id, results[index]]),
-      );
-    },
-
-    readStepSessionPage(
-      routineKey: string,
-      stepKey: string,
-      cursor: string | undefined,
-    ) {
-      return readSessionPage<StepSession>(
-        CACHE_PLAYER_ID,
-        stepScopeKey(routineKey, stepKey),
-        { ...cacheQuery(this.range), cursor },
-        () =>
-          fetchRoutineStepSessions(routineKey, stepKey, {
-            from: this.range.from,
-            to: this.range.to,
-            limit: STEP_SESSION_LIMIT,
-            cursor,
-          }),
-        routineScopeKey(routineKey),
-      );
-    },
-
     async loadMoreStepSessions() {
       const { routineKey, stepKey, nextCursor } = this;
       if (routineKey === null || stepKey === null || nextCursor === null) {
         return;
       }
       try {
-        const page = await this.readStepSessionPage(
+        const page = await readStepSessionPage(
           routineKey,
           stepKey,
+          this.range,
           nextCursor,
         );
         if (!this.isSelected(routineKey, stepKey)) return;
@@ -493,137 +203,12 @@ export function routineStatsStore() {
       }
     },
 
-    /** Steps the latest run's snapshot holds (the descriptor's server-computed `current`), in header order. */
-    get currentSteps(): StepDescriptor[] {
-      return (this.header?.steps ?? []).filter((step) => step.current);
-    },
-
-    /** Every earlier version of a step, in header order. */
-    get earlierSteps(): StepDescriptor[] {
-      return (this.header?.steps ?? []).filter((step) => !step.current);
-    },
-
-    /** `earlierSteps` once the collapsed "Earlier versions" group is open, otherwise none. */
-    get shownEarlierSteps(): StepDescriptor[] {
-      return this.showEarlierSteps ? this.earlierSteps : [];
-    },
-
-    get selectedStep(): StepDescriptor | null {
-      return (
-        this.header?.steps.find((step) => step.stepKey === this.stepKey) ?? null
-      );
-    },
-
-    /** Which cards the selected step shows: its game's own sections, a dart exercise's step result and volume, or volume alone. */
-    get stepKind(): "game" | "exercise" | "dartless" | null {
-      const step = this.selectedStep;
-      if (step === null) return null;
-      if (stepGameType(step) !== null) return "game";
-      return this.selectedExerciseKind === null ? "dartless" : "exercise";
-    },
-
-    /** `Step n · <adapter headerLabel>` naming a step in the stats selector; the raw exercise type when no adapter matches. */
-    stepLabel(step: StepDescriptor): string {
-      const adapter = resolveStepAdapter(
-        stepAdapterKey({
-          exerciseTypeKey: step.exerciseTypeKey,
-          exerciseRulesetVersionKey: step.exerciseRulesetVersionKey,
-          gameRulesetVersionKey: step.rulesetVersionKey,
-        }),
-      );
-      return `Step ${step.sequenceNumber} · ${adapter?.headerLabel ?? step.exerciseTypeKey}`;
-    },
-
-    /** A step row's detail: its session count, configured minutes when the snapshot sets a duration, and last run date — what tells two versions sharing one `stepLabel` apart. */
-    stepDetail(step: StepDescriptor): string {
-      const parts = [
-        `${step.sessionCount} ${step.sessionCount === 1 ? "session" : "sessions"}`,
-      ];
-      if (step.durationSeconds !== null) {
-        parts.push(`${minutes(step.durationSeconds)} min`);
-      }
-      parts.push(`last run ${new Date(step.lastSeenAt).toLocaleDateString()}`);
-      return parts.join(" · ");
-    },
-
-    metricLabel(key: string): string {
-      return STEP_METRIC_LABELS[key] ?? sentenceCaseKey(key);
-    },
-
-    get routineVolumeTotals() {
-      const view = this.routineSections["routine-volume"];
-      if (!view) return null;
-      return routineVolumeTotals(bucketsOf<RoutineVolumeMetrics>(view));
-    },
-
-    get routineCompletionTotals() {
-      const view = this.routineSections["routine-completion"];
-      if (!view) return null;
-      return routineCompletionTotals(bucketsOf<RoutineCompletionMetrics>(view));
-    },
-
-    get abandonPoints(): { steps: number; runs: number }[] {
-      return abandonPoints(
-        bucketsOf<RoutineCompletionMetrics>(
-          this.routineSections["routine-completion"],
-        ),
-      );
-    },
-
-    get stepVolumeTotals() {
-      const view = this.stepSections["step-volume"];
-      if (!view) return null;
-      return stepVolumeTotals(bucketsOf<StepVolumeMetrics>(view));
-    },
-
-    /** The selected step's dart exercise kind, `null` for a GAME or dartless step. */
-    get selectedExerciseKind(): DartExerciseKind | null {
-      const step = this.selectedStep;
-      return step === null ? null : stepExerciseKind(step);
-    },
-
-    get stepResultTotals(): StepResultMetric | null {
-      const kind = this.selectedExerciseKind;
-      const view = this.stepSections["step-result"];
-      if (kind === null || !view) return null;
-      return stepResultTotals(kind, bucketsOf<StepResultMetric>(view));
-    },
-
-    /** Each of the kind's `STEP_METRIC_SPECS.rates` pairs divided out; `rate` is `null` over a zero denominator. */
-    get stepRates(): {
-      numerator: string;
-      denominator: string;
-      rate: number | null;
-    }[] {
-      const totals = this.stepResultTotals;
-      const kind = this.selectedExerciseKind;
-      if (totals === null || kind === null) return [];
-      return STEP_METRIC_SPECS[kind].rates.map(([numerator, denominator]) => {
-        const over = totals.metrics[denominator] ?? 0;
-        return {
-          numerator,
-          denominator,
-          rate: over === 0 ? null : (totals.metrics[numerator] ?? 0) / over,
-        };
-      });
-    },
-
-    /** The kind's headline metric: its merged total and the best single session, read off the extreme `direction` names. */
-    get stepHeadline(): {
-      key: string;
-      total: number | null;
-      personalBest: number | null;
-    } | null {
-      const totals = this.stepResultTotals;
-      const kind = this.selectedExerciseKind;
-      if (totals === null || kind === null) return null;
-      const spec = STEP_METRIC_SPECS[kind];
-      return {
-        key: spec.headline,
-        total: totals.metrics[spec.headline] ?? null,
-        personalBest:
-          spec.direction === "higher" ? totals.headlineMax : totals.headlineMin,
-      };
-    },
+    stepLabel,
+    stepDetail,
+    metricLabel,
   };
+  return Object.defineProperties(
+    state,
+    Object.getOwnPropertyDescriptors(routineReadouts),
+  ) as typeof state & RoutineReadouts;
 }

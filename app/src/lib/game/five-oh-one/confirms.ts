@@ -1,4 +1,4 @@
-import { releaseHeldDart } from "@lib/game/play-lifecycle";
+import { releaseHeldDart } from "@lib/game/play-visit";
 import {
   confirmCheckout,
   restoreCheckoutScore,

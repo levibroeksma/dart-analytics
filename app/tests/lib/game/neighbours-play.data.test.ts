@@ -6,12 +6,12 @@ vi.mock("@client/api/sessions", () => ({
   fetchActiveSessions: vi.fn(),
   createSession: vi.fn(),
 }));
-vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@lib/game/play-lifecycle")>()),
+vi.mock("@lib/game/play-visit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@lib/game/play-visit")>()),
   playCommitDart: vi.fn(),
 }));
 
-import { playCommitDart } from "@lib/game/play-lifecycle";
+import { playCommitDart } from "@lib/game/play-visit";
 import { neighboursPlay } from "@lib/game/neighbours-play.data";
 import { NeighboursEngine } from "@modules/game/neighbours.engine.module";
 import type {

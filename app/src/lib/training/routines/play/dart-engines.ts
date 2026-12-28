@@ -1,4 +1,4 @@
-import { armHiddenTimer, clearHiddenTimer } from "@lib/game/play-lifecycle";
+import { armHiddenTimer, clearHiddenTimer } from "@lib/game/play-visit";
 import type { DartObservation } from "@modules/types";
 import type { DartEngineSlot, RoutinePlayContext } from "@lib/types";
 

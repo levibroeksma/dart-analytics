@@ -169,7 +169,7 @@ function turnsOf(
  * `/api/statistics/overview` response -- every card on `/statistics`, not
  * just Checkout %.
  *
- * Exported for `derived-aims.module.ts`'s `sessionSteps`, which decodes a
+ * Exported for `session-steps.module.ts`'s `sessionSteps`, which decodes a
  * Singles/Shanghai/Around the Clock/Bob's 27 snapshot the same way (phase-4
  * decision 3) -- the one place this decode-or-null rule is implemented.
  */
@@ -224,9 +224,9 @@ function soloSeat(participantRef: string): SeatFact {
  * GAME step stores its step configuration with no `seats` (`startGameStep`),
  * and so do historical sessions. 121 and TUOD fold their seat list to derive
  * each visit's opening remaining/target, so a solo seat is synthesised for
- * the owner (`sideKey` `"A"`, as `session.service.ts` seats a solo
+ * the owner (`sideKey` `"A"`, as `session/create.ts` seats a solo
  * participant) -- the fold is per seat over the owner's own turns, so no
- * other seat can change it, the same stand-in `derived-aims.module.ts` uses.
+ * other seat can change it, the same stand-in `session-steps.module.ts` uses.
  *
  * The first row's `participantId` is taken as *the* participant, which is
  * sound for two reasons neither of which is visible from this module:

@@ -6,7 +6,7 @@ import {
   missSector,
   radialClass,
 } from "@modules/stats/sections/miss-direction.module";
-import { sessionSteps } from "@modules/stats/derived-aims.module";
+import { sessionSteps } from "@modules/stats/session-steps.module";
 import {
   BOARD_RADII_MM,
   zoneCentroid,

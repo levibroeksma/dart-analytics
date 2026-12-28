@@ -25,14 +25,13 @@ exports[`replayStore shape > keeps its keys, in order 1`] = `
   "derivedAvailable get",
   "errorMessage get",
   "participantName()",
-  "cellsOf()",
+  "seatSummaries get",
+  "sessionLine get",
   "turnView()",
   "selectedTurn get",
   "turnBars get",
   "averageBarPercent get",
-  "seatSummaries get",
   "heatStamps get",
-  "sessionLine get",
   "selectedMarkers get",
 ]
 `;

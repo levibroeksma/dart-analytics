@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { UpdateSessionRequest } from "@routes/types";
-import { updateSessionStatus } from "@services/session.service";
+import { updateSessionStatus } from "@services/session/status";
 import { ok, fail } from "@server/envelope";
 import { parseAndValidateBody } from "@server/parse-json-body";
 

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   activeTargetOf,
-  AroundTheClockEngine,
-  aroundTheClockV5EngineFactory,
   rulesOf,
   targetsCleared,
+} from "@modules/game/around-the-clock-rules.module";
+import {
+  AroundTheClockEngine,
+  aroundTheClockV5EngineFactory,
 } from "@modules/game/around-the-clock.engine.module";
 import {
   BOARD_ORDER,

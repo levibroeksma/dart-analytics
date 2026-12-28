@@ -1,12 +1,14 @@
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { accuracyDisplay } from "@lib/game/play-visit-stats";
 import { targetAt } from "@modules/game/board-progression.module";
 import {
   applyAroundTheClockDart,
-  initialAroundTheClockState,
   isClockHit,
+} from "@modules/game/around-the-clock-dart.module";
+import {
+  initialAroundTheClockState,
   rulesOf,
-} from "@modules/game/around-the-clock.engine.module";
+} from "@modules/game/around-the-clock-rules.module";
 import type { AroundTheClockEngineConfig } from "@lib/types";
 import type { DartFact, DartObservation, TurnFact } from "@modules/types";
 import type { AroundTheClockPreviewSegment } from "./types";

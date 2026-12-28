@@ -7,13 +7,12 @@ import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { matchWinnerName } from "@lib/game/match-result-text";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
-  playCommitDart,
-  playPreviewSegments,
   playUploadAndCompleteSession,
   replayedVersion,
   resumePlayVersion,
   runPlayAgain,
 } from "@lib/game/play-lifecycle";
+import { playCommitDart, playPreviewSegments } from "@lib/game/play-visit";
 import type { RulesetVersionKey, Seated } from "@lib/types";
 import type { GameEngine } from "@modules/interfaces";
 import type {

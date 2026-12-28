@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { CreateSessionRequest } from "./types";
-import { createSession } from "@services/session.service";
+import { createSession } from "@services/session/create";
 import { ok, fail } from "@server/envelope";
 import { parseAndValidateBody } from "@server/parse-json-body";
 

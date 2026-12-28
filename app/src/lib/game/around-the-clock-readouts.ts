@@ -5,7 +5,7 @@ import { dartsInBed } from "@modules/game/track-policies";
 import {
   activeTargetOf,
   rulesOf,
-} from "@modules/game/around-the-clock.engine.module";
+} from "@modules/game/around-the-clock-rules.module";
 import type { AroundTheClockEngineConfig } from "@lib/types";
 import type { AroundTheClockSeatState, TurnFact } from "@modules/types";
 import type { AroundTheClockPlayContext } from "./types";

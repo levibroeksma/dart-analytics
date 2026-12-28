@@ -1,4 +1,4 @@
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import {
   replayVisits,
   targetHitCategory,

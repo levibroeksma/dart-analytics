@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/session.service", () => ({ updateSessionStatus: vi.fn() }));
+vi.mock("@services/session/status", () => ({ updateSessionStatus: vi.fn() }));
 
-import { updateSessionStatus } from "@services/session.service";
+import { updateSessionStatus } from "@services/session/status";
 import { PATCH } from "@routes/sessions/[sessionId]/index";
 
 function makeContext(body: unknown) {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { statisticsRoute } from "@server/statistics-route";
-import { getDoublesProgress } from "@services/statistics.service";
+import { getDoublesProgress } from "@services/statistics/skills";
 
 /** The owner's doubles across every routine (`00-Overview.md` §6); takes no query. */
 export const GET = statisticsRoute({

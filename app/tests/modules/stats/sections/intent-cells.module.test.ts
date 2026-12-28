@@ -8,7 +8,7 @@ import {
   isHit,
 } from "@modules/stats/sections/intent-cells.module";
 import { targetAccuracyBuckets } from "@modules/stats/sections/target-accuracy.module";
-import { sessionSteps } from "@modules/stats/derived-aims.module";
+import { sessionSteps } from "@modules/stats/session-steps.module";
 import { aceTargetFor } from "@modules/game/ace.engine.module";
 import { isHitOn } from "@modules/game/board-progression.module";
 import type {

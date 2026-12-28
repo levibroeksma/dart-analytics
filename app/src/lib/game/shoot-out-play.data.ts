@@ -16,7 +16,7 @@ import type {
   ShootOutPlayContext,
   ShootOutResultsSnapshot,
 } from "./types";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import {
   ShootOutEngine,
   foldShootOutState,

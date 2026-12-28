@@ -8,31 +8,39 @@ import {
 
 vi.mock("@lib/game/play-lifecycle", () => ({
   playInit: vi.fn(async () => {}),
+  playBack: vi.fn(async () => {}),
+  playAbandonAndExit: vi.fn(async () => {}),
+  playRetryReconciliation: vi.fn(async () => {}),
+}));
+vi.mock("@lib/game/play-visit", () => ({
   playCommitDart: vi.fn(async () => {}),
   playUndoVisit: vi.fn(),
   undoPastBot: vi.fn(() => false),
   playVisitMarkers: vi.fn(() => []),
-  playBack: vi.fn(async () => {}),
-  playAbandonAndExit: vi.fn(async () => {}),
-  playRetryReconciliation: vi.fn(async () => {}),
+  playToggleTimerPause: vi.fn(),
+}));
+vi.mock("@lib/game/play-bot-visit", () => ({
   playRunBotVisualBoardVisit: vi.fn(async () => {}),
   playBotQuickScoreVisit: vi.fn(async () => null),
-  playToggleTimerPause: vi.fn(),
 }));
 
 import {
+  playBotQuickScoreVisit,
+  playRunBotVisualBoardVisit,
+} from "@lib/game/play-bot-visit";
+import {
   playAbandonAndExit,
   playBack,
-  playBotQuickScoreVisit,
-  playCommitDart,
   playInit,
   playRetryReconciliation,
-  playRunBotVisualBoardVisit,
+} from "@lib/game/play-lifecycle";
+import {
+  playCommitDart,
   playToggleTimerPause,
   playUndoVisit,
   playVisitMarkers,
   undoPastBot,
-} from "@lib/game/play-lifecycle";
+} from "@lib/game/play-visit";
 import {
   activeSeatStateOf,
   boardPlayActions,

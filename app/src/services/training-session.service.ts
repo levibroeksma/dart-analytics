@@ -25,7 +25,7 @@ import {
   updateActivityStatusRecord,
 } from "@repositories/training-session.repository";
 import type { RoutineStepTemplateRow } from "@repositories/interfaces";
-import { isActiveSessionConflict } from "./session.service";
+import { isActiveSessionConflict } from "@services/session/active-guard";
 import { getExerciseRulesetValidator } from "./exercise-rulesets/registry";
 import { getRulesetValidator } from "./rulesets/registry";
 import {

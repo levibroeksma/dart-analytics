@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/skills", () => ({
   getSwitchingProgress: vi.fn(),
 }));
 
-import { getSwitchingProgress } from "@services/statistics.service";
+import { getSwitchingProgress } from "@services/statistics/skills";
 import { GET } from "@routes/statistics/skills/switching";
 import { SwitchingProgressResponse } from "@routes/types";
 import { SWITCHING } from "../../../lib/stats/skills/switching-fixture";

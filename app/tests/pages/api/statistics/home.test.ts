@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({ getHomeStats: vi.fn() }));
+vi.mock("@services/statistics/home", () => ({ getHomeStats: vi.fn() }));
 
-import { getHomeStats } from "@services/statistics.service";
+import { getHomeStats } from "@services/statistics/home";
 import { GET } from "@routes/statistics/home";
 
 const locals = {

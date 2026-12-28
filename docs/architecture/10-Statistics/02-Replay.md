@@ -184,8 +184,8 @@ rebuilding the ruleset's engine over the loaded facts (decision 8).
   engine instead, `getDartExerciseEngineFactory(exerciseRulesetVersionKey)`,
   over its own configuration (D372 decision 11). That engine reads no seat,
   so no seat is synthesized.
-- **Presenters** (`REPLAY_PRESENTERS`, `lib/stats/replay-presenters.ts`), one
-  per game type: `turn(step, snapshot)` gives a row's cells and
+- **Presenters** (`REPLAY_PRESENTERS`, `lib/stats/replay-presenters.ts`, the
+  presenters themselves in `lib/stats/replay-presenters/`), one per game type: `turn(step, snapshot)` gives a row's cells and
   `session(steps, snapshot)` the session line, where `step = { turn, before,
   after }` holds the states either side of the turn. Each reads state the way
   its game's `*-play.data.ts` does and never re-derives a rule:

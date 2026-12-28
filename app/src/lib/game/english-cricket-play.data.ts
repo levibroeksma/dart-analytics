@@ -5,7 +5,7 @@ import {
   storeFoldedState,
 } from "@lib/game/seat-race-play";
 import { englishCricketSeatResult } from "@lib/game/english-cricket-seats";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import { isEitherBull } from "@modules/game/board-progression.module";
 import type { EnglishCricketSeatState } from "@modules/types";

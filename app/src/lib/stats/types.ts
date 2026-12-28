@@ -6,22 +6,32 @@ import type {
   CheckoutPathMetrics,
   CheckoutRateMetrics,
   ConfusionMetrics,
+  DartExerciseKind,
   DoublePerformanceMetrics,
+  EliminationMetrics,
+  FivesMetrics,
   HeatmapMetrics,
+  HeatStamp,
   LadderProgressMetrics,
   LegStatsMetrics,
   LooseDartsMetrics,
-  EliminationMetrics,
-  FivesMetrics,
   MarksMetrics,
   MissDirectionMetrics,
   ScoringTrendMetrics,
   ShanghaiCountMetrics,
-  TrainingResultMetrics,
+  StepResultMetric,
   TargetAccuracyMetrics,
+  TrainingResultMetrics,
   TurnFact,
 } from "@modules/types";
-import type { GameTypeKey, SeatFact, StatsTag } from "@lib/types";
+import type {
+  ReplayPageSchemaData,
+  RoutineHeaderSchemaData,
+  RoutineSectionParams,
+  RoutineStepSessionListResponseData,
+} from "@client/api/types";
+import type { CachedSeries } from "@client/types";
+import type { BoardMarker, GameTypeKey, SeatFact, StatsTag } from "@lib/types";
 
 /** Phase-1 through phase-4 insight sections (`10-Statistics/01-Section-Catalog.md` §1). */
 export type SectionId =
@@ -423,3 +433,123 @@ export * from "./checkout/types";
 export * from "./marks/types";
 export * from "./elimination/types";
 export * from "./fives/types";
+
+/** The replayed session's header, as the replay route sends it on page 1. */
+export type LoadedReplayHeader = NonNullable<ReplayPageSchemaData["header"]>;
+
+/** One stored turn of a replay page. */
+export type LoadedReplayTurn = ReplayPageSchemaData["turns"][number];
+
+/** One stage of a replayed session. */
+export type LoadedReplayStage = LoadedReplayHeader["stages"][number];
+
+/** A routine or step section as the Routines tab holds it; `null` when it could not be read. */
+export type RoutineSeriesView = CachedSeries<unknown> | null;
+
+/** The Routines tab's date range and bucket size. */
+export type RoutineStatsRange = RoutineSectionParams & { bucket: Bucket };
+
+/** One step of a routine's statistics header. */
+export type RoutineStepDescriptor = RoutineHeaderSchemaData["steps"][number];
+
+/** One row of a step's session list. */
+export type RoutineStepSession =
+  RoutineStepSessionListResponseData["items"][number];
+
+/** Two step metrics divided out; `rate` is `null` over a zero denominator. */
+export type StepRate = {
+  numerator: string;
+  denominator: string;
+  rate: number | null;
+};
+
+/** A step's headline metric: its total and its best single session. */
+export type StepHeadline = {
+  key: string;
+  total: number | null;
+  personalBest: number | null;
+};
+
+/** The loaded data of an open replay: what `replayReadouts` reads. */
+export type ReplayState = {
+  header: LoadedReplayHeader | null;
+  turns: LoadedReplayTurn[];
+  nextCursor: string | null;
+  fold: ReplayFold | null;
+  error: ReplayLoadError | null;
+  selectedIndex: number | null;
+};
+
+/** What the replay page derives for the whole session. */
+export type ReplaySessionReadouts = {
+  caption(tz: string): string;
+  readonly presenter: ReplayPresenter | null;
+  readonly exerciseTitle: string | null;
+  readonly derivedAvailable: boolean;
+  readonly errorMessage: string;
+  participantName(participantId: string): string;
+  readonly seatSummaries: ReplaySeatSummary[];
+  readonly sessionLine: ReplaySessionLine | null;
+};
+
+/** What the replay page derives turn by turn. */
+export type ReplayTurnReadouts = {
+  turnView(index: number): ReplayTurnView;
+  readonly selectedTurn: ReplaySelectedTurn | null;
+  readonly turnBars: ReplayTurnBar[];
+  readonly averageBarPercent: number;
+  readonly heatStamps: HeatStamp[];
+  readonly selectedMarkers: BoardMarker[];
+};
+
+/** Everything the replay page derives from `ReplayState`. */
+export type ReplayReadouts = ReplaySessionReadouts & ReplayTurnReadouts;
+
+/** The loaded data of the Routines tab: what `routineReadouts` reads. */
+export type RoutineStatsState = {
+  header: RoutineHeaderSchemaData | null;
+  stepKey: string | null;
+  showEarlierSteps: boolean;
+  routineSections: Partial<Record<RoutineSectionId, RoutineSeriesView>>;
+  stepSections: Record<string, RoutineSeriesView>;
+};
+
+/** Everything the Routines tab derives from `RoutineStatsState`. */
+export type RoutineReadouts = {
+  readonly currentSteps: RoutineStepDescriptor[];
+  readonly earlierSteps: RoutineStepDescriptor[];
+  readonly shownEarlierSteps: RoutineStepDescriptor[];
+  readonly selectedStep: RoutineStepDescriptor | null;
+  readonly stepKind: "game" | "exercise" | "dartless" | null;
+  readonly routineVolumeTotals: RoutineVolumeTotals | null;
+  readonly routineCompletionTotals: RoutineCompletionTotals | null;
+  readonly abandonPoints: { steps: number; runs: number }[];
+  readonly stepVolumeTotals: StepVolumeTotals | null;
+  readonly selectedExerciseKind: DartExerciseKind | null;
+  readonly stepResultTotals: StepResultMetric | null;
+  readonly stepRates: StepRate[];
+  readonly stepHeadline: StepHeadline | null;
+};
+
+/** A routine's `routine-volume` buckets summed, in minutes for display. */
+export type RoutineVolumeTotals = {
+  runs: number;
+  minutes: number;
+  shortestMinutes: number | null;
+  longestMinutes: number | null;
+  darts: number;
+};
+
+/** A routine's run counts by how the run ended. */
+export type RoutineCompletionTotals = {
+  completed: number;
+  abandoned: number;
+  neverStarted: number;
+};
+
+/** A step's `step-volume` buckets summed, in minutes for display. */
+export type StepVolumeTotals = {
+  sessions: number;
+  minutes: number;
+  darts: number;
+};

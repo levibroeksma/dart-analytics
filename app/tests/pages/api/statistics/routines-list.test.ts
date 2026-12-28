@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/routines", () => ({
   listTrainedRoutines: vi.fn(),
 }));
 
-import { listTrainedRoutines } from "@services/statistics.service";
+import { listTrainedRoutines } from "@services/statistics/routines";
 import { GET } from "@routes/statistics/routines/index";
 import { TrainedRoutineListResponse } from "@routes/types";
 

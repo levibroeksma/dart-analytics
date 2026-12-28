@@ -1,5 +1,5 @@
 import { boardTargetLabel } from "@modules/game/board-progression.module";
-import { rulesOf } from "@modules/game/around-the-clock.engine.module";
+import { rulesOf } from "@modules/game/around-the-clock-rules.module";
 import type { AroundTheClockEngineConfig } from "@lib/types";
 import type { AroundTheClockSeatState, ClockTarget } from "@modules/types";
 

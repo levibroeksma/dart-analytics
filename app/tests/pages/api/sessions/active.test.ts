@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/session.service", () => ({ listActiveSessions: vi.fn() }));
+vi.mock("@services/session/lists", () => ({ listActiveSessions: vi.fn() }));
 
-import { listActiveSessions } from "@services/session.service";
+import { listActiveSessions } from "@services/session/lists";
 import { GET } from "@routes/sessions/active";
 
 describe("GET /api/sessions/active", () => {

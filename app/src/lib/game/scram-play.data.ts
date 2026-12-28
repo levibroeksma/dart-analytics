@@ -8,7 +8,7 @@ import {
 import { scramSeatResult, scramStandings } from "@lib/game/scram-seats";
 import type { ScramSeatState } from "@modules/types";
 import type { GamePreviewSegment, ScramPlayContext } from "./types";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import {
   ScramEngine,
   foldScramState,

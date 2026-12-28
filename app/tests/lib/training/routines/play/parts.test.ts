@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { checkoutReadouts } from "@lib/training/routines/play/checkout-readouts";
 import { closingReadouts } from "@lib/training/routines/play/closing-readouts";
 import { doublesReadouts } from "@lib/training/routines/play/doubles-readouts";
@@ -74,5 +74,30 @@ describe("the routine play screen's parts", () => {
       "undoVisit",
       "visitMarkers",
     ]);
+  });
+
+  it("show a visit again once it is undone or its step ends", async () => {
+    const hidden = () => ({ hiddenTurnKey: "t1", hiddenTimer: null });
+    const undone = {
+      ...hidden(),
+      activeDartEngine: () => ({ undo: vi.fn() }),
+    };
+    dartEngineMethods.undoVisit.call(undone as never);
+    expect(undone.hiddenTurnKey).toBeNull();
+
+    const ended = {
+      ...hidden(),
+      currentSessionId: "s1",
+      activityId: "a1",
+      training: {},
+      clearPause: vi.fn(),
+      uploadCurrentStepFacts: vi.fn(async () => {
+        throw new Error("offline");
+      }),
+      error: "",
+    };
+    await stepFinishMethods.completeCurrentStep.call(ended as never);
+    expect(ended.hiddenTurnKey).toBeNull();
+    expect(ended.error).not.toBe("");
   });
 });

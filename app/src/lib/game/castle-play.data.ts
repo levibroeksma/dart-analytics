@@ -2,17 +2,18 @@ import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
   numberBullMissBoardPlay,
   seatRaceResults,
+  storeFoldedState,
 } from "@lib/game/seat-race-play";
 import { CASTLE_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import { castleSeatResult } from "@lib/game/castle-seats";
 import {
-  playPreviewSegments,
   replayedVersion,
   seatNumbersPlayAgain,
 } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { seatNumbersSubtitle } from "@lib/game/play-subtitle";
 import type { CastleSnapshot, CastleV2Snapshot } from "@lib/types";
-import type { CastleSeatState, CastleState } from "@modules/types";
+import type { CastleSeatState } from "@modules/types";
 import type {
   CastlePlayContext,
   CastleResultsSnapshot,
@@ -35,12 +36,7 @@ type CastleLabel = "bricks" | "number" | "toWin";
 
 /** `castlePlay`'s seat readouts; each reads its instance through `this`. */
 const castlePlayReadouts = {
-  state(this: CastlePlayContext): CastleState | null {
-    const { configSnapshot, stages, turns } = this.$store.game;
-    return configSnapshot
-      ? foldCastleState({ stages, turns }, configSnapshot)
-      : null;
-  },
+  state: storeFoldedState(foldCastleState),
 
   /** Play-header subtitle: `YOU: 20 · GUEST: 19`; blank before config loads. */
   subtitle(this: CastlePlayContext): string {

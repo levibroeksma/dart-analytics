@@ -77,3 +77,10 @@ export type StepPanel =
 
 /** What a game step reports for the routine summary; its step key is the adapter's. */
 export type GameStepResult = Omit<RoutineStepSummary, "stepKey">;
+
+/** The keys a stored step or session carries that name the adapter it plays through. */
+export type StoredStepKeys = {
+  exerciseTypeKey: string;
+  exerciseRulesetVersionKey: string | null;
+  rulesetVersionKey: string | null;
+};

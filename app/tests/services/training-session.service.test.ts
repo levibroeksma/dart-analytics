@@ -1518,6 +1518,27 @@ describe("startTrainingStep", () => {
     });
   });
 
+  it("does not read any other insert failure as an active session", async () => {
+    vi.mocked(trainingRepo.findActivityConfiguration).mockResolvedValue(
+      SNAPSHOT as any,
+    );
+    vi.mocked(sessionRepo.findGameStatusId).mockResolvedValue(1);
+    vi.mocked(sessionRepo.findExerciseTypeId).mockResolvedValue("et-switching");
+    vi.mocked(sessionRepo.findExerciseRulesetVersionId).mockResolvedValue(
+      "erv-switching",
+    );
+    vi.mocked(sessionRepo.findCaptureModeId).mockResolvedValue(3);
+    vi.mocked(sessionRepo.findInputModeId).mockResolvedValue(4);
+    vi.mocked(sessionRepo.findParticipantTypeId).mockResolvedValue(2);
+    vi.mocked(sessionRepo.findPlayerDisplayName).mockResolvedValue("Levi");
+    const failure = { code: "23505", constraint: "uq_other" };
+    vi.mocked(sessionRepo.insertExerciseSessionRecord).mockRejectedValue(
+      failure,
+    );
+
+    await expect(startTrainingStep("p1", "act-1", 2)).rejects.toBe(failure);
+  });
+
   it("returns SESSION_ALREADY_ACTIVE when a non-game step hits the unique-active conflict", async () => {
     vi.mocked(trainingRepo.findActivityConfiguration).mockResolvedValue(
       SNAPSHOT as any,

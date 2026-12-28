@@ -1,5 +1,5 @@
 import { statisticsRoute } from "@server/statistics-route";
-import { getSessionReplay } from "@services/statistics.service";
+import { getSessionReplay } from "@services/statistics/replay";
 import { ReplayQuery, ReplaySessionIdParam } from "@routes/types";
 
 /**

@@ -10,11 +10,11 @@ import { matchWinnerName } from "@lib/game/match-result-text";
 import { killerSeatResult, outOrderNames } from "@lib/game/killer-seats";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
 import {
-  playPreviewSegments,
   playUploadAndCompleteSession,
   seatNumbersPlayAgain,
   resumeGameEngine,
 } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { seatNumbersSubtitle } from "@lib/game/play-subtitle";
 import type { RulesetVersionKey } from "@lib/types";
 import type { KillerState } from "@modules/types";

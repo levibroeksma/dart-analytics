@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sessionSteps } from "@modules/stats/derived-aims.module";
+import { sessionSteps } from "@modules/stats/session-steps.module";
 import { bobs27SurvivalBuckets } from "@modules/stats/sections/bobs27-survival.module";
 import type { DartFoldRow, DartObservation, DartZoneKey } from "@modules/types";
 

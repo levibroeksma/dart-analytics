@@ -6,6 +6,7 @@ import {
   maybeResumeCountdown,
   restartCountdown,
   startCountdown,
+  timedFoldedState,
 } from "@lib/game/play-countdown";
 import { SegmentTimer } from "@modules/ui/segment-timer.module";
 import type { CountdownGame, ExpirableEngine } from "@lib/types";
@@ -239,5 +240,32 @@ describe("restartCountdown", () => {
     expect(old.stop).not.toHaveBeenCalled();
     expect(ctx.timer).toBe(old);
     expect(ctx.$store.game.timerRemainingMs).toBeNull();
+  });
+});
+
+describe("timedFoldedState", () => {
+  const fold = vi.fn(
+    (_facts, config: { target: number }, expired: boolean) => ({
+      target: config.target,
+      expired,
+    }),
+  );
+  const state = timedFoldedState(fold);
+
+  it("is null before the config loads", () => {
+    const game = { stages: [], turns: [], configSnapshot: null };
+    expect(state.call({ $store: { game } })).toBeNull();
+  });
+
+  it("folds the store's own facts, unexpired until the store says so", () => {
+    const game = { stages: [], turns: [], configSnapshot: { target: 60 } };
+    expect(state.call({ $store: { game } })).toEqual({
+      target: 60,
+      expired: false,
+    });
+    expect(fold.mock.lastCall?.[0]).toEqual({ stages: [], turns: [] });
+    expect(
+      state.call({ $store: { game: { ...game, timerExpired: true } } }),
+    ).toEqual({ target: 60, expired: true });
   });
 });

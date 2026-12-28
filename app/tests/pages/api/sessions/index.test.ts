@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/session.service", () => ({ createSession: vi.fn() }));
+vi.mock("@services/session/create", () => ({ createSession: vi.fn() }));
 
-import { createSession } from "@services/session.service";
+import { createSession } from "@services/session/create";
 import { POST } from "@routes/sessions/index";
 
 function makeContext(body: unknown) {

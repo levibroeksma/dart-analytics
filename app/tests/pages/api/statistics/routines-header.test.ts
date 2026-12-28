@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/routines", () => ({
   getRoutineHeader: vi.fn(),
 }));
 
-import { getRoutineHeader } from "@services/statistics.service";
+import { getRoutineHeader } from "@services/statistics/routines";
 import { GET } from "@routes/statistics/routines/[routineKey]/index";
 import { RoutineHeaderSchema } from "@routes/types";
 import type { RoutineHeader } from "@services/types";

@@ -867,7 +867,7 @@ hand-written opt-out:
 
 `modules/game/checkout-bust.module.ts` owns the double-out bust/checkout rule shared by every X01-style ladder game: `resolveCheckoutAttempt(remainingBefore, scored, endedOnDouble)` returns `{ remainingAfter, checkedOut, busted }` for an overshoot, leaving exactly 1, or reaching exactly 0 without a double. 501, 121, and TUOD each call it and OR their own ruleset-specific escalation (121's final-visit unreachable-remainder rule, TUOD's odd-remainder-with-one-dart-left rule) onto its result rather than folding that escalation into the shared function (D240). `checkout-bust.module.ts` also exports `checkoutAttemptCount(turns)` (D242), counting failed checkout attempts from a completed VISUAL_BOARD turn log.
 
-`modules/game/double-attempt.module.ts` (D256) classifies whether each dart in a double-out session (501, TUOD, 121) was an eligible checkout-attempt dart and whether it hit or missed, from board hits alone -- no stored intent. A bounce-out or off-board dart is a miss, not an excluded dart, and so is any dart that busts the visit -- the bust test is evaluated before the reroute-exclusion rules, so no busting dart can read as a deliberate lay-up. At 50 remaining the inner single band is a missed bull, while the outer single band and the trebles there stay excluded as ordinary setup shots, and the unbanded `SINGLE` key keypad capture writes stays excluded because its band is unknowable. See `docs/superpowers/specs/2026-09-19-x01-checkout-percentage-design.md` for the full rule. <!-- 2026-09-19 --> `modules/game/checkout-visits.module.ts` is the single shared builder `five-oh-one-play.data.ts`, `tuod-play.data.ts`, and `one-twenty-one-play.data.ts` now call for this input (`CheckoutVisitDarts[]`, one entry per visit carrying the remaining score it opened against): 501 with a plain running-sum reduce over `totalScore` within a leg, TUOD/121 by refolding `turnsBeforeVisit` through their own already-exported `foldTuodState`/`foldOneTwentyOneState` -- the same "refold vs. plain reduce" choice documented two paragraphs down for `turnsBeforeVisit` itself. Replaced 501's leg-level `checkoutPercentage` and TUOD's round-level `attempts`/`successes`/`failures`, both of which measured legs/rounds, not darts; net-new for 121. The per-visit remaining for every X01 ladder is therefore built exactly once, in `checkout-visits.module.ts`, and consumed by both the live result modals (via the three `*-play.data.ts` files above) and the career statistics read (`statistics.service.ts`, via `modules/stats/x01-checkout-sessions.module.ts`'s `checkoutVisitsFromRows`), so the two can never disagree. <!-- 2026-09-19 -->
+`modules/game/double-attempt.module.ts` (D256) classifies whether each dart in a double-out session (501, TUOD, 121) was an eligible checkout-attempt dart and whether it hit or missed, from board hits alone -- no stored intent. A bounce-out or off-board dart is a miss, not an excluded dart, and so is any dart that busts the visit -- the bust test is evaluated before the reroute-exclusion rules, so no busting dart can read as a deliberate lay-up. At 50 remaining the inner single band is a missed bull, while the outer single band and the trebles there stay excluded as ordinary setup shots, and the unbanded `SINGLE` key keypad capture writes stays excluded because its band is unknowable. See `docs/superpowers/specs/2026-09-19-x01-checkout-percentage-design.md` for the full rule. <!-- 2026-09-19 --> `modules/game/checkout-visits.module.ts` is the single shared builder `five-oh-one-play.data.ts`, `tuod-play.data.ts`, and `one-twenty-one-play.data.ts` now call for this input (`CheckoutVisitDarts[]`, one entry per visit carrying the remaining score it opened against): 501 with a plain running-sum reduce over `totalScore` within a leg, TUOD/121 by refolding `turnsBeforeVisit` through their own already-exported `foldTuodState`/`foldOneTwentyOneState` -- the same "refold vs. plain reduce" choice documented two paragraphs down for `turnsBeforeVisit` itself. Replaced 501's leg-level `checkoutPercentage` and TUOD's round-level `attempts`/`successes`/`failures`, both of which measured legs/rounds, not darts; net-new for 121. The per-visit remaining for every X01 ladder is therefore built exactly once, in `checkout-visits.module.ts`, and consumed by both the live result modals (via the three `*-play.data.ts` files above) and the career statistics read (`services/statistics/overview.ts`, via `modules/stats/x01-checkout-sessions.module.ts`'s `checkoutVisitsFromRows`), so the two can never disagree. <!-- 2026-09-19 -->
 
 Resolving "the seat's state immediately before this visit" has two legitimate techniques, not one duplicated three times: `turnsBeforeVisit` (`turn-log.module.ts`) slices the log up to the visit and refolds it through the engine's own `foldXxxState`, for when the caller needs the seat's whole derived state (the game shell's `closedVisitTotal`, which 121 settles a board visit from, 2026-10-28; Checkout kernel's `foldCheckoutSeats`); a plain `.filter().reduce()` over `totalScore` is used instead when only a running total is needed and a full state fold would be wasted work (501's `remainingBeforeVisit`). Pick whichever the caller actually needs — do not force a scalar-only case through a full-state fold, or vice versa (D241).
 
@@ -920,7 +920,7 @@ per-ruleset reimplementation.
 ```
 commitDart
     ↓
-playCommitDart (play-lifecycle.ts) — uniform 1500ms reveal-then-clear
+playCommitDart (play-visit.ts) — uniform 1500ms reveal-then-clear
 timer, regardless of input mode
     ↓
 hiddenTurnKey
@@ -932,7 +932,7 @@ VisitPreview.astro
 
 ## Application
 
-- Timer duration and the hidden/empty gate live once in `play-lifecycle.ts`
+- Timer duration and the hidden/empty gate live once in `play-visit.ts`
   (`playCommitDart`, `playPreviewSegments`). A new per-dart game mode
   supplies only a `classify(dart, index) => "hit" | "miss"` callback — never
   its own timer or its own 3-empty-placeholder gate.
@@ -963,7 +963,7 @@ VisitPreview.astro
 
 ## Rule
 
-Detail lives in `app/src/lib/game/play-lifecycle.ts` and
+Detail lives in `app/src/lib/game/play-visit.ts` and
 `07-Frontend/04-Modules-And-OOP.md`.
 
 ---
