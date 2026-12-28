@@ -3,8 +3,9 @@ import {
   doublesPathTargetLabel,
   doublesPathPreviewSegments,
   doublesPathObservation,
+  isIntendedHit,
 } from "@lib/game/doubles-path-play";
-import type { BoardTarget, TurnFact } from "@modules/types";
+import type { BoardTarget, DartFact, TurnFact } from "@modules/types";
 
 const NUMBER_TARGET: BoardTarget = { kind: "NUMBER", number: 5 };
 const BULL_TARGET: BoardTarget = { kind: "BULL" };
@@ -180,5 +181,17 @@ describe("doublesPathPreviewSegments", () => {
       { status: "miss" },
       { status: "hit" },
     ]);
+  });
+});
+
+describe("isIntendedHit", () => {
+  const aimed = { intendedTargetNumber: 16, intendedZoneKey: "DOUBLE" };
+  const lands = (hitTargetNumber: number, hitZoneKey: string) =>
+    isIntendedHit({ ...aimed, hitTargetNumber, hitZoneKey } as DartFact);
+
+  it("needs both the number and the ring it aimed at", () => {
+    expect(lands(16, "DOUBLE")).toBe(true);
+    expect(lands(16, "OUTER_SINGLE")).toBe(false);
+    expect(lands(8, "DOUBLE")).toBe(false);
   });
 });

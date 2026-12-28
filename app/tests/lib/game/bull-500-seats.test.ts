@@ -2,7 +2,10 @@ import { describe, it, expect } from "vitest";
 import {
   bull500BestRunLabel,
   bull500LastVisitLabel,
+  bull500PreviewSegments,
+  bull500ResultsTitle,
   bull500SeatResult,
+  bull500Subtitle,
   bull500UsefulUnlock,
   bull500UsefulUnlockRate,
 } from "@lib/game/bull-500-seats";
@@ -128,5 +131,47 @@ describe("bull500SeatResult", () => {
       runs: 2,
       bestRun: "7 visits",
     });
+  });
+});
+
+describe("bull500PreviewSegments", () => {
+  it("hits on a bull or a live number", () => {
+    const turns = [visit([bull, s20, s5])];
+    const statuses = bull500PreviewSegments(turns, null, [20]).map(
+      (segment) => segment.status,
+    );
+    expect(statuses).toEqual(["hit", "hit", "miss"]);
+  });
+});
+
+describe("bull500Subtitle", () => {
+  const rules = { target: 500, liveNumbers: [20] };
+
+  it("names the live segment and the target of an untimed game", () => {
+    expect(bull500Subtitle(rules, undefined)).toBe(
+      "Bull, then 20s · First to 500",
+    );
+    expect(
+      bull500Subtitle({ target: 300, liveNumbers: [20, 19] }, undefined),
+    ).toBe("Bull, then 20/19 · First to 300");
+  });
+
+  it("names the run and the best one of a timed session", () => {
+    const run = { run: 1, completed: 0, bestVisits: null, bestTotal: 0 };
+    expect(bull500Subtitle(rules, run)).toBe("Run 1 · First to 500");
+    expect(
+      bull500Subtitle(rules, { ...run, run: 2, completed: 1, bestVisits: 9 }),
+    ).toBe("Run 2 · Best 9 visits");
+  });
+});
+
+describe("bull500ResultsTitle", () => {
+  it("counts a timed session's runs, else the visits to the target", () => {
+    expect(bull500ResultsTitle({ runs: 1, visits: 9 }, 500)).toBe(
+      "Time: 1 run completed",
+    );
+    expect(bull500ResultsTitle({ runs: null, visits: 9 }, 500)).toBe(
+      "500 in 9 visits",
+    );
   });
 });

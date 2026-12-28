@@ -39,9 +39,6 @@ exports[`shanghaiPlay shape > keeps its keys, in order 1`] = `
   "recordDart()",
   "commitDart()",
   "undoVisit()",
-  "botThrowing",
-  "botFlight",
-  "maybeRunBotVisit()",
   "back()",
   "retryReconciliation()",
   "abandonAndExit()",
@@ -52,6 +49,10 @@ exports[`shanghaiPlay shape > keeps its keys, in order 1`] = `
   "remainingLabel()",
   "finishIfExpired()",
   "state()",
+  "playAgain()",
+  "botThrowing",
+  "botFlight",
+  "maybeRunBotVisit()",
   "subtitle()",
   "currentTargetLabelFor()",
   "currentTargetLabel()",
@@ -66,6 +67,5 @@ exports[`shanghaiPlay shape > keeps its keys, in order 1`] = `
   "recordTap()",
   "uploadAndCompleteSession()",
   "resultsTitle()",
-  "playAgain()",
 ]
 `;

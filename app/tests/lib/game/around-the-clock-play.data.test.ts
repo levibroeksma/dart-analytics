@@ -1682,6 +1682,20 @@ describe("around-the-clock recordTap ring mapping", () => {
   });
 });
 
+describe("aroundTheClockPlay playAgain", () => {
+  it.each([null, "TUOD_V1"])(
+    "starts no session for a version this page does not serve (%s)",
+    async (rulesetVersionKey) => {
+      vi.mocked(createSession).mockClear();
+      const game = { rulesetVersionKey, configSnapshot: {}, templateRef: "t" };
+      const page = Object.assign(aroundTheClockPlay(), { $store: { game } });
+      await page.playAgain.call(page as never);
+      expect(createSession).not.toHaveBeenCalled();
+      expect(page.playAgainLoading).toBe(false);
+    },
+  );
+});
+
 describe("aroundTheClockPlay shape", () => {
   it("keeps its keys, in order", () => {
     expect(shapeOf(aroundTheClockPlay())).toMatchSnapshot();

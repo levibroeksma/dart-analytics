@@ -9,7 +9,7 @@
     "mi_average": {
       "dir": "min",
       "margin": 0.2,
-      "now": 90.9,
+      "now": 90.6,
       "target": 91.0
     },
     "mi_lowest_file": {
@@ -19,7 +19,7 @@
     },
     "large_functions_src": {
       "dir": "max",
-      "now": 44,
+      "now": 43,
       "target": 20
     },
     "large_test_bodies": {
@@ -39,7 +39,7 @@
     },
     "dup_pct_semantic": {
       "dir": "max",
-      "now": 14.8,
+      "now": 14.3,
       "target": 12.0
     }
   },
@@ -53,18 +53,10 @@
       "src/lib/client/alpine/register-stores.ts": 84.1,
       "src/lib/client/alpine/register-ui-data.ts": 83.1,
       "src/lib/game/ace-play.data.ts": 84.4,
-      "src/lib/game/around-the-clock-labels.ts": 84.0,
-      "src/lib/game/around-the-clock-play.data.ts": 80.3,
-      "src/lib/game/baseball-play.data.ts": 82.5,
       "src/lib/game/battleship-darts-play.data.ts": 83.9,
-      "src/lib/game/bobs27-play.data.ts": 83.5,
       "src/lib/game/bowling-darts-play.data.ts": 83.1,
       "src/lib/game/bowls-darts-play.data.ts": 83.3,
-      "src/lib/game/bull-500-play.data.ts": 81.9,
-      "src/lib/game/doubles-training-play.data.ts": 80.9,
       "src/lib/game/english-cricket-play.data.ts": 84.8,
-      "src/lib/game/five-oh-one-match.ts": 80.7,
-      "src/lib/game/five-oh-one-play.data.ts": 80.9,
       "src/lib/game/follow-the-leader-play.data.ts": 80.7,
       "src/lib/game/football-darts-play.data.ts": 84.9,
       "src/lib/game/games-index.data.ts": 84.7,
@@ -81,8 +73,6 @@
       "src/lib/game/prisoner-play.data.ts": 82.8,
       "src/lib/game/score-training-play.data.ts": 82.9,
       "src/lib/game/scram-play.data.ts": 83.6,
-      "src/lib/game/shanghai-play.data.ts": 82.9,
-      "src/lib/game/singles-training-play.data.ts": 82.1,
       "src/lib/game/snooker-darts-play.data.ts": 83.9,
       "src/lib/game/steeplechase-play.data.ts": 82.6,
       "src/lib/game/tennis-darts-play.data.ts": 81.1,

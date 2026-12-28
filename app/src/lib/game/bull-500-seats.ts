@@ -1,9 +1,12 @@
+import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
   BULL_500_DARTS_PER_VISIT,
   bull500Unlocked,
   bull500VisitPoints,
 } from "@modules/game/bull-500.engine.module";
-import type { Bull500SeatResult } from "@lib/types";
+import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
+import type { Bull500SeatResult, GamePreviewSegment } from "@lib/types";
 import type {
   Bull500SeatState,
   Bull500TimedRuns,
@@ -81,4 +84,42 @@ export function bull500LastVisitLabel(
   const points = bull500VisitPoints(last.darts, liveNumbers);
   if (points > 0) return `+${points}`;
   return bull500Unlocked(last.darts) ? "0" : "Locked";
+}
+
+/** The play subtitle: the target and the live segment; a timed session names its run and the best one so far. */
+export function bull500Subtitle(
+  { target, liveNumbers }: { target: number; liveNumbers: readonly number[] },
+  timed: Bull500TimedRuns | undefined,
+): string {
+  if (timed) {
+    const best = bull500BestRunLabel(timed, target);
+    return joinSubtitle([
+      `Run ${timed.run}`,
+      timed.completed > 0 ? `Best ${best}` : `First to ${target}`,
+    ]);
+  }
+  const live =
+    liveNumbers.length === 1 ? `${liveNumbers[0]}s` : liveNumbers.join("/");
+  return joinSubtitle([`Bull, then ${live}`, `First to ${target}`]);
+}
+
+/** The results title: the runs a timed session completed, else the visits it took. */
+export function bull500ResultsTitle(
+  seat: Pick<Bull500SeatResult, "runs" | "visits">,
+  target: number,
+): string {
+  if (seat.runs === null) return `${target} in ${seat.visits} visits`;
+  return `Time: ${seat.runs} ${seat.runs === 1 ? "run" : "runs"} completed`;
+}
+
+/** The open (or last) visit's darts: a bull or a live number is a hit. */
+export function bull500PreviewSegments(
+  turns: readonly TurnFact[],
+  hiddenTurnKey: string | null,
+  liveNumbers: readonly number[],
+): GamePreviewSegment[] {
+  const scoring = new Set<number | null>([BULL_TARGET_NUMBER, ...liveNumbers]);
+  return playPreviewSegments(turns, hiddenTurnKey, (dart) =>
+    scoring.has(dart.hitTargetNumber) ? "hit" : "miss",
+  );
 }

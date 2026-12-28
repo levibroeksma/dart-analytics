@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchWinnerName } from "@lib/game/match-result-text";
+import { matchWinnerName, timedRunsTitle } from "@lib/game/match-result-text";
 
 const SEATS = [
   { participantRef: "p1", sideKey: "A", displayName: "Levi" },
@@ -21,5 +21,13 @@ describe("matchWinnerName", () => {
 
   it("returns undefined when no seat matches the winning sideKey", () => {
     expect(matchWinnerName(SEATS, "C")).toBeUndefined();
+  });
+});
+
+describe("timedRunsTitle", () => {
+  it("counts the runs and names the target, and is null when untimed", () => {
+    expect(timedRunsTitle(1, "D16")).toBe("Time — 1 run, on D16");
+    expect(timedRunsTitle(0, "20")).toBe("Time — 0 runs, on 20");
+    expect(timedRunsTitle(undefined, undefined)).toBeNull();
   });
 });

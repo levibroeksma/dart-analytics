@@ -15,6 +15,12 @@ export function hasClockLives(config: AroundTheClockEngineConfig): boolean {
   return "lives" in config && config.lives !== null;
 }
 
+/** Whether an untimed run without lives can end with a seat short of its path's end. */
+export function showsReachedRow(config: AroundTheClockEngineConfig): boolean {
+  const { gameOver, race, bedRule } = rulesOf(config);
+  return Boolean(gameOver || race || bedRule);
+}
+
 /** The name of the game a snapshot plays: its variant, or Nine Lives when lives are on. */
 export function clockTitle(config: AroundTheClockEngineConfig): string {
   if (hasClockLives(config)) return "Nine Lives";
@@ -26,12 +32,12 @@ export function clockTitle(config: AroundTheClockEngineConfig): string {
 /** Whether the seat is in its Three in a Bed tiebreak: it cleared the path and the match goes on. */
 function isBedTiebreak(
   config: AroundTheClockEngineConfig,
-  seat: Pick<AroundTheClockSeatState, "status"> | null | undefined,
+  seat: Pick<AroundTheClockSeatState, "status">,
 ): boolean {
   return (
     rulesOf(config).bedRule !== undefined &&
     config.seats.length > 1 &&
-    seat?.status === "COMPLETE"
+    seat.status === "COMPLETE"
   );
 }
 
@@ -43,6 +49,13 @@ function pathSpan(path: readonly ClockTarget[]): string {
   return `${labels[0]} → ${labels.at(-1)}`;
 }
 
+/** Where a seat stands before the state holds it. */
+const PATH_START = {
+  targetIndex: 0,
+  laps: 0,
+  status: "IN_PROGRESS",
+} as const;
+
 /**
  * Where a seat stands, as subtitle parts: the lap and path ends of a clock
  * (`Lap 2`, `1 → 20`), the segment of a Car Rally course (`Segment 3 of 10`),
@@ -53,13 +66,14 @@ export function clockProgressParts(
   seat: AroundTheClockSeatState | null | undefined,
 ): string[] {
   const { path, hitsPerTarget } = rulesOf(config);
+  const at = seat ?? PATH_START;
   if (hitsPerTarget) {
-    const segment = Math.min((seat?.targetIndex ?? 0) + 1, path.length);
+    const segment = Math.min(at.targetIndex + 1, path.length);
     return [`Segment ${segment} of ${path.length}`];
   }
-  if (isBedTiebreak(config, seat)) return ["Tiebreak"];
+  if (isBedTiebreak(config, at)) return ["Tiebreak"];
   if ("variant" in config && config.variant !== "CLOCK") {
     return [pathSpan(path)];
   }
-  return [`Lap ${(seat?.laps ?? 0) + 1}`, pathSpan(path)];
+  return [`Lap ${at.laps + 1}`, pathSpan(path)];
 }

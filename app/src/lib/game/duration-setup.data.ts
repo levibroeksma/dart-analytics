@@ -26,6 +26,29 @@ function guested<TType extends string>(
   return ctx.guests.length > 0 || ctx.bot !== null;
 }
 
+/** The guest and bot fields of the picker: seating either one forces `rounds`. */
+function roundsWhenGuested<TType extends string>(rounds: TType) {
+  return {
+    addGuest(this: DurationSetupContext<TType>) {
+      if (addTypedGuest(this)) this.forceRoundsIfGuested();
+    },
+
+    addBot(this: DurationSetupContext<TType>) {
+      if (addBotOpponent(this)) this.forceRoundsIfGuested();
+    },
+
+    /**
+     * A 1v1 match needs a fixed round count both seats share, not a
+     * wall-clock timer running through alternating turns — see
+     * `2026-08-22-single-opponent-seat-remaining-engines-design.md`. Once a
+     * guest or bot is seated, TIMED (MINUTES) is locked back to ROUNDS.
+     */
+    forceRoundsIfGuested(this: DurationSetupContext<TType>) {
+      if (guested(this)) this.durationType = rounds;
+    },
+  };
+}
+
 /**
  * The duration picker Score Training and TUOD share: preset-backed ROUNDS and
  * timed modes, `fallback` when a preset carries no numeric `duration_value`,
@@ -90,23 +113,7 @@ export function durationSetupData<TType extends string>(options: {
         durationValueOf(this.presetForMode(type)) ?? fallback[type];
     },
 
-    addGuest(this: DurationSetupContext<TType>) {
-      if (addTypedGuest(this)) this.forceRoundsIfGuested();
-    },
-
-    addBot(this: DurationSetupContext<TType>) {
-      if (addBotOpponent(this)) this.forceRoundsIfGuested();
-    },
-
-    /**
-     * A 1v1 match needs a fixed round count both seats share, not a
-     * wall-clock timer running through alternating turns — see
-     * `2026-08-22-single-opponent-seat-remaining-engines-design.md`. Once a
-     * guest or bot is seated, TIMED (MINUTES) is locked back to ROUNDS.
-     */
-    forceRoundsIfGuested(this: DurationSetupContext<TType>) {
-      if (guested(this)) this.durationType = rounds;
-    },
+    ...roundsWhenGuested<TType>(rounds),
   };
 }
 

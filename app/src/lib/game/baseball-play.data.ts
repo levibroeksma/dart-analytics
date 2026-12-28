@@ -1,43 +1,33 @@
 import {
-  playScreenState,
-  boardPlayActions,
-  playScreenActions,
-  forActiveSeat,
-  seatStateFor,
   activeSeatStateOf,
-  resetTimerForPlayAgain,
-  timedPlayData,
+  seatLabelReadouts,
+  seatReadouts,
 } from "@lib/game/play-screen.data";
-import { playAgainStarterData } from "@lib/game/play-again-starter";
-import {
-  resumeTimedRun,
-  startTimedRun,
-  timedRunActions,
-} from "@lib/game/timed-run-play";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
   lastTurnSeatRound,
   ringTapObservation,
 } from "@lib/game/target-practice-play";
-import { matchWinnerName } from "@lib/game/match-result-text";
-import { accuracyDisplay } from "@lib/game/play-visit-stats";
+import {
+  baseballResultsTitle,
+  baseballSeatResult,
+  inningIndexOf,
+} from "@lib/game/baseball-results";
 import {
   playPreviewSegments,
   playUploadAndCompleteSession,
-  runPlayAgain,
-  resumeVersionedEngine,
-  variantsPlayAgain,
 } from "@lib/game/play-lifecycle";
-import type { RulesetVersionKey } from "@lib/types";
+import { targetTapActions } from "@lib/game/target-play";
+import { timedBoardPlay } from "@lib/game/timed-board-play";
+import type { BaseballSnapshot, BaseballV2Snapshot } from "@lib/types";
 import type {
   BaseballSeatState,
   BaseballState,
-  TurnFact,
+  BoardTarget,
 } from "@modules/types";
 import type {
   BaseballPlayContext,
   BaseballResultsSnapshot,
-  BaseballSeatResult,
   GamePreviewSegment,
 } from "./types";
 import {
@@ -45,82 +35,22 @@ import {
   BaseballEngine,
   bestGameOf,
   foldBaseballState,
-  sessionRunsOf,
 } from "@modules/game/baseball.engine.module";
 
-const GAME_TYPE_KEY = "BASEBALL";
-
-const RESUMABLE_RULESET_VERSIONS = new Set<RulesetVersionKey>([
-  "BASEBALL_V1",
-  "BASEBALL_V2",
-]);
-
 const NO_GAME = "—";
-
-/** The 0-indexed inning of a seat's `visitIndex`th visit; a timed session's next game starts over. */
-function inningIndexOf(visitIndex: number): number {
-  return visitIndex % BASEBALL_INNINGS;
-}
 
 /** The 1-indexed inning a seat is on, capped at 9 once the game ends. */
 function inningOf(seat: BaseballSeatState): number {
   return Math.min(seat.targetIndex + 1, BASEBALL_INNINGS);
 }
 
-/** One seat's results, its accuracy replayed from its own darts: dart i was thrown in the inning of visit floor(i / 3). */
-export function baseballSeatResult(
-  seat: BaseballSeatState,
-  turns: readonly TurnFact[],
-): BaseballSeatResult {
-  const darts = turns
-    .filter((turn) => turn.participantRef === seat.participantRef)
-    .flatMap((turn) => turn.darts);
-  const hits = darts.filter(
-    (dart, index) =>
-      dart.hitTargetNumber === inningIndexOf(Math.floor(index / 3)) + 1,
-  ).length;
-  const best = Math.max(...seat.runsPerInning);
-  return {
-    participantRef: seat.participantRef,
-    sideKey: seat.sideKey,
-    runs: seat.runs,
-    accuracy: accuracyDisplay(hits, darts.length),
-    bestInning: best > 0 ? seat.runsPerInning.indexOf(best) + 1 : null,
-    runsPerInning: [...seat.runsPerInning],
-    ...(seat.games
-      ? {
-          gamesCompleted: seat.games.completed,
-          bestGame: bestGameOf(seat),
-          totalRuns: sessionRunsOf(seat),
-          totalDarts: darts.length,
-        }
-      : {}),
-  };
-}
-
-/** Rebuilds the engine for the persisted session from the store's fact log. */
-function resumeEngine(
-  game: BaseballPlayContext["$store"]["game"],
-): BaseballEngine | null {
-  return resumeVersionedEngine(
-    game,
-    RESUMABLE_RULESET_VERSIONS,
-    (engine): engine is BaseballEngine => engine instanceof BaseballEngine,
-  );
+/** The inning's number, the target of all three darts. */
+function targetOf(seat: BaseballSeatState): BoardTarget {
+  return { kind: "NUMBER", number: inningOf(seat) };
 }
 
 /** `baseballPlay`'s methods; each reads its instance through `this`. */
 const baseballPlayMethods = {
-  state(this: BaseballPlayContext): BaseballState | null {
-    const config = this.$store.game.configSnapshot;
-    if (!config) return null;
-    return foldBaseballState(
-      { stages: this.$store.game.stages, turns: this.$store.game.turns },
-      config,
-      this.$store.game.timerExpired ?? false,
-    );
-  },
-
   /** Play-header subtitle: `INNING 3 OF 9`, after `GAME 2` in a timed session; blank before config loads. */
   subtitle(this: BaseballPlayContext): string {
     const seat = activeSeatStateOf(this.state());
@@ -131,42 +61,24 @@ const baseballPlayMethods = {
     ]);
   },
 
-  currentTargetLabelFor(this: BaseballPlayContext, seatRef: string): string {
-    const seat = seatStateFor(this.state(), seatRef);
-    return seat ? String(inningOf(seat)) : "";
-  },
+  ...seatLabelReadouts<
+    BaseballPlayContext,
+    BaseballSeatState,
+    "currentTarget" | "inning"
+  >({
+    currentTarget: (seat) => String(inningOf(seat)),
+    inning: (seat) => `${inningOf(seat)}/${BASEBALL_INNINGS}`,
+  }),
 
-  currentTargetLabel(this: BaseballPlayContext): string {
-    return forActiveSeat(this, (ref) => this.currentTargetLabelFor(ref), "");
-  },
-
-  inningLabelFor(this: BaseballPlayContext, seatRef: string): string {
-    const seat = seatStateFor(this.state(), seatRef);
-    return seat ? `${inningOf(seat)}/${BASEBALL_INNINGS}` : "";
-  },
-
-  inningLabel(this: BaseballPlayContext): string {
-    return forActiveSeat(this, (ref) => this.inningLabelFor(ref), "");
-  },
-
-  currentScoreFor(this: BaseballPlayContext, seatRef: string): string {
-    const seat = seatStateFor(this.state(), seatRef);
-    return seat ? String(seat.runs) : "";
-  },
-
-  currentScore(this: BaseballPlayContext): string {
-    return forActiveSeat(this, (ref) => this.currentScoreFor(ref), "");
-  },
-
-  /** A timed seat's most runs in a finished game; a dash before the first, blank for nine innings. */
-  bestGameFor(this: BaseballPlayContext, seatRef: string): string {
-    const seat = seatStateFor(this.state(), seatRef);
-    return seat?.games ? String(bestGameOf(seat) ?? NO_GAME) : "";
-  },
-
-  bestGame(this: BaseballPlayContext): string {
-    return forActiveSeat(this, (ref) => this.bestGameFor(ref), "");
-  },
+  /** `bestGame` is a timed seat's most runs in a finished game: a dash before the first, blank for nine innings. */
+  ...seatReadouts<
+    BaseballPlayContext,
+    BaseballSeatState,
+    "currentScore" | "bestGame"
+  >({
+    currentScore: (seat) => String(seat.runs),
+    bestGame: (seat) => (seat.games ? String(bestGameOf(seat) ?? NO_GAME) : ""),
+  }),
 
   isBullVisit(): boolean {
     return false;
@@ -182,21 +94,7 @@ const baseballPlayMethods = {
   },
 
   /** The recreational tap: S/D/T on the inning's number, or MISS. */
-  async recordTap(
-    this: BaseballPlayContext,
-    ring: "SINGLE" | "DOUBLE" | "TREBLE" | "MISS",
-  ) {
-    const state = this.state();
-    if (!this.engine || !state) return;
-    const inning = Number(
-      this.currentTargetLabelFor(state.activeParticipantRef),
-    );
-    const observation = ringTapObservation(
-      { kind: "NUMBER", number: inning },
-      ring,
-    );
-    if (observation) await this.commitDart(observation);
-  },
+  ...targetTapActions(targetOf, ringTapObservation),
 
   uploadAndCompleteSession(this: BaseballPlayContext): Promise<void> {
     const turns = this.$store.game.turns;
@@ -208,46 +106,30 @@ const baseballPlayMethods = {
   },
 
   resultsTitle(this: BaseballPlayContext): string {
-    const snapshot = this.resultsSnapshot;
-    if (this.isTimed()) return "Time's up";
-    if (!snapshot || snapshot.seats.length === 1) {
-      return "Nine innings played";
-    }
-    if (snapshot.status === "TIE") return "Tie — same runs!";
-    const winner = matchWinnerName(
+    return baseballResultsTitle(
+      this.resultsSnapshot,
       this.$store.game.seats,
-      snapshot.winningSideKey,
-    );
-    return winner ? `${winner} wins!` : "Session complete";
-  },
-
-  /** Replays the same preset: nine innings with nothing to resend, a timed session with its minutes and a fresh clock. */
-  playAgain(this: BaseballPlayContext) {
-    const rulesetVersionKey = this.isTimed() ? "BASEBALL_V2" : "BASEBALL_V1";
-    return runPlayAgain(
-      this,
-      GAME_TYPE_KEY,
-      rulesetVersionKey,
-      (engine) => (engine instanceof BaseballEngine ? engine : null),
-      this.isTimed() ? variantsPlayAgain(rulesetVersionKey) : undefined,
-      () => resetTimerForPlayAgain(this),
-      (engine) => startTimedRun(this, engine),
+      this.isTimed(),
     );
   },
 };
 
+/** The Baseball play page; nine innings replay with nothing to resend, a timed session with its minutes. */
 export function baseballPlay() {
   return {
-    ...playScreenState<BaseballEngine, BaseballResultsSnapshot>(),
-    ...playAgainStarterData(),
-    ...boardPlayActions({
-      gameTypeKey: GAME_TYPE_KEY,
-      resume: resumeEngine,
-      afterInit: (context: BaseballPlayContext) => resumeTimedRun(context),
+    ...timedBoardPlay<
+      BaseballSnapshot | BaseballV2Snapshot,
+      BaseballEngine,
+      BaseballState,
+      BaseballResultsSnapshot
+    >({
+      gameTypeKey: "BASEBALL",
+      versions: ["BASEBALL_V1", "BASEBALL_V2"],
+      plain: ["BASEBALL_V1"],
+      isEngine: (engine): engine is BaseballEngine =>
+        engine instanceof BaseballEngine,
+      fold: foldBaseballState,
     }),
-    ...playScreenActions(),
-    ...timedPlayData(),
-    ...timedRunActions(),
     ...baseballPlayMethods,
   };
 }

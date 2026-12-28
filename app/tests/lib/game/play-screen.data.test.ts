@@ -55,6 +55,7 @@ import {
   timedPlayData,
   timedScoreScreenData,
   seatLabelReadouts,
+  seatReadouts,
   judgementLabel,
   openVisitLabel,
   visitAverageLabel,
@@ -981,6 +982,41 @@ describe("seatLabelReadouts", () => {
   it("reads blank for an unknown seat and before state exists", () => {
     expect(ctx(state).totalLabelFor("nobody")).toBe("");
     expect(ctx(null).totalLabel()).toBe("");
+  });
+});
+
+describe("seatReadouts", () => {
+  type Seat = { participantRef: string; hits: number };
+  type Ctx = {
+    state(): { activeParticipantRef: string; seats: Seat[] } | null;
+  };
+  const readouts = seatReadouts<Ctx, Seat, "hitCount">(
+    { hitCount: (seat) => String(seat.hits) },
+    "0",
+  );
+  const ctx = (state: ReturnType<Ctx["state"]>) => ({
+    ...readouts,
+    state: () => state,
+  });
+  const state = {
+    activeParticipantRef: "p1",
+    seats: [{ participantRef: "p1", hits: 3 }],
+  };
+
+  it("names the pair <k>For and <k>", () => {
+    expect(Object.keys(readouts)).toEqual(["hitCountFor", "hitCount"]);
+    expect(ctx(state).hitCountFor("p1")).toBe("3");
+    expect(ctx(state).hitCount()).toBe("3");
+  });
+
+  it("reads the fallback for an unknown seat and before state exists", () => {
+    expect(ctx(state).hitCountFor("nobody")).toBe("0");
+    expect(ctx(null).hitCount()).toBe("0");
+  });
+
+  it("reads the active seat through the page's own <k>For", () => {
+    const page = { ...ctx(state), hitCountFor: () => "own" };
+    expect(page.hitCount()).toBe("own");
   });
 });
 

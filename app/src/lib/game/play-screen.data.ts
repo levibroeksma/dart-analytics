@@ -42,6 +42,7 @@ import type {
   PlayLifecycleContext,
   PlayStoreContext,
   SeatLabelReadouts,
+  SeatReadouts,
 } from "./types";
 
 type ScreenContext = PlayLifecycleContext<
@@ -322,37 +323,59 @@ export function forActiveSeat<T>(
   return state ? read(state.activeParticipantRef) : fallback;
 }
 
+type SeatReaders<C, S, K extends string> = {
+  readonly [P in K]: (seat: S, context: C) => string;
+};
+
+type SeatStateContext<S> = {
+  state(): { activeParticipantRef: string; seats: readonly S[] } | null;
+};
+
+/** `<k>For(seatRef)` and its active-seat `<k>()`; the active read goes through the page's own `<k>For`. */
+function seatReadoutPair<
+  C extends SeatStateContext<S>,
+  S extends { participantRef: string },
+>(key: string, reader: (seat: S, context: C) => string, fallback: string) {
+  const forKey = `${key}For`;
+  const readFor = function (this: C, seatRef: string): string {
+    const seat = seatStateFor(this.state(), seatRef);
+    return seat ? reader(seat, this) : fallback;
+  };
+  return {
+    [forKey]: readFor,
+    [key](this: C): string {
+      const read = (this as unknown as Record<string, typeof readFor>)[forKey];
+      return forActiveSeat(this, (ref) => read.call(this, ref), fallback);
+    },
+  };
+}
+
 /**
- * Builds `<k>LabelFor(seatRef)` and its active-seat `<k>Label()` for each
- * reader key: the reader gets the folded seat (and the context), and both
- * read `""` before the state holds the seat.
+ * Builds `<k>For(seatRef)` and its active-seat `<k>()` for each reader key:
+ * the reader gets the folded seat (and the context), and both read
+ * `fallback` before the state holds the seat.
  */
-export function seatLabelReadouts<
-  C extends {
-    state(): {
-      activeParticipantRef: string;
-      seats: readonly S[];
-    } | null;
-  },
+export function seatReadouts<
+  C extends SeatStateContext<S>,
   S extends { participantRef: string },
   K extends string,
->(readers: {
-  readonly [P in K]: (seat: S, context: C) => string;
-}): SeatLabelReadouts<C, K> {
-  const readouts: Record<string, unknown> = {};
-  for (const key of Object.keys(readers) as K[]) {
-    const labelFor = function (this: C, seatRef: string): string {
-      const seat = seatStateFor(this.state(), seatRef);
-      return seat ? readers[key](seat, this) : "";
-    };
-    const forKey = `${key}LabelFor`;
-    readouts[forKey] = labelFor;
-    readouts[`${key}Label`] = function (this: C): string {
-      const read = (this as unknown as Record<string, typeof labelFor>)[forKey];
-      return forActiveSeat(this, (ref) => read.call(this, ref), "");
-    };
-  }
-  return readouts as SeatLabelReadouts<C, K>;
+>(readers: SeatReaders<C, S, K>, fallback = ""): SeatReadouts<C, K> {
+  const pairs = (Object.keys(readers) as K[]).map((key) =>
+    seatReadoutPair<C, S>(key, readers[key], fallback),
+  );
+  return Object.assign({}, ...pairs) as SeatReadouts<C, K>;
+}
+
+/** `seatReadouts` under label names: `<k>LabelFor(seatRef)` and `<k>Label()`, both `""` without the seat. */
+export function seatLabelReadouts<
+  C extends SeatStateContext<S>,
+  S extends { participantRef: string },
+  K extends string,
+>(readers: SeatReaders<C, S, K>): SeatLabelReadouts<C, K> {
+  const pairs = (Object.keys(readers) as K[]).map((key) =>
+    seatReadoutPair<C, S>(`${key}Label`, readers[key], ""),
+  );
+  return Object.assign({}, ...pairs) as SeatLabelReadouts<C, K>;
 }
 
 /** How a visit went, by the game's `labels` for its judgement; `—` before one (Overs, Knockout). */

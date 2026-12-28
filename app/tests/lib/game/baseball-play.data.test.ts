@@ -32,7 +32,8 @@ import {
   baseballEngineFactory,
   baseballV2EngineFactory,
 } from "@modules/game/baseball.engine.module";
-import { baseballPlay, baseballSeatResult } from "@lib/game/baseball-play.data";
+import { baseballPlay } from "@lib/game/baseball-play.data";
+import { baseballSeatResult } from "@lib/game/baseball-results";
 import type {
   BaseballPlayContext,
   BaseballSnapshot,

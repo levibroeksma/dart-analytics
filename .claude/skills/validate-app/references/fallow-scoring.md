@@ -47,7 +47,7 @@ fan_out_penalty = min(ln(fan_out + 1) × 4, 15)
 MI = 100 − complexity_density × 30 × dampening − dead_code_ratio × 20 − fan_out_penalty
 ```
 
-Files with no functions are left out. Fan-out counts imported modules, not names: 1 import costs 2.8, 2 cost 4.4, 5 cost 7.2. A project where most files import two modules cannot average above ≈ 95.
+Files with no functions are left out. Fan-out counts imported modules, not names: 1 import costs 2.8, 2 cost 4.4, 5 cost 7.2. A project where most files import two modules cannot average above ≈ 95. Splitting a file into parts that each score 85–88 lowers `mi_average` while every file improves: the owner prefers small files, so re-record the average in that PR and say so.
 
 ### The threshold: 85 per file (D0694)
 

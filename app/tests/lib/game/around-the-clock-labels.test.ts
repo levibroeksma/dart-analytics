@@ -3,6 +3,7 @@ import {
   clockProgressParts,
   clockTitle,
   hasClockLives,
+  showsReachedRow,
 } from "@lib/game/around-the-clock-labels";
 import type { AroundTheClockEngineConfig, SeatFact } from "@lib/types";
 import type { AroundTheClockSeatState } from "@modules/types";
@@ -108,5 +109,13 @@ describe("clockProgressParts", () => {
         seat({ status: "COMPLETE" }),
       ),
     ).toEqual(["1 → 20"]);
+  });
+});
+
+describe("showsReachedRow", () => {
+  it("is for the variants a match can end short of the path's end", () => {
+    expect(showsReachedRow(V1)).toBe(false);
+    expect(showsReachedRow(v5())).toBe(false);
+    expect(showsReachedRow(BED)).toBe(true);
   });
 });
