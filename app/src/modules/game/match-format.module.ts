@@ -87,7 +87,11 @@ function isDecidingSet(
   return sideKeys.every((side) => (setsWon[side] ?? 0) === target - 1);
 }
 
-function marginFor(format: MatchFormat, deciding: boolean): WinByTwo | null {
+/** The win-by-two margin a set is played under, or null when none applies to it. */
+export function marginFor(
+  format: MatchFormat,
+  deciding: boolean,
+): WinByTwo | null {
   if (format.winByTwo === null) return null;
   return format.winByTwo.scope === "EVERY_SET" || deciding
     ? format.winByTwo

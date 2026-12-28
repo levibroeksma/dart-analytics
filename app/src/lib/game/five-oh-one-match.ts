@@ -1,34 +1,26 @@
 import {
-  fiveOhOneRaceLabel,
   isSpeedFiveOhOne,
+  marginFor,
   matchFormatOf,
-  matchPositionOf,
   raceTarget,
 } from "@modules/game/match-format.module";
 import type { FiveOhOneAnySnapshot } from "@lib/types";
-import type { FiveOhOneState, StageFact } from "@modules/types";
-import { joinSubtitle } from "./play-subtitle";
+import type { FiveOhOneState } from "@modules/types";
 
-/** Play-header subtitle: `SET k · LEG n · FIRST TO S SETS`, or `LEG n · FIRST TO N` without sets, plus `SUDDEN DEATH` / `DECIDING SET` (never for a single-set format). Speed 501 reads `LEG n · 10 MIN`. */
-export function fiveOhOneSubtitle(
-  config: FiveOhOneAnySnapshot,
-  stages: readonly StageFact[],
-  state: FiveOhOneState | null,
+/** Whether the sides still contest a win-by-two set: the leader is past the target, or at it with the runner-up within 1 or sudden death flagged. */
+function isContested(state: FiveOhOneState, target: number): boolean {
+  const legs = state.sides.map((side) => side.legsWon);
+  const [leader = 0, runnerUp = 0] = legs.sort((a, b) => b - a);
+  if (leader !== target) return leader > target;
+  return state.suddenDeath || leader - runnerUp < 2;
+}
+
+/** One count per seat, in seat order (`2–1`); 0 for a side without one. */
+function seatTally(
+  seats: readonly { sideKey: string }[],
+  won: Readonly<Record<string, number>>,
 ): string {
-  const position = matchPositionOf(stages);
-  const format = matchFormatOf(config);
-  const singleSet = format.sets !== null && raceTarget(format.sets) === 1;
-  const flag = state?.suddenDeath
-    ? "SUDDEN DEATH"
-    : state?.decidingSet && !singleSet
-      ? "DECIDING SET"
-      : "";
-  return joinSubtitle([
-    position.set === null ? "" : `SET ${position.set}`,
-    `LEG ${position.leg}`,
-    fiveOhOneRaceLabel(config).toUpperCase(),
-    flag,
-  ]);
+  return seats.map(({ sideKey }) => won[sideKey] ?? 0).join("–");
 }
 
 /**
@@ -44,16 +36,16 @@ export function legBarCount(
   if (isSpeedFiveOhOne(config)) return 0;
   const format = matchFormatOf(config);
   const target = raceTarget(format.legs);
-  const margin = format.winByTwo;
-  if (margin === null || !state) return target;
-  const applies = margin.scope === "EVERY_SET" || state.decidingSet;
-  const ranked = state.sides.map((side) => side.legsWon).sort((a, b) => b - a);
-  const leader = ranked[0] ?? 0;
-  const runnerUp = ranked[1] ?? 0;
-  const contested =
-    leader > target ||
-    (leader >= target && (state.suddenDeath || leader - runnerUp < 2));
-  return applies && contested ? margin.cap + 1 : target;
+  const margin = state && marginFor(format, state.decidingSet);
+  return margin && isContested(state, target) ? margin.cap + 1 : target;
+}
+
+/** The folded state of a match played in sets; null without sets or before the state folds. */
+function withSets(
+  config: FiveOhOneAnySnapshot,
+  state: FiveOhOneState | null,
+): FiveOhOneState | null {
+  return matchFormatOf(config).sets === null ? null : state;
 }
 
 /** Sets won per side in seat order (`"2–1"`); blank without sets. */
@@ -62,13 +54,10 @@ export function setScoreText(
   state: FiveOhOneState | null,
   seats: readonly { sideKey: string }[],
 ): string {
-  if (matchFormatOf(config).sets === null || !state) return "";
-  return seats
-    .map(
-      (seat) =>
-        state.sides.find((side) => side.sideKey === seat.sideKey)?.setsWon ?? 0,
-    )
-    .join("–");
+  const match = withSets(config, state);
+  if (!match) return "";
+  const setsWon = match.sides.map((side) => [side.sideKey, side.setsWon]);
+  return seatTally(seats, Object.fromEntries(setsWon));
 }
 
 /** Legs won per side in each played set, seat order (`"3–1 · 2–3"`); blank without sets. */
@@ -77,9 +66,10 @@ export function setLegScoresText(
   state: FiveOhOneState | null,
   seats: readonly { sideKey: string }[],
 ): string {
-  if (matchFormatOf(config).sets === null || !state) return "";
-  return state.sets
-    .filter((set) => Object.values(set.legsWon).some((legs) => legs > 0))
-    .map((set) => seats.map((seat) => set.legsWon[seat.sideKey] ?? 0).join("–"))
+  const match = withSets(config, state);
+  if (!match) return "";
+  return match.sets
+    .filter((set) => Math.max(0, ...Object.values(set.legsWon)) > 0)
+    .map((set) => seatTally(seats, set.legsWon))
     .join(" · ");
 }

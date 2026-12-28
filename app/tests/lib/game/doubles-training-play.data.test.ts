@@ -1265,6 +1265,20 @@ describe("doubles-training when the active ref has no seat", () => {
   });
 });
 
+describe("doublesTrainingPlay playAgain", () => {
+  it.each([null, "TUOD_V1"])(
+    "starts no session for a version this page does not serve (%s)",
+    async (rulesetVersionKey) => {
+      vi.mocked(createSession).mockClear();
+      const game = { rulesetVersionKey, configSnapshot: {}, templateRef: "t" };
+      const page = Object.assign(doublesTrainingPlay(), { $store: { game } });
+      await page.playAgain.call(page as never);
+      expect(createSession).not.toHaveBeenCalled();
+      expect(page.playAgainLoading).toBe(false);
+    },
+  );
+});
+
 describe("doublesTrainingPlay shape", () => {
   it("keeps its keys, in order", () => {
     expect(shapeOf(doublesTrainingPlay())).toMatchSnapshot();

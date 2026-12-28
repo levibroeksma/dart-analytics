@@ -16,3 +16,12 @@ export function matchWinnerName(
   if (!winningSideKey || seats.length < 2) return undefined;
   return seats.find((seat) => seat.sideKey === winningSideKey)?.displayName;
 }
+
+/** A timed session's title: the runs it completed and the target it stopped on (`Time — 2 runs, on D16`); null when untimed. */
+export function timedRunsTitle(
+  runs: number | undefined,
+  target: string | undefined,
+): string | null {
+  if (runs === undefined) return null;
+  return `Time — ${runs} ${runs === 1 ? "run" : "runs"}, on ${target}`;
+}

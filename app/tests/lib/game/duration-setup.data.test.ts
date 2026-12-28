@@ -62,6 +62,16 @@ describe("durationSetupData", () => {
     } as DurationSetupContext<Mode>;
   }
 
+  it("forces ROUNDS only once a guest or bot is seated", () => {
+    const setup = createSetup();
+    setup.durationType = "MINUTES";
+    setup.forceRoundsIfGuested();
+    expect(setup.durationType).toBe("MINUTES");
+    setup.guests = [{ displayName: "Guest" }] as typeof setup.guests;
+    setup.forceRoundsIfGuested();
+    expect(setup.durationType).toBe("ROUNDS");
+  });
+
   it("starts on ROUNDS at the ROUNDS fallback, with no presets", () => {
     const setup = createSetup();
     expect(setup.durationType).toBe("ROUNDS");

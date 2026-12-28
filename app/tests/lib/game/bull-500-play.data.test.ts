@@ -429,6 +429,20 @@ describe("bull500 resume", () => {
   });
 });
 
+describe("bull500Play playAgain", () => {
+  it.each([null, "TUOD_V1"])(
+    "starts no session for a version this page does not serve (%s)",
+    async (rulesetVersionKey) => {
+      vi.mocked(createSession).mockClear();
+      const game = { rulesetVersionKey, configSnapshot: {}, templateRef: "t" };
+      const page = Object.assign(bull500Play(), { $store: { game } });
+      await page.playAgain.call(page as never);
+      expect(createSession).not.toHaveBeenCalled();
+      expect(page.playAgainLoading).toBe(false);
+    },
+  );
+});
+
 describe("bull500Play shape", () => {
   it("takes its tap handlers from the shared NumberBullMiss actions", () => {
     const shared = Object.keys(numberBullMissTapActions());

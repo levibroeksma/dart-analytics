@@ -39,9 +39,6 @@ exports[`singlesTrainingPlay shape > keeps its keys, in order 1`] = `
   "recordDart()",
   "commitDart()",
   "undoVisit()",
-  "botThrowing",
-  "botFlight",
-  "maybeRunBotVisit()",
   "back()",
   "retryReconciliation()",
   "abandonAndExit()",
@@ -52,6 +49,10 @@ exports[`singlesTrainingPlay shape > keeps its keys, in order 1`] = `
   "remainingLabel()",
   "finishIfExpired()",
   "state()",
+  "playAgain()",
+  "botThrowing",
+  "botFlight",
+  "maybeRunBotVisit()",
   "subtitle()",
   "bestRun()",
   "currentTargetLabelFor()",
@@ -71,6 +72,5 @@ exports[`singlesTrainingPlay shape > keeps its keys, in order 1`] = `
   "recordTap()",
   "uploadAndCompleteSession()",
   "resultsTitle()",
-  "playAgain()",
 ]
 `;

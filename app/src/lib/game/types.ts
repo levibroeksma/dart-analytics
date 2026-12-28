@@ -2537,6 +2537,11 @@ export type SeatedBoardPlayMethods<C> = {
   abandonAndExit(this: C): Promise<void>;
 };
 
+/** Per-seat readouts `<k>For(seatRef)` and their active-seat `<k>()`, for each key `K`. */
+export type SeatReadouts<C, K extends string> = {
+  [P in K as `${P}For`]: (this: C, seatRef: string) => string;
+} & { [P in K]: (this: C) => string };
+
 /** Per-seat readouts `<k>LabelFor(seatRef)` and their active-seat `<k>Label()`, for each key `K`. */
 export type SeatLabelReadouts<C, K extends string> = {
   [P in K as `${P}LabelFor`]: (this: C, seatRef: string) => string;
@@ -3631,11 +3636,15 @@ export type AroundTheClockResultsSnapshot = {
   seats: AroundTheClockSeatResult[];
 };
 
-export type AroundTheClockPlayContext = PlayLifecycleContext<
+/** The config snapshots the Around the Clock play page serves. */
+export type AroundTheClockConfigSnapshot =
   | AroundTheClockSnapshot
   | AroundTheClockV2Snapshot
   | AroundTheClockV3Snapshot
-  | AroundTheClockV5Snapshot,
+  | AroundTheClockV5Snapshot;
+
+export type AroundTheClockPlayContext = PlayLifecycleContext<
+  AroundTheClockConfigSnapshot,
   AroundTheClockEngine,
   AroundTheClockResultsSnapshot
 > & {

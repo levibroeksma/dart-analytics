@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   foldMatch,
   legRaceWinner,
+  marginFor,
   matchFormatOf,
   matchPositionOf,
   fiveOhOneRaceLabel,
@@ -307,5 +308,20 @@ describe("raceLabel / matchPositionOf", () => {
 
   it("empty log reads as leg 1", () => {
     expect(matchPositionOf([])).toEqual({ set: null, leg: 1 });
+  });
+});
+
+describe("marginFor", () => {
+  const format = (scope: "EVERY_SET" | "DECIDING_SET" | null): MatchFormat => ({
+    legs: { mode: "FIRST_TO", count: 3 },
+    sets: { mode: "FIRST_TO", count: 2 },
+    winByTwo: scope && { cap: 5, scope },
+  });
+
+  it("applies in every set, only in the deciding one, or never", () => {
+    expect(marginFor(format("EVERY_SET"), false)?.cap).toBe(5);
+    expect(marginFor(format("DECIDING_SET"), false)).toBeNull();
+    expect(marginFor(format("DECIDING_SET"), true)?.cap).toBe(5);
+    expect(marginFor(format(null), true)).toBeNull();
   });
 });

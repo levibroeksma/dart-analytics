@@ -39,9 +39,6 @@ exports[`doublesTrainingPlay shape > keeps its keys, in order 1`] = `
   "recordDart()",
   "commitDart()",
   "undoVisit()",
-  "botThrowing",
-  "botFlight",
-  "maybeRunBotVisit()",
   "back()",
   "retryReconciliation()",
   "abandonAndExit()",
@@ -52,6 +49,10 @@ exports[`doublesTrainingPlay shape > keeps its keys, in order 1`] = `
   "remainingLabel()",
   "finishIfExpired()",
   "state()",
+  "playAgain()",
+  "botThrowing",
+  "botFlight",
+  "maybeRunBotVisit()",
   "runCount()",
   "subtitle()",
   "currentTargetLabelFor()",
@@ -64,6 +65,5 @@ exports[`doublesTrainingPlay shape > keeps its keys, in order 1`] = `
   "recordTap()",
   "uploadAndCompleteSession()",
   "resultsTitle()",
-  "playAgain()",
 ]
 `;
