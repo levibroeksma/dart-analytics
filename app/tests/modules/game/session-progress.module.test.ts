@@ -2597,3 +2597,23 @@ describe("summarizeProgress — the settings versions of the claim-the-board gam
     );
   });
 });
+
+describe("summarizeProgress — headline of a seat that has not thrown", () => {
+  const seats = [
+    { participantRef: "p1", sideKey: "A", participantTypeKey: "PLAYER" },
+    { participantRef: "p2", sideKey: "B", participantTypeKey: "GUEST" },
+  ];
+
+  it("is a zero, not an absent value", () => {
+    expect(
+      summarizeProgress(
+        "FOOTBALL_DARTS_V1",
+        { goalsToWin: 10, seats },
+        EMPTY_FACTS,
+      ),
+    ).toEqual({
+      detail: "1v1 · First to 10",
+      big: { value: "0", label: "GOALS" },
+    });
+  });
+});

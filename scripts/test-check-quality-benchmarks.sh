@@ -62,6 +62,9 @@ current '.mi_average = 90.8'
 expect pass "mi_average dip within margin" ""
 current '.mi_average = 90.7'
 expect fail "mi_average dip past margin" "regressed: mi_average 90.7 < 91.0 - margin 0.2"
+current '.mi_average = 90.8'
+expect pass "--update accepts a dip within margin" "" --update
+holds "--update kept the value a dip fell below" mi_average 91.0
 bench
 
 current '.large_functions_src = 113'
@@ -77,6 +80,40 @@ holds "--update left the file alone" health_score 87.6
 
 bench; current 'del(.dup_pct_weak)'
 expect fail "missing current value" "missing value: dup_pct_weak"
+
+# floor : add a per-file maintainability floor with one listed file to the benchmark fixture
+floor() {
+  jq '.mi_floor = {threshold:85, margin:0.5, below:{"src/a.ts":80}}' "$D/bench.json" > "$D/m.json" && mv "$D/m.json" "$D/bench.json"
+}
+
+bench; floor; current '.mi_files = {"src/a.ts":80,"src/b.ts":85}'
+expect pass "a listed file at its value, another at the threshold" ""
+
+current '.mi_files = {"src/a.ts":80,"src/b.ts":84.9}'
+expect fail "an unlisted file below the threshold" "below threshold: src/b.ts maintainability 84.9 < 85"
+expect fail "--update refuses to list a new file" "below threshold: src/b.ts" --update
+
+current '.mi_files = {"src/a.ts":79.5}'
+expect pass "a listed file dips within the margin" ""
+expect pass "--update keeps the recorded value of a dip" "" --update
+if [ "$(jq '.mi_floor.below["src/a.ts"]' "$D/bench.json")" = 80 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); echo "FAIL: --update loosened a listed file" >&2; fi
+
+current '.mi_files = {"src/a.ts":79.4}'
+expect fail "a listed file dips past the margin" "regressed: src/a.ts maintainability 79.4 < 80 - margin 0.5"
+
+current '.mi_files = {"src/a.ts":82}'
+expect fail "a listed file improved" "stale benchmark, tighten it: src/a.ts"
+
+current '.mi_files = {"src/a.ts":85}'
+expect fail "a listed file reached the threshold" "src/a.ts no longer belongs in mi_floor.below"
+expect pass "--update takes it off the list" "" --update
+if [ "$(jq '.mi_floor.below | length' "$D/bench.json")" = 0 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); echo "FAIL: --update kept a file at the threshold" >&2; fi
+
+bench; floor; current '.mi_files = {"src/b.ts":90}'
+expect fail "a listed file is gone" "src/a.ts no longer belongs in mi_floor.below"
+
+current '.'
+expect fail "no file scores" "missing value: mi_files"
 
 echo "check-quality-benchmarks tests: $PASSED passed, $FAILED failed"
 [ "$FAILED" -eq 0 ]

@@ -4,6 +4,7 @@ import {
   legRaceWinner,
   matchFormatOf,
   matchPositionOf,
+  fiveOhOneRaceLabel,
   raceLabel,
   raceTarget,
 } from "@modules/game/match-format.module";
@@ -252,6 +253,24 @@ describe("raceLabel / matchPositionOf", () => {
   it("labels races", () => {
     expect(raceLabel({ mode: "FIRST_TO", count: 3 })).toBe("First to 3");
     expect(raceLabel({ mode: "BEST_OF", count: 5 })).toBe("Best of 5");
+  });
+
+  it("labels a 501 session by its clock, its sets, or its legs", () => {
+    const legs = { mode: "FIRST_TO", count: 3 } as const;
+    const label = (patch: object) =>
+      fiveOhOneRaceLabel({
+        legs,
+        sets: null,
+        winByTwo: null,
+        ...patch,
+      } as never);
+    expect(label({})).toBe("First to 3");
+    expect(label({ sets: { mode: "BEST_OF", count: 5 } })).toBe(
+      "Best of 5 sets",
+    );
+    expect(label({ durationType: "MINUTES", durationValue: 10 })).toBe(
+      "10 min",
+    );
   });
 
   const stage = (

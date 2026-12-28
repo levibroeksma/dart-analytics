@@ -249,6 +249,13 @@ describe("Speed 501", () => {
     );
   });
 
+  it("names the race when a V3 session has no clock", () => {
+    const config = v2({ durationType: null, durationValue: null });
+    expect(fiveOhOneSubtitle(config, [rootLeg(1)], state())).toBe(
+      "LEG 1 · FIRST TO 3 SETS",
+    );
+  });
+
   it("draws no leg bars, since the race has no target", () => {
     expect(legBarCount(speed, state())).toBe(0);
   });
