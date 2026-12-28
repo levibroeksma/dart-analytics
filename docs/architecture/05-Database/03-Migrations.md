@@ -1250,6 +1250,12 @@ Adds `dart_picks`: one row per board number a player picks for a dart (`pick_num
 
 `migrate:down` recreates `0057`'s view verbatim, then drops the table. `database/verification/0058_dart_picks_checks.sql` (2 checks); no `DATABASE_URL` in the authoring session, so CI runs it. <!-- 2026-12-23 -->
 
+## 20261228002228_routine_step_key_without_draw_seed.sql
+
+Rewrites `v_stats_routine_step_facts` (`CREATE OR REPLACE`, same columns): `step_fingerprint`, and with it `step_key`, now leaves out `configuration.drawSeed` as well as `sequenceNumber`. The server mints that seed per run, so under `0045` every run of Random Checkout, Double Down and Random Targets was a step of its own and showed no trend (#1706, [pending:draw-seed-is-not-step-identity]). A step without a seed keeps its key. The key is derived on read, so stored runs regroup without a data change. A `configuration` that is not an object is hashed whole, because deleting a named path inside a JSON array raises an error. <!-- 2026-12-28 -->
+
+`migrate:down` recreates `0045`'s definition verbatim. `database/verification/20261228002228_routine_step_key_without_draw_seed_checks.sql` (5 checks) and `app/tests/integration/seeded-step-identity.itest.ts` prove it. <!-- 2026-12-28 -->
+
 # Schema Changes
 
 
