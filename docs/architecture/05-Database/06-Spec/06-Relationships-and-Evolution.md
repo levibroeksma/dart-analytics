@@ -26,8 +26,9 @@ updated: 2026-07-11
 | stage_types | — | exercise_stages |
 | dart_zones | — | darts (intended + hit) |
 | ruleset_versions | game_types | ruleset_version_capabilities, exercise_templates, exercise_sessions |
-| players | — | player_settings, routine_templates, configuration_templates, training_schedules, activities, exercise_sessions, participants |
+| players | — | player_settings, checkout_answers, routine_templates, configuration_templates, training_schedules, activities, exercise_sessions, participants |
 | player_settings | players, capture_modes, input_modes | — |
+| checkout_answers | players | — |
 | exercise_templates | game_types, ruleset_versions, exercise_types, exercise_ruleset_versions | routine_steps |
 | routine_templates | players | routine_steps, training_schedule_days |
 | routine_steps | routine_templates, exercise_templates, duration_types | — |

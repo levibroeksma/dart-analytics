@@ -173,4 +173,6 @@ export {
   type ScheduleSummaryData,
   type ScheduleListData,
   type CreateBugReportRequestInput,
+  type SaveCheckoutAnswersRequestInput,
+  type CheckoutReviewResponseData,
 } from "@routes/types";

@@ -1276,23 +1276,42 @@ exports[`factory surface > castleSetup 1`] = `
 ]
 `;
 
+exports[`factory surface > checkoutMap 1`] = `
+[
+  "countState:function",
+  "detail:function",
+  "due:function",
+  "failed:function",
+  "loading:function",
+  "openTarget:number",
+  "states:object",
+  "targetState:function",
+  "targets:object",
+]
+`;
+
 exports[`factory surface > checkoutTriviaPlay 1`] = `
 [
+  "answers:string",
+  "destroy:function",
   "exit:function",
   "finish:string",
+  "init:function",
+  "minutes:string",
   "openNote:object",
   "phase:string",
   "poolSize:function",
-  "progressLabel:function",
+  "practice:string",
   "questionCount:number",
   "questionHint:function",
   "rangeMax:number",
   "rangeMin:number",
   "reset:function",
-  "seeResults:function",
-  "set:object",
+  "run:object",
   "settle:function",
+  "sheet:object",
   "start:function",
+  "startReview:function",
   "toggleNote:function",
 ]
 `;

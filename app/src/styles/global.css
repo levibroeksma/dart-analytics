@@ -955,6 +955,25 @@
   grid-row: 1 / -1;
 }
 
+/*
+ * A results sheet in two columns: the score left over the full height, the
+ * list right with the buttons under it. `results-split-side` is the left
+ * column; the list and the action row fall into the right one.
+ */
+@utility results-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  > [aria-hidden]:first-child {
+    display: none;
+  }
+}
+
+@utility results-split-side {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+
 @utility glass-overlay {
   @apply border-y border-white/25 backdrop-blur-xl;
   background:
@@ -1776,6 +1795,32 @@
   box-shadow:
     inset 0 0 0 0.0625rem color-mix(in oklab, var(--accent) 70%, transparent),
     var(--inset-shadow);
+}
+
+/*
+ * An answer key once its question is answered, by `data-answer`: the right
+ * key, the player's own when it was another finish or wrong, and the rest
+ * dimmed. An outline, because the key's surface already uses its box shadow.
+ */
+@utility answer-key {
+  --answer: transparent;
+  outline: 0.125rem solid var(--answer);
+  outline-offset: -0.125rem;
+  &[data-answer="RIGHT"] {
+    --answer: var(--accent);
+    color: var(--accent-bright);
+  }
+  &[data-answer="ALTERNATE"] {
+    --answer: var(--color-caution);
+    color: var(--color-caution);
+  }
+  &[data-answer="WRONG"] {
+    --answer: var(--error);
+    color: var(--error);
+  }
+  &[data-answer="REST"] {
+    opacity: 0.35;
+  }
 }
 
 /*

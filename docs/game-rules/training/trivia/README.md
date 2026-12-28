@@ -14,5 +14,6 @@ decision — a class-based `modules/training/trivia/` OOP tool outside the `Game
 precedent rather than re-deciding it.
 
 **Checkout Trivia** is built (2026-12-27): multiple choice, four answers per
-target. `checkouts.md` holds its rules, `09-Training/02-Trivia.md` its
-architecture.
+target. Since 2026-12-28 it has a speed round and a weak spots review, and saves
+every answer to the account, the one exception to "no persistence" above.
+`checkouts.md` holds its rules, `09-Training/02-Trivia.md` its architecture.

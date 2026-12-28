@@ -570,6 +570,7 @@ Every non-primary-key, non-implementation-key index the chain creates, by table.
 | `configuration_templates` | `idx_configuration_templates_player` | `player_id` (partial: `player_id IS NOT NULL`) | `0010` |
 | `training_schedules` | `uq_training_schedules_player_active` (unique) | `player_id` (partial: `is_active`) | `0041` |
 | `training_schedule_days` | `idx_training_schedule_days_routine_template` | `routine_template_id` | `0041` |
+| `checkout_answers` | `uq_checkout_answers_player_answered_at` (unique constraint) | `player_id, answered_at`; also serves the read of a player's answers since a date | `20261228000202` |
 
 The ordering uniqueness constraints `uq_routine_steps_sequence`, `uq_turns_stage_participant_sequence` and `uq_darts_turn_number` (migration `0011`) are listed under "Unique Index Strategy".
 

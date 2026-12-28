@@ -100,6 +100,48 @@ export const captureModes = pgTable(
   ],
 );
 
+export const checkoutAnswers = pgTable(
+  "checkout_answers",
+  {
+    id: uuid().primaryKey().notNull(),
+    playerId: uuid("player_id").notNull(),
+    targetNumber: smallint("target_number").notNull(),
+    answer: text().notNull(),
+    responseMs: integer("response_ms").notNull(),
+    answeredAt: timestamp("answered_at", {
+      withTimezone: true,
+      mode: "string",
+    }).notNull(),
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+      mode: "string",
+    }).notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.playerId],
+      foreignColumns: [players.id],
+      name: "fk_checkout_answers_player",
+    }).onDelete("cascade"),
+    unique("uq_checkout_answers_player_answered_at").on(
+      table.playerId,
+      table.answeredAt,
+    ),
+    check(
+      "chk_checkout_answers_target_number",
+      sql`(target_number >= 41) AND (target_number <= 170)`,
+    ),
+    check(
+      "chk_checkout_answers_answer_length",
+      sql`(length(answer) >= 1) AND (length(answer) <= 20)`,
+    ),
+    check(
+      "chk_checkout_answers_response_ms",
+      sql`(response_ms >= 0) AND (response_ms <= 600000)`,
+    ),
+  ],
+);
+
 export const configurationTemplates = pgTable(
   "configuration_templates",
   {
@@ -1430,6 +1472,16 @@ export const vCatalogTags = pgView("v_catalog_tags", {
   axisRank: smallint("axis_rank"),
 }).as(
   sql`WITH axis_ranks AS ( SELECT t.id AS tag_id, row_number() OVER (PARTITION BY t.tag_axis_id ORDER BY t.sort_order, t.id)::smallint AS axis_rank FROM tags t ) SELECT 'GAME'::text AS entity_kind, gt.implementation_key AS type_key, tc.implementation_key AS context_key, ta.implementation_key AS axis_key, t.implementation_key AS tag_key, t.name AS tag_name, gtt.is_primary, t.sort_order, ar.axis_rank FROM game_type_tags gtt JOIN game_types gt ON gt.id = gtt.game_type_id JOIN tag_contexts tc ON tc.id = gtt.tag_context_id JOIN tags t ON t.id = gtt.tag_id JOIN axis_ranks ar ON ar.tag_id = t.id JOIN tag_axes ta ON ta.id = t.tag_axis_id UNION ALL SELECT 'EXERCISE'::text AS entity_kind, ext.implementation_key AS type_key, 'ROUTINE_STEP'::text AS context_key, ta.implementation_key AS axis_key, t.implementation_key AS tag_key, t.name AS tag_name, ett.is_primary, t.sort_order, ar.axis_rank FROM exercise_type_tags ett JOIN exercise_types ext ON ext.id = ett.exercise_type_id JOIN tags t ON t.id = ett.tag_id JOIN axis_ranks ar ON ar.tag_id = t.id JOIN tag_axes ta ON ta.id = t.tag_axis_id UNION ALL SELECT 'CARD'::text AS entity_kind, rv.implementation_key AS type_key, 'STANDALONE'::text AS context_key, ta.implementation_key AS axis_key, t.implementation_key AS tag_key, t.name AS tag_name, rvt.is_primary, t.sort_order, ar.axis_rank FROM ruleset_version_tags rvt JOIN ruleset_versions rv ON rv.id = rvt.ruleset_version_id JOIN tags t ON t.id = rvt.tag_id JOIN axis_ranks ar ON ar.tag_id = t.id JOIN tag_axes ta ON ta.id = t.tag_axis_id`,
+);
+
+export const vCheckoutAnswers = pgView("v_checkout_answers", {
+  playerId: uuid("player_id"),
+  targetNumber: smallint("target_number"),
+  answer: text(),
+  responseMs: integer("response_ms"),
+  answeredAt: timestamp("answered_at", { withTimezone: true, mode: "string" }),
+}).as(
+  sql`SELECT player_id, target_number, answer, response_ms, answered_at FROM checkout_answers ca`,
 );
 
 export const vConfigurationPresets = pgView("v_configuration_presets", {

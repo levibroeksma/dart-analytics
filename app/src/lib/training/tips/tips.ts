@@ -52,6 +52,11 @@ export const KEY_TIPS: Readonly<Record<string, readonly string[]>> = {
     "Round the score up to the next ten, then correct.",
     "Say the answer in your head before you tap it.",
   ],
+  CHECKOUT_TRIVIA: [
+    "Say the whole route in your head before you look at the answers.",
+    "Learn routes in groups: many share the same first treble.",
+    "Look at the double first. It often gives the route away.",
+  ],
   WARM_UP: [
     "Start slow. Speed comes once the arm is loose.",
     "Use the warm-up to find your rhythm, not to score.",
