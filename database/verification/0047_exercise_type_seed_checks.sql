@@ -56,7 +56,7 @@ INSERT INTO expected VALUES
     ('EXACT_TOTAL', 'EXACT_TOTAL_V1', '{}'),
     ('CRICKET_NUMBERS', 'CRICKET_NUMBERS_V1', '{}'),
     ('DOUBLE_DOWN', 'DOUBLE_DOWN_V1', '{}'),
-    ('RANDOM_TARGETS', 'RANDOM_TARGETS_V1', '{}');
+    ('RANDOM_TARGETS', 'RANDOM_TARGETS_V1', '{"lowestTreble":7}');
 
 INSERT INTO verification_results
 SELECT '1',
