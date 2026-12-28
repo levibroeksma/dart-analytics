@@ -34,6 +34,7 @@ describe("registerStores", () => {
       "x01Quality",
       "game",
       "boardInput",
+      "checkoutAnswers",
       "checkoutHints",
       "statsVariation",
     ]);

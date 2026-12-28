@@ -96,6 +96,7 @@ import { tacticsPlay } from "@lib/game/tactics-play.data";
 import { tacticsSetup } from "@lib/game/tactics-setup.data";
 import { tuodPlay } from "@lib/game/tuod-play.data";
 import { tuodSetup } from "@lib/game/tuod-setup.data";
+import { checkoutMap } from "@lib/training/trivia/checkout-map.data";
 import { checkoutTriviaPlay } from "@lib/training/trivia/checkout-trivia-play.data";
 import { quickSubtractPlay } from "@lib/training/trivia/quick-subtract-play.data";
 import { GAME_STEP_ADAPTERS } from "@lib/training/routines/adapters/game-step.registry";
@@ -201,6 +202,7 @@ export const FACTORIES: Record<string, () => object> = {
   tacticsSetup,
   tuodPlay,
   tuodSetup,
+  checkoutMap,
   checkoutTriviaPlay,
   quickSubtractPlay,
   routinePlay,

@@ -1,0 +1,139 @@
+---
+/**
+ * The weak spots overview: what waits today with the start button, and every
+ * checkout from 41 to 170 coloured by how well it is known. A tapped number
+ * shows its route and the day it comes back. While the saved answers load,
+ * every changing part pulses in place. Its scope is
+ * `checkoutMap`; the button calls `startReview()` of `checkoutTriviaPlay`.
+ */
+// Components
+import Button from "@components/forms/Button.astro";
+
+// Lib
+import { cn } from "@client/cn";
+
+// Data
+const pulse = { ":class": "loading() && !failed() && 'loading-block'" };
+const mapPulse = { ":class": "loading() && 'loading-block'" };
+const cellClass = {
+  ":class": `[
+    loading() ? 'loading-block' : {
+      KNOWN: 'bg-accent font-semibold text-black',
+      LEARNING: 'bg-accent/35 text-foreground',
+      WEAK: 'bg-caution font-semibold text-black',
+      NEW: 'bg-white/8 text-muted-foreground',
+    }[targetState(target)],
+    !loading() && target === detail().target && 'outline-2 outline-offset-1 outline-white',
+  ]`,
+};
+
+// Styles
+const cardClass =
+  "glass flex rounded-2xl p-4 tablet:p-5 phone-wide:p-3 flex-col gap-3 phone-wide:gap-2";
+const layoutClass =
+  "flex min-h-0 flex-1 flex-col gap-3 tablet-wide:grid tablet-wide:grid-cols-3 tablet-wide:grid-rows-1 phone-wide:grid phone-wide:grid-cols-3 phone-wide:grid-rows-1";
+---
+
+<div
+  class={layoutClass}
+  x-data="checkoutMap()"
+>
+  <div class={cn(cardClass, "shrink-0 justify-center")}>
+    <div
+      class="flex items-center gap-4 tablet-wide:flex-col phone-wide:flex-col phone-wide:gap-2"
+      aria-live="polite"
+    >
+      <span
+        class="font-display text-summary tabular-nums text-foreground tablet-wide:text-hero phone-wide:text-value"
+        {...pulse}
+        x-text="due().count"
+      ></span>
+      <div class="flex min-w-0 flex-1 flex-col items-start gap-1 tablet-wide:items-center tablet-wide:text-center phone-wide:items-center phone-wide:text-center">
+        <p
+          class="font-display text-card-title text-foreground"
+          {...pulse}
+          x-text="due().title"
+        ></p>
+        <p
+          class="text-xs/normal text-muted-foreground"
+          {...pulse}
+          x-text="due().line"
+        ></p>
+      </div>
+    </div>
+    <Button
+      type="button"
+      variant="primary"
+      class="w-full rounded-full"
+      loadingExpr="false"
+      :disabled="loading() && !failed()"
+      @click="startReview()"
+    >
+      <span x-text="due().button"></span>
+    </Button>
+  </div>
+  <div
+    class={cn(
+      cardClass,
+      "min-h-0 flex-1 tablet-wide:col-span-2 phone-wide:col-span-2",
+    )}
+  >
+    <ul class="flex shrink-0 justify-between gap-2 text-xs text-muted-foreground tablet:justify-start tablet:gap-6 phone-wide:justify-start phone-wide:gap-4">
+      <template
+        x-for="{ state, label, dot } in states"
+        :key="state"
+      >
+        <li class="flex items-center gap-1.5">
+          <span
+            class="size-2.5 rounded-sm"
+            :class="dot"
+            aria-hidden="true"
+          ></span>
+          <span x-text="label"></span>
+          <span
+            class="font-mono font-semibold text-foreground"
+            {...mapPulse}
+            x-text="loading() ? 88 : countState(state)"
+          ></span>
+        </li>
+      </template>
+    </ul>
+    <div class="grid min-h-0 flex-1 auto-rows-fr grid-cols-10 gap-1 tablet:gap-1.5 tablet-wide:grid-cols-13 phone-wide:grid-cols-13 phone-wide:gap-0.75">
+      <template
+        x-for="target in targets"
+        :key="target"
+      >
+        <button
+          type="button"
+          class="flex min-h-0 items-center justify-center rounded-md font-mono text-caption font-medium tabular-nums tablet:text-sm phone-wide:text-micro"
+          {...cellClass}
+          :disabled="loading()"
+          :aria-pressed="target === detail().target"
+          :aria-label="`${target}, ${targetState(target).toLowerCase()}`"
+          @click="openTarget = target"
+          x-text="target"
+        ></button>
+      </template>
+    </div>
+    <div
+      class="inset-well flex h-11 shrink-0 items-center gap-3 rounded-xl px-3.5 phone-wide:h-8"
+      aria-live="polite"
+    >
+      <span
+        class="font-display text-sm tabular-nums text-foreground"
+        {...mapPulse}
+        x-text="detail().target"
+      ></span>
+      <span
+        class="font-mono text-body-sm font-medium text-accent"
+        {...mapPulse}
+        x-text="detail().route"
+      ></span>
+      <span
+        class="ml-auto truncate text-xs text-muted-foreground"
+        {...mapPulse}
+        x-text="detail().note"
+      ></span>
+    </div>
+  </div>
+</div>

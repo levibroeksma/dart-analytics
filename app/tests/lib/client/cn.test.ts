@@ -364,4 +364,10 @@ describe("cn token registry stays in lockstep with global.css", () => {
     ];
     expect(cn(utility, ...stock)).toBe([utility, ...stock].join(" "));
   });
+
+  it("keeps the results sheet's columns and an answer key's marks as they are", () => {
+    expect(cn("results-split", "results-split-side", "answer-key", "p-2")).toBe(
+      "results-split results-split-side answer-key p-2",
+    );
+  });
 });
