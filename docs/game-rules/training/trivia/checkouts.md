@@ -203,7 +203,7 @@ given so far. An answer given without a connection waits on the device and is
 sent the next time Checkout Trivia opens or a set ends.
 
 What an answer means (its tier, when a checkout comes back) is worked out when it
-is read, never saved. There is still no `game_types` row and no session [pending:checkout-answers-stored-as-facts].
+is read, never saved. There is still no `game_types` row and no session D0692.
 
 ## Later versions
 

@@ -147,7 +147,7 @@ Changing a default never rewrites history because sessions store the actual valu
 
 ## Purpose
 
-Stores every answer a player gives in Checkout Trivia. <!-- 2026-12-28 --> [pending:checkout-answers-stored-as-facts]
+Stores every answer a player gives in Checkout Trivia. <!-- 2026-12-28 --> D0692
 
 Not gameplay: it belongs to no activity, session or game type.
 

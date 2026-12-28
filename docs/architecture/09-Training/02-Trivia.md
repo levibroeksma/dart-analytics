@@ -7,7 +7,7 @@ updated: 2026-12-28
 
 # Checkout Trivia Architecture
 
-> **Version:** 2.0.0 (2026-12-28 — answers right away, speed round, weak spots review and saved answers [pending:checkout-answers-stored-as-facts]; prior 1.0.0 2026-12-27, built as multiple choice instead of keypad entry D0689)
+> **Version:** 2.0.0 (2026-12-28 — answers right away, speed round, weak spots review and saved answers D0692; prior 1.0.0 2026-12-27, built as multiple choice instead of keypad entry D0689)
 >
 > A standalone flashcard trainer for drilling checkout routes: what it covers, what it deliberately excludes, and the one existing game module it reuses.
 >
@@ -124,7 +124,7 @@ The page has three phases: `configure` (a switch between Quiz, Speed and Weak sp
 
 # Saved Answers and the Review
 
-Every answer is a fact in `checkout_answers` (`05-Database/06-Spec/03-Player-Layer.md`): target, answer, answering time, moment. Tier, gap and next day are derived [pending:checkout-answers-stored-as-facts].
+Every answer is a fact in `checkout_answers` (`05-Database/06-Spec/03-Player-Layer.md`): target, answer, answering time, moment. Tier, gap and next day are derived D0692.
 
 `foldAnswers` folds answers in order into `CheckoutProgress` per target (`gap`, `due`, `missed`, `first`). The service runs it over the last 400 days in the caller's time zone; the page runs the same function on every new answer, so the map and the results are right without a second read. The longest gap is 30 days, so a checkout still in practice has climbed back to its gap well inside that window.
 
