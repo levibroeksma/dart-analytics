@@ -146,6 +146,13 @@ header nothing (`10-Statistics/00-Overview.md` §6/§8). <!-- 2026-09-29 -->
 
 Provision is idempotent; it creates the `players` row for a JWT-valid user. The settings pair reads through `v_player_settings` and writes `player_settings`, carrying the caller's default capture/input mode; `PATCH` refuses a mode pair no ruleset version declares (`VALIDATION_FAILED`). `GET`/`PATCH /api/players/me` reads through `v_player_profile` and writes `players`, carrying display name and darts equipment; `PATCH` replaces all three fields, no partial update. Full contracts in `04-Endpoint-Contracts.md`.
 
+### Checkout answers
+
+- `POST /api/checkout-answers` <!-- 2026-12-28 -->
+- `GET /api/checkout-answers/review` <!-- 2026-12-28 -->
+
+Checkout Trivia's answers: `POST` appends a batch to `checkout_answers`, `GET` derives where every asked checkout stands from `v_checkout_answers`. Full contracts in `04-Endpoint-Contracts.md`.
+
 ### Auth Proxy
 
 - `ALL /api/auth/*` <!-- 2026-07-29 -->
@@ -218,6 +225,7 @@ Reads are view-backed and player-scoped.
 | `GET /api/configuration-templates`       | `v_configuration_presets` |
 | `GET /api/players/me/settings`           | `v_player_settings` |
 | `GET /api/players/me`                    | `v_player_profile`    |
+| `GET /api/checkout-answers/review`       | `v_checkout_answers`  |
 | `GET /api/statistics/overview`           | `v_session_overview`, `v_player_visit_facts`, `v_player_leg_facts`, `v_x01_checkout_darts` |
 | `GET /api/statistics/games/:gameTypeKey/sessions` | `v_stats_session_facts` |
 | `GET /api/statistics/games/:gameTypeKey/sections/:sectionId` | `v_stats_session_facts` |

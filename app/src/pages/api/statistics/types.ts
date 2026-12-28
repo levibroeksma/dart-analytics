@@ -37,11 +37,14 @@ export type StatisticsOverviewResponseData = z.infer<
   typeof StatisticsOverviewResponse
 >;
 
-export const StatisticsHomeQuery = z
+/** The caller's time zone as the only query, for a read that splits instants into days. */
+export const TimeZoneQuery = z
   .object({
     tz: z.string().refine(isValidTimeZone, "tz must be a valid IANA time zone"),
   })
   .strict();
+
+export const StatisticsHomeQuery = TimeZoneQuery;
 
 export const StatisticsHomeResponse = z.object({
   firstNine: z.object({

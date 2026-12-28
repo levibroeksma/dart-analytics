@@ -46,6 +46,7 @@ describe("tip copy", () => {
       "SCORE_TRAINING",
       "TUOD",
       "QUICK_SUBTRACT",
+      "CHECKOUT_TRIVIA",
       "WARM_UP",
       "SWITCHING",
       "SWITCHING_CHAIN",

@@ -391,6 +391,30 @@ A player with no settings row produces **no row here**. That is deliberate: the 
 
 ---
 
+# v_checkout_answers
+
+## Category
+
+API Read Model
+
+## Purpose
+
+One row per Checkout Trivia answer. Backs `GET /api/checkout-answers/review`. <!-- 2026-12-28 -->
+
+## Sources
+
+- checkout_answers
+
+## Exposes
+
+`player_id`, `target_number`, `answer`, `response_ms`, `answered_at`.
+
+## Design Rationale
+
+A plain projection: the tier needs the checkout chart and the next day needs the caller's time zone, and both live in the application.
+
+---
+
 # v_player_profile
 
 ## Category
@@ -427,6 +451,7 @@ The initial read models cover the three core read paths:
 | Routine execution | v_routine_execution |
 | Game setup | v_configuration_presets |
 | Player preferences | v_player_settings |
+| Checkout Trivia answers | v_checkout_answers |
 | Player profile | v_player_profile |
 
 New statistics are delivered as new views — never as stored aggregates.

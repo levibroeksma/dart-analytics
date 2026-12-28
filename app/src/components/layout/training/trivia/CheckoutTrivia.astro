@@ -1,8 +1,9 @@
 ---
 /**
- * Checkout Trivia: the settings, a number with four answers in a grid, the
- * check before the results, and the results. On a phone on its side the number
- * stands left and the answers right.
+ * Checkout Trivia: the switch between quiz, speed round and weak spots with
+ * the settings or the checkout map under it, a number with four answers in a
+ * grid, and the results. The feedback on an answer stands under the number.
+ * On a phone on its side the number stands left and the answers right.
  */
 // Components
 import Button from "@components/forms/Button.astro";
@@ -11,10 +12,25 @@ import SettingLabel from "@components/layout/games/setup/SettingLabel.astro";
 import SettingSectionShell from "@components/layout/games/setup/SettingSectionShell.astro";
 import Toggle from "@components/layout/games/setup/Toggle.astro";
 import InputButton from "@components/layout/games/InputButton.astro";
+import CountdownResumePrompt from "@components/layout/games/CountdownResumePrompt.astro";
 import ConfirmDialog from "@components/ui/ConfirmDialog.astro";
 import CheckoutTriviaResults from "./CheckoutTriviaResults.astro";
+import CheckoutMap from "./CheckoutMap.astro";
 
 // Data
+const practiceOptions = [
+  { value: "QUIZ", label: "Quiz" },
+  { value: "SPEED", label: "Speed" },
+  { value: "REVIEW", label: "Weak spots" },
+];
+const answerOptions = [
+  { value: "AT_ONCE", label: "Right away" },
+  { value: "AT_END", label: "At the end" },
+];
+const minuteOptions = ["1", "2", "3"].map((value) => ({
+  value,
+  label: `${value} min`,
+}));
 const finishOptions = [
   { value: "ALL", label: "All" },
   { value: "TWO", label: "2 darts" },
@@ -33,97 +49,196 @@ const inputClass = "glass border-tab-border";
 ---
 
 <div
-  class="flex flex-col gap-4 tablet:m-auto tablet:w-full tablet:max-w-150 phone-wide:gap-2.5"
+  class="flex min-h-0 flex-col gap-4 tablet:w-full phone-wide:gap-2.5"
+  :class="practice === 'REVIEW' ? 'flex-1' : 'tablet:m-auto tablet:max-w-150'"
   data-tablet-own
   x-show="phase === 'configure'"
   x-cloak
 >
-  <SettingSectionShell bodyClass="gap-4 phone-wide:grid phone-wide:grid-cols-3 phone-wide:gap-x-4">
-    <div class={fieldClass}>
-      <SettingLabel text="FINISH IN" />
-      <Toggle
-        orientation="horizontal"
-        options={finishOptions}
-        x-model="finish"
-        class="w-full"
-      />
-    </div>
-    <div class={fieldClass}>
-      <SettingLabel text="CHECKOUTS" />
-      <div class="flex items-center gap-3">
-        <Input
-          id="range-min"
-          aria-label="Lowest checkout"
-          class={inputClass}
-          x-model.number.lazy="rangeMin"
-          {...numberInput}
-        />
-        <span class="text-sm text-muted-foreground">to</span>
-        <Input
-          id="range-max"
-          aria-label="Highest checkout"
-          class={inputClass}
-          x-model.number.lazy="rangeMax"
-          {...numberInput}
-        />
-      </div>
-      <p class="px-0.5 text-xs text-muted">From 41 to 170</p>
-    </div>
-    <div class={fieldClass}>
-      <SettingLabel text="QUESTIONS" />
-      <Input
-        id="question-count"
-        aria-label="Number of questions"
-        class={inputClass}
-        x-model.number.lazy="questionCount"
-        {...numberInput}
-      />
-      <p
-        class="px-0.5 text-xs text-muted"
-        x-text="questionHint()"
-      ></p>
-    </div>
-  </SettingSectionShell>
-  <Button
-    type="button"
-    variant="primary"
-    title="Start"
-    class="w-full rounded-full"
-    :disabled="poolSize() === 0"
-    @click="start()"
+  <Toggle
+    orientation="horizontal"
+    options={practiceOptions}
+    x-model="practice"
+    class="w-full shrink-0"
   />
+  <template x-if="practice !== 'REVIEW'">
+    <div class="contents">
+      <SettingSectionShell
+        titleClass="phone-wide:hidden"
+        bodyClass="gap-4 phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-4 phone-wide:gap-y-2.5"
+      >
+        <div
+          class={fieldClass}
+          x-show="practice === 'QUIZ'"
+          x-cloak
+        >
+          <SettingLabel text="SHOW THE ANSWER" />
+          <Toggle
+            orientation="horizontal"
+            options={answerOptions}
+            x-model="answers"
+            class="w-full"
+          />
+        </div>
+        <div
+          class={fieldClass}
+          x-show="practice === 'SPEED'"
+          x-cloak
+        >
+          <SettingLabel text="TIME" />
+          <Toggle
+            orientation="horizontal"
+            options={minuteOptions}
+            x-model="minutes"
+            class="w-full"
+          />
+        </div>
+        <div class={fieldClass}>
+          <SettingLabel text="FINISH IN" />
+          <Toggle
+            orientation="horizontal"
+            options={finishOptions}
+            x-model="finish"
+            class="w-full"
+          />
+        </div>
+        <div class={fieldClass}>
+          <SettingLabel text="CHECKOUTS" />
+          <div class="flex items-center gap-3">
+            <Input
+              id="range-min"
+              aria-label="Lowest checkout"
+              class={inputClass}
+              x-model.number.lazy="rangeMin"
+              {...numberInput}
+            />
+            <span class="text-sm text-muted-foreground">to</span>
+            <Input
+              id="range-max"
+              aria-label="Highest checkout"
+              class={inputClass}
+              x-model.number.lazy="rangeMax"
+              {...numberInput}
+            />
+          </div>
+          <p class="px-0.5 text-xs text-muted">From 41 to 170</p>
+        </div>
+        <div
+          class={fieldClass}
+          x-show="practice === 'QUIZ'"
+          x-cloak
+        >
+          <SettingLabel text="QUESTIONS" />
+          <Input
+            id="question-count"
+            aria-label="Number of questions"
+            class={inputClass}
+            x-model.number.lazy="questionCount"
+            {...numberInput}
+          />
+          <p
+            class="px-0.5 text-xs text-muted"
+            x-text="questionHint()"
+          ></p>
+        </div>
+      </SettingSectionShell>
+      <Button
+        type="button"
+        variant="primary"
+        title="Start"
+        class="w-full shrink-0 rounded-full"
+        :disabled="poolSize() === 0"
+        @click="start()"
+      />
+    </div>
+  </template>
+  <template x-if="practice === 'REVIEW'">
+    <CheckoutMap />
+  </template>
 </div>
 
 <div
   class="flex min-h-0 flex-1 flex-col gap-3 phone-wide:grid phone-wide:grid-cols-2 phone-wide:grid-rows-1"
-  x-show="phase === 'play'"
+  x-show="phase === 'play' && !run.paused"
   x-cloak
 >
-  <div class="glass flex min-h-0 flex-2 flex-col items-center justify-center gap-3 rounded-3xl p-5">
+  <div class="glass relative flex min-h-0 flex-2 flex-col items-center justify-center gap-3 overflow-clip rounded-3xl p-5 phone-wide:gap-2 phone-wide:p-3">
     <span class="font-mono text-eyebrow font-semibold uppercase text-muted-foreground">
       Check out
     </span>
     <p
       class="font-display leading-none tabular-nums text-foreground text-shadow-glow"
-      :class="$bigValueSize(set.target())"
-      x-text="set.target()"
+      :class="$bigValueSize(run.set.target())"
+      x-text="run.set.target()"
     ></p>
+    <div
+      class="flex h-20 flex-col items-center gap-1.5 text-center text-body-sm text-muted-foreground tablet:h-24 tablet:text-base"
+      x-show="practice !== 'QUIZ' || answers === 'AT_ONCE'"
+      x-cloak
+      aria-live="polite"
+    >
+      <template x-if="run.verdict()">
+        <div class="contents">
+          <p
+            class="font-mono font-semibold"
+            :class="{ INCORRECT: 'text-error', ALTERNATE: 'text-caution' }[run.verdict()?.tier] ?? 'text-accent'"
+            x-text="run.verdict()?.title"
+          ></p>
+          <p
+            class="text-balance"
+            x-text="run.verdict()?.line"
+          ></p>
+          <p
+            class="mt-auto text-xs font-medium text-foreground tablet:text-sm"
+            x-text="run.verdict()?.next"
+          ></p>
+        </div>
+      </template>
+      <template x-if="!run.set.shown && practice === 'SPEED'">
+        <p class="flex items-baseline gap-1.5">
+          <span
+            class="font-display text-lg text-foreground"
+            x-text="run.set.correct()"
+          ></span>
+          right
+        </p>
+      </template>
+    </div>
+    <template x-if="practice === 'SPEED'">
+      <div
+        class="absolute inset-x-0 bottom-0 h-1 bg-white/12"
+        aria-hidden="true"
+      >
+        <div
+          class="h-full origin-left bg-accent motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-linear"
+          :style="{ transform: `scaleX(${run.timeLeft()})` }"
+        ></div>
+      </div>
+    </template>
   </div>
   <div class="input-well grid min-h-0 flex-3 auto-rows-fr grid-cols-2 gap-2 tablet:gap-3 phone-wide:gap-1.5">
     <template
-      x-for="option in set.options()"
-      :key="set.target() + option"
+      x-for="option in run.set.options()"
+      :key="run.set.number() + option"
     >
       <InputButton
-        class="text-xl tablet:text-3xl phone-wide:text-base"
-        @click="set.choose(option)"
+        class="answer-key text-xl tablet:text-3xl phone-wide:text-base"
+        :data-answer="run.keyState(option)"
+        @click="run.choose(option)"
         x-text="option"
       />
     </template>
   </div>
 </div>
 
-<template x-if="set.lastAnswer">
+<CountdownResumePrompt
+  disabledExpr="false"
+  pausedExpr="phase === 'play' && run.paused"
+  toggleExpr="run.togglePause()"
+  tipKeyExpr="'CHECKOUT_TRIVIA'"
+/>
+
+<template x-if="run.set.lastAnswer">
   <ConfirmDialog
     title="Finish the set?"
     titleId="checkout-trivia-finish-title"
@@ -131,14 +246,11 @@ const inputClass = "glass border-tab-border";
     cancelLabel="Change answer"
     confirmLabel="See results"
     dismissible={false}
-    onCancel="set.changeAnswer()"
-    onConfirm="seeResults()"
+    onCancel="run.set.changeAnswer()"
+    onConfirm="run.finish()"
   />
 </template>
 
-<div
-  x-show="phase === 'results'"
-  x-cloak
->
+<template x-if="phase === 'results' && sheet">
   <CheckoutTriviaResults />
-</div>
+</template>

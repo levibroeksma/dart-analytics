@@ -4,6 +4,7 @@ import type { DeviceRecordsAccess } from "@lib/types";
 import { activeSessionsStore } from "@stores/active-sessions.store";
 import { authStore } from "@stores/auth.store";
 import { boardInputStore } from "@stores/board-input.store";
+import { checkoutAnswersStore } from "@stores/checkout-answers.store";
 import { checkoutHintsStore } from "@stores/checkout-hints.store";
 import { gameStore } from "@stores/game.store";
 import { profileStore } from "@stores/profile.store";
@@ -57,6 +58,7 @@ export function registerStores(Alpine: Alpine) {
   const persist = () => (Alpine as unknown as { $persist: Persist }).$persist;
   Alpine.store("game", gameStore(persist));
   Alpine.store("boardInput", boardInputStore(persist));
+  Alpine.store("checkoutAnswers", checkoutAnswersStore(persist));
   Alpine.store("checkoutHints", checkoutHintsStore(persist));
   Alpine.store("statsVariation", statsVariationStore(persist));
 }

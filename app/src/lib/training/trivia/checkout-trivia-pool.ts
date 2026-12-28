@@ -65,3 +65,10 @@ export function drawQuestions(
     return target;
   });
 }
+
+/** Every target of the pool, ascending. */
+export const TRIVIA_TARGETS: readonly number[] = buildCheckoutTriviaPool({
+  finish: "ALL",
+  rangeMin: TRIVIA_MIN_TARGET,
+  rangeMax: TRIVIA_MAX_TARGET,
+});

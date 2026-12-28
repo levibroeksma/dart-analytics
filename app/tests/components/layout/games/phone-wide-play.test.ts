@@ -171,14 +171,24 @@ describe("phone-wide training layout (static source)", () => {
     expect(gate.includes("phone-wide:justify-center-safe")).toBe(true);
   });
 
-  it.each([
-    "routines/RoutineSummaryModal",
-    "trivia/QuickSubtract",
-    "trivia/CheckoutTriviaResults",
-  ])("shows the results of %s beside their title and buttons", (name) => {
-    const source = training(name);
-    expect(/<Modal\s[^>]*\bsplit\b/.test(source)).toBe(true);
-    expect(source.includes("phone-wide:sheet-split-body")).toBe(true);
+  it.each(["routines/RoutineSummaryModal", "trivia/QuickSubtract"])(
+    "shows the results of %s beside their title and buttons",
+    (name) => {
+      const source = training(name);
+      expect(/<Modal\s[^>]*\bsplit\b/.test(source)).toBe(true);
+      expect(source.includes("phone-wide:sheet-split-body")).toBe(true);
+    },
+  );
+
+  it("puts the list and the buttons of Checkout Trivia's results right of the score", () => {
+    const source = training("trivia/CheckoutTriviaResults");
+    for (const side of ["phone-wide", "tablet-wide"]) {
+      expect(source).toMatch(new RegExp(`<Modal\\s[^>]*${side}:results-split`));
+      expect(source.split(`${side}:results-split-side`)).toHaveLength(2);
+    }
+    expect(read("src/styles/global.css")).toMatch(
+      /results-split-side \{\s*grid-column: 1;/,
+    );
   });
 
   it.each(["QuickSubtract", "CheckoutTrivia"])(

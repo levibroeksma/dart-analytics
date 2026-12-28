@@ -102,6 +102,7 @@ import { gamesIndex } from "@lib/game/games-index.data";
 import { resumeDeck } from "@lib/game/resume-deck.data";
 import { starterStep } from "@lib/game/starter-step.data";
 import { quickSubtractPlay } from "@lib/training/trivia/quick-subtract-play.data";
+import { checkoutMap } from "@lib/training/trivia/checkout-map.data";
 import { checkoutTriviaPlay } from "@lib/training/trivia/checkout-trivia-play.data";
 import { routinePlay } from "@lib/training/routines/routine-play.data";
 import { routineDetail } from "@lib/training/routines/routine-detail.data";
@@ -278,6 +279,7 @@ export function registerRouteData(Alpine: Alpine) {
   Alpine.data("baseballSetup", baseballSetup);
   Alpine.data("baseballPlay", baseballPlay);
   Alpine.data("quickSubtractPlay", quickSubtractPlay);
+  Alpine.data("checkoutMap", checkoutMap);
   Alpine.data("checkoutTriviaPlay", checkoutTriviaPlay);
   Alpine.data("routinePlay", routinePlay);
   Alpine.data("routineDetail", routineDetail);

@@ -7,7 +7,7 @@ updated: 2026-12-28
 
 # Statistics — Overview
 
-> **Version:** 1.13.0 (2026-12-28, the draw seed left out of `step_key` [pending:draw-seed-is-not-step-identity]; prior 1.12.0 2026-12-26, `GET skills/switching` D0670; prior 1.11.0 2026-12-25, skill statistics: `GET skills/doubles` D0668; prior 1.10.0 2026-12-24, D0648: 501 aggregates count standard rules only; prior 1.9.0 2026-11-13, D557: Home pinned to starting score 501; prior 1.8.0 D556: `variation` query parameter and `GET games/501/variations`; prior 1.7.0 2026-11-12, D555; prior 1.6.0 2026-09-29, D364/D365/D366/D367/D368/D369/D370/D371/D372)
+> **Version:** 1.13.0 (2026-12-28, the draw seed left out of `step_key` D0691; prior 1.12.0 2026-12-26, `GET skills/switching` D0670; prior 1.11.0 2026-12-25, skill statistics: `GET skills/doubles` D0668; prior 1.10.0 2026-12-24, D0648: 501 aggregates count standard rules only; prior 1.9.0 2026-11-13, D557: Home pinned to starting score 501; prior 1.8.0 D556: `variation` query parameter and `GET games/501/variations`; prior 1.7.0 2026-11-12, D555; prior 1.6.0 2026-09-29, D364/D365/D366/D367/D368/D369/D370/D371/D372)
 >
 > Architecture for the detailed per-game statistics pages on `/statistics`.
 > Design record: `docs/superpowers/specs/2026-09-26-statistics-pages-architecture-design.md`.
@@ -371,7 +371,7 @@ run whose snapshot has none reads as "Unnamed routine" rather than failing.
 of the step's snapshot element without `sequenceNumber` and
 `configuration.drawSeed` (`jsonb` text output is canonical). The server
 mints the draw seed per run (D424), so runs that differ only in it are the
-same step [pending:draw-seed-is-not-step-identity]. The element is found by `sequenceNumber`, never by array
+same step D0691. The element is found by `sequenceNumber`, never by array
 position. Any change to a step's exercise, ruleset, duration or
 configuration starts a new key; earlier keys stay listed as earlier versions
 of that index. A key never mixes configurations, so no step section needs
