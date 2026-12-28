@@ -2,14 +2,16 @@
 /**
  * Titled card wrapping a setup form's setting controls.
  * @param {string} [bodyClass] Extra classes on the box around the controls
+ * @param {string} [titleClass] Extra classes on the title
  */
 interface Props {
   bodyClass?: string;
+  titleClass?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { bodyClass, ...props }: Props = Astro.props;
+const { bodyClass, titleClass, ...props }: Props = Astro.props;
 
 // Lib
 import { cn } from "@client/cn";
@@ -22,7 +24,7 @@ const controlsClass = cn("flex flex-col gap-2 tablet:gap-5", bodyClass);
   class="glass setting-fields flex flex-col gap-2 rounded-2xl p-4 tablet:col-span-full tablet:gap-4 tablet:p-5 phone-wide:col-start-2 phone-wide:row-span-2 phone-wide:row-start-1 phone-wide:max-h-full phone-wide:self-start phone-wide:overflow-y-auto phone-wide:py-3"
   {...props}
 >
-  <h2 class="font-display text-card-title">Settings</h2>
+  <h2 class={cn("font-display text-card-title", titleClass)}>Settings</h2>
   <fieldset class={controlsClass}>
     <slot />
   </fieldset>

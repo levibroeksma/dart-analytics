@@ -470,7 +470,7 @@ Per-entity detail (Purpose / Columns / Relationships / Constraints / Design Rati
 | ------- | -------- | ---- |
 | 1 — Reference Layer | game_types, game_features, game_type_features, game_statuses, capture_modes, input_modes, ruleset_versions, dart_zones, dart_declarations, participant_types, stage_types, duration_types | `06-Spec/01-Reference-Layer.md` |
 | 2 — Template Layer | exercise_templates, routine_templates, routine_steps, configuration_templates | `06-Spec/02-Template-Layer.md` |
-| 3 — Player Layer | players, player_settings | `06-Spec/03-Player-Layer.md` |
+| 3 — Player Layer | players, player_settings, checkout_answers | `06-Spec/03-Player-Layer.md` |
 | 4 — Runtime Layer | activities, exercise_sessions, exercise_configurations, participants, session_write_idempotency, exercise_stages, turns, darts | `06-Spec/04-Runtime-Layer.md` |
 | 5 — Read Model Layer | v_active_sessions, v_session_overview, v_game_replay, v_dart_analytics, v_routine_execution | `06-Spec/05-Read-Model-Layer.md` |
 | 6 — Relationships & Evolution | Relationship matrix, complete Mermaid ERD, future expansion, architectural decisions summary | `06-Spec/06-Relationships-and-Evolution.md` |

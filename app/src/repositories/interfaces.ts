@@ -254,3 +254,11 @@ export interface TrainingCompletionRow {
   routineName: string;
   completedAt: string;
 }
+
+/** One `v_checkout_answers` row: an answer given in Checkout Trivia. */
+export interface CheckoutAnswerRow {
+  target: number;
+  answer: string;
+  responseMs: number;
+  answeredAt: string;
+}

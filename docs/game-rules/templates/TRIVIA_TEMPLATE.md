@@ -7,7 +7,7 @@ or study tool — a quiz, a drill, a flashcard set — played outside the
 
 The precedent is Quick Subtract (D261): a `modules/training/trivia/` client
 tool, outside the `GameEngine` contract, with **no `game_types` row and no
-persistence**. Checkout Trivia's architecture is written in
+persistence**. Checkout Trivia alone saves its answers. Its architecture is written in
 `docs/architecture/09-Training/02-Trivia.md`. A new tool follows that precedent
 rather than re-deciding it.
 

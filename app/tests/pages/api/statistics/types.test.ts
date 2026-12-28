@@ -5,6 +5,7 @@ import { SWITCHING } from "../../../lib/stats/skills/switching-fixture";
 import {
   StatisticsOverviewResponse,
   StatisticsHomeQuery,
+  TimeZoneQuery,
   StatisticsHomeResponse,
   StatisticsRangeQuery,
   SessionListQuery,
@@ -2111,5 +2112,15 @@ describe("SwitchingProgressResponse", () => {
     expect(
       SwitchingProgressResponse.safeParse({ ...SWITCHING, segment }).success,
     ).toBe(false);
+  });
+});
+
+describe("TimeZoneQuery", () => {
+  it("takes one IANA time zone and nothing else", () => {
+    const accepts = (query: unknown) => TimeZoneQuery.safeParse(query).success;
+    expect(accepts({ tz: "Europe/Amsterdam" })).toBe(true);
+    expect(accepts({ tz: "Nowhere/Else" })).toBe(false);
+    expect(accepts({})).toBe(false);
+    expect(accepts({ tz: "UTC", days: "7" })).toBe(false);
   });
 });

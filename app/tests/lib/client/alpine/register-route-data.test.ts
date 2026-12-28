@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { Alpine } from "alpinejs";
 import { registerRouteData } from "@lib/client/alpine/register-route-data";
+import { checkoutMap } from "@lib/training/trivia/checkout-map.data";
 import { checkoutTriviaPlay } from "@lib/training/trivia/checkout-trivia-play.data";
 import { quickSubtractPlay } from "@lib/training/trivia/quick-subtract-play.data";
 import { routinePlay } from "@lib/training/routines/routine-play.data";
@@ -218,6 +219,7 @@ describe("registerRouteData", () => {
     const data = vi.fn();
     registerRouteData({ data } as unknown as Alpine);
     expect(data).toHaveBeenCalledWith("checkoutTriviaPlay", checkoutTriviaPlay);
+    expect(data).toHaveBeenCalledWith("checkoutMap", checkoutMap);
   });
 
   it("registers quickSubtractPlay as an Alpine data factory", () => {

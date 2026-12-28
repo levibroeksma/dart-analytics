@@ -2,16 +2,25 @@
 export const prerender = true;
 
 import GameLayout from "@layouts/GameLayout.astro";
+import CountdownPauseControl from "@components/layout/games/CountdownPauseControl.astro";
 import CheckoutTrivia from "@components/layout/training/trivia/CheckoutTrivia.astro";
 ---
 
 <GameLayout
   title="Checkout Trivia"
   gameTitle="Checkout Trivia"
-  gameSubtitleExpr="progressLabel()"
-  exitDescription="Your answers in this set will be lost."
+  gameSubtitleExpr="phase === 'play' ? run.label() : ''"
+  exitDescription="The answers you gave are saved. This set is not finished."
   x-data="checkoutTriviaPlay()"
   @confirm-exit.window="exit()"
 >
+  <CountdownPauseControl
+    slot="header-end"
+    disabledExpr="false"
+    pausedExpr="run.paused"
+    showExpr="phase === 'play' && practice === 'SPEED'"
+    labelExpr="run.clock()"
+    toggleExpr="run.togglePause()"
+  />
   <CheckoutTrivia />
 </GameLayout>
