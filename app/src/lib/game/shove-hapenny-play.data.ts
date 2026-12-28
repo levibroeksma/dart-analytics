@@ -13,7 +13,7 @@ import {
 import { SHOVE_HAPENNY_DEFAULTS } from "@lib/game/rulesets/default-settings";
 import type { ShoveHapennySeatState } from "@modules/types";
 import type { ShoveHapennyPlayContext, GamePreviewSegment } from "./types";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import {
   MARKS_TO_CLOSE_BED,
   ShoveHapennyEngine,

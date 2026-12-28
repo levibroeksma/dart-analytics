@@ -1,7 +1,7 @@
 import { pickQuery, statisticsRoute } from "@server/statistics-route";
 import type { GameTypeKey } from "@lib/types";
 import { isGameTypeKey } from "@lib/game/rulesets/capabilities";
-import { listGameSessions } from "@services/statistics.service";
+import { listGameSessions } from "@services/statistics/game-sessions";
 import { SessionListQuery } from "@routes/types";
 
 /** The caller's paginated session list for a game page (`00-Overview.md` §6). */

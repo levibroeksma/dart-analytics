@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { listActiveSessions } from "@services/session.service";
+import { listActiveSessions } from "@services/session/lists";
 import { ok } from "@server/envelope";
 
 export const GET: APIRoute = async ({ locals }) => {

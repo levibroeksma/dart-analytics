@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/game-sections", () => ({
   getGameSection: vi.fn(),
 }));
 
-import { getGameSection } from "@services/statistics.service";
+import { getGameSection } from "@services/statistics/game-sections";
 import { GET } from "@routes/statistics/games/[gameTypeKey]/sections/[sectionId]";
 import {
   CompletionSeriesResponse,

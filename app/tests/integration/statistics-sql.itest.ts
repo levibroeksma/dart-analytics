@@ -27,7 +27,14 @@ const {
 } = await import("@lib/stats/section-registry");
 const { STEP_METRIC_SPECS } =
   await import("@modules/stats/step-metrics.module");
-const stats = await import("@services/statistics.service");
+const stats = {
+  ...(await import("@services/statistics/game-sections")),
+  ...(await import("@services/statistics/game-sessions")),
+  ...(await import("@services/statistics/overview")),
+  ...(await import("@services/statistics/routine-steps")),
+  ...(await import("@services/statistics/routines")),
+  ...(await import("@services/statistics/skills")),
+};
 
 type Call = { label: string; player: string; run: () => Promise<unknown> };
 

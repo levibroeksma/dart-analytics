@@ -11,7 +11,7 @@ import {
 } from "@lib/game/steeplechase-seats";
 import type { SteeplechaseSeatState } from "@modules/types";
 import type { GamePreviewSegment, SteeplechasePlayContext } from "./types";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import type { SteeplechaseV2Snapshot } from "@lib/types";
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
 import { activeSeatState } from "@modules/game/seat-state.module";

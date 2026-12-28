@@ -17,7 +17,7 @@ import type { ModePair, RulesetVersionKey, SeatFact, Seated } from "@lib/types";
  * finished loading, has no saved row for the player, or is absent in a test
  * double.
  *
- * `createSession` (`services/session.service.ts`) rejects an undeclared pair
+ * `createSession` (`services/session/create-rules.ts`) rejects an undeclared pair
  * via `supportsMode` before any write, and would reject `undefined` outright,
  * so this never forwards either.
  */

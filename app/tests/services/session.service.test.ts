@@ -42,17 +42,19 @@ vi.mock("@services/rulesets/registry", async (importOriginal) => {
 
 import * as repo from "@repositories/session.repository";
 import * as registry from "@services/rulesets/registry";
+import { isActiveSessionConflict } from "@services/session/active-guard";
+import { appendBatch } from "@services/session/append-batch";
 import {
-  appendBatch,
   canonicalize,
   hashBatchPayload,
   hashBatchPayloadWithDefaults,
-  createSession,
-  updateSessionStatus,
+} from "@services/session/batch-hash";
+import { createSession } from "@services/session/create";
+import {
   listActiveSessions,
   listConfigurationPresets,
-  isActiveSessionConflict,
-} from "@services/session.service";
+} from "@services/session/lists";
+import { updateSessionStatus } from "@services/session/status";
 import type { DartFactInput } from "@routes/types";
 
 const inlineRequest = {

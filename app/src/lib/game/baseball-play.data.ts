@@ -13,23 +13,22 @@ import {
   baseballSeatResult,
   inningIndexOf,
 } from "@lib/game/baseball-results";
-import {
-  playPreviewSegments,
-  playUploadAndCompleteSession,
-} from "@lib/game/play-lifecycle";
+import { playUploadAndCompleteSession } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { targetTapActions } from "@lib/game/target-play";
 import { timedBoardPlay } from "@lib/game/timed-board-play";
-import type { BaseballSnapshot, BaseballV2Snapshot } from "@lib/types";
+import type {
+  BaseballPlayContext,
+  BaseballResultsSnapshot,
+  BaseballSnapshot,
+  BaseballV2Snapshot,
+  GamePreviewSegment,
+} from "@lib/types";
 import type {
   BaseballSeatState,
   BaseballState,
   BoardTarget,
 } from "@modules/types";
-import type {
-  BaseballPlayContext,
-  BaseballResultsSnapshot,
-  GamePreviewSegment,
-} from "./types";
 import {
   BASEBALL_INNINGS,
   BaseballEngine,

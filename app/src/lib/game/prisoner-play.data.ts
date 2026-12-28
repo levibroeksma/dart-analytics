@@ -5,16 +5,18 @@ import { outOrderNames } from "@lib/game/killer-seats";
 import {
   playAbandonAndExit,
   playBack,
-  playCommitDart,
   playInit,
   playRetryReconciliation,
-  playUndoVisit,
   playUploadAndCompleteSession,
-  playVisitMarkers,
   replayedVersion,
   resumePlayVersion,
   runPlayAgain,
 } from "@lib/game/play-lifecycle";
+import {
+  playCommitDart,
+  playUndoVisit,
+  playVisitMarkers,
+} from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
   prisonerResultRows,

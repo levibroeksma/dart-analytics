@@ -1,4 +1,5 @@
 import { SegmentTimer } from "@modules/ui/segment-timer.module";
+import type { EngineFacts } from "@modules/types";
 import type { CountdownConfig, CountdownGame, ExpirableEngine } from "./types";
 
 /** `mm:ss` for a whole number of seconds. */
@@ -90,4 +91,22 @@ export function restartCountdown<TEngine extends ExpirableEngine>(
     config.durationValue,
     engine,
   );
+}
+
+/** A timed play page's `state()`: folds the store's own fact log — never `engine.state()`, whose mutations carry no Alpine reactivity — with the countdown's expiry. */
+export function timedFoldedState<TConfig, TState>(
+  fold: (facts: EngineFacts, config: TConfig, timerExpired: boolean) => TState,
+) {
+  return function state(this: {
+    $store: {
+      game: EngineFacts & {
+        configSnapshot: TConfig | null;
+        timerExpired?: boolean;
+      };
+    };
+  }): TState | null {
+    const { configSnapshot, stages, turns, timerExpired } = this.$store.game;
+    if (!configSnapshot) return null;
+    return fold({ stages, turns }, configSnapshot, timerExpired ?? false);
+  };
 }

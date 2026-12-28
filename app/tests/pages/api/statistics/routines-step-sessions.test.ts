@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/routine-steps", () => ({
   listRoutineStepSessions: vi.fn(),
 }));
 
-import { listRoutineStepSessions } from "@services/statistics.service";
+import { listRoutineStepSessions } from "@services/statistics/routine-steps";
 import { GET } from "@routes/statistics/routines/[routineKey]/steps/[stepKey]/sessions";
 import { RoutineStepSessionListResponse } from "@routes/types";
 

@@ -4,10 +4,8 @@ import {
 } from "@lib/game/around-the-clock-labels";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import type { AroundTheClockEngineConfig } from "@lib/types";
-import {
-  foldAroundTheClockState,
-  rulesOf,
-} from "@modules/game/around-the-clock.engine.module";
+import { rulesOf } from "@modules/game/around-the-clock-rules.module";
+import { foldAroundTheClockState } from "@modules/game/around-the-clock.engine.module";
 import type { EngineFacts, SessionProgress } from "@modules/types";
 import { activeOf, big, labelAt } from "./progress-kit";
 

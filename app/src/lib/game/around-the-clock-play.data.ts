@@ -23,8 +23,8 @@ import type {
 // and importing it also runs the module's side effect, which registers
 // aroundTheClockEngineFactory so the registry can resolve this page's own
 // keys.
+import { activeTargetOf } from "@modules/game/around-the-clock-rules.module";
 import {
-  activeTargetOf,
   AroundTheClockEngine,
   foldAroundTheClockState,
 } from "@modules/game/around-the-clock.engine.module";

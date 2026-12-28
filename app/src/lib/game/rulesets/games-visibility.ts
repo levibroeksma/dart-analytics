@@ -434,7 +434,7 @@ export const GAME_CARDS: readonly GameCardDescriptor[] = [
  * would otherwise never show a card under `RECREATIONAL`, even though
  * `resolveSessionModePair` already starts it correctly under that capture
  * mode via its own-first-pair fallback. Exact-pair enforcement stays in
- * `supportsMode` (session creation, `session.service.ts`) — this function
+ * `supportsMode` (session creation, `session/create-rules.ts`) — this function
  * only governs whether a card renders.
  *
  * Filtering on capability rather than on the engine registry is deliberate.

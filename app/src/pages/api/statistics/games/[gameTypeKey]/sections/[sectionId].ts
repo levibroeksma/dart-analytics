@@ -1,6 +1,6 @@
 import { isGameTypeKey } from "@lib/game/rulesets/capabilities";
 import { isSectionId } from "@lib/stats/section-registry";
-import { getGameSection } from "@services/statistics.service";
+import { getGameSection } from "@services/statistics/game-sections";
 import { pickQuery, statisticsRoute } from "@server/statistics-route";
 import type { GameTypeKey, SectionId } from "@lib/types";
 import { StatisticsRangeQuery } from "@routes/types";

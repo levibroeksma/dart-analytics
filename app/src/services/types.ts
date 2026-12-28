@@ -25,6 +25,7 @@ import type {
 export * from "./exercise-rulesets/types";
 export * from "./rulesets/types";
 export * from "./routines/types";
+export * from "./statistics/types";
 
 export type ServiceResult<T> =
   | { ok: true; data: T }
@@ -135,7 +136,7 @@ export type StartTrainingStepResult = {
  * side it plays for. Built before the write so participants and the
  * configuration snapshot are composed from the same ids in one transaction.
  * `dartbot` is populated only for a `DARTBOT` seat — `buildSeatPlan`
- * (`session.service.ts`) mints it, `composeSeatFacts`
+ * (`session/seat-plan.ts`) mints it, `composeSeatFacts`
  * (`session-seats.service.ts`) carries it straight into the snapshot's
  * `SeatFact`.
  */

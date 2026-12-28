@@ -19,7 +19,7 @@ const VISUAL_BOARD: ModePair = {
 /**
  * Which capture/input mode combinations each ruleset version's engine actually
  * implements. This is the code-side source of truth. `createSession`
- * (`services/session.service.ts`) refuses an undeclared pair before any write,
+ * (`services/session/create-rules.ts`) refuses an undeclared pair before any write,
  * `settings.service.ts` refuses an app mode no ruleset can play, and the games
  * page filters its cards on it through `lib/game/rulesets/games-visibility.ts`.
  *
@@ -422,7 +422,7 @@ export function supportsMode(
  * already falls back to the ruleset's own first declared pair under an
  * unsupported exact pair, so a card visible here is always actually
  * startable. Exact-pair enforcement for session creation itself stays in
- * `supportsMode` (`session.service.ts`), unaffected by this helper.
+ * `supportsMode` (`session/create-rules.ts`), unaffected by this helper.
  */
 export function supportsCaptureMode(
   rulesetVersionKey: RulesetVersionKey,

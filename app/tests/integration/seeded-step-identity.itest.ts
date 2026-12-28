@@ -18,7 +18,7 @@ vi.mock("@db/client", () => ({
 }));
 
 const training = await import("@services/training-session.service");
-const stats = await import("@services/statistics.service");
+const stats = await import("@services/statistics/routines");
 
 const PLAYER = uuid(0xa3001);
 const ROUTINE = uuid(0xa3002);

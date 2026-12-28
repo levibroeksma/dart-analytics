@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { EventsBatchRequest } from "@routes/types";
-import { appendBatch } from "@services/session.service";
+import { appendBatch } from "@services/session/append-batch";
 import { ok, fail } from "@server/envelope";
 import { parseAndValidateBody } from "@server/parse-json-body";
 

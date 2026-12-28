@@ -1,5 +1,5 @@
 import { completeSession } from "@client/api/sessions";
-import { clearHiddenTimer } from "@lib/game/play-lifecycle";
+import { clearHiddenTimer } from "@lib/game/play-visit";
 import type { TrainingEngine } from "@modules/interfaces";
 import type { RoutinePlayContext } from "@lib/types";
 import { stepAdvanceErrorMessage } from "../step-advance-error";

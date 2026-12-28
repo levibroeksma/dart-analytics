@@ -72,7 +72,7 @@ export type PlayerLegFactRow = {
  * session, stage and turn to rebuild the fact log the checkout-visit builders
  * fold. `configuration` is the session's stored snapshot -- snake_case
  * ruleset fields plus a camelCase `seats` array, exactly as
- * `session.service.ts` writes it.
+ * `session/create.ts` writes it.
  */
 export type X01CheckoutDartRow = {
   sessionId: string;
@@ -736,7 +736,7 @@ export type TrebleRateMetrics = Record<
 
 /**
  * One `findDartFoldRows` row: a `v_stats_dart_facts` dart joined to its
- * session's `v_stats_session_facts` snapshot, dart count and bucket — the input `sessionSteps` (`derived-aims.module.ts`) groups by
+ * session's `v_stats_session_facts` snapshot, dart count and bucket — the input `sessionSteps` (`session-steps.module.ts`) groups by
  * session and folds through the session's own engine reducer.
  * `intendedTargetNumber`/`intendedZoneKey` are null for every derived-intent
  * game (Singles/Shanghai/Around the Clock never store one), carried here only
@@ -778,7 +778,7 @@ export type AimedDart = {
 
 /**
  * One session's darts walked through its own engine reducer, one step per
- * dart (`sessionSteps`, `derived-aims.module.ts`).
+ * dart (`sessionSteps`, `session-steps.module.ts`).
  * `configuration` is the session's raw stored snapshot, kept alongside the
  * walk so a caller (`aimedDarts`, or a game-specific fold) can decode
  * it again for whatever the reducer's own config carries beyond seat state.
@@ -1422,3 +1422,11 @@ export type RandomTargetsProgress = Record<
 export type SwitchingProgress = Record<SwitchingAim, SwitchingAimProgress> & {
   randomTargets: RandomTargetsProgress;
 };
+
+/** The shape `snapshotOf` decodes a stored snapshot into, once it has decoded. */
+export type DecodedSnapshot = Record<string, unknown> & {
+  seats: readonly SeatFact[];
+};
+
+/** An Ace seat as the stats fold sees it: the owner's darts thrown so far, from which the round follows. */
+export type AceDartCount = { darts: number };

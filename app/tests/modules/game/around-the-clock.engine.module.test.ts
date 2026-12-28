@@ -1,13 +1,17 @@
 import { describe, it, expect } from "vitest";
 import {
-  activeTargetOf,
   applyAroundTheClockDart,
-  foldAroundTheClockState,
-  initialAroundTheClockState,
   isAroundTheClockHit,
   isClockHit,
-  rulesOf,
+} from "@modules/game/around-the-clock-dart.module";
+import {
+  activeTargetOf,
+  initialAroundTheClockState,
   rulesetKeyOf,
+  rulesOf,
+} from "@modules/game/around-the-clock-rules.module";
+import {
+  foldAroundTheClockState,
   AroundTheClockEngine,
   aroundTheClockV3EngineFactory,
   aroundTheClockEngineFactory,

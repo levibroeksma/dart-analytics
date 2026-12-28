@@ -1,5 +1,5 @@
 import { activeSeatStateOf } from "@lib/game/play-screen.data";
-import { activeTargetOf } from "@modules/game/around-the-clock.engine.module";
+import { activeTargetOf } from "@modules/game/around-the-clock-rules.module";
 import type { AroundTheClockEngineConfig } from "@lib/types";
 import type {
   AroundTheClockSeatState,

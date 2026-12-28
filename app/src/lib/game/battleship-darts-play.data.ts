@@ -1,4 +1,4 @@
-import { playCommitDart, playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playCommitDart, playPreviewSegments } from "@lib/game/play-visit";
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import {
   seatRaceBoardPlay,

@@ -1,4 +1,4 @@
-import { rulesOf } from "@modules/game/around-the-clock.engine.module";
+import { rulesOf } from "@modules/game/around-the-clock-rules.module";
 import { randomObservation, type OracleEngine } from "./engine-oracle";
 import { anyRing, onActiveTarget } from "./aimed-observations";
 import type { AroundTheClockEngineConfig } from "@lib/types";

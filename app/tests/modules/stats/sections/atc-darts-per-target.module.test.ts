@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sessionSteps } from "@modules/stats/derived-aims.module";
+import { sessionSteps } from "@modules/stats/session-steps.module";
 import { atcDartsPerTargetBuckets } from "@modules/stats/sections/atc-darts-per-target.module";
 import type { DartFoldRow, DartObservation, DartZoneKey } from "@modules/types";
 

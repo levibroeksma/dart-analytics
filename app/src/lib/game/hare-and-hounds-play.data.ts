@@ -1,7 +1,7 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import { seatRaceBoardPlay, storeFoldedState } from "@lib/game/seat-race-play";
 import { hareAndHoundsSeatResult } from "@lib/game/hare-and-hounds-seats";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import type { HareAndHoundsState } from "@modules/types";
 import type { GamePreviewSegment, HareAndHoundsPlayContext } from "./types";

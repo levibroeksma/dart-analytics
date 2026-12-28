@@ -3,7 +3,7 @@
  *
  * This is deliberately **not** an entity id and deliberately **not** UUIDv7.
  * A `clientKey` exists only to let a batch payload point its turns at their
- * stage before either has been persisted; `session.service.ts` maps each one to
+ * stage before either has been persisted; `session/batch-records.ts` maps each one to
  * a real UUIDv7 from `@lib/id`'s `generateId()` at write time, and the
  * `clientKey` itself never reaches a database column.
  *

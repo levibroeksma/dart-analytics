@@ -1,5 +1,5 @@
 import { statisticsRoute } from "@server/statistics-route";
-import { getRoutineSection } from "@services/statistics.service";
+import { getRoutineSection } from "@services/statistics/routines";
 import { RoutineStatsQuery } from "@routes/types";
 
 /**

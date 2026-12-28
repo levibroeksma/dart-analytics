@@ -330,7 +330,7 @@ describe("replayStore", () => {
 
     try {
       expect(bad).toBeDefined();
-      expect(store.cellsOf(1)).toEqual([]);
+      expect(store.turnView(1).cells).toEqual([]);
       const rows = game.turns.map((_, index) => store.turnView(index));
       expect(rows[1]!.cells).toEqual([]);
       expect(rows[1]!.total).toBe(game.turns[1]!.turnTotalScore);

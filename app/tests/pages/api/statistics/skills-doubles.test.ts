@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/skills", () => ({
   getDoublesProgress: vi.fn(),
 }));
 
-import { getDoublesProgress } from "@services/statistics.service";
+import { getDoublesProgress } from "@services/statistics/skills";
 import { GET } from "@routes/statistics/skills/doubles";
 import { DoublesProgressResponse } from "@routes/types";
 import type { DoublesProgress } from "@modules/types";

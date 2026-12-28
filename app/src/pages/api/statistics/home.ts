@@ -1,5 +1,5 @@
 import { statisticsRoute } from "@server/statistics-route";
-import { getHomeStats } from "@services/statistics.service";
+import { getHomeStats } from "@services/statistics/home";
 import { StatisticsHomeQuery } from "@routes/types";
 
 /** The caller's Home stat blocks: first-9 trend, daily averages, landing cells. */

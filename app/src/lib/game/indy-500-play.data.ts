@@ -7,7 +7,7 @@ import {
   indy500LastVisitLabel,
   indy500SeatResult,
 } from "@lib/game/indy-500-seats";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import { isEitherBull } from "@modules/game/board-progression.module";
 import type { RulesetVersionKey } from "@lib/types";

@@ -1,5 +1,5 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import {
   seatRaceBoardPlay,
   storeFoldedState,

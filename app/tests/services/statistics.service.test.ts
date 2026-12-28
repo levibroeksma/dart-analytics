@@ -47,23 +47,29 @@ vi.mock("@repositories/statistics.repository", () => ({
 }));
 
 import * as repo from "@repositories/statistics.repository";
+import { getGameSection } from "@services/statistics/game-sections";
 import {
-  getDoublesProgress,
-  getSwitchingProgress,
-  getStatisticsOverview,
-  getHomeStats,
   listGameSessions,
-  getGameSection,
   listGameVariations,
   resolveVariation,
-  getSessionReplay,
-  resolveSectionHandler,
+} from "@services/statistics/game-sessions";
+import { getHomeStats } from "@services/statistics/home";
+import { getStatisticsOverview } from "@services/statistics/overview";
+import { getSessionReplay } from "@services/statistics/replay";
+import {
+  getRoutineStepSection,
+  listRoutineStepSessions,
+} from "@services/statistics/routine-steps";
+import {
   listTrainedRoutines,
   getRoutineHeader,
   getRoutineSection,
-  getRoutineStepSection,
-  listRoutineStepSessions,
-} from "@services/statistics.service";
+} from "@services/statistics/routines";
+import { resolveSectionHandler } from "@services/statistics/section-handlers";
+import {
+  getDoublesProgress,
+  getSwitchingProgress,
+} from "@services/statistics/skills";
 import {
   decodeReplayCursor,
   encodeReplayCursor,

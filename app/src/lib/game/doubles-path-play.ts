@@ -1,5 +1,5 @@
 import { BULL_TARGET_NUMBER } from "@modules/game/board-progression.module";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import type {
   BoardTarget,
   DartFact,

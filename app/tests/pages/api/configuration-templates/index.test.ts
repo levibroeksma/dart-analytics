@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/session.service", () => ({
+vi.mock("@services/session/lists", () => ({
   listConfigurationPresets: vi.fn(),
 }));
 
-import { listConfigurationPresets } from "@services/session.service";
+import { listConfigurationPresets } from "@services/session/lists";
 import { GET } from "@routes/configuration-templates/index";
 
 function makeContext(gameType: string | null) {

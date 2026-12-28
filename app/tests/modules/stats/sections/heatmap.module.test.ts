@@ -7,7 +7,7 @@ import {
   inferredHeatmapCellRows,
 } from "@modules/stats/sections/heatmap.module";
 import { dart, inferred, visit } from "../support/x01-inferred-fixtures";
-import { sessionSteps } from "@modules/stats/derived-aims.module";
+import { sessionSteps } from "@modules/stats/session-steps.module";
 import type { DartFoldRow, HeatmapCellRow } from "@modules/types";
 
 describe("heatmapBuckets", () => {

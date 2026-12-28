@@ -12,7 +12,7 @@ import {
   aroundTheClockTarget,
   clockBotTargetOf,
 } from "@lib/game/around-the-clock-target";
-import { initialAroundTheClockState } from "@modules/game/around-the-clock.engine.module";
+import { initialAroundTheClockState } from "@modules/game/around-the-clock-rules.module";
 import type {
   AroundTheClockEngineConfig,
   AroundTheClockResultsSnapshot,

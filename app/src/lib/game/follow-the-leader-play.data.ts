@@ -8,15 +8,17 @@ import {
   toggleMarksRing,
 } from "@lib/game/marks-play.data";
 import {
-  armHiddenTimer,
-  clearHiddenTimer,
-  playCommitDart,
-  playPreviewSegments,
   playUploadAndCompleteSession,
   replayedVersion,
   resumePlayVersion,
   runPlayAgain,
 } from "@lib/game/play-lifecycle";
+import {
+  armHiddenTimer,
+  clearHiddenTimer,
+  playCommitDart,
+  playPreviewSegments,
+} from "@lib/game/play-visit";
 import {
   boardPlayActions,
   playScreenActions,

@@ -1,7 +1,7 @@
 import { seatLabelReadouts } from "@lib/game/play-screen.data";
 import { seatRaceBoardPlay, storeFoldedState } from "@lib/game/seat-race-play";
 import { warfareSeatResult } from "@lib/game/warfare-seats";
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import type { Seated, WarfareSnapshot } from "@lib/types";
 import type { WarfareSeatState } from "@modules/types";

@@ -1,4 +1,4 @@
-import { playPreviewSegments } from "@lib/game/play-lifecycle";
+import { playPreviewSegments } from "@lib/game/play-visit";
 import { joinSubtitle } from "@lib/game/play-subtitle";
 import {
   BULL_500_DARTS_PER_VISIT,

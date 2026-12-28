@@ -4,7 +4,6 @@ vi.mock("@client/api/sessions");
 vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   runPlayAgain: vi.fn(),
-  playCommitDart: vi.fn(),
   playUploadAndCompleteSession: vi.fn(
     async (
       ctx: { resultsSnapshot: unknown; engine: { state(): unknown } },
@@ -13,6 +12,10 @@ vi.mock("@lib/game/play-lifecycle", async (importOriginal) => ({
       ctx.resultsSnapshot = build(ctx.engine.state());
     },
   ),
+}));
+vi.mock("@lib/game/play-visit", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  playCommitDart: vi.fn(),
 }));
 
 import {
@@ -27,7 +30,8 @@ import {
   storeFoldedState,
 } from "@lib/game/seat-race-play";
 import { numberBullMissTapActions } from "@lib/game/marks-play.data";
-import { playCommitDart, runPlayAgain } from "@lib/game/play-lifecycle";
+import { runPlayAgain } from "@lib/game/play-lifecycle";
+import { playCommitDart } from "@lib/game/play-visit";
 
 const SEATS = [
   { participantRef: "p1", sideKey: "A", displayName: "You" },

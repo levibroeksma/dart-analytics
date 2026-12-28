@@ -9,18 +9,22 @@ import { playAgainStarterData } from "@lib/game/play-again-starter";
 import { maybeResumeCountdown } from "@lib/game/play-countdown";
 import { ScoreInputBuffer } from "@modules/game/score-input.module";
 import {
+  playBotQuickScoreVisit,
+  playRunBotVisualBoardVisit,
+} from "@lib/game/play-bot-visit";
+import {
   playAbandonAndExit,
   playBack,
-  playBotQuickScoreVisit,
-  playCommitDart,
   playInit,
   playRetryReconciliation,
-  playRunBotVisualBoardVisit,
+} from "@lib/game/play-lifecycle";
+import {
+  playCommitDart,
   playToggleTimerPause,
   playUndoVisit,
   playVisitMarkers,
   undoPastBot,
-} from "@lib/game/play-lifecycle";
+} from "@lib/game/play-visit";
 import type { DartbotSeat, Seated } from "@lib/types";
 import type { GameEngine, GameEngineFactory } from "@modules/interfaces";
 import type {

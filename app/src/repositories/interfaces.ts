@@ -7,7 +7,7 @@ export interface ProvisionedPlayer {
 /**
  * Turns already persisted for a session, grouped by participant id — the
  * same id a batch turn's `participantRef` carries (see
- * `resolveBatchStructure`/`validateBatchReferences` in `session.service.ts`).
+ * `resolveBatchStructure`/`validateBatchReferences` in `session/batch-structure.ts`).
  * A participant absent from this map has zero existing turns.
  */
 export type ExistingTurnCounts = Record<string, number>;

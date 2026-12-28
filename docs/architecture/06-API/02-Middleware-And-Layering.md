@@ -194,7 +194,8 @@ app/src/
 ├── db/
 │   └── client.ts                    # neon client factory (http vs transaction)
 ├── services/
-│   ├── session.service.ts
+│   ├── session/                     # one file per use case (create, append-batch, status, lists)
+│   ├── statistics/                  # one file per endpoint group, sections apart
 │   ├── types.ts                     # raised service contract types (@services/types)
 │   └── ...
 └── repositories/

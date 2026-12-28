@@ -3970,3 +3970,25 @@ export type StarterStepOptions = {
   wait?: (ms: number) => Promise<void>;
   storage?: Pick<Storage, "getItem" | "setItem">;
 };
+
+/** What `attemptCheckoutHints` reads from a play page. */
+export type AttemptHintContext = {
+  $store: {
+    game: {
+      turns: TurnFact[];
+      configSnapshot: { maxDartsPerTurn: number } | null;
+    };
+    checkoutHints?: { enabled: boolean };
+  };
+  state(): { activeParticipantRef: string } | null;
+  remainingInAttemptFor(seatRef: string): number;
+  checkoutHintFor(seatRef: string): string;
+};
+
+/** What a failed upload or completion call can carry: an API or auth error code, and a message. */
+export type SaveFailure = { code?: unknown; message?: string };
+
+/** The configuration a 121 session was created with, of whichever ruleset version. */
+export type OneTwentyOneSessionConfig = NonNullable<
+  OneTwentyOnePlayContext["$store"]["game"]["configSnapshot"]
+>;

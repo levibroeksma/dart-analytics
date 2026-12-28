@@ -62,7 +62,7 @@
       "exports": ["activeTargetOf"],
     },
     {
-      "file": "src/modules/game/around-the-clock.engine.module.ts",
+      "file": "src/modules/game/around-the-clock-rules.module.ts",
       "exports": ["activeTargetOf"],
     },
   ],

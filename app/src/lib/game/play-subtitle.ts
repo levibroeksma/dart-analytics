@@ -46,3 +46,13 @@ export function orderModeSentenceLabel(
 export function orderModeLabel(mode: TargetOrderMode | undefined): string {
   return orderModeSentenceLabel(mode).toUpperCase();
 }
+
+/** `ATTEMPT 4 OF 10` against a budget, held at the last one once it is spent; `ATTEMPT 4` with no budget. */
+export function countOfBudget(
+  word: string,
+  count: number,
+  budget: number | null,
+): string {
+  if (budget === null) return `${word} ${count}`;
+  return `${word} ${Math.min(count, budget)} OF ${budget}`;
+}

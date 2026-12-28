@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { listConfigurationPresets } from "@services/session.service";
+import { listConfigurationPresets } from "@services/session/lists";
 import { ok, fail } from "@server/envelope";
 
 export const GET: APIRoute = async ({ locals, url }) => {

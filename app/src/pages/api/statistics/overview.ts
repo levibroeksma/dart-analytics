@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getStatisticsOverview } from "@services/statistics.service";
+import { getStatisticsOverview } from "@services/statistics/overview";
 import { ok } from "@server/envelope";
 
 /**

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { STEP_REPLAY_PRESENTERS } from "@lib/stats/replay-presenters";
+import { STEP_REPLAY_PRESENTERS } from "@lib/stats/replay-presenters/steps";
 import { playSwitching } from "../lib/stats/replay-step-games";
 
 const readReplayPage = vi.fn();

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/overview", () => ({
   getStatisticsOverview: vi.fn(),
 }));
 
-import { getStatisticsOverview } from "@services/statistics.service";
+import { getStatisticsOverview } from "@services/statistics/overview";
 import { GET } from "@routes/statistics/overview";
 
 const locals = {

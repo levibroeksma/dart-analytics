@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/session.service", () => ({ appendBatch: vi.fn() }));
+vi.mock("@services/session/append-batch", () => ({ appendBatch: vi.fn() }));
 
-import { appendBatch } from "@services/session.service";
+import { appendBatch } from "@services/session/append-batch";
 import { POST } from "@routes/sessions/[sessionId]/events/batch";
 
 function makeContext(

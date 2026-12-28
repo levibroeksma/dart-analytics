@@ -3,7 +3,7 @@ import { foldReplay } from "@lib/stats/replay-fold";
 import {
   STEP_REPLAY_PRESENTERS,
   stepReplayPresenter,
-} from "@lib/stats/replay-presenters";
+} from "@lib/stats/replay-presenters/steps";
 import {
   STEP_METRIC_SPECS,
   stepMetrics,

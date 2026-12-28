@@ -1,5 +1,5 @@
 import { matchWinnerName } from "@lib/game/match-result-text";
-import { rulesOf } from "@modules/game/around-the-clock.engine.module";
+import { rulesOf } from "@modules/game/around-the-clock-rules.module";
 import type { AroundTheClockEngineConfig, SeatFact } from "@lib/types";
 import type { AroundTheClockResultsSnapshot } from "./types";
 

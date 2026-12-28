@@ -1,9 +1,14 @@
-import type { DartDeclarationKey, DartZoneKey } from "@modules/types";
+import type {
+  Bobs27State,
+  DartDeclarationKey,
+  DartZoneKey,
+} from "@modules/types";
 import { zoneCentroid } from "@lib/game/board/board-geometry.module";
 import { describe, expect, it } from "vitest";
 import { boardTargetLabel } from "@modules/game/board-progression.module";
 import { foldReplay } from "@lib/stats/replay-fold";
-import { legsWonIn, REPLAY_PRESENTERS } from "@lib/stats/replay-presenters";
+import { REPLAY_PRESENTERS } from "@lib/stats/replay-presenters";
+import { legsWonIn } from "@lib/stats/replay-presenters/x01";
 import type { GameTypeKey, ReplayCell, ReplayFold } from "@lib/types";
 import {
   BaseballEngine,
@@ -63,7 +68,6 @@ import {
   initialMickeyMouseState,
   MickeyMouseEngine,
 } from "@modules/game/mickey-mouse.engine.module";
-import type { Bobs27State } from "@modules/types";
 import {
   PLAYER_ONE,
   PLAYER_TWO,

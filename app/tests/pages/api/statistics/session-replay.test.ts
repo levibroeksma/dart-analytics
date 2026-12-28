@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@services/statistics.service", () => ({
+vi.mock("@services/statistics/replay", () => ({
   getSessionReplay: vi.fn(),
 }));
 
-import { getSessionReplay } from "@services/statistics.service";
+import { getSessionReplay } from "@services/statistics/replay";
 import { GET } from "@routes/statistics/sessions/[sessionId]/replay";
 import { ReplayPageSchema } from "@routes/types";
 
