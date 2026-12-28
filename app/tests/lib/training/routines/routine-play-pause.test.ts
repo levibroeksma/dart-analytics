@@ -164,6 +164,18 @@ describe("routinePlay — pause", () => {
     store.stopSessionClock();
   });
 
+  it("leaves the step's own timer alone while a game step pauses", () => {
+    const store = makeStore();
+    gameStepStub(store);
+    const pause = vi.spyOn(SegmentTimer.prototype, "pause");
+
+    store.togglePause();
+
+    expect(store.paused()).toBe(true);
+    expect(store.timerPaused).toBe(false);
+    expect(pause).not.toHaveBeenCalled();
+  });
+
   it("is not pausable for an untimed game step", () => {
     const store = makeStore();
     gameStepStub(store);

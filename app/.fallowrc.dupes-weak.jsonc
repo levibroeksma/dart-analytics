@@ -1,0 +1,8 @@
+{
+  // The former `weak` mode: exact tokens, string values ignored.
+  "extends": "./.fallowrc.jsonc",
+  "duplication": {
+    "mode": "exact",
+    "normalization": { "ignoreStringValues": true },
+  },
+}

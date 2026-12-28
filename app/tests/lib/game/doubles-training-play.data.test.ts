@@ -1367,6 +1367,16 @@ describe("Hard and Challenge (DOUBLES_TRAINING_V2)", () => {
     );
   });
 
+  it("names the opponent who is game over when the owner wins", async () => {
+    const play = await startedPlay("CHALLENGE", DUO);
+    await play.recordTap.call(play, true);
+    await blank(play);
+    expect(play.finished).toBe(true);
+    expect(play.resultsTitle.call(play)).toBe(
+      "Levi wins — Guest is game over!",
+    );
+  });
+
   it("plays again on V2 with the same mode", async () => {
     const play = await startedPlay("HARD");
     play.completionStatus = "succeeded";

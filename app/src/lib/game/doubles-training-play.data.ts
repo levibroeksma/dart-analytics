@@ -169,9 +169,9 @@ function throwBotDart(
 /** The results title's reason a 1v1 was won: a game over, the race of Hard and Challenge, or Easy's higher hit count. */
 function winReason(
   mode: string | undefined,
-  gameOverName: string | undefined,
+  loserName: string | undefined,
 ): string {
-  if (gameOverName) return `${gameOverName} is game over`;
+  if (loserName) return `${loserName} is game over`;
   return mode === "HARD" || mode === "CHALLENGE"
     ? "first to finish"
     : "most doubles hit";
@@ -185,6 +185,14 @@ function timedTitle(
   return `Time — ${seat.runs} ${seat.runs === 1 ? "run" : "runs"}, on ${seat.reached}`;
 }
 
+/** The name of the seat a game over took out; undefined when none did. */
+function gameOverName(
+  seats: DoublesTrainingPlayContext["$store"]["game"]["seats"],
+  gameOver: DoublesTrainingSeatResult | undefined,
+): string | undefined {
+  return seats.find((seat) => seat.sideKey === gameOver?.sideKey)?.displayName;
+}
+
 /** An untimed session's title: a tie, the 1v1 winner and why, or how a solo run ended. */
 function matchTitle(
   game: DoublesTrainingPlayContext["$store"]["game"],
@@ -194,8 +202,7 @@ function matchTitle(
   const winner = matchWinnerName(game.seats, results?.winningSideKey ?? null);
   const gameOver = results?.seats.find((seat) => seat.gameOver);
   if (!winner) return gameOver ? "Game over!" : "Session complete";
-  const loser = game.seats.find((seat) => seat.sideKey === gameOver?.sideKey);
-  return `${winner} wins — ${winReason(game.configSnapshot?.mode, loser?.displayName)}!`;
+  return `${winner} wins — ${winReason(game.configSnapshot?.mode, gameOverName(game.seats, gameOver))}!`;
 }
 
 /** `doublesTrainingPlay`'s methods; each reads its instance through `this`. */

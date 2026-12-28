@@ -1,6 +1,8 @@
 # Fallow scoring reference
 
-How fallow computes the numbers its gate and reports print. Source: `https://fallow.tools/docs/explanations/health/` (read 2026-11-10, formula version 3, fallow 3.42.0). The host is reachable from the `dart-analytics` cloud environment; re-read the page when `health_score.formula_version` in the JSON is not 3.
+How fallow computes the numbers its gate and reports print. Source: `https://fallow.tools/docs/explanations/health/` (read 2026-11-10 for formula version 3; version changes since are listed below). The host is reachable from the `dart-analytics` cloud environment; re-read the page when `health_score.formula_version` in the JSON is not 5.
+
+Formula 4 (fallow 3.x) drops React hook and prop weight from cognitive complexity: no effect here. Formula 5 (fallow 4.0) counts every `?.` in cyclomatic complexity, not only the last access of a chain, so CRAP rises and maintainability falls in files that chain optional reads. Scores from before and after a formula change do not compare.
 
 ## Health score
 
@@ -55,7 +57,8 @@ Files with no functions are left out. Fan-out counts imported modules, not names
 | Score, counts, per-file MI | add `--file-scores`; read `.vital_signs`, `.file_scores[]` |
 | The functions that failed the gate | `bash ../scripts/fallow-gate.sh` (prints the `findings` array) |
 | The 8 benchmark numbers against their recorded values | `bash ../scripts/check-quality-benchmarks.sh` (score read with `-c .fallowrc.score.jsonc`: tests excluded) |
-| Clone groups per mode | `npx --no-install fallow dupes --mode <mild\|weak\|semantic> --format json --no-fragments -q` |
+| Clone groups per mode | `npx --no-install fallow duplication --format json --no-fragments -q` (exact copies); add `-c .fallowrc.dupes-weak.jsonc` or `-c .fallowrc.dupes-semantic.jsonc` for the benchmark modes |
+| Findings in any JSON report | read `.findings[]` (`rule`, `severity`, `location`, `details`); a bare `fallow --format json` nests them per section (`.dead_code`, `.architecture`, `.duplication`, `.health`) |
 | One rule explained offline | `npx --no-install fallow explain <issue-type>` |
 
 Fallow writes warnings to stderr: pipe stdout only into `jq`.

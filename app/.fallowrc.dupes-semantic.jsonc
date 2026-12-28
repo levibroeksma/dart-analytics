@@ -1,0 +1,8 @@
+{
+  // The former `semantic` mode: every identifier and literal normalized.
+  "extends": "./.fallowrc.jsonc",
+  "duplication": {
+    "mode": "loose",
+    "normalization": { "consistentIdentifiers": false },
+  },
+}

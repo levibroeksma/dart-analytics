@@ -28,8 +28,10 @@
   ],
   // neonctl is installed on the machine, not by npm
   "ignoreBinaries": ["neon"],
-  "duplicates": {
-    "ignore": ["src/db/schema.ts"],
+  // tests/support helpers count toward duplication; test bodies do not
+  "duplication": {
+    "ignore": ["src/db/schema.ts", "**/*.test.*"],
+    "tests": { "ignore": false },
   },
   "ignoreExports": [
     // Intentional two-barrel API (D103/D115/D156): the Worker route's type is
@@ -66,5 +68,20 @@
   ],
   "health": {
     "ignore": ["src/middleware.ts", "src/lib/auth/verify-jwt.ts"],
+  },
+  // fallow 4 reports these as warnings by default, which never fail the gate
+  "rules": {
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "high-cyclomatic-complexity": "error",
+    "long-file": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-enum-member": "error",
   },
 }
