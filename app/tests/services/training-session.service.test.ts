@@ -373,9 +373,12 @@ describe("startTraining", () => {
     });
   });
 
-  it.each(["DOUBLE_DOWN", "RANDOM_TARGETS"])(
-    "mints a draw seed into a %s step",
-    async (key) => {
+  it.each([
+    ["DOUBLE_DOWN", {}],
+    ["RANDOM_TARGETS", { lowestTreble: 7 }],
+  ])(
+    "mints a draw seed into a %s step beside its template's %o",
+    async (key, defaultConfiguration) => {
       vi.mocked(trainingRepo.findRoutineTemplateSteps).mockResolvedValue({
         ...RESOLVED,
         steps: [
@@ -387,7 +390,7 @@ describe("startTraining", () => {
             gameRulesetVersionKey: null,
             durationTypeKey: "MINUTES",
             durationValue: 5,
-            defaultConfiguration: {},
+            defaultConfiguration,
             stepConfiguration: null,
           },
         ],
@@ -396,7 +399,10 @@ describe("startTraining", () => {
       const result = await startTraining("p1", "rt-1");
       expect(result.ok).toBe(true);
       if (!result.ok) return;
-      expect(result.data.steps[0].configuration).toEqual({ drawSeed: 123 });
+      expect(result.data.steps[0].configuration).toEqual({
+        ...defaultConfiguration,
+        drawSeed: 123,
+      });
     },
   );
 
