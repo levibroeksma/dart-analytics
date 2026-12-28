@@ -11,9 +11,7 @@
 -- decision record: random-targets-trebles-from-t7.
 --
 -- The RANDOM_TARGETS_V1 ruleset is unchanged: a stored run without
--- the key replays from the full board. A changed default
--- configuration restarts the step's trend in
--- v_stats_routine_step_facts, which is right, as the targets differ.
+-- the key replays from the full board.
 --
 -- Idempotent: both UPDATEs are guarded by IS DISTINCT FROM.
 -- ============================================================

@@ -35,7 +35,7 @@ Chosen option: "An optional `lowestTreble` in the V1 configuration, set to 7 on 
 ### Consequences
 * Good, because every routine step on the template follows the new rule, and old runs replay unchanged.
 * Good, because the adapter, the captions and the statistics need no version switch.
-* Bad, because the hit rate of runs before and after this change is not strictly comparable, and the step's trend restarts, since its fingerprint covers the configuration.
+* Bad, because the hit rate of runs before and after this change is not strictly comparable.
 * Neutral, because D0669's note that a pool change needs a new ruleset version now holds only for a change that the configuration does not record.
 
 ### Confidence
