@@ -1097,17 +1097,16 @@ describe("completion — 1v1", () => {
     expect(play.finished).toBe(true);
     expect(play.completionStatus).toBe("succeeded");
     expect(play.resultsSnapshot?.winningSideKey).toBe("A");
-    const ownerResult = play.resultsSnapshot?.seats.find(
+    const seatResults = play.resultsSnapshot?.seats ?? [];
+    const ownerResult = seatResults.find(
       (seat) => seat.participantRef === "participant-1",
     );
-    expect(ownerResult?.status).toBe("COMPLETE");
+    expect(ownerResult).toMatchObject({ status: "COMPLETE", misses: 0 });
     expect(ownerResult?.points).toBeGreaterThan(0);
-    expect(ownerResult?.misses).toBe(0);
-    const opponentResult = play.resultsSnapshot?.seats.find(
+    const opponentResult = seatResults.find(
       (seat) => seat.participantRef === "participant-2",
     );
-    expect(opponentResult?.status).toBe("COMPLETE");
-    expect(opponentResult?.points).toBe(0);
+    expect(opponentResult).toMatchObject({ status: "COMPLETE", points: 0 });
     expect(play.resultsTitle.call(play)).toBe("Levi wins!");
   });
 });

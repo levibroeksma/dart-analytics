@@ -418,6 +418,14 @@ async function advanceAfterStepCompletion(
   await ctx.startCurrentStep();
 }
 
+/** Freezes or resumes the running exercise or warm-up step's timer. */
+function toggleStepTimer(ctx: RoutinePlayContext): void {
+  ctx.timerPaused = !ctx.timerPaused;
+  const timer = ctx.stepTimer ?? ctx.warmUpTimer;
+  if (ctx.timerPaused) timer?.pause();
+  else timer?.resume();
+}
+
 /** `routinePlay`'s methods; each reads its instance through `this`. */
 const routinePlayMethods = {
   activeDartEngine(
@@ -812,14 +820,8 @@ const routinePlayMethods = {
    */
   togglePause(this: RoutinePlayContext) {
     if (!this.pausable()) return;
-    if (this.game) {
-      this.game.togglePause?.();
-    } else {
-      this.timerPaused = !this.timerPaused;
-      const timer = this.stepTimer ?? this.warmUpTimer;
-      if (this.timerPaused) timer?.pause();
-      else timer?.resume();
-    }
+    if (this.game) this.game.togglePause?.();
+    else toggleStepTimer(this);
     if (this.paused()) this.sessionClock?.pause();
     else this.sessionClock?.resume();
   },

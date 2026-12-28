@@ -98,6 +98,19 @@ describe("singlesTrainingResultsTitle", () => {
     );
   });
 
+  it("falls back to complete when a finished match names no winner", () => {
+    const resultsSnapshot = {
+      winningSideKey: null,
+      seats: [
+        { participantRef: "p1", status: "COMPLETE" as const },
+        { participantRef: "p2", status: "COMPLETE" as const },
+      ],
+    };
+    expect(singlesTrainingResultsTitle(matchSeats, resultsSnapshot)).toBe(
+      "Session complete",
+    );
+  });
+
   it("returns the solo-complete fallback when there is no snapshot", () => {
     expect(singlesTrainingResultsTitle(soloSeats, null)).toBe(
       "Session complete",

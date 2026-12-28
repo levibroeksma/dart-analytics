@@ -1,5 +1,14 @@
 import { matchWinnerName } from "./match-result-text";
 
+/** A won elimination's title: the opponent who missed the target. */
+function wonTitle(
+  seats: readonly { sideKey: string; displayName: string }[],
+  winningSideKey: string | null,
+): string {
+  const loser = seats.find((seat) => seat.sideKey !== winningSideKey);
+  return `${loser?.displayName} missed the target.`;
+}
+
 /**
  * Singles Training's results title, keyed off the owner's own per-seat
  * `status` rather than the match-level `winningSideKey` — under HARD/EXTREME
@@ -34,6 +43,8 @@ export function singlesTrainingResultsTitle(
     (seat) => seat.participantRef === ownerRef,
   );
 
+  const winningSideKey = resultsSnapshot?.winningSideKey ?? null;
+
   if (ownerResult?.timed) {
     const { runNumber, targetAtEnd } = ownerResult.timed;
     return `Time — run ${runNumber}, on ${targetAtEnd}`;
@@ -42,16 +53,10 @@ export function singlesTrainingResultsTitle(
     return "Game over";
   }
   if (ownerResult?.status === "WON") {
-    const loser = seats.find(
-      (seat) => seat.sideKey !== resultsSnapshot?.winningSideKey,
-    );
-    return `${loser?.displayName} missed the target.`;
+    return wonTitle(seats, winningSideKey);
   }
   if (ownerResult?.status === "TIE") return "It's a tie!";
 
-  const winner = matchWinnerName(
-    seats,
-    resultsSnapshot?.winningSideKey ?? null,
-  );
+  const winner = matchWinnerName(seats, winningSideKey);
   return winner ? `${winner} wins!` : "Session complete";
 }

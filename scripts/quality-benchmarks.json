@@ -1,5 +1,5 @@
 {
-  "fallow": "3.53.0",
+  "fallow": "4.0.1",
   "rows": {
     "health_score": {
       "dir": "min",
@@ -14,7 +14,7 @@
     },
     "mi_lowest_file": {
       "dir": "min",
-      "now": 78.1,
+      "now": 76.0,
       "target": 80.0
     },
     "large_functions_src": {

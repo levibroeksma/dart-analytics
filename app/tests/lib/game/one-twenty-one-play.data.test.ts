@@ -1293,6 +1293,35 @@ describe("oneTwentyOnePlay — pause/resume (121_V2 MINUTES)", () => {
     expect(store.game.turns).toHaveLength(0);
   });
 
+  it("recordDart does nothing while paused", async () => {
+    const play = createPlay();
+    await play.init();
+    play.togglePause();
+
+    await play.recordDart({
+      hitTargetNumber: 1,
+      hitZoneKey: "SINGLE",
+      locationX: 1,
+      locationY: 1,
+    });
+
+    expect(store.game.turns).toHaveLength(0);
+  });
+
+  it.each(["showDoubleConfirm", "showSessionFinishConfirm"] as const)(
+    "submitVisit does nothing while %s is open",
+    async (confirm) => {
+      const play = createPlay();
+      await play.init();
+      play[confirm] = true;
+      play.scoreInput.setValue("40");
+
+      await play.submitVisit();
+
+      expect(store.game.turns).toHaveLength(0);
+    },
+  );
+
   it("undoVisit does nothing while paused", async () => {
     const play = createPlay();
     await play.init();

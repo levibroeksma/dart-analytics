@@ -198,6 +198,15 @@ function computeStats(
   };
 }
 
+/** The page's input guard, with both of its confirms. */
+function inputHeld(ctx: OneTwentyOnePlayContext): boolean {
+  return isInputBlocked(
+    ctx,
+    ctx.showDoubleConfirm,
+    ctx.showSessionFinishConfirm,
+  );
+}
+
 /** `oneTwentyOnePlay`'s methods, group 1 of 2; each reads its instance through `this`. */
 const oneTwentyOnePlayMethods1 = {
   state(this: OneTwentyOnePlayContext): OneTwentyOneState | null {
@@ -382,14 +391,7 @@ const oneTwentyOnePlayMethods2 = {
     observation: DartObservation,
   ) {
     this.timer?.unlockAudio();
-    if (
-      !this.engine ||
-      this.finished ||
-      this.showDoubleConfirm ||
-      this.showSessionFinishConfirm ||
-      this.$store.game.timerPaused
-    )
-      return;
+    if (!this.engine || inputHeld(this)) return;
 
     if (this.engine.wouldComplete(observation)) {
       holdFinishingDart(this, observation);
@@ -421,14 +423,7 @@ const oneTwentyOnePlayMethods2 = {
    */
   async submitVisit(this: OneTwentyOnePlayContext) {
     this.timer?.unlockAudio();
-    if (
-      !this.engine ||
-      this.finished ||
-      this.showDoubleConfirm ||
-      this.showSessionFinishConfirm ||
-      this.$store.game.timerPaused
-    )
-      return;
+    if (!this.engine || inputHeld(this)) return;
     this.loading = true;
 
     const score = Number(this.scoreInput.value);
@@ -508,14 +503,7 @@ const oneTwentyOnePlayMethods2 = {
   },
 
   undoVisit(this: OneTwentyOnePlayContext) {
-    if (
-      isInputBlocked(
-        this,
-        this.showDoubleConfirm,
-        this.showSessionFinishConfirm,
-      )
-    )
-      return;
+    if (inputHeld(this)) return;
     undoBotAwareVisit(this);
   },
 

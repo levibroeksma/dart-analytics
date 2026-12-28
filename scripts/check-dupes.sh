@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Clone-group ratchet (rule of three; D513). `fallow dupes` groups are keyed by the
+# Clone-group ratchet (rule of three; D513). `fallow duplication` groups are keyed by the
 # sorted unique file set of their instances; scripts/dupes-baseline.txt holds
 # `<count>\t<key>` per key. Fails when a key's count rises or a new key
 # appears ("new clone group"), and when a baseline count exceeds the current
@@ -21,13 +21,15 @@ if [ -n "${DUPES_JSON:-}" ]; then
 else
   [ -d "$ROOT/app/node_modules" ] || { echo "SKIP: app/node_modules absent" >&2; exit 0; }
   # Default output lists every group (clone_groups_omitted stays 0 without --top).
-  (cd "$ROOT/app" && npx --no-install fallow dupes --format json --no-fragments --quiet) > "$TMP/in.json" || true
+  (cd "$ROOT/app" && npx --no-install fallow duplication --format json --no-fragments --quiet) > "$TMP/in.json" || true
 fi
 
+# A report without `findings` is another fallow major's shape: fail, never read it as "no clones".
+jq -e '.findings | type == "array"' "$TMP/in.json" >/dev/null 2>&1 || { echo "check-dupes: unreadable fallow output (no findings array)" >&2; exit 1; }
 OM="$(jq -r '.clone_groups_omitted // 0' "$TMP/in.json" 2>/dev/null)" || { echo "check-dupes: unreadable fallow output" >&2; exit 1; }
 if [ "$OM" != 0 ]; then echo "check-dupes: $OM clone groups omitted from output; cannot ratchet" >&2; exit 1; fi
 
-jq -r '.clone_groups[] | [.instances[].file] | unique | join(" | ")' "$TMP/in.json" \
+jq -r '.findings[] | select(.rule == "code-duplication") | [.details.instances[].file] | unique | join(" | ")' "$TMP/in.json" \
   | LC_ALL=C sort | uniq -c | sed -E 's/^ *([0-9]+) (.*)$/\1\t\2/' > "$TMP/cur.txt"
 
 if [ "${1:-}" = "--update" ]; then

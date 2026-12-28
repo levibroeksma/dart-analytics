@@ -16,9 +16,9 @@ json() {
     first=1; local inst=""
     IFS=, read -ra fs <<< "$g"
     for f in "${fs[@]}"; do inst+="${first:+}{\"file\":\"$f\"},"; done
-    arr+="{\"instances\":[${inst%,}]},"
+    arr+="{\"rule\":\"code-duplication\",\"details\":{\"instances\":[${inst%,}]}},"
   done
-  echo "{\"clone_groups\":[${arr%,}],\"clone_groups_omitted\":$om}"
+  echo "{\"findings\":[${arr%,}],\"clone_groups_omitted\":$om}"
 }
 
 # expect <pass|fail> <name> <needle>  (uses $D/cur.json, $D/base.txt)
@@ -50,6 +50,9 @@ expect pass "instance order does not matter"
 
 json 3 "a.ts,b.ts" "a.ts,b.ts" "c.ts,d.ts" > "$D/cur.json"
 expect fail "omitted groups" "omitted"
+
+echo '{"clone_groups":[],"clone_groups_omitted":0}' > "$D/cur.json"
+expect fail "report without findings" "no findings array"
 
 json 0 "a.ts,b.ts" "e.ts,f.ts" > "$D/cur.json"
 DUPES_JSON="$D/cur.json" DUPES_BASELINE="$D/base.txt" bash "$GATE" --update >/dev/null 2>&1

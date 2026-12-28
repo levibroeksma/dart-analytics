@@ -19,6 +19,10 @@
 # over 60 lines, so `large_test_bodies` is read with `-c .fallowrc.tests.jsonc`
 # (tests only, 3.8 %); if the list is absent, the row is reported missing.
 #
+# fallow 4 has no `weak` or `semantic` duplication mode; `.fallowrc.dupes-weak.jsonc`
+# and `.fallowrc.dupes-semantic.jsonc` rebuild both, so the `dup_pct_*` rows
+# measure what they did under fallow 3.
+#
 # WHAT THIS CANNOT CATCH: a regression that an equal improvement elsewhere
 # offsets inside one row; a long `describe` block (tests are scored only by
 # `large_test_bodies`, the `it`/`test` callbacks over 60 lines); a hand edit
@@ -37,7 +41,7 @@ else
   fallow health --score --file-scores --format json -q -c .fallowrc.score.jsonc > "$TMP/score.json"
   fallow health --score --file-scores --format json -q > "$TMP/all.json"
   fallow health --format json -q -c .fallowrc.tests.jsonc > "$TMP/tests.json"
-  for m in weak semantic; do fallow dupes --mode "$m" --format json --no-fragments -q > "$TMP/dupes-$m.json"; done
+  for m in weak semantic; do fallow duplication -c ".fallowrc.dupes-$m.jsonc" --format json --no-fragments -q > "$TMP/dupes-$m.json"; done
   jq -n --slurpfile s "$TMP/score.json" --slurpfile a "$TMP/all.json" --slurpfile t "$TMP/tests.json" \
     --slurpfile w "$TMP/dupes-weak.json" --slurpfile m "$TMP/dupes-semantic.json" '
     def up1: (. * 10 | ceil) / 10;
