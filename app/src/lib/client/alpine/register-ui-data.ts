@@ -6,6 +6,7 @@ import { toggleData } from "@lib/ui/toggle.data";
 import { gameLayoutData } from "@lib/ui/game-layout.data";
 import { chartData } from "@lib/ui/chart.data";
 import { heatmapCanvas } from "@lib/ui/heatmap-canvas.data";
+import { selectMenu } from "@lib/ui/select-menu.data";
 import { growingCard } from "@lib/ui/growing-card.data";
 import { stepperData } from "@lib/ui/stepper.data";
 import { rangeSliderData } from "@lib/ui/range-slider.data";
@@ -34,6 +35,7 @@ export function registerUiData(Alpine: Alpine) {
   Alpine.data("chartData", chartData);
   Alpine.data("heatmapCanvas", heatmapCanvas);
   Alpine.data("growingCard", growingCard);
+  Alpine.data("selectMenu", selectMenu);
   Alpine.data("stepper", stepperData);
   Alpine.data("rangeSlider", rangeSliderData);
   Alpine.data("rulesCard", rulesCard);

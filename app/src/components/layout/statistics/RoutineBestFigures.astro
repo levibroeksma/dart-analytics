@@ -1,7 +1,9 @@
 ---
 /**
  * The figures of the Best double card: highest hit rate beside most hits,
- * the lowest hit rate below. Reads `best` of `routineDoublesSection()`.
+ * the lowest hit rate below. Beside a higher card the two fill the room left,
+ * but not above the open list: Safari then draws them over it. Reads `best`
+ * and `open` of `routineDoublesSection()`.
  */
 import StatText from "./StatText.astro";
 
@@ -16,7 +18,10 @@ const eyebrow =
   "font-mono text-eyebrow font-semibold text-muted-foreground uppercase";
 ---
 
-<div class="grid grid-cols-2 gap-2 phone-wide:flex-1">
+<div
+  class="grid grid-cols-2 gap-2"
+  :class="!open && 'phone-wide:grow'"
+>
   {tiles.map(({ label, figure }) => (
     <div class="inset-well flex flex-col gap-2 rounded-xl p-3 phone-wide:justify-center phone-wide-narrow:px-2">
       <span class={eyebrow}>{label}</span>
