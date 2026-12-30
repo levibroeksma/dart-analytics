@@ -2,13 +2,11 @@
 /**
  * Inset dropdown: a full-width 48px inset-well pill showing the picked label that
  * grows downward into a panel listing every option, and collapses back on
- * pick, outside click or Escape. The open panel overlays the content below,
- * and keeps its raised z-index until the close transition ends, so a later
- * Select on the page cannot cover it while it collapses. While open it
- * reserves room below the list (`pb-above-bars`) and scrolls itself into view,
- * so the last options clear the fixed start and navigation bars. The panel is
- * opaque from opening until it has collapsed: its blur has no effect inside a
- * card that has a backdrop filter of its own.
+ * pick, outside click, Escape or a scroll of the page. The open panel lies over
+ * everything on the page and opens upward where the list does not fit below
+ * (`selectMenu()`, `@lib/ui/select-menu.data`). It is opaque from opening until
+ * it has collapsed: its blur has no effect inside a card that has a backdrop
+ * filter of its own.
  *
  * Options stay laid out while closed: a `grid-template-rows` transition
  * (`0fr` ↔ `1fr`) animates the panel's own height, so nothing is measured or
@@ -59,14 +57,12 @@ import CheckIcon from "@icons/check.svg";
 import ChevronDownIcon from "@icons/chevron-down.svg";
 
 // Data
-const scope = JSON.stringify({ open: false, fixedOptions: options });
+const scope = `selectMenu(${JSON.stringify(options)})`;
 const list = optionsExpr ?? "fixedOptions";
 const picked = `${model} === option.value`;
 const pickedLabel = `(${list}).find((option) => ${picked})?.label ?? ''`;
 const pickedClass = `${picked} ? 'border-border bg-tab-active backdrop-blur-xs' : ''`;
-const reveal =
-  "open && $refs.menu.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })";
-const pick = `${model} = option.value; open = false`;
+const pick = `${model} = option.value; closeMenu()`;
 
 // Styles
 const wrapperClass = cn("relative h-12", classNameProp);
@@ -75,15 +71,15 @@ const wrapperClass = cn("relative h-12", classNameProp);
 <div
   class={wrapperClass}
   x-data={scope}
-  @click.outside="open = false"
-  @keydown.escape.window="open = false"
+  @click.outside="closeMenu()"
+  @keydown.escape.window="closeMenu()"
 >
   <div
-    class="group pointer-events-none absolute inset-x-0 top-0 z-40 transition-[z-index] delay-250 duration-0 data-open:z-50 data-open:pb-above-bars phone-wide:data-open:pb-home-bar data-open:delay-0"
+    class="group absolute inset-x-0 top-0 z-40 overflow-visible bg-transparent transition-[z-index] delay-250 duration-0 data-open:z-50 data-open:delay-0"
     :data-open="open"
     x-ref="menu"
   >
-    <div class="inset-well pointer-events-auto overflow-hidden rounded-full backdrop-blur-sm transition-colors delay-250 duration-0 group-data-open:rounded-3xl group-data-open:bg-surface group-data-open:delay-0">
+    <div class="inset-well flex flex-col overflow-hidden rounded-full backdrop-blur-sm transition-colors delay-250 duration-0 group-data-open:rounded-3xl group-data-open:bg-surface group-data-open:delay-0 group-data-up:flex-col-reverse">
       <Button
         variant="ghost"
         class="h-12 w-full justify-between rounded-full px-4.5 text-control font-medium text-foreground"
@@ -91,7 +87,7 @@ const wrapperClass = cn("relative h-12", classNameProp);
         aria-haspopup="listbox"
         ariaLabel={ariaLabel}
         :aria-expanded="open"
-        @click="open = !open"
+        @click="toggleMenu()"
       >
         <span
           slot="iconBefore"
@@ -103,17 +99,17 @@ const wrapperClass = cn("relative h-12", classNameProp);
           aria-hidden="true"
         />
       </Button>
-      <div
-        class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-in group-data-open:grid-rows-[1fr]"
-        @transitionend.self={reveal}
-      >
+      <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-in group-data-open:grid-rows-[1fr]">
         <div
           role="listbox"
           aria-label={ariaLabel}
           class="min-h-0 overflow-hidden"
           :inert="!open"
         >
-          <div class="max-h-[60dvh] space-y-1 overflow-y-auto p-2 pt-0 opacity-0 transition-opacity duration-75 group-data-open:opacity-100 group-data-open:delay-150 group-data-open:duration-150">
+          <div
+            x-ref="list"
+            class="max-h-[60dvh] space-y-1 overflow-y-auto overscroll-contain p-2 pt-0 group-data-up:pt-2 group-data-up:pb-0 opacity-0 transition-opacity duration-75 group-data-open:opacity-100 group-data-open:delay-150 group-data-open:duration-150"
+          >
             <template
               x-for={`option in ${list}`}
               :key="option.value"
