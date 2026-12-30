@@ -7,17 +7,26 @@
  * as high as it, and wide cards and the sessions follow. Its wrappers fall
  * away there (`tablet:contents`), so each figure places itself. Leftover attributes (the scope the
  * figures share) go on the frame.
+ * @param {string} [class] Extra classes for the frame
  * @param {string} [replayBeside="false"] Alpine expression: a tablet shows the sessions beside the heatmap, for a game without a card to put there
  * @slot default The figures
  * @slot wide Figures that need both columns, under the other ones
  */
 interface Props {
   replayBeside?: string;
+  class?: string;
   [key: string]: unknown;
 }
 
 // Props
-const { replayBeside = "false", ...props }: Props = Astro.props;
+const {
+  replayBeside = "false",
+  class: classNameProp,
+  ...props
+}: Props = Astro.props;
+
+// Lib
+import { cn } from "@client/cn";
 
 // Components
 import GameHeatmapSection from "./GameHeatmapSection.astro";
@@ -25,10 +34,16 @@ import GameSessionList from "./GameSessionList.astro";
 
 // Slots
 const hasWide = Astro.slots.has("wide");
+
+// Styles
+const className = cn(
+  "group/stats flex flex-col gap-2 phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3 tablet:grid-flow-row-dense tablet:gap-3",
+  classNameProp,
+);
 ---
 
 <div
-  class="group/stats flex flex-col gap-2 phone-wide:col-span-full phone-wide:grid phone-wide:grid-cols-2 phone-wide:gap-x-3 tablet:grid-flow-row-dense tablet:gap-3"
+  class={className}
   :data-beside={replayBeside}
   {...props}
 >

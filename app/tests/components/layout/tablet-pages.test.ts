@@ -101,4 +101,33 @@ describe("tablet pages (static source)", () => {
     }
     expect(variantBody("phone-wide")).toContain("[data-tablet-own] *");
   });
+
+  it("ends each routine card at its last row", () => {
+    expect(css).toMatch(
+      /@utility card-pair \{[\s\S]*?&::after \{\s*right: 0;\s*grid-row: 1 \/ calc\(\(var\(--count\) - 0\.5\) \/ 2 \+ 1\)/,
+    );
+    expect(read("src/pages/training/index.astro")).toMatch(
+      /tablet:card-pair[\s\S]*?'--count': loading \? \$\{presetCount\} : systemRoutines\(\)\.length/,
+    );
+  });
+
+  it("keeps the 501 tiles as high as their content beside the heatmap", () => {
+    expect(css).toContain(
+      "--grid-template-rows-stats-x01: auto auto minmax(auto, 1fr);",
+    );
+    expect(games("statistics/X01StatsOverview")).toContain(
+      "tablet:grid-rows-stats-x01",
+    );
+    expect(games("statistics/X01DataQualityLine")).toContain(
+      "tablet:order-3 tablet:col-span-full",
+    );
+  });
+
+  it("does not stretch the best doubles above their open list", () => {
+    const figures = read(
+      "src/components/layout/statistics/RoutineBestFigures.astro",
+    );
+    expect(figures).toContain(`:class="!open && 'phone-wide:grow'"`);
+    expect(figures).not.toMatch(/phone-wide:flex-1/);
+  });
 });

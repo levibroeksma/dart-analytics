@@ -3,23 +3,24 @@ import { describe, expect, it } from "vitest";
 
 /**
  * `Select` opens a menu over the page. `.astro` carries no render test (D101),
- * so this pins the source of what keeps its last options reachable (#1600)
- * and readable (#1588).
+ * so this pins the source of what keeps it readable (#1588) and hands it to
+ * `selectMenu()`, whose own test covers its last options (#1600).
  */
 const source = readFileSync(
   new URL("../../../src/components/forms/Select.astro", import.meta.url),
   "utf8",
 );
-const menuClass =
-  source.match(/class="([^"]*)"\s+:data-open="open"/)?.[1].split(" ") ?? [];
-
 describe("Select", () => {
-  it("reserves room for the fixed bars below the open menu", () => {
-    expect(menuClass).toContain("data-open:pb-above-bars");
+  it("opens and closes through selectMenu(), which puts it over the page", () => {
+    expect(source).toContain("selectMenu(${JSON.stringify(options)})");
+    expect(source).toContain('@click="toggleMenu()"');
+    expect(source).toMatch(/x-ref="menu"/);
+    expect(source).toMatch(/x-ref="list"/);
+    expect(source).not.toMatch(/open = /);
   });
 
-  it("lets taps through the reserved room, so they close the menu", () => {
-    expect(menuClass).toContain("pointer-events-none");
+  it("puts the list above the bar when it opens upward", () => {
+    expect(source).toContain("group-data-up:flex-col-reverse");
   });
 
   it("covers what is behind the open menu, until it has collapsed (#1588)", () => {
@@ -33,11 +34,5 @@ describe("Select", () => {
         "group-data-open:delay-0",
       ]),
     );
-  });
-
-  it("scrolls the menu into view once it has grown", () => {
-    expect(source).toContain("@transitionend.self={reveal}");
-    const onGrown = source.match(/const reveal =\s+"([^"]*)"/)?.[1] ?? "";
-    expect(onGrown).toMatch(/^open && \$refs\.menu\.scrollIntoView\(/);
   });
 });

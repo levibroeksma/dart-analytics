@@ -69,7 +69,7 @@ export const MERGE_TOKENS = {
     "dart-ripple",
   ],
   container: ["sheet"],
-  "grid-template-rows": ["fill"],
+  "grid-template-rows": ["fill", "stats-x01"],
   "grid-template-columns": [
     "mirror",
     "setting",
@@ -198,7 +198,6 @@ export const UTILITY_GROUPS: Readonly<Record<string, string | null>> = {
   "pb-home-bar": "pb",
   "bottom-nav": "bottom",
   "bottom-above-nav": "bottom",
-  "pb-above-bars": "pb",
   "pb-nav": "pb",
   "pt-tablet": "pt",
   "pb-tablet": "pb",

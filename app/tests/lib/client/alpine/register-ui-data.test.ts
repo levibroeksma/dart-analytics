@@ -9,6 +9,7 @@ import { gameLayoutData } from "@lib/ui/game-layout.data";
 import { chartData } from "@lib/ui/chart.data";
 import { heatmapCanvas } from "@lib/ui/heatmap-canvas.data";
 import { growingCard } from "@lib/ui/growing-card.data";
+import { selectMenu } from "@lib/ui/select-menu.data";
 import { stepperData } from "@lib/ui/stepper.data";
 import { rangeSliderData } from "@lib/ui/range-slider.data";
 import { slideToStartData } from "@lib/ui/slide-to-start.data";
@@ -28,6 +29,12 @@ import {
 } from "@lib/ui/play-display";
 
 describe("registerUiData", () => {
+  it("registers selectMenu as an Alpine data factory", () => {
+    const data = vi.fn();
+    registerUiData({ data, magic: vi.fn() } as unknown as Alpine);
+    expect(data).toHaveBeenCalledWith("selectMenu", selectMenu);
+  });
+
   it("registers logoutButton as an Alpine data factory", () => {
     const data = vi.fn();
     registerUiData({ data, magic: vi.fn() } as unknown as Alpine);
