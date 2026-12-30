@@ -1,0 +1,1 @@
+The board magnifier's label names the zone in words ("Single 13 · 13", "Outer bull · 25", "Miss · 0") instead of the internal zone key ("OUTER_SINGLE 13 · 13"): `magnifierRead()` in `app/src/lib/game/board-input.data.ts` (#1718). No decision.

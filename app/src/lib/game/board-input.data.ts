@@ -7,6 +7,7 @@ import type {
   BoardInputController,
   DartFact,
   DartObservation,
+  DartZoneKey,
   Handedness,
   TurnFact,
 } from "@modules/types";
@@ -71,11 +72,24 @@ export function magnifierBoardStyle(view: BoardView): string {
   return `transform: scale(calc(var(--mag-zoom) * ${view.pxPerMm})) translate(${-x}px, ${-y}px)`;
 }
 
-/** The resolved read printed under the magnifier, blank before the first press. */
+/** Each zone as the magnifier names it; `{n}` is the number hit, absent where the zone has none to show. */
+const ZONE_READ: Record<DartZoneKey, string> = {
+  SINGLE: "Single {n}",
+  INNER_SINGLE: "Single {n}",
+  OUTER_SINGLE: "Single {n}",
+  DOUBLE: "Double {n}",
+  TREBLE: "Treble {n}",
+  OUTER_BULL: "Outer bull",
+  INNER_BULL: "Bull",
+  MISS: "Miss",
+};
+
+/** The resolved read printed above the magnifier, such as `Single 13 · 13`; blank before the first press. */
 export function magnifierRead(view: BoardView): string {
   if (!view.preview) return "";
-  const target = view.preview.targetNumber ?? "";
-  return `${view.preview.zoneKey} ${target} · ${view.preview.score}`;
+  const { zoneKey, targetNumber, score } = view.preview;
+  const label = ZONE_READ[zoneKey].replace("{n}", String(targetNumber));
+  return `${label} · ${score}`;
 }
 
 type BoardInputDataContext = {

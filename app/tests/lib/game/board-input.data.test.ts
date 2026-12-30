@@ -398,23 +398,23 @@ describe("magnifier styles", () => {
     expect(magnifierBoardStyle(idle)).toContain("translate(0px, 0px)");
   });
 
-  it("prints the resolved zone, target and score", () => {
-    expect(
-      magnifierRead({
-        ...idle,
-        preview: { zoneKey: "TREBLE", targetNumber: 20, score: 60 },
-      }),
-    ).toBe("TREBLE 20 · 60");
-  });
-
-  it("prints no target for a zone that has none", () => {
-    expect(
-      magnifierRead({
-        ...idle,
-        preview: { zoneKey: "MISS", targetNumber: null, score: 0 },
-      }),
-    ).toBe("MISS  · 0");
-  });
+  it.each([
+    ["SINGLE", 13, 13, "Single 13 · 13"],
+    ["INNER_SINGLE", 13, 13, "Single 13 · 13"],
+    ["OUTER_SINGLE", 13, 13, "Single 13 · 13"],
+    ["DOUBLE", 16, 32, "Double 16 · 32"],
+    ["TREBLE", 20, 60, "Treble 20 · 60"],
+    ["OUTER_BULL", 25, 25, "Outer bull · 25"],
+    ["INNER_BULL", 25, 50, "Bull · 50"],
+    ["MISS", null, 0, "Miss · 0"],
+  ] as const)(
+    "names %s %s in words, with the score",
+    (zoneKey, targetNumber, score, read) => {
+      expect(
+        magnifierRead({ ...idle, preview: { zoneKey, targetNumber, score } }),
+      ).toBe(read);
+    },
+  );
 
   it("prints nothing before the first press", () => {
     expect(magnifierRead(idle)).toBe("");
