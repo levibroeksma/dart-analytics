@@ -1,4 +1,7 @@
-import { classify } from "@lib/game/board/board-geometry.module";
+import {
+  BOARD_RADII_MM,
+  classify,
+} from "@lib/game/board/board-geometry.module";
 import type {
   BoardCoordinate,
   BoardInputController,
@@ -10,44 +13,46 @@ import type {
   MagnifierSide,
 } from "./types";
 
-/**
- * Builds a converter from viewport pixels to board millimetres for one SVG
- * element. The SVG's viewBox is authored in millimetres, so its inverse screen
- * CTM is the whole transform — no scale factor is tracked by hand, and the
- * conversion stays correct when the board is resized, scrolled or zoomed.
- *
- * Returns null for a pointer when the element is detached and has no screen
- * CTM, which happens if a page teardown races a pointer event.
- */
-export function screenToBoard(svg: SVGSVGElement): ScreenToBoard {
-  return (pointer) => {
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return null;
-
-    const point = svg.createSVGPoint();
-    point.x = pointer.clientX;
-    point.y = pointer.clientY;
-
-    const board = point.matrixTransform(matrix.inverse());
-    return { x: board.x, y: board.y };
-  };
-}
+const BOARD_HALF_MM = BOARD_RADII_MM.surroundOuter;
 
 const DEFAULT_PX_PER_MM = 1;
 
 /**
- * Pixels per board millimetre at the SVG's current displayed size, read from
- * its screen CTM's horizontal scale factor. The board's viewBox is authored
- * in millimetres, so this factor is exactly how many screen pixels one board
- * millimetre currently occupies — the board is `w-full`, so it changes with
- * viewport width and must be re-read rather than assumed constant.
+ * Pixels per board millimetre at the SVG's current displayed size. The board's
+ * viewBox is a square of `2 * BOARD_HALF_MM` millimetres, so its box on screen
+ * gives the scale. The board is `w-full`, so it changes with viewport width
+ * and must be re-read rather than assumed constant.
  *
- * Falls back to 1 (no scaling) when the element has no screen CTM, which
- * happens if a page teardown races the read.
+ * Reads the box, not `getScreenCTM()`: Safari leaves CSS transforms out of that
+ * matrix (WebKit bug 209220), and a play page in landscape scales the board.
+ *
+ * Falls back to 1 (no scaling) when the element has no box, which happens if a
+ * page teardown races the read.
  */
 export function boardPxPerMm(svg: SVGSVGElement): number {
-  const matrix = svg.getScreenCTM();
-  return matrix ? matrix.a : DEFAULT_PX_PER_MM;
+  const { width } = svg.getBoundingClientRect();
+  return width > 0 ? width / (BOARD_HALF_MM * 2) : DEFAULT_PX_PER_MM;
+}
+
+/**
+ * Builds a converter from viewport pixels to board millimetres for one SVG
+ * element, from its box on screen (see `boardPxPerMm`), so the conversion stays
+ * correct when the board is resized, scrolled or scaled.
+ *
+ * Returns null for a pointer when the element is detached and has no box,
+ * which happens if a page teardown races a pointer event.
+ */
+export function screenToBoard(svg: SVGSVGElement): ScreenToBoard {
+  return (pointer) => {
+    const { left, top, width } = svg.getBoundingClientRect();
+    if (width <= 0) return null;
+
+    const pxPerMm = boardPxPerMm(svg);
+    return {
+      x: (pointer.clientX - left) / pxPerMm - BOARD_HALF_MM,
+      y: (pointer.clientY - top) / pxPerMm - BOARD_HALF_MM,
+    };
+  };
 }
 
 export const MAGNIFIER_GAP = 16;

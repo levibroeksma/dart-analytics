@@ -5,9 +5,9 @@ import {
 } from "@lib/ui/scoreboard-columns";
 
 describe("scoreboardColumns", () => {
-  it("gives mark rows two thirds of the card", () => {
+  it("gives mark rows two thirds of the card, and a capped score on a tablet in landscape", () => {
     expect(scoreboardColumns("marks")).toBe(
-      "phone-wide:grid-cols-scoreboard-marks",
+      "phone-wide:grid-cols-scoreboard-marks tablet-wide:grid-cols-1 tablet-wide:grid-rows-score tablet-wide:gap-y-5 tablet-wide:marks-numerals",
     );
   });
 
@@ -22,7 +22,7 @@ describe("scoreboardColumns", () => {
 });
 
 describe("scoreboardFigures", () => {
-  it.each(["tiles", "table"] as const)(
+  it.each(["tiles", "table", "marks"] as const)(
     "puts %s below the score on a tablet in landscape",
     (content) => {
       expect(scoreboardFigures(content)).toMatch(
@@ -36,9 +36,5 @@ describe("scoreboardFigures", () => {
       "tablet-wide:grid-cols-stat-tiles",
     );
     expect(scoreboardFigures("table")).toContain("tablet-wide:*:zoom-145");
-  });
-
-  it("leaves mark rows beside the score", () => {
-    expect(scoreboardFigures("marks")).toBe("");
   });
 });

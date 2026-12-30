@@ -74,6 +74,13 @@ describe("cn", () => {
     );
     expect(cn("h-6", "marks-fit-row")).toBe("marks-fit-row");
     expect(cn("size-2", "marks-fit-pip")).toBe("marks-fit-pip");
+    expect(cn("size-2", "marks-beside-pip", "marks-tile-pip")).toBe(
+      "marks-tile-pip",
+    );
+    expect(cn("text-sm", "marks-tile-label")).toBe("marks-tile-label");
+    expect(cn("grid", "marks-tiles", "marks-tile", "marks-numerals")).toBe(
+      "grid marks-tiles marks-tile marks-numerals",
+    );
     expect(cn("flex flex-1", "play-loading")).toBe("flex flex-1 play-loading");
     expect(cn("flex", "loading-block")).toBe("flex loading-block");
     expect(cn("fixed", "bottom-above-nav")).toBe("fixed bottom-above-nav");

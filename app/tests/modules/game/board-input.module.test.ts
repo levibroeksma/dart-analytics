@@ -8,47 +8,18 @@ import {
 } from "@modules/game/board-input.module";
 import type { DartObservation } from "@modules/types";
 
-/**
- * A stand-in for an SVG whose viewBox maps 1 board millimetre to 2 screen
- * pixels, with the board centre at screen (400, 400). Returns the forward
- * (board→screen) CTM from getScreenCTM(), whose distinct inverse
- * (screen→board) must be applied to map pointers correctly. If the module
- * drops the .inverse() call, this test fails.
- */
-function fakeSvg(): SVGSVGElement {
-  const inverse = {
-    a: 0.5,
-    b: 0,
-    c: 0,
-    d: 0.5,
-    e: -200,
-    f: -200,
-  };
-
-  const forward = {
-    inverse: () => inverse,
-    a: 2,
-    b: 0,
-    c: 0,
-    d: 2,
-    e: 400,
-    f: 400,
-  };
-
-  const point = {
-    x: 0,
-    y: 0,
-    matrixTransform: (m: typeof inverse) => ({
-      x: point.x * m.a + point.y * m.c + m.e,
-      y: point.x * m.b + point.y * m.d + m.f,
-    }),
-  };
-
+/** An SVG whose box on screen is `width` px wide with its top left at (`left`, `top`). */
+function fakeSvg(
+  { left, top, width } = { left: -40, top: -40, width: 880 },
+  layoutScale = width / 440,
+): SVGSVGElement {
   return {
-    createSVGPoint: () => point,
-    getScreenCTM: () => forward,
+    getBoundingClientRect: () => ({ left, top, width, height: width }),
+    getScreenCTM: () => ({ a: layoutScale, d: layoutScale }),
   } as unknown as SVGSVGElement;
 }
+
+const DETACHED = { left: 0, top: 0, width: 0 };
 
 describe("screenToBoard", () => {
   it("maps the screen centre to the board origin", () => {
@@ -66,43 +37,38 @@ describe("screenToBoard", () => {
     expect(toBoard({ clientX: 400, clientY: 200 })).toEqual({ x: 0, y: -100 });
   });
 
-  it("returns null when the element has no screen CTM", () => {
-    const detached = {
-      createSVGPoint: () => ({
-        x: 0,
-        y: 0,
-        matrixTransform: () => ({ x: 0, y: 0 }),
-      }),
-      getScreenCTM: () => null,
-    } as unknown as SVGSVGElement;
+  it("uses the size on screen when Safari's CTM leaves out a CSS scale", () => {
+    const scaled = fakeSvg({ left: 0, top: 0, width: 440 * 1.07 }, 1);
+    const centre = 220 * 1.07;
+    const point = screenToBoard(scaled)({
+      clientX: centre + 166 * 1.07,
+      clientY: centre,
+    });
+    expect(point?.x).toBeCloseTo(166, 6);
+    expect(point?.y).toBeCloseTo(0, 6);
+    expect(boardPxPerMm(scaled)).toBeCloseTo(1.07, 6);
+  });
 
-    expect(screenToBoard(detached)({ clientX: 0, clientY: 0 })).toBeNull();
+  it("returns null when the element has no box", () => {
+    expect(
+      screenToBoard(fakeSvg(DETACHED))({ clientX: 0, clientY: 0 }),
+    ).toBeNull();
   });
 });
 
 describe("boardPxPerMm", () => {
-  it("reads the CTM's horizontal scale factor", () => {
-    const svg = {
-      getScreenCTM: () => ({ a: 3.2 }) as DOMMatrix,
-    } as unknown as SVGSVGElement;
-
-    expect(boardPxPerMm(svg)).toBe(3.2);
+  it.each([
+    [1408, 3.2],
+    [286, 0.65],
+  ])("reads the scale of a board %d px wide", (width, scale) => {
+    expect(boardPxPerMm(fakeSvg({ left: 0, top: 0, width }))).toBeCloseTo(
+      scale,
+      10,
+    );
   });
 
-  it("reads a different scale for a different displayed size", () => {
-    const svg = {
-      getScreenCTM: () => ({ a: 0.65 }) as DOMMatrix,
-    } as unknown as SVGSVGElement;
-
-    expect(boardPxPerMm(svg)).toBe(0.65);
-  });
-
-  it("falls back to 1 when the element has no screen CTM", () => {
-    const detached = {
-      getScreenCTM: () => null,
-    } as unknown as SVGSVGElement;
-
-    expect(boardPxPerMm(detached)).toBe(1);
+  it("falls back to 1 when the element has no box", () => {
+    expect(boardPxPerMm(fakeSvg(DETACHED))).toBe(1);
   });
 });
 

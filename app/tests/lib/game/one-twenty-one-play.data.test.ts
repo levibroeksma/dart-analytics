@@ -1496,15 +1496,11 @@ describe("oneTwentyOnePlay — DartBot opponent", () => {
     const recordDart = vi
       .spyOn(play, "recordDart")
       .mockResolvedValue(undefined);
-    const point = {
-      x: 0,
-      y: 0,
-      matrixTransform: () => ({ x: point.x, y: point.y }),
-    };
-    const matrix = { inverse: () => matrix };
     Object.assign(play, {
       $refs: {
-        board: { createSVGPoint: () => point, getScreenCTM: () => matrix },
+        board: {
+          getBoundingClientRect: () => ({ left: -220, top: -220, width: 440 }),
+        },
       },
     });
     Object.assign(play.$store, { boardInput: { handedness: "RIGHT" } });
