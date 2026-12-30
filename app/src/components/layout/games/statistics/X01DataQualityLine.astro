@@ -1,12 +1,13 @@
 ---
 /**
  * Muted line naming how many sessions the aim sections could not analyse.
- * Reads the `x01Quality` store; hidden at zero.
+ * Reads the `x01Quality` store; hidden at zero. On a tablet it runs under the
+ * cards, not beside the tiles, where it would push the heatmap down.
  */
 ---
 
 <p
-  class="px-1 text-caption text-muted"
+  class="px-1 text-caption text-muted tablet:order-3 tablet:col-span-full"
   x-show="$store.x01Quality.skipped > 0"
   x-cloak
   x-text="`${$store.x01Quality.skipped} sessions could not be analysed`"

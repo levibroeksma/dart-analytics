@@ -2,7 +2,8 @@
 /**
  * The 501 statistics layout: the averages hero card, tiles row, the aim analysis card,
  * then the heatmap and the session list. One `x01Overview()` scope feeds the first two rows; the
- * heatmap and the session list own their fetches. Completion is not shown on
+ * heatmap and the session list own their fetches. On a tablet the tiles keep
+ * their own height and the aim card takes the rest beside the heatmap. Completion is not shown on
  * 501 (spec `2026-11-14-x01-statistics-page-design.md`).
  */
 import ErrorAlert from "@components/ui/ErrorAlert.astro";
@@ -13,7 +14,7 @@ import X01DataQualityLine from "./X01DataQualityLine.astro";
 import StatsColumns from "./StatsColumns.astro";
 ---
 
-<StatsColumns>
+<StatsColumns class="tablet:grid-rows-stats-x01">
   <div
     class="flex flex-col gap-2 tablet:contents"
     x-data="x01Overview()"
