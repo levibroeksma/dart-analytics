@@ -11,24 +11,8 @@ import type { BoardView } from "@lib/types";
 import type { DartFact, DartObservation, TurnFact } from "@modules/types";
 
 function fakeBoard(): SVGSVGElement {
-  const matrix = {
-    inverse: () => matrix,
-    a: 1,
-    b: 0,
-    c: 0,
-    d: 1,
-    e: 0,
-    f: 0,
-  };
-  const point = {
-    x: 0,
-    y: 0,
-    matrixTransform: () => ({ x: point.x, y: point.y }),
-  };
-
   return {
-    createSVGPoint: () => point,
-    getScreenCTM: () => matrix,
+    getBoundingClientRect: () => ({ left: -220, top: -220, width: 440 }),
   } as unknown as SVGSVGElement;
 }
 

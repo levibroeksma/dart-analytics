@@ -544,6 +544,7 @@
   --grid-template-columns-scoreboard-marks: 1fr 2fr;
   --grid-template-columns-stat-tiles: repeat(auto-fit, minmax(6.5rem, 1fr));
   --grid-template-rows-fill: minmax(0, 1fr) auto;
+  --grid-template-rows-score: auto minmax(0, 1fr);
   --grid-template-rows-stats-x01: auto auto minmax(auto, 1fr);
 
   --animate-sheet-in: sheet-in 300ms var(--ease-out);
@@ -949,6 +950,74 @@
 @utility marks-fit-pip {
   width: calc(var(--mark-row) * 0.45);
   height: calc(var(--mark-row) * 0.45);
+}
+
+/* Larger dots for `marks-fit` rows whose dots stand next to the label. */
+@utility marks-beside-pip {
+  width: min(1.125rem, var(--mark-row) * 0.6);
+  height: min(1.125rem, var(--mark-row) * 0.6);
+}
+
+/*
+ * Mark rows as tiles in two columns that share the height, `--tile-rows` high.
+ * An odd last tile takes the full width. Dots and label scale with the tile,
+ * and the label stops where its longest text ("Doubles") still fits beside the
+ * dots. `marks-tiles-1v1` makes room for a second seat's dots.
+ */
+@utility marks-tiles {
+  --tile-pad: 1.25rem;
+  --tile-pip-max: 1.625rem;
+  --tile-taken: 1.75rem;
+  --tile-label-min: 1.125rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@utility marks-tiles-1v1 {
+  --tile-pad: 0.875rem;
+  --tile-pip-max: 1.125rem;
+  --tile-taken: 4.125rem;
+  --tile-label-min: 0.75rem;
+}
+
+@utility marks-tile {
+  --tile-height: calc(
+    (100cqh - 0.75rem * (var(--tile-rows, 4) - 1)) / var(--tile-rows, 4)
+  );
+  --tile-pip: min(var(--tile-pip-max), var(--tile-height) * 0.32);
+  height: auto;
+  padding-inline: var(--tile-pad);
+
+  /* The list's first child is Alpine's `<template>`, so an odd last row is an even child. */
+  &:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+}
+
+@utility marks-tile-label {
+  --tile-label-room: calc(
+    (100cqw - 0.75rem) / 2 - var(--tile-pad) * 2 - var(--tile-taken) -
+      var(--tile-pip) * 3
+  );
+  font-size: min(
+    1.5rem,
+    var(--tile-height) * 0.32,
+    max(var(--tile-label-min), var(--tile-label-room) / 4.4)
+  );
+}
+
+@utility marks-tile-pip {
+  width: var(--tile-pip);
+  height: var(--tile-pip);
+}
+
+/* The score over the tiles, capped so that nine or more targets keep their height. */
+@utility marks-numerals {
+  --numeral-1: min(45cqw, 6rem);
+  --numeral-2: min(36cqw, 5rem);
+  --numeral-3: min(26cqw, 4rem);
 }
 
 @utility sheet-split-body {

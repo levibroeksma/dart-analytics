@@ -57,6 +57,16 @@ describe("phone-wide play layout (static source)", () => {
     expect(rows).toContain("'--rows': ${rowsExpr}.length");
   });
 
+  it("draws mark rows as tiles on a tablet in landscape", () => {
+    const rows = game("MarkRows");
+    for (const part of ["tiles", "tile", "tile-label", "tile-pip"])
+      expect(rows).toMatch(new RegExp(`tablet-wide:marks-${part}[ "]`));
+    expect(rows).toContain("'--tile-rows': Math.ceil(${rowsExpr}.length / 2)");
+    expect(rows).toContain(
+      "opponentMarks != null && 'tablet-wide:marks-tiles-1v1'",
+    );
+  });
+
   it("runs the header over the full width", () => {
     const layout = read("src/layouts/GameLayout.astro");
     expect(layout).toMatch(

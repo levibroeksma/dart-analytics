@@ -8,7 +8,8 @@
  * The label gives way on a narrow phone, so the pips stay in line.
  * With `compact`, a short screen gets smaller labels, dots and gaps, so nine
  * or more rows fit the scoreboard. On a phone on its side the rows grow to
- * fill the card (`marks-fit`), whatever their number.
+ * fill the card (`marks-fit`), whatever their number. On a tablet the dots
+ * stand next to the label; in landscape each row is a tile (`marks-tiles`).
  * @param {string} [rowsExpr] Alpine expression for the rows (default `objectiveRowsFor(rowsRef)`)
  * @param {boolean} [compact=false] Shrink on a `short` screen
  */
@@ -26,29 +27,30 @@ import { cn } from "@client/cn";
 
 // Styles
 const listClass = cn(
-  "flex min-h-0 flex-col justify-center gap-1 tablet:marks-fit tablet:gap-0 phone-wide:marks-fit phone-wide:gap-0",
+  "flex min-h-0 flex-col justify-center gap-1 tablet:marks-fit tablet:gap-0 phone-wide:marks-fit phone-wide:gap-0 tablet-wide:marks-tiles",
   compact && "short:gap-0.5",
 );
 const labelClass = cn(
-  "min-w-0 truncate text-body-sm font-medium text-foreground tablet:marks-fit-label phone-wide:marks-fit-label",
+  "min-w-0 truncate text-body-sm font-medium text-foreground tablet:marks-fit-label tablet:w-22 tablet:shrink-0 phone-wide:marks-fit-label tablet-wide:marks-tile-label tablet-wide:w-auto tablet-wide:shrink",
   compact && "short:text-caption",
 );
 const pipClass = cn(
-  "size-2.5 rounded-full tablet:marks-fit-pip phone-wide:marks-fit-pip",
+  "size-2.5 rounded-full tablet:marks-beside-pip phone-wide:marks-fit-pip tablet-wide:marks-tile-pip",
   compact && "short:size-2",
 );
 ---
 
 <div
   class={listClass}
-  :style={`{ '--rows': ${rowsExpr}.length, '--opponent-dots': ${rowsExpr}[0]?.opponentMarks != null ? '1.5rem' : '0rem' }`}
+  :style={`{ '--rows': ${rowsExpr}.length, '--opponent-dots': ${rowsExpr}[0]?.opponentMarks != null ? '1.5rem' : '0rem', '--tile-rows': Math.ceil(${rowsExpr}.length / 2) }`}
+  :class={`${rowsExpr}[0]?.opponentMarks != null && 'tablet-wide:marks-tiles-1v1'`}
 >
   <template
     x-for={`row in ${rowsExpr}`}
     :key="row.objective"
   >
     <div
-      class="relative flex items-center justify-between gap-1 tablet:marks-fit-row phone-wide:marks-fit-row"
+      class="relative flex items-center justify-between gap-1 tablet:marks-fit-row tablet:justify-center tablet:gap-6 phone-wide:marks-fit-row tablet-wide:marks-tile tablet-wide:justify-between tablet-wide:gap-1 tablet-wide:rounded-row tablet-wide:bg-white/5"
       role="img"
       :class="row.dead ? 'opacity-60' : row.closed && !row.scoring && 'opacity-50'"
       :aria-label="`${row.label}: ${row.marks} of 3 marks` + (row.opponentMarks != null ? `, opponent ${row.opponentMarks} of 3` : '') + (row.scoring ? ', scoring' : row.dead ? ', dead' : '')"
