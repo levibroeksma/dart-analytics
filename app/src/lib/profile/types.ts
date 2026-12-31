@@ -3,7 +3,9 @@ export type ProfileStats = { games: number; darts: number; minutes: number };
 
 /** Alpine scope of `profileSnapshot()`. */
 export type ProfileSnapshotContext = {
-  stats: ProfileStats;
+  /** Holds until the career totals settle, success or failure. */
+  loading: boolean;
   statsLine: string;
   initials: (name: string) => string;
+  init(): Promise<void>;
 };

@@ -1,0 +1,1 @@
+The line under the player name on Profile shows the player's own completed sessions, darts and play time instead of sample numbers (#1717): `profileSnapshot().init()` reads `GET /api/statistics/overview`, the read behind Home's career tiles, so both pages agree. Docs: `08-Component-Inventory.md`, `01-Rendering-Strategy.md`.
