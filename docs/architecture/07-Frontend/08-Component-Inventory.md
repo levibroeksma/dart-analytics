@@ -335,7 +335,7 @@ that split (2026-09-19, closes issue #423).
 
 | Component | Purpose | Key props |
 | --------- | ------- | --------- |
-| `ProfileIdentity.astro` | `/profile` identity row in its own `profileSnapshot()` scope: 56px `accent-orb` avatar with initials and the name from `$store.profile`, fixture stats line (2026-10-07) | none |
+| `ProfileIdentity.astro` | `/profile` identity row in its own `profileSnapshot()` scope: 56px `accent-orb` avatar with initials and the name from `$store.profile`, fixture stats line (2026-10-07). On dark glass (`glass-raised` over `bg-black/60`): a card on a phone, a pill up to the log-out button on a phone on its side and on a tablet (2026-12-31) [pending:profile-name-on-dark-glass] | none |
 
 ## `components/layout/statistics/`
 

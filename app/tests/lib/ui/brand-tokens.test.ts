@@ -180,6 +180,21 @@ describe("base rules leave token bundles in charge", () => {
     );
   });
 
+  it("profile name and stats line stand on dark glass, clear of the log-out button", () => {
+    const row =
+      src("components/layout/profile/ProfileIdentity.astro")
+        .match(/<div\s+class="([^"]*)"\s+x-data="profileSnapshot\(\)"/)?.[1]
+        .split(" ") ?? [];
+    expect(row).toEqual(
+      expect.arrayContaining([
+        "glass-raised",
+        "bg-black/60",
+        "phone-wide:h-11",
+        "phone-wide:mr-13",
+      ]),
+    );
+  });
+
   it("InfoSection titles are 13px semibold sans on a 20px line (Game Setup design)", () => {
     const titles = [
       ...src("components/ui/InfoSection.astro").matchAll(

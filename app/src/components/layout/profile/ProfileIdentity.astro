@@ -5,7 +5,9 @@
  * the profile's first load settles, the avatar, name and stats line render
  * as same-size pulsing placeholders so nothing shifts when data arrives;
  * each text line reserves `1lh` so the row holds its height pre-hydration.
- * On a phone on its side it sits in the header row, left of the log-out button.
+ * Dark glass sets it apart from the dartboard behind it: a card on a phone; on
+ * a phone on its side and on a tablet a pill in the header row, as high as the
+ * log-out button and ending just left of it.
  */
 
 // Lib
@@ -13,17 +15,17 @@ import { cn } from "@client/cn";
 
 // Styles
 const avatarClass =
-  "flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lg/tight phone-wide:size-9 phone-wide:text-sm";
+  "flex size-14 shrink-0 items-center justify-center rounded-full font-display text-lg/tight phone-wide:size-9 phone-wide:text-sm phone-wide-narrow:mx-0.25 phone-wide-narrow:size-8";
 /** Joined by hand: `cn()` (tailwind-merge) drops `accent-orb` beside `accent-orb-halo`. */
 const orbClass = `${avatarClass} accent-orb accent-orb-halo`;
 const skeletonBarClass =
-  "inline-block h-lh animate-pulse rounded-md bg-foreground/12 align-top";
+  "inline-block h-lh max-w-full animate-pulse rounded-md bg-foreground/12 align-top";
 const nameSkeletonClass = cn(skeletonBarClass, "w-16");
 const statsSkeletonClass = cn(skeletonBarClass, "w-52");
 ---
 
 <div
-  class="flex items-center gap-2 px-1 pt-1 pb-2 phone-wide:pointer-events-none phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:pt-1.5 phone-wide:pr-14 phone-wide:pb-0 phone-wide-narrow:gap-1.5 phone-wide-narrow:pr-12"
+  class="glass-raised flex items-center gap-2 rounded-2xl bg-black/60 px-4 py-3 shadow-none phone-wide:col-start-2 phone-wide:row-start-1 phone-wide:mt-1.5 phone-wide:mr-13 phone-wide:h-11 phone-wide:self-start phone-wide:rounded-full phone-wide:py-0 phone-wide:pr-4 phone-wide:pl-0.75 phone-wide-narrow:gap-1.5 phone-wide-narrow:pr-2.5"
   x-data="profileSnapshot()"
 >
   <div
