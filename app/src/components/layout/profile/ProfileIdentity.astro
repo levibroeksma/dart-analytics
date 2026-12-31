@@ -1,10 +1,11 @@
 ---
 /**
  * Profile identity row in its own `profileSnapshot()` scope: initials
- * avatar and name from `$store.profile`, fixture stats line beneath. Until
- * the profile's first load settles, the avatar, name and stats line render
- * as same-size pulsing placeholders so nothing shifts when data arrives;
- * each text line reserves `1lh` so the row holds its height pre-hydration.
+ * avatar and name from `$store.profile`, the player's career totals beneath.
+ * Until the profile's first load settles, the avatar and name render as
+ * same-size pulsing placeholders so nothing shifts when data arrives; the
+ * totals do the same until their own read settles. Each text line reserves
+ * `1lh` so the row holds its height pre-hydration.
  * Dark glass sets it apart from the dartboard behind it: a card on a phone; on
  * a phone on its side and on a tablet a pill in the header row, as high as the
  * log-out button and ending just left of it.
@@ -58,15 +59,15 @@ const statsSkeletonClass = cn(skeletonBarClass, "w-52");
         aria-hidden="true"
       ></span>
     </span>
-    <span class="min-h-lh text-body-sm text-strong-foreground phone-wide:text-xs phone-wide:whitespace-nowrap phone-wide-narrow:text-caption phone-wide-narrow:tracking-tight">
+    <span class="min-h-lh truncate text-body-sm text-strong-foreground phone-wide:text-xs phone-wide-narrow:text-caption phone-wide-narrow:tracking-tight">
       <span
-        x-show="$store.profile.loaded"
+        x-show="!loading"
         x-cloak
         x-text="statsLine"
       ></span>
       <span
         class={statsSkeletonClass}
-        x-show="!$store.profile.loaded"
+        x-show="loading"
         x-cloak
         aria-hidden="true"
       ></span>
